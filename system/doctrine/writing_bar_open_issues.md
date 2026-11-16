@@ -35,4 +35,4 @@
   reads `git log` as much as any file, would fit all of them. The words you chose name only § 1.2,
   so this run did not extend the reach on its own. Answer "all of §§ 1.2 to 1.5", name the sections
   that reach, or say "§ 1.2 only".
-- **Answer:**
+- **Answer:** All of §§ 1.2 to 1.5 bind the body of a commit message. The reason is the same as cycle 1's: a stranger reads `git log` as much as any file. — owner, 2026-11-17
