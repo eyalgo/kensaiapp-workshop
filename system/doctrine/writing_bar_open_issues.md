@@ -32,4 +32,4 @@
   the date already sit in the commit, so this run reads them as that source and date. If you
   override, say what a commit body must cite for such a fact instead, or "no exception". On "no
   exception", the last paragraph of § 1.4 is removed.
-- **Confirm or override:**
+- **Confirm or override:** Confirm. — owner, 2026-11-17
