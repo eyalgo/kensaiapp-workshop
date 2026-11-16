@@ -31,7 +31,7 @@
   commit message carries to `<CORE>/doctrine/governance/commit_format.md`. It says nothing about how
   a commit body reads. `commit_format.md` owns the subject, the trailers and the git operations, and
   sets no bar for the prose of a body. Nothing on disk settles which way this goes.
-- **Answer:**
+- **Answer:** Yes. The body of a commit message is held to the bar's prose rules: this repository is public, and a stranger reads `git log` as much as any file. — owner, 2026-11-17
 
 ## 2. Choices to confirm
 
@@ -45,13 +45,13 @@
   `core/` run longer sentences than this, so the ceiling binds this instance's own documents more
   tightly than the shared rules they sit beside. If you override, name a different number, or say
   "no ceiling" and rule 6 keeps only "one idea per sentence".
-- **Confirm or override:**
+- **Confirm or override:** Confirm: 35 words. — owner, 2026-11-17
 
 ### 2.2 The domain doctrine adds no wording rule
 - **Reason recorded in the writing bar:** `system/doctrine/kensaiapp_doctrine.md` binds no wording
   today, so § 1.5 carries no rule taken from it. The rules in § 1.5 come from the identity and from
   the Ways in `system/michi.md` instead. (§ 2)
-- **Confirm or override:**
+- **Confirm or override:** Confirm. The domain doctrine is not authored yet; when it is, the bar is re-run against it. — owner, 2026-11-17
 
 ### 2.3 The binding words may belong in every instance's bar
 - **Written into the writing bar:** § 1.3 in full: **must**, **never**, **do not** and **only** state
@@ -64,7 +64,7 @@
   so you may want every KensaiApp instance to hold it. This instance keeps it either way; the
   question is only whether to raise it for the shared rules. Answer "confirm: this instance only",
   or "raise it for every instance".
-- **Confirm or override:**
+- **Confirm or override:** Confirm: this instance only. — owner, 2026-11-17
 
 ### 2.4 The three kinds of claim may belong in every instance's bar
 - **Written into the writing bar:** § 1.4 in full: a fact names where it was checked, and carries a
@@ -75,4 +75,4 @@
   inference is misled without anything false being said, and that holds in any instance. This
   instance keeps the rule either way; the question is only whether to raise it for the shared rules.
   Answer "confirm: this instance only", or "raise it for every instance".
-- **Confirm or override:**
+- **Confirm or override:** Confirm: this instance only. — owner, 2026-11-17
