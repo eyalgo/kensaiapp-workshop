@@ -16,11 +16,9 @@ tracker, with a surface built to show what Claude design can do. The **KensaiApp
 is the app an owner runs KensaiApp from. It shows the instances, their projects and the work in
 flight in one place. tracker17 stays here as a finished record.
 
-Its products look and move like a showcase. kensaiapp-opensource keeps to the platform's own look
-and the fewest elements. This instance goes the other way, with depth, 3D, motion and effects, as
-far as Claude design takes them. The words stay plain. The voice comes from kensaiapp-opensource
-and is written for a stranger who owes the instance nothing. The showcase is the design, not the
-wording.
+Its products look and move like a showcase, with depth, 3D, motion and effects, as far as Claude
+design takes them. The words stay plain, written for a stranger who owes the instance nothing. The
+showcase is the design, not the wording.
 
 It stands on its own. It carries its own copy of the shared rules in `core/`, cloned from the
 public KensaiApp, and reads no other instance.
