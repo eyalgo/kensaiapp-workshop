@@ -18,21 +18,18 @@
 
 ---
 
-## 1. Open issues
+## 2. Choices to confirm
 
-### 1.1 Do the rules after the prose rules also bind the body of a commit message?
-- **Why it matters:** Your answer in the first round put commit bodies under "the bar's prose
-  rules". In this bar that name is § 1.2, so § 1.2 now binds every commit body made in this
-  repository. Three later sections are left unsettled for commits: § 1.3 (what must, may and should
-  mean), § 1.4 (how a fact, reasoning and an unconfirmed choice mark themselves) and § 1.5 (what this
-  instance's subject adds). § 1.5 holds the two rules closest to a commit's job. Rule 2 says a record
-  states a failure plainly. Rule 3 says every pointer leads somewhere a stranger can open. If these
-  sections reach commits, a commit body that softens a failure, or names a private source, breaks
-  the bar.
-- **What was searched:** Your answer in `system/doctrine/trail/writing_bar/cycle-1.md` § 1.1, and
-  the commit that recorded it, which also says "the bar's prose rules". Neither names § 1.3, § 1.4 or
-  § 1.5, though the question listed § 1.4 and § 1.5 rule 2 by name. Your reason, that a stranger
-  reads `git log` as much as any file, would fit all of them. The words you chose name only § 1.2,
-  so this run did not extend the reach on its own. Answer "all of §§ 1.2 to 1.5", name the sections
-  that reach, or say "§ 1.2 only".
-- **Answer:** All of §§ 1.2 to 1.5 bind the body of a commit message. The reason is the same as cycle 1's: a stranger reads `git log` as much as any file. — owner, 2026-11-17
+### 2.1 A fact about what a commit changed is sourced and dated by the commit itself
+- **Written into the writing bar:** "In a commit body, a fact about what that commit changes was
+  checked against the commit itself. It names no further source, and the commit's own date is the
+  date it was checked. Any other fact in a commit body names its source, and its date where it can
+  change, as above." (§ 1.4, last paragraph)
+- **Grounds:** None: the Content Manager's call, made to keep the bar coherent. Your answer in
+  `system/doctrine/trail/writing_bar/cycle-2.md` § 1.1 puts § 1.4 over every commit body. § 1.4 says
+  a fact names where it was checked and, if it can change, the date. Read strictly, that fails almost
+  every commit, because a body saying what its commit changed names no file or command. The diff and
+  the date already sit in the commit, so this run reads them as that source and date. If you
+  override, say what a commit body must cite for such a fact instead, or "no exception". On "no
+  exception", the last paragraph of § 1.4 is removed.
+- **Confirm or override:**

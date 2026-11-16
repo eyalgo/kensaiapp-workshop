@@ -2,7 +2,7 @@
 
 **Status:** Draft
 **Owner:** Content Manager
-**Version:** 1.1.0 — folds the owner's first answers: the prose rules now bind the body of a commit message.
+**Version:** 1.2.0 — folds the owner's second answer: every rule in §§ 1.2 to 1.5 now binds the body of a commit message.
 
 ## 0. Where this sits
 
@@ -14,6 +14,11 @@ there. This document neither restates them nor changes them.
 Nothing sits underneath this document. A rule that is not written here is not a rule of this instance.
 
 ## 1. The bar
+
+Every rule in §§ 1.2 to 1.5 also binds the body of every commit message made in this repository. In a
+commit, the subject line stands as the title that § 1.2 rule 1 reads past. The subject line and the
+trailers are not held to this bar, because what a commit message carries is
+`<CORE>/doctrine/governance/commit_format.md`'s.
 
 ### 1.1 Who the reader is
 
@@ -31,12 +36,6 @@ agent can act on shorthand a stranger cannot read. Where the two pull apart, wri
 ### 1.2 The prose rules that reader needs
 
 Each rule can be checked by reading one document and nothing else.
-
-These rules also bind the body of every commit message made in this repository. In a commit, the
-subject line stands as the title that rule 1 reads past. The subject line and the trailers are not
-held to these rules, because what a commit message carries is
-`<CORE>/doctrine/governance/commit_format.md`'s. Whether §§ 1.3 to 1.5 bind a commit body as well is
-awaiting the owner in `system/doctrine/writing_bar_open_issues.md`.
 
 1. **The opening says what the document is for.** The first paragraph of prose after the title and
    any header fields says what the document is. It also says what its reader can do with it, or what
@@ -92,6 +91,11 @@ A reader can always tell which of three kinds a sentence is.
 A sentence that is none of the three is not written. Where the author does not know something, the
 document says "not known" and names the check that would find out.
 
+In a commit body, a fact about what that commit changes was checked against the commit itself. It
+names no further source, and the commit's own date is the date it was checked. Any other fact in a
+commit body names its source, and its date where it can change, as above. This reading is proposed and awaiting the owner in
+`system/doctrine/writing_bar_open_issues.md`.
+
 ### 1.5 What this instance's own subject adds
 
 1. **This bar holds a document's own sentences, never what a product shows its users.** A rule that
@@ -133,13 +137,15 @@ document says "not known" and names the check that would find out.
   and ISO 24495-1:2023, *Plain language — Part 1: Governing principles and guidelines*. Rule 2 leaves
   template-fixed headings alone, because what a document must contain is its template's. Source:
   citation.
-- **§ 1.2, commit bodies.** Ground: the owner's answer of 2026-11-17, which says the body of a
+- **§ 1, commit bodies.** Ground: two owner answers of 2026-11-17. The first says the body of a
   commit message is held to the bar's prose rules, because this repository is public and a stranger
-  reads `git log` as much as any file. The answer names the body, so the subject line and the
-  trailers stay out of reach. The line that makes the subject the title for rule 1 is this seat's
-  reading, so that rule can be checked on a commit. The answer names the prose rules, which is
-  § 1.2, so whether §§ 1.3 to 1.5 reach a commit body is asked again in the companion. Source: owner
-  answer, `system/doctrine/trail/writing_bar/cycle-1.md` § 1.1.
+  reads `git log` as much as any file. The second widens that to every rule in §§ 1.2 to 1.5, for the
+  same reason. The answers name the body, so the subject line and the trailers stay out of reach. The
+  line that makes the subject the title for § 1.2 rule 1 is this seat's reading, so that rule can be
+  checked on a commit. In version 1.1.0 this paragraph sat in § 1.2 and reached § 1.2 only. It moved to
+  the top of § 1 because it now reaches four sections, and § 1.2's heading names only one. Source:
+  owner answers, `system/doctrine/trail/writing_bar/cycle-1.md` § 1.1 and
+  `system/doctrine/trail/writing_bar/cycle-2.md` § 1.1.
 - **§ 1.2, rule 4.** Ground: the stranger reader in § 1.1. KensaiApp's own names, many of them
   Japanese words, are the largest decoding cost a stranger meets here. Naming the defining file is
   allowed so that a short document, such as an idea seed on the journey (`<CORE>/docs/michi_agari.md`),
@@ -159,6 +165,12 @@ document says "not known" and names the check that would find out.
   changing fact serves Way 1, so a stranger can line the claim up against git history. The owner
   chose on 2026-11-17 to hold this rule in this instance only, and not to raise it for every
   instance (`system/doctrine/trail/writing_bar/cycle-1.md` § 2.4). Source: citation.
+- **§ 1.4, facts in a commit body.** Ground: the owner's second answer, which puts § 1.4 over every
+  commit body. Read strictly, § 1.4 would fail almost every commit, because a body that says what its
+  commit changed names no file or command. The diff and the date are already part of the commit, so
+  this seat reads them as the source and the date of such a fact. That reading is this seat's call,
+  so it is listed in the companion for the owner to confirm. Source: the Content Manager's call,
+  awaiting the owner in `system/doctrine/writing_bar_open_issues.md` § 2.1.
 - **§ 1.5, rule 1.** Ground: the authoring prompt's rule that this part always yields the rule that
   sets which way the bar points. Source: citation.
 - **§ 1.5, rule 2.** Ground: `system/michi.md` Way 1, which says the halts and the fixes stay as they
