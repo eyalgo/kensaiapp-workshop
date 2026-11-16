@@ -10,6 +10,13 @@
 <img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-0969da?style=flat-square">
 </p>
 
+> **This repository is kensaiapp-workshop**, a KensaiApp instance that runs in public. It shows
+> KensaiApp at work with nothing staged, and it pushes its products' design as far as Claude design
+> goes. It is building **tracker18**, which is tracker17 on a new design system, and an **app to
+> manage KensaiApp from**. KensaiApp itself lives at
+> [eyalgo/kensaiapp](https://github.com/eyalgo/kensaiapp). This instance's identity is in
+> [kensaiapp.md](kensaiapp.md) and its Way in [system/michi.md](system/michi.md).
+
 ### A software factory of AI roles, held to a goal you wrote down.
 
 1. **Finish line:** what done means for your product.
