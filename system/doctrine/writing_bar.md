@@ -1,8 +1,8 @@
 # Writing bar — kensaiapp-workshop
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** Content Manager
-**Version:** 1.2.0 — folds the owner's second answer: every rule in §§ 1.2 to 1.5 now binds the body of a commit message.
+**Version:** 1.2.1 — folds the owner's third answer: the reading of facts in a commit body is confirmed, and the bar is settled.
 
 ## 0. Where this sits
 
@@ -93,8 +93,7 @@ document says "not known" and names the check that would find out.
 
 In a commit body, a fact about what that commit changes was checked against the commit itself. It
 names no further source, and the commit's own date is the date it was checked. Any other fact in a
-commit body names its source, and its date where it can change, as above. This reading is proposed and awaiting the owner in
-`system/doctrine/writing_bar_open_issues.md`.
+commit body names its source, and its date where it can change, as above.
 
 ### 1.5 What this instance's own subject adds
 
@@ -168,9 +167,10 @@ commit body names its source, and its date where it can change, as above. This r
 - **§ 1.4, facts in a commit body.** Ground: the owner's second answer, which puts § 1.4 over every
   commit body. Read strictly, § 1.4 would fail almost every commit, because a body that says what its
   commit changed names no file or command. The diff and the date are already part of the commit, so
-  this seat reads them as the source and the date of such a fact. That reading is this seat's call,
-  so it is listed in the companion for the owner to confirm. Source: the Content Manager's call,
-  awaiting the owner in `system/doctrine/writing_bar_open_issues.md` § 2.1.
+  this seat reads them as the source and the date of such a fact. That reading was this seat's call.
+  The owner confirmed it on 2026-11-17, so the rule's text is unchanged and only its marker as a
+  proposal is gone. Source: the Content Manager's call, confirmed by the owner in
+  `system/doctrine/trail/writing_bar/cycle-3.md` § 2.1.
 - **§ 1.5, rule 1.** Ground: the authoring prompt's rule that this part always yields the rule that
   sets which way the bar points. Source: citation.
 - **§ 1.5, rule 2.** Ground: `system/michi.md` Way 1, which says the halts and the fixes stay as they
