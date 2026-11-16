@@ -2,7 +2,7 @@
 
 **Status:** Draft
 **Owner:** Content Manager
-**Version:** 1.0.0 — the bar's first statement.
+**Version:** 1.1.0 — folds the owner's first answers: the prose rules now bind the body of a commit message.
 
 ## 0. Where this sits
 
@@ -31,6 +31,12 @@ agent can act on shorthand a stranger cannot read. Where the two pull apart, wri
 ### 1.2 The prose rules that reader needs
 
 Each rule can be checked by reading one document and nothing else.
+
+These rules also bind the body of every commit message made in this repository. In a commit, the
+subject line stands as the title that rule 1 reads past. The subject line and the trailers are not
+held to these rules, because what a commit message carries is
+`<CORE>/doctrine/governance/commit_format.md`'s. Whether §§ 1.3 to 1.5 bind a commit body as well is
+awaiting the owner in `system/doctrine/writing_bar_open_issues.md`.
 
 1. **The opening says what the document is for.** The first paragraph of prose after the title and
    any header fields says what the document is. It also says what its reader can do with it, or what
@@ -110,7 +116,9 @@ document says "not known" and names the check that would find out.
 
 - **The domain doctrine adds no wording rule.** `system/doctrine/kensaiapp_doctrine.md` binds no
   wording today, so § 1.5 carries no rule taken from it. The rules in § 1.5 come from the instance's
-  identity and from the Ways it steers by, which `system/michi.md` declares.
+  identity and from the Ways it steers by, which `system/michi.md` declares. The owner confirmed
+  this absence on 2026-11-17 and directed that once the domain doctrine is written, this bar is run
+  again against it.
 
 ## 3. Review notes
 
@@ -125,21 +133,32 @@ document says "not known" and names the check that would find out.
   and ISO 24495-1:2023, *Plain language — Part 1: Governing principles and guidelines*. Rule 2 leaves
   template-fixed headings alone, because what a document must contain is its template's. Source:
   citation.
+- **§ 1.2, commit bodies.** Ground: the owner's answer of 2026-11-17, which says the body of a
+  commit message is held to the bar's prose rules, because this repository is public and a stranger
+  reads `git log` as much as any file. The answer names the body, so the subject line and the
+  trailers stay out of reach. The line that makes the subject the title for rule 1 is this seat's
+  reading, so that rule can be checked on a commit. The answer names the prose rules, which is
+  § 1.2, so whether §§ 1.3 to 1.5 reach a commit body is asked again in the companion. Source: owner
+  answer, `system/doctrine/trail/writing_bar/cycle-1.md` § 1.1.
 - **§ 1.2, rule 4.** Ground: the stranger reader in § 1.1. KensaiApp's own names, many of them
   Japanese words, are the largest decoding cost a stranger meets here. Naming the defining file is
   allowed so that a short document, such as an idea seed on the journey (`<CORE>/docs/michi_agari.md`),
   meets the rule in a few words. Source: citation.
 - **§ 1.2, rule 6.** Ground: the plain-language guidance named above, which asks for short sentences.
-  The 35-word ceiling is this seat's call, because that guidance sets no hard limit. Source: the
-  Content Manager's call.
+  The 35-word ceiling is this seat's call, because that guidance sets no hard limit. The owner
+  confirmed the number on 2026-11-17. Source: the Content Manager's call, confirmed by the owner in
+  `system/doctrine/trail/writing_bar/cycle-1.md` § 2.1.
 - **§ 1.3, the binding words.** Ground: the requirement vocabulary of IETF RFC 2119 and RFC 8174,
   written in plain terms. This bar departs from RFC 8174 on one point: the words bind in lower case.
   That is because this instance's documents, and the shared rules under `core/` they sit beside,
-  already write their requirements in lower case. Source: citation.
+  already write their requirements in lower case. The owner chose on 2026-11-17 to hold this rule
+  in this instance only, and not to raise it for every instance
+  (`system/doctrine/trail/writing_bar/cycle-1.md` § 2.3). Source: citation.
 - **§ 1.4, the three kinds of claim.** Ground: the writing craft this seat holds. A reader who cannot
   tell a checked fact from an inference is misled without anything false being said. The date on a
-  changing fact serves Way 1, so a stranger can line the claim up against git history. Source:
-  citation.
+  changing fact serves Way 1, so a stranger can line the claim up against git history. The owner
+  chose on 2026-11-17 to hold this rule in this instance only, and not to raise it for every
+  instance (`system/doctrine/trail/writing_bar/cycle-1.md` § 2.4). Source: citation.
 - **§ 1.5, rule 1.** Ground: the authoring prompt's rule that this part always yields the rule that
   sets which way the bar points. Source: citation.
 - **§ 1.5, rule 2.** Ground: `system/michi.md` Way 1, which says the halts and the fixes stay as they
