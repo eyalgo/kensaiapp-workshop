@@ -1,32 +1,33 @@
-# Finding — the structure map describes the writing-bar companion wrongly
+# Finding — the structure map describes the writing-bar companion wrongly, 2026-11-16
 
-The structure map's entry for the writing-bar templates says two things the template and the
-authoring prompt contradict. This finding names both, so whoever updates the shared rules can fix the
-entry.
+*Found by this instance's first `kensaiapp-writing-bar` run. A finding is never the repair
+(`core/doctrine/governance/found_while_walking.md`).*
 
-**Where:** `core/doctrine/setup/kensaiapp_structure.md` § *Templates layer*, the paragraph headed "The
-instance's **writing bar**". The same text is in this instance's `core/` and in the pinned copy the
-run read through `<CORE>`. Checked 2026-11-16.
+## Where
 
-**Found by:** the Content Manager, during the first run of the `kensaiapp-writing-bar` skill here.
+`core/doctrine/setup/kensaiapp_structure.md` § *Templates layer*, the paragraph headed "The
+instance's **writing bar**" (`:1848-1855` at `6b5e395`).
 
 ## What is wrong
 
-1. **The entry says the companion's first section carries the whole bar for the owner to confirm.**
-   The companion template, `core/templates/writing-bar-templates/writing_bar_open_issues_template.md`
-   at version 4.4.0, has § 1 *Open issues* and § 2 *Choices to confirm*, numbered like every sibling
-   companion. The authoring prompt, `kensaiapp-writing-bar/prompts/rich.md` at version 4.2.5, says in
-   § *What goes to the owner instead of being settled* that the bar is not itself a question. The
-   skill's own § *Step 2* says the bar is never an item in the companion.
-2. **The entry says "Two shapes, and a run lands both".** The skill writes the companion only where
-   something is unresolved, and a first run with nothing unresolved writes none (`SKILL.md`
-   § *Step 2*). So a run lands the bar every time and the companion only some of the time.
+1. **The entry says the companion's first section "carries the whole bar for the owner to confirm in
+   one place".** The companion template,
+   `core/templates/writing-bar-templates/writing_bar_open_issues_template.md` at version 4.4.0, has
+   § 1 *Open issues* and § 2 *Choices to confirm*, numbered like every sibling companion. The
+   authoring prompt, `skills/content-manager/.claude/skills/kensaiapp-writing-bar/prompts/rich.md` at
+   version 4.2.5, says "The bar you wrote is not itself a question" (`:250`). The skill says the bar
+   "is never an item in it" (`SKILL.md:188-190`).
+2. **The entry says "Two shapes, and a run lands both".** The skill writes the companion "only where
+   something is unresolved", and a first round with nothing unresolved writes none
+   (`SKILL.md:188-190`). A run lands the bar every time and the companion only some of the time.
+
+## Why it matters
 
 A run that took the entry at its word would put the whole bar into the companion, and the owner would
-be asked to confirm what the bar already states.
+be asked to confirm what the bar already states. The entry is also the one place that justifies the
+companion having its own template, and the reason it gives is no longer true.
 
 ## Not repaired here
 
-This instance's `core/` is a copy of the public KensaiApp release, and a local edit to it would be
-overwritten by the next release. The fix belongs in the public KensaiApp's `core/`. This run filed the
-finding and changed nothing under `core/`.
+The repair is the entry's two sentences: what the companion carries, and when a run lands it. Whether
+the companion still needs its own template once that reason goes is the structure map's call.
