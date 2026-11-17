@@ -43,7 +43,7 @@ None. Every question the run met had an answer it could draft, so each is a choi
   14 exclusions and 41 Examples rows would be copied in from tracker17's FDR, with their trace tags
   rewritten to tracker18's section numbers. The carry table and RN-1, RN-2 and RN-5 would go. The new
   rules R-132 to R-199 would keep their IDs. PD-5 would drop its sentence about tracker17's FDR.
-- **Confirm or override:**
+- **Confirm or override:** confirm. The pin holds at its source: tracker17's FDR is Settled at version 8 and was written from tracker17's PRD at version 9, SRS at version 8 and SDD at version 23, the versions tracker18's SRS § 3.1 and SDD § 4 carry. The counts hold too: 124 rules, 11 product decisions, 14 exclusions and 41 Examples rows. No carried rule depends on a tracker17 SDD entry that tracker18 changed, other than R-119 to R-123, which are not carried. The owner already confirmed this way of carrying for the SRS (SRS RN-1), and a stopped tracker17 keeps its product folder where it is, so the reference does not break. Reasoning: `products/tracker18/docs/trail/fdr/self_answer-1.md` § 2.1.
 
 ### 2.2 Make "tracker18 imports no code from tracker17" a product decision
 
@@ -59,7 +59,7 @@ None. Every question the run met had an answer it could draft, so each is a choi
 - **If overridden:** PD-20 is removed, and RN-13 keeps only PD-19. RN-15's drop-line for SDD § 9
   then lists TO-5 with TO-1, TO-3, TO-7 and TO-8, as changing nothing an operator sees. No rule,
   exclusion or example moves.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. PD-20 covers what tracker18 imports and runs as part of itself. It does not cover starting tracker17 as a separate program beside tracker18, which is how R-133 and R-135 are checked (SRS AC-22's owner run-through), and the fold should say so in PD-20 or RN-13, so that a later reader does not take that check as a breach. The draft's reasons hold. There is one more: PD-5 already says a change to tracker17's documents reaches tracker18 only when tracker18's own documents say so, and PD-20 is the same promise for code. Reasoning: `products/tracker18/docs/trail/fdr/self_answer-1.md` § 2.2.
 
 ### 2.3 What the FDR says about running the end-to-end tests on Linux
 
@@ -77,7 +77,7 @@ None. Every question the run met had an answer it could draft, so each is a choi
   tracker17's R-120 did, and PD-8 says the end-to-end tests run only there. The SDD's RT-4 would then
   need the same list, through the CTO's `product-sdd` run. If Linux should not be supported at all,
   PD-8 names macOS alone, and OOS-13 widens to every system but macOS. R-139 stays either way.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. The FDR names no Linux list until the SDD gives one, and dropping Linux would break tracker17's carried R-10 and the PRD's "exactly tracker17's features and rules". The SDD gap the draft names now has a home: this run opened `products/tracker18/docs/SDD_open_issues.md` § 2.1 for the CTO. If that round names a list, a later `product-fdr` run adds the rule. Reasoning: `products/tracker18/docs/trail/fdr/self_answer-1.md` § 2.3.
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 
