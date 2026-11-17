@@ -311,10 +311,10 @@ components:
 
 # DESIGN — tracker18
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CDO
-**Version:** 1 — first authoring, from UXD version 2. It carries the tracker18 design system's tokens as they stand, adapts its stage to a board of any length, keeps the lead colour to one control per view, and changes four effect strengths so text keeps its contrast while an effect plays.
-**Inputs read:** UXD Settled (version 2) · UXD trail cycle 1 (answered round, no Status line) · UXD self-answer report 1, PRD trail cycles 1–3 and SRS trail cycles 1–2 (answered rounds, no Status line; searched for the design calls they settle) · PRD Settled (version 3) · SRS Settled (version 3) (a sibling; read for collisions, not a source) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · visual_direction Settled (version 2) · visual_restrictions Settled (version 2) · tracker17 UXD Settled (version 12) (UX-A2 and UX-A6 only, carried by the UXD) · tracker18 design system no Status line (reference material)
+**Version:** 2 — the owner's six answers folded in (`products/tracker18/docs/trail/design/cycle-1.md`): the stage, the colour rules, the display controls' placement, the ambient ground and the four-lane breakpoint are confirmed; a slab's turn toward the pointer never sets its text steeper than `tilt-rest`; the cancel move is a quiet move button at rest that fills with alarm on hover and focus, and the danger kind goes on the confirming control of its in-place confirmation; "in view when the page opens" is met at the page's top, and a position the browser restores is left alone; on Not found and the unreadable-data page the lights fill the page below the header, and the summary's empty state takes none; every row inside a slab wraps, and nothing is shrunk or cut off. At 1: first authoring, from UXD version 2. It carries the tracker18 design system's tokens as they stand, adapts its stage to a board of any length, keeps the lead colour to one control per view, and changes four effect strengths so text keeps its contrast while an effect plays.
+**Inputs read:** UXD Settled (version 2) · DESIGN trail cycle 1 and self-answer report 1 (answered round, no Status line) · UXD trail cycle 1 (answered round, no Status line) · UXD self-answer report 1, PRD trail cycles 1–3 and SRS trail cycles 1–2 (answered rounds, no Status line; searched for the design calls they settle) · PRD Settled (version 3) · SRS Settled (version 3) (a sibling; read for collisions, not a source) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · visual_direction Settled (version 2) · visual_restrictions Settled (version 2) · tracker17 UXD Settled (version 12) (UX-A2 and UX-A6 only, carried by the UXD) · tracker18 design system no Status line (reference material)
 
 > The design language is the visual source of truth: the tokens are normative, the prose says
 > how to apply them. It is authored off the UXD's § Design-System Direction — that section names
@@ -475,6 +475,10 @@ so they never sit over content. They are not fixed or sticky, so they scroll awa
 the header does. When the header cannot fit them on its row, they drop to a row of their own
 directly under it, still above the content and still last in the source. Tab and assistive
 technology reach them after the page's content, and the eye finds them at the top of every page.
+"In view when the page opens" is met when a page opens at its top. When the browser reopens a page
+at a scroll position it kept, on Back, Forward or reload, the controls are up with the header and
+come into view when the operator scrolls up. The page never forces a scroll to the top, because the
+browser's back, forward and reload must work as the browser makes them (UXD § 4).
 The unreadable-data page has no display controls.
 
 **Gutters.** The page's side margin is `{spacing.space-12}` from a 1024px window up,
@@ -507,17 +511,28 @@ no element that takes focus.
 - **No-match and no-tasks states** replace the whole board, lanes and floor included, with their
   message and their control in the 720px column.
 
-**The slab's own layout**, top to bottom: the title link; one attribute line of status chip,
+**The slab's own layout**, top to bottom: the title link; the attribute line of status chip,
 priority word, assignee or "unassigned", and due date with "Overdue" when it applies; the task's
-labels, which wrap; then the move buttons, side by side with `{spacing.space-2}` between them. On
-All tasks, the project's name sits above the title as a link in `{typography.meta}`. Every attribute
-is shown at rest. Nothing waits for a hover.
+labels; then the move buttons, in a row with `{spacing.space-2}` between them. On All tasks, the
+project's name sits above the title as a link in `{typography.meta}`. Every attribute is shown at
+rest. Nothing waits for a hover.
+
+**Every row inside a slab wraps, and nothing is shrunk or cut off.** At the four-lane breakpoint a
+slab's inside is 210px, which does not hold its moves on one row: a `todo` slab's two moves come to
+about 240px, and an `in-progress` slab's three to about 255px. So the move buttons wrap onto a
+further row, `{spacing.space-2}` below, each kept 44px tall with its whole word. The attribute line
+and the labels wrap the same way, and the title wraps, at any character when a word is longer than
+the slab. No text is truncated, ellipsed or scaled down to fit.
 
 **Where the ambient ground goes.** Only in a sparse, invitation-shaped place: the glass panel of the
 first-run state on Projects, the "no tasks yet" state of a project, and the "no tasks anywhere"
-state of All tasks, and the whole of the Not found page and the unreadable-data page. On an
-invitation the ground is contained to the panel's own box, and the form the invitation points to
-sits under the panel, outside it. On the unreadable-data page its lights hold still. It never sits
+state of All tasks, and the Not found page and the unreadable-data page. On an invitation the ground
+is contained to the panel's own box, and the form the invitation points to sits under the panel,
+outside it. On Not found and the unreadable-data page the lights fill the page below the header,
+where the page has one. The header's text, and the display controls on Not found, stay on the plain
+ground, so the only text over the lights is text on glass. On the unreadable-data page its lights
+hold still. The project summary's empty state takes no ambient ground, though it invites a first
+task: its plate of towers is its content and already its one long motion. The ground never sits
 behind a board, a list, a form, a comment or a filter.
 
 ## Elevation & Depth
@@ -541,7 +556,7 @@ Urgent work rides higher, and finished work sinks. Depth is `translateZ` inside 
 | `persp-stage` | 1400px | The board's floor and every slab on it |
 | `persp-far` | 2400px | An entering page group |
 | `tilt-rest` | 14deg | The stage's resting angle, and the steepest angle text ever rests at |
-| `tilt-reach` | 8deg | The most the stage turns toward the pointer |
+| `tilt-reach` | 8deg | The most the floor turns toward the pointer |
 | `tilt-card` | 10deg | The most the pointer tips a slab |
 | `tilt-drama` | 32deg | The start angle of an entrance, never a resting angle |
 
@@ -568,9 +583,13 @@ shrink their text. So the stage is built in two parts:
   pointer, and it hands back to the sway when the pointer leaves. It sits behind every slab and every
   plate, takes no pointer events, and carries no text.
 - **The angle** is the same tilt applied to each slab on its own, about its own centre, under its
-  own `persp-stage`. Every slab rests at `tilt-rest` and follows the floor's turn toward the pointer.
-  It does not follow the sway, so no text moves while the operator reads. Because each slab carries
-  the angle by itself, the hundredth slab looks exactly like the first.
+  own `persp-stage`. Every slab rests at `tilt-rest` and follows the floor's turn toward the pointer,
+  but only flatter or sideways: its angle away from flat, the angle between its face and the screen,
+  never passes `tilt-rest`. Where the floor turns further, the slab stops at `tilt-rest`, and a
+  sideways turn takes back that much of the slab's tilt. The floor carries no text, so it still
+  turns the full `tilt-reach` either way. A slab does not follow the sway, so no text moves while the
+  operator reads. Because each slab carries the angle by itself, the hundredth slab looks exactly
+  like the first.
 
 When the board is one column, both parts flatten to 0 degrees, and depth is carried by shadow and
 thickness alone.
@@ -721,15 +740,22 @@ matter. Every pair named there holds 4.5:1 or better in both themes (RN-11).
 `button-danger`) is for page and form actions. The 44px size is for actions on a slab (`button-move`,
 `button-move-cancel`). Nothing a pointer presses is under 44px tall. On hover and focus a button
 glows: primary with `glow-flare`, secondary and move with `glow-ion` and an ion border, danger with
-`glow-alarm`. Hovering fills a danger button with alarm (`button-danger-hover`,
-`button-move-cancel-hover`). A press scales the button to 0.96 and sends a ripple from where it was
+`glow-alarm`. Hovering fills a danger button with alarm (`button-danger-hover`), and so does a slab's
+cancel move (`button-move-cancel-hover`, below). A press scales the button to 0.96 and sends a ripple from where it was
 pressed. The button leans a few pixels toward the pointer and springs back when it leaves. The
 primary button runs one sheen sweep per hover. A label says what happens, in words `CONTENT.md`
 sets.
 
 **The move buttons on a slab.** Every move the task's status allows is a button on its slab,
-shown at rest. A move to `cancelled` is `button-move-cancel`. Every other move is `button-move`. A
-`done` or `cancelled` slab has no move buttons, and nothing anywhere offers to reopen a task.
+shown at rest. Every move, the move to `cancelled` included, is `button-move` at rest, and the
+cancel move is told apart by its word. On hover and focus the cancel move fills with alarm
+(`button-move-cancel-hover`) and glows with `glow-alarm`; every other move glows with `glow-ion`. So
+at rest a board carries alarm only where a task is overdue. The first press on the cancel move
+changes nothing: it opens the in-place confirmation tracker17's UX-I2 sets, in the cancel move's
+place on the slab. Its confirming control, the press that actually cancels, is `button-move-cancel`,
+the danger kind. Its back-out control is `button-move`. Both wrap as every row inside a slab does
+(§ Layout). A move to `done` takes effect on the first press and stays `button-move`. A `done` or
+`cancelled` slab has no move buttons, and nothing anywhere offers to reopen a task.
 
 **The slab** (`slab`, `slab-meta`, `slab-thickness`) carries a task's title as a link, then its
 attributes in `slab-meta`, its labels as `task-label` tags, and its moves. It rests at its priority's
@@ -802,7 +828,10 @@ its word and `aria-current="page"`.
 - Don't load a font, an image, a script or anything else from outside the machine.
 - Don't offer "Reopen", a sign-in screen, a hero or a cover. The design system shows them, and
   tracker18 has none.
-- Don't set text on the stage's floor, in a gradient, or at an angle steeper than `tilt-rest`.
+- Don't set text on the stage's floor, in a gradient, or at an angle steeper than `tilt-rest`, at
+  rest or while the pointer turns the stage.
+- Don't put an alarm fill or an alarm border on a slab's move button at rest. On a board at rest,
+  alarm belongs to overdue.
 - Don't put the ambient ground behind a board, a list, a form, a comment or a filter.
 - Don't let any motion that runs past five seconds play without the pause control stilling it, and
   don't let anything move except by a fade when the machine asks for reduced motion.
@@ -848,18 +877,29 @@ its word and `aria-current="page"`.
   at rest to be readable. The design system's Stage preview is one
   short scene and never meets this. The sway moves the floor only, so no text moves while the
   operator reads. That keeps the design system's rule that ambient motion stays behind content, and
-  UX-I15's rule that the overdue breath is the one long motion in front of a board. This is a
-  choice to confirm (companion § 2.1). *(re: § Elevation & Depth, the stage; source: derivation from
-  UXD § 9, UX-I12, UX-I15 and the design system's `components/Stage/README.md`)*
-- **RN-5:** Slabs carry no flare. Forward moves are `button-move` and the cancel move is
-  `button-move-cancel` — *because* the design system's Button rule is "One primary button per view.
-  It is the only flare fill on the screen", while its TaskSlab and LaneMove previews put a flare
-  button on every slab. A board of fifty tasks would carry fifty lead buttons, and the add-task
-  button would stop standing out. The rule is the design system's stated intent, and the previews
-  show one slab alone. The cancel move takes the danger kind because a move to `cancelled` cannot be
-  undone (UX-F4, carried). This is a choice to confirm (companion § 2.2). *(re: `button-move`,
-  `button-move-cancel`; source: brand asset, `components/Button/README.md` against
-  `components/TaskSlab/preview.html`; UX-I1)*
+  UX-I15's rule that the overdue breath is the one long motion in front of a board. The owner
+  confirmed this, and added that a slab's turn toward the pointer never sets its text steeper than
+  `tilt-rest`: the design system's Stage preview turns its angle between 9 and 19 degrees with the
+  pointer, and a slab copying that would set its text at up to 19, which § Typography and the design
+  system's own "Text never rests beyond `tilt-rest`" forbid. The floor carries no text and keeps the
+  full `tilt-reach`. *(re: § Elevation & Depth, the stage; source: owner answer,
+  `products/tracker18/docs/trail/design/cycle-1.md` § 2.1; derivation from UXD § 9, UX-I12, UX-I15
+  and the design system's `components/Stage/README.md` and `components/Stage/preview.html`)*
+- **RN-5:** Slabs carry no flare. Every move on a slab is `button-move` at rest, the cancel move
+  included; the cancel move fills with alarm on hover and focus, and `button-move-cancel` is the
+  confirming control of its in-place confirmation — *because* the design system's Button rule is
+  "One primary button per view. It is the only flare fill on the screen", while its TaskSlab and
+  LaneMove previews put a flare button on every slab. A board of fifty tasks would carry fifty lead
+  buttons, and the add-task button would stop standing out. The rule is the design system's stated
+  intent, and the previews show one slab alone. The first draft gave the cancel move the danger kind
+  at rest because a move to `cancelled` cannot be undone. The owner overrode that half: a move to
+  `done` cannot be undone either, and what sets `cancelled` apart is tracker17's UX-I2, under which
+  its first press only opens a confirmation and the confirming press is the one that cancels. A
+  danger button at rest on every open slab would put alarm all over the board and weaken the overdue
+  border, the one alarm the operator must see at a glance. *(re: `button-move`,
+  `button-move-cancel`, `button-move-cancel-hover`; source: owner answer,
+  `products/tracker18/docs/trail/design/cycle-1.md` § 2.2; brand asset, `components/Button/README.md`
+  against `components/TaskSlab/preview.html`; UX-I1, UX-I2 and UX-F4, carried)*
 - **RN-6:** The design system's 72px `display-xl` level is not carried — *because* its one use is "one
   hero line", and tracker18 has no hero, cover or landing page (UXD § 10). A level nothing uses would
   be a value with no consequence. Unbounded 800, which only that level used, is not shipped either.
@@ -871,9 +911,10 @@ its word and `aria-current="page"`.
   border to "critical" in error, and settled it on overdue (`products/tracker18/docs/trail/prd/cycle-3.md`
   § 2.1). The three uncoloured towers take `{colors.ink-muted}`, the colour the design system gives
   the `todo` ring. It is neither a state colour nor an accent, and it holds at least 6.5:1 against
-  the ground in both themes. UXD UX-F6 left that colour to this document. Both are a choice to
-  confirm (companion § 2.3). *(re: `slab-meta`, `tower-neutral`; source: UX-F6, UX-A4; brand asset,
-  `README.md` § Colour, `components/TaskSlab/preview.html`)*
+  the ground in both themes. UXD UX-F6 left that colour to this document. The owner confirmed both.
+  *(re: `slab-meta`, `tower-neutral`; source: owner answer,
+  `products/tracker18/docs/trail/design/cycle-1.md` § 2.3; UX-F6, UX-A4; brand asset, `README.md`
+  § Colour, `components/TaskSlab/preview.html`)*
 - **RN-8:** The display controls are last in the page's source and drawn at the right end of the
   header row, not fixed — *because* UX-I14 asks for three things at once: in view when the page
   opens, last in the reading and Tab order with no override, and never fixed over content or a
@@ -881,9 +922,13 @@ its word and `aria-current="page"`.
   only a grid placement puts a source-last element there without fixing it. The cost is that a
   keyboard user's focus jumps from the end of the content back to the top of the page. WCAG 2.2's
   focus-order criterion allows this when the order keeps its meaning, and the UXD's answered round
-  accepted the same kind of jump between stacked lanes. This is a choice to confirm (companion
-  § 2.4). *(re: § Layout, the page; source: UX-I14, RN-6 of the UXD;
-  `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.6)*
+  accepted focus crossing between lanes, the same kind of jump. The owner confirmed this, and added
+  that "in view when the page opens" is met when a page opens at its top: a page the browser reopens
+  at a kept scroll position is left there, because forcing a scroll to the top would break Back,
+  Forward and reload, which UXD § 4 requires to work as the browser makes them. *(re: § Layout, the
+  page; source: owner answer, `products/tracker18/docs/trail/design/cycle-1.md` § 2.4; UX-I14, RN-6
+  of the UXD; `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.6 for the display controls and § 2.3
+  for focus crossing between lanes)*
 - **RN-9:** A closed slab fades its surface, border and thickness to 70 percent, and not its text —
   *because* the design system fades the whole slab, and at 70 percent `{colors.ink-muted}` drops to
   3.63:1 in Day, under the 4.5:1 floor. With the text kept whole it holds 7.10:1 in Day and 7.89:1
@@ -916,20 +961,33 @@ its word and `aria-current="page"`.
   page, and holds still on the last — *because* UXD § 9 keeps it from behind a form or a long list,
   and the design system says it "is for sparse screens". Those are tracker18's sparse places. The
   first-run, no-tasks-yet and no-tasks-anywhere states each pair an invitation with a form, so the
-  ground is held to the invitation's own box and the form sits outside it. The design system also
-  suggests it for a sign-in screen and a hero, which tracker18 does not have. UX-F11 holds its
-  lights still on the unreadable-data page, which carries no pause control. This is a choice to
-  confirm (companion § 2.5). *(re: § Layout, the ambient ground; source: UXD § 9, UX-F11, RN-8 of
-  the UXD; brand asset, `components/Aurora/README.md`)*
+  ground is held to the invitation's own box and the form sits outside it. The design system names
+  three other uses: "the sign-in screen, a hero, and behind a stage". tracker18 has no sign-in screen
+  and no hero. Behind a stage is left out because a board is a long list of up to 1,000 slabs with a
+  filter form on it, which UXD § 9 and the design system's own "Do not put Aurora behind a dense list
+  or a form" both rule out. UX-F11 holds its lights still on the unreadable-data page, which carries
+  no pause control. The owner confirmed the list and added two cases. On Not found and the
+  unreadable-data page the lights fill the page below the header, so the header's text and the
+  display controls stay on the plain ground and the only text over the lights is on glass, where
+  UX-A12 can be met without measuring header text against moving light. The project summary's empty
+  state takes none: its plate of towers is its content and already its one long motion. *(re:
+  § Layout, the ambient ground; source: owner answer, `products/tracker18/docs/trail/design/cycle-1.md`
+  § 2.5; UXD § 9, UX-F11, UX-A12, UX-S5, RN-8 of the UXD; brand asset, `components/Aurora/README.md`)*
 - **RN-13:** The board shows four lanes from a 1040px board width, one stacked column below, and the
-  stage flattens in that column — *because* four lanes need room for a slab's title, attribute line
-  and two 44px move buttons side by side. At 1040px each lane is 242px wide. A 1280px window leaves a
-  1184px board, so four lanes hold up to about 113% zoom. UX-A7 allows the stage to flatten where the
-  lanes stack. The stacking uses `order`, which keeps the source order the board's sort (UX-I6). Rows
-  across lanes share a height in the four-lane layout, which leaves space under a short slab. That
-  is the cost of keeping the source in sort order without script that places each slab by hand.
-  This is a choice to confirm (companion § 2.6). *(re: § Layout, the board; source: UX-I6, UX-A7,
-  UX-S4)*
+  stage flattens in that column — *because* at 1040px each lane is 242px wide, room for a slab's
+  title and its rows once they wrap. A 1280px window leaves a 1184px board, so four lanes hold up to
+  about 113% zoom. UX-A7 allows the stage to flatten where the lanes stack. The stacking uses
+  `order`, which keeps the source order the board's sort (UX-I6). Rows across lanes share a height in
+  the four-lane layout, which leaves space under a short slab. That is the cost of keeping the source
+  in sort order without script that places each slab by hand. The first draft said a lane must fit
+  two 44px move buttons side by side. The owner confirmed the breakpoint and corrected that: a slab's
+  inside at 1040px is 210px, and a `todo` slab's two moves come to about 240px and an `in-progress`
+  slab's three to about 255px (estimated from `button-sm`'s size with tracker17's move words, not
+  measured in a browser). So every row inside a slab wraps, and nothing is shrunk or cut off. Lanes
+  wide enough for three buttons in a row would need a board of about 1,230px, more than a 1280px
+  window gives at 100% zoom. *(re: § Layout, the board and the slab's own layout; source: owner
+  answer, `products/tracker18/docs/trail/design/cycle-1.md` § 2.6; UX-I6, UX-A7, UX-S4; tracker17's
+  PRD, Status workflow, carried)*
 - **RN-14:** On a board the `in-progress` arc holds still, and turns only on the task page — *because*
   UX-I15 makes the overdue breath the one long motion in front of a board's content, and the design
   system's rule is "One loop per view in the foreground. The overdue pulse is the standing one". A
