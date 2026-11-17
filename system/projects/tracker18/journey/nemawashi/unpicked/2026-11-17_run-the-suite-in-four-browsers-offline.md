@@ -13,6 +13,8 @@ that cannot be reached costs one seed, not four.
 Serves the Way `design-to-the-edge`: the showcase has to be shown in every released browser, and this is
 where that is first proved; also `show-it-real`, since a stranger can rerun it.
 
+Divergence from the proposal (owner's instruction, 2026-11-17): `four-browser-harness` gains a bar that puts the end-to-end run back into the project card's Test command, which commit 3ccd947 cut because pytest exits 5 on a `tests/e2e/` that holds no test (`docs/findings/2026-11-17_the-card-gates-on-a-test-folder-no-test-has-reached.md`). It sits on that station, not on a station of its own, because that station's release-line bar can only be checked by a run that collects a test in `tests/e2e/`, so it is where the folder first holds one, and a station that only edited the card would deliver nothing on its own.
+
 ## Source
 
 Cut from `products/tracker18/docs/SDD.md` § 6 slice `first-board` (*Command*: "Both suites pass, in all four
@@ -25,7 +27,7 @@ request-address check). Existing e2e layout to copy from: `products/tracker17/te
 ## Stations — dynamic checklist
 
 - [ ] drivers-and-pins — `selenium` pinned in the `dev` group and locked; `tests/e2e/fetch_drivers.py`; the harness sets `SE_OFFLINE` for its own process; the driver cache is the machine's
-- [ ] four-browser-harness — one e2e fixture that starts the tracker and drives each of the four browsers; a missing browser fails with a plain message; one release line per browser
+- [ ] four-browser-harness — one e2e fixture that starts the tracker and drives each of the four browsers; a missing browser fails with a plain message; one release line per browser; the project card's **Test command** (`system/projects/tracker18/project.md`) again ends with `&& uv run --locked --project products/tracker18 pytest products/tracker18/tests/e2e/`, and the whole command exits 0
 - [ ] carried-e2e-through-browsers — tracker17's e2e tests that apply (first project, tasks, start command, unreadable data) run in all four browsers and pass
 - [ ] network-off-run — the same suite passes with the network off; every resource a page fetched is at the tracker's address (SRS AC-11)
 - [ ] setup-text — README gains the browser prerequisites, `safaridriver --enable`, the Linux bound with its source and date, and the suite commands (SDD § 6 `first-board` *Artifact*)
