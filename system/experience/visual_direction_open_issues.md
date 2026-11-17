@@ -35,7 +35,7 @@ the document waits on an answer.
 - **If overridden:** the line drops to `may be replaced` or to no marker. A future product, such as
   a plain internal tool, could then ship a flat design without departing from this instance's
   direction.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** Confirm. — owner, 2026-11-17
 
 ### 2.2 No shared colour, type, spacing, shape or component values
 - **Reason recorded in the document:** no owner statement names a shared value. Way 2 asks each
@@ -44,4 +44,4 @@ the document waits on an answer.
 - **If overridden:** every product inherits the stated values, for example one palette or one type
   family across the instance. Each product's own design language would then start from them, and
   a value marked `binds` could not be replaced there.
-- **Confirm or override:** <"confirm", or "override: state it, because <…>">
+- **Confirm or override:** Confirm. — owner, 2026-11-17

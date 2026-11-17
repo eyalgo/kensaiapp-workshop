@@ -32,7 +32,7 @@
 - **What was searched:** `system/doctrine/` (no accessibility rule, checked 2026-11-17),
   `kensaiapp.md` § What this is about, and `system/michi.md`. Way 2 says a person can still see and
   use the product, but it names no standard.
-- **Answer:** <the owner fills this in>
+- **Answer:** Yes. Every product here meets WCAG 2.2 at Level AA. — owner, 2026-11-17
 
 ### 1.2 Must every product honour a person's reduced-motion setting?
 - **Why it matters:** Way 2 asks for motion and 3D pushed as far as they go, and heavy motion can
@@ -42,7 +42,7 @@
   2.2 places this at Level AAA (2.3.3), so a Level AA answer to § 1.1 would not ground it. Without an
   answer, the fence says nothing about reduced motion.
 - **What was searched:** the same three places as § 1.1. None of them mentions reduced motion.
-- **Answer:** <the owner fills this in>
+- **Answer:** Yes. Every product honours the reduced-motion setting, as the proposed entry `reduced-motion-honoured` states it. — owner, 2026-11-17
 
 ## 2. Choices to confirm
 
@@ -56,4 +56,4 @@
 - **If overridden:** the entry leaves the fence, and so does its row in
   `system/experience/visual_voice_contract.md`. The verbal half then owes no counterpart entry. A
   product could then signal success or failure with a glow alone.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** Confirm. — owner, 2026-11-17
