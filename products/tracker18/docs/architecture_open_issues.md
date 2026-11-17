@@ -70,7 +70,7 @@
   by the 55 carried entries, written out. To carry nothing, the rule core, the saved data and the
   history rules have no record in tracker18, and the forbidden imports bind nothing until written
   again.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with two additions. (1) Pin tracker17's decision log to a commit as well as a date: it binds as it stands at `da7d9b4`, the last commit to touch `products/tracker17/docs/adr/` (2026-11-06), so a reader resolves the pin with one git command and a commit landing later on 2026-11-17 cannot blur it. The constraint set is already pinned by its version, 33. (2) One carried entry states a check that is false in tracker18. tracker17's QC-63 says its layer-5 history tests prove "the build the pinned library installs, Chromium 158.0.8127.18 under `playwright==1.65.1`". The carry rule reads a carried entry's check as tracker18's, and tracker18's layer 5 drives the four released browsers through Selenium (ADR-0005; § 9). The carry rule should say that where a carried entry names the browser or the library its layer-5 check drives, that name is tracker17's measured result and tracker18's layer 5 is § 9's. One sentence there covers QC-63 and any entry like it, which restating QC-63 alone would not. The counts hold at the source: 16 records, 10 accepted, 6 superseded, and 64 entries at version 33. Reasoning: `products/tracker18/docs/trail/architecture/self_answer-1.md` § 2.1.
 
 ### 2.2 The one script, `motion.js`, gets no Node check — the four browsers test it
 - **Lands in:** both — `adr/0003-run-one-bounded-script-in-every-page.md` (its reconstructed half),
@@ -89,7 +89,7 @@
 - **If overridden:** Node joins the suite's prerequisites (an SDD § 4 RT-4 change, and the setup
   instructions), `node --check web/surface/motion.js` joins § 10 as a suite row, and ADR-0003 is
   superseded by a record that drops its last alternative.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. The draft's reason holds for `node --test`: the JavaScript packet's suite runs under Node with no browser runtime in scope, so it cannot reach what `motion.js` does in a page. For `node --check` the reason holds through one path only, and the records should name it. A `motion.js` that fails to parse leaves every page whole, as ADR-0003 designs it, so most end-to-end tests still pass. What catches it is a test that relies on one of the script's jobs, and the one that does so in every browser, Firefox included, is QC-84's test that a pointer press leaves the pressed slab carrying the departing mark. § 9 and ADR-0003's consequences should say that this test is what catches a parse error, so a change that drops or narrows it knows it removes the catch. While § 1.1 stays open, the Chrome, Edge and Firefox legs are expected to fail under the gate tool before they start, so there the gate catches a parse error only if the Safari leg runs. The SDD needs no change: it pins pytest, ruff, mypy and `selenium` and no Node (SDD § 4 RT-4), and confirming reads it as it stands. Reasoning: `products/tracker18/docs/trail/architecture/self_answer-1.md` § 2.2.
 
 ### 2.3 Behave scenarios reach tracker18 through the browser, by way of the starter's Playwright Chromium
 - **Lands in:** `nfdr.md` § 9, the `**Behave way in:**` line, and RN-6
@@ -105,7 +105,7 @@
 - **If overridden:** `server` would reach tracker18's pages over HTTP, through `httpx`, with no
   browser at all. It would see every word and control on a page, but no motion, theme-following or
   font. Only the way-in line and RN-6 change.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one correction to § 9. `behave` follows the owner's first criterion, and `browser` is the one way in that reaches what tracker18 adds. But § 9 says layer 7 "has no producer: no stage writes scenarios and no `Test command:` runs them, so a failing scenario fails no gate", and that QA is not a step in this product's chain. Once the project card reads `**Behave:** behave`, both are false. The chain's QA step writes and commits scenarios for every change whose spec reads `**Behaviour:** changing`, and the close runs every scenario under `.behave` and stops the change before its seal on a red scenario or on no report (`<CORE>/doctrine/flow/development_flow.md`, Stage 1a and the close). § 9 should say so, and should say that each scenario runs in the headless Chromium the starter needs installed once per machine with `uv run --locked playwright install chromium`, beside the four released browsers. A Behave pass then gates every change's seal and still says nothing about the four-browser bar, which only layer 5 holds. The project card's `**Behave:**` line, which still carries both forms, takes `behave`; that is `product-card`'s to write. Reasoning: `products/tracker18/docs/trail/architecture/self_answer-1.md` § 2.3.
 
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
