@@ -32,10 +32,10 @@
 - **If overridden:** The seventh check comes out of `wcag-2-2-aa` in `voice_restrictions.md`. The
   visual entry `motion-can-pause` then points at words that name no control label, and the visual half
   would need a second pass to change that sentence. No contract row moves, because the slug stays.
-- **Confirm or override:** 
+- **Confirm or override:** Confirm. — owner, 2026-11-17
 
 ### 2.2 Is a brand voice left unfenced?
 - **Reason recorded in the document:** Brand voice, humour, formality and second person are marked
   `n/a` in § 3. No owner statement, regulator or standard limits them, and `system/michi.md` Way 2
   says only that the words stay plain.
-- **Confirm or override:** 
+- **Confirm or override:** Confirm. — owner, 2026-11-17

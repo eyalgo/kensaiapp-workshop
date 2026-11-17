@@ -27,7 +27,7 @@
   dates and numbers left to the locale. A no would let § 6 say each product decides.
 - **What was searched:** `kensaiapp.md`, `system/michi.md`, `system/doctrine/` and
   `system/experience/` on 2026-11-17. None says whether a product is translated.
-- **Answer:** 
+- **Answer:** No. Products are not written to be translated; each product decides for itself. — owner, 2026-11-17
 
 ## 2. Choices to confirm
 
@@ -39,7 +39,7 @@
   is the Content Manager's wording of that declaration.
 - **If overridden:** The line becomes `may be replaced`, or is dropped. A product's words could then
   differ in plainness. No contract row moves, because a direction line has none.
-- **Confirm or override:** 
+- **Confirm or override:** Confirm. — owner, 2026-11-17
 
 ### 2.2 Do products leave praise of themselves out?
 - **Written into the document:** "A string states what happened or what the person can do, and does
@@ -50,10 +50,10 @@
 - **If overridden:** The line is dropped, or marked `binds` if you want it as a fence. A `binds` line
   would take a choice from every product, and its checkable form would then belong in
   `voice_restrictions.md` as an entry with its own slug.
-- **Confirm or override:** 
+- **Confirm or override:** Confirm. — owner, 2026-11-17
 
 ### 2.3 Are address, tone, terminology, message patterns and reading level left to each product?
 - **Reason recorded in the document:** §§ 2 to 5 mark each of these `n/a`. No owner statement,
   regulator or standard names a shared answer, and a voice nothing grounds is harder to remove once
   products have inherited it.
-- **Confirm or override:** 
+- **Confirm or override:** Confirm. — owner, 2026-11-17
