@@ -57,7 +57,7 @@ active 宿場 Shukuba, and when its reached-when is met the Shukuba file moves t
   `<product>/docs/SRS.md` (CTO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-srs tracker18`.
 
-- [ ] 4. **EXPERIENCE** — what tracker18 is like to use, in four runs. The station carries **no
+- [x] 4. **EXPERIENCE** — what tracker18 is like to use, in four runs. The station carries **no
   single role**; each run below carries its own. Sits **beside** `product-srs` — both work off the
   settled PRD, neither derives from the other — and feeds the SDD, so the experience lands before
   the architecture locks: `PRD → (SRS ∥ EXPERIENCE) → SDD`. The UXD is walked first because
@@ -82,7 +82,7 @@ active 宿場 Shukuba, and when its reached-when is met the Shukuba file moves t
     it says belongs here — and nothing else in this chain reads it either. Run it through
     `<CORE>/launchers/skill/launcher.sh product-content tracker18`.
 
-  - [ ] 4↳. **design run** — hand the experience documents out to **Claude Design** and bring the
+  - [x] 4↳. **design run** — hand the experience documents out to **Claude Design** and bring the
     generated design system back. This one is the **owner's**: no skill, no launcher, and no
     posture. Any subset of the experience documents is a legitimate input, unsettled ones included.
 
