@@ -52,7 +52,7 @@ active 宿場 Shukuba, and when its reached-when is met the Shukuba file moves t
   Declared off the back of the settled PRD, and **before** the SRS. Run it through
   `<CORE>/launchers/skill/launcher.sh project-finish-line tracker18`.
 
-- [ ] 3. **product-srs** — author the SRS from the settled PRD: the technical answer to the
+- [x] 3. **product-srs** — author the SRS from the settled PRD: the technical answer to the
   PRD's *what* — system requirements, interfaces, data, constraints. Lands at
   `<product>/docs/SRS.md` (CTO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-srs tracker18`.
@@ -65,7 +65,7 @@ active 宿場 Shukuba, and when its reached-when is met the Shukuba file moves t
   in either order or at the same time; the design run comes last because it reads what the other
   three produced. This station is reached when all four runs are.
 
-  - [ ] 4↳. **product-uxd** — author the UXD from the settled PRD: users and their contexts, the
+  - [x] 4↳. **product-uxd** — author the UXD from the settled PRD: users and their contexts, the
     information architecture, the key flows, the screen inventory with its states, the interaction
     patterns, and the accessibility bar. Lands at `<product>/docs/UXD.md` (CDO). Run it through
     `<CORE>/launchers/skill/launcher.sh product-uxd tracker18`.
