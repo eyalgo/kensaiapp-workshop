@@ -41,7 +41,13 @@ leaves open is drafted below as choices.
   what tracker17's PRD states, not tracker17's SRS-level calls: the length limit (FR-40), the sort
   orders (FR-36), the reversed-range refusal (FR-34), the performance bar (NFR-1) and the others
   tracker17's RN-20 lists become new choices for this file.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. § 3.1's cross-reference rule holds for
+  requirement, data, constraint and acceptance IDs and for section numbers, and only for them. A
+  review note or a trail path inside a carried requirement's markers, such as "why, RN-24" or
+  `trail/srs/cycle-2.md` § 2.1, names tracker17's own, under `products/tracker17/docs/`. Read as
+  tracker18's, "why, RN-19" would land on this SRS's note about the theme, and `trail/srs/cycle-1.md`
+  on this SRS's own first trail cycle. Reasoning: `products/tracker18/docs/trail/srs/self_answer-1.md`
+  § 2.1.
 
 ### 2.2 The display choices are kept in the tracker's saved data, the same in every browser
 - **Drafted into the SRS:** DR-7 keeps the theme pick and the pause in the tracker's saved data. They
@@ -59,7 +65,11 @@ leaves open is drafted below as choices.
   NFR-6's DR-7 mention go. AC-7 drops its DR-8 tests, AC-17 drops DR-7, and AC-31's last sentence
   changes to clearing the browser's site data. PRD § Data & Privacy's deletion line would then not
   cover the display choices, so the CPO would need to say so in the PRD.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. A page opens with the saved choices already in
+  effect, so a paused tracker plays no motion, and no other theme shows, before the saved choice
+  applies. A choice changed in one browser reaches a page already open in another browser only when
+  that page is loaded again, as carried NFR-3 says of all saved data, and the choice saved last is the
+  one kept. Reasoning: `products/tracker18/docs/trail/srs/self_answer-1.md` § 2.2.
 
 ### 2.3 With no light or dark preference the tracker shows Night, and a pick has no way back
 - **Drafted into the SRS:** FR-58 shows Night when the machine states no light or dark preference.
@@ -72,7 +82,12 @@ leaves open is drafted below as choices.
 - **If overridden:** For the first part, FR-58 names Day for no preference, and AC-31 tests it. For
   the second, FR-59 offers a third option, "follow the machine", and DR-7's theme pick may return to
   none. AC-31 then adds a test that the third option brings back the following.
-- **Confirm or override:**
+- **Confirm or override:** override: the first part only. FR-58 drops its no-preference case, because
+  a browser no longer reports one. The standard has two values, light and dark, and a browser
+  reports light when the machine states no preference. So a machine with no setting shows Day, and
+  RN-5 drops the claim that a browser can report no preference. The second part is confirmed: once
+  the operator picks, the pick holds, and only setting the saved data aside goes back to following
+  the machine. Reasoning: `products/tracker18/docs/trail/srs/self_answer-1.md` § 2.3.
 
 ### 2.4 "Every screen shows the three type families" means no text falls back, not all three on each screen
 - **Drafted into the SRS:** FR-62 requires that on every screen, all text is drawn in one of the
@@ -86,7 +101,12 @@ leaves open is drafted below as choices.
 - **If overridden:** FR-62 requires each screen to show text in all three families, and AC-23 checks
   each family's presence per screen. The UXD then has to place display, body and data text on every
   screen, failure pages included.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. "No text falls back" covers every character
+  the three shipped families contain. A character the operator types that none of them carries, such
+  as an emoji or a letter of a script they do not cover, may be drawn in one of the machine's own
+  fonts. So may text the browser draws outside the page, such as its own date picker. AC-23 checks
+  the tracker's own text, and test data written in characters the families carry. Reasoning:
+  `products/tracker18/docs/trail/srs/self_answer-1.md` § 2.4.
 
 ### 2.5 A limit check no machine can decide is the owner's inspection, in any one browser
 - **Drafted into the SRS:** AC-32 automates every limit check a machine can decide, and runs it in
@@ -99,7 +119,13 @@ leaves open is drafted below as choices.
   setting. Making it in all four browsers would mean sixteen manual passes per screen.
 - **If overridden:** AC-32 requires the inspected checks in each of the four browsers. § 8's second
   rule then names this exception. Nothing else moves.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. A check no machine can decide is made in any
+  one browser only when its result cannot differ between browsers, such as whether a label describes
+  its control. A check whose result depends on how the browser draws the page is made in each of the
+  four. Examples are whether zoomed content is hidden or crowded, whether focus stays visible and
+  unhidden beside a tilted or deep element, and whether text over glass or glow keeps its contrast.
+  AC-32 and § 8's second rule name the split. Reasoning:
+  `products/tracker18/docs/trail/srs/self_answer-1.md` § 2.5.
 
 ### 2.6 The end-to-end tests drive the released browsers, not engine builds
 - **Drafted into the SRS:** NFR-11 has the end-to-end layer drive Chrome, Edge, Firefox and Safari
@@ -113,7 +139,10 @@ leaves open is drafted below as choices.
 - **If overridden:** NFR-11 accepts an engine build for one or more of the four, named in the
   override. FR-44 and the Open Questions entry on driving the browsers change to match. NFR-13's
   support promise stays, but no automated check then proves it for that browser.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. The end-to-end run names the release of each
+  browser it drove. Whoever reads the result can then see that the check ran at the current release,
+  and not at an older one left on the machine. Reasoning:
+  `products/tracker18/docs/trail/srs/self_answer-1.md` § 2.6.
 
 ### 2.7 A browser that cannot draw a motion may show that change as reduced motion would
 - **Drafted into the SRS:** NFR-16 requires every function and every automated check to pass in each
@@ -128,7 +157,8 @@ leaves open is drafted below as choices.
 - **If overridden:** NFR-16 requires every motion in every browser. The SDD then has to choose
   techniques all four browsers support, and AC-33's design judgement is made in each browser instead
   of any one, which also touches the PRD's rule for owner calls.
-- **Confirm or override:**
+- **Confirm or override:** confirm. Reasoning: `products/tracker18/docs/trail/srs/self_answer-1.md`
+  § 2.7.
 
 ### 2.8 No smoothness bar, such as a frame rate
 - **Drafted into the SRS:** No requirement sets a frame rate or other smoothness number. Stutter
@@ -139,7 +169,8 @@ leaves open is drafted below as choices.
 - **If overridden:** Add an NFR in § 4.1 with the owner's number, for example a frame rate held
   during a task's travel with 1,000 tasks loaded, and an acceptance criterion with a timed run on the
   owner's machine.
-- **Confirm or override:**
+- **Confirm or override:** confirm. Reasoning: `products/tracker18/docs/trail/srs/self_answer-1.md`
+  § 2.8.
 
 ### 2.9 "Never take longer" means no more inputs than tracker17, and a result readable while motion runs
 - **Drafted into the SRS:** FR-56 covers the three effortless actions: moving a task to its next
@@ -152,7 +183,11 @@ leaves open is drafted below as choices.
   is the measure.
 - **If overridden:** Keep only one of the two parts, or name another measure. FR-56 and AC-30 change
   to match, and RN-15 records the owner's reading.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. The inputs are counted from the page open,
+  once by pointer and once by keyboard alone, and tracker18 takes no more than tracker17 on either
+  path. So a control tracker18 adds, such as the pause control or the theme control, adds no input
+  to either path for any of the three actions. Reasoning:
+  `products/tracker18/docs/trail/srs/self_answer-1.md` § 2.9.
 
 ## 3. Raised from downstream — an item from a seat that did not write the SRS
 
