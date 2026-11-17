@@ -47,7 +47,16 @@ None.
   leaves out what the design system shows and tracker17 does not have, such as "Reopen" on a
   finished task, follows from your setup answers that every rule stays as tracker17 defines it
   (`cycle-1.md` § 1.4 and § 1.5).
-- **Confirm or override:**
+- **Confirm or override:** confirm, with an addition. The breathing border is on overdue tasks.
+  The design system says so in writing in three places: the task card's rule, its own Motion rule 4
+  ("The overdue pulse is the standing one"), and its colour table, where `alarm` means overdue. Only
+  the preview's code ties the loop to the critical card. The setup answer's "critical" described the
+  design system and got it wrong; the decision that answer made, a control that pauses motion, does
+  not change. The addition is that "overdue" means tracker17's rule: the due date is before today
+  and the task is neither `done` nor `cancelled`. So the border starts on the day a task becomes
+  overdue and stops when the task is finished or cancelled. While motion is paused, or under reduced
+  motion, the border stays still in the `alarm` colour and the word "Overdue" stays on the card. The
+  reasoning is in `products/tracker18/docs/trail/prd/self_answer-2.md`.
 
 ## 3. Directives — an external action the owner confirms as a gate
 
