@@ -40,7 +40,7 @@
   and the name adds what pressing does. If the pressed state stays, the label can no longer change,
   and `CONTENT.md` would write one fixed label and name for the control and move the state words
   elsewhere.
-- **Answer:** <the owner fills this in: "name carries the state, drop the pressed state", or "keep the pressed state, fix the label">
+- **Answer:** name carries the state, drop the pressed state. The change is to `DESIGN.md`, so it is carried on that document's companion, `products/tracker18/docs/DESIGN_open_issues.md` § 2.1, and this document needs none. Reasoning: `products/tracker18/docs/trail/content/self_answer-1.md` § 1.1.
 
 ## 2. Choices to confirm
 
@@ -54,13 +54,13 @@
 - **What moves if you override:** the document becomes a full copy of about six hundred lines of tracker17's
   rules. The Voice, Grammar, Terminology, Message patterns, Accessibility and Localization sections each
   gain tracker17's text, and the two copies can drift. Nothing in the new rules changes.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm. Reasoning: `products/tracker18/docs/trail/content/self_answer-1.md` § 2.1.
 
 ### 2.2 Partial and Recovered message patterns are omitted, as in tracker17
 - **Reason written into `omitted:`** tracker18 adds no state in which part of an action worked and part
   did not, and nothing in it comes back by itself. The reasons are in the frontmatter, with their
   UXD sources.
-- **Confirm or override:** <"confirm", or "override: write it, because <…>">
+- **Confirm or override:** confirm. Reasoning: `products/tracker18/docs/trail/content/self_answer-1.md` § 2.2.
 
 ### 2.3 The voice stays plain, not playful, and the one celebration is the word "Done."
 - **Written into CONTENT.md:** § Voice rejects the design system's "a little playful", and adds three
@@ -77,7 +77,7 @@
   their "Done." lines changed by their own seats. If you want a playful register, the conversational-
   or-casual ruling, the first Voice row and the banned praise words all move, and so does every
   string already written to them.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with one addition. "Done." is shown when the page has saved the move to `done`, and never on a task that was already `done` when the page opened. That task shows its status word and nothing else. Reasoning: `products/tracker18/docs/trail/content/self_answer-1.md` § 2.3.
 
 ### 2.4 "Board" replaces "task list" for the page's tasks
 - **Today the product says:** tracker17 says "the task list", "this list" and "on the task list" for the
@@ -88,7 +88,7 @@
   name for a project stands.
 - **What it costs:** tracker18's strings differ from tracker17's wherever they name the page's tasks, so a
   reader comparing the two sees different words. No string of tracker18 exists yet to change.
-- **Confirm or override:** <"confirm", or "override: keep <the existing term>">
+- **Confirm or override:** confirm. Reasoning: `products/tracker18/docs/trail/content/self_answer-1.md` § 2.4.
 
 ### 2.5 The move buttons read the status they move to, and "Start" is rejected
 - **Written into CONTENT.md:** § Terminology, the move row: a move button's label is the status word, as
@@ -99,7 +99,7 @@
   asks for plain words.
 - **What moves if you override:** the move row, the banned row for control labels, the position ending's
   example, and the carried Completed examples that name a status.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm. Reasoning: `products/tracker18/docs/trail/content/self_answer-1.md` § 2.5.
 
 ### 2.6 The words of the two display controls
 - **Written into CONTENT.md:** § Message patterns, Display controls. The pause control reads "Motion
@@ -116,7 +116,7 @@
 - **What moves if you override:** the display controls' strings, their traceability rows, and the
   localization rule that each is a whole string. Changing "Motion reduced by your machine" to "Motion
   playing" would make the pause control say something untrue on a machine that asks for reduced motion.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with three additions. (1) Where the machine asks for reduced motion and the saved setting is paused, the label stays "Motion paused" and the name reads "Motion paused, press to turn motion back on". After that press the label reads "Motion reduced by your machine". (2) The theme caption is also the theme group's accessible description, so a reader who lands on "Show Night" or "Show Day" hears what is in effect before pressing. How that is built is `DESIGN.md`'s and the SDD's. (3) No display string says "all motion", "every effect" or "everything", because a move that ends within five seconds still plays while motion is paused. Reasoning: `products/tracker18/docs/trail/content/self_answer-1.md` § 2.6.
 
 ### 2.7 The three words an empty lane says
 - **Written into CONTENT.md:** § Message patterns, Empty. "No task is in done." where no filter is set,
@@ -126,7 +126,7 @@
   hides it, and gives "no task is in done" as the example. With a filter set, the tracker holds only the
   tasks that match, so it can't say the project has none.
 - **What moves if you override:** the Empty examples, the traceability row for UX-F5, and RN-9.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with one addition. The second form is said wherever a filter is set and the status filter does not hide the lane. That includes a status filter that names the lane's own status. Reasoning: `products/tracker18/docs/trail/content/self_answer-1.md` § 2.7.
 
 ## 3. Raised from downstream — an item from a seat that did not write the verbal language
 
