@@ -46,7 +46,10 @@ the PRD left open has a drafted answer in § 2.
   is written out in full under its own ID: UX-F2 to UX-F11, UX-S2 to UX-S10, UX-I1 to UX-I9 and UX-A1
   to UX-A6. Their trace tags then point at tracker18's PRD directly. § 11 grows by the same rows.
   No experience changes either way; only where it is written.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. § 0 also says that a later change to
+  tracker17's UXD reaches tracker18 only when this UXD says so, as the PRD says of tracker17's PRD.
+  tracker17's UXD is Settled at version 12 with no companion open, so the pin names a version that
+  is not moving. Reasoning: `products/tracker18/docs/trail/uxd/self_answer-1.md` § 2.1.
 
 ### 2.2 The Design Read and the four dials
 - **Drafted into the UXD:** § 1 reads tracker18 as tracker17's task tracker made a working design
@@ -61,7 +64,9 @@ the PRD left open has a drafted answer in § 2.
 - **If overridden:** only § 1 and § 2 change, with RN-4. A MOTION below about 7 would also reach
   UX-I10, the list of moves, and § 9's motion constraint. A DENSITY above about 6 would ask whether
   slabs can still carry every attribute at rest (UX-S4).
-- **Confirm or override:**
+- **Confirm or override:** confirm. Each value holds for the reason given, and MOTION stops at 9 for
+  the design system's own reason too: loud at the moments, still while reading and typing.
+  Reasoning: `products/tracker18/docs/trail/uxd/self_answer-1.md` § 2.2.
 
 ### 2.3 A project's tasks show as a board of four status lanes, sorted within each lane
 - **Drafted into the UXD:** where tracker17 shows a task list, tracker18 shows a board: four lanes on
@@ -80,7 +85,13 @@ the PRD left open has a drafted answer in § 2.
   UX-F4 loses the travel: the slab's status mark redraws in place and the slab stays where the sort
   puts it. § 4's board paragraph, UX-F5's lane bullets, UX-S4's and UX-S7's empty-lane state, UX-A7's
   stacked lanes and RN-5 go. The status filter needs no hidden-lane wording.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. The board's keyboard order, and the order
+  assistive technology reads it in, is the board's sort across all four lanes. That is the same
+  sequence of tasks tracker17's list has, not one lane at a time. Read lane by lane, an
+  `in-progress` task sits behind every slab in the `todo` lane, so moving it by keyboard can take more
+  presses than in tracker17, which FR-56 forbids. The lanes add no Tab stop of their own, and a
+  focused slab rises and turns flat (UX-A8), so the move between lanes can be seen. UX-S4, UX-F5 and
+  UX-I6 state it. Reasoning: `products/tracker18/docs/trail/uxd/self_answer-1.md` § 2.3.
 
 ### 2.4 Six summary counts stand as towers on one turning plate
 - **Drafted into the UXD:** the project summary draws six counts as 3D towers on one slowly turning
@@ -96,7 +107,12 @@ the PRD left open has a drafted answer in § 2.
   for the four priorities, would add a second long motion in the front of the page. It would also
   need its own words for what the plate's colours mean, because priorities have no state colour in
   the design system.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with two additions. The `todo`, `cancelled` and due-today
+  towers take no state colour and no accent, because the design system gives state colours only to
+  done, in progress and overdue. Due today never takes the overdue colour, and `DESIGN.md` picks
+  their colour. Tower heights scale to the largest of the six counts on the plate, a zero stays the
+  thin tile, and the number under each tower carries the value (UX-A4). Reasoning:
+  `products/tracker18/docs/trail/uxd/self_answer-1.md` § 2.4.
 
 ### 2.5 The unreadable-data page shows no pause control and no theme control
 - **Drafted into the UXD:** the page that replaces every page when the saved data cannot be read
@@ -113,7 +129,11 @@ the PRD left open has a drafted answer in § 2.
   leaves those requirements naming one page the UXD does not give them. Its seat, the CTO, would need
   to narrow them through the SRS's own companion file. Overriding asks the SRS to say that the
   choices on that page are not saved.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with two additions. The SRS change is carried in
+  `products/tracker18/docs/SRS_open_issues.md` § 2.1, which asks the CTO to except this page from
+  FR-48, FR-57, FR-59, § 5.1 and AC-25 and to add a check for it. And if the design language puts the
+  drifting background on this page, its lights hold still there. Reasoning:
+  `products/tracker18/docs/trail/uxd/self_answer-1.md` § 2.5.
 
 ### 2.6 The display controls are in view on every page, and last in the keyboard order
 - **Drafted into the UXD:** the pause control and the theme control sit together on every page but
@@ -127,7 +147,11 @@ the PRD left open has a drafted answer in § 2.
   two more Tab steps by keyboard than in tracker17, and UX-I14 and RN-6 change. If they sit only at
   the end of each page, a long board hides them until the operator scrolls, and UX-I14's "in view
   when the page opens" goes.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. The controls come last in the page's own
+  order, so the order assistive technology reads and the Tab order agree, with no override of the
+  Tab order. Wherever `DESIGN.md` puts them on screen, they are never fixed over content or a focused
+  control, at 400% zoom included (UX-A7, UX-A8). Reasoning:
+  `products/tracker18/docs/trail/uxd/self_answer-1.md` § 2.6.
 
 ## 3. Raised from downstream — an item from a seat that did not write the UXD
 
