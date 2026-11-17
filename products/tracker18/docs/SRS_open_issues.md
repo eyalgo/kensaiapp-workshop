@@ -54,7 +54,18 @@ None.
   open page only and saving nothing. Each control would then have to say in words that the choice is
   not kept, and FR-52 and FR-59, which say a choice holds across page loads, would need the same
   exception for that page. The UXD's companion item § 2.5 records this alternative.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with three additions. First, the same exception reaches FR-52's
+  "on every screen", FR-59's "the pick holds … across page loads" and FR-63. On that page the saved
+  display choices are not read or applied. The page follows the machine's light or dark setting and
+  its reduced-motion setting, even when a theme pick or a pause was saved before the data became
+  unreadable. Second, AC-7 is extended rather than a new criterion added. In each of its runs, one
+  per kind of break, a theme pick opposite to the machine's setting and a pause are saved first. The
+  page then shows neither control, shows the theme the machine's setting gives, has nothing still
+  moving five seconds after it started, and leaves the saved data's bytes unchanged. AC-7's covers
+  line gains FR-48, FR-57, FR-59 and FR-63. Third, RN-7 states the exception and its reason: a page
+  with no long motion leaves the pause control nothing to still. FR-45, FR-62 and NFR-15 still reach
+  that page, and NFR-15's both-themes check reaches it through the machine's setting. Reasoning:
+  `products/tracker18/docs/trail/srs/self_answer-2.md` § 2.1.
 
 ## 3. Raised from downstream — an item from a seat that did not write the SRS
 
