@@ -1,0 +1,33 @@
+<!-- @dsCard group="Moments" height=340 -->
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Unbounded:wght@700&display=swap">
+<style>
+body{margin:0;background:var(--void);color:var(--ink);font-family:var(--font-body)}
+.sky{position:relative;height:340px;overflow:hidden;display:grid;place-items:center;isolation:isolate}
+.blob{position:absolute;width:46%;aspect-ratio:1;border-radius:50%;filter:blur(var(--blur-bloom));opacity:.55;z-index:-1}
+.b1{background:var(--flare);left:-8%;top:-30%;animation:d1 calc(var(--dur-loop) * 5) ease-in-out infinite}
+.b2{background:var(--ion);right:-10%;top:10%;animation:d2 calc(var(--dur-loop) * 6) ease-in-out infinite}
+.b3{background:var(--pulse);left:28%;bottom:-55%;animation:d3 calc(var(--dur-loop) * 7) ease-in-out infinite}
+.glass{width:min(84%,520px);box-sizing:border-box;padding:var(--space-8);border-radius:var(--radius-lg);border:1px solid var(--line);background:color-mix(in srgb,var(--surface-1) 68%,transparent);-webkit-backdrop-filter:blur(var(--blur-glass));backdrop-filter:blur(var(--blur-glass));box-shadow:var(--lift-2);display:flex;flex-direction:column;gap:var(--space-3)}
+.glass h2{margin:0;font:700 26px/1.15 var(--font-display)}
+.glass p{margin:0;color:var(--ink);font-size:16px;line-height:24px}
+@keyframes d1{50%{transform:translate(40%,35%) scale(1.2)}}
+@keyframes d2{50%{transform:translate(-45%,25%) scale(.85)}}
+@keyframes d3{50%{transform:translate(20%,-45%) scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.blob{animation:none}}
+</style>
+</head>
+<body>
+<div class="sky">
+<i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+<div class="glass">
+<h2>Nothing here yet</h2>
+<p>Add the first task and it lands on the board.</p>
+</div>
+</div>
+</body>
+</html>

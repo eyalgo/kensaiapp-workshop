@@ -1,0 +1,57 @@
+<!-- @dsCard group="Moments" height=300 subtitle="Press Done" -->
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Unbounded:wght@800&display=swap">
+<style>
+body{margin:0;background:var(--void);color:var(--ink);font-family:var(--font-body)}
+.wrap{position:relative;height:300px;display:grid;place-items:center;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.card{position:relative;width:min(80%,340px);box-sizing:border-box;padding:var(--space-6);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface-2);box-shadow:0 6px 0 var(--surface-3),var(--lift-2);display:flex;flex-direction:column;gap:var(--space-3);transition:transform var(--dur-base) var(--ease-spring),border-color var(--dur-base)}
+.card.won{border-color:var(--go);animation:pop var(--dur-epic) var(--ease-spring)}
+.card strong{font-size:18px}
+.card p{margin:0;min-height:40px;font:800 34px/1.15 var(--font-display);color:var(--go);opacity:0;transform:translateY(8px);transition:opacity var(--dur-base),transform var(--dur-base) var(--ease-spring)}
+.card.won p{opacity:1;transform:none}
+button{align-self:flex-start;height:48px;padding:0 var(--space-6);border:0;border-radius:var(--radius-sm);background:var(--flare);color:var(--on-flare);font:700 16px var(--font-body);cursor:pointer}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid var(--ion);outline-offset:3px}
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(1.08) rotate(-1.5deg)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.card,.card p{transition:none}.card.won{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<canvas id="cv"></canvas>
+<div class="card" id="card">
+<strong>Labels on the task page</strong>
+<p id="word" aria-live="polite">Done.</p>
+<button type="button" id="btn">Done</button>
+</div>
+</div>
+<script>
+(function(){
+var wrap=document.getElementById('wrap'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),card=document.getElementById('card'),btn=document.getElementById('btn');
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,parts=[],raf=0,won=false;
+function tok(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#fff';}
+function size(){var r=wrap.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);}
+function frame(){
+var r=wrap.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
+parts=parts.filter(function(p){return p.life>0;});
+parts.forEach(function(p){p.vy+=.22;p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.rot+=p.spin;p.life-=1;
+ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=Math.min(1,p.life/24);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
+raf=parts.length?requestAnimationFrame(frame):0;
+}
+btn.addEventListener('click',function(){
+won=!won;card.classList.toggle('won',won);btn.textContent=won?'Reopen':'Done';
+if(!won||calm)return;
+size();
+var w=wrap.getBoundingClientRect(),b=btn.getBoundingClientRect(),ox=b.left-w.left+b.width/2,oy=b.top-w.top+b.height/2,cs=[tok('--flare'),tok('--pulse'),tok('--ion'),tok('--go')];
+for(var i=0;i<36;i++){var a=-Math.PI/2+(Math.random()-.5)*2.4,v=4+Math.random()*7;parts.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:5+Math.random()*7,h:3+Math.random()*5,rot:Math.random()*6,spin:(Math.random()-.5)*.5,life:44+Math.random()*16,c:cs[i%4]});}
+if(!raf)raf=requestAnimationFrame(frame);
+});
+})();
+</script>
+</body>
+</html>

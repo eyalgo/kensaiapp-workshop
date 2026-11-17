@@ -1,0 +1,47 @@
+<!-- @dsCard group="Controls" height=180 subtitle="Hover, then press" -->
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&display=swap">
+<style>
+body{margin:0;background:var(--void);color:var(--ink);font-family:var(--font-body)}
+.row{min-height:180px;box-sizing:border-box;padding:var(--space-8);display:flex;flex-wrap:wrap;gap:var(--space-6);align-items:center;justify-content:center}
+.btn{position:relative;overflow:hidden;height:52px;padding:0 var(--space-6);border-radius:var(--radius-sm);border:1px solid transparent;font:700 16px var(--font-body);cursor:pointer;transform:translate(var(--px,0px),var(--py,0px)) scale(var(--s,1));transition:transform var(--dur-fast) var(--ease-spring),box-shadow var(--dur-fast),background var(--dur-fast)}
+.btn:active{--s:.96;transition-duration:var(--dur-instant)}
+.btn:focus-visible{outline:2px solid var(--ion);outline-offset:3px}
+.primary{background:var(--flare);color:var(--on-flare)}
+.primary:hover,.primary:focus-visible{box-shadow:var(--glow-flare)}
+.primary::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg)}
+.primary:hover::before{animation:sheen var(--dur-epic) var(--ease-glide)}
+.secondary{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+.secondary:hover,.secondary:focus-visible{box-shadow:var(--glow-ion);border-color:var(--ion)}
+.danger{background:transparent;color:var(--alarm);border-color:var(--alarm)}
+.danger:hover,.danger:focus-visible{background:var(--alarm);color:var(--on-accent);box-shadow:var(--glow-alarm)}
+.ripple{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:currentColor;opacity:.35;pointer-events:none;animation:ripple var(--dur-slow) var(--ease-exit) forwards}
+@keyframes sheen{to{left:130%}}
+@keyframes ripple{to{transform:scale(28);opacity:0}}
+@media (prefers-reduced-motion: reduce){.btn{transition:box-shadow var(--dur-fast),background var(--dur-fast)}.primary:hover::before{animation:none}.ripple{display:none}}
+</style>
+</head>
+<body>
+<div class="row">
+<button class="btn primary" type="button">Add task</button>
+<button class="btn secondary" type="button">Filter</button>
+<button class="btn danger" type="button">Delete project</button>
+</div>
+<script>
+(function(){
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.btn').forEach(function(b){
+if(!calm){
+b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.setProperty('--px',((e.clientX-r.left-r.width/2)*.18).toFixed(1)+'px');b.style.setProperty('--py',((e.clientY-r.top-r.height/2)*.3).toFixed(1)+'px');});
+b.addEventListener('pointerleave',function(){b.style.removeProperty('--px');b.style.removeProperty('--py');});
+}
+b.addEventListener('click',function(e){if(calm)return;var r=b.getBoundingClientRect(),d=document.createElement('span');d.className='ripple';d.style.left=(e.clientX?e.clientX-r.left:r.width/2)+'px';d.style.top=(e.clientY?e.clientY-r.top:r.height/2)+'px';b.appendChild(d);d.addEventListener('animationend',function(){d.remove();});});
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!-- @dsCard group="Scene" height=300 subtitle="Hover a slab" -->
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Manrope:wght@500;600;700&display=swap">
+<style>
+body{margin:0;background:var(--void);color:var(--ink);font-family:var(--font-body)}
+.row{min-height:300px;box-sizing:border-box;padding:var(--space-8);display:flex;flex-wrap:wrap;gap:var(--space-6);align-items:center;justify-content:center;perspective:var(--persp-near)}
+.slab{--t:4;position:relative;width:230px;box-sizing:border-box;padding:var(--space-4);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;gap:var(--space-2);transform:rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateZ(0);transition:transform var(--dur-fast) var(--ease-spring),box-shadow var(--dur-fast);box-shadow:0 calc(var(--t) * 1px) 0 var(--surface-3),0 calc(var(--t) * 1px + 10px) 22px rgba(0,0,0,.4);overflow:hidden}
+.slab::before{content:"";position:absolute;inset:0;background:radial-gradient(180px circle at var(--mx,50%) var(--my,-40%),color-mix(in srgb,var(--ion) 30%,transparent),transparent 70%);opacity:0;transition:opacity var(--dur-fast);pointer-events:none}
+.slab:hover,.slab:focus-within{transform:rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateY(-10px) scale(1.03);box-shadow:0 calc(var(--t) * 1px) 0 var(--surface-3),0 calc(var(--t) * 1px + 28px) 44px rgba(0,0,0,.55)}
+.slab:hover::before{opacity:1}
+.slab a{font-weight:700;font-size:17px;line-height:1.3;color:var(--ink);text-underline-offset:3px}
+.slab a:focus-visible,.go:focus-visible{outline:2px solid var(--ion);outline-offset:2px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font:500 13px/18px var(--font-mono);color:var(--ink-muted)}
+.prio{font-weight:700}
+.go{align-self:flex-start;height:44px;padding:0 16px;border:0;border-radius:var(--radius-sm);background:var(--flare);color:var(--on-flare);font:700 14px var(--font-body);cursor:pointer}
+.low{--t:2}.low .prio{color:var(--ink-muted)}
+.high{--t:7}.high .prio{color:var(--wait)}
+.crit{--t:10;border-color:var(--alarm);animation:alarm var(--dur-loop) ease-in-out infinite}.crit .prio{color:var(--alarm)}
+.over{display:inline-flex;align-items:center;gap:6px;color:var(--alarm);font-weight:700}
+.over i{width:8px;height:8px;border-radius:50%;background:var(--alarm)}
+@keyframes alarm{0%,100%{border-color:var(--alarm)}50%{border-color:var(--line)}}
+@media (prefers-reduced-motion: reduce){.slab,.slab::before{transition:none}.crit{animation:none}}
+</style>
+</head>
+<body>
+<div class="row">
+<article class="slab low"><a href="#">Rename a project</a><div class="meta"><span class="prio">low</span><span>Leen</span><span>no due date</span></div><button class="go" type="button">Start</button></article>
+<article class="slab high"><a href="#">Labels on the task page</a><div class="meta"><span class="prio">high</span><span>Leen</span><span>due 19 Nov</span></div><button class="go" type="button">Start</button></article>
+<article class="slab crit"><a href="#">Write the import for old tasks</a><div class="meta"><span class="prio">critical</span><span>Leen</span><span class="over"><i></i>Overdue</span></div><button class="go" type="button">Start</button></article>
+</div>
+<script>
+(function(){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+document.querySelectorAll('.slab').forEach(function(s){
+s.addEventListener('pointermove',function(e){
+var r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+s.style.setProperty('--mx',(x*100)+'%');s.style.setProperty('--my',(y*100)+'%');
+if(s.matches(':focus-within'))return;
+s.style.setProperty('--ty',((x-.5)*20).toFixed(1)+'deg');s.style.setProperty('--tx',((.5-y)*20).toFixed(1)+'deg');
+});
+s.addEventListener('pointerleave',function(){s.style.removeProperty('--tx');s.style.removeProperty('--ty');});
+});
+})();
+</script>
+</body>
+</html>

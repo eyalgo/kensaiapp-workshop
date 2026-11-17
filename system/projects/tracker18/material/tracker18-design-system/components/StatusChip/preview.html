@@ -1,0 +1,45 @@
+<!-- @dsCard group="Controls" height=200 subtitle="Press the last chip to cycle it" -->
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Manrope:wght@600&display=swap">
+<style>
+body{margin:0;background:var(--void);color:var(--ink);font-family:var(--font-body)}
+.row{min-height:200px;box-sizing:border-box;padding:var(--space-8);display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:center;justify-content:center}
+.chip{--c:var(--ink-muted);display:inline-flex;align-items:center;gap:var(--space-2);height:44px;padding:0 var(--space-4) 0 var(--space-3);border-radius:var(--radius-pill);border:1px solid var(--c);background:var(--surface-1);color:var(--ink);font:700 12px/16px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;transition:border-color var(--dur-base) var(--ease-snap)}
+button.chip{cursor:pointer}
+button.chip:focus-visible{outline:2px solid var(--ion);outline-offset:3px}
+.chip svg{width:20px;height:20px;overflow:visible}
+.chip circle,.chip path{fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:stroke var(--dur-base) var(--ease-snap),stroke-dashoffset var(--dur-base) var(--ease-snap),opacity var(--dur-base)}
+.ring{stroke-dasharray:50.3;stroke-dashoffset:0}
+.mark{stroke-dasharray:14;stroke-dashoffset:14}
+.cut{stroke-dasharray:14;stroke-dashoffset:14}
+[data-s="doing"]{--c:var(--wait)}
+[data-s="doing"] .ring{stroke-dasharray:16 34.3;animation:spin var(--dur-loop) linear infinite;transform-origin:10px 10px}
+[data-s="done"]{--c:var(--go)}
+[data-s="done"] .mark{stroke-dashoffset:0}
+[data-s="cancelled"] .cut{stroke-dashoffset:0}
+[data-s="cancelled"] .ring{opacity:.5}
+[data-s="cancelled"] .word{text-decoration:line-through}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.chip,.chip circle,.chip path{transition:none}[data-s="doing"] .ring{animation:none}}
+</style>
+</head>
+<body>
+<div class="row">
+<span class="chip" data-s="todo"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring" cx="10" cy="10" r="8"/><path class="mark" d="M6 10.5l2.8 2.8L14 7.5"/><path class="cut" d="M5 10h10"/></svg><span class="word">todo</span></span>
+<span class="chip" data-s="doing"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring" cx="10" cy="10" r="8"/><path class="mark" d="M6 10.5l2.8 2.8L14 7.5"/><path class="cut" d="M5 10h10"/></svg><span class="word">in progress</span></span>
+<span class="chip" data-s="done"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring" cx="10" cy="10" r="8"/><path class="mark" d="M6 10.5l2.8 2.8L14 7.5"/><path class="cut" d="M5 10h10"/></svg><span class="word">done</span></span>
+<span class="chip" data-s="cancelled"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring" cx="10" cy="10" r="8"/><path class="mark" d="M6 10.5l2.8 2.8L14 7.5"/><path class="cut" d="M5 10h10"/></svg><span class="word">cancelled</span></span>
+<button class="chip" id="cycle" type="button" data-s="todo" aria-live="polite"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="ring" cx="10" cy="10" r="8"/><path class="mark" d="M6 10.5l2.8 2.8L14 7.5"/><path class="cut" d="M5 10h10"/></svg><span class="word">todo</span></button>
+</div>
+<script>
+(function(){
+var b=document.getElementById('cycle'),order=['todo','doing','done','cancelled'],words={todo:'todo',doing:'in progress',done:'done',cancelled:'cancelled'},i=0;
+b.addEventListener('click',function(){i=(i+1)%4;b.dataset.s=order[i];b.querySelector('.word').textContent=words[order[i]];});
+})();
+</script>
+</body>
+</html>
