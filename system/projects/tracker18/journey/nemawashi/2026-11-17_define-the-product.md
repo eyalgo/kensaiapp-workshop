@@ -86,7 +86,7 @@ active 宿場 Shukuba, and when its reached-when is met the Shukuba file moves t
     generated design system back. This one is the **owner's**: no skill, no launcher, and no
     posture. Any subset of the experience documents is a legitimate input, unsettled ones included.
 
-- [ ] 5. **product-sdd** — author the SDD, the technical *how*. Lands at
+- [x] 5. **product-sdd** — author the SDD, the technical *how*. Lands at
   `<product>/docs/SDD.md`. Read `<CORE>/doctrine/setup/setting_up_a_project.md` § *Which of these
   exist today* before opening this item — it owns whether the station can run. The one real
   dependency in the chain: it needs **both** the SRS and the UXD, which is what keeps design
