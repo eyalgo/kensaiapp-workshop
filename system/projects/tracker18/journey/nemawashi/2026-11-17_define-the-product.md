@@ -75,7 +75,7 @@ active 宿場 Shukuba, and when its reached-when is met the Shukuba file moves t
     Nothing else in this chain reads it, so it can settle after the SDD. Run it through
     `<CORE>/launchers/skill/launcher.sh product-design tracker18`.
 
-  - [ ] 4↳. **product-content** — author the verbal language off the UXD: voice and tone, grammar
+  - [x] 4↳. **product-content** — author the verbal language off the UXD: voice and tone, grammar
     and mechanics, terminology, the message patterns for the states the UXD names, the
     accessibility bar for text, and localization rules. Lands at `<product>/docs/CONTENT.md`
     (Content Manager). The peer of the design language — how it looks belongs to `DESIGN.md`, what
