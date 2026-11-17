@@ -1,8 +1,8 @@
 # Voice direction — kensaiapp-workshop
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** Content Manager
-**Version:** 1 — products now inherit plain words that say what happened and what a person can do next, and leave the showcase to the design.
+**Version:** 2 — the owner confirmed every line and answered that products are not written to be translated, so § 6 now says each product decides.
 
 ## 0. What governs this file
 
@@ -57,9 +57,9 @@ is the shared answer, and each product decides whether it needs a stricter one.
 
 ## 6. Localization
 
-Not known. Nothing in `kensaiapp.md`, `system/michi.md` or `system/doctrine/` says whether products
-are written to be translated. The question is open at `system/experience/voice_direction_open_issues.md`
-§ 1.1, and the document sets no rule until the owner answers.
+n/a. The owner answered that products are not written to be translated, and that each product decides
+for itself (`system/experience/trail/voice/cycle-2.md` § 1.1). This instance sets no source-language
+rule for translation.
 
 ---
 
@@ -68,22 +68,26 @@ are written to be translated. The question is open at `system/experience/voice_d
 - **RN-1:** "A product's words are plain" is marked `binds` — *because* the owner declared plain words
   of every product, so the instance needs one answer across products: a shared identity a reader
   would notice breaking. The test, no word a first-time reader would have to look up, is this seat's
-  way of making the declaration checkable. The marker is awaiting the owner at
-  `system/experience/voice_direction_open_issues.md` § 2.1. *(re: § 2; source: citation,
+  way of making the declaration checkable. The owner confirmed the line and its marker
+  on 2026-11-17 (`system/experience/trail/voice/cycle-2.md` § 2.1). *(re: § 2; source: citation,
   `system/michi.md:21-22` and `kensaiapp.md` § What this is about)*
 - **RN-2:** "A string states what happened … and does not praise the product" is marked
   `may be replaced` — *because* `kensaiapp.md` says the showcase is the design and not the wording,
   and Way 2 says the words stay plain. Neither says a product may never praise itself, so a product
   starts here and may choose otherwise on purpose. The four example words are the ones the instance's
   writing bar already names for its own documents (`system/doctrine/writing_bar.md` § 1.5, rule 4), and
-  a product string is not that bar's subject. The line is this seat's reading, awaiting the owner at
-  `system/experience/voice_direction_open_issues.md` § 2.2. *(re: § 2; source: citation,
+  a product string is not that bar's subject. The line was this seat's reading, and the owner confirmed
+  it and its marker on 2026-11-17 (`system/experience/trail/voice/cycle-2.md` § 2.2). *(re: § 2; source: citation,
   `system/michi.md:21-22` and `kensaiapp.md` § What this is about)*
 - **RN-3:** Address, tone, terminology, message patterns and reading level are declared as left to each
   product — *because* no owner statement, regulator or instance standard names a shared answer, and a
-  voice nothing grounds is harder to remove once products inherit it. The call is awaiting the owner at
-  `system/experience/voice_direction_open_issues.md` § 2.3. *(re: §§ 2 to 5; source: the Content
-  Manager's call)*
-- **RN-4:** § 6 states no rule — *because* nothing on disk says whether products are translated, and a
-  localization rule invented here would bind every product. *(re: § 6; source: not known, the search
-  is recorded at `system/experience/voice_direction_open_issues.md` § 1.1)*
+  voice nothing grounds is harder to remove once products inherit it. The owner confirmed the call on
+  2026-11-17 (`system/experience/trail/voice/cycle-2.md` § 2.3). *(re: §§ 2 to 5; source: owner
+  answer, `system/experience/trail/voice/cycle-2.md` § 2.3)*
+- **RN-4:** § 6 states no rule, marked `n/a` — *because* the owner answered that products are not
+  written to be translated and that each product decides, and a localization rule here would bind
+  every product against that answer. This replaces version 1's "not known". *(re: § 6; source: owner
+  answer, `system/experience/trail/voice/cycle-2.md` § 1.1)*
+- **RN-5:** Version 2 changes no line of §§ 2 to 5 — *because* the owner confirmed each one, so only
+  the awaiting-owner wording and the status moved. *(re: §§ 2 to 5; source: owner answer,
+  `system/experience/trail/voice/cycle-2.md` §§ 2.1 to 2.3)*

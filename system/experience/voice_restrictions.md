@@ -1,8 +1,8 @@
 # Voice restrictions — kensaiapp-workshop
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** Content Manager
-**Version:** 1 — fences the words of every product: the words must say what an effect shows, and must meet the text criteria of WCAG 2.2 Level AA.
+**Version:** 2 — the owner confirmed the control-name check and the open brand voice, so nothing in the fence awaits an answer.
 
 ## 0. What governs this file
 
@@ -70,7 +70,8 @@ marks both as reaching words, and each shares its slug with the entry that state
 - **Brand voice, humour, formality and second person:** n/a. No owner statement, regulator or
   instance standard limits them. `system/michi.md` Way 2 says the words stay plain and says no more.
   A limit here would be a preference with no origin. What the instance leans toward is in
-  `system/experience/voice_direction.md`.
+  `system/experience/voice_direction.md`. The owner confirmed this absence on 2026-11-17
+  (`system/experience/trail/voice/cycle-1.md` § 2.2).
 - **WCAG 2.2 Level AAA text criteria:** not fenced. The owner chose Level AA
   (`system/experience/trail/visual/cycle-1.md` § 1.1), so a reading-level criterion at Level AAA, such
   as 3.1.5, is outside the fence.
@@ -93,9 +94,9 @@ marks both as reaching words, and each shares its slug with the entry that state
 - **RN-3:** The seventh check, on control names (2.5.3 and 4.1.2), is this seat's addition — *because*
   the visual entry `motion-can-pause` says the label of the pause control "is governed by the verbal
   counterpart of `wcag-2-2-aa`", and none of the six listed criteria names a control's own name
-  (`system/experience/visual_restrictions.md`, `motion-can-pause`). The addition is awaiting the
-  owner at `system/experience/voice_restrictions_open_issues.md` § 2.1. *(re: `wcag-2-2-aa`; source:
-  the Content Manager's call)*
+  (`system/experience/visual_restrictions.md`, `motion-can-pause`). The owner confirmed the
+  addition on 2026-11-17 (`system/experience/trail/voice/cycle-1.md` § 2.1). *(re: `wcag-2-2-aa`;
+  source: owner answer, `system/experience/trail/voice/cycle-1.md` § 2.1)*
 - **RN-4:** No entry is drawn from the instance's doctrine — *because* `system/doctrine/` states no
   rule about what a product says to its users (checked 2026-11-17). The writing bar holds a
   document's own sentences and says so, in `system/doctrine/writing_bar.md` § 1.5, rule 1. *(re: all
@@ -104,3 +105,8 @@ marks both as reaching words, and each shares its slug with the entry that state
   `system/experience/visual_voice_contract.md` — *because* both entries already have a row there that
   names `visual + voice`, and a slug takes one row. *(re: both entries; source: citation,
   `system/experience/visual_voice_contract.md`)*
+- **RN-6:** Version 2 changes no limit — *because* the owner's two answers confirmed what version 1
+  held: the seventh check of `wcag-2-2-aa` stays, and brand voice, humour, formality and second
+  person stay unfenced. The edits record the confirmations, drop the awaiting-owner wording, and set
+  the status to Settled, since no companion remains. *(re: all entries and § 3; source: owner answer,
+  `system/experience/trail/voice/cycle-1.md` §§ 2.1 and 2.2)*
