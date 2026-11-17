@@ -2,8 +2,8 @@
 
 **Status:** Settled
 **Owner:** CTO
-**Version:** 2 — the owner's nine answers folded in (`products/tracker18/docs/trail/srs/cycle-1.md`): the cross-reference rule in § 3.1 stops at IDs and section numbers; a page opens with the saved display choices already in effect, and another browser's open page sees a change on its next load (FR-63, FR-64, AC-35); a machine with no light or dark setting shows Day (FR-58); characters the shipped fonts do not carry may fall back (FR-62); a hand-made limit check whose result depends on how the browser draws the page runs in all four browsers (§ 8, AC-32); the end-to-end run names each browser's release (NFR-11); inputs are counted by pointer and by keyboard (FR-56). At 1: first authoring, from PRD v3. It carries tracker17's requirements by pinned reference and adds the requirements of tracker18's new surface: the design surface, the pause control, the breathing border, reduced motion, the two themes and the shipped fonts.
-**Inputs read:** PRD Settled (v3) · PRD trail cycles 1–3 and self-answer reports 1–2 (answered rounds, no Status line) · SRS trail cycle 1 and self-answer report 1 (answered round, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · UXD absent (not yet written; a sibling, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · tracker17 PRD Settled (v9; pinned by the PRD) · tracker17 SRS Settled (v8; no companion) · visual restrictions Settled (v2) · voice restrictions Settled (v2) · tracker18 design system no Status line (reference material)
+**Version:** 3 — the owner's answer folded in (`products/tracker18/docs/trail/srs/cycle-2.md` § 2.1): the page shown when the saved data cannot be read carries neither the pause control nor the theme control and no motion that runs past five seconds, reads and applies no saved display choice, and follows the machine's light or dark and reduced-motion settings (FR-48, FR-52, FR-57, FR-59, FR-63, NFR-15, § 5.1, AC-25, RN-7); AC-7 checks it on every kind of break. At 2: the owner's nine answers folded in (`products/tracker18/docs/trail/srs/cycle-1.md`): the cross-reference rule in § 3.1 stops at IDs and section numbers; a page opens with the saved display choices already in effect, and another browser's open page sees a change on its next load (FR-63, FR-64, AC-35); a machine with no light or dark setting shows Day (FR-58); characters the shipped fonts do not carry may fall back (FR-62); a hand-made limit check whose result depends on how the browser draws the page runs in all four browsers (§ 8, AC-32); the end-to-end run names each browser's release (NFR-11); inputs are counted by pointer and by keyboard (FR-56). At 1: first authoring, from PRD v3. It carries tracker17's requirements by pinned reference and adds the requirements of tracker18's new surface: the design surface, the pause control, the breathing border, reduced motion, the two themes and the shipped fonts.
+**Inputs read:** PRD Settled (v3) · PRD trail cycles 1–3 and self-answer reports 1–2 (answered rounds, no Status line) · SRS trail cycles 1–2 and self-answer reports 1–2 (answered rounds, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · UXD Draft (version 1; a sibling, read for collisions, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · tracker17 PRD Settled (v9; pinned by the PRD) · tracker17 SRS Settled (v8; no companion) · visual restrictions Settled (v2) · voice restrictions Settled (v2) · tracker18 design system no Status line (reference material)
 
 > The SRS is the technical source of truth: the system-level **what**, derived from the PRD and
 > read cold by the Principal PM (Delivery Plan / FDR) and the Principal Architect (ADR / NFDR).
@@ -31,8 +31,10 @@ put the two documents side by side and see that the same ID means the same requi
 **How to read the markers.** A requirement marked *(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md`
 § 2.n)* is a call the PRD does not make. The CTO drafted it, and the owner confirmed it in that item of
 that file, sometimes with an addition the requirement now carries. A requirement marked *(changed by
-the owner's answer: … § 2.n)* is one whose drafted meaning the owner's answer changed. The reasoning
-behind each answer is in `products/tracker18/docs/trail/srs/self_answer-1.md` under the same item.
+the owner's answer: … § 2.n)* is one whose drafted or settled meaning the owner's answer changed. The
+reasoning behind each answer is in the self-answer report of the same number, under the same item:
+`products/tracker18/docs/trail/srs/self_answer-1.md` for `cycle-1.md`, and
+`products/tracker18/docs/trail/srs/self_answer-2.md` for `cycle-2.md`.
 
 ---
 
@@ -153,9 +155,12 @@ lists, the project summary and refusals (FR-31 to FR-39), and the length of type
 
 ### 3.5 Motion and the pause control
 
-- **FR-48:** Every screen carries a visible control that pauses motion. The control works from the
-  keyboard, and it says in words whether motion is playing or paused. *(traces to: PRD § Core
-  Features, "A control that pauses motion": "A visible control pauses all of it")*
+- **FR-48:** Every page but the one shown when the saved data cannot be read carries a visible
+  control that pauses motion. The control works from the keyboard, and it says in words whether
+  motion is playing or paused. The page shown when the saved data cannot be read carries no motion
+  that runs past five seconds, and no pause control (FR-63). *(traces to: PRD § Core Features, "A
+  control that pauses motion": "A visible control pauses all of it")* *(changed by the owner's
+  answer: `products/tracker18/docs/trail/srs/cycle-2.md` § 2.1, which excepts that page)*
 - **FR-49:** While motion is paused, every motion that keeps running for more than five seconds is
   still, whatever started it. A motion counts when, left with no further input from the operator, it
   is still moving five seconds after it started. That includes motion that starts when the operator
@@ -169,11 +174,13 @@ lists, the project summary and refusals (FR-31 to FR-39), and the length of type
   A focused text field still shows that it has focus. An in-progress status still shows its mark and
   its word. *(traces to: PRD § UX Notes, "Every state is also a word"; § UX Notes, "The screen holds
   up when enlarged", which binds WCAG 2.2 Level AA and so its focus-visible criterion)*
-- **FR-52:** The pause holds until the operator turns motion back on. It holds on every screen,
-  across page loads, and after the tracker is stopped and started again. *(traces to: PRD § Core
-  Features, "The pause stays in effect until the operator turns motion back on, including after the
-  tracker is stopped and started again")* *(where it is kept confirmed:
-  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
+- **FR-52:** The pause holds until the operator turns motion back on. It holds on every page but the
+  one shown when the saved data cannot be read, across page loads, and after the tracker is stopped
+  and started again. That page applies no saved pause (FR-63). *(traces to: PRD § Core Features, "The
+  pause stays in effect until the operator turns motion back on, including after the tracker is
+  stopped and started again")* *(where it is kept confirmed:
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)* *(changed by the owner's answer:
+  `products/tracker18/docs/trail/srs/cycle-2.md` § 2.1, which excepts that page)*
 
 ### 3.6 The breathing border on overdue tasks
 
@@ -211,8 +218,10 @@ lists, the project summary and refusals (FR-31 to FR-39), and the length of type
 
 ### 3.9 Two themes
 
-- **FR-57:** tracker18 offers the design system's two themes, Night and Day, on every screen.
-  *(traces to: PRD § Core Features, "Two themes")*
+- **FR-57:** tracker18 offers the design system's two themes, Night and Day, on every page but the
+  one shown when the saved data cannot be read. That page shows the theme the machine's light or dark
+  setting gives (FR-63). *(traces to: PRD § Core Features, "Two themes")* *(changed by the owner's
+  answer: `products/tracker18/docs/trail/srs/cycle-2.md` § 2.1, which excepts that page)*
 - **FR-58:** Until the operator picks a theme, the tracker shows Day when the machine's setting is
   light, and Night when it is dark. A browser reports a machine with no light or dark setting as
   light, so that machine shows Day. An open page follows a change of that setting without being
@@ -220,13 +229,15 @@ lists, the project summary and refusals (FR-31 to FR-39), and the length of type
   the machine's light or dark setting, including when that setting changes")* *(changed by the
   owner's answer: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.3, which drops the drafted
   no-preference case)*
-- **FR-59:** The operator picks Night or Day with a control on every screen that works from the
-  keyboard. Once they pick, the pick holds over every later change of the machine's setting, across
-  page loads, and after the tracker is stopped and started again. The tracker offers no way back to
-  following the machine's setting, except setting the saved data aside. *(traces to: PRD § Core
-  Features, "Two themes": "Once the operator picks, their pick holds … and the tracker keeps it")*
-  *(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2, where the pick is kept; § 2.3,
-  no way back)*
+- **FR-59:** The operator picks Night or Day with a control that works from the keyboard, on every
+  page but the one shown when the saved data cannot be read. Once they pick, the pick holds over every
+  later change of the machine's setting, across page loads, and after the tracker is stopped and
+  started again, on every page but that one. That page carries no theme control and applies no saved
+  pick (FR-63). The tracker offers no way back to following the machine's setting, except setting the
+  saved data aside. *(traces to: PRD § Core Features, "Two themes": "Once the operator picks, their
+  pick holds … and the tracker keeps it")* *(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md`
+  § 2.2, where the pick is kept; § 2.3, no way back)* *(changed by the owner's answer:
+  `products/tracker18/docs/trail/srs/cycle-2.md` § 2.1, which excepts that page)*
 
 ### 3.10 The fonts ship with the product
 
@@ -250,10 +261,17 @@ lists, the project summary and refusals (FR-31 to FR-39), and the length of type
 
 - **FR-63:** A page opens with the saved display choices DR-7 describes already in effect. While
   motion is paused, no motion of FR-49's kind plays at any point while the page opens. While a theme
-  is picked, no other theme shows at any point before the page is drawn in the pick. *(traces to: PRD
-  § Core Features, "A control that pauses motion": "The pause stays in effect until the operator turns
-  motion back on"; "Two themes": "their pick holds")* *(confirmed:
-  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
+  is picked, no other theme shows at any point before the page is drawn in the pick. The page shown
+  when the saved data cannot be read (carried FR-8) is the one exception. It reads and applies no
+  saved display choice. It shows the theme FR-58 gives from the machine's light or dark setting, and
+  honours the machine's reduced-motion setting (FR-54), even when a theme pick or a pause was saved
+  before the data became unreadable. It carries neither the pause control nor the theme control, and
+  nothing on it is still moving five seconds after it started. *(traces to: PRD § Core Features, "A
+  control that pauses motion": "The pause stays in effect until the operator turns motion back on";
+  "Two themes": "their pick holds"; § UX Notes, "tracker17's experience stays", which keeps
+  tracker17's failure states)* *(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
+  *(changed by the owner's answer: `products/tracker18/docs/trail/srs/cycle-2.md` § 2.1, which adds
+  the exception)*
 - **FR-64:** A display choice changed in one browser reaches a page already open in another browser
   only when that page is loaded again, as carried NFR-3 says of all saved data. When pages in two
   browsers change the same choice, the change saved last is the one kept. *(traces to: PRD § Data &
@@ -326,11 +344,13 @@ and theme controls to what works from the keyboard.
   it"; § Success Metrics, the four-browser paragraph)*
 - **NFR-15:** Every limit in `system/experience/visual_restrictions.md` and
   `system/experience/voice_restrictions.md` passes its own check on every screen. The checks run in
-  both themes, and with the machine's reduced-motion setting off and on. Among those limits is the
-  instance's accessibility floor, the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA.
-  *(traces to: PRD § Success Metrics, Shows the design, second part; § Goals, "It holds the
-  instance's limits"; § UX Notes, "The design source and the limits" and "The screen holds up when
-  enlarged")*
+  both themes, and with the machine's reduced-motion setting off and on. On the page shown when the
+  saved data cannot be read, which carries no theme control, the two themes are reached through the
+  machine's light or dark setting (FR-63). Among those limits is the instance's accessibility floor,
+  the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA. *(traces to: PRD § Success
+  Metrics, Shows the design, second part; § Goals, "It holds the instance's limits"; § UX Notes, "The
+  design source and the limits" and "The screen holds up when enlarged")* *(the unreadable-data page
+  confirmed: `products/tracker18/docs/trail/srs/cycle-2.md` § 2.1)*
 - **NFR-16:** In each supported browser every function works and every automated check passes. Where
   a browser cannot draw a motion the surface uses, that browser may show the change of state as
   reduced motion would (FR-54). *(traces to: PRD § Success Metrics, the four-browser paragraph; § UX
@@ -343,7 +363,8 @@ and theme controls to what works from the keyboard.
 
 - The browser is the only interface, as tracker17's SRS § 5.1 states. The tracker serves pages at
   its own local address (FR-42), and every operation in § 3 is reached through those pages.
-- Every page offers the pause control (FR-48) and the theme control (FR-59).
+- Every page but the one shown when the saved data cannot be read offers the pause control (FR-48)
+  and the theme control (FR-59). That page offers neither, and follows the machine's settings (FR-63).
 - The page reads two settings of the machine through the browser: light or dark (FR-58), and
   reduced motion (FR-54). It changes neither.
 - The console the tracker was started from carries what tracker17's SRS § 5.1 lists.
@@ -435,8 +456,12 @@ confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.5)*
   code point to, without searching. Verified by the owner's pass/fail call. *(covers: NFR-9)*
 - **AC-7:** **Unreadable saved data.** With saved data that cannot be read, or that breaks a rule in
   DR-6 or DR-8, a start shows a plain message naming the data's location, and no empty tracker is
-  presented. The saved data's bytes are unchanged afterwards. Verified by automated tests, one per
-  kind of break DR-6 and DR-8 name. *(covers: FR-8, DR-6, DR-8)*
+  presented. In each run, a theme pick opposite to the machine's light or dark setting and a pause
+  are saved before the data is broken. The page then shows neither the pause control nor the theme
+  control, shows the theme the machine's setting gives, and has nothing still moving five seconds
+  after it started. The saved data's bytes are unchanged afterwards. Verified by automated tests, one
+  per kind of break DR-6 and DR-8 name. *(covers: FR-8, DR-6, DR-8, FR-48, FR-57, FR-59, FR-63)*
+  *(the display checks confirmed: `products/tracker18/docs/trail/srs/cycle-2.md` § 2.1)*
 - **AC-11:** **Nothing leaves the machine.** In the network-off run, the end-to-end layer records
   every request each page makes, and none goes to an address outside the machine. Verified by
   automated tests. *(covers: NFR-5, C-2, FR-60)*
@@ -455,7 +480,8 @@ confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.5)*
   *(covers: FR-60, FR-62)*
 - **AC-24:** **The font licences.** Each shipped font file has its copyright notice and the SIL Open
   Font License 1.1 beside it. Verified by inspection of the copy. *(covers: FR-61)*
-- **AC-25:** **The pause control.** On every screen the control is present, works from the keyboard
+- **AC-25:** **The pause control.** On every page but the one shown when the saved data cannot be
+  read, which AC-7 checks, the control is present, works from the keyboard
   and says whether motion is playing or paused. With motion paused, no motion of FR-49's kind is still
   moving five seconds after it started, a focused text field and an overdue task's border included.
   A task's travel to its new status still plays. The pause holds after a reload and after a stop and
@@ -558,13 +584,26 @@ them, with AC-1, AC-2, AC-5, AC-11 and AC-17 as restated here.
   test is derived from that sentence and adds nothing to it. So a stage turning toward the pointer
   stops when the pointer stops, and the pause does not cover it. The same stage swaying with no
   pointer over it keeps moving, and the pause covers it. *(re: FR-49, AC-25)*
-- **RN-7:** *(added)* FR-48 puts the pause control on every screen, and FR-51 keeps the meaning of
+- **RN-7:** *(added)* FR-48 puts the pause control on every screen but one, and FR-51 keeps the meaning of
   each stilled thing. *Because* the PRD's list of motion the control pauses includes the drifting
   background, which the design system puts behind empty states and stages
   (`components/Aurora/README.md`). It also includes the beam round any focused text field. A control
   missing from one screen would leave that screen's motion unpaused. FR-51 follows from PRD § UX Notes,
   "Every state is also a word", and from WCAG 2.2's focus-visible criterion, which the instance's floor
-  includes. *(re: FR-48, FR-51)*
+  includes. The page shown when the saved data cannot be read is the exception, and carries neither
+  the pause control nor the theme control (FR-63). That page has no motion that runs past five
+  seconds, so it leaves the pause control nothing to still. WCAG 2.2's success criterion 2.2.2, Pause,
+  Stop, Hide, asks for a pause only for motion that starts on its own, lasts more than five seconds
+  and sits beside other content, and the instance's `motion-can-pause` limit in
+  `system/experience/visual_restrictions.md` reaches only screens with motion that runs past five
+  seconds. The display choices are kept in the saved data (DR-7). On that page the saved data cannot
+  be read and is never written (carried FR-8, AC-7), and a broken display choice is itself one way
+  the data becomes unreadable (DR-8). So a choice made there would have nowhere to be kept, and a
+  saved one cannot be trusted, which is why the page follows the machine's settings even when a
+  choice was saved before the break. FR-45, FR-62 and NFR-15 still reach that page. The owner
+  confirmed the exception, adding that it reaches FR-52, FR-59 and FR-63 and that AC-7 checks it on
+  every kind of break (`products/tracker18/docs/trail/srs/cycle-2.md` § 2.1). *(re: FR-48, FR-51,
+  FR-52, FR-57, FR-59, FR-63, NFR-15, § 5.1, AC-7, AC-25)*
 - **RN-8:** *(added)* FR-53 ties the border to FR-25 and so to FR-25's "today". *Because* the PRD says
   the border "follows tracker17's overdue rule". Under carried NFR-3, a page shows the data as it
   stood when it was loaded. So a page left open across midnight shows a newly overdue task's border
@@ -665,5 +704,6 @@ them, with AC-1, AC-2, AC-5, AC-11 and AC-17 as restated here.
   requires the released browsers, and the common test tools drive engine builds for two of them. The
   SDD settles it.]
 - [OPEN: Which screens "every screen" ranges over. FR-45, FR-48, FR-57, FR-62, NFR-15 and AC-23 to
-  AC-32 each check every screen, including failure-state pages. The UXD names the screens, and the
+  AC-32 each check every screen, including failure-state pages. FR-48 and FR-57 range over every one
+  but the page shown when the saved data cannot be read (FR-63). The UXD names the screens, and the
   tests enumerate that list.]
