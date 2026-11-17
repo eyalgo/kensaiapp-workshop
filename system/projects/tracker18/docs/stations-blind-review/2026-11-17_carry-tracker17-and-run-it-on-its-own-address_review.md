@@ -1,197 +1,87 @@
 # Blind review: the route of 2026-11-17_carry-tracker17-and-run-it-on-its-own-address
 
-Read at `3ccd947dd118d5efcc892683de5b9f6911439df6`, by a fresh run that did not cut the route. Line
-numbers (L…) refer to the seed unless another file is named. Product paths are relative to
-`products/`. S1 = `carry-the-code` (L36), S2 = `own-state-and-address` (L37), S3 =
-`setup-instructions` (L38).
+Read at `08b636dd7cb5e5009cfb6aa10f2862d489565a4d`, by a fresh run that did not cut the route. Line numbers (L…) refer to the seed unless another file is named. S1 = `carry-the-code` (L66), S2 = `setup-instructions` (L67).
 
-**Rulings.** The seed records none. No call in it is attributed to the owner with a date. `## Source`
-(L26-32) names documents only, which is provenance. The two divergence lines (L18-20, L22) are the
-PM's, and they are checked in § 5. So the map below covers each sentence of `## What it is` that
-says what the work does, and the parts of the finish-line bar that L15 says the seed moves "in full".
+The seed is `system/projects/tracker18/journey/nemawashi/2026-11-17_carry-tracker17-and-run-it-on-its-own-address.md`. Product paths below are under `products/`. This run read no earlier review of this seed and no report or commit body of the cut.
 
 ## 0. Coverage map
 
-| # | Item (seed or finish line) | Station | The bar's words |
-|---|---|---|---|
-| W1 | L5-7: the frame is empty, "`domain/`, `application/`, `persistence/` and `web/` do not exist" | — | A statement of the starting state, not a decision. At this commit it is not quite true: `tracker18/web/surface/.gitkeep`, `tracker18/errors.py` and `tracker18/tests/conftest.py` exist. No bar depends on it. |
-| W2 | L7-9: "a reader follows the written setup instructions from a fresh copy and has the carried tracker open in the browser at `http://127.0.0.1:8018`" | S3 | "following it from a fresh clone reaches the Projects page at `http://127.0.0.1:8018`" |
-| W3 | L9: "beside tracker17 on 8017" | S2, in part | "a test starts tracker17 and tracker18 in either order and finds each saved file byte-identical after the other's run (SRS AC-22)". Whether this proves "beside" is § 6, item 3. |
-| W4 | L9: "with its own saved data" | S2 | "tracker18's own saved-data location (UX-S2)"; "each saved file byte-identical after the other's run" |
-| W5 | L9-10: "Looks are tracker17's" | unmapped | S1 lists "`web/`" among the things "copied in", and no bar says what a page looks like. § 1, item 5. |
-| W6 | L10: "the new surface is later seeds" | — | A fence. No bar builds any of the surface, so the route keeps to it. |
-| W7 | L10-11: "copying tracker17's code, its rules and the tests that go with it" | S1 | "tracker17's `domain/`, `application/`, `persistence/`, `web/`, `errors.py`, `main.py`, its unit, integration and architecture tests, `tests/fakes.py` and `tests/timed_run.py` copied in" |
-| W8 | L11: "and nothing imported from it (ADR-0007)" | S1 | "nothing imported from tracker17"; "the import test [is] among those passing". § 3, item 4. |
-| W9 | L11-12: "then the start, the address, the lock file and the README" | S1, S2, S3 | start: S2 "start prints `http://127.0.0.1:8018` and tracker18's own saved-data location"; address: S1 "`ADDRESS = ("127.0.0.1", 8018)`"; lock file: S1 "`uv.lock` made; `uv lock --check` … exit 0"; README: S3 "`products/tracker18/README.md` holds every UXD UX-S1 section" |
-| W10 | L14-15: serves `show-it-real`, "a stranger clones the public instance and runs a working product from written instructions alone" | S3 | "following it from a fresh clone reaches the Projects page" |
-| W11a | L15 → `finish_line.md` L27: "starts from a fresh copy" | S3 | "from a fresh clone" |
-| W11b | `finish_line.md` L27-28: "on a machine with only the stated prerequisites" | unmapped | § 1, item 3. |
-| W11c | `finish_line.md` L28: "follows only the written setup instructions" | S3 | "following it" |
-| W11d | `finish_line.md` L28: "reach the tracker open in the browser" | S3 | "reaches the Projects page at `http://127.0.0.1:8018`" |
-| W11e | `finish_line.md` L28-29: "in no more than three commands" | S3, as changed | "with the three-command path". § 2, item 1. |
-| W11f | `finish_line.md` L29: "and within ten minutes" | unmapped | § 1, item 1. |
-| W11g | `finish_line.md` L29-30: "Nothing along the way asks for an account, a key or a sign-up" | unmapped | § 1, item 2. |
-| W12 | L16: "the first steps of Works" | S1, in part | "`uv run pytest tests/` exit 0" |
-| W13 | L16: "and Simple to read" | unmapped | § 1, item 4. |
+**What it is**
+
+- **W1** (L7-10): "a reader follows the written setup instructions from a fresh copy and has the carried tracker open in the browser at `http://127.0.0.1:8018`, beside tracker17 on 8017, with its own saved data". Partly mapped. S2: "A new integration test runs the README's fresh-copy commands in a copy of the repository's tracked files … It finds the Projects page in its first-run state answering at `http://127.0.0.1:8018` within ten minutes of the first command". S1 carries "beside tracker17" and "its own saved data": "with tracker17 serving at 8017 `python3 main.py` starts tracker18 and both answer at once … and each tracker's `data/tracker.json` hashes the same before and after the other's run". No bar has the tracker "open in the browser" (§ 1.3).
+- **W2** (L9-10): "Looks are tracker17's; the new surface is later seeds." S1: "`domain/`, `application/`, `persistence/`, `errors.py` and `web/style.css` byte-identical to tracker17's, the rest of `web/` (`surface/` aside) differing only where `tracker17` became `tracker18`".
+- **W3** (L10-11): "copying tracker17's code, its rules and the tests that go with it, and nothing imported from it (ADR-0007)". S1: "copied in and changed only to fit tracker18's port, name and own documents" and "a new `tests/architecture/` test runs QC-72's walk over every module, `tests/` and `.behave/` included". Both are measured against the code in § 4.1 and § 4.2.
+- **W4** (L11-12): "then the start, the address, the lock file and the README". The start and the address are in S1: "`main.py` only in `ADDRESS = ("127.0.0.1", 8018)`". The lock file is in S1: "with `uv.lock` made; … `uv lock --check` … exit 0". The README is in S1, with its two sections, and in S2.
+- **W5** (L14-16): "Moves the finish line's second bar, Simple to set up, in full, and the first steps of Works and Simple to read." The Simple to set up part is S2's test, short of "in full" (§ 1.3). The Works part is S1: "`uv run --locked pytest tests/` exit 0". The Simple to read part is S1: "`test_trace.py` reads tracker18's own SRS § 3.1 table and SDD § 4 TS-3 table as NFDR QC-11 states" and is "among the passes".
+- **W6** (L18-20): "the walker sets the floor to 3.11 and checks QC-59". S1: "`pyproject.toml` has `requires-python = ">=3.11"`, ruff `py311`, mypy `3.11`" with "`test_pins.py` … among the passes". `products/tracker18/docs/nfdr.md` L597 puts QC-59 on `pytest tests/` · layer 6. Mapped.
+- Grounding note, not a finding. L5-6 says "`web/` do[es] not exist". `products/tracker18/web/surface/.gitkeep` is tracked (the skeleton commit `b77932c`). S1's "(`surface/` aside)" already allows for it.
+
+**Ruling 1** (L56): "The files are copied and then changed to fit tracker18: its port, its name and its own documents."
+
+- **1a, copied.** S1: "tracker17's `domain/`, `application/`, `persistence/`, `web/`, `errors.py`, `main.py`, its unit, integration and architecture tests, `tests/conftest.py`, `tests/fakes.py` and `tests/timed_run.py` copied in".
+- **1b, its port.** S1: "`main.py` only in `ADDRESS = ("127.0.0.1", 8018)`; the carried address, start-message and page tests assert 8018".
+- **1c, its name.** S1: "the rest of `web/` … differing only where `tracker17` became `tracker18`", and "titles ending " - tracker18"".
+- **1d, its own documents.** S1: "`test_trace.py` reads tracker18's own SRS § 3.1 table and SDD § 4 TS-3 table as NFDR QC-11 states". The byte-identity clause narrows this part (§ 2.1, § 4.1, § 6.4).
+
+**Ruling 2** (L57): "The pages say "tracker18"." S1: "titles ending " - tracker18" (ruling 2)". This covers titles only (§ 1.2).
+
+**Ruling 3** (L58): "Both trackers run at the same moment (SRS AC-22)." AC-22 has three parts (`products/tracker18/docs/SRS.md` L473-476):
+
+- **3a**, "With tracker17 running, tracker18 starts and opens at its own address". S1: "with tracker17 serving at 8017 `python3 main.py` starts tracker18 and both answer at once".
+- **3b**, "With tracker18 running, tracker17 starts". S1: "the same holds with tracker18 started first".
+- **3c**, "Each tracker's saved data is unchanged by the other's run". S1: "each tracker's `data/tracker.json` hashes the same before and after the other's run".
+
+All three are "checked by hand" (§ 3.1, § 5.1).
+
+**Ruling 4** (L59-61):
+
+- **4a**, "`tests/` only". S1: "its unit, integration and architecture tests". The e2e tests are not listed.
+- **4b**, "tracker17's Behave scenarios in `.behave/` are not carried". S1: "none of tracker17's `summary_due_on_date.feature`, `steps/summary_steps.py` or `tracker_program.py`".
+- **4c**, "The pipeline's QA step writes tracker18's scenarios fresh". S1: "only scenarios the QA step wrote". No bar requires that any such scenario exists (§ 1.1).
+
+**Ruling 5** (L62): "The README holds only the sections and parts that describe what exists now." S1: "the README no longer says the code is unwritten". S2: "holds, in UXD UX-S1's order, only the parts that describe what exists now (ruling 5): [list] … It holds no browser, driver, end-to-end, theme or pause text." Partly mapped (§ 1.4, § 6.1, § 6.2).
+
+**The owner's quoted line** (L54), "1B 2B 3A 4B (I'd like to see the QA from the beginning) 5A", is the source of rulings 1 to 5 and is mapped through them.
+
+**Finish line.** Both stations move toward bars 1 to 3 of `system/projects/tracker18/finish_line.md` (L21-35). No station advances nothing.
 
 ## 1. Not carried
 
-1. **Ten minutes.** L15 says the seed "Moves the finish line's second bar, Simple to set up, in full".
-   That bar includes "within ten minutes" (`system/projects/tracker18/finish_line.md` L29). No bar
-   times the setup. S3 says only that following the instructions "reaches the Projects page".
-2. **No account, key or sign-up.** The same bar says "Nothing along the way asks for an account, a
-   key or a sign-up" (`finish_line.md` L29-30). No bar says it.
-3. **Only the stated prerequisites.** The same bar says "on a machine with only the stated
-   prerequisites" (`finish_line.md` L27-28). S3 checks that the README holds the sections, and that
-   following it "from a fresh clone" works. It does not say on what machine. A clone made on the
-   machine that built the product already has `uv`, a Python and a cache, so that run does not prove
-   this part.
-4. **Simple to read.** L16 claims "the first steps of … Simple to read". No bar names a reading, a
-   trace or a pointer that a reader follows. The seed does not say what those first steps are.
-5. **Looks are tracker17's.** L9-10, "Looks are tracker17's". The only thing that touches it is the
-   word "`web/`" in S1's list of what is "copied in". No bar says what a page looks like, or that it
-   still looks the same after the copy.
+1. **Ruling 4's last part has no bar.** L60-61: "The pipeline's QA step writes tracker18's scenarios fresh: "I'd like to see the QA from the beginning"". S1's words are "`.behave/` holds the Behave starter the launch installs and only scenarios the QA step wrote". A `.behave/` that holds only the starter, with no QA scenario, meets them. No bar on the route says that `.behave/` holds even one scenario the QA step wrote for this seed's change. QA writes scenarios only for a change whose spec reads `**Behaviour:** changing` (`products/tracker18/docs/nfdr.md` L472-473). Nothing on the route fixes that value for the carry.
+2. **Ruling 2 is carried for titles only.** L57: "The pages say "tracker18"." S1 proves "titles ending " - tracker18"". Each page also shows the product's name in its header. That name comes from `products/tracker17/web/pages.py` L68, `PRODUCT_NAME = "tracker17"`, and carried tests assert it: `tests/integration/test_pages.py` L190 (`header.text().startswith("tracker17")`) and `tests/integration/test_unreadable_pages.py` L46 (`name.text() == "tracker17"`). S1's `web/` clause, "differing only where `tracker17` became `tracker18`", limits which differences are allowed. It does not require any difference. So a `pages.py` whose header still says "tracker17", with those two tests unchanged, meets every word of S1 while the pages do not say "tracker18".
+3. **"Simple to set up, in full" (L15) and "open in the browser" (L8) are not carried.** The finish line's second bar reads "They reach the tracker open in the browser" (`system/projects/tracker18/finish_line.md` L28-29). Its L45-47 adds: "Every automated check in these bars passes in each of the four supported browsers". S2's test finds the page "answering at `http://127.0.0.1:8018`", which is a request from the test with no browser. No bar on the route drives a browser, because the end-to-end layer is fenced out (L79-80). S2 can move the bar, but not "in full" as L15 claims.
+4. **Ruling 5 may not reach the README's "What it is made of" section, depending on § 6.1.** `products/tracker18/README.md` L12 says `web/surface/` "holds … the design system's tokens, one stylesheet, one **JavaScript** file, and the three type families". None of these exists after this seed, because they are fenced to the design-system seed (L80-81). S2's exclusion names "browser, driver, end-to-end, theme or pause text" and not this. Under the reading where S2's list holds only the setup parts (§ 6.1, reading B), L12 can stay, and ruling 5 is not met. (L14's "Selenium driving the installed releases of Chrome, Edge, Firefox" is browser and driver text, so S2 removes it.)
 
 ## 2. Contradicted or added
 
-1. **"the three-command path" drops "no more than".** S3 says "with the three-command path". The bar
-   the seed moves says "in no more than three commands" (`finish_line.md` L28-29), and UXD UX-F1
-   says "runs the stated commands, no more than three" (`tracker18/docs/UXD.md` L173). The SDD slice
-   the seed was cut from says "the two commands that start the tracker"
-   (`tracker18/docs/SDD.md` L790-791). The bar turns a limit into a count of exactly three, and it
-   never says which three commands it means.
+1. **S1 adds a byte-identity that ruling 1 does not contain.** Ruling 1 (L56) lets the copied files be "changed to fit tracker18: its port, its name and its own documents". S1 holds "`domain/`, `application/`, `persistence/`, `errors.py` … byte-identical to tracker17's". The only What-it-is sentence near it is "Looks are tracker17's" (L9-10), which is about looks. `domain/`, `application/`, `persistence/` and `errors.py` hold no look. The divergence line (L36) grounds the clause in "ruling 2", which is about what the pages say. So the byte-identity of these four is a term no ruling and no bullet contains. It also forbids changes that ruling 1's "its own documents" allows, and § 4.1 shows one such change is needed.
+2. **S1's "`main.py` only in `ADDRESS`" drops ruling 1's "its own documents".** `products/tracker17/main.py` L5-13 cites "change spec rules CP-710 to CP-715" and "CP-644, CP-645 and CP-712", which are tracker17's own change specs. Ruling 1 lets the copy change to fit tracker18's documents. S1 allows no change to `main.py` but the address. Whether that docstring has to change is open (§ 6.4). Either way, the bar settles it by removing a part of ruling 1 for this file.
 
 ## 3. Not checkable
 
-1. **S2's address and location clause is already met by S1.** S2: "start prints
-   `http://127.0.0.1:8018` and tracker18's own saved-data location (UX-S2)". S1 already requires
-   "`ADDRESS = ("127.0.0.1", 8018)`" and the copied `main.py`. That file prints the announcement from
-   the address and the location (`tracker17/main.py` L106 `def start(address: tuple[str, int],
-   location: Path)`, L142 `print(announcement(host, port, shown_location), flush=True)`, L199
-   `return start(ADDRESS, DEFAULT_LOCATION)`). The location is worked out from the copy's own folder
-   (`tracker17/persistence/saved_data.py` L25 `DEFAULT_LOCATION = Path(__file__).resolve().parent.parent / "data"`),
-   so in tracker18 it is already tracker18's own. Once S1 is reached, this clause passes before S2's
-   work starts. It is a guard.
-2. **S2's second-start clause is already met by S1.** S2: "a second start on the same data refused
-   with one message". The copied `main.py` already does this (`tracker17/main.py` L32-35
-   `ANOTHER_TRACKER_LINE = ("The tracker didn't start, because another tracker is already running on
-   the same saved data. …")`, L120 `print(ANOTHER_TRACKER_LINE, file=sys.stderr)`), and S1 carries
-   its test (`tracker17/tests/integration/test_single_tracker.py`). This is a guard too. Only one
-   clause in S2 fails before its work: the test that runs both trackers.
-3. **S3's walk-through leaves no record.** S3: "following it from a fresh clone reaches the Projects
-   page". That is something somebody does. The bar does not say where the result is kept, which
-   commit is cloned, or on what machine, so a later session can check it only by doing the whole
-   walk-through again.
-4. **"the import test" names no file.** S1: "the carried `test_pins.py` and the import test are among
-   those passing". tracker17 has one import test, `tracker17/tests/architecture/test_imports.py`. It
-   walks "every module outside tests/" (L4-5) and checks which part imports which. It never checks
-   the tests, and never checks the import path. The rule the seed points at says "No module of
-   tracker18, its tests included, imports from tracker17's copy, and none adds a path in tracker17's
-   copy to Python's import path" (`tracker18/docs/nfdr.md` L200-202; ADR-0007 L15-17). If the bar
-   means the carried file, a pass does not prove "nothing imported from tracker17". If it means a new
-   test, the bar does not ask for one. A fresh session cannot tell which is meant.
+1. **S1's AC-22 clause leaves no record and has one undefined case.** The words are "checked by hand, with tracker17 serving at 8017 … and each tracker's `data/tracker.json` hashes the same before and after the other's run". The bar names no one to check and no place where the result is written. A later session can only repeat the check, and to do so it has to start tracker17 itself on 8017. The hash clause is undefined when the file does not exist. The tracker writes `data/tracker.json` only on a save (`products/tracker17/persistence/saved_data.py` L115-129). Its load "Never writes" (L90). So a tracker18 that has served no action has no file to hash, and neither does a tracker17 that has never saved.
+2. **S2's test can pass without the copy's own start.** The words are "It finds the Projects page in its first-run state answering at `http://127.0.0.1:8018`". The port is fixed, so if a tracker18 with no saved data already serves 8018, the copy's `python3 main.py` is refused. It prints the address-taken line and returns 1 (`products/tracker17/main.py` L147-161), and the page still answers, from the other tracker. The bar does not require the test to read the copy's own start line, which the README part "what the start prints, with `http://127.0.0.1:8018`" describes.
 
 ## 4. Cannot be met where it stands
 
-1. **S1's suite needs a README heading that S3 writes.** S1 says "`uv run pytest tests/` exit[s] 0"
-   with the integration tests copied in. One of them reads the product's own README:
-   `tracker17/tests/integration/test_start.py` L51 `SET_ASIDE_SECTION = "Setting saved data aside"`,
-   L331-336 `assert SET_ASIDE_SECTION in _readme_headings()`, and L363-365, which reads
-   `PRODUCT_ROOT / "README.md"`. tracker18's README has no such heading (`tracker18/README.md`
-   L1-27; L7 "The setup instructions are not here yet"). The README is S3's work, so S1's bar needs
-   something that a later station delivers.
-2. **The tests, as copied, check tracker17's address and name.** S1 requires the copied tests to pass
-   and `ADDRESS = ("127.0.0.1", 8018)`. The copied tests say otherwise:
-   - `tracker17/tests/unit/test_address.py` L22 `port == 8017` and L49 `MAIN_SOURCE.count("8017") == 1`;
-   - `tracker17/tests/unit/test_start_message.py` L21-22 `PORT = 8017`,
-     `ADDRESS = "http://127.0.0.1:8017"`;
-   - `tracker17/tests/unit/test_unreadable_message.py` L24-28;
-   - the page tests check titles that end " - tracker17", for example
-     `tracker17/tests/integration/test_pages.py` L465 `assert title.endswith(" - tracker17")`.
+1. **S1's byte-identical `domain/` and its passing `test_trace.py` cannot both hold while the e2e tests stay uncarried.** Nine of the eleven carried entry modules name end-to-end test files in their docstrings. An example is `products/tracker17/domain/projects.py` L24-25: "tests/e2e/test_first_project.py, tests/e2e/test_rename_project.py, tests/e2e/test_delete_task.py and tests/e2e/test_delete_project.py". The others are `assignees`, `tasks`, `workflow`, `labels`, `comments`, `filtering`, `sorting` and `summary`, each naming its own `tests/e2e/test_*.py`. `products/tracker17/tests/architecture/test_trace.py` L108-113 asserts that every path named in an entry docstring exists. QC-11 keeps that check: the test "fails on a named path that does not exist" (`products/tracker18/docs/nfdr.md` L95). S1 carries "its unit, integration and architecture tests" and not `tests/e2e/`, and L22 says "the e2e tests … are left out of the carry". No station on this route lands those files. The suite seed lands them later, and it is off this route (L79-80). So either `domain/` changes, which the byte-identity forbids, or the path check fails and "`uv run --locked pytest tests/` … exit 0 with … `test_trace.py` … among the passes" does not hold. This run checked every carried entry and test docstring against what the carry leaves on disk, and the domain entries were the only ones naming missing paths.
+2. **S1's timed run cannot keep QC-48's command and pass QC-72's walk as both are written.** S1 copies `tests/timed_run.py` "changed only to fit tracker18's … own documents" and requires the QC-72 walk over `tests/`. That walk "fails on any assignment to or call on `sys.path`" (`products/tracker18/docs/nfdr.md` L203-205). tracker18's NFDR keeps QC-48's command, "the timed run, `python3 tests/timed_run.py`" (L383, L586). The script reaches the product today only through `sys.path.insert(0, str(PRODUCT_ROOT))` (`products/tracker17/tests/timed_run.py` L76-77), and then `from application import Tracker` (L79). Run as `python3 tests/timed_run.py`, Python puts `tests/` on the import path and not the product root. So without that line, the import fails. Both of tracker18's own documents bind the file, and they ask for things that cannot both be true unless QC-48's command changes, which no bar names. The bar can still pass with the timed run broken, because no bar on the route runs `python3 tests/timed_run.py`.
 
-   Copied unchanged, the suite cannot pass at 8018. The bar does not say the tests are changed to
-   match (§ 6, item 1).
-3. **The trace test reads tracker18's own documents, and they do not hold what it looks for.** S1
-   carries `tracker17/tests/architecture/test_trace.py`. It reads `docs/SRS.md` and `docs/SDD.md`
-   under the product's own folder (L20-21). It counts a requirement as defined only where a line
-   reads `- **<ID>:**` (L65-68). It asserts that every ID the code and tests name is defined (L121-126),
-   that `FR-10` is defined (L205-209), and that the SDD has a table headed "Feature word" with the
-   tracker's words in it (L262-264, L286-289).
-
-   tracker18's SRS does not write out FR-1 to FR-40, DR-1 to DR-6 or most of the NFRs. It carries
-   them as a table that points back to tracker17's SRS (`tracker18/docs/SRS.md` L103-108). Its own
-   `- **<ID>:**` lines start at FR-42. Counted in this run: tracker17's `main.py` and its unit,
-   integration and architecture tests name 66 IDs, and 61 of them have no `- **<ID>:**` line in
-   tracker18's SRS. tracker18's SDD has no "Feature word" heading anywhere (0 matches). No station on
-   the route changes this test or those documents, so S1 cannot pass as worded.
-4. **Two architecture tests need a `.behave/` folder that nothing on the route brings in.**
-   - `tracker17/tests/architecture/test_behave_imports.py` L291-295 asserts the product's own
-     `.behave/` holds modules. With no folder, the walk returns nothing
-     (`tracker17/tests/conftest.py` L183-190), so the assertion fails.
-   - The `product_copy` cases in `tracker17/tests/architecture/test_pins.py` write into
-     `.behave/pyproject.toml` (L149-157), delete `.behave` (L237-239), and edit
-     `playwright==1.65.1` and `httpx==0.28.1` in that file (L273, L285). Those are the exact pins in
-     tracker17's `.behave/pyproject.toml` (L5-9).
-
-   S1's list of what is copied does not include `.behave/`. The sibling suite seed fences it out:
-   "Behave scenarios and `.behave/`, which the chain's QA step writes per change … not a seed"
-   (`journey/nemawashi/unpicked/2026-11-17_run-the-suite-in-four-browsers-offline.md` L46-47). No
-   station lands the folder. If the QA step writes one, the carried `test_pins.py` passes only when
-   that folder pins `playwright==1.65.1`, and L22 says Playwright is left out.
+Two other things the bar needs and does not name are not findings, because they are the station's own work. `products/tracker18/.gitignore` (L1-23) has no `data/` line, and the carried `test_data_is_ignored_by_version_control` needs one (`products/tracker17/tests/integration/test_start.py` L399-404; tracker17's own `.gitignore` L25-26). The frame's `tests/unit/test_the_harness_runs.py` names no requirement in its docstring, so the carried `test_every_test_module_names_a_requirement_or_acceptance_criterion` (`test_trace.py` L129-136) fails until the file is removed, as its own docstring asks ("Delete it once this product has a real test").
 
 ## 5. Divergence lines
 
-1. **L22, why lock-and-floor was merged.** L22 says the carried `test_pins.py` "asserts exact pins, a
-   locked `uv.lock` and `>=3.11`". That much is true (`tracker17/tests/architecture/test_pins.py`
-   L39-43, L113-124, L127-129). But the same file also asserts the pins of the `.behave/` folder
-   (§ 4, item 4), and S1's line does not mention that.
-2. **L22, what is left out of the carry.** L22 says "Playwright, the e2e tests and the Selenium pin
-   are left out of the carry". S1's line says none of this. It lists "unit, integration and
-   architecture tests", which leaves out the e2e tests only by not naming them, and it says "exact
-   pins" without saying which packages are pinned or left out.
-3. **L18-20, the Python version.** L19 names "`requires-python = ">=3.13"` (and ruff/mypy at 3.13)".
-   S1's line sets only "`requires-python = ">=3.11"`". It says nothing about ruff's `target-version`
-   or mypy's `python_version` (`tracker18/pyproject.toml` L20, L26). The part about checking QC-59
-   matches S1: the carried test is `test_requires_python_is_3_11` (`test_pins.py` L127-129).
-4. **L22, the new S3 clause.** L22 says S3 "gains a bar that a fresh clone reaches the Projects page".
-   S3 says this. No finding.
+1. **L24 says "the owner's run-through". S1 says only "checked by hand".** L24 justifies the hand check by "`products/tracker18/docs/nfdr.md` L480-482 puts AC-22 on the owner's run-through and inspection". S1 says "checked by hand" and names no one. The station's line does not say that the owner runs it.
+2. **L28 says the station removes the "not built yet" lines. S1 says less.** L28: "The same station removes the README's "not built yet" lines". S1: "the README no longer says the code is unwritten". `products/tracker18/README.md` L5 holds both "tracker18 is defined and not built yet" and "None of the tracker's code has been written yet". L7 holds "The setup instructions are not here yet", which is no longer true once S1 adds the two setup sections. S1's words reach only the second of the three.
+3. **L22 says "a fresh clone". S2 says "a copy of the repository's tracked files".** L22: "`setup-instructions` gains a bar that a fresh clone reaches the Projects page". S2: "runs the README's fresh-copy commands in a copy of the repository's tracked files". A copy of tracked files is not a clone, because it holds no git history. The station's line does not say clone.
 
 ## 6. Readings left open
 
-1. **"copied in" (S1), "copying tracker17's code … and the tests that go with it" (L10-11).**
-   - Reading A: the files are copied byte for byte.
-   - Reading B: the files are copied and then changed to fit tracker18: its port, its name and its
-     own documents.
-
-   S1 does not say which. Under A, its bar cannot be met (§ 4, items 2 and 3). Under B, the bar does
-   not say what may change. The Out line "Any change to tracker17's rules or look" (L52-53) rules
-   out neither.
-2. **What name the carried pages show.**
-   - Reading A: "Looks are tracker17's" (L9-10) keeps the pages saying "tracker17" in their titles
-     and header, as the carried tests expect.
-   - Reading B: the pages say "tracker18".
-
-   No bar follows either reading.
-3. **"beside tracker17" (L9), and SRS AC-22.**
-   - Reading A: both trackers run at the same moment. AC-22 says "With tracker17 running, tracker18
-     starts … With tracker18 running, tracker17 starts" (`tracker18/docs/SRS.md` L473-474).
-   - Reading B: one runs after the other.
-
-   S2's "in either order … after the other's run" reads closer to B.
-4. **"the tests that go with it" (L11).**
-   - Reading A: this includes tracker17's Behave scenarios in `.behave/`.
-   - Reading B: it means `tests/` only.
-
-   S1 follows B, but S1's carried architecture tests need A (§ 4, item 4).
-5. **"every UXD UX-S1 section for the tracker as it stands" (S3).**
-   - Reading A: the README holds only the sections and parts that describe what exists now. That
-     drops the browser prerequisites and the theme and pause notes.
-   - Reading B: every UX-S1 section is present, with its content limited to what exists.
-
-   UX-S1 names "what the tests need in each browser" and "the theme and the pause setting" in its
-   sections (`tracker18/docs/UXD.md` L323). The Out line, "Setup text for the browsers … added by the
-   suite seed" (L52-53), supports A for the browser text and says nothing about theme or pause.
+1. **Ruling 5 and S2's "only the parts" list.** Reading A: the README holds exactly the parts S2 lists and nothing else, so "What it is made of" and "Where the documents are" (`products/tracker18/README.md` L9-27) go, even though the documents section describes what exists. Reading B: the list is the setup parts, and any other section may stay if it describes what exists now. Under B, the L12 design-surface text has no bar against it (§ 1.4). S2's wording, "holds … only the parts that describe what exists now (ruling 5): [list]", follows A if the colon introduces the full set, and B if it introduces examples. Ruling 5 (L62) itself follows B.
+2. **"It holds no browser … text" (S2).** Reading A: no text about the browsers the tests drive (FDR R-138, `products/tracker18/docs/fdr.md` L101-102), which is the suite seed's (L82). Reading B: no text that mentions a browser at all. Under B the README cannot quote what the start prints, which S2 requires ("what the start prints, with `http://127.0.0.1:8018`"), because that line reads "Open http://… in your browser" (`products/tracker17/main.py` L183). It also cannot give the UXD path's step "the reader opens that address" (`products/tracker18/docs/UXD.md` L174-175). S2's list follows A, and its exclusion sentence read alone follows B.
+3. **".behave/ holds the Behave starter … and only scenarios the QA step wrote" (S1).** Reading A: besides the starter's own files, the only scenarios are QA's. Reading B: the only scenarios at all are QA's, so the starter's three sample scenarios must go. Those are `features/browser.feature`, `command.feature` and `server.feature` (`core/templates/behave-starter/features/`, which the launch installs whole: `core/tools/pin_run.sh` L96-99). Ruling 4 (L59-61) is silent on the starter's samples. S1's first half follows A, and "only scenarios the QA step wrote" read alone follows B.
+4. **Ruling 1's "its own documents."** Reading A: only the documents the tests read, the SRS and SDD tables, change to tracker18's. Carried docstrings may keep pointing at tracker17's change specs and files. Reading B: every pointer in the carried code changes to tracker18's own documents and files, as QC-11's "The trace ends at tracker18's own code and tests, never in tracker17's copy" (`products/tracker18/docs/nfdr.md` L91) suggests. S1's byte-identity and "`main.py` only in `ADDRESS`" follow A. § 4.1 shows A failing the carried trace test for the domain docstrings.
 
 ## What this review could not read
 
-None. This run did not run the product's suite. § 4 rests on reading the files cited there.
+None. Every file a bar or ruling names was opened in this run. The README sections S1 and S2 require, the `uv.lock` S1 makes and the new tests both stations add do not exist yet. This review judges them from the files they are made from and the checks that bind them.
