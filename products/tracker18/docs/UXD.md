@@ -1,9 +1,9 @@
 # UXD — tracker18
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CDO
-**Version:** 1 — first authoring, from PRD version 3. It carries tracker17's experience by pinned reference to tracker17's UXD at version 12, and states what tracker18's surface changes and adds: the board of lanes, the motion, the pause control, the two themes and the accessibility bar that motion and depth bring.
-**Inputs read:** PRD Settled (version 3) · PRD trail cycles 1–3 (answered rounds, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · SRS Settled (version 2) (a sibling; read for collisions, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · visual_restrictions Settled (version 2) · voice_restrictions Settled (version 2) · tracker17 PRD Settled (version 9; pinned by the PRD) · tracker17 UXD Settled (version 12) · tracker18 design system no Status line (reference material)
+**Version:** 2 — the owner's six answers folded in (`products/tracker18/docs/trail/uxd/cycle-1.md`): the carry of tracker17's UXD is pinned at version 12, and a later version reaches tracker18 only when this document says so; the Design Read and the dials are confirmed; the board is confirmed, and its keyboard and reading order is the board's sort across all four lanes (UX-S4, UX-F5, UX-I6); the six towers are confirmed, three of them take no state colour, and their heights scale to the largest count (UX-F6, UX-S5); the unreadable-data page carries no display controls, and a drifting background there holds still (UX-F11, UX-S9); the display controls come last in the page's own order and are never fixed over content or a focused control, at any zoom (UX-I14). At 1: first authoring, from PRD version 3. It carries tracker17's experience by pinned reference to tracker17's UXD at version 12, and states what tracker18's surface changes and adds: the board of lanes, the motion, the pause control, the two themes and the accessibility bar that motion and depth bring.
+**Inputs read:** PRD Settled (version 3) · PRD trail cycles 1–3 (answered rounds, no Status line) · UXD trail cycle 1 and self-answer report 1 (answered round, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · SRS Settled (version 3) (a sibling; read for collisions, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · visual_restrictions Settled (version 2) · voice_restrictions Settled (version 2) · tracker17 PRD Settled (version 9; pinned by the PRD) · tracker17 UXD Settled (version 12) · tracker18 design system no Status line (reference material)
 
 > The UXD is the experience source of truth: the experience-level **what**, derived from the
 > settled PRD, authored concurrent with the SRS, and consumed cold by the SDD (so
@@ -20,10 +20,10 @@ This document says how tracker18 looks, moves and behaves for the person using i
 reference below is to `products/tracker18/docs/PRD.md`, unless it sits inside a carried entry (next
 section). Paths are written from the instance root.
 
-**How to read the markers.** An entry marked *(proposed: awaiting the owner, `UXD_open_issues.md`
-§ 2.n)* states a call the PRD does not make. The CDO drafted it into this document, and it waits for
-the owner's answer in `products/tracker18/docs/UXD_open_issues.md`. The Review Note named beside a
-marker says why this document reads as it does.
+**How to read the markers.** An entry marked *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md`
+§ 2.n)* states a call the PRD does not make. The CDO drafted it, and the owner confirmed it in the
+answered round kept at that path. The Review Note named beside a marker says why this document reads
+as it does.
 
 ---
 
@@ -33,7 +33,8 @@ tracker18's PRD keeps tracker17's experience and changes only its look and motio
 "tracker17's experience stays, and only its look and motion change"). tracker17's experience is
 defined at this tier by `products/tracker17/docs/UXD.md`, which is Settled at version 12. So
 tracker18 takes each entry listed below as that document states it at version 12, reading
-"tracker17" as "tracker18". *(proposed: awaiting the owner, `UXD_open_issues.md` § 2.1; why, RN-1)*
+"tracker17" as "tracker18". A later change to tracker17's UXD reaches tracker18 only when this
+document says so. *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.1; why, RN-1)*
 
 **Four ways an entry is taken**, and the table says which applies to each:
 
@@ -65,7 +66,7 @@ tracker18 takes each entry listed below as that document states it at version 12
 | § 4 Information Architecture | — | — | the whole section | — |
 | § 5 Key Flows | UX-F2, UX-F3, UX-F7, UX-F8, UX-F9, UX-F10 | UX-F4, UX-F5, UX-F6, UX-F11 | UX-F1 | — |
 | § 6 Screen Inventory & States | UX-S8, UX-S10 | UX-S2 to UX-S7, UX-S9 | UX-S1 | — |
-| § 7 Interaction Patterns | UX-I2 to UX-I7 | UX-I1, UX-I8, UX-I9 | — | — |
+| § 7 Interaction Patterns | UX-I2 to UX-I5, UX-I7 | UX-I1, UX-I6, UX-I8, UX-I9 | — | — |
 | § 8 Accessibility Requirements | UX-A1 to UX-A3, UX-A6 | UX-A4, UX-A5 | UX-A7 | "Reduced motion: n/a" (RN-3) |
 | § 9 Design-System Direction | — | — | the whole section | — |
 | § 10 Out of Scope, § 11 Traceability | — | — | both | — |
@@ -77,8 +78,8 @@ New entries this document adds: UX-F12, UX-F13, UX-S11, UX-I10 to UX-I15, and UX
 
 Reading this as: **tracker17's task tracker as a working design showcase for developers**, with a
 **cinematic, depth-first language, loud at the moments and calm while reading**, leaning toward
-**the tracker18 design system: slabs on a tilted 3D stage, every change of state a move**. *(proposed: awaiting the owner, `UXD_open_issues.md` § 2.2;
-why, RN-4)*
+**the tracker18 design system: slabs on a tilted 3D stage, every change of state a move**.
+*(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.2; why, RN-4)*
 
 Basis: tracker18 "shows what Claude design can do with a real product", and is "built on a design
 system made for motion first, with depth, 3D and effects" (PRD § Purpose). Its features are
@@ -92,10 +93,10 @@ tracker17 action as fast, as readable and as reachable as it was?
 
 | Dial | Value (1–10) | Reasoning (from the PRD) |
 |---|---|---|
-| VARIANCE (layout experimentation: symmetric ↔ asymmetric) | 6 *(proposed: awaiting the owner, `UXD_open_issues.md` § 2.2; why, RN-4)* | PRD § Goals: "Depth, 3D, motion and effects carry the product". The task boards sit on a tilted 3D stage, with slabs at different depths, which no flat layout does. But the lanes are a regular row in workflow order, and the areas and pages are tracker17's (§ 4). PRD § UX Notes requires the effortless actions never to take longer, which rules out a layout the operator has to hunt through. |
-| MOTION (animation depth: static ↔ cinematic) | 9 *(proposed: awaiting the owner, `UXD_open_issues.md` § 2.2; why, RN-4)* | PRD § Purpose: a design system "made for motion first". Every change of state is a move, entrances come from depth, and finishing a task is celebrated (UX-I10). It stops short of 10 because the operator reads and types on still surfaces. Two full designs also exist with no long motion: paused (UX-I12) and reduced motion (UX-I13). |
-| DENSITY (information per viewport: airy ↔ packed) | 4 *(proposed: awaiting the owner, `UXD_open_issues.md` § 2.2; why, RN-4)* | Each task is a slab with thickness and room around it to lift toward the reader, which takes more space than tracker17's table row. A slab still carries every attribute tracker17's row carried, and none of them hides until a hover (UX-S4). PRD § UX Notes requires seeing which tasks are overdue to stay effortless. |
-| TYPOGRAPHY (conventional ↔ characterful) | 7 *(proposed: awaiting the owner, `UXD_open_issues.md` § 2.2; why, RN-4)* | PRD § Core Features makes the design system's three type families part of the product. That system sets a wide, heavy display family for titles and a plain body family for everything read at length. So headings carry character and reading text stays conventional. PRD § UX Notes, "The words stay plain", governs the wording, not the type. |
+| VARIANCE (layout experimentation: symmetric ↔ asymmetric) | 6 *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.2; why, RN-4)* | PRD § Goals: "Depth, 3D, motion and effects carry the product". The task boards sit on a tilted 3D stage, with slabs at different depths, which no flat layout does. But the lanes are a regular row in workflow order, and the areas and pages are tracker17's (§ 4). PRD § UX Notes requires the effortless actions never to take longer, which rules out a layout the operator has to hunt through. |
+| MOTION (animation depth: static ↔ cinematic) | 9 *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.2; why, RN-4)* | PRD § Purpose: a design system "made for motion first". Every change of state is a move, entrances come from depth, and finishing a task is celebrated (UX-I10). It stops short of 10 because the operator reads and types on still surfaces. Two full designs also exist with no long motion: paused (UX-I12) and reduced motion (UX-I13). |
+| DENSITY (information per viewport: airy ↔ packed) | 4 *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.2; why, RN-4)* | Each task is a slab with thickness and room around it to lift toward the reader, which takes more space than tracker17's table row. A slab still carries every attribute tracker17's row carried, and none of them hides until a hover (UX-S4). PRD § UX Notes requires seeing which tasks are overdue to stay effortless. |
+| TYPOGRAPHY (conventional ↔ characterful) | 7 *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.2; why, RN-4)* | PRD § Core Features makes the design system's three type families part of the product. That system sets a wide, heavy display family for titles and a plain body family for everything read at length. So headings carry character and reading text stays conventional. PRD § UX Notes, "The words stay plain", governs the wording, not the type. |
 
 ## 3. Users & Contexts
 
@@ -141,12 +142,14 @@ Three top-level areas, reached from one header that sits on every page:
 **The board** is what tracker18 shows where tracker17 shows a task list. It is four **lanes** side by
 side on the 3D stage, one per status, in workflow order: `todo`, `in-progress`, `done`, `cancelled`.
 Each lane is headed by its status word and the count of tasks in it. Each task in a lane is a
-**slab**: a card with thickness, carrying the task's attributes (UX-S4). *(proposed: awaiting the
-owner, `UXD_open_issues.md` § 2.3; why, RN-5)*
+**slab**: a card with thickness, carrying the task's attributes (UX-S4). The keyboard moves
+through the board's slabs in the board's sort across all four lanes, not one lane at a time (UX-I6).
+*(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.3; why, RN-5)*
 
 **Two display controls sit on every page**: the pause control (UX-F12) and the theme control
-(UX-F13). They are in view when any page opens, and they come last in the keyboard order (UX-I14).
-*(proposed: awaiting the owner, `UXD_open_issues.md` § 2.6; why, RN-6)*
+(UX-F13). They are in view when any page opens, and they come last in the page's own order, so they
+come last in the keyboard order too (UX-I14).
+*(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.6; why, RN-6)*
 
 **Every page has its own address**, and the browser's back, forward and reload buttons work on
 every one. A board's filter and sort choices are part of its address (UX-I7). tracker18's address
@@ -217,8 +220,13 @@ shows the result.
   count above the board counts every lane, and each lane shows its own count.
 - **The sort orders each lane.** The chosen field and direction order the slabs within each lane.
   The default is tracker17's: due date ascending, with no due date last. So the overdue tasks in
-  `todo` and `in-progress` sit at the top of those lanes. *(proposed: awaiting the owner,
-  `UXD_open_issues.md` § 2.3; why, RN-5)*
+  `todo` and `in-progress` sit at the top of those lanes. *(confirmed:
+  `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.3; why, RN-5)*
+- **The keyboard follows the sort, not the lanes.** Tab moves through the slabs in the board's sort
+  across all four lanes. That is the same sequence of tasks, with the same controls on each, as
+  tracker17's list sorted the same way. Assistive technology reads the slabs in the same order. So
+  moving any task by keyboard takes no more presses than in tracker17. The lanes add no Tab stop of
+  their own (UX-I6). *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.3; why, RN-5)*
 - **A status filter keeps all four lanes.** The lanes it hides stay on the board, show no slabs, and
   say in words that the status filter hides them. The board's shape does not change when a filter is
   set, so a moved task always has a lane to head for.
@@ -232,12 +240,20 @@ shows the result.
 ### 5.4 UX-F6 — Open a project's summary *(carried with additions)* *(→ PRD § Key Use Cases 4; § Core Features, the pinned Project summary rule, and "A control that pauses motion", "the turning count display")*
 
 tracker17's UX-F6 governs which counts show, in what order, which are links and how "today" is
-read. This flow adds how six of them are drawn. *(proposed: awaiting the owner, `UXD_open_issues.md`
-§ 2.4; why, RN-7)*
+read. This flow adds how six of them are drawn. *(confirmed:
+`products/tracker18/docs/trail/uxd/cycle-1.md` § 2.4; why, RN-7)*
 
 - **Six counts stand as towers** on one plate: the four status counts, then the overdue count, then
   the due-today count directly after it. Each tower is a 3D block as tall as its count. A zero is a
   thin tile, never a missing tower.
+- **Heights scale to the largest count on the plate.** The tower with the largest of the six counts
+  fills the plate's height, and every other tower is drawn to the same scale. The number under each
+  tower carries its value, so a height is never the only way to read it (UX-A4).
+- **Only three towers take a state colour.** The `done`, `in-progress` and overdue towers take the
+  design system's state colour for done, in progress and overdue. The `todo`, `cancelled` and
+  due-today towers take no state colour and no accent, so no tower's colour claims a meaning it does
+  not have. The due-today tower never takes the overdue colour. Which colour those three take is
+  `DESIGN.md`'s to choose. The word under each tower says what it counts (UX-A4).
 - **The number and the word sit under each tower, flat to the reader**, and are on screen from the
   first frame. The towers rise when the page opens, and the plate turns slowly so the depth reads.
   The turning plate is long motion, and the pause control stills it (UX-I12).
@@ -252,8 +268,8 @@ read. This flow adds how six of them are drawn. *(proposed: awaiting the owner, 
 ### 5.5 UX-F11 — Saved data that cannot be read *(carried with additions)* *(→ PRD § UX Notes, first item; § Core Features, "A control that pauses motion", "Two themes")*
 
 tracker17's UX-F11 governs. It adds one thing: the page that replaces every page (UX-S9) carries no
-motion that runs past five seconds, and shows neither display control. *(proposed: awaiting the
-owner, `UXD_open_issues.md` § 2.5; why, RN-8)*
+motion that runs past five seconds, and shows neither display control. *(confirmed:
+`products/tracker18/docs/trail/uxd/cycle-1.md` § 2.5; why, RN-8)*
 
 - The display choices are kept in the saved data (PRD § Data & Privacy). That data cannot be read,
   and tracker17's rule is never to overwrite it (tracker17's UX-F11). So a pick made here would have
@@ -261,6 +277,9 @@ owner, `UXD_open_issues.md` § 2.5; why, RN-8)*
 - UX-S9 shows the theme that follows the machine's light or dark setting, and honours the machine's
   reduced-motion setting.
 - With no long motion on the page, it has nothing for a pause control to still.
+- If `DESIGN.md` puts the drifting background on this page, its lights hold still there, as they do
+  under reduced motion. *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.5; why,
+  RN-8)*
 
 ### 5.6 UX-F12 — Pause motion, and turn it back on *(new)* *(→ PRD § Core Features, "A control that pauses motion"; § Data & Privacy, display choices; § UX Notes, "Motion never holds the operator back")*
 
@@ -304,26 +323,37 @@ tracker17's row of the same ID (`products/tracker17/docs/UXD.md` § 6, at versio
 | UX-S1 | **Setup instructions** *(restated)* — the written document a reader arrives at. Its sections, in order: what tracker18 is and why it exists: tracker17's task tracker with a new surface, built to show what Claude design can do (PRD § Purpose) · prerequisites, including the one-time network connection setup needs and what the tests need in each browser · the commands that take a fresh copy to the tracker in the browser · what the start prints, and the address to open · where the saved data is kept, and that it also keeps the theme and the pause setting · starting the tracker again · setting the saved data aside to start fresh, which also resets the theme and the pause · running tracker17 beside it, at its own address, to compare the two. | n/a — a written document has no empty state. | n/a — a static document. | n/a in the document itself, as tracker17's UX-S1. | The reader can follow it top to bottom with no section skipped. The one optional section, running tracker17 beside it, is last and says it is optional. |
 | UX-S2 | **Start command** *(carried with additions)* | As tracker17. | As tracker17. | As tracker17. A tracker17 that is already running is not an error, because tracker18's address and saved data are its own. | tracker18's own address, and its saved data's location. |
 | UX-S3 | **Projects** (home) *(carried with additions)* | As tracker17: no projects, an invitation to a first one, and the create form in view. | UX-I8. The page's entrance ends at the first input (UX-I11). | As tracker17. | As tracker17. |
-| UX-S4 | **Project — Tasks** *(carried with additions)* — the board (§ 4) in place of tracker17's list. Each slab carries what tracker17's row carries: the title as a link to the task, the status word, the priority word, the assignee or "unassigned", the labels, the due date with "Overdue" beside it when it applies, and every move allowed from the status. A slab's thickness shows its priority, and a closed slab sits lower and fainter, each beside its word (UX-A4). | Two states, as tracker17. **No tasks yet:** in place of the board, the page says the project has no tasks and invites a first one, with the add-task form in view. **No match:** in place of the board, the page says the filter matched nothing, names the filter as the reason, and shows Clear. Within a board that has tasks, an **empty lane** says in words that it has none, or that the status filter hides it (UX-F5). | UX-I8. The board's entrance ends at the first input, and as a whole within five seconds (UX-I10, UX-I11). | As tracker17. A refusal that tracker17 places beside a row's status sits beside the slab's status word. A refusal that tracker17 places above the results sits above the board. A refused or failed move does not travel (UX-F4). | The board as filtered and sorted, with the match count and each lane's count. After a move, the slab travels (UX-F4). After any action, UX-I4's confirmation line. |
-| UX-S5 | **Project — Summary** *(carried with additions)* — the counts UX-F6 lists, six of them as towers on one turning plate. | As tracker17: every count shows 0, each tower as a thin tile, with the invitation to add a first task. | UX-I8. The towers rise when the page opens. Every number is on screen from the first frame. | As tracker17. | The counts, as of today's local date. |
+| UX-S4 | **Project — Tasks** *(carried with additions)* — the board (§ 4) in place of tracker17's list. Each slab carries what tracker17's row carries: the title as a link to the task, the status word, the priority word, the assignee or "unassigned", the labels, the due date with "Overdue" beside it when it applies, and every move allowed from the status. A slab's thickness shows its priority, and a closed slab sits lower and fainter, each beside its word (UX-A4). The keyboard and assistive technology take the slabs in the board's sort across all four lanes, as tracker17's list orders the same tasks, and the lanes add no Tab stop (UX-I6). A focused slab rises toward the reader and turns flat to them (UX-A8). | Two states, as tracker17. **No tasks yet:** in place of the board, the page says the project has no tasks and invites a first one, with the add-task form in view. **No match:** in place of the board, the page says the filter matched nothing, names the filter as the reason, and shows Clear. Within a board that has tasks, an **empty lane** says in words that it has none, or that the status filter hides it (UX-F5). | UX-I8. The board's entrance ends at the first input, and as a whole within five seconds (UX-I10, UX-I11). | As tracker17. A refusal that tracker17 places beside a row's status sits beside the slab's status word. A refusal that tracker17 places above the results sits above the board. A refused or failed move does not travel (UX-F4). | The board as filtered and sorted, with the match count and each lane's count. After a move, the slab travels (UX-F4). After any action, UX-I4's confirmation line. |
+| UX-S5 | **Project — Summary** *(carried with additions)* — the counts UX-F6 lists, six of them as towers on one turning plate. Their heights scale to the largest of the six counts, and only the `done`, `in-progress` and overdue towers take a state colour (UX-F6). | As tracker17: every count shows 0, each tower as a thin tile, with the invitation to add a first task. | UX-I8. The towers rise when the page opens. Every number is on screen from the first frame. | As tracker17. | The counts, as of today's local date. |
 | UX-S6 | **Task** *(carried with additions)* — tracker17's task page. The status shows as its mark and its word: an open ring for `todo`, a turning arc for `in-progress`, a closed ring with a check for `done`, a struck-through ring and word for `cancelled`. A focused text field carries a beam of light that turns round its border, and the text inside never moves. | As tracker17. | UX-I8. The turning arc on `in-progress` is a status mark, never a loading state (UX-I8). | As tracker17. A refusal under a field replaces the field's beam with a still border, and the reason is in words under the field. | As tracker17. A move to `done` from this page plays the burst and the word "Done." (UX-F4). |
 | UX-S7 | **All tasks** *(carried with additions)* — UX-S4's board across every project, each slab naming its project as a link. No add-task form. | As tracker17. **No tasks anywhere** and **No match** each show in place of the board. | As UX-S4. | As UX-S4. | As UX-S4, across projects. |
 | UX-S8 | **People** *(carried)* | As tracker17. | UX-I8. | As tracker17. | As tracker17. |
-| UX-S9 | **Saved data can't be read** *(carried with additions)* — replaces every page. It carries no motion that runs past five seconds, and neither display control (UX-F11). Its theme follows the machine's light or dark setting. | As tracker17. | UX-I8. | As tracker17: the page is itself the error state. | As tracker17. |
+| UX-S9 | **Saved data can't be read** *(carried with additions)* — replaces every page. It carries no motion that runs past five seconds, and neither display control (UX-F11). Its theme follows the machine's light or dark setting. A drifting background, if `DESIGN.md` puts one here, holds still (UX-F11). | As tracker17. | UX-I8. | As tracker17: the page is itself the error state. | As tracker17. |
 | UX-S10 | **Not found** *(carried)* | As tracker17. | UX-I8. | As tracker17. | As tracker17. |
 | UX-S11 | **Display controls** *(new)* — the pause control and the theme control, together, on every page but UX-S9 (UX-I14). Each says in words what is in effect now: motion playing or paused; the theme shown, and whether it follows the machine or was picked. | n/a — there is always a motion setting and a theme in effect. | Both choices are in effect from the page's first frame. No long motion plays while paused, and no other theme shows before a picked one (UX-I14). | A save that fails shows UX-I5's message, and the choice stays as it was. | The new choice is in effect on the page, and the control says so in words. |
 
 ## 7. Interaction Patterns
 
 Carried as tracker17's UXD states them at version 12 (§ 0): UX-I2 irreversible actions confirmed in
-place, UX-I3 refusals, UX-I4 the one-line confirmation, UX-I5 failures that are not refusals, UX-I6
-the browser's own keyboard model, and UX-I7 filter and sort choices in the address.
+place, UX-I3 refusals, UX-I4 the one-line confirmation, UX-I5 failures that are not refusals, and
+UX-I7 filter and sort choices in the address.
 
 - **UX-I1** *(carried with additions)* — **The status workflow is shown, never typed.** tracker17's
   UX-I1 governs, with a slab in the place of a row. Every move button on a slab is shown at rest,
   never only on hover or focus. No slab and no move button offers "Reopen", which the design system
   shows and tracker17's workflow does not allow. *(→ PRD § UX Notes, "The design source and
   tracker17's rules", "What must stay effortless")*
+- **UX-I6** *(carried with additions)* — **The keyboard model is the browser's own, and a board's
+  reading order is its sort.** tracker17's UX-I6 governs: Tab moves through every control in reading
+  order, and the tracker adds no keyboard shortcuts. On a board, that reading order is the board's
+  sort across all four lanes, not one lane at a time. It is the same sequence of tasks tracker17's
+  list has, with the same controls on each. The order assistive technology reads and the Tab order
+  agree. The lanes add no Tab stop of their own. A focused slab rises toward the reader and turns flat
+  to them (UX-A8), so a sighted keyboard user sees focus cross from one lane to another. At 400% zoom
+  the lanes stack (UX-A7), and each focused slab is scrolled into view. How the page is built to keep
+  this order is for `DESIGN.md` and the SDD. *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md`
+  § 2.3; why, RN-5)* *(→ PRD § UX Notes, first item, "every action usable from the keyboard"; § UX
+  Notes, "What must stay effortless", "must never make one of them take longer")*
 - **UX-I8** *(carried with additions)* — **A page appears whole, or not at all.** tracker17's UX-I8
   governs. A page's entrance moves content that is already all there, so it is not partial content.
   The turning arc on an `in-progress` status is that status's mark, not a loading indicator. tracker18
@@ -386,9 +416,12 @@ the browser's own keyboard model, and UX-I7 filter and sort choices in the addre
 - **UX-I14** — **The display controls are always there, and add nothing to the effortless paths.**
   The pause control and the theme control sit together on every page but UX-S9. They are in view
   when the page opens, and never cover content or a focused control. They come last in the keyboard
-  order, after the page's own content. So moving a task, seeing what is overdue and narrowing a board
-  take no more presses or Tab steps than in tracker17. *(proposed: awaiting the owner,
-  `UXD_open_issues.md` § 2.6; why, RN-6)* *(→ PRD § Core Features, "A control that pauses motion", "A
+  order, after the page's own content. They get there by coming last in the page's own order, so the
+  order assistive technology reads and the Tab order agree, and nothing overrides the Tab order.
+  Wherever `DESIGN.md` puts them on screen, they are never fixed over content or a focused control,
+  at any zoom, 400% included (UX-A7, UX-A8). So moving a task, seeing what is overdue and narrowing a
+  board take no more presses or Tab steps than in tracker17. *(confirmed:
+  `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.6; why, RN-6)* *(→ PRD § Core Features, "A control that pauses motion", "A
   visible control"; § Core Features, "Two themes"; § UX Notes, "What must stay effortless", "must
   never make one of them take longer")*
 - **UX-I15** — **An overdue slab breathes, and says "Overdue".** A task is overdue under tracker17's
@@ -486,6 +519,11 @@ visible, UX-A3 errors in text, and UX-A6 the target-size floor.
   - **Built for a desktop browser window**, in all four supported browsers. No phone layout is
     designed. Every page reflows at 400% zoom as UX-A7 states.
   - **The board carries every attribute on the slab, at rest** (UX-S4, UX-I1).
+  - **The board's layout keeps its reading order.** However the lanes are laid out, the page's own
+    order takes the slabs in the board's sort across all four lanes (UX-I6).
+  - **The display controls are never fixed over content or a focused control**, at any zoom (UX-I14).
+  - **Only the `done`, `in-progress` and overdue towers take a state colour** (UX-F6). The colour of
+    the other three is `DESIGN.md`'s, and it is never a state colour or an accent.
 - Design language: `products/tracker18/docs/DESIGN.md` (authored by `product-design` off this
   direction; may trail the SDD).
 
@@ -553,7 +591,8 @@ pins (§ 0). Carried entries trace as tracker17's UXD § 11 traces them.
 | UX-S9 | § UX Notes, first item; § Data & Privacy |
 | UX-S11 | § Core Features, "A control that pauses motion", "Two themes" |
 | UX-I1 | § UX Notes, "The design source and tracker17's rules", "What must stay effortless" |
-| UX-I2 to UX-I7 | § UX Notes, first item; tracker17's UXD § 11, the same IDs |
+| UX-I2 to UX-I5, UX-I7 | § UX Notes, first item; tracker17's UXD § 11, the same IDs |
+| UX-I6 | § UX Notes, first item, "every action usable from the keyboard"; § UX Notes, "What must stay effortless"; tracker17's UXD § 11, the same ID |
 | UX-I8 | § UX Notes, first item; § Goals, "It is simple to read" |
 | UX-I9 | § Core Features, "Two themes"; § UX Notes, "Under reduced motion, every function still works" |
 | UX-I10 | § Core Features, "The tracker18 design surface", "A control that pauses motion"; § UX Notes, "Every state is also a word" |
@@ -582,8 +621,11 @@ pins (§ 0). Carried entries trace as tracker17's UXD § 11 traces them.
   motion, and tracker17's UXD is where that experience is defined at this tier. A copy would be a
   second home for over a thousand lines of settled decisions, free to drift from the first. The PRD makes
   the same call for tracker17's PRD, and the owner confirmed it (`products/tracker18/docs/trail/prd/cycle-2.md`
-  § 2.1). The PRD pins only tracker17's PRD, so carrying its UXD is this document's call, awaiting
-  the owner. *(re: § 0 and every carried entry; PRD source: § UX Notes, first item)*
+  § 2.1). The PRD pins only tracker17's PRD, so carrying its UXD is this document's call, and the
+  owner confirmed it (`products/tracker18/docs/trail/uxd/cycle-1.md` § 2.1). The pin is version 12. A
+  later change to tracker17's UXD reaches tracker18 only when this document says so, as the PRD says
+  of its own pin (PRD § Core Features, opening paragraph). *(re: § 0 and every carried entry; PRD
+  source: § UX Notes, first item)*
 - **RN-2:** *(added)* Two citations inside carried entries bind nothing here — *because* they name
   entries this instance's fence does not hold. tracker17's UX-I8 and its § 9 cite
   `no-placeholder-delivery`, and its RN-20 cites `role-visibility`, in
@@ -595,37 +637,58 @@ pins (§ 0). Carried entries trace as tracker17's UXD § 11 traces them.
   animated nothing, and tracker18 is built on a motion-first system. UX-I13 and UX-A11 take its place.
   *(re: § 8, UX-I13, UX-A11; PRD source: § UX Notes, "Under reduced motion, every function still
   works")*
-- **RN-4:** *(added)* The Design Read and the four dial values are drafted, awaiting the owner —
-  *because* the PRD sets their direction but not their level. It says the surface is motion-first,
-  with depth, 3D and effects, and that the words stay plain. How far each dial goes beyond that is a
-  taste call. *(re: § 1, § 2; PRD source: § Purpose, § Goals, § Core Features, § UX Notes)*
+- **RN-4:** *(added)* The Design Read and the four dial values are a taste call the owner confirmed
+  (`products/tracker18/docs/trail/uxd/cycle-1.md` § 2.2) — *because* the PRD sets their direction but
+  not their level. It says the surface is motion-first, with depth, 3D and effects, and that the
+  words stay plain. MOTION stops at 9 because reading and typing happen on still surfaces, which the
+  design system's own rule "Loud at the moments, calm in between" also asks for
+  (`system/projects/tracker18/material/tracker18-design-system/README.md`). *(re: § 1, § 2; PRD
+  source: § Purpose, § Goals, § Core Features, § UX Notes)*
 - **RN-5:** *(added)* A project's Tasks view and All tasks show a board of four status lanes, with the
   sort applied within each lane — *because* the PRD names "a task travelling to its new status"
   (PRD § Core Features, "A control that pauses motion"). A task can only travel to a status that has a
   place on screen. The design system's signature move is that travel between lanes. A single list
   sorted by due date gives a status change nowhere to go. A status filter keeps all four lanes, so a
   move always has a destination and the board's shape does not jump. The grouping is a presentation:
-  the operator still picks one sort field, as tracker17 requires. It waits for the owner, because it
-  changes how tracker17's list is laid out. *(re: § 4, UX-F4, UX-F5, UX-S4, UX-S7; PRD source: § Core
-  Features, "A control that pauses motion"; § UX Notes, "What must stay effortless")*
+  the operator still picks one sort field, as tracker17 requires. The owner confirmed the board,
+  because it changes how tracker17's list is laid out (`products/tracker18/docs/trail/uxd/cycle-1.md`
+  § 2.3). The same answer sets the board's keyboard and reading order to the board's sort across all
+  four lanes. Read one lane at a time, an `in-progress` task would sit behind every slab in the `todo`
+  lane, and moving it by keyboard could take more presses than in tracker17. That would make an
+  effortless action take longer, which PRD § UX Notes forbids, and it would break the SRS's count of
+  inputs by keyboard (SRS FR-56). *(re: § 4, UX-F4, UX-F5, UX-S4, UX-S7, UX-I6; PRD source: § Core
+  Features, "A control that pauses motion"; § UX Notes, first item, "What must stay effortless")*
 - **RN-6:** *(added)* The display controls are in view when every page opens, and last in the
   keyboard order — *because* the three effortless actions must never take longer (PRD § UX Notes,
   "What must stay effortless"). Two controls placed before the page's
   content would add two Tab steps to each of those paths for a keyboard user. "A visible control"
-  (PRD § Core Features) rules out hiding them. Where they sit on screen is the design language's
-  call. *(re: § 4, UX-I14, UX-S11; PRD source: § Core Features, "A control that pauses motion", "Two
+  (PRD § Core Features) rules out hiding them. The owner confirmed this, and added how "last" is
+  reached (`products/tracker18/docs/trail/uxd/cycle-1.md` § 2.6). The controls come last in the
+  page's own order, so the reading order and the Tab order agree with no override, as WCAG 2.2's
+  Focus Order criterion allows. They are never fixed over content or a focused control at any zoom,
+  because at 400% a fixed group would cover what the operator is reading or has focused. Where they
+  sit on screen is the design language's call within that. *(re: § 4, UX-I14, UX-S11; PRD source: § Core Features, "A control that pauses motion", "Two
   themes"; § UX Notes, "What must stay effortless")*
 - **RN-7:** *(added)* Six summary counts stand as towers on one turning plate: the four statuses,
   overdue, and due today — *because* the PRD names "the turning count display" among the motion the
   pause control covers. The design system's towers take up to six counts on one plate. tracker17 puts
   due today directly after overdue, so the two stand together. One plate keeps one long motion in the
-  foreground. The choice of which counts stand is this document's, awaiting the owner. *(re: UX-F6,
-  UX-S5; PRD source: § Core Features, "A control that pauses motion")*
+  foreground. The owner confirmed the six, and added their colour and their height
+  (`products/tracker18/docs/trail/uxd/cycle-1.md` § 2.4). The design system has state colours only
+  for done, in progress and overdue, and its accents never mean a state. So the `todo`, `cancelled`
+  and due-today towers take neither, and due today never takes the overdue colour, because a task
+  due today is not overdue. Heights scale to the largest of the six counts, so a plate with 400 done
+  tasks and 1 overdue task still draws both. *(re: UX-F6, UX-S5, § 9; PRD source: § Core Features, "A
+  control that pauses motion"; § UX Notes, "Every state is also a word")*
 - **RN-8:** *(added)* The unreadable-data page carries no long motion and no display controls —
   *because* the display choices are kept in the saved data. tracker17's rule is never to write to
   saved data it could not read. A pick made on that page could not be kept. With no long motion there,
-  the instance's pause limit asks for nothing. The SRS asks for both controls on every screen, so the
-  owner's answer reaches it too. *(re: UX-F11, UX-S9; PRD source: § UX Notes, first item; § Data &
+  the instance's pause limit asks for nothing. The owner confirmed this
+  (`products/tracker18/docs/trail/uxd/cycle-1.md` § 2.5), and the SRS states the same exception
+  (SRS RN-7). The same answer holds a drifting background still on this page, if `DESIGN.md` puts
+  one there. The design system suggests it for sparse screens, and its lights drift for far longer
+  than five seconds, so moving lights would bring back the long motion this page does not have. *(re:
+  UX-F11, UX-S9; PRD source: § UX Notes, first item; § Data &
   Privacy)*
 - **RN-9:** *(added)* The pause control stays shown and working under reduced motion — *because* the
   operator's saved setting must still be readable and changeable on every page. A control that
