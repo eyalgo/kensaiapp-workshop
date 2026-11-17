@@ -19,6 +19,8 @@ Divergence found while grounding, for the walker: `products/tracker18/pyproject.
 `requires-python = ">=3.13"` (and ruff/mypy at 3.13), where the SDD slice `first-board`'s artifact line and
 tracker17's `pyproject.toml` say `>=3.11`. The SDD binds; the walker sets the floor to 3.11 and checks QC-59.
 
+Divergence from the proposal (PM re-cut, 2026-11-17): `lock-and-floor` is merged into `carry-the-code`, because the carried `tests/architecture/test_pins.py` asserts exact pins, a locked `uv.lock` and `>=3.11`, so the suite the first station's bar names cannot pass without them. `setup-instructions` gains a bar that a fresh clone reaches the Projects page, which its title alone did not check. Playwright, the e2e tests and the Selenium pin are left out of the carry; the suite seed adds Selenium.
+
 ## Source
 
 Cut from `products/tracker18/docs/SDD.md` § 6 slice `first-board` ("Delivers"; "Reached when", *Command*
@@ -31,10 +33,9 @@ QC-39, QC-47 to QC-59, QC-72. Code to carry: `products/tracker17/` (`domain/`, `
 
 ## Stations — dynamic checklist
 
-- [ ] carry-the-code — copy tracker17's parts, its unit, integration and architecture tests and its fakes into tracker18; `ADDRESS = ("127.0.0.1", 8018)`; nothing imported from tracker17; the suite's `uv run pytest tests/` passes
-- [ ] own-state-and-address — own saved-data location; a second start on the same data refused with one message; tracker17 and tracker18 start in either order and neither changes the other's file (SRS AC-22)
-- [ ] lock-and-floor — `uv.lock` made and `uv lock --check` passes; `requires-python` set per the divergence above
-- [ ] setup-instructions — `products/tracker18/README.md` holds every UXD UX-S1 section for the tracker as it stands, with the three-command path and the optional tracker17 note
+- [ ] carry-the-code — tracker17's `domain/`, `application/`, `persistence/`, `web/`, `errors.py`, `main.py`, its unit, integration and architecture tests, `tests/fakes.py` and `tests/timed_run.py` copied in, nothing imported from tracker17; `ADDRESS = ("127.0.0.1", 8018)`; `requires-python = ">=3.11"` with exact pins and `uv.lock` made; `uv lock --check` and `uv run pytest tests/` exit 0, and the carried `test_pins.py` and the import test are among those passing
+- [ ] own-state-and-address — start prints `http://127.0.0.1:8018` and tracker18's own saved-data location (UX-S2); a second start on the same data refused with one message; a test starts tracker17 and tracker18 in either order and finds each saved file byte-identical after the other's run (SRS AC-22)
+- [ ] setup-instructions — `products/tracker18/README.md` holds every UXD UX-S1 section for the tracker as it stands, with the three-command path and the optional tracker17 note, and following it from a fresh clone reaches the Projects page at `http://127.0.0.1:8018`
 
 ## Relation to existing work
 
