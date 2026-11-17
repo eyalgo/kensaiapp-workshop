@@ -313,8 +313,8 @@ components:
 
 **Status:** Settled
 **Owner:** CDO
-**Version:** 3 — the owner's answer folded in (`products/tracker18/docs/trail/design/cycle-2.md`): the pause control is a plain button with no pressed state, since its label and name already change with the setting; it has three labels, the one shown when the machine asks for reduced motion takes the playing icon, and no label is cut off or shrunk; the new label is announced as a status message once the setting is saved, and a failed save leaves it as it was. At 2: the owner's six answers folded in (`products/tracker18/docs/trail/design/cycle-1.md`): the stage, the colour rules, the display controls' placement, the ambient ground and the four-lane breakpoint are confirmed; a slab's turn toward the pointer never sets its text steeper than `tilt-rest`; the cancel move is a quiet move button at rest that fills with alarm on hover and focus, and the danger kind goes on the confirming control of its in-place confirmation; "in view when the page opens" is met at the page's top, and a position the browser restores is left alone; on Not found and the unreadable-data page the lights fill the page below the header, and the summary's empty state takes none; every row inside a slab wraps, and nothing is shrunk or cut off. At 1: first authoring, from UXD version 2. It carries the tracker18 design system's tokens as they stand, adapts its stage to a board of any length, keeps the lead colour to one control per view, and changes four effect strengths so text keeps its contrast while an effect plays.
-**Inputs read:** UXD Settled (version 2) · DESIGN trail cycles 1–2 and self-answer reports 1–2 (answered rounds, no Status line) · CONTENT Settled (version 2) (§ Message patterns, Display controls, and § Accessibility of text, for the pause control's labels) · UXD trail cycle 1 (answered round, no Status line) · UXD self-answer report 1, PRD trail cycles 1–3 and SRS trail cycles 1–2 (answered rounds, no Status line; searched for the design calls they settle) · PRD Settled (version 3) · SRS Settled (version 3) (a sibling; read for collisions, not a source) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · visual_direction Settled (version 2) · visual_restrictions Settled (version 2) · tracker17 UXD Settled (version 12) (UX-A2 and UX-A6 only, carried by the UXD) · tracker18 design system no Status line (reference material)
+**Version:** 4 — the owner's answer folded in (`products/tracker18/docs/trail/design/cycle-3.md`): a press during a travel ends the running travel, and the next travel starts from the lane the slab landed in, not from where it is in mid-flight, because the travel is a cross-document view transition; RN-24 records this as a departure from the design system's LaneMove README. At 3: the owner's answer folded in (`products/tracker18/docs/trail/design/cycle-2.md`): the pause control is a plain button with no pressed state, since its label and name already change with the setting; it has three labels, the one shown when the machine asks for reduced motion takes the playing icon, and no label is cut off or shrunk; the new label is announced as a status message once the setting is saved, and a failed save leaves it as it was. At 2: the owner's six answers folded in (`products/tracker18/docs/trail/design/cycle-1.md`): the stage, the colour rules, the display controls' placement, the ambient ground and the four-lane breakpoint are confirmed; a slab's turn toward the pointer never sets its text steeper than `tilt-rest`; the cancel move is a quiet move button at rest that fills with alarm on hover and focus, and the danger kind goes on the confirming control of its in-place confirmation; "in view when the page opens" is met at the page's top, and a position the browser restores is left alone; on Not found and the unreadable-data page the lights fill the page below the header, and the summary's empty state takes none; every row inside a slab wraps, and nothing is shrunk or cut off. At 1: first authoring, from UXD version 2. It carries the tracker18 design system's tokens as they stand, adapts its stage to a board of any length, keeps the lead colour to one control per view, and changes four effect strengths so text keeps its contrast while an effect plays.
+**Inputs read:** UXD Settled (version 2) · DESIGN trail cycles 1–3 and self-answer reports 1–3 (answered rounds, no Status line) · SDD Draft (version 1) (§ 4 MO-3, MO-4 and § 9 TO-2, for the travel; a sibling read for collisions, not a source) · CONTENT Settled (version 2) (§ Message patterns, Display controls, and § Accessibility of text, for the pause control's labels) · UXD trail cycle 1 (answered round, no Status line) · UXD self-answer report 1, PRD trail cycles 1–3 and SRS trail cycles 1–2 (answered rounds, no Status line; searched for the design calls they settle) · PRD Settled (version 3) · SRS Settled (version 3) (a sibling; read for collisions, not a source) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · visual_direction Settled (version 2) · visual_restrictions Settled (version 2) · tracker17 UXD Settled (version 12) (UX-A2 and UX-A6 only, carried by the UXD) · tracker18 design system no Status line (reference material)
 
 > The design language is the visual source of truth: the tokens are normative, the prose says
 > how to apply them. It is authored off the UXD's § Design-System Direction — that section names
@@ -660,9 +660,13 @@ shows in words.
 - **Exit takes about half its entrance.** Arrive slower than you leave.
 - **Animate `transform` and `opacity`.** Animate `filter` and `box-shadow` only on a single small
   element. Never animate layout on the stage.
-- **Every move is interruptible.** A press during any move acts on the saved state, and a travelling
-  slab turns from where it is toward the lane the new move leads to. An entrance ends at the
-  operator's first input, and that input also does what it was for.
+- **Every move is interruptible.** A press during any move acts on the saved state. A press during a
+  travel, on the travelling slab or on anything else, ends the running travel at the press, and the
+  next travel starts from the lane the slab landed in. So a slab pressed mid-flight is seen back at
+  its landing lane as its new travel begins, heading for the lane the new move leads to (RN-24). A
+  refused move does not travel, and a move into a lane the status filter hides exits instead of
+  travelling. An entrance ends at the operator's first input, and that input also does what it was
+  for.
 
 **The long motions**, which run past five seconds and are stilled by the pause control:
 
@@ -1062,12 +1066,31 @@ its word and `aria-current="page"`.
   `products/tracker18/docs/trail/design/self_answer-2.md` § 2.1; SRS FR-48, read for collisions;
   UXD UX-F12, UX-S11, UX-A5; `CONTENT.md` § Message patterns, Display controls, and § Accessibility
   of text)*
+- **RN-24:** A press during a travel starts the next travel from the slab's landing lane, not from
+  where the slab is in mid-flight. This departs from the design system's
+  `components/LaneMove/README.md`, which says "A second press mid-flight redirects the slab from where
+  it is" — *because* the same README says that a server-rendered app should "do this with a
+  cross-document view transition", and tracker18 is server-rendered. The two cannot both hold. A
+  press during a cross-document view transition is a new navigation. Leaving a page skips any running
+  transition, and the next one captures each element where it stands on the live page, so the slab
+  is captured in the lane it landed in (CSS View Transitions Level 2, § 12.5.1.2 and § 12.5.1.5,
+  re-read 2026-11-17). Keeping "from where it is" would take a script-drawn travel that carries the
+  slab's position across the page load in the browser's storage, and that browser state is what SDD
+  § 9 TO-2 declines. UXD UX-F4 and UX-I11 ask only that the slab heads for the lane the second move
+  leads to, which this rule meets. A mid-flight press can only happen within one travel's
+  `dur-slow`, so little is lost on screen. The rule rests on the cross-document travel the SDD draws
+  (§ 4 MO-3, MO-4; § 9 TO-2). If the travel were ever drawn by script instead, this rule would be
+  re-opened. *(re: § Motion, "Every move is interruptible"; source: owner answer,
+  `products/tracker18/docs/trail/design/cycle-3.md` § 2.1, with its reasoning in
+  `products/tracker18/docs/trail/design/self_answer-3.md` § 2.1; brand asset,
+  `components/LaneMove/README.md`; UXD UX-F4, UX-I11; SDD § 4 MO-3, MO-4 and § 9 TO-2, read for
+  collisions)*
 
 ## Traceability
 
 | UXD constraint | How this document satisfies it |
 |---|---|
-| The tracker18 design system, built from its own tokens and copied previews, the one system; none of tracker17's look | § Overview names it and the stack; RN-1 carries its values unchanged; RN-2 to RN-22 state every departure and its reason. |
+| The tracker18 design system, built from its own tokens and copied previews, the one system; none of tracker17's look | § Overview names it and the stack; RN-1 carries its values unchanged; RN-2 to RN-22 and RN-24 state every departure and its reason. |
 | Where it shows a move or screen tracker17 lacks, leave it out | No "Reopen", sign-in, hero or cover (§ Components, the move buttons; § Do's and Don'ts; RN-6, RN-12). |
 | Nothing loaded from outside the machine; fonts ship with notices and licences | § Typography, the shipping rule and weights; § Do's and Don'ts; RN-19. |
 | Two complete themes; the browser's own controls render in the theme shown | § Colors, the Night and Day table, `color-scheme` and `accent-color`; § Elevation & Depth, both columns of shadows and glows. |
@@ -1075,7 +1098,7 @@ its word and `aria-current="page"`.
 | Every state reads without colour, depth or motion (UX-A4) | § Colors, state colours only beside their word; § Components, the status chip, the overdue word, "Done."; § Do's and Don'ts, first line. |
 | A visible focus indicator in both themes, kept while paused and under reduced motion, never hidden (UX-A2, UX-A8) | § Shapes, focus; § Elevation & Depth, "Elevation never hides focus" and the focused slab turning flat at `z-3`. |
 | The target-size floor UX-A6 sets | § Components, buttons: nothing pressed is under 44px; linked tower columns 60px (RN-20). |
-| Every motion fits UX-I10 to UX-I15: never blocking, paused when long, replaced under reduced motion, under the flash threshold | § Motion: the moves, interruptibility, the long-motion table and its still states, reduced motion, flashes; RN-14 to RN-18. |
+| Every motion fits UX-I10 to UX-I15: never blocking, paused when long, replaced under reduced motion, under the flash threshold | § Motion: the moves, interruptibility, the long-motion table and its still states, reduced motion, flashes; RN-14 to RN-18, RN-24. |
 | Text at rest readable: on slabs, glass or flat surfaces, never on the floor, never tilted or blurred past readable; no ambient ground behind a form or long list | § Typography, the angle rule; § Elevation & Depth, the stage (RN-4); § Layout, lane headers on plates and the ambient ground (RN-12). |
 | A desktop browser window, all four browsers, reflow at 400% (UX-A7) | § Layout, the 320px floor, gutters, the stacked board and flattened stage (RN-13); § Typography, the title drop. |
 | The board carries every attribute on the slab, at rest (UX-S4, UX-I1) | § Layout, the slab's own layout; § Components, the slab and the move buttons. |
