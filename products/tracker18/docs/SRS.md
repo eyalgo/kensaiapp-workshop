@@ -1,9 +1,9 @@
 # SRS — tracker18
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CTO
-**Version:** 1 — first authoring, from PRD v3. It carries tracker17's requirements by pinned reference and adds the requirements of tracker18's new surface: the design surface, the pause control, the breathing border, reduced motion, the two themes and the shipped fonts.
-**Inputs read:** PRD Settled (v3) · PRD trail cycles 1–3 and self-answer reports 1–2 (answered rounds, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · UXD absent (not yet written; a sibling, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · tracker17 PRD Settled (v9; pinned by the PRD) · tracker17 SRS Settled (v8; no companion) · visual restrictions Settled (v2) · voice restrictions Settled (v2) · tracker18 design system no Status line (reference material)
+**Version:** 2 — the owner's nine answers folded in (`products/tracker18/docs/trail/srs/cycle-1.md`): the cross-reference rule in § 3.1 stops at IDs and section numbers; a page opens with the saved display choices already in effect, and another browser's open page sees a change on its next load (FR-63, FR-64, AC-35); a machine with no light or dark setting shows Day (FR-58); characters the shipped fonts do not carry may fall back (FR-62); a hand-made limit check whose result depends on how the browser draws the page runs in all four browsers (§ 8, AC-32); the end-to-end run names each browser's release (NFR-11); inputs are counted by pointer and by keyboard (FR-56). At 1: first authoring, from PRD v3. It carries tracker17's requirements by pinned reference and adds the requirements of tracker18's new surface: the design surface, the pause control, the breathing border, reduced motion, the two themes and the shipped fonts.
+**Inputs read:** PRD Settled (v3) · PRD trail cycles 1–3 and self-answer reports 1–2 (answered rounds, no Status line) · SRS trail cycle 1 and self-answer report 1 (answered round, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · UXD absent (not yet written; a sibling, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · tracker17 PRD Settled (v9; pinned by the PRD) · tracker17 SRS Settled (v8; no companion) · visual restrictions Settled (v2) · voice restrictions Settled (v2) · tracker18 design system no Status line (reference material)
 
 > The SRS is the technical source of truth: the system-level **what**, derived from the PRD and
 > read cold by the Principal PM (Delivery Plan / FDR) and the Principal Architect (ADR / NFDR).
@@ -28,9 +28,11 @@ as requirements. So this document carries those requirements by reference, under
 does not copy them (§ 3.1). It writes out in full only what tracker18 changes or adds. A reader can
 put the two documents side by side and see that the same ID means the same requirement.
 
-**How to read the markers.** A requirement marked *(proposed: `SRS_open_issues.md` § 2.n)* is a call
-the PRD does not make. The CTO drafted it, and it awaits the owner's answer in
-`products/tracker18/docs/SRS_open_issues.md` under that item.
+**How to read the markers.** A requirement marked *(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md`
+§ 2.n)* is a call the PRD does not make. The CTO drafted it, and the owner confirmed it in that item of
+that file, sometimes with an addition the requirement now carries. A requirement marked *(changed by
+the owner's answer: … § 2.n)* is one whose drafted meaning the owner's answer changed. The reasoning
+behind each answer is in `products/tracker18/docs/trail/srs/self_answer-1.md` under the same item.
 
 ---
 
@@ -85,12 +87,16 @@ finish line places two things outside done, and this SRS specifies neither:
 ### 3.1 What tracker18 carries from tracker17's SRS
 
 tracker18 meets each requirement listed below as `products/tracker17/docs/SRS.md` states it at its
-version 8, reading "tracker17" as "tracker18" throughout. A cross-reference inside a carried
-requirement, such as "C-8" or "§ 5.3", names the item of the same ID or section in this document.
-Where this document restates an item under the same ID, this document's text governs.
+version 8, reading "tracker17" as "tracker18" throughout. Inside a carried requirement, a
+cross-reference to a requirement, data, constraint or acceptance ID, such as "C-8", or to a section
+number, such as "§ 5.3", names the item of the same ID or section in this document, and only those
+references do. A review note or a trail path inside a carried requirement's markers, such as "why,
+RN-24" or `trail/srs/cycle-2.md` § 2.1, names tracker17's own, under `products/tracker17/docs/`, and
+the reading of "tracker17" as "tracker18" does not reach it. Where this document restates an item
+under the same ID, this document's text governs.
 *(traces to: PRD § Core Features, "tracker18 has exactly tracker17's features and rules"; § Goals,
 "It works the same as tracker17"; § UX Notes, "tracker17's experience stays")*
-*(proposed: `SRS_open_issues.md` § 2.1)*
+*(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.1)*
 
 | Kind | Carried as tracker17's SRS v8 states them | Restated in this document | Not carried |
 |---|---|---|---|
@@ -126,8 +132,8 @@ lists, the project summary and refusals (FR-31 to FR-39), and the length of type
   - that the full automated suite, once set up, runs with the machine's network turned off
 
   *(traces to: PRD § Scope (In), "say where the saved data is kept and how to set it aside"; § Data &
-  Privacy, Deletion; § Success Metrics, Works)* *(proposed for the display-choice line:
-  `SRS_open_issues.md` § 2.2)*
+  Privacy, Deletion; § Success Metrics, Works)* *(the display-choice line confirmed:
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
 
 ### 3.4 The design surface
 
@@ -166,7 +172,8 @@ lists, the project summary and refusals (FR-31 to FR-39), and the length of type
 - **FR-52:** The pause holds until the operator turns motion back on. It holds on every screen,
   across page loads, and after the tracker is stopped and started again. *(traces to: PRD § Core
   Features, "The pause stays in effect until the operator turns motion back on, including after the
-  tracker is stopped and started again")* *(proposed for where it is kept: `SRS_open_issues.md` § 2.2)*
+  tracker is stopped and started again")* *(where it is kept confirmed:
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
 
 ### 3.6 The breathing border on overdue tasks
 
@@ -194,26 +201,32 @@ lists, the project summary and refusals (FR-31 to FR-39), and the length of type
   as a save, and never for a motion. *(traces to: PRD § UX Notes, "Motion never holds the operator
   back")*
 - **FR-56:** Three actions take no more operator inputs in tracker18 than in tracker17: moving a task
-  to its next status, seeing which tasks are overdue, and narrowing a list. The result of each can be
-  read within NFR-1's bar, whether or not a motion it started is still running. *(traces to: PRD § UX
-  Notes, "What must stay effortless": "must never make one of them take longer")* *(proposed:
-  `SRS_open_issues.md` § 2.9)*
+  to its next status, seeing which tasks are overdue, and narrowing a list. The inputs are counted
+  from the page open, once by pointer and once by keyboard alone, and tracker18 takes no more than
+  tracker17 on either path. So no control tracker18 adds, the pause control and the theme control
+  included, adds an input to either path for any of the three actions. The result of each can be read
+  within NFR-1's bar, whether or not a motion it started is still running. *(traces to: PRD § UX
+  Notes, "What must stay effortless": "must never make one of them take longer")* *(confirmed:
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.9)*
 
 ### 3.9 Two themes
 
 - **FR-57:** tracker18 offers the design system's two themes, Night and Day, on every screen.
   *(traces to: PRD § Core Features, "Two themes")*
 - **FR-58:** Until the operator picks a theme, the tracker shows Day when the machine's setting is
-  light, and Night when it is dark or states no preference. An open page follows a change of that
-  setting without being reloaded. *(traces to: PRD § Core Features, "Two themes": "Until the operator
-  picks one, it follows the machine's light or dark setting, including when that setting changes")*
-  *(proposed for the no-preference case: `SRS_open_issues.md` § 2.3)*
+  light, and Night when it is dark. A browser reports a machine with no light or dark setting as
+  light, so that machine shows Day. An open page follows a change of that setting without being
+  reloaded. *(traces to: PRD § Core Features, "Two themes": "Until the operator picks one, it follows
+  the machine's light or dark setting, including when that setting changes")* *(changed by the
+  owner's answer: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.3, which drops the drafted
+  no-preference case)*
 - **FR-59:** The operator picks Night or Day with a control on every screen that works from the
   keyboard. Once they pick, the pick holds over every later change of the machine's setting, across
   page loads, and after the tracker is stopped and started again. The tracker offers no way back to
   following the machine's setting, except setting the saved data aside. *(traces to: PRD § Core
   Features, "Two themes": "Once the operator picks, their pick holds … and the tracker keeps it")*
-  *(proposed: `SRS_open_issues.md` § 2.2, where the pick is kept; § 2.3, no way back)*
+  *(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2, where the pick is kept; § 2.3,
+  no way back)*
 
 ### 3.10 The fonts ship with the product
 
@@ -224,10 +237,28 @@ lists, the project summary and refusals (FR-31 to FR-39), and the length of type
 - **FR-61:** Each shipped font carries its copyright notice and the SIL Open Font License 1.1 beside
   it in the product. *(traces to: PRD § Core Features, "Its fonts ship with it": "tracker18 carries each
   font's notice and licence beside the font")*
-- **FR-62:** On every screen, all text is drawn in one of the three shipped families, loaded from the
-  shipped files, and no text falls back to another font. A screen need not use all three families.
-  *(traces to: PRD § Success Metrics, Works: "every screen shows the design system's own three type
-  families")* *(proposed: `SRS_open_issues.md` § 2.4)*
+- **FR-62:** On every screen, every character of text that one of the three shipped families carries
+  is drawn in one of them, loaded from the shipped files, and none falls back to another font. A
+  screen need not use all three families. Text the tracker itself writes uses only characters one of
+  the families carries. A character the operator types that none of them carries, such as an emoji or
+  a letter of a script they do not cover, may be drawn in one of the machine's own fonts. So may text
+  the browser draws outside the page, such as its own date picker. *(traces to: PRD § Success
+  Metrics, Works: "every screen shows the design system's own three type families")* *(confirmed:
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.4)*
+
+### 3.11 The display choices on every page
+
+- **FR-63:** A page opens with the saved display choices DR-7 describes already in effect. While
+  motion is paused, no motion of FR-49's kind plays at any point while the page opens. While a theme
+  is picked, no other theme shows at any point before the page is drawn in the pick. *(traces to: PRD
+  § Core Features, "A control that pauses motion": "The pause stays in effect until the operator turns
+  motion back on"; "Two themes": "their pick holds")* *(confirmed:
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
+- **FR-64:** A display choice changed in one browser reaches a page already open in another browser
+  only when that page is loaded again, as carried NFR-3 says of all saved data. When pages in two
+  browsers change the same choice, the change saved last is the one kept. *(traces to: PRD § Data &
+  Privacy, "It also keeps the operator's display choices")* *(confirmed:
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
 
 ## 4. Non-Functional Requirements
 
@@ -252,7 +283,8 @@ reaches the fonts, which FR-60 ships.
 - **NFR-6:** *(restated)* The saved data holds only what DR-1 to DR-5 and DR-7 describe. It holds
   nothing else about any person, and no record of requests, addresses or usage. *(traces to: PRD
   § Data & Privacy, "tracker18 holds only the names the operator types in" and "It also keeps the
-  operator's display choices")* *(proposed for the display choices: `SRS_open_issues.md` § 2.2)*
+  operator's display choices")* *(the display choices confirmed:
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
 
 ### 4.4 Scalability
 
@@ -275,10 +307,11 @@ NFR-10 is carried: the code and tests are plain enough for the owner, reading co
 - **NFR-11:** *(restated)* The automated test suite has three layers: unit, integration and
   end-to-end. The end-to-end layer drives the tracker through the browser interface the operator
   uses. It runs in each of the four browsers NFR-13 names, using the released browser itself at the
-  release current on the day it runs. The Safari leg runs where the machine is a Mac. The whole suite
-  passes again with the machine's network turned off. *(traces to: PRD § Core Features, Tested
-  throughout; § Success Metrics, Works, and its four-browser paragraph)* *(proposed for "the released
-  browser itself": `SRS_open_issues.md` § 2.6)*
+  release current on the day it runs. Each end-to-end run names the release of each browser it
+  drove. The Safari leg runs where the machine is a Mac. The whole suite passes again with the
+  machine's network turned off. *(traces to: PRD § Core Features, Tested throughout; § Success
+  Metrics, Works, and its four-browser paragraph)* *(the released browser itself, and the named
+  release, confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.6)*
 
 ### 4.7 Usability & Accessibility
 
@@ -301,7 +334,8 @@ and theme controls to what works from the keyboard.
 - **NFR-16:** In each supported browser every function works and every automated check passes. Where
   a browser cannot draw a motion the surface uses, that browser may show the change of state as
   reduced motion would (FR-54). *(traces to: PRD § Success Metrics, the four-browser paragraph; § UX
-  Notes, "Under reduced motion, every function still works")* *(proposed: `SRS_open_issues.md` § 2.7)*
+  Notes, "Under reduced motion, every function still works")* *(confirmed:
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.7)*
 
 ## 5. Interfaces
 
@@ -337,11 +371,11 @@ name, and the rule for saved data read at start.
   pauses. They belong to the tracker, not to a browser, so every browser on the machine shows the
   same choices. They say nothing about any person. *(traces to: PRD § Data & Privacy, "It also keeps
   the operator's display choices"; § Core Features, "Two themes" and "A control that pauses motion")*
-  *(proposed: `SRS_open_issues.md` § 2.2)*
+  *(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
 - **DR-8:** **A broken display choice.** A saved theme pick or motion setting outside DR-7's values
   is a break of a data rule under DR-6. The saved data then counts as unreadable under FR-8. *(traces
   to: PRD § UX Notes, "tracker17's experience stays", which keeps tracker17's failure states)*
-  *(proposed: `SRS_open_issues.md` § 2.2)*
+  *(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
 
 ## 7. Constraints
 
@@ -369,15 +403,21 @@ minutes, and fixes its declared dependencies to exact versions.
 ## 8. Acceptance Criteria
 
 Each criterion names how it is verified. Owner checks are the PRD's own pass/fail calls, and no
-automated test replaces them. Two rules govern where each criterion runs, the carried ones included:
+automated test replaces them. Three rules govern where each criterion runs, the carried ones included:
 
 - A criterion verified by an automated test that drives the browser passes in each of the four
   browsers NFR-13 names, with Safari where the machine is a Mac. A test that drives no browser runs
   once.
 - An owner run-through or an owner pass/fail call may be made in any one of the four browsers.
+- A limit check no machine can decide, made by the owner's inspection, is made in any one browser
+  only when its result cannot differ between browsers, such as whether a label describes its
+  control. Every other inspected check depends on how the browser draws the page and is made in each
+  of the four browsers, with Safari where the machine is a Mac. Examples are whether zoomed content is
+  hidden or crowded, whether focus stays visible and unhidden beside a tilted or deep element, and
+  whether text over glass or glow keeps its contrast.
 
-*(traces to: PRD § Success Metrics, the four-browser paragraph)* *(proposed for limit checks no machine
-can decide: `SRS_open_issues.md` § 2.5)*
+*(traces to: PRD § Success Metrics, the four-browser paragraph)* *(the inspected limit checks
+confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.5)*
 
 ### 8.1 Restated from tracker17's SRS v8
 
@@ -386,9 +426,9 @@ can decide: `SRS_open_issues.md` § 2.5)*
   run-through. *(covers: FR-10 to FR-39, FR-46, NFR-12)*
 - **AC-2:** **Works, in the suite.** The full automated suite passes, with unit, integration and
   end-to-end layers all present. The end-to-end layer passes in each of the four browsers NFR-11
-  names. The same suite then passes again with the machine's network turned off. Verified by running
-  the suite as FR-4 instructs, once with the network on and once with it off. *(covers: NFR-11,
-  NFR-13, NFR-16, C-6)*
+  names, and each run's result names the release of each browser it drove. The same suite then
+  passes again with the machine's network turned off. Verified by running the suite as FR-4
+  instructs, once with the network on and once with it off. *(covers: NFR-11, NFR-13, NFR-16, C-6)*
 - **AC-5:** **The trace.** At check time, the owner picks any one Core Feature the operator uses,
   tracker17's or one tracker18 adds. They reach tracker18's code that builds it and the tests that
   check it from tracker18's product definition documents, by following what the documents and the
@@ -409,16 +449,18 @@ can decide: `SRS_open_issues.md` § 2.5)*
   its own address. With tracker18 running, tracker17 starts. Each tracker's saved data is unchanged
   by the other's run. Verified by an owner run-through, and by inspection that tracker18's address
   and saved-data location differ from tracker17's. *(covers: FR-42, FR-43)*
-- **AC-23:** **The fonts, with the network off.** In the network-off run, on every screen, all text
-  is drawn in the three shipped families, loaded from the shipped files, with no fallback face.
-  Verified by automated tests. *(covers: FR-60, FR-62)*
+- **AC-23:** **The fonts, with the network off.** In the network-off run, on every screen, the
+  tracker's own text, and test data written in characters the shipped families carry, is drawn in
+  those families, loaded from the shipped files, with no fallback face. Verified by automated tests.
+  *(covers: FR-60, FR-62)*
 - **AC-24:** **The font licences.** Each shipped font file has its copyright notice and the SIL Open
   Font License 1.1 beside it. Verified by inspection of the copy. *(covers: FR-61)*
 - **AC-25:** **The pause control.** On every screen the control is present, works from the keyboard
   and says whether motion is playing or paused. With motion paused, no motion of FR-49's kind is still
   moving five seconds after it started, a focused text field and an overdue task's border included.
   A task's travel to its new status still plays. The pause holds after a reload and after a stop and
-  a start. Verified by automated tests. *(covers: FR-48 to FR-52)*
+  a start, and a page opened while motion is paused plays no motion of FR-49's kind at any point
+  while it opens. Verified by automated tests. *(covers: FR-48 to FR-52, FR-63)*
 - **AC-26:** **The breathing border's boundary.** With today's date set by the test, an open task due
   yesterday carries the breathing border. A task due today does not. A task due yesterday in `done`
   or `cancelled` does not, and a task with no due date does not. With motion paused, and again with
@@ -435,18 +477,21 @@ can decide: `SRS_open_issues.md` § 2.5)*
   A second status move made during a travel is applied. A screen's opening motion ends at the first
   input. Verified by automated tests. *(covers: FR-55)*
 - **AC-30:** **The three effortless actions.** For each of the three actions FR-56 names, the owner
-  counts the inputs it takes in tracker18 and in tracker17, and tracker18 takes no more. The result
-  can be read without waiting for a motion to end. Verified by an owner run-through.
-  *(covers: FR-56)*
+  counts the inputs it takes from the page open in tracker18 and in tracker17, once by pointer and
+  once by keyboard alone, and tracker18 takes no more on either path. The result can be read without
+  waiting for a motion to end. Verified by an owner run-through. *(covers: FR-56)*
 - **AC-31:** **The themes.** With no pick made, a dark machine setting shows Night and a light one
   shows Day. An open page follows a change of the setting. Once the operator picks, a change of the
   machine's setting leaves the pick in place, and the pick holds after a reload and after a stop and a
-  start. After the saved data is set aside, the tracker follows the machine's setting again. Verified
-  by automated tests. *(covers: FR-57 to FR-59, DR-7)*
+  start. A page opened with a pick made shows no other theme at any point before it is drawn in the
+  pick. After the saved data is set aside, the tracker follows the machine's setting again. Verified
+  by automated tests. *(covers: FR-57 to FR-59, FR-63, DR-7)*
 - **AC-32:** **The limits.** Every limit NFR-15 names passes its own check on every screen, in both
   themes, with the reduced-motion setting off and on. Verified by automated tests wherever a machine
-  can decide the check, and by the owner's inspection for the rest. *(covers: NFR-15, FR-47, FR-54,
-  FR-55)* *(proposed for the owner's inspection: `SRS_open_issues.md` § 2.5)*
+  can decide the check, and by the owner's inspection for the rest. An inspected check whose result
+  cannot differ between browsers is made in any one browser. Every other inspected check is made in
+  each of the four, as § 8's third rule says. *(covers: NFR-15, FR-47, FR-54, FR-55)* *(confirmed:
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.5)*
 - **AC-33:** **Shows the design.** The owner uses tracker18 and judges that it shows what Claude
   design can do, with depth, 3D, motion and effects as the design system describes them. Verified by
   the owner's pass/fail call. *(covers: FR-45, FR-57)*
@@ -454,6 +499,11 @@ can decide: `SRS_open_issues.md` § 2.5)*
   sign-in screen exists. The surface's colours, type, spacing, depth and motion come from the design
   system's tokens, and no tracker17 style is present. Verified by inspection of the code, and by the
   AC-1 run-through for the first sentence. *(covers: FR-45, FR-46, C-9)*
+- **AC-35:** **A display choice across two browsers.** With the tracker open in two browsers, a
+  display choice changed in the first does not change the page open in the second until that page
+  is loaded again, and then shows there. When each browser changes the same choice in turn, the
+  change saved last is the one every page shows after a reload. Verified by automated tests.
+  *(covers: FR-64, DR-7)*
 
 **Requirements with no criterion of their own.** FR-44's three lines are checked where they are used:
 by AC-8 for setting the saved data aside, and by AC-2 for running the suite. NFR-16 is checked by
@@ -471,8 +521,11 @@ them, with AC-1, AC-2, AC-5, AC-11 and AC-17 as restated here.
   Carrying the SRS-level rules as well, such as the 200-character limit, the sort orders and the
   1-second bar, follows from PRD § Goals: "Every feature and rule behaves as tracker17 defines it".
   Keeping the IDs lets a reader compare the two documents line by line, which PRD § Why This names as
-  the point. This awaits the owner (`SRS_open_issues.md` § 2.1). *(re: § 3.1, every carried ID; PRD
-  source: § Core Features, § Goals, § Why This)*
+  the point. The owner confirmed it, adding that the cross-reference rule covers requirement, data,
+  constraint and acceptance IDs and section numbers only. A review note or trail path inside a
+  carried requirement names tracker17's own, because read as tracker18's it would land on an
+  unrelated note or on this SRS's own trail (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.1).
+  *(re: § 3.1, every carried ID; PRD source: § Core Features, § Goals, § Why This)*
 - **RN-2:** *(added)* tracker17's FR-41 and AC-21 are not carried. *Because* they serve tracker17's PRD
   § Purpose, which has the README name tracker17's two purposes. tracker18's PRD § Purpose states a
   different purpose and asks nothing of the README's opening. tracker18 keeps tracker17's features and
@@ -487,13 +540,18 @@ them, with AC-1, AC-2, AC-5, AC-11 and AC-17 as restated here.
   browser. *Because* PRD § Data & Privacy lists them among what tracker18 holds, then says the
   operator "removes all of it by deleting the tracker's saved data". Choices kept per browser would
   survive that deletion. FR-44's reset line, FR-52, FR-59, NFR-6 and DR-8 follow from the same call.
-  It changes what the operator sees in a second browser, so it awaits the owner
-  (`SRS_open_issues.md` § 2.2). *(re: DR-7, DR-8, FR-44, FR-52, FR-59, NFR-6, AC-7, AC-17, AC-31)*
-- **RN-5:** *(added)* FR-58 shows Night when the machine states no light or dark preference, and FR-59
-  offers no way back to following the machine. *Because* the PRD names only light and dark, and the
-  design system names Night as its first theme (its `README.md` § Colour). The PRD says a pick "holds",
-  and it names no third option. Both are visible to the operator, so both await the owner
-  (`SRS_open_issues.md` § 2.3). *(re: FR-58, FR-59, AC-31)*
+  The owner confirmed it, adding two cases: a page opens with the saved choices already in effect
+  (FR-63), and a choice changed in one browser reaches another browser's open page only on its next
+  load, with the change saved last kept (FR-64)
+  (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.2). *(re: DR-7, DR-8, FR-44, FR-52, FR-59,
+  FR-63, FR-64, NFR-6, AC-7, AC-17, AC-25, AC-31, AC-35)*
+- **RN-5:** *(added)* FR-58 shows Day on a machine with no light or dark setting, and FR-59 offers no
+  way back to following the machine. *Because* the browser's light-or-dark setting has two values,
+  and it reports light when the machine states no preference, so such a machine is a light one under
+  FR-58. That is the owner's answer, which replaced a drafted Night for that case. The PRD says a pick
+  "holds", and it names no third option, so the owner confirmed that only setting the saved data
+  aside goes back to following the machine (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.3).
+  *(re: FR-58, FR-59, AC-31)*
 - **RN-6:** *(added)* FR-49 decides which motion the pause covers by one test: with no further input,
   is it still moving five seconds after it started? *Because* the PRD's rule is "any motion that keeps
   running for more than five seconds, whatever started it", and a check needs a way to apply it. The
@@ -521,34 +579,44 @@ them, with AC-1, AC-2, AC-5, AC-11 and AC-17 as restated here.
   as: all text on every screen is drawn in the shipped families, and a screen need not use all three.
   *Because* the check exists to prove the fonts ship (`products/tracker18/docs/trail/prd/cycle-2.md` § 2.7:
   "a missing font falls back to another one"). A failure-state page may carry no counts or dates, so
-  the strict reading would make a design call for the PRD. This awaits the owner
-  (`SRS_open_issues.md` § 2.4). *(re: FR-62, AC-23)*
-- **RN-11:** *(added)* § 8's two rules say where each criterion runs. *Because* PRD § Success Metrics
-  says an automated check passes in each of the four browsers, and an owner's call may be made in any
-  one. A unit test drives no browser, so it runs once. The PRD does not say where a limit check runs
-  when no machine can decide it, such as parts of a WCAG audit. That gap goes to the owner
-  (`SRS_open_issues.md` § 2.5). *(re: § 8, AC-32)*
+  the strict reading would make a design call for the PRD. The owner confirmed it, adding that the
+  rule covers every character the three families carry: a typed character none of them carries, and
+  text the browser draws outside the page, may use a machine font, and AC-23 checks the tracker's own
+  text and test data in characters the families carry
+  (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.4). FR-62's line that the tracker's own text
+  uses only characters the families carry follows from that answer: AC-23 checks that text, so it
+  must not fall back. *(re: FR-62, AC-23)*
+- **RN-11:** *(added)* § 8's three rules say where each criterion runs. *Because* PRD § Success
+  Metrics says an automated check passes in each of the four browsers, and an owner's call may be
+  made in any one. A unit test drives no browser, so it runs once. The PRD does not say where a limit
+  check runs when no machine can decide it, such as parts of a WCAG audit. The owner answered: in any
+  one browser only when its result cannot differ between browsers, and in each of the four when it
+  depends on how the browser draws the page (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.5).
+  *(re: § 8, AC-32)*
 - **RN-12:** *(added)* NFR-11 has the end-to-end layer drive the released browsers, not engine builds
   that stand in for them. *Because* the PRD says each check passes "at the release of each that is
   current on the day the bar is checked". tracker17's tests drive a Chromium build fetched for testing
   (`products/tracker17/README.md` § Running the tests). Such builds of Firefox and of Safari's engine are
-  not those browsers' releases. This raises the cost of the suite, so it awaits the owner
-  (`SRS_open_issues.md` § 2.6). *(re: NFR-11, AC-2)*
+  not those browsers' releases. The owner confirmed it, adding that each run names the release of
+  each browser it drove, so a pass on an older release left on the machine cannot read as a pass at
+  the current one (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.6). *(re: NFR-11, AC-2)*
 - **RN-13:** *(added)* NFR-16 lets a browser that cannot draw a motion show the change as reduced
   motion would. *Because* the PRD promises each check in each browser, and the owner's design
   judgement in any one. A motion one browser cannot draw then breaks no bar, provided every function
-  and check holds. What the operator sees differs between browsers, so this awaits the owner
-  (`SRS_open_issues.md` § 2.7). *(re: NFR-16, AC-2, AC-32)*
+  and check holds. The owner confirmed it (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.7).
+  *(re: NFR-16, AC-2, AC-32)*
 - **RN-14:** *(added)* No requirement sets a smoothness bar, such as a frame rate. *Because* the PRD's
   risk that "on a slower machine the effects may stutter" names what it would undercut: the Shows the
   design bar, which is the owner's own pass/fail call (AC-33). A number here would be the CTO's taste
-  on that judgement. Whether to add one is the owner's (`SRS_open_issues.md` § 2.8). *(re: AC-33; PRD
-  source: § Risks)*
+  on that judgement. The owner confirmed that none is set
+  (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.8). *(re: AC-33; PRD source: § Risks)*
 - **RN-15:** *(added)* FR-56 makes "must never make one of them take longer" testable as two things:
   no more operator inputs than tracker17 needs, and a result readable within NFR-1's bar while motion
   runs. *Because* "longer" can mean steps or time, and a motion the operator waited for would be time.
-  The comparison runs against tracker17, which the PRD keeps as the product's base. It sets a
-  product-visible bar, so it awaits the owner (`SRS_open_issues.md` § 2.9). *(re: FR-56, AC-30)*
+  The comparison runs against tracker17, which the PRD keeps as the product's base. The owner
+  confirmed it, adding that inputs are counted from the page open, once by pointer and once by
+  keyboard alone, so neither the pause control nor the theme control adds an input to either path
+  (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.9). *(re: FR-56, AC-30)*
 - **RN-16:** *(added)* NFR-15 keeps WCAG 2.2 Level AA's resize-text and reflow criteria while the PRD
   makes no commitment to a phone layout. *Because* PRD § UX Notes binds AA "on every screen" and says
   the screens "stay usable when the browser is zoomed in". Reflow is met in a desktop browser zoomed
@@ -595,7 +663,7 @@ them, with AC-1, AC-2, AC-5, AC-11 and AC-17 as restated here.
 
 - [OPEN: How the end-to-end layer drives the released Firefox and Safari, and Edge on a Mac. NFR-11
   requires the released browsers, and the common test tools drive engine builds for two of them. The
-  SDD settles it, once `SRS_open_issues.md` § 2.6 is answered.]
+  SDD settles it.]
 - [OPEN: Which screens "every screen" ranges over. FR-45, FR-48, FR-57, FR-62, NFR-15 and AC-23 to
   AC-32 each check every screen, including failure-state pages. The UXD names the screens, and the
   tests enumerate that list.]
