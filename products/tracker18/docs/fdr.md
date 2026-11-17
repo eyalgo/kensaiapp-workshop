@@ -1,0 +1,483 @@
+# FDR — tracker18
+
+**Status:** Draft
+**Owner:** Principal PM
+**Version:** 1 — tracker18 keeps every rule, product decision, exclusion and example of tracker17's FDR at its version 8, under the same IDs, except the few restated or not carried below. It adds the behaviour of the new surface: running beside tracker17, the design surface, the pause control, the breathing border on overdue tasks, reduced motion, the two themes, the shipped fonts, and the page for unreadable saved data.
+**Inputs read:** PRD Settled (version 3) · SRS Settled (version 3; its two Open Questions are settled downstream by the SDD, RN-14) · SDD Settled (version 2) · finish line no Status line (`finish_line_template.md` carries none) · tracker17 FDR Settled (version 8; carried by reference, RN-1) · tracker17 SDD Settled (version 23; its RT-1, RT-3 and RT-4 read, RN-4) · UXD Settled (version 2; a sibling, read for collisions, not a source) · CONTENT Settled (version 2; its display-control patterns read for collisions, not a source) · DESIGN Settled (version 4; its `dur-fast` row read, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1)
+
+> The FDR (Functional Design Requirements) is tracker18's **behavioural contract**: what the product
+> does, and the product decisions every change after it is built against. It is written from the PRD
+> (Product Requirements Document), the SRS (Software Requirements Specification) and the SDD (System
+> Design Document). The Principal Architect, the PM, the Product Owner and the QA seat read it cold.
+> It is updated in place, and its Version line is bumped on each material change. Every delta in a
+> revision traces to an owner answer or directive, or to a change in one of the three upstream
+> documents.
+> **Keep the *how* out.** Module names, file paths, class names, protocols and data structures are the
+> SDD's and the Principal Architect's, and this document states none of them.
+> **Every entry carries a stable typed ID** — `R-n` a rule, `PD-n` a product decision, `OOS-n` an
+> out-of-scope entry, `RN-n` a review note. An ID is never reused and never renumbered.
+> **Every rule and product decision carries an inline trace tag** naming the upstream document and
+> section it realizes.
+
+This document says how tracker18 must behave, so a change can be specified, built and tested against
+it. Every `PRD §`, `SRS` and `SDD §` reference below is to `products/tracker18/docs/PRD.md`,
+`products/tracker18/docs/SRS.md` and `products/tracker18/docs/SDD.md`. "tracker17's FDR" is
+`products/tracker17/docs/fdr.md` at its version 8. Paths are written from the instance root. Open
+choices awaiting the owner are in `products/tracker18/docs/fdr_open_issues.md`.
+
+**How this document is built.** tracker18 has exactly tracker17's features and rules (PRD § Core
+Features). tracker17's FDR already states them as rules, written from tracker17's PRD at version 9,
+its SRS at version 8 and its SDD at version 23. Those are the versions tracker18's PRD, SRS and SDD
+carry. So this document carries tracker17's rules by reference, under the same IDs, and writes out in
+full only what tracker18 restates or adds (§ *What tracker18 carries from tracker17's FDR*). A
+reader can put the two documents side by side and see that only the surface changed (PRD § Why
+This). Carrying the rules this way is a choice awaiting the owner (`fdr_open_issues.md` § 2.1; RN-1).
+
+---
+
+## Description
+
+tracker18 is tracker17's small task tracker, rebuilt on the tracker18 design system. One operator
+runs it on their own machine and uses it in a desktop browser. It holds projects, the tasks in them,
+a list of names tasks can be assigned to, labels, due dates and comments, and it filters, sorts and
+summarises a project's tasks, all as tracker17 does. Its pages carry depth, 3D, motion and effects,
+so a reader can see what Claude design does with a whole working product. A reader must also be
+able to set it up, read its code, and see that only the surface changed from tracker17 (PRD
+§ Purpose, § Why This, § Goals). The rules below are the behaviour that serves that intent, scoped to
+the project's finish line, `system/projects/tracker18/finish_line.md`.
+
+---
+
+## Rules
+
+### What tracker18 carries from tracker17's FDR
+
+tracker18 meets each rule, product decision, out-of-scope entry and example listed below as
+tracker17's FDR states it at version 8, reading "tracker17" as "tracker18" throughout. Inside a
+carried entry, a cross-reference to an `R-n`, `PD-n` or `OOS-n` ID names the entry of the same ID in
+this document. A trace tag inside a carried entry names tracker17's own PRD, SRS or SDD, which
+tracker18's carry under the same IDs (SRS § 3.1; SDD § 3, § 4). A review note named inside a carried
+entry is tracker17's own. Where this document restates an entry under the same ID, this document's
+text governs. *(traces to: PRD § Core Features, "tracker18 has exactly tracker17's features and
+rules"; SRS § 3.1; SDD § 4, "What is carried")* *(added; awaiting the owner: `fdr_open_issues.md`
+§ 2.1; why, RN-1, RN-2)*
+
+| Kind | Carried as tracker17's FDR v8 states them | Restated in this document | Not carried |
+|---|---|---|---|
+| Rules | R-1 to R-10, R-12 to R-28, R-30 to R-118, R-124 to R-131 | R-11, R-29 | R-119 to R-123 (RN-3) |
+| Product decisions | PD-1 to PD-4, PD-6, PD-7, PD-10, PD-11, PD-14 to PD-16 | PD-5, PD-8, PD-9, PD-12, PD-13 | none |
+| Out of scope | OOS-3 to OOS-13, OOS-15 to OOS-17 | OOS-1, OOS-2, OOS-14 | none |
+| Examples | every row of tracker17's FDR § Examples | none | none |
+
+The carried rules cover starting and reaching the tracker, the written setup instructions and saved
+data. They cover projects, tasks, the status workflow, assignees and the operator's name, labels,
+due dates and overdue, and comments. They also cover the length of typed text, task lists with
+filtering and sorting, and the project summary. The rest cover refusals and failures, the protection
+of the operator's data, and use from the keyboard.
+Every entry this document adds takes an ID above the highest tracker17's FDR uses, so no ID here
+means two things (RN-5).
+
+### Running beside tracker17
+
+- **R-132:** tracker18's local address is its own, and is never tracker17's address,
+  `http://127.0.0.1:8017`. *(traces to: SRS § 3.2 FR-42)*
+- **R-133:** Starting tracker18 while tracker17 runs succeeds, and starting tracker17 while tracker18
+  runs succeeds. *(traces to: SRS § 3.2 FR-42)*
+- **R-134:** tracker18's saved data is in a location different from tracker17's, and tracker18 never
+  reads, writes or deletes tracker17's saved data. *(traces to: SRS § 3.2 FR-43)*
+- **R-135:** The refusal R-5 states never refuses a start of tracker18 because tracker17 is running,
+  and never refuses a start of tracker17 because tracker18 is running. *(traces to: SRS § 3.2 FR-43)*
+
+### The written setup instructions
+
+- **R-11:** *(restated)* The prerequisites say that setting up the test suite needs a network
+  connection once. It fetches the test dependencies, and the drivers the end-to-end tests use for
+  Chrome, Edge and Firefox. *(traces to: SRS § 3.3 FR-44; SDD § 4 RT-4)* *(why, RN-4)*
+- **R-136:** The instructions say that the browser drivers are kept for the machine and not inside
+  the copy. So a second fresh copy on the same machine fetches no driver, and a fresh machine does.
+  *(traces to: SDD § 4 RT-4)*
+- **R-137:** The instructions say that the theme pick and the motion setting are kept in the saved
+  data, so setting the saved data aside also resets both. *(traces to: SRS § 3.3 FR-44)*
+- **R-138:** The instructions name the four browsers the end-to-end tests run in, say they are the
+  machine's own installed releases, and say what each needs on the machine. *(traces to: SRS § 3.3
+  FR-44; SDD § 4 RT-4)*
+- **R-139:** The instructions say that the Safari leg of the end-to-end tests runs only where the
+  machine is a Mac. *(traces to: SRS § 3.3 FR-44)*
+- **R-140:** For a Mac, the instructions give the one-time command that turns on Safari's driver.
+  That command asks for no account, key or sign-up. *(traces to: SDD § 4 RT-4; SRS § 7 C-2)*
+- **R-141:** The instructions name Edge as a browser the operator installs on a Mac. *(traces to: SDD
+  § 4 RT-4)*
+- **R-142:** The instructions say that the full automated test suite, once set up, runs with the
+  machine's network turned off. *(traces to: SRS § 3.3 FR-44)*
+
+### Saved data
+
+- **R-29:** *(restated)* The saved data holds only projects, tasks, comments, the assignee list, the
+  operator's name and the two display choices R-185 names, with the fields SRS DR-1 to DR-5 and DR-7
+  name. It holds nothing else about any person, and no record of requests, addresses or usage.
+  *(traces to: SRS § 4.3 NFR-6; § 6 DR-7)*
+
+### The design surface
+
+- **R-143:** Every colour, type face, type size, spacing, radius, shadow, glow, depth and motion on
+  every page is a value the tracker18 design system defines. *(traces to: SRS § 3.4 FR-45)*
+- **R-144:** No visual choice of tracker17's appears on any page. *(traces to: SRS § 3.4 FR-45)*
+- **R-145:** No task in `done` or `cancelled` offers "Reopen", and no move on any page is labelled
+  "Reopen". *(traces to: SRS § 3.4 FR-46)*
+- **R-146:** tracker18 has no sign-in screen. *(traces to: SRS § 3.4 FR-46)*
+- **R-147:** Every task shown on a page carries its status word. *(traces to: SRS § 3.4 FR-47)*
+- **R-148:** Every overdue task shown on a page carries the word "Overdue". *(traces to: SRS § 3.4
+  FR-47)*
+- **R-149:** No status, overdue state or finished state is shown by colour, depth or motion alone.
+  *(traces to: SRS § 3.4 FR-47)*
+- **R-150:** Each word R-147 and R-148 require stays on the page after every effect has ended.
+  *(traces to: SRS § 3.4 FR-47)*
+- **R-151:** Each count the project summary shows is written on the page as a number. A drawn height
+  or shape never stands in for the number. *(traces to: SRS § 3.1, carried FR-38; § 3.4 FR-47; SDD
+  § 9 TO-6)* *(added; why, RN-11)*
+
+### Motion and the pause control
+
+"Every page" below means every page the tracker serves in the browser (RN-6).
+
+- **R-152:** Every page but the one shown when the saved data cannot be read carries a visible
+  control that pauses motion. *(traces to: SRS § 3.5 FR-48)*
+- **R-153:** The pause control works from the keyboard alone. *(traces to: SRS § 3.5 FR-48; § 4.7
+  NFR-12)*
+- **R-154:** The pause control says in words which motion setting is in effect. *(traces to: SRS
+  § 3.5 FR-48; SDD § 4 EX-19)* *(why, RN-7)*
+- **R-155:** When the machine asks for reduced motion, the pause control stays on the page and still
+  works. *(traces to: SDD § 4 EX-19; SRS § 3.7 FR-54)*
+- **R-156:** While motion is paused, every motion that, left with no further input from the operator,
+  is still moving five seconds after it started is still. That includes motion that starts when the
+  operator points at something or moves focus to it. *(traces to: SRS § 3.5 FR-49)* *(why, RN-8)*
+- **R-157:** While motion is paused, a move that ends within five seconds still plays, such as a task
+  travelling to its new status. *(traces to: SRS § 3.5 FR-50)*
+- **R-158:** While motion is paused, each stilled thing still shows what it showed while it moved. A
+  focused text field still shows that it has focus, and an in-progress status still shows its mark
+  and its word. *(traces to: SRS § 3.5 FR-51)*
+- **R-159:** The pause holds until the operator turns motion back on, across page loads, and after
+  the tracker is stopped and started again. *(traces to: SRS § 3.5 FR-52)*
+
+### The breathing border on overdue tasks
+
+- **R-160:** A task's card carries the breathing border when the task is overdue under R-68, and at
+  no other time. *(traces to: SRS § 3.6 FR-53)*
+- **R-161:** While motion is paused, or when the machine asks for reduced motion, an overdue task's
+  border is still, in the design system's overdue colour, `alarm`, and the card still carries
+  "Overdue". *(traces to: SRS § 3.6 FR-53)*
+
+### Reduced motion
+
+- **R-162:** When the machine asks for reduced motion, nothing on a page travels, enters, sways,
+  bursts or follows the pointer. *(traces to: SRS § 3.7 FR-54)*
+- **R-163:** When the machine asks for reduced motion, a change of state is shown as an opacity fade
+  no longer than the design system's `dur-fast` duration, or with no motion. *(traces to: SRS § 3.7
+  FR-54; SDD § 4 MO-2)* *(why, RN-9)*
+- **R-164:** When the machine asks for reduced motion, every action gives the same result as with
+  the setting off. *(traces to: SRS § 3.7 FR-54; § 8 AC-27)*
+
+### Motion never holds the operator back
+
+- **R-165:** Every control on a page accepts input while any motion runs, and does what it does at
+  rest. *(traces to: SRS § 3.8 FR-55)*
+- **R-166:** A second status move made while a task is still travelling is applied, checked against
+  the saved data as R-102 says. *(traces to: SRS § 3.8 FR-55; SDD § 4 MO-4)*
+- **R-167:** Motion that plays when a page opens ends at the operator's first input. *(traces to: SRS
+  § 3.8 FR-55)*
+- **R-168:** The result of an action can be read on the page without waiting for any motion to end.
+  *(traces to: SRS § 3.8 FR-55, FR-56)*
+- **R-169:** Moving a task to its next status, seeing which tasks are overdue, and narrowing a list
+  each take no more operator inputs in tracker18 than in tracker17. The inputs are counted from the
+  page open, once by pointer and once by keyboard alone. *(traces to: SRS § 3.8 FR-56)*
+- **R-170:** In each supported browser, every function works. *(traces to: SRS § 4.7 NFR-16)*
+- **R-171:** A browser that cannot draw a motion the surface uses may show that change of state in
+  the form R-163 gives. *(traces to: SRS § 4.7 NFR-16; SDD § 4 MO-5)*
+
+### Two themes
+
+- **R-172:** Every page but the one shown when the saved data cannot be read offers the two themes,
+  Night and Day. *(traces to: SRS § 3.9 FR-57)*
+- **R-173:** Until the operator picks a theme, a page shows Day when the machine's light-or-dark
+  setting is light, and Night when it is dark. A machine with no such setting shows Day. *(traces
+  to: SRS § 3.9 FR-58)*
+- **R-174:** Until the operator picks a theme, an open page follows a change of the machine's
+  light-or-dark setting without being reloaded. *(traces to: SRS § 3.9 FR-58)*
+- **R-175:** The operator picks Night or Day with a control that works from the keyboard alone.
+  *(traces to: SRS § 3.9 FR-59; § 4.7 NFR-12)*
+- **R-176:** Once the operator picks a theme, the pick holds over every later change of the machine's
+  setting, across page loads, and after the tracker is stopped and started again. *(traces to: SRS
+  § 3.9 FR-59)*
+- **R-177:** Once a theme is picked, setting the saved data aside is the only way back to following
+  the machine's setting. *(traces to: SRS § 3.9 FR-59)*
+
+### The fonts ship with the product
+
+- **R-178:** The three type families, Unbounded, Manrope and JetBrains Mono, are files inside every
+  copy of tracker18, and setup fetches none of them. *(traces to: SRS § 3.10 FR-60)*
+- **R-179:** Every page loads the three families only from the tracker itself. *(traces to: SRS
+  § 3.10 FR-60)*
+- **R-180:** Each shipped font has its copyright notice and the SIL Open Font License 1.1 beside it
+  in the copy. *(traces to: SRS § 3.10 FR-61)*
+- **R-181:** On every page, every character one of the three families carries is drawn in one of
+  them, from the shipped files, and never in a fallback font. A page need not use all three.
+  *(traces to: SRS § 3.10 FR-62)*
+- **R-182:** Text the tracker itself writes uses only characters one of the three families carries.
+  *(traces to: SRS § 3.10 FR-62)*
+- **R-183:** A character the operator typed that none of the three families carries may be drawn in
+  one of the machine's own fonts. *(traces to: SRS § 3.10 FR-62)*
+- **R-184:** Text the browser draws outside the page, such as its own date picker, may be drawn in
+  one of the machine's own fonts. *(traces to: SRS § 3.10 FR-62)*
+
+### The display choices
+
+- **R-185:** The tracker keeps two display choices. The theme pick is none until the operator picks,
+  and then Night or Day. The motion setting is playing until the operator pauses, and then paused.
+  *(traces to: SRS § 6 DR-7)*
+- **R-186:** Every browser on the machine shows the same display choices. *(traces to: SRS § 6 DR-7)*
+- **R-187:** While motion is paused, a page plays no motion of R-156's kind at any point while it
+  opens. *(traces to: SRS § 3.11 FR-63)*
+- **R-188:** While a theme is picked, a page shows no other theme at any point before it is drawn in
+  the pick. *(traces to: SRS § 3.11 FR-63)*
+- **R-189:** A display choice changed in one browser reaches a page already open in another browser
+  only when that page is loaded again. *(traces to: SRS § 3.11 FR-64)*
+- **R-190:** When pages in two browsers change the same display choice, the change saved last is the
+  one kept. *(traces to: SRS § 3.11 FR-64)*
+- **R-191:** A saved theme pick or motion setting outside the values R-185 names makes the saved data
+  unreadable under R-21. *(traces to: SRS § 6 DR-8)*
+- **R-192:** A request to set a display choice to a value outside those R-185 names is refused with
+  the reason, and the saved data is unchanged. *(traces to: SRS § 6 DR-7; § 3.1, carried FR-39)*
+  *(added; why, RN-10)*
+
+### The page for unreadable saved data
+
+- **R-193:** The page shown when the saved data cannot be read applies no saved display choice, even
+  one saved before the data became unreadable. *(traces to: SRS § 3.11 FR-63)*
+- **R-194:** That page shows the theme R-173 gives from the machine's light-or-dark setting.
+  *(traces to: SRS § 3.11 FR-63; § 3.9 FR-57)*
+- **R-195:** That page honours the machine's reduced-motion setting as R-162 and R-163 say. *(traces
+  to: SRS § 3.11 FR-63)*
+- **R-196:** That page carries neither the pause control nor the theme control. *(traces to: SRS
+  § 3.11 FR-63; § 3.5 FR-48; § 3.9 FR-59)*
+- **R-197:** Nothing on that page is still moving five seconds after it started. *(traces to: SRS
+  § 3.11 FR-63; § 3.5 FR-48)*
+
+### The instance's limits and the machine's settings
+
+- **R-198:** Every limit in `system/experience/visual_restrictions.md` and
+  `system/experience/voice_restrictions.md` passes its own check on every page. Each check passes in
+  both themes, and with the machine's reduced-motion setting off and on. *(traces to: SRS § 4.7
+  NFR-15)* *(why, RN-12)*
+- **R-199:** A page reads two settings of the machine through the browser, light-or-dark and reduced
+  motion, and changes neither. *(traces to: SRS § 5.1)*
+
+---
+
+## Product decisions
+
+- **PD-5:** *(restated)* tracker18's features and rules are the ones tracker17's PRD,
+  `products/tracker17/docs/PRD.md`, states at its version 9 under § Core Features. tracker18 adds no
+  feature and drops none. A later change to tracker17's PRD, SRS or FDR reaches tracker18 only when
+  tracker18's own PRD, SRS or this document says so. Any other departure from a tracker17 rule is a
+  change to this document. tracker17's working code and tests are the preferred starting point.
+  *(traces to: SRS § 7 C-5; PRD § Core Features; SDD § 12, "Above")*
+- **PD-8:** *(restated)* The supported operating systems are macOS and Linux. Windows is not
+  supported, and nothing is built or tested for it. The tracker has been checked on macOS only, and
+  runs on any Linux with Python 3.11 or later. The end-to-end tests' Safari leg runs only on a Mac.
+  *(traces to: SDD § 4, carried RT-3; SRS § 4.6 NFR-11)* *(awaiting the owner:
+  `fdr_open_issues.md` § 2.3; why, RN-4)*
+- **PD-9:** *(restated)* The supported browsers are the current release of Chrome, Edge, Firefox and
+  Safari on a desktop computer, where "current" means current on the day a check runs. Safari is
+  supported where the machine is a Mac. The interface is in English and is built for a desktop
+  browser. *(traces to: SRS § 4.7 NFR-13)*
+- **PD-12:** *(restated)* The product is built test-first, and its automated suite has three layers:
+  unit, integration and end-to-end. The end-to-end layer drives the tracker through the browser
+  interface in each of the four supported browsers, using the released browser itself. Each
+  end-to-end run names the release of each browser it drove. The whole suite passes again with the
+  machine's network turned off. *(traces to: SRS § 7, carried C-6; § 4.6 NFR-11; SDD § 4 TS-1)*
+- **PD-13:** *(restated)* For every Core Feature the operator uses, tracker17's and the ones tracker18
+  adds, a reader reaches the code that builds it and the tests that check it from tracker18's product
+  definition documents. They follow what the documents and the code point to, without searching. A
+  trace that passes through tracker17's documents still ends at tracker18's own code and tests.
+  *(traces to: SRS § 4.6 NFR-9)*
+- **PD-17:** How the pages look and move is replaceable without changing any task rule, the saved
+  data, or what a page says about the operator's work. *(traces to: SDD § 3, The parts, the surface
+  row; § 2, "What undoing it would take")*
+- **PD-18:** The tracker18 design system is reference material, and three rules bound what tracker18
+  takes from it. Where it disagrees with an instance limit, the limit holds. Where it shows a move or
+  a screen tracker17 does not have, tracker17's rules hold (R-145, R-146). Where it says to load fonts
+  from the network, tracker18 ships them instead (R-178, R-179). *(traces to: SRS § 7 C-9)*
+- **PD-19:** No word, control or function depends on an effect being drawn. Each is on the page and
+  works when no motion plays at all. *(traces to: SRS § 3.4 FR-47; § 3.7 FR-54; § 4.7 NFR-16; PRD
+  § Goals, "It holds the instance's limits while it does so")* *(added; why, RN-13)*
+- **PD-20:** tracker18 runs only code in its own copy, and imports nothing from tracker17's copy. A
+  change to tracker17's code never changes tracker18's behaviour. *(traces to: SDD § 9 TO-5)*
+  *(awaiting the owner: `fdr_open_issues.md` § 2.2; why, RN-13)*
+- **PD-21:** The display choices belong to the tracker, not to a browser. They are kept with the rest
+  of the saved data, so setting the saved data aside resets them (R-137). *(traces to: SRS § 6 DR-7;
+  SDD § 9 TO-4)*
+
+---
+
+## Out of scope
+
+- **OOS-1:** *(restated)* Publishing tracker18, or a trial by an outside reader. The finish line's
+  done does not require it. *(traces to: `system/projects/tracker18/finish_line.md`, "What this
+  finish line does not require")*
+- **OOS-2:** *(restated)* Re-checking the four bars on every later release. The finish line calls
+  that upkeep after done. *(traces to: `system/projects/tracker18/finish_line.md`, "What this finish
+  line does not require")*
+- **OOS-14:** *(restated)* A phone or touch layout. *(traces to: PRD § Out of Scope; SRS § 4.7
+  NFR-13)*
+- **OOS-18:** A move, a control or a screen the design system shows that tracker17 does not have,
+  such as "Reopen" on a finished task or a sign-in screen. R-145 and R-146 state the absence.
+  *(traces to: PRD § UX Notes, "The design source and tracker17's rules"; SRS § 3.4 FR-46)*
+- **OOS-19:** Loading fonts, or anything else, from the network. *(traces to: PRD § Out of Scope)*
+- **OOS-20:** tracker17's visual choices. *(traces to: PRD § Out of Scope)*
+- **OOS-21:** A redesign of the product itself. tracker17's product definition stays as it is, and
+  only the look and the motion change. *(traces to: PRD § Out of Scope)*
+- **OOS-22:** A control that returns the theme to following the machine once the operator has picked
+  one. R-177 states the rule. *(traces to: SRS § 3.9 FR-59)*
+- **OOS-23:** A smoothness bar for the effects, such as a frame rate. Whether the effects show the
+  design is the owner's own call. *(traces to: SRS § SRS Review Notes, RN-14; § 8 AC-33)*
+- **OOS-24:** A tracker a team shares over a network, with the showcase surface on every screen size.
+  *(traces to: PRD § Goals, the full ambition; SRS § 2)*
+- **OOS-25:** Turning a travelling task round in mid-air. A second move starts its travel from the
+  lane the task landed in, and R-166 states what the move does. *(traces to: SDD § 9 TO-2)*
+
+---
+
+## Examples
+
+| Input / Scenario | Expected behaviour | Rule |
+|---|---|---|
+| tracker17 is running at `http://127.0.0.1:8017`, then tracker18 is started | tracker18 starts and opens at its own address. tracker17 keeps running, and its saved data is unchanged. | R-132, R-133, R-134 |
+| A task in `done` | Its card offers no move, and nothing on it reads "Reopen". | R-145, R-56 |
+| Motion is paused. The project page is open, with its drifting background, and a text field has focus | The background is still. The field's turning beam is replaced by a still border, and the field still shows that it has focus. | R-156, R-158 |
+| Motion is paused. The operator moves a task from `todo` to `in-progress` | The task's travel to its new lane still plays, because it ends within five seconds. | R-157 |
+| The stage turns toward the pointer, and the pointer stops | The stage stops with it. This motion is not one the pause covers. | R-156 |
+| The stage sways with no pointer over it, and motion is paused | The stage is still. | R-156 |
+| The operator pauses motion, stops the tracker and starts it again | Every page opens with motion paused, and no long motion plays while it opens. | R-159, R-187 |
+| Today is 2026-11-17. Task A is due 2026-11-16 in `todo`. Task B is due 2026-11-17 in `todo`. Task C is due 2026-11-16 in `done`. Task D has no due date | Only A carries the breathing border and the word "Overdue". | R-160, R-148, R-68 |
+| As above, with motion paused, and again with reduced motion on | A's border is still, in `alarm`, and A's card still carries "Overdue". | R-161 |
+| A page is left open across midnight, and a task becomes overdue at midnight | The task shows the border and "Overdue" once the page is loaded again. | R-160, R-101 |
+| Reduced motion is on. The operator moves a task to `in-progress` | The task appears in its new lane with a fade no longer than `dur-fast`. Nothing travels. The move's result is the same as with the setting off. | R-162, R-163, R-164 |
+| A task is still travelling to `in-progress`, and the operator presses its move to `done` | The second move is applied, and the task is in `done`. | R-166, R-53 |
+| No theme is picked, and the machine's setting is dark | The page shows Night. When the machine's setting changes to light, the open page shows Day without a reload. | R-173, R-174 |
+| No theme is picked, and the machine has no light-or-dark setting | The page shows Day. | R-173 |
+| The operator picks Night, then the machine's setting changes to light | The page stays in Night, after a reload and after a restart too. | R-176 |
+| The operator picks Night, then sets the saved data aside and starts the tracker | The tracker follows the machine's setting again, and motion is playing. | R-177, R-137, R-185 |
+| Browser 1 picks Day while browser 2 has a page open in Night | Browser 2's page stays in Night until it is loaded again, then shows Day. | R-189 |
+| Browser 1 picks Day, then browser 2 picks Night | After a reload, every page shows Night. | R-190 |
+| A request asks to set the theme to `sepia` | Refused with the reason. The saved data is unchanged. | R-192 |
+| The saved data holds the theme pick `sepia` | The start shows the unreadable-data message, and every page says the saved data could not be read. | R-191, R-21, R-25 |
+| Night is picked and motion is paused. The saved data is then broken. The machine's setting is light | The unreadable-data page shows Day. It carries no pause control and no theme control, and nothing on it is still moving five seconds after it opened. | R-193, R-194, R-196, R-197 |
+| The operator picks a theme, and the save fails | The theme stays as it was, and the page says the action failed. | R-18, R-107 |
+| The operator types an emoji in a task title | The emoji may be drawn in one of the machine's fonts. Every other character of the title is drawn in a shipped family. | R-181, R-183 |
+| A project summary counts 7 open tasks | The number 7 is written on the page beside its drawn tower. | R-151 |
+
+---
+
+## FDR Review Notes
+
+- **RN-1:** *(added)* This document carries tracker17's FDR at version 8 by reference, under the same
+  IDs, instead of restating it. *Because* tracker18 keeps tracker17's features and rules "exactly"
+  (PRD § Core Features). Its SRS and SDD already carry tracker17's SRS at version 8 and SDD at version
+  23 the same way (SRS § 3.1; SDD § 4). tracker17's FDR header records that it was written from
+  tracker17's PRD at version 9, SRS at version 8 and SDD at version 23, the versions tracker18 pins.
+  So its rules are the behaviour of exactly the requirements tracker18 carries. A copy here would be a
+  second statement of each rule that could drift from tracker17's. No input names tracker17's FDR,
+  so the pin is the owner's call (`fdr_open_issues.md` § 2.1). *(re: every carried entry, PD-5;
+  source: PRD § Core Features; SRS § 3.1; SDD § 4)*
+- **RN-2:** *(added)* Inside a carried entry, an `R-n`, `PD-n` or `OOS-n` ID names this document's
+  entry, and a trace tag names tracker17's own documents. *Because* a carried rule such as R-25 or
+  R-76 is cross-referenced by others under the same ID, so the IDs must land here. tracker17's trace
+  tags name its own section numbers, which differ from tracker18's: tracker18's SRS § 3.4 is the
+  design surface, where tracker17's is its tasks. *(re: the carry; source: SRS § 3.1, its
+  cross-reference rule)*
+- **RN-3:** *(added)* R-119 to R-123 are not carried. *Because* each traces to something tracker18
+  does not keep. R-121 to R-123 realize tracker17's SRS FR-41, the README's naming of tracker17's two
+  purposes, which tracker18's SRS does not carry (SRS § 3.1, its RN-2). R-119 is the Linux step that
+  installs the browser tracker17's tests fetch. tracker18's tests drive the machine's installed
+  browsers instead (SDD § 4 RT-4). R-120 names the Linux systems that fetched browser supports, and
+  `fdr_open_issues.md` § 2.3 asks what stands in its place. *(re: R-119 to R-123, PD-8; source: SRS
+  § 3.1; SDD § 4 RT-4)*
+- **RN-4:** *(added)* R-11 and PD-8 are restated, and R-136 to R-141 added, for the test suite's new
+  set-up. *Because* tracker18's SDD § 4 RT-4 replaces tracker17's fetched browser with the machine's
+  four installed releases and a driver per browser. tracker17's SDD § 4 RT-3, which tracker18 carries,
+  says the end-to-end suite runs on fewer Linux systems than the tracker, "and RT-4 says which".
+  tracker18's restated RT-4 names no Linux system. So that carried sentence points at nothing, which
+  is a gap in the SDD for its owner, the CTO (`fdr_open_issues.md` § 2.3). *(re: R-11, R-136 to
+  R-141, PD-8; source: SDD § 4 RT-4; tracker17's SDD § 4 RT-3)*
+- **RN-5:** *(added)* New entries start at R-132, PD-17 and OOS-18, and review notes start at RN-1.
+  *Because* the carried entries hold R-1 to R-131, PD-1 to PD-16 and OOS-1 to OOS-17, and an ID never
+  names two things. tracker17's review notes are not carried, so this document's notes cannot collide
+  with an ID a carried entry uses. *(re: every new entry)*
+- **RN-6:** *(added)* "Every page" means every page the tracker serves in the browser. *Because* the
+  SRS left open which screens "every screen" ranges over (SRS § Open Questions). The SDD settled it:
+  the end-to-end checks run on the UXD's pages UX-S3 to UX-S10, with the display controls on each but
+  UX-S9, the unreadable-data page (SDD § 4 TS-7, EX-16). The setup instructions and the start command
+  are not pages. *(re: R-143 to R-199)*
+- **RN-7:** *(added)* R-154 says the pause control names the motion setting "in effect", not
+  "playing or paused". *Because* SRS FR-48 says the control says "whether motion is playing or
+  paused". The SDD has the control use, under reduced motion, "the words CONTENT gives it for that
+  case" (SDD § 4 EX-19). That wording says motion is reduced by the machine, and never "playing"
+  while nothing plays (`products/tracker18/docs/CONTENT.md` § Message patterns, Display controls). The
+  SDD resolved that reading downstream of the SRS, so this document takes it. *(re: R-154, R-155;
+  source: SRS § 3.5 FR-48; SDD § 4 EX-19)*
+- **RN-8:** *(added)* R-156 decides which motion the pause covers by one test: left alone, is it still
+  moving five seconds after it started? *Because* SRS FR-49 states that test, and SRS RN-6 works its
+  two cases, the stage turning toward the pointer and the stage swaying. The Examples carry both.
+  *(re: R-156; source: SRS § 3.5 FR-49, RN-6)*
+- **RN-9:** *(added)* R-163 names the design system's `dur-fast` duration and not its value. *Because*
+  SRS FR-54 bounds the fade by that token, which is 160 milliseconds in
+  `products/tracker18/docs/DESIGN.md`'s duration table, as read 2026-11-17. A number here would be a
+  second copy of a design value that can change. R-163's "or with no motion" is SDD § 4 MO-2's "or by
+  nothing", which SRS FR-54's "nothing moves except by a fade" allows. *(re: R-163; source: SRS § 3.7
+  FR-54; SDD § 4 MO-2)*
+- **RN-10:** *(added)* R-192 refuses a display-choice request whose value is outside R-185's.
+  *Because* SRS DR-7 allows only those values, and carried R-51 refuses a priority outside its set the
+  same way. Carried R-100 says what every refusal does. None of the three upstream documents states
+  this case, so it is this seat's derivation from those rules. *(re: R-192; source: SRS § 6 DR-7;
+  carried R-51, R-100)*
+- **RN-11:** *(added)* R-151 has every summary count written as a number. *Because* SDD § 9 TO-6
+  draws a tower to the nearest whole percent and says "the number under the tower already carries
+  the exact value". Carried R-96 shows the counts, and SRS FR-47 keeps every state in words, not in
+  shape alone. A tower with no number would show a count only by its height. *(re: R-151; source: SDD
+  § 9 TO-6; carried R-96; SRS § 3.4 FR-47)*
+- **RN-12:** *(added)* R-198 names the two limit files and restates none of their limits. *Because*
+  each limit and its own check are owned by those files. A copy here would drift from them. The
+  limits include the instance's accessibility floor, the Web Content Accessibility Guidelines (WCAG)
+  2.2 at Level AA (SRS § 4.7 NFR-15). On the unreadable-data page the two themes are reached through
+  the machine's setting, which R-194 states. *(re: R-198; source: SRS § 4.7 NFR-15)*
+- **RN-13:** *(added)* PD-19 and PD-20 lift two SDD calls into product decisions. *Because* a product
+  decision is what a later change must honour or escalate. PD-19 is the PRD's goal that "the showcase
+  never costs a person the product", in the form FR-47, FR-54 and NFR-16 make testable. It promises
+  nothing about a browser with scripts turned off, which SDD § 11 R-8 declines to promise. PD-20 is
+  SDD § 9 TO-5, which rules out a package both products import. As a product decision it binds every
+  later change, so it awaits the owner (`fdr_open_issues.md` § 2.2). *(re: PD-19, PD-20)*
+- **RN-14:** *(added)* Open questions left in the inputs move no rule. *Because* the SRS's two Open
+  Questions are settled by the SDD: Selenium drives the released browsers (SDD § 4 RT-4), and the
+  pages are UXD § 6's (SDD § 4 TS-7). The SDD's four Open Questions are facts the first build reads: a
+  press during a travel, the 1,000-slab load time, the pinned releases, and Safari's driver. Each has
+  a stated response that leaves R-166 and R-170 standing (SDD § 11 R-1, R-3, R-5). *(re: R-166,
+  R-170)*
+- **RN-15:** Reverse-walk drop-lines. These upstream items land as no rule here, each for the stated
+  reason:
+  - SRS § 4.1 NFR-1, the one-second bar, and the SDD's 1,000-slab question are quality bars, which
+    the NFDR (non-functional design requirements) owns, as tracker17's FDR places NFR-1. R-168 keeps
+    FR-56's behaviour: no result waits for a motion.
+  - SRS § 8's owner checks, AC-1, AC-5, AC-30 and AC-33, are the owner's pass/fail calls. The rules
+    they cover state the behaviour.
+  - SDD § 4 EX-15 to EX-21 restate UXD entries, which the UXD owns. R-147 to R-150, R-155 and PD-19
+    take the behaviour EX-15, EX-19 and EX-2 carry. EX-21's flash limit and EX-18's focus rule are
+    WCAG criteria under R-198.
+  - SDD § 4 SF-1 to SF-3, MO-1 to MO-5, DC-1 to DC-4, FT-1, FT-2, SEC-3 and TS-1 to TS-7 are
+    mechanisms. The behaviour each serves is the rule that cites its SRS source. RT-5's address value
+    stays the SDD's, and R-132 states only that it differs from tracker17's.
+  - SDD § 9 TO-1, TO-3, TO-7 and TO-8 change nothing an operator sees. TO-2 lands as R-171 and
+    OOS-25, TO-4 as PD-21, TO-5 as PD-20, and TO-6 as R-151.
+  - SDD § 12's downstream boundaries, no ADR (Architecture Decision Record) and no call on Behave,
+    are the Principal Architect's.
+  - PRD § Risks are carried where they bear: behaviour drift by every rule here, contrast and zoom
+    by R-198, stutter by OOS-23, and readability by carried PD-14.
