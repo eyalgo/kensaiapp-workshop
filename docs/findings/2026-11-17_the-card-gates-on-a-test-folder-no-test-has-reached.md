@@ -22,7 +22,7 @@ the owner. A finding is never the repair (`core/doctrine/governance/found_while_
    collects nothing. The seal runs the card's command (`tobiishi-seal` Step 1a), so every change
    before the four-browser seed adds its tests would fail the gate whatever it did.
 3. **Nothing in the definition chain or the card run noticed.** The route cut found it, as an aside.
-   The owner had the run taken out by hand (the card commit after `5f5e85f`). The prompt's own rule
+   The owner had the run taken out by hand (`3ccd947`). The prompt's own rule
    to leave a command the settled set "still supports" byte for byte suggests a later card run may
    put it back.
 
