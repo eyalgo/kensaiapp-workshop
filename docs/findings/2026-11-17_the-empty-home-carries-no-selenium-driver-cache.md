@@ -47,5 +47,11 @@ meet it in its first gate.
 
 Whether the end-to-end layer may drive the machine's installed browsers at all is the owner's call,
 and it decides which repair is right: adding Selenium's cache to `toolchain_dirs` with the exception
-written into the testing doctrine, or a change to tracker18's design or its SRS. It is asked as § 1.1
-of `products/tracker18/docs/architecture_open_issues.md`.
+written into the testing doctrine, or a change to tracker18's design or its SRS. It was asked as
+§ 1.1 of tracker18's architecture companion, kept now at
+`products/tracker18/docs/trail/architecture/cycle-2.md`.
+
+**The owner's answer, 2026-11-17: option (a).** The gate tool's empty home carries Selenium's driver
+cache across, and the testing doctrine states the end-to-end exception for released installed
+browsers. The corrected tool line is `products/tracker18/docs/trail/architecture/self_answer-3.md`
+§ 1.1. That repair is still owed in `core/`; this finding stays open until it lands.

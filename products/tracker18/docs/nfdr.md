@@ -1,9 +1,9 @@
 # NFDR — tracker18
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** Principal Architect
-**Version:** 2 — three of the first companion's four items folded in (`products/tracker18/docs/trail/architecture/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/architecture/self_answer-1.md`). The carry is confirmed (§ 2.1): tracker17's log is pinned to commit `da7d9b4` as well as its date, and the carry rule now says that a browser or library a carried check names as the one it drives is tracker17's, which settles the carried QC-63's Chromium line. No Node gate for `motion.js` is confirmed (§ 2.2), and QC-84 and § 9 now name the departing-mark test as the one check that fails when the script does not parse. `behave` through the browser is confirmed (§ 2.3), and § 9 is corrected: once the card reads `behave`, the chain's QA step writes scenarios and the close runs them before every seal. ADR-0001 and ADR-0003 are accepted. One item, the gate tool's missing Selenium driver cache, still waits for the owner (RN-11). At 1: first authoring. It carries tracker17's constraint set at version 33 by reference (ADR-0001), restates the nine entries tracker18 changes (QC-1, QC-7, QC-11, QC-23, QC-27, QC-34, QC-39, QC-40, QC-46), and adds QC-65 to QC-85 for the surface: its files and values, the one script and what it may reach, the fonts and their licences, the display choices on the root, the view transitions, the four-browser end-to-end layer, and the page for unreadable saved data. The Behave call is `behave`, reached through the browser. Four items wait for the owner in the companion.
-**Inputs read:** SRS Settled (version 3) · SDD Settled (version 3; no `SDD_open_issues.md` beside it when read) · FDR Settled (version 2; no `fdr_open_issues.md` beside it when read) · PRD Settled (version 3; § Core Features, § Data & Privacy and § Risks read) · UXD Settled (version 2; its headings read) · DESIGN Settled (version 4; its header and headings read) · CONTENT Settled (version 2; its header and headings read) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · project card no Status line (its `Languages:` line still reads `<blank>`) · tracker17 NFDR Settled (version 33; §§ 1–10 read, its Review Notes not) · tracker17 decision log no Status line (at commit `da7d9b4`; its index; ADR-0001 and ADR-0003 in full, ADR-0013 in part, and the dependence lines of the other carried records) · architecture trail cycle 1 and self-answer report 1 (an answered round, no Status line; read at version 2) · tracker17 NFDR QC-63 in full (read at version 2, for the carry rule's browser sentence)
+**Version:** 3 — the owner's answer to the second companion's one item folded in (`products/tracker18/docs/trail/architecture/cycle-2.md` § 1.1, option (a), read in the corrected form of `products/tracker18/docs/trail/architecture/self_answer-3.md` § 1.1). The end-to-end layer may drive the machine's installed browsers and keep their drivers in the home folder's cache, as an exception to the house testing rule, and the gate tool's empty home is to carry that cache across. Both halves are shared core's, not yet in the pinned core, so ADR-0005 and § 9 now name that dependence instead of an open question. ADR-0005 is accepted, every record is Accepted, and nothing is left for the owner, so the companion is removed and this document is Settled (RN-12). At 2: three of the first companion's four items folded in (`products/tracker18/docs/trail/architecture/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/architecture/self_answer-1.md`). The carry is confirmed (§ 2.1): tracker17's log is pinned to commit `da7d9b4` as well as its date, and the carry rule now says that a browser or library a carried check names as the one it drives is tracker17's, which settles the carried QC-63's Chromium line. No Node gate for `motion.js` is confirmed (§ 2.2), and QC-84 and § 9 now name the departing-mark test as the one check that fails when the script does not parse. `behave` through the browser is confirmed (§ 2.3), and § 9 is corrected: once the card reads `behave`, the chain's QA step writes scenarios and the close runs them before every seal. ADR-0001 and ADR-0003 are accepted. One item, the gate tool's missing Selenium driver cache, still waits for the owner (RN-11). At 1: first authoring. It carries tracker17's constraint set at version 33 by reference (ADR-0001), restates the nine entries tracker18 changes (QC-1, QC-7, QC-11, QC-23, QC-27, QC-34, QC-39, QC-40, QC-46), and adds QC-65 to QC-85 for the surface: its files and values, the one script and what it may reach, the fonts and their licences, the display choices on the root, the view transitions, the four-browser end-to-end layer, and the page for unreadable saved data. The Behave call is `behave`, reached through the browser. Four items wait for the owner in the companion.
+**Inputs read:** SRS Settled (version 3; its header, and no commit to it since version 2 of this document read it) · SDD Settled (version 3; its header, and no commit to it since) · FDR Settled (version 2; its header, and no commit to it since; no `fdr_open_issues.md` beside it) · finish line no Status line (`finish_line_template.md` carries none; read in full) · tracker18 doctrine no Status line (stamped, unfilled) · project card no Status line (its `Languages:` now reads `Python, JavaScript`, its `Behave:` reads `behave`, and its `Test command:` prefixes the product path) · the second companion, answered, and architecture trail self-answer reports 2 to 4 (no Status line) · `<CORE>/tools/empty_home.py` version 1.1.0 (its opening and `toolchain_dirs`) · `testing_doctrine.md` § *A test reads nothing of the machine it runs on* (no Status line) · the finding `docs/findings/2026-11-17_the-empty-home-carries-no-selenium-driver-cache.md` (no Status line). At 2: SRS Settled (version 3) · SDD Settled (version 3; no `SDD_open_issues.md` beside it when read) · FDR Settled (version 2; no `fdr_open_issues.md` beside it when read) · PRD Settled (version 3; § Core Features, § Data & Privacy and § Risks read) · UXD Settled (version 2; its headings read) · DESIGN Settled (version 4; its header and headings read) · CONTENT Settled (version 2; its header and headings read) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · project card no Status line (its `Languages:` line still reads `<blank>`) · tracker17 NFDR Settled (version 33; §§ 1–10 read, its Review Notes not) · tracker17 decision log no Status line (at commit `da7d9b4`; its index; ADR-0001 and ADR-0003 in full, ADR-0013 in part, and the dependence lines of the other carried records) · architecture trail cycle 1 and self-answer report 1 (an answered round, no Status line; read at version 2) · tracker17 NFDR QC-63 in full (read at version 2, for the carry rule's browser sentence)
 
 > The NFDR is the product's **standing obligations, consolidated and verifiable**: every quality
 > constraint a change is checked against, derived from the SRS, the SDD, the FDR and the ADR — never
@@ -464,9 +464,10 @@ names on the doctrine's seven.
   and `node --test`, are not installed (ADR-0003; see RN-10). A `motion.js` that does not parse
   leaves every page whole, so most tests still pass: what fails is QC-84's departing-mark test, the
   one test that relies on the script in every browser. It reports a missing mark, not a line number.
-  While the companion's § 1.1 is open, the Chrome, Edge and Firefox legs are expected to fail under
-  the gate tool before they start, so there only the Safari leg could catch a parse error, and
-  whether Safari's leg runs under the gate's empty home has not been measured.
+  Until shared core's gate tool carries Selenium's driver cache (the layer 5 bullet below), the
+  Chrome, Edge and Firefox legs fail under the gate tool before they start, so there only the Safari
+  leg could catch a parse error, and whether Safari's leg runs under the gate's empty home has not
+  been measured.
 - **Layers 6 and 7 are QA-owned.** Layer 7 has a producer and a gate once the project card reads
   `**Behave:** behave`, which the line below makes it owe. The chain's QA step writes and commits a
   change's scenarios under `.behave/` for every change whose spec reads `**Behaviour:** changing`,
@@ -486,9 +487,13 @@ names on the doctrine's seven.
   and `uv run pytest tests/e2e/` fails that browser's leg (SDD § 4 RT-3, RT-4; § 11 R-10). Layers 1
   to 4 and 6 need no browser and no administrator rights.
 - **Layer 5 reads two things of the machine**: its installed browsers and the driver cache under the
-  home folder (ADR-0005). Run through the gate tool on the owner's Mac, whose empty home carries no
-  Selenium cache, the Chrome, Edge and Firefox legs are expected to find no driver. That is
-  unresolved, and it is the companion's § 1.1.
+  home folder's `.cache/selenium` (ADR-0005). The owner accepted both as the end-to-end layer's
+  exception to `testing_doctrine.md` § *A test reads nothing of the machine it runs on*, and chose
+  that the gate tool's empty home carry the cache across, as it carries Playwright's browser folder
+  (`products/tracker18/docs/trail/architecture/cycle-2.md` § 1.1). Both are changes to shared core.
+  Until the tool's lands, the gate on the owner's Mac fails the Chrome, Edge and Firefox legs for a
+  missing driver, whatever the change did, and that failure is the gate tool's, not the change's
+  (the finding `docs/findings/2026-11-17_the-empty-home-carries-no-selenium-driver-cache.md`).
 - **Outside the layers.** `python3 tests/timed_run.py` is § 5's measurement, and the pointer test of
   QC-11 runs in `pytest tests/`. The two Python gates of
   `<CORE>/doctrine/engineering/languages/python/quality_gates.md` — compile and suite — apply, and
@@ -694,13 +699,16 @@ QC-12, QC-25, QC-26, QC-27, QC-40, QC-41, QC-60 and QC-74 are review gates and h
   cache — *because* `testing_doctrine.md` § *A test reads nothing of the machine it runs on* forbids
   both a home-folder cache and a dependence on the system's own tools, while SRS NFR-11 requires the
   released browsers, which are the system's own tools by that section's words. This run records what
-  the SDD decided and resolves nothing. The question is the owner's, in the companion's § 1.1, and
-  the tool's side is the finding
+  the SDD decided and resolved nothing. The question was the owner's, and at version 3 their answer
+  is folded in (RN-12). The tool's side is the finding
   `docs/findings/2026-11-17_the-empty-home-carries-no-selenium-driver-cache.md`. *(re: § 9; ADR-0005;
   QC-76, QC-79, QC-80, QC-82 to QC-85)*
-- **RN-9:** The project card still reads `Languages: <blank>`, its `Behave:` line still carries both
-  forms, and its `Test command:` names `pytest tests/` from the change worktree's root, where an
-  internal product prefixes its product path. Each is the `product-card` step's to write after this
+- **RN-9:** At version 2, the project card still read `Languages: <blank>`, its `Behave:` line still
+  carried both forms, and its `Test command:` named `pytest tests/` from the change worktree's root,
+  where an internal product prefixes its product path. At version 3 the card reads
+  `Languages: Python, JavaScript` and `Behave: behave`, and its `Test command:` prefixes
+  `products/tracker18`, so what this note owed is written and the start check no longer stops a
+  launch on it. The rest of this note stands as version 2 wrote it. Each is the `product-card` step's to write after this
   run, as SDD § 3 and RN-6 already say of the languages; this document edits no card. With the Behave call
   confirmed (`products/tracker18/docs/trail/architecture/cycle-1.md` § 2.3), the `Behave:` line is
   owed `behave`. Until it reads that, a launch that names tracker18
@@ -722,3 +730,19 @@ QC-12, QC-25, QC-26, QC-27, QC-40, QC-41, QC-60 and QC-74 are review gates and h
   in it. RN-8 and § 9's bullet on what layer 5 reads of the machine stand as written. Nothing
   untouched by an answer was re-derived. This document stays Draft while the companion is on disk.
   *(re: the header; ADR-0001, ADR-0003, ADR-0005)*
+- **RN-12:** Version 3 folds the owner's answer to the second companion's one item and removes the
+  companion — *because* the owner picked option (a) (`products/tracker18/docs/trail/architecture/cycle-2.md`
+  § 1.1). The end-to-end layer's two reads of the machine, its installed browsers and the driver
+  cache under the home folder, are the owner's accepted exception to `testing_doctrine.md`
+  § *A test reads nothing of the machine it runs on*, and the gate tool's empty home is to carry
+  Selenium's cache across. The fold reads option (a) in the corrected form of
+  `products/tracker18/docs/trail/architecture/self_answer-3.md` § 1.1, as `self_answer-4.md` directs:
+  the setting is `SE_CACHE_PATH` at the home folder's `.cache/selenium`, because Selenium Manager
+  reads no `XDG_CACHE_HOME`. Both halves land in shared core, which these records do not edit, and
+  neither is in the pinned core as read on 2026-11-17, so ADR-0005's Consequences and Dependence and
+  § 9's layer 5 bullets now name that dependence and what fails until it lands, where they named an
+  open question. ADR-0005 adds the declined option (b) to its alternatives and names the cache's
+  `se-config.toml` outranking `SE_OFFLINE`, as that round asked. It moves to Accepted, because
+  nothing about it is still open. Where the core change is made, in this instance's copy or in the
+  public KensaiApp it is cloned from, is not these records' to say. Nothing an answer did not touch
+  was re-derived. *(re: the header; § 9; ADR-0005; RN-8, RN-9)*
