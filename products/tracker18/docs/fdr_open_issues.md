@@ -79,6 +79,34 @@ None. Every question the run met had an answer it could draft, so each is a choi
   PD-8 names macOS alone, and OOS-13 widens to every system but macOS. R-139 stays either way.
 - **Confirm or override:** confirm, with one addition. The FDR names no Linux list until the SDD gives one, and dropping Linux would break tracker17's carried R-10 and the PRD's "exactly tracker17's features and rules". The SDD gap the draft names now has a home: this run opened `products/tracker18/docs/SDD_open_issues.md` § 2.1 for the CTO. If that round names a list, a later `product-fdr` run adds the rule. Reasoning: `products/tracker18/docs/trail/fdr/self_answer-1.md` § 2.3.
 
+### 2.4 Carry a rule naming the Linux systems the end-to-end tests run on, from the SDD's restated RT-3 and RT-4
+
+> **No producing run wrote this item.** A `companion-self-answer` run appended it on 2026-11-17, in
+> the CTO's seat, while answering `products/tracker18/docs/SDD_open_issues.md` § 2.1. `product-fdr`
+> has no record of writing it. It exists because that answer names a bound on where the end-to-end
+> suite runs on Linux, and § 2.3 above says that if the SDD names one, the FDR gains a rule. The
+> reasoning is in `products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1.
+
+- **Drafted into the FDR:** nothing yet. This item asks the Principal PM to add a rule in the shape
+  of tracker17's R-120, and to restate PD-8 so it says the end-to-end tests run only on the Linux
+  systems that rule names. The rule says the instructions name the Linux systems the end-to-end tests
+  run on. Those are the 64-bit Linux systems where Chrome, Edge and Firefox are all published by
+  their vendors, and the instructions give the list as read, with its date. PD-8 keeps that the
+  tracker runs on any Linux with Python 3.11 or later. It also keeps that on any other Linux the
+  tests that do not drive a browser still run, as tracker17's PD-8 said.
+- **Rationale:** The SDD's answer keeps the carried RT-3 sentence, that the suite runs on fewer Linux
+  systems than the tracker, and has RT-4 state the bound (`SDD_open_issues.md` § 2.1). The bound is
+  the vendors' Linux support for Chrome, Edge and Firefox. Read on 2026-11-17 it is 64-bit x86
+  Ubuntu 18.04 or later, Debian 10 or later, openSUSE 15.5 or later and Fedora Linux 39 or later,
+  and no Linux on arm64, because Microsoft publishes no Edge for it. The FDR is the behavioural
+  contract the instructions are checked against. tracker17's FDR carried this fact as R-120 and in
+  its PD-8. Without the rule, a reader of the FDR cannot tell on which Linux the suite is promised
+  to run, while the SDD says. The rule takes effect once `product-sdd` has folded that answer. The
+  SDD at version 2 does not carry it yet.
+- **If overridden:** PD-8 stays as § 2.3 drafted it, and the FDR names no Linux bound while the SDD
+  does. R-138 is then the only rule that reaches the browsers' Linux needs, and it names no system.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 
 None. The FDR has not settled yet.
