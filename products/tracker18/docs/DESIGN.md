@@ -313,8 +313,8 @@ components:
 
 **Status:** Settled
 **Owner:** CDO
-**Version:** 2 — the owner's six answers folded in (`products/tracker18/docs/trail/design/cycle-1.md`): the stage, the colour rules, the display controls' placement, the ambient ground and the four-lane breakpoint are confirmed; a slab's turn toward the pointer never sets its text steeper than `tilt-rest`; the cancel move is a quiet move button at rest that fills with alarm on hover and focus, and the danger kind goes on the confirming control of its in-place confirmation; "in view when the page opens" is met at the page's top, and a position the browser restores is left alone; on Not found and the unreadable-data page the lights fill the page below the header, and the summary's empty state takes none; every row inside a slab wraps, and nothing is shrunk or cut off. At 1: first authoring, from UXD version 2. It carries the tracker18 design system's tokens as they stand, adapts its stage to a board of any length, keeps the lead colour to one control per view, and changes four effect strengths so text keeps its contrast while an effect plays.
-**Inputs read:** UXD Settled (version 2) · DESIGN trail cycle 1 and self-answer report 1 (answered round, no Status line) · UXD trail cycle 1 (answered round, no Status line) · UXD self-answer report 1, PRD trail cycles 1–3 and SRS trail cycles 1–2 (answered rounds, no Status line; searched for the design calls they settle) · PRD Settled (version 3) · SRS Settled (version 3) (a sibling; read for collisions, not a source) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · visual_direction Settled (version 2) · visual_restrictions Settled (version 2) · tracker17 UXD Settled (version 12) (UX-A2 and UX-A6 only, carried by the UXD) · tracker18 design system no Status line (reference material)
+**Version:** 3 — the owner's answer folded in (`products/tracker18/docs/trail/design/cycle-2.md`): the pause control is a plain button with no pressed state, since its label and name already change with the setting; it has three labels, the one shown when the machine asks for reduced motion takes the playing icon, and no label is cut off or shrunk; the new label is announced as a status message once the setting is saved, and a failed save leaves it as it was. At 2: the owner's six answers folded in (`products/tracker18/docs/trail/design/cycle-1.md`): the stage, the colour rules, the display controls' placement, the ambient ground and the four-lane breakpoint are confirmed; a slab's turn toward the pointer never sets its text steeper than `tilt-rest`; the cancel move is a quiet move button at rest that fills with alarm on hover and focus, and the danger kind goes on the confirming control of its in-place confirmation; "in view when the page opens" is met at the page's top, and a position the browser restores is left alone; on Not found and the unreadable-data page the lights fill the page below the header, and the summary's empty state takes none; every row inside a slab wraps, and nothing is shrunk or cut off. At 1: first authoring, from UXD version 2. It carries the tracker18 design system's tokens as they stand, adapts its stage to a board of any length, keeps the lead colour to one control per view, and changes four effect strengths so text keeps its contrast while an effect plays.
+**Inputs read:** UXD Settled (version 2) · DESIGN trail cycles 1–2 and self-answer reports 1–2 (answered rounds, no Status line) · CONTENT Settled (version 2) (§ Message patterns, Display controls, and § Accessibility of text, for the pause control's labels) · UXD trail cycle 1 (answered round, no Status line) · UXD self-answer report 1, PRD trail cycles 1–3 and SRS trail cycles 1–2 (answered rounds, no Status line; searched for the design calls they settle) · PRD Settled (version 3) · SRS Settled (version 3) (a sibling; read for collisions, not a source) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · visual_direction Settled (version 2) · visual_restrictions Settled (version 2) · tracker17 UXD Settled (version 12) (UX-A2 and UX-A6 only, carried by the UXD) · tracker18 design system no Status line (reference material)
 
 > The design language is the visual source of truth: the tokens are normative, the prose says
 > how to apply them. It is authored off the UXD's § Design-System Direction — that section names
@@ -798,9 +798,15 @@ column the target, at least 60px wide. The plate is decoration and is hidden fro
 technology. The other counts on the summary are `count-plain`.
 
 **The display controls** sit together where § Layout places them. **The pause control**
-(`pause-control`) is one button with an icon and a word: two bars and the word for playing, a
-triangle and the word for paused. It is a toggle (`aria-pressed`), and its name contains its visible
-word. **The theme control** is a group of two segments, Night and Day (`theme-segment`), each with a
+(`pause-control`) is one button with an icon and a label, and it has three labels. The label for
+playing takes two bars. So does the label shown when the machine asks for reduced motion and the
+saved setting is playing, because a press on either one pauses, and the word tells the two apart.
+The label for paused takes a triangle. The control takes the width its label needs, and no label is
+cut off or shrunk. It is a plain button with no `aria-pressed`: its label and its name change with
+the setting, so a pressed state would say the same thing twice. Its name contains its visible label.
+A press changes only the label and the name, so the new label is announced as a status message
+without moving focus, and only once the setting is saved. A save that fails leaves the label as it
+was and shows UX-I5's message. How the announcement is built is the SDD's. **The theme control** is a group of two segments, Night and Day (`theme-segment`), each with a
 moon or sun icon and its word, with a caption under them in `theme-caption`. While the theme follows
 the machine, no segment is filled, the shown theme's segment carries a 1px ion border, and the
 caption says it follows the machine. Once the operator picks, the picked segment fills ion
@@ -1037,6 +1043,25 @@ its word and `aria-current="page"`.
   is accepted for this reason. The run of 2026-11-17 under `npx @google/design.md@0.4.0 lint` printed
   0 errors, 1 warning (this one) and 1 info (the token summary). *(re: `{colors.pulse}`; source:
   brand asset, `README.md` § Colour and § Effects; the linter's JSON summary)*
+- **RN-23:** The pause control is a plain button with three labels and no pressed state — *because*
+  its label already changes with the setting. SRS FR-48, UXD UX-F12 and UX-S11 ask it to say in
+  words whether motion is playing or paused, and UXD UX-A5 asks each display control's name to
+  contain its visible label and say what is in effect now. The WAI-ARIA Authoring Practices' button
+  pattern says a toggle's label must not change with its state, and that a button whose label does
+  change needs no `aria-pressed`. Version 2 gave the control both, which stated its state twice, and
+  the changing words are the part three settled documents ask for. `CONTENT.md` § Message patterns,
+  Display controls, fixes a third label for a machine that asks for reduced motion while the saved
+  setting is playing. It takes the two bars, because the saved setting is playing and a press pauses,
+  and § Shapes already keeps an icon beside its word. It is the longest label, so the control sizes
+  to it, as every row inside a slab does (§ Layout). With the pressed state gone, only the label and
+  the name change on a press, so the new label is announced as a status message (SC 4.1.3, UXD UX-A5,
+  `CONTENT.md` § Accessibility of text), and only once the setting is saved, because UX-F12 shows a
+  result only once it is saved. No mechanism is named here. The theme control is unchanged. *(re:
+  `pause-control`, § Components, the display controls; source: owner answer,
+  `products/tracker18/docs/trail/design/cycle-2.md` § 2.1, with its reasoning in
+  `products/tracker18/docs/trail/design/self_answer-2.md` § 2.1; SRS FR-48, read for collisions;
+  UXD UX-F12, UX-S11, UX-A5; `CONTENT.md` § Message patterns, Display controls, and § Accessibility
+  of text)*
 
 ## Traceability
 
