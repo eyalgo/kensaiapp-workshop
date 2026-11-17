@@ -17,9 +17,9 @@ omitted:
 
 # Visual direction — kensaiapp-workshop
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CDO
-**Version:** 1 — the first direction: one bound line that every product uses depth, 3D, motion and effects, two starting lines a product may replace, and no shared token values.
+**Version:** 2 — the bound line on depth, 3D, motion and effects now says that the fence's motion limits, such as reduced motion, hold over it.
 
 ## 0. What governs this file
 
@@ -39,7 +39,9 @@ second Way, `design-to-the-edge`, in `system/michi.md`. A Way is one of the endl
 instance steers by, and that file defines the term.
 
 - **Every product uses depth, 3D, motion and effects in how it looks and moves.** A flat surface
-  with these left out does not meet this line. — `binds`
+  with these left out does not meet this line. Where a limit in
+  `system/experience/visual_restrictions.md` stops or replaces motion, the limit holds. A product
+  that pauses its motion or honours a person's reduced-motion setting still meets this line. — `binds`
 - **Each effect has a job.** It shows where something came from or went, what changed, what can be
   acted on, or how surfaces stack in depth. An effect with none of these jobs is the first one a
   design run removes. — `may be replaced`
@@ -86,9 +88,10 @@ This instance holds no component contract across products. Each product defines 
 
 - **RN-1:** "Every product uses depth, 3D, motion and effects" is marked `binds` — *because* the
   owner declared it of every product, so the instance needs one answer across products: a shared
-  identity. A product's design run cannot choose a flat design and still serve Way 2. The marker
-  is awaiting the owner in `system/experience/visual_direction_open_issues.md` § 2.1. *(re:
-  § Overview; source: citation, `system/michi.md:20-21` and `kensaiapp.md` § What this is about)*
+  identity. A product's design run cannot choose a flat design and still serve Way 2. The owner
+  confirmed the marker on 2026-11-17. *(re: § Overview; source: citation, `system/michi.md:20-21`
+  and `kensaiapp.md` § What this is about, and owner answer,
+  `system/experience/trail/visual/cycle-2.md` § 2.1)*
 - **RN-2:** "Each effect has a job" is marked `may be replaced` — *because* Way 2 says the effects
   serve the product, and the four jobs are this run's reading of serving. A product may find a job
   not on the list, so the line is a starting point rather than a rule. *(re: § Overview; source:
@@ -99,9 +102,9 @@ This instance holds no component contract across products. Each product defines 
   `system/michi.md:20-21`)*
 - **RN-4:** Every token category is absent, declared as "each product decides" — *because* no owner
   statement names a shared palette, type, spacing, shape or component. Way 2 also asks each product
-  to go further than the last, which a shared value would hold back. This absence is awaiting the
-  owner in `system/experience/visual_direction_open_issues.md` § 2.2. *(re: `omitted:`; source:
-  citation, `system/michi.md:20-21`)*
+  to go further than the last, which a shared value would hold back. The owner confirmed this
+  absence on 2026-11-17. *(re: `omitted:`; source: citation, `system/michi.md:20-21`, and owner
+  answer, `system/experience/trail/visual/cycle-2.md` § 2.2)*
 - **RN-5:** § Do's and Don'ts is dropped from this document — *because* the fence is
   `system/experience/visual_restrictions.md`, in this same folder, and a second copy of it here buys
   nothing. `omitted:` cannot carry this drop, since it accepts only token sections. *(re: § Do's and
@@ -114,3 +117,9 @@ This instance holds no component contract across products. Each product defines 
   `typography`, `spacing`, `rounded` and `components`. The run of 2026-11-17 under
   `npx @google/design.md@0.4.0 lint` printed 0 errors, 0 warnings and 5 infos. *(re: `omitted:`;
   source: the linter's JSON summary, measured 2026-11-17)*
+- **RN-8:** The bound line in § Overview gained two sentences in version 2, saying that the fence's
+  motion limits hold over it — *because* the fence now holds `motion-can-pause` and
+  `reduced-motion-honoured`. Both can stop or replace a product's motion. Without the added
+  sentences, a reader could take the bound line and those limits for a conflict. The line still
+  binds every product to use depth, 3D, motion and effects, as the owner confirmed. *(re:
+  § Overview; source: owner answers, `system/experience/trail/visual/cycle-1.md` § 1.1 and § 1.2)*

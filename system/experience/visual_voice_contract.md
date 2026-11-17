@@ -16,3 +16,8 @@
 | `effects-never-hide` | `limit` | `visual` | What an effect covers or distorts is a visual breach with no wording form. |
 | `effects-never-block` | `limit` | `visual` | The breach is a control that does not respond while something moves, which no wording causes or cures. |
 | `effect-not-sole-carrier` | `limit` | `visual + voice` | What an effect signals must also be said, so the remedy is a static mark and the words that state the same thing. |
+| `wcag-2-2-aa` | `limit` | `visual + voice` | The standard governs both what a screen shows and the words on it, such as labels, error messages and text alternatives. |
+| `contrast-over-effects` | `limit` | `visual` | The breach is a contrast ratio between text and the effect behind it, which no wording causes or cures. |
+| `flashing-under-threshold` | `limit` | `visual` | A flash is a change of light on screen, and it has no wording form. |
+| `motion-can-pause` | `limit` | `visual` | The breach is motion with no control to stop it; the control's words fall under the verbal counterpart of `wcag-2-2-aa`. |
+| `reduced-motion-honoured` | `limit` | `visual` | The breach is something that moves after the person asked for less motion, and it has no wording form. |
