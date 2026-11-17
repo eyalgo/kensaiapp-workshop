@@ -70,7 +70,7 @@ active 宿場 Shukuba, and when its reached-when is met the Shukuba file moves t
     patterns, and the accessibility bar. Lands at `<product>/docs/UXD.md` (CDO). Run it through
     `<CORE>/launchers/skill/launcher.sh product-uxd tracker18`.
 
-  - [ ] 4↳. **product-design** — author the design language off the UXD's direction call: the
+  - [x] 4↳. **product-design** — author the design language off the UXD's direction call: the
     product's tokens and the rules that apply them. Lands at `<product>/docs/DESIGN.md` (CDO).
     Nothing else in this chain reads it, so it can settle after the SDD. Run it through
     `<CORE>/launchers/skill/launcher.sh product-design tracker18`.
