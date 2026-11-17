@@ -49,7 +49,7 @@
   with its reasoning and its failure paths:
   `products/tracker18/docs/trail/architecture/self_answer-1.md` § 1.1. It is a suggestion, not an
   answer: the slot below is still yours.
-- **Answer:**
+- **Answer:** A.
 
 ## 2. Choices to confirm — the Principal Architect drafted a best-effort answer; confirm or override
 
