@@ -2,7 +2,7 @@
 
 **Status:** Draft
 **Owner:** CPO
-**Version:** 1 — the first version: tracker17's task tracker kept whole, with a new surface built on the tracker18 design system, a control that pauses motion, and the fonts shipped with the product.
+**Version:** 2 — the pause control covers every motion that runs past five seconds, the focused text field's beam included; the theme follows the machine's setting until the operator picks one; tracker18 opens at a browser address of its own; the automated checks run in all four supported browsers, and the network-off run also checks the fonts and that nothing loads from outside the machine; where the design system shows a move or a screen tracker17 does not have, tracker18 leaves it out. At 1: tracker17's task tracker kept whole, with a new surface built on the tracker18 design system, a control that pauses motion, and the fonts shipped with the product.
 
 This document says what tracker18 is, who it is for, and what counts as done. Paths in it are
 written from the instance root.
@@ -76,20 +76,27 @@ The same two people as tracker17. *(confirmed: `products/tracker18/docs/trail/pr
 The full ambition would be a tracker a team shares over a network, with the same showcase surface on
 every screen size. This version keeps tracker17's product exactly, on a desktop browser, and changes
 only the surface. That cut is deliberate, because the product's job is to let the two be compared.
-*(added — not in the input; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.8)*
+*(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.8)*
 
 ## Success Metrics
 
 Four bars, the three tracker17 carries and one for the look.
 *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.6)* Each bar is checked before the
 product is called done, and again on every later release.
-*(added — not in the input; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.7)*
+*(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.7)*
+
+Wherever a bar runs an automated check, that check passes in each of the four supported browsers
+(UX Notes), at the release of each that is current on the day the bar is checked. Where a bar is
+the owner's own pass/fail call, the owner may make it in any one of the four.
+*(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.6)*
 
 - **Works** (Key Use Cases 3–5): the owner runs Key Use Cases 3, 4 and 5 in the browser with no error
   and no wrong result. A right result is the one tracker17's rules give. The full automated suite
   passes, with all three of its layers present: unit, integration and end-to-end. The same run also
-  passes with the machine's network turned off.
-  *(the network-off condition is added — not in the input; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.7)*
+  passes with the machine's network turned off. That network-off run also checks two things: every
+  screen shows the design system's own three type families, and the tracker loads nothing from
+  outside the machine.
+  *(the network-off conditions are added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.7)*
 - **Simple to set up** (Key Use Case 1): the owner starts on a machine that has only the product's
   stated prerequisites. Working from a fresh copy and only the written setup instructions, they reach
   the tracker open in the browser. It takes no more than three commands and no more than ten minutes.
@@ -107,7 +114,7 @@ product is called done, and again on every later release.
   - Every limit in `system/experience/visual_restrictions.md` and `system/experience/voice_restrictions.md`
     passes its own check on every screen. The checks run in both themes, and with the machine's
     reduced-motion setting both off and on.
-    *(the both-themes condition rests on § 2.3; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.3)*
+    *(the both-themes condition is added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.3)*
 
 ## Key Use Cases
 
@@ -131,7 +138,7 @@ The same five as tracker17. *(confirmed: `products/tracker18/docs/trail/prd/cycl
 and that section seem to differ on a feature or a rule, that section governs.
 *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.4 and § 1.5)* A later change to
 tracker17's PRD reaches tracker18 only when this document says so.
-*(the version-9 pin is added — not in the input; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.1)*
+*(the version-9 pin is added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.1)*
 
 tracker18 adds no feature to those. It adds the following to the product's surface:
 
@@ -139,16 +146,25 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
   `system/projects/tracker18/material/tracker18-design-system/`. It sets the look and the motion:
   depth, 3D, motion and effects. None of tracker17's visual choices carry over.
   *(verified: `system/projects/tracker18/material/tracker18-design-system/README.md`, its opening)*
-- **A control that pauses motion.** Some motion starts on its own and keeps running beside content:
-  the drifting background, the swaying stage, the turning count display, the pulse on critical tasks
-  and the spinner on in-progress statuses. A visible control pauses all of it.
-  *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.10)* The pause stays in effect until
-  the operator turns motion back on, including after the tracker is stopped and started again.
-  Short moves that answer the operator's own action still play while paused, such as a task travelling
-  to its new status. *(added — not in the input; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.4)*
-- **Two themes.** tracker18 offers both themes the design system carries, Night and Day. On first
-  open it follows the machine's light or dark setting. The operator can switch, and the tracker keeps
-  that choice. *(added — not in the input; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.3)*
+- **A control that pauses motion.** Some motion keeps running beside content: the drifting
+  background, the swaying stage, the turning count display, the spinner on in-progress statuses
+  *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.10)*, and the breathing border on
+  overdue tasks *(changed — the setup answer put this loop on critical tasks; verified:
+  `system/projects/tracker18/material/tracker18-design-system/components/TaskSlab/README.md`, its
+  overdue line; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.1)*. So does the
+  beam that keeps turning round a text field while it has focus *(added — not in the input; verified:
+  `system/projects/tracker18/material/tracker18-design-system/components/Field/README.md`, its focus
+  line; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.4)*. A visible control pauses
+  all of it. *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.10)* The pause covers any
+  motion that keeps running for more than five seconds, whatever started it, including motion that
+  starts when the operator points at something or moves focus to it. Only moves that end within five
+  seconds still play while paused, such as a task travelling to its new status. The pause stays in
+  effect until the operator turns motion back on, including after the tracker is stopped and started
+  again. *(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.4)*
+- **Two themes.** tracker18 offers both themes the design system carries, Night and Day. Until the
+  operator picks one, it follows the machine's light or dark setting, including when that setting
+  changes. Once the operator picks, their pick holds, even if the machine's setting changes later, and
+  the tracker keeps it. *(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.3)*
 - **Its fonts ship with it.** The design system's three type families are part of the product, so the
   tracker needs no network to look as designed. *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.8)*
   All three are licensed under the SIL Open Font License 1.1, which allows shipping a font with
@@ -170,8 +186,9 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
   calendar dates in the machine's local day, and every action usable from the keyboard.
   *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.4, § 1.5 and § 1.9)*
 - **Where people use it.** In a desktop browser on the machine it runs on. tracker18 supports the
-  current release of Chrome, Edge, Firefox and Safari on a desktop computer.
-  *(the browser list is added — not in the input; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.6)*
+  current release of Chrome, Edge, Firefox and Safari on a desktop computer. Safari runs only on a
+  Mac, so Safari is supported where the machine is a Mac.
+  *(the browser list is added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.6)*
 - **What must stay effortless.** Moving a task to its next status, seeing which tasks are overdue,
   and narrowing a list to what matters now stay effortless, as tracker17 requires. The surface may
   make each of them more visible, and must never make one of them take longer.
@@ -180,6 +197,17 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
   `system/experience/voice_restrictions.md` hold over it. Where the two disagree, the limit holds.
   The one known disagreement is motion with no pause control, which the pause control above settles.
   *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.10)*
+- **The design source and tracker17's rules.** Where the design system shows a move or a screen
+  tracker17 does not have, tracker17's rules hold and tracker18 leaves it out. The design system's
+  task card offers "Reopen" on a done or cancelled task, and its travel move names "Reopen" as the
+  action after "Done". tracker17 makes `done` and `cancelled` final, and a final status offers no
+  move, so tracker18 offers no "Reopen". The design system also suggests its ambient background for
+  a sign-in screen. tracker17 has no sign-in, so tracker18 has none.
+  *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.4 and § 1.5; verified:
+  `system/projects/tracker18/material/tracker18-design-system/components/TaskSlab/README.md`, its
+  closed-slab line; `components/LaneMove/README.md`, its button-label line;
+  `components/Aurora/README.md`, its opening; `products/tracker17/docs/PRD.md` § Core Features,
+  "Status workflow", and § UX Notes, "The status workflow is visible")*
 - **Under reduced motion, every function still works.** When the machine asks for reduced motion,
   nothing travels, enters, sways or bursts. State changes become a short fade, and the depth stays as
   a still scene. *(verified: `system/projects/tracker18/material/tracker18-design-system/README.md`
@@ -242,7 +270,7 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
   beyond the machine itself. *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.8)*
 - **tracker17** (`products/tracker17/`), the product tracker18 keeps. Its PRD defines every feature
   and rule. Its working code and tests are the preferred starting point.
-  *(the starting-point line is added — not in the input; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.2)*
+  *(the starting-point line is added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.2)*
 - **The tracker18 design system** (`system/projects/tracker18/material/tracker18-design-system/`),
   which sets the look and the motion.
 - **Three fonts under the SIL Open Font License 1.1**, shipped with the product (Core Features).
@@ -253,11 +281,12 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
   the operator's own name, and the comment authors. It also holds the work the operator enters.
   *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.7)*
 - It also keeps the operator's display choices: the theme and whether motion is paused. They say
-  nothing about anyone. *(added — not in the input; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.3 and § 2.4)*
+  nothing about anyone. *(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.3 and § 2.4)*
 - **None of it leaves the machine.** Nothing is sent anywhere, and no account exists.
 - **tracker18's saved data is its own.** It never reads or changes tracker17's saved data. Both can
-  run on one machine at the same time, so a reader can compare them side by side.
-  *(added — not in the input; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.5)*
+  run on one machine at the same time, so a reader can compare them side by side. tracker18 opens at
+  a browser address of its own, never tracker17's, so starting one never stops the other from
+  starting. *(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.5)*
 - **Deletion:** the operator removes all of it by deleting the tracker's saved data. No obligation
   beyond the operator's own applies to it. The written setup instructions say where that data is kept.
 
@@ -284,5 +313,5 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
 
 ## Open Questions
 
-None. Every choice still awaiting the owner is marked where it appears, and listed in
-`products/tracker18/docs/PRD_open_issues.md`.
+None. The one choice still awaiting the owner, which tasks carry the breathing border, is marked
+where it appears, and listed in `products/tracker18/docs/PRD_open_issues.md`.
