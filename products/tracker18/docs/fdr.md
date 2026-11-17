@@ -1,9 +1,9 @@
 # FDR — tracker18
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** Principal PM
-**Version:** 1 — tracker18 keeps every rule, product decision, exclusion and example of tracker17's FDR at its version 8, under the same IDs, except the few restated or not carried below. It adds the behaviour of the new surface: running beside tracker17, the design surface, the pause control, the breathing border on overdue tasks, reduced motion, the two themes, the shipped fonts, and the page for unreadable saved data.
-**Inputs read:** PRD Settled (version 3) · SRS Settled (version 3; its two Open Questions are settled downstream by the SDD, RN-14) · SDD Settled (version 2) · finish line no Status line (`finish_line_template.md` carries none) · tracker17 FDR Settled (version 8; carried by reference, RN-1) · tracker17 SDD Settled (version 23; its RT-1, RT-3 and RT-4 read, RN-4) · UXD Settled (version 2; a sibling, read for collisions, not a source) · CONTENT Settled (version 2; its display-control patterns read for collisions, not a source) · DESIGN Settled (version 4; its `dur-fast` row read, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1)
+**Version:** 2 — the owner's answers to the first companion folded in (`products/tracker18/docs/trail/fdr/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/fdr/self_answer-1.md`). Carrying tracker17's FDR by reference is confirmed (§ 2.1). PD-20 is confirmed, and now says it does not cover starting tracker17 as a separate program beside tracker18 (§ 2.2). PD-8 is confirmed (§ 2.3), and then restated for the SDD at version 3, whose § 4 RT-3 and RT-4 now say where on Linux the end-to-end suite runs: R-200 has the instructions name those Linux systems, and R-201 says what installing the browsers on Linux asks for (§ 2.4; RN-16). Nothing is left for the owner, so the companion is removed and this document is Settled (RN-17). At 1: tracker18 keeps every rule, product decision, exclusion and example of tracker17's FDR at its version 8, under the same IDs, except the few restated or not carried below. It adds the behaviour of the new surface: running beside tracker17, the design surface, the pause control, the breathing border on overdue tasks, reduced motion, the two themes, the shipped fonts, and the page for unreadable saved data.
+**Inputs read:** PRD Settled (version 3) · SRS Settled (version 3; its two Open Questions are settled downstream by the SDD, RN-14) · SDD Settled (version 3; what changed since version 2 re-read, its § 4 RT-3, RT-4, § 9 TO-3 and § 11 R-10, RN-16) · FDR open issues (answered round, no Status line) · FDR trail self-answer report 1 (no Status line) · finish line no Status line (`finish_line_template.md` carries none) · tracker17 FDR Settled (version 8; carried by reference, RN-1) · tracker17 SDD Settled (version 23; its RT-1, RT-3 and RT-4 read, RN-4) · UXD Settled (version 2; a sibling, read for collisions, not a source) · CONTENT Settled (version 2; its display-control patterns read for collisions, not a source) · DESIGN Settled (version 4; its `dur-fast` row read, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1)
 
 > The FDR (Functional Design Requirements) is tracker18's **behavioural contract**: what the product
 > does, and the product decisions every change after it is built against. It is written from the PRD
@@ -22,8 +22,8 @@
 This document says how tracker18 must behave, so a change can be specified, built and tested against
 it. Every `PRD §`, `SRS` and `SDD §` reference below is to `products/tracker18/docs/PRD.md`,
 `products/tracker18/docs/SRS.md` and `products/tracker18/docs/SDD.md`. "tracker17's FDR" is
-`products/tracker17/docs/fdr.md` at its version 8. Paths are written from the instance root. Open
-choices awaiting the owner are in `products/tracker18/docs/fdr_open_issues.md`.
+`products/tracker17/docs/fdr.md` at its version 8. Paths are written from the instance root. The
+owner's answers this document folds are kept in `products/tracker18/docs/trail/fdr/`.
 
 **How this document is built.** tracker18 has exactly tracker17's features and rules (PRD § Core
 Features). tracker17's FDR already states them as rules, written from tracker17's PRD at version 9,
@@ -31,7 +31,7 @@ its SRS at version 8 and its SDD at version 23. Those are the versions tracker18
 carry. So this document carries tracker17's rules by reference, under the same IDs, and writes out in
 full only what tracker18 restates or adds (§ *What tracker18 carries from tracker17's FDR*). A
 reader can put the two documents side by side and see that only the surface changed (PRD § Why
-This). Carrying the rules this way is a choice awaiting the owner (`fdr_open_issues.md` § 2.1; RN-1).
+This). The owner confirmed carrying the rules this way (`products/tracker18/docs/trail/fdr/cycle-1.md` § 2.1; RN-1).
 
 ---
 
@@ -59,8 +59,8 @@ this document. A trace tag inside a carried entry names tracker17's own PRD, SRS
 tracker18's carry under the same IDs (SRS § 3.1; SDD § 3, § 4). A review note named inside a carried
 entry is tracker17's own. Where this document restates an entry under the same ID, this document's
 text governs. *(traces to: PRD § Core Features, "tracker18 has exactly tracker17's features and
-rules"; SRS § 3.1; SDD § 4, "What is carried")* *(added; awaiting the owner: `fdr_open_issues.md`
-§ 2.1; why, RN-1, RN-2)*
+rules"; SRS § 3.1; SDD § 4, "What is carried")* *(added; confirmed:
+`products/tracker18/docs/trail/fdr/cycle-1.md` § 2.1; why, RN-1, RN-2)*
 
 | Kind | Carried as tracker17's FDR v8 states them | Restated in this document | Not carried |
 |---|---|---|---|
@@ -109,6 +109,13 @@ means two things (RN-5).
   § 4 RT-4)*
 - **R-142:** The instructions say that the full automated test suite, once set up, runs with the
   machine's network turned off. *(traces to: SRS § 3.3 FR-44)*
+- **R-200:** The instructions name the Linux systems the end-to-end tests run on. Those are the Linux
+  systems for which the vendors of Chrome, Edge and Firefox each publish their browser. The
+  instructions give that rule, the list with the date it was read, and the three vendors' pages it
+  was read from. *(traces to: SDD § 4 RT-3, RT-4; SRS § 3.3 FR-44)* *(why, RN-16)*
+- **R-201:** For Linux, the instructions say that the browsers install through the system's package
+  manager, which asks for administrator rights, and that the tracker and the command that runs the
+  test suite need no administrator rights. *(traces to: SDD § 4 RT-4)* *(why, RN-16)*
 
 ### Saved data
 
@@ -283,9 +290,11 @@ means two things (RN-5).
   *(traces to: SRS § 7 C-5; PRD § Core Features; SDD § 12, "Above")*
 - **PD-8:** *(restated)* The supported operating systems are macOS and Linux. Windows is not
   supported, and nothing is built or tested for it. The tracker has been checked on macOS only, and
-  runs on any Linux with Python 3.11 or later. The end-to-end tests' Safari leg runs only on a Mac.
-  *(traces to: SDD § 4, carried RT-3; SRS § 4.6 NFR-11)* *(awaiting the owner:
-  `fdr_open_issues.md` § 2.3; why, RN-4)*
+  runs on any Linux with Python 3.11 or later. On Linux the end-to-end tests run only on the systems
+  R-200 names, and on any other Linux the tracker and the tests that drive no browser still run. The
+  end-to-end tests' Safari leg runs only on a Mac. *(traces to: SDD § 4 RT-3, RT-4, TS-1; SRS § 4.6
+  NFR-11)* *(confirmed: `products/tracker18/docs/trail/fdr/cycle-1.md` § 2.3; the Linux bound from SDD
+  version 3, as § 2.4 of that file asks; why, RN-4, RN-16)*
 - **PD-9:** *(restated)* The supported browsers are the current release of Chrome, Edge, Firefox and
   Safari on a desktop computer, where "current" means current on the day a check runs. Safari is
   supported where the machine is a Mac. The interface is in English and is built for a desktop
@@ -311,8 +320,10 @@ means two things (RN-5).
   works when no motion plays at all. *(traces to: SRS § 3.4 FR-47; § 3.7 FR-54; § 4.7 NFR-16; PRD
   § Goals, "It holds the instance's limits while it does so")* *(added; why, RN-13)*
 - **PD-20:** tracker18 runs only code in its own copy, and imports nothing from tracker17's copy. A
-  change to tracker17's code never changes tracker18's behaviour. *(traces to: SDD § 9 TO-5)*
-  *(awaiting the owner: `fdr_open_issues.md` § 2.2; why, RN-13)*
+  change to tracker17's code never changes tracker18's behaviour. PD-20 binds what tracker18 imports
+  and runs as part of itself. Starting tracker17 as a separate program beside tracker18, as R-133 and
+  R-135 require and SRS § 8 AC-22 checks, does not breach it. *(traces to: SDD § 9 TO-5; SRS § 8
+  AC-22)* *(confirmed with an addition: `products/tracker18/docs/trail/fdr/cycle-1.md` § 2.2; why, RN-13)*
 - **PD-21:** The display choices belong to the tracker, not to a browser. They are kept with the rest
   of the saved data, so setting the saved data aside resets them (R-137). *(traces to: SRS § 6 DR-7;
   SDD § 9 TO-4)*
@@ -375,6 +386,8 @@ means two things (RN-5).
 | The operator picks a theme, and the save fails | The theme stays as it was, and the page says the action failed. | R-18, R-107 |
 | The operator types an emoji in a task title | The emoji may be drawn in one of the machine's fonts. Every other character of the title is drawn in a shipped family. | R-181, R-183 |
 | A project summary counts 7 open tasks | The number 7 is written on the page beside its drawn tower. | R-151 |
+| The operator opens the instructions' test section to run the suite on Linux | It gives the rule for which Linux systems the end-to-end tests run on, the list with the date it was read, and the pages of the three browsers' vendors. It says the browsers install through the package manager with administrator rights, and that the tracker and the test command need none. | R-200, R-201 |
+| The machine runs Linux on arm64. As read on 2026-11-17, Microsoft publishes no Edge for Linux on arm64 | That Linux is not on the list R-200 names. The tracker runs there, and so do the tests that drive no browser. | R-200, PD-8 |
 
 ---
 
@@ -387,7 +400,8 @@ means two things (RN-5).
   tracker17's PRD at version 9, SRS at version 8 and SDD at version 23, the versions tracker18 pins.
   So its rules are the behaviour of exactly the requirements tracker18 carries. A copy here would be a
   second statement of each rule that could drift from tracker17's. No input names tracker17's FDR,
-  so the pin is the owner's call (`fdr_open_issues.md` § 2.1). *(re: every carried entry, PD-5;
+  so the pin was the owner's call, and the owner confirmed it (`products/tracker18/docs/trail/fdr/cycle-1.md`
+  § 2.1). *(re: every carried entry, PD-5;
   source: PRD § Core Features; SRS § 3.1; SDD § 4)*
 - **RN-2:** *(added)* Inside a carried entry, an `R-n`, `PD-n` or `OOS-n` ID names this document's
   entry, and a trace tag names tracker17's own documents. *Because* a carried rule such as R-25 or
@@ -399,16 +413,17 @@ means two things (RN-5).
   does not keep. R-121 to R-123 realize tracker17's SRS FR-41, the README's naming of tracker17's two
   purposes, which tracker18's SRS does not carry (SRS § 3.1, its RN-2). R-119 is the Linux step that
   installs the browser tracker17's tests fetch. tracker18's tests drive the machine's installed
-  browsers instead (SDD § 4 RT-4). R-120 names the Linux systems that fetched browser supports, and
-  `fdr_open_issues.md` § 2.3 asks what stands in its place. *(re: R-119 to R-123, PD-8; source: SRS
-  § 3.1; SDD § 4 RT-4)*
+  browsers instead (SDD § 4 RT-4). R-120 names the Linux systems that fetched browser supports. R-200
+  stands in R-120's place, and R-201 in R-119's, from tracker18's own SDD § 4 RT-4 (RN-16). *(re:
+  R-119 to R-123, R-200, R-201, PD-8; source: SRS § 3.1; SDD § 4 RT-4)*
 - **RN-4:** *(added)* R-11 and PD-8 are restated, and R-136 to R-141 added, for the test suite's new
   set-up. *Because* tracker18's SDD § 4 RT-4 replaces tracker17's fetched browser with the machine's
-  four installed releases and a driver per browser. tracker17's SDD § 4 RT-3, which tracker18 carries,
-  says the end-to-end suite runs on fewer Linux systems than the tracker, "and RT-4 says which".
-  tracker18's restated RT-4 names no Linux system. So that carried sentence points at nothing, which
-  is a gap in the SDD for its owner, the CTO (`fdr_open_issues.md` § 2.3). *(re: R-11, R-136 to
-  R-141, PD-8; source: SDD § 4 RT-4; tracker17's SDD § 4 RT-3)*
+  four installed releases and a driver per browser. At the SDD's version 2, RT-3 was carried from
+  tracker17's and said the end-to-end suite runs on fewer Linux systems than the tracker, "and RT-4
+  says which", while tracker18's restated RT-4 named no Linux system. The owner confirmed that this
+  document names no Linux list until the SDD gives one (`products/tracker18/docs/trail/fdr/cycle-1.md` § 2.3).
+  The SDD gives one from its version 3, and RN-16 says what that moved here. *(re: R-11, R-136 to
+  R-141, PD-8; source: SDD § 4 RT-3, RT-4; tracker17's SDD § 4 RT-3)*
 - **RN-5:** *(added)* New entries start at R-132, PD-17 and OOS-18, and review notes start at RN-1.
   *Because* the carried entries hold R-1 to R-131, PD-1 to PD-16 and OOS-1 to OOS-17, and an ID never
   names two things. tracker17's review notes are not carried, so this document's notes cannot collide
@@ -455,7 +470,10 @@ means two things (RN-5).
   never costs a person the product", in the form FR-47, FR-54 and NFR-16 make testable. It promises
   nothing about a browser with scripts turned off, which SDD § 11 R-8 declines to promise. PD-20 is
   SDD § 9 TO-5, which rules out a package both products import. As a product decision it binds every
-  later change, so it awaits the owner (`fdr_open_issues.md` § 2.2). *(re: PD-19, PD-20)*
+  later change. The owner confirmed it with one addition: it covers what tracker18 imports and runs
+  as part of itself, and not starting tracker17 as a separate program beside it, which R-133, R-135
+  and SRS § 8 AC-22 need (`products/tracker18/docs/trail/fdr/cycle-1.md` § 2.2). It is the promise for code
+  that PD-5 makes for tracker17's documents. *(re: PD-19, PD-20)*
 - **RN-14:** *(added)* Open questions left in the inputs move no rule. *Because* the SRS's two Open
   Questions are settled by the SDD: Selenium drives the released browsers (SDD § 4 RT-4), and the
   pages are UXD § 6's (SDD § 4 TS-7). The SDD's four Open Questions are facts the first build reads: a
@@ -475,9 +493,34 @@ means two things (RN-5).
   - SDD § 4 SF-1 to SF-3, MO-1 to MO-5, DC-1 to DC-4, FT-1, FT-2, SEC-3 and TS-1 to TS-7 are
     mechanisms. The behaviour each serves is the rule that cites its SRS source. RT-5's address value
     stays the SDD's, and R-132 states only that it differs from tracker17's.
-  - SDD § 9 TO-1, TO-3, TO-7 and TO-8 change nothing an operator sees. TO-2 lands as R-171 and
-    OOS-25, TO-4 as PD-21, TO-5 as PD-20, and TO-6 as R-151.
+  - SDD § 9 TO-1, TO-7 and TO-8 change nothing an operator sees, and nor does TO-3 apart from its
+    Linux bound, which lands as R-200 and PD-8. TO-2 lands as R-171 and OOS-25, TO-4 as PD-21, TO-5
+    as PD-20, and TO-6 as R-151.
+  - SDD § 11 R-10, Linux named as supported with no Linux run of the suite, is a risk the SDD
+    carries. PD-8's "checked on macOS only" states what an operator is told about it.
   - SDD § 12's downstream boundaries, no ADR (Architecture Decision Record) and no call on Behave,
     are the Principal Architect's.
   - PRD § Risks are carried where they bear: behaviour drift by every rule here, contrast and zoom
     by R-198, stutter by OOS-23, and readability by carried PD-14.
+- **RN-16:** *(added)* R-200 and R-201 are added, and PD-8 restated, from the SDD at version 3.
+  *Because* that version restates § 4 RT-3 under its own ID, and its RT-4 now says on which Linux the
+  end-to-end suite runs: where the vendors publish Chrome, Edge and Firefox for Linux, a bound that
+  moves on the vendors' schedule. RT-4 has the instructions give that rule, the list with the date
+  it was read and the three vendors' pages. It also has them say that the browsers install through
+  the package manager, which asks for administrator rights, and that the tracker and the suite's
+  command need none. The owner's answer to § 2.3 said that once the SDD names a list, a later run of
+  this document adds the rule (`products/tracker18/docs/trail/fdr/cycle-1.md` § 2.3). § 2.4 of the same file,
+  raised by a `companion-self-answer` run in the CTO's seat, asked for that rule in the shape of
+  tracker17's R-120 and carries no answer. The SDD now states the rule, so it is derived from the SDD
+  here rather than left for an answer. R-200 names no system, because the dated list is the SDD's and
+  moves when the vendors' pages do; the Examples carry the arm64 case as read on 2026-11-17. PD-8's
+  "the tests that drive no browser still run" follows SDD § 4 TS-1, where a browser that is not
+  installed fails its own leg, and repeats tracker17's PD-8. This revision follows a change in an
+  upstream document: PD-8's trace now names the SDD's own RT-3, RN-3, RN-4 and RN-15 follow it, and
+  nothing else moved. *(re: R-200, R-201, PD-8, RN-3, RN-4, RN-15, Examples; source: SDD § 4 RT-3,
+  RT-4, TS-1; § 9 TO-3; § 11 R-10; SDD RN-21)*
+- **RN-17:** *(added)* This revision removes the companion and sets Status to Settled. *Because* the
+  owner's answers settle § 2.1 to § 2.3, and § 2.4 is settled from the SDD at version 3 under the
+  owner's answer to § 2.3 (RN-16). Nothing else was raised. The answered companion is kept whole at
+  `products/tracker18/docs/trail/fdr/cycle-1.md`, and its absence beside this document is the done
+  signal. *(re: the header)*
