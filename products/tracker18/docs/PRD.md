@@ -1,8 +1,8 @@
 # PRD — tracker18
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CPO
-**Version:** 2 — the pause control covers every motion that runs past five seconds, the focused text field's beam included; the theme follows the machine's setting until the operator picks one; tracker18 opens at a browser address of its own; the automated checks run in all four supported browsers, and the network-off run also checks the fonts and that nothing loads from outside the machine; where the design system shows a move or a screen tracker17 does not have, tracker18 leaves it out. At 1: tracker17's task tracker kept whole, with a new surface built on the tracker18 design system, a control that pauses motion, and the fonts shipped with the product.
+**Version:** 3 — the breathing border is on overdue tasks: it starts on the day a task becomes overdue, stops when the task is done or cancelled, and holds still, with the word "Overdue" on the card, while motion is paused or reduced. At 2: the pause control covers every motion that runs past five seconds, the focused text field's beam included; the theme follows the machine's setting until the operator picks one; tracker18 opens at a browser address of its own; the automated checks run in all four supported browsers, and the network-off run also checks the fonts and that nothing loads from outside the machine; where the design system shows a move or a screen tracker17 does not have, tracker18 leaves it out. At 1: tracker17's task tracker kept whole, with a new surface built on the tracker18 design system, a control that pauses motion, and the fonts shipped with the product.
 
 This document says what tracker18 is, who it is for, and what counts as done. Paths in it are
 written from the instance root.
@@ -151,7 +151,7 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
   *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.10)*, and the breathing border on
   overdue tasks *(changed — the setup answer put this loop on critical tasks; verified:
   `system/projects/tracker18/material/tracker18-design-system/components/TaskSlab/README.md`, its
-  overdue line; awaiting the owner: `products/tracker18/docs/PRD_open_issues.md` § 2.1)*. So does the
+  overdue line; confirmed: `products/tracker18/docs/trail/prd/cycle-3.md` § 2.1)*. So does the
   beam that keeps turning round a text field while it has focus *(added — not in the input; verified:
   `system/projects/tracker18/material/tracker18-design-system/components/Field/README.md`, its focus
   line; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.4)*. A visible control pauses
@@ -161,6 +161,11 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
   seconds still play while paused, such as a task travelling to its new status. The pause stays in
   effect until the operator turns motion back on, including after the tracker is stopped and started
   again. *(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.4)*
+  The breathing border follows tracker17's overdue rule, which tracker18 keeps. It starts on the day
+  a task becomes overdue, and it stops when the task is `done` or `cancelled`, even if its due date
+  has passed. While motion is paused, or when the machine asks for reduced motion, the border holds
+  still in the design system's overdue colour, and the word "Overdue" stays on the card.
+  *(confirmed: `products/tracker18/docs/trail/prd/cycle-3.md` § 2.1)*
 - **Two themes.** tracker18 offers both themes the design system carries, Night and Day. Until the
   operator picks one, it follows the machine's light or dark setting, including when that setting
   changes. Once the operator picks, their pick holds, even if the machine's setting changes later, and
@@ -313,5 +318,4 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
 
 ## Open Questions
 
-None. The one choice still awaiting the owner, which tasks carry the breathing border, is marked
-where it appears, and listed in `products/tracker18/docs/PRD_open_issues.md`.
+None.
