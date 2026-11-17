@@ -1,6 +1,6 @@
 # ADR-0001: Carry tracker17's accepted decisions and its constraint set into tracker18 by reference, under pins
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-11-17
 
 ## Context
@@ -24,7 +24,8 @@ tracker18's decision log and constraint set carry tracker17's by reference, and 
 only what tracker18 changes or adds.
 
 **The records.** tracker17's accepted records bind tracker18, reading "tracker17" as "tracker18", as
-they stand in `products/tracker17/docs/adr/` on 2026-11-17. Seven carry whole: tracker17's ADR-0004,
+they stand in `products/tracker17/docs/adr/` at commit `da7d9b4`, of 2026-11-06, the last commit to
+touch that directory before this record was written. Seven carry whole: tracker17's ADR-0004,
 ADR-0007, ADR-0008, ADR-0009, ADR-0014, ADR-0015 and ADR-0016. Three carry with a part that a tracker18 record
 stands in place of, and that part does not bind tracker18:
 
@@ -50,10 +51,13 @@ Its header states the carry rule.
 `ADR-n` written alone names tracker18's own record. Inside a carried entry of the constraint set, a
 `QC-n` names tracker18's entry of that ID, as the FDR's carry rule has its `R-n` IDs land in the FDR.
 Every trace tag, review note, trail path, commit and measured result inside a carried entry or record
-is tracker17's own, as the FDR's carry has its trace tags name tracker17's documents.
+is tracker17's own, as the FDR's carry has its trace tags name tracker17's documents. So is a
+browser or a library that a carried entry names as the one its end-to-end check drives: that name
+records what tracker17's check ran on, and tracker18's end-to-end layer is ADR-0005's.
 
-**The pin.** A later change to tracker17's log or constraint set reaches tracker18 only when one of
-tracker18's records or its constraint set says so. tracker17 is finished, so the pin is expected to
+**The pin.** tracker17's log binds as it stands at `da7d9b4`, and its constraint set as it stands at
+version 33. A later change to either reaches tracker18 only when one of tracker18's records or its
+constraint set says so. tracker17 is finished, so the pin is expected to
 hold.
 
 ## Alternatives ruled out
@@ -104,12 +108,14 @@ own files, and tracker17 is kept as a finished record (PRD § Assumptions).
 - `products/tracker18/docs/SRS.md` § 3.1; § 7 C-5; SRS Review Notes RN-1.
 - `products/tracker18/docs/fdr.md` § *What tracker18 carries from tracker17's FDR*; FDR Review Notes
   RN-1, RN-2.
-- `products/tracker17/docs/adr/README.md`, as it stood on 2026-11-17, and
-  `products/tracker17/docs/nfdr.md` at version 33.
-- **Reconstructed.** No upstream document names tracker17's decision log or constraint set as
-  carried. The carry is this record's reading of the chain's carry, applied to the two records the
-  Principal Architect owns. It reaches the owner as a choice to confirm in
-  `products/tracker18/docs/architecture_open_issues.md` § 2.1.
+- `products/tracker17/docs/adr/README.md` at commit `da7d9b4`, and `products/tracker17/docs/nfdr.md`
+  at version 33.
+- **Reconstructed, then confirmed.** No upstream document names tracker17's decision log or
+  constraint set as carried. The carry is this record's reading of the chain's carry, applied to the
+  two records the Principal Architect owns. The owner's seat confirmed it with two additions, the pin
+  to `da7d9b4` and the sentence on a carried check's browser or library, both folded in above
+  (`products/tracker18/docs/trail/architecture/cycle-1.md` § 2.1; the reasoning in
+  `products/tracker18/docs/trail/architecture/self_answer-1.md` § 2.1).
 
 ## Binds
 

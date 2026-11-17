@@ -16,9 +16,9 @@
 
 | # | Title | Status | Date |
 |---|---|---|---|
-| [ADR-0001](0001-carry-tracker17s-decisions-and-constraints-by-reference.md) | Carry tracker17's accepted decisions and its constraint set into tracker18 by reference, under pins | Proposed | 2026-11-17 |
+| [ADR-0001](0001-carry-tracker17s-decisions-and-constraints-by-reference.md) | Carry tracker17's accepted decisions and its constraint set into tracker18 by reference, under pins | Accepted | 2026-11-17 |
 | [ADR-0002](0002-keep-tracker17s-core-and-pages-and-add-the-surface-as-a-sixth-part.md) | Keep tracker17's rule core and whole pages, and add the surface as a sixth part that nothing imports | Accepted | 2026-11-17 |
-| [ADR-0003](0003-run-one-bounded-script-in-every-page.md) | Run one script in every page, bounded to eight jobs, with every page whole without it | Proposed | 2026-11-17 |
+| [ADR-0003](0003-run-one-bounded-script-in-every-page.md) | Run one script in every page, bounded to eight jobs, with every page whole without it | Accepted | 2026-11-17 |
 | [ADR-0004](0004-draw-the-travel-as-a-cross-document-view-transition.md) | Draw the travel and the theme change as cross-document view transitions, with the reduced-motion form where a browser draws none | Accepted | 2026-11-17 |
 | [ADR-0005](0005-drive-the-four-released-browsers-through-webdriver-with-selenium.md) | Drive the four released browsers through WebDriver with Selenium, fetching their drivers once per machine and never during a run | Proposed | 2026-11-17 |
 | [ADR-0006](0006-keep-the-display-choices-in-the-saved-state-and-on-the-root-element.md) | Keep the display choices as two fields of the one saved state, carried onto each page's root element, and let an unpicked theme follow the machine in CSS | Accepted | 2026-11-17 |

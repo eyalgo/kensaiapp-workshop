@@ -2,8 +2,8 @@
 
 **Status:** Draft
 **Owner:** Principal Architect
-**Version:** 1 — first authoring. It carries tracker17's constraint set at version 33 by reference (ADR-0001), restates the nine entries tracker18 changes (QC-1, QC-7, QC-11, QC-23, QC-27, QC-34, QC-39, QC-40, QC-46), and adds QC-65 to QC-85 for the surface: its files and values, the one script and what it may reach, the fonts and their licences, the display choices on the root, the view transitions, the four-browser end-to-end layer, and the page for unreadable saved data. The Behave call is `behave`, reached through the browser. Four items wait for the owner in the companion.
-**Inputs read:** SRS Settled (version 3) · SDD Settled (version 3; no `SDD_open_issues.md` beside it when read) · FDR Settled (version 2; no `fdr_open_issues.md` beside it when read) · PRD Settled (version 3; § Core Features, § Data & Privacy and § Risks read) · UXD Settled (version 2; its headings read) · DESIGN Settled (version 4; its header and headings read) · CONTENT Settled (version 2; its header and headings read) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · project card no Status line (its `Languages:` line still reads `<blank>`) · tracker17 NFDR Settled (version 33; §§ 1–10 read, its Review Notes not) · tracker17 decision log no Status line (its index; ADR-0001 and ADR-0003 in full, ADR-0013 in part, and the dependence lines of the other carried records)
+**Version:** 2 — three of the first companion's four items folded in (`products/tracker18/docs/trail/architecture/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/architecture/self_answer-1.md`). The carry is confirmed (§ 2.1): tracker17's log is pinned to commit `da7d9b4` as well as its date, and the carry rule now says that a browser or library a carried check names as the one it drives is tracker17's, which settles the carried QC-63's Chromium line. No Node gate for `motion.js` is confirmed (§ 2.2), and QC-84 and § 9 now name the departing-mark test as the one check that fails when the script does not parse. `behave` through the browser is confirmed (§ 2.3), and § 9 is corrected: once the card reads `behave`, the chain's QA step writes scenarios and the close runs them before every seal. ADR-0001 and ADR-0003 are accepted. One item, the gate tool's missing Selenium driver cache, still waits for the owner (RN-11). At 1: first authoring. It carries tracker17's constraint set at version 33 by reference (ADR-0001), restates the nine entries tracker18 changes (QC-1, QC-7, QC-11, QC-23, QC-27, QC-34, QC-39, QC-40, QC-46), and adds QC-65 to QC-85 for the surface: its files and values, the one script and what it may reach, the fonts and their licences, the display choices on the root, the view transitions, the four-browser end-to-end layer, and the page for unreadable saved data. The Behave call is `behave`, reached through the browser. Four items wait for the owner in the companion.
+**Inputs read:** SRS Settled (version 3) · SDD Settled (version 3; no `SDD_open_issues.md` beside it when read) · FDR Settled (version 2; no `fdr_open_issues.md` beside it when read) · PRD Settled (version 3; § Core Features, § Data & Privacy and § Risks read) · UXD Settled (version 2; its headings read) · DESIGN Settled (version 4; its header and headings read) · CONTENT Settled (version 2; its header and headings read) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · project card no Status line (its `Languages:` line still reads `<blank>`) · tracker17 NFDR Settled (version 33; §§ 1–10 read, its Review Notes not) · tracker17 decision log no Status line (at commit `da7d9b4`; its index; ADR-0001 and ADR-0003 in full, ADR-0013 in part, and the dependence lines of the other carried records) · architecture trail cycle 1 and self-answer report 1 (an answered round, no Status line; read at version 2) · tracker17 NFDR QC-63 in full (read at version 2, for the carry rule's browser sentence)
 
 > The NFDR is the product's **standing obligations, consolidated and verifiable**: every quality
 > constraint a change is checked against, derived from the SRS, the SDD, the FDR and the ADR — never
@@ -36,13 +36,17 @@ the same ID. Where this document restates an entry, its text governs. Inside a c
 - every trace tag, `ADR-n`, review note, trail path, commit and measured result is tracker17's own,
   and records where the obligation came from and when it was met in tracker17. It is not evidence
   that tracker18 meets it. A carried entry is met in tracker18 once the slice that copies its module
-  has landed and its check passes there.
+  has landed and its check passes there;
+- a browser or a library that a carried entry names as the one its end-to-end check drives is
+  tracker17's measured result too. tracker18's layer 5 is § 9's: the four released browsers, through
+  Selenium (ADR-0005). tracker17's QC-63 is the case found: its "Chromium 158.0.8127.18 under
+  `playwright==1.65.1`" says what tracker17's history tests ran on, and binds nothing here.
 
 The carried entries are QC-2 to QC-6, QC-8 to QC-10, QC-12 to QC-22, QC-24 to QC-26, QC-28 to
 QC-33, QC-35 to QC-38, QC-41 to QC-45, QC-47 to QC-64. tracker17's NFDR § 2's trust boundaries B-1
 to B-3, § 3's declaration and § 4's opening paragraph carry with them; § 2 below restates B-4. A
-later change to tracker17's NFDR reaches tracker18 only when this document says so (ADR-0001). New
-entries start at QC-65.
+later change to tracker17's NFDR, or to its decision log after commit `da7d9b4`, reaches tracker18
+only when this document or one of its records says so (ADR-0001). New entries start at QC-65.
 
 ---
 
@@ -162,8 +166,11 @@ entries start at QC-65.
   has landed; layer 5, `slab-travel`'s tests: in Chrome, Edge and Safari a second move pressed during
   the travel is saved (SRS AC-29), and in every browser a pointer press on a move button leaves the
   pressed slab the only element carrying the departing mark (SDD § 6 S-2, the command half); and the
-  Firefox leg of the same tests, which finds the slab in its new lane with the same words *(traces
-  to: ADR-0004; ADR-0003; SDD § 4 MO-4, MO-5; § 11 R-1, R-2; SRS FR-55, NFR-16)*
+  Firefox leg of the same tests, which finds the slab in its new lane with the same words. The
+  departing-mark test is also the one check that fails when `motion.js` does not parse (§ 9;
+  ADR-0003), so a change that drops it or narrows it to fewer browsers removes that catch, and its
+  `development-design` review says so *(traces to: ADR-0004; ADR-0003; SDD § 4 MO-4, MO-5; § 11
+  R-1, R-2; SRS FR-55, NFR-16; `products/tracker18/docs/trail/architecture/cycle-1.md` § 2.2)*
 - **QC-85:** A page carries the saved display choices on its root element: `data-theme` only when a
   theme is picked, with `night` or `day`, and `data-motion="paused"` only when motion is paused.
   With no `data-theme`, the stylesheet takes Day's tokens under `prefers-color-scheme: light` and
@@ -454,12 +461,22 @@ names on the doctrine's seven.
   run it, and its rules at layer 6 (QC-71, QC-73, QC-77). The packet's layer 4 asks a product with a
   UI to name its component-test tool here: tracker18's component is the page, which Python builds
   and layer 4 tests in pytest, and none is named for JavaScript. The packet's two gates, `node --check`
-  and `node --test`, are not installed (ADR-0003; see RN-10).
-- **Layers 6 and 7 are QA-owned.** QA is not a step in this product's chain. Until it is, layer 6 is
-  written as plain pytest under `tests/architecture/` with the change that first builds what it
-  checks, and every walk fails when the directory or file it reads holds nothing. Layer 7 has no
-  producer: no stage writes scenarios and no `Test command:` runs them, so a failing scenario fails no
-  gate. SRS § 8's criteria are verified by the tests SDD § 6's slices name at layers 1 to 5, and by
+  and `node --test`, are not installed (ADR-0003; see RN-10). A `motion.js` that does not parse
+  leaves every page whole, so most tests still pass: what fails is QC-84's departing-mark test, the
+  one test that relies on the script in every browser. It reports a missing mark, not a line number.
+  While the companion's § 1.1 is open, the Chrome, Edge and Firefox legs are expected to fail under
+  the gate tool before they start, so there only the Safari leg could catch a parse error, and
+  whether Safari's leg runs under the gate's empty home has not been measured.
+- **Layers 6 and 7 are QA-owned.** Layer 7 has a producer and a gate once the project card reads
+  `**Behave:** behave`, which the line below makes it owe. The chain's QA step writes and commits a
+  change's scenarios under `.behave/` for every change whose spec reads `**Behaviour:** changing`,
+  and the close runs every scenario under `.behave/`, with `uv run --locked behave`, before the
+  change's seal. It stops the change on any status but `passed`, on a report naming no scenario, and
+  on no report at all (`<CORE>/doctrine/flow/development_flow.md`, Stage 1a and the close). A Behave
+  pass therefore gates every seal, and still says nothing about the four-browser bar, which only
+  layer 5 holds. QA's step writes no layer 6: layer 6 is written as plain pytest under
+  `tests/architecture/` with the change that first builds what it checks, and every walk fails when
+  the directory or file it reads holds nothing. SRS § 8's criteria are verified by the tests SDD § 6's slices name at layers 1 to 5, and by
   the owner's run-throughs and inspections for AC-1, AC-5, AC-17, AC-22, AC-24, AC-30, AC-32 and
   AC-33.
 - **Layer 5 runs on fewer systems than the rest.** On macOS it runs where the four browsers are
@@ -491,6 +508,10 @@ browser is its only interface (SRS § 5.1), and most of what tracker18 adds — 
 pause, the themes, the fonts, a press during a travel — shows only in a page a browser runs. The
 starter's browser way in drives headless Chromium through Playwright, not a released browser, so a
 Behave scenario is no evidence for SRS NFR-11's four-browser bar, which layer 5 holds (see RN-6).
+That Chromium is a fifth browser beside the four, and `uv.lock` does not carry it: it is installed
+once on each machine with `uv run --locked playwright install chromium`, run from inside `.behave/`,
+and until it is, a browser scenario fails (`<CORE>/templates/behave-starter/README.md` § *Install
+the browser once*). B-4 and QC-40 already cover the build it installs.
 
 **Behave way in:** browser
 
@@ -509,7 +530,9 @@ the last column means the green suite that `development-implementation`,
 `development-code-integrity` and the step that seals a change each end on, run with the project
 card's `Test command:`. Read from the product root, that runs both suites, `pytest tests/` and
 `pytest tests/e2e/`, the second in each of the four browsers. A row for a carried entry is carried
-with it; its command is read in tracker18's product root.
+with it; its command is read in tracker18's product root. The Behave scenarios of layer 7 are no
+row's, because no entry here is verified by them: the close runs them before every seal, as § 9
+says.
 
 | QC | Check | Command / layer | Runs over | Gated at |
 |---|---|---|---|---|
@@ -604,8 +627,12 @@ QC-12, QC-25, QC-26, QC-27, QC-40, QC-41, QC-60 and QC-74 are review gates and h
   the carry rule — *because* ADR-0001 records the carry, which follows the SRS's, the SDD's and the
   FDR's own (SRS RN-1; SDD RN-1; FDR RN-1). The rule differs from the FDR's in one place: inside a
   carried entry, an `ADR-n` names tracker17's record, because tracker18's log is numbered from
-  ADR-0001 by its own skill and the two logs' numbers mean different decisions. It is a choice the
-  owner confirms in the companion's § 2.1. *(re: the header; every carried entry)*
+  ADR-0001 by its own skill and the two logs' numbers mean different decisions. The owner's seat
+  confirmed the carry, and at version 2 its two additions are folded in: tracker17's log is pinned
+  to commit `da7d9b4` as well as its date, and the carry rule's last bullet reads a carried check's
+  browser or library as tracker17's, which tracker17's QC-63 needed and restating QC-63 alone would
+  not cover for a later case (`products/tracker18/docs/trail/architecture/cycle-1.md` § 2.1). *(re:
+  the header; every carried entry)*
 - **RN-2:** This run read inputs beyond the three the skill names first, and says which so the next
   run can reproduce it: tracker17's NFDR and decision log, because the SDD carries the design they
   record (SDD RN-2 read them too); `<CORE>/doctrine/engineering/quality_defaults.md`'s headings and
@@ -651,8 +678,12 @@ QC-12, QC-25, QC-26, QC-27, QC-40, QC-41, QC-60 and QC-74 are review gates and h
   `browser` for the reason tracker17's is, and more strongly: what tracker18 adds shows only in a
   browser. The starter's browser way in drives Playwright's headless Chromium, which is the kind of
   engine build SRS NFR-11 and ADR-0005 turned down for the end-to-end layer. Layer 7 is not layer 5,
-  so the pick breaks no requirement, but a reader could take a Behave pass for a browser pass. That
-  reaches the owner in the companion's § 2.3. *(re: § 9, the two Behave lines)*
+  so the pick breaks no requirement, but a reader could take a Behave pass for a browser pass. The
+  owner's seat confirmed the call and the pick, with one correction folded in at version 2: § 9 had
+  said layer 7 fails no gate, which is false once the card reads `behave`, because the chain's QA
+  step and its close then run scenarios before every seal. § 9 now says so, and names the Chromium
+  install the starter needs (`products/tracker18/docs/trail/architecture/cycle-1.md` § 2.3). *(re:
+  § 9, the two Behave lines and the layers 6 and 7 bullet)*
 - **RN-7:** Three upstream decisions earn no record and no entry of their own. SDD § 9 TO-6, a tower's
   height as a class per percent, and TO-7, the fonts unconverted, each fail the reversal gate: TO-6
   undoes with one allowance in the page policy and TO-7 with a conversion step. Their obligations
@@ -670,10 +701,24 @@ QC-12, QC-25, QC-26, QC-27, QC-40, QC-41, QC-60 and QC-74 are review gates and h
 - **RN-9:** The project card still reads `Languages: <blank>`, its `Behave:` line still carries both
   forms, and its `Test command:` names `pytest tests/` from the change worktree's root, where an
   internal product prefixes its product path. Each is the `product-card` step's to write after this
-  run, as SDD § 3 and RN-6 already say of the languages; this document edits no card. *(re: § 9,
-  § 10)*
+  run, as SDD § 3 and RN-6 already say of the languages; this document edits no card. With the Behave call
+  confirmed (`products/tracker18/docs/trail/architecture/cycle-1.md` § 2.3), the `Behave:` line is
+  owed `behave`. Until it reads that, a launch that names tracker18
+  and is not a definition run stops at its start check. *(re: § 9, § 10)*
 - **RN-10:** § 9 records that `motion.js` has no Node gate — *because* ADR-0003 reads the SDD's test
   layers and pins as leaving Node out, and the JavaScript packet's runtime cannot reach a browser
-  script's behaviour. The SDD never states it, so it is reconstructed, and the CTO confirms or
-  overrides it in the companion's § 2.2. If overridden, `node --check web/surface/motion.js` joins
-  § 10 as a suite row and Node joins the suite's prerequisites. *(re: § 9; ADR-0003)*
+  script's behaviour. The SDD never states it, so it is reconstructed. The CTO's lane was answered in the
+  owner's seat: confirmed, with one addition folded in at version 2. The parse catch is named: QC-84's
+  departing-mark test, the one test that relies on the script in every browser, and QC-84's tail and
+  § 9 say a change that drops or narrows it removes the catch
+  (`products/tracker18/docs/trail/architecture/cycle-1.md` § 2.2). The SDD does not change. *(re:
+  § 9; QC-84; ADR-0003)*
+- **RN-11:** Version 2 folds three answers and leaves one item open — *because* the owner's seat
+  answered §§ 2.1 to 2.3 of the first companion and left § 1.1, the gate tool's missing Selenium
+  driver cache, for the owner: every way out of it lands in shared core, the SDD or the SRS, not here
+  (`products/tracker18/docs/trail/architecture/self_answer-1.md` § 1.1). Every fold traces to that
+  round's trail, `products/tracker18/docs/trail/architecture/cycle-1.md`. ADR-0001 and ADR-0003 move
+  to Accepted, because nothing about them is still open. ADR-0005 stays Proposed, because § 1.1 lands
+  in it. RN-8 and § 9's bullet on what layer 5 reads of the machine stand as written. Nothing
+  untouched by an answer was re-derived. This document stays Draft while the companion is on disk.
+  *(re: the header; ADR-0001, ADR-0003, ADR-0005)*

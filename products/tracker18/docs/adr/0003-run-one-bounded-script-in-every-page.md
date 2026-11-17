@@ -1,6 +1,6 @@
 # ADR-0003: Run one script in every page, bounded to eight jobs, with every page whole without it
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-11-17
 
 ## Context
@@ -44,7 +44,7 @@ The page policy allows that one file and nothing inline (SDD § 4 SEC-3).
 
 The script is checked in the browsers that run it, at the end-to-end layer, and by walks over its
 text at layer 6. No JavaScript runtime is installed for it: it has no Node parse gate and no
-`node:test` suite. **This half is reconstructed** — see *Traces to*.
+`node:test` suite. **This half is reconstructed, and confirmed** — see *Traces to*.
 
 ## Alternatives ruled out
 
@@ -64,8 +64,12 @@ text at layer 6. No JavaScript runtime is installed for it: it has no Node parse
   § The two gates). It lost, in this record's reading, because the packet's own runtime is Node with
   "no browser runtime in scope" (`toolchain.md` § Runtime), so a Node test cannot reach what the
   script does in a page. It would add Node to the suite's prerequisites, which SDD § 4 RT-4 does
-  not list. And the browsers parse the script on every end-to-end run in four engines, so a parse
-  error fails every test that relies on one of its jobs.
+  not list. For `node --test` that settles it. For `node --check` it holds through one path only:
+  a script that does not parse never runs, and by this record's design every page is whole without
+  it, so most end-to-end tests still pass. The parse error is caught by a test that relies on one of
+  the script's jobs in every browser, and the one that does so in all four, Firefox included, is
+  QC-84's test that a pointer press leaves the pressed slab the only element carrying the departing
+  mark (the eighth job).
 
 ## Consequences
 
@@ -75,7 +79,10 @@ whole without them, so UXD UX-I8 and UX-I9 hold by construction as they did in t
 Harder: the reader reads a second language, and a page can now change after it loads in the ways
 the eight jobs name. The policy that refused every script now allows one file (SDD § 9 TO-1). The
 script's rules — no request, no storage, no text, no focus — are held by walks over its source and
-by the end-to-end layer, not by a JavaScript gate. A syntax error is caught only by a browser.
+by the end-to-end layer, not by a JavaScript gate. A syntax error is caught only by a browser, and
+only through QC-84's departing-mark test: a change that drops or narrows that test removes the one
+check that fails when the script does not parse. The failure it reports is a missing mark, not a
+syntax error with a line number.
 
 Undoing it costs deleting `motion.js`, one line in the page policy, the three pointer-driven
 motions, the skip and the burst. The travel and the theme cross-fade then take their fallback form
@@ -94,12 +101,14 @@ browser the product supports.
 - `products/tracker18/docs/SDD.md` SDD Review Notes RN-3, RN-17, RN-18.
 - `products/tracker17/docs/adr/0003-no-script-in-any-page.md` — the record this one stands in place
   of for tracker18 (ADR-0001).
-- **Reconstructed:** that the script is held to no Node gate. The SDD names three test layers run
-  by pytest (§ 4 TS-1) and pins only pytest, ruff, mypy and `selenium` (§ 4 RT-4). It never names
-  Node, and never argues against the JavaScript packet's gates. The project card is to read
-  `Languages: Python, JavaScript` (SDD § 3, the units; RN-6), which puts the packet in force. That
-  half reaches the CTO as a choice to confirm in
-  `products/tracker18/docs/architecture_open_issues.md` § 2.2.
+- **Reconstructed, then confirmed:** that the script is held to no Node gate. The SDD names three
+  test layers run by pytest (§ 4 TS-1) and pins only pytest, ruff, mypy and `selenium` (§ 4 RT-4).
+  It never names Node, and never argues against the JavaScript packet's gates. The project card is
+  to read `Languages: Python, JavaScript` (SDD § 3, the units; RN-6), which puts the packet in force.
+  Confirmed with one addition, that QC-84's departing-mark test is the parse catch, folded in above
+  (`products/tracker18/docs/trail/architecture/cycle-1.md` § 2.2; the reasoning in
+  `products/tracker18/docs/trail/architecture/self_answer-1.md` § 2.2). Confirming reads the SDD as
+  it stands and changes nothing in it.
 
 ## Binds
 
