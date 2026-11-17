@@ -48,7 +48,13 @@ system's previews.
   needs a height limit and its own scroll area to keep text readable, which changes UX-S4's "one page,
   no pagination" in practice, and the sway moves the text. § Elevation & Depth, § Motion's sway row
   and RN-4 change.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with one addition. The pointer's turn never sets a slab's text
+  steeper than `tilt-rest`. A slab may turn toward the pointer, flatter or sideways, but its angle
+  away from flat never passes `tilt-rest`. The floor carries no text, so it may still turn the full
+  `tilt-reach` either way. Without this, a slab that "follows the pointer's turn" would set its text
+  at up to 19 degrees, because the design system's Stage preview moves its angle between 9 and 19.
+  § Typography ("never steeper") and § Do's and Don'ts forbid that. Reasoning:
+  `products/tracker18/docs/trail/design/self_answer-1.md` § 2.1.
 
 ### 2.2 Slabs carry no flare: forward moves are a quiet move button, and the cancel move is a danger button
 - **Drafted into DESIGN.md:** § Colors, flare's first rule; § Components, "The move buttons on a
@@ -62,7 +68,15 @@ system's previews.
 - **If overridden:** every forward move is a flare button, as in the previews. Then the add-task
   button is no longer the one lead control on a board, and § Colors needs a second rule for where
   flare may repeat. The cancel move's style is a separate question you can answer on its own.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** override: keep the first half as drafted. No slab carries flare, and every
+  move but the cancel move is `button-move`. Change the cancel move. At rest it is `button-move` too,
+  told apart by its word, and it fills with alarm only on hover and focus
+  (`button-move-cancel-hover`). The danger kind, `button-move-cancel`, goes on the confirming control
+  of the in-place confirmation that tracker17's UX-I2 asks for, which is the press that actually
+  cancels. The draft's reason, that the move cannot be undone, is true of a move to `done` as well. A
+  danger button at rest on every open slab would put alarm all over the board and weaken the overdue
+  border, the one alarm the operator must see at a glance. Reasoning:
+  `products/tracker18/docs/trail/design/self_answer-1.md` § 2.2.
 
 ### 2.3 State colours mean only their state: priority takes none, and the three uncoloured towers are ink-muted
 - **Drafted into DESIGN.md:** § Colors, "A state colour means its state, and nothing else". Priority
@@ -78,7 +92,9 @@ system's previews.
 - **If overridden:** for priority, high and critical take a colour. It cannot be a state colour or
   an accent under UX-F6's rule, so it would need a new token. For the towers, name the colour, and it
   is checked against the same rule.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm. Priority words stay `{colors.ink}`, bold for high and critical,
+  and the `todo`, `cancelled` and due-today towers take `{colors.ink-muted}`. Reasoning:
+  `products/tracker18/docs/trail/design/self_answer-1.md` § 2.3.
 
 ### 2.4 The display controls are last in the page's source and drawn at the right end of the header row
 - **Drafted into DESIGN.md:** § Layout, "The page". The pause and theme controls come last in the
@@ -95,7 +111,14 @@ system's previews.
 - **If overridden:** the controls sit at the end of the page, where they also sit in the source.
   Then on a long board they are out of view when the page opens, and UX-I14's "in view when the page
   opens" would need the UXD to change.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with one addition. "In view when the page opens" is met when a
+  page opens at its top. If the browser reopens a page at a scroll position it kept (Back, Forward or
+  reload), the controls are up with the header and come into view when the operator scrolls up. The
+  page does not force a scroll to the top, because UXD § 4 needs Back, Forward and reload to work as
+  the browser makes them. Also add `products/tracker18/docs/trail/uxd/cycle-1.md` § 2.3 to RN-8's
+  sources. That is the round that accepted focus crossing between lanes, and § 2.6, the one RN-8
+  cites, is about the display controls. Reasoning:
+  `products/tracker18/docs/trail/design/self_answer-1.md` § 2.4.
 
 ### 2.5 The ambient ground appears only in invitation panels, Not found and the unreadable-data page
 - **Drafted into DESIGN.md:** § Layout, "Where the ambient ground goes". It fills the glass panel of
@@ -111,7 +134,14 @@ system's previews.
   out from behind a form or a long list (UXD § 9), and the pause control stills it. The no-match
   state is the obvious candidate to add, and I left it out so that "nothing here yet" and "your
   filter matched nothing" look different.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with two additions. First, on Not found and the unreadable-data
+  page the lights fill the page below the header. The header's text, and the display controls on Not
+  found, stay on the plain ground, so the only text over the lights is text on glass (UX-A12).
+  Second, the project summary's empty state takes no ambient ground, though it invites a first task.
+  Its plate of towers is its content and already its one long motion. Also give the real reason the
+  design system's other suggested use, "behind a stage", is left out: a board is a long list with a
+  filter form on it (UXD § 9, and the design system's own "not behind a dense list or a form").
+  Reasoning: `products/tracker18/docs/trail/design/self_answer-1.md` § 2.5.
 
 ### 2.6 Four lanes side by side from a 1040px board width, one stacked column below
 - **Drafted into DESIGN.md:** § Layout, "The board". The board is one list of slabs in its sort,
@@ -126,7 +156,14 @@ system's previews.
   two-by-two layout puts `done` beside `todo` in reading position, which is why I did not draft it.
   Removing the shared row height needs a script to place slabs, which the SDD would have to
   carry.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with one addition. Every row inside a slab wraps, and nothing is
+  shrunk or cut off. At 1040px a lane is 242px, and a slab's inside is 210px. That does not hold its
+  moves on one row. A `todo` slab's "in-progress" and "cancelled" buttons come to about 240px. An
+  `in-progress` slab carries three moves, "done", "cancelled" and "todo", about 255px, where the
+  grounds counted two. So the move buttons wrap onto a further row, each kept 44px tall with its
+  whole word, and the attribute line wraps the same way. The breakpoint stays as drafted. Lanes wide
+  enough for three buttons would need a board of about 1,230px, more than a 1280px window gives at
+  100% zoom. Reasoning: `products/tracker18/docs/trail/design/self_answer-1.md` § 2.6.
 
 ## 3. Raised from downstream — an item from a seat that did not write the design language
 
