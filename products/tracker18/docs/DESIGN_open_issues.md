@@ -58,7 +58,7 @@ None.
   visible text beside it. `CONTENT.md` would then write one fixed label and name for the control,
   and move the state words elsewhere. UXD UX-A5 would need a re-read, because the name could no longer
   say what is in effect.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with two additions. (1) The control has three labels, not two. `CONTENT.md` § Message patterns, Display controls, also fixes "Motion reduced by your machine", shown when the machine asks for reduced motion and the saved setting is playing. That label takes the two bars, the same icon as "Motion playing", because a press on either one pauses, and the word tells the two apart. No label is cut off or shrunk, and the control takes the width its label needs. (2) Once the pressed state goes, only the label and the name change on a press. So the paragraph also says that the new label is announced as a status message without moving focus, and only once the setting is saved. A save that fails leaves the label as it was and shows UX-I5's message. This follows UX-A5 and `CONTENT.md` § Accessibility of text, and how it is built is the SDD's. Reasoning: `products/tracker18/docs/trail/design/self_answer-2.md` § 2.1.
 
 ## 3. Raised from downstream — an item from a seat that did not write the design language
 
