@@ -1,0 +1,679 @@
+# NFDR — tracker18
+
+**Status:** Draft
+**Owner:** Principal Architect
+**Version:** 1 — first authoring. It carries tracker17's constraint set at version 33 by reference (ADR-0001), restates the nine entries tracker18 changes (QC-1, QC-7, QC-11, QC-23, QC-27, QC-34, QC-39, QC-40, QC-46), and adds QC-65 to QC-85 for the surface: its files and values, the one script and what it may reach, the fonts and their licences, the display choices on the root, the view transitions, the four-browser end-to-end layer, and the page for unreadable saved data. The Behave call is `behave`, reached through the browser. Four items wait for the owner in the companion.
+**Inputs read:** SRS Settled (version 3) · SDD Settled (version 3; no `SDD_open_issues.md` beside it when read) · FDR Settled (version 2; no `fdr_open_issues.md` beside it when read) · PRD Settled (version 3; § Core Features, § Data & Privacy and § Risks read) · UXD Settled (version 2; its headings read) · DESIGN Settled (version 4; its header and headings read) · CONTENT Settled (version 2; its header and headings read) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · project card no Status line (its `Languages:` line still reads `<blank>`) · tracker17 NFDR Settled (version 33; §§ 1–10 read, its Review Notes not) · tracker17 decision log no Status line (its index; ADR-0001 and ADR-0003 in full, ADR-0013 in part, and the dependence lines of the other carried records)
+
+> The NFDR is the product's **standing obligations, consolidated and verifiable**: every quality
+> constraint a change is checked against, derived from the SRS, the SDD, the FDR and the ADR — never
+> invented here. It is updated in place with versioning (unlike the ADRs, which supersede).
+> **Every entry carries a stable typed ID** (`QC-n`, never reused or renumbered), **a
+> `verified by:` tail** naming the command, test layer, or review gate that fails when the
+> obligation is broken, and **an inline trace tag** naming the upstream fact it realizes
+> (`SRS NFR-n`/`C-n`, `SDD § 4`, an ADR record, or a doctrine default). An entry with no
+> nameable verification is not yet an entry. A conditional section that does not bind this product
+> is declared not applicable with the reason — never silently omitted. **`Inputs read:` names every
+> upstream document this revision read and the status it carried at the time** — an obligation
+> derived from a Draft source is still binding, and the line is how a later reader knows which ones
+> were.
+
+`SRS`, `SDD`, `FDR`, `PRD` and `UXD` below are `products/tracker18/docs/SRS.md`, `SDD.md`, `fdr.md`,
+`PRD.md` and `UXD.md`. `ADR-n` is the record of that number in `products/tracker18/docs/adr/`;
+tracker17's records are written "tracker17's ADR-n". Paths to code are relative to the product
+root, `products/tracker18/`. Test layers are `<CORE>/doctrine/engineering/testing_doctrine.md`'s,
+realized in § 9; "layer 6" is a plain pytest module under `tests/architecture/`, which
+`pytest tests/` runs.
+
+**What this document carries from tracker17's NFDR.** tracker18 meets every entry of
+`products/tracker17/docs/nfdr.md` at version 33, QC-1 to QC-64, reading "tracker17" as "tracker18"
+and `products/tracker17/` as `products/tracker18/`, except the entries this document restates under
+the same ID. Where this document restates an entry, its text governs. Inside a carried entry:
+
+- a `QC-n` names this document's entry of that ID;
+- a command, a test layer, a module path and a test name are read in tracker18's product root, where
+  the copied code holds them (ADR-0007);
+- every trace tag, `ADR-n`, review note, trail path, commit and measured result is tracker17's own,
+  and records where the obligation came from and when it was met in tracker17. It is not evidence
+  that tracker18 meets it. A carried entry is met in tracker18 once the slice that copies its module
+  has landed and its check passes there.
+
+The carried entries are QC-2 to QC-6, QC-8 to QC-10, QC-12 to QC-22, QC-24 to QC-26, QC-28 to
+QC-33, QC-35 to QC-38, QC-41 to QC-45, QC-47 to QC-64. tracker17's NFDR § 2's trust boundaries B-1
+to B-3, § 3's declaration and § 4's opening paragraph carry with them; § 2 below restates B-4. A
+later change to tracker17's NFDR reaches tracker18 only when this document says so (ADR-0001). New
+entries start at QC-65.
+
+---
+
+## 1. Structural integrity
+
+### 1.1 Architectural invariants
+
+- **QC-1:** *(restated)* The product's code is six parts: five at the product root — the directories
+  `domain/`, `application/`, `persistence/` and `web/`, and `main.py` — and the surface, the
+  directory `web/surface/`. With them sit `errors.py` and `tests/`. They form two units: the product
+  root as one Python package, and `web/surface/` as a directory nothing builds. The root may also
+  hold `.behave/`, the Behave scenario folder: test code with its own Python setup,
+  `.behave/pyproject.toml` and `.behave/uv.lock`, outside both units, and no part of the tracker. No
+  other top-level code part exists. The five Python parts stand as the four layers SDD § 3 names,
+  the two ports are contracts `application/` states, and the surface is an adapter's asset beside
+  `web`.
+  — *verified by:* layer 6, the root listing test of tracker17's QC-1, as copied, which fails on a
+  package or module outside that set, on the source walk it describes; and QC-65's listing of
+  `web/surface/` *(traces to: ADR-0002; SDD § 3, the parts, the units, the direction of dependence)*
+- **QC-7:** *(restated)* Only a form submission changes the tracker state. A submission is a form
+  sent with `method="post"`; a link, a reload and a form sent with `method="get"` are not. A request
+  that is not a submission leaves the state unchanged, and every submission, the two display
+  choices' included, is answered by sending the browser to a page address built by the one function
+  in `web` that builds them. While the tracker serves its saved data, a form sent with
+  `method="get"` is answered with its page, 200, with no redirect. While the saved data is
+  unreadable, a request QC-31 and QC-32 let through is answered at every address, whatever its
+  query, with the one unreadable-data page, 503, `Cache-Control: no-store`, and a form sent with
+  `method="get"` gets that answer. Two requests differ: `GET /surface/<path>` for a file the surface
+  holds answers that file, 200, in both states, and while the saved data is unreadable a `post`
+  marked `same-origin` is sent to a page address, built by the same one function, with its body
+  unread.
+  — *verified by:* layer 3, the route tests of tracker17's QC-7, as copied: the test that enumerates
+  `web`'s routes from `web` itself, the filter test, and the unreadable-data tests, with the
+  stylesheet test extended to every file `web/surface/` holds, in both states *(traces to:
+  tracker17's ADR-0014; SDD § 4 SF-2, DC-3, DC-4; SRS NFR-4; see RN-3)*
+- **QC-11:** *(restated)* Each Core Feature in SDD § 4 TS-3's table whose slice has landed has its
+  entry point at the path the table names: a `domain/<feature word>.py` module for the eleven carried
+  features and for the two display-choice features, `web/surface/tracker18.css` for the design
+  surface, and `web/surface/fonts/README.md` for the fonts. The entry point's opening docstring,
+  opening comment or README names the SRS requirements it realizes, every module or file that takes
+  part, and the test modules that check it. Every test module names the requirements or acceptance
+  criteria it checks. The trace ends at tracker18's own code and tests, never in tracker17's copy.
+  — *verified by:* the pointer test of SDD § 4 TS-4, tracker17's `tests/architecture/test_trace.py`
+  as copied, which reads TS-3's table from tracker18's `docs/SDD.md` when the suite runs and fails
+  when it reads none. It reads a CSS file's opening comment and a README as it reads a docstring,
+  and fails on a named path that does not exist, on a named path inside tracker17's copy, on a
+  requirement identifier that tracker18's SRS neither states nor carries in its § 3.1 table, and on
+  a feature whose slice has landed with no entry point *(traces to: SDD § 4 TS-3, TS-4; SRS NFR-9,
+  AC-5; ADR-0007; see RN-3)*
+- **QC-65:** `web/surface/` holds `tokens.css`, `tracker18.css`, `motion.js` and `fonts/`, and nothing
+  else: no Python module, no second stylesheet, no second script, and no file any step builds. The
+  browser reads each file as it stands.
+  — *verified by:* layer 6, a test that lists `web/surface/` and fails on a `.py` file at any depth,
+  on a `.css` file other than the two, on a `.js` file other than `motion.js`, and on a missing one of
+  the four once `first-board` has landed *(traces to: ADR-0002; SDD § 3, the `surface` row and the
+  units; § 4 SF-1, MO-3)*
+- **QC-66:** `web/surface/tokens.css` is the design system's
+  `system/projects/tracker18/material/tracker18-design-system/tokens.css`, byte for byte. A change to
+  a token reaches the product only through `DESIGN.md`.
+  — *verified by:* layer 1, the test SDD § 11 R-9 names, which compares the two files byte for byte
+  *(traces to: SDD § 4 SF-1; § 11 R-9; SRS FR-45)*
+- **QC-67:** Every colour, duration, easing, depth, angle, blur, shadow, glow, radius, spacing and
+  type level the browser draws is read from `tokens.css` as a custom property. `tracker18.css` is
+  the only stylesheet besides it. No page carries a `style` attribute or a `<style>` element. A
+  value that is a number per element, a tower's height, is one class per whole percent, and a slab's
+  lane is its `data-status`, read by an attribute selector.
+  — *verified by:* layer 4, a test over every page `web` builds that fails on a `style` attribute or
+  a `<style>` element; and layer 6, a walk of `tracker18.css` that fails on a hex colour, on an
+  `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklch()` or `lab()` call, and on a time value in `ms` or `s`.
+  The walk does not read lengths, angles or percentages, because a tower's height classes and the
+  grid are percentages the SDD allows; a literal angle or length in place of a token is a review at
+  `development-design` for a change to `tracker18.css` *(traces to: ADR-0002; SDD § 4 SF-1, EX-10;
+  § 9 TO-6; SDD RN-7; SRS FR-45, AC-34)*
+- **QC-68:** Both themes are complete: every custom property `tokens.css` defines has a value under
+  `data-theme="night"` and under `data-theme="day"`. The four colour pairs DESIGN § Colors names as
+  failing the contrast floor are used nowhere in `tracker18.css`.
+  — *verified by:* the integration test and the unit test `two-themes`' bar names (SDD § 6 S-4, the
+  command half) *(traces to: SDD § 4 EX-10, EX-20; § 6 S-4; SRS NFR-15; PRD § Risks, the colour
+  pairs)*
+- **QC-69:** Every page is whole without its script, and refers to nothing outside `/surface/`:
+  - its stylesheet links are in the head before any content and name only `/surface/tokens.css`
+    and `/surface/tracker18.css`, and its one script is `/surface/motion.js`, loaded with `defer`;
+  - no `<script>` element carries code, and no element carries an `on…` event-handler attribute;
+  - every interaction is a link or a form submission, so no `<button>` sits outside a `<form>`;
+  - no element carries a `tabindex` above 0, and the board's slabs are one list in the board's sort,
+    placed into lanes by the stylesheet.
+  — *verified by:* layer 4, a test over every page `web` builds, in every state the route test of
+  QC-7 reaches, that fails on each clause *(traces to: ADR-0003; SDD § 4 SF-2, SF-3, MO-3, EX-2,
+  SEC-3; SRS NFR-12, FR-55, FR-63)*
+- **QC-70:** The three type families are files under `web/surface/fonts/`, one directory per family,
+  as distributed under the SIL Open Font License 1.1, unconverted. `tracker18.css` declares each
+  with `@font-face`, whose every `src` is a `/surface/fonts/` address and whose `font-display` is
+  `block`. No font stack names a second family.
+  — *verified by:* layer 6, a walk of `tracker18.css` that fails on an `@font-face` `src` outside
+  `/surface/fonts/`, on a `font-display` other than `block`, and on a `font-family` value naming
+  more than one family or a family other than the three; and layer 5, QC-79's font check. That a
+  font file is unmodified is a review at `development-design` for a change under `fonts/`, because
+  the distributed files are not in the copy to compare with *(traces to: SDD § 4 FT-1, SF-2; § 9
+  TO-7; SDD RN-11; SRS FR-60, FR-62)*
+- **QC-83:** Every long motion is stilled to its still form by the root's `data-motion="paused"` and
+  by `prefers-reduced-motion: reduce`, and by nothing else; and every move ends within five seconds.
+  With motion paused, and again with reduced motion on, no animation on any page is running five
+  seconds after the page opened.
+  — *verified by:* layer 5, the check of SDD § 4 TS-7 on every screen, in every browser, with motion
+  paused and with reduced motion on (SRS AC-25, AC-27); and layer 5, a test on every screen that
+  reads every animation the page runs once it has opened and fails on one whose end falls more than
+  five seconds after its start while motion is playing, the long motions MO-1 lists excepted *(traces
+  to: ADR-0004; SDD § 4 MO-1, MO-2, EX-19; SRS FR-49, FR-50, FR-54;
+  `system/experience/visual_restrictions.md`, `motion-can-pause`)*
+- **QC-84:** The travel and the theme change are cross-document view transitions, and input reaches
+  the live page while one runs. The root carries no transition name except on the theme change. The
+  `::view-transition` pseudo-element takes `pointer-events: none`. Where a browser draws no
+  cross-document transition, the moved slab fades in over `dur-fast` from its first frame and the
+  theme changes with no cross-fade.
+  — *verified by:* layer 6, a walk of `tracker18.css` that fails when `@view-transition
+  { navigation: auto }` or `::view-transition { pointer-events: none }` is missing once `slab-travel`
+  has landed; layer 5, `slab-travel`'s tests: in Chrome, Edge and Safari a second move pressed during
+  the travel is saved (SRS AC-29), and in every browser a pointer press on a move button leaves the
+  pressed slab the only element carrying the departing mark (SDD § 6 S-2, the command half); and the
+  Firefox leg of the same tests, which finds the slab in its new lane with the same words *(traces
+  to: ADR-0004; ADR-0003; SDD § 4 MO-4, MO-5; § 11 R-1, R-2; SRS FR-55, NFR-16)*
+- **QC-85:** A page carries the saved display choices on its root element: `data-theme` only when a
+  theme is picked, with `night` or `day`, and `data-motion="paused"` only when motion is paused.
+  With no `data-theme`, the stylesheet takes Day's tokens under `prefers-color-scheme: light` and
+  Night's otherwise. Where the machine's setting changes a display control's words, both forms are in
+  the page and the stylesheet shows one with `display: none` on the other, and each control's
+  accessible name contains its visible label.
+  — *verified by:* layer 4, a test that builds a page for each of the six combinations of theme pick
+  and motion setting and asserts the root's attributes and the controls' strings; layer 5, SRS
+  AC-31's test, with the first frame's theme read before any script runs, and AC-35's for each
+  choice across two browsers *(traces to: ADR-0006; SDD § 4 DC-1, DC-2, DC-3; SRS FR-58, FR-59,
+  FR-63, FR-64)*
+
+### 1.2 Forbidden imports
+
+tracker17's NFDR § 1.2 carries: QC-13 to QC-19, each verified by its layer-6 import walk, and each
+walk failing when the directory it walks holds no module. `web/surface/` holds no Python module
+(QC-65), so `web/`'s walk reads none there, and the surface's own rules are the two entries below.
+
+- **QC-71:** The surface imports nothing and is imported by nothing. No Python module imports from
+  `web/surface/` or opens a file there except to serve it (QC-75). `motion.js` is a classic deferred
+  script: it holds no `import` or `export` statement, no `import(` call and no `importScripts`.
+  `tracker18.css` imports nothing but `tokens.css`.
+  — *verified by:* layer 6, the import walks of QC-13 to QC-17, which fail on an import naming
+  `surface`; and a walk of `motion.js` and `tracker18.css` that fails on each named form *(traces to:
+  ADR-0002; SDD § 3, the direction of dependence, the `web` row's "Any import of `surface`'s files as
+  code")*
+- **QC-72:** No module of tracker18, its tests included, imports from tracker17's copy, and none adds
+  a path in tracker17's copy to Python's import path. Starting tracker17 as a separate program is not
+  an import.
+  — *verified by:* layer 6, a walk of every module under the product root, `tests/` and `.behave/`
+  included, that fails on any assignment to or call on `sys.path`, on a module loaded from a file
+  path through `importlib`, and on a string literal naming `tracker17` as a path segment. Naming
+  the top-level imports cannot catch it, because tracker17's parts carry the same names as
+  tracker18's *(traces to: ADR-0007; FDR PD-20; SDD § 9 TO-5; SRS NFR-9)*
+
+### 1.3 Layer isolation
+
+tracker17's NFDR § 1.3 carries: QC-20 to QC-22 and QC-24. QC-23 is restated, and the surface's
+clause is new.
+
+- **QC-23:** *(restated)* `web` owns listening, the request check, addresses, reading form fields,
+  building each whole page as markup in the vocabulary `SM-8` names, and serving the surface's files
+  as bytes. It owns no rule, no style, no animation and no script of its own, and keeps no state
+  between requests (QC-8). It reaches neither the saved data nor the clock, reads files only inside
+  `web/surface/` (QC-75), and writes to the console only at its one failure site (QC-45).
+  — *verified by:* layer 6, QC-42, QC-44 and QC-45 over `web/`; layer 4, QC-67's and QC-69's page
+  tests, which fail on a style or a script `web` wrote; the no-rule half is a review at
+  `development-design` *(traces to: ADR-0002; SDD § 3 `web` row, `SM-8`)*
+- **QC-73:** The surface draws and decides nothing. `tracker18.css` writes no word: every `content`
+  value is an empty string or `none`. `motion.js` changes no text and moves no focus: it never
+  assigns `textContent`, `innerText`, `innerHTML` or `outerHTML`, never calls
+  `insertAdjacentHTML`, `insertAdjacentText`, `createTextNode`, `document.write` or `focus()`, and
+  sets only the attributes ADR-0003's eight jobs name.
+  — *verified by:* layer 6, a walk of `tracker18.css` and `motion.js` that fails on each named form.
+  That the attributes `motion.js` sets are only those eight jobs need is a review at
+  `development-design` for a change to `motion.js`, because a scanner cannot tell which attribute a
+  computed name sets *(traces to: ADR-0003; ADR-0002; SDD § 4 MO-3, EX-2, EX-15; SDD § 3, the
+  `surface` row; SRS FR-47)*
+
+### 1.4 Replaceability
+
+tracker17's NFDR § 1.4 carries: QC-25, QC-26, QC-28, QC-29 and QC-64. QC-27 is restated.
+
+- **QC-27:** *(restated)* Replacing how the pages look and move — the stylesheet, the script, the
+  fonts, the tokens or the markup vocabulary — touches `web/surface/` and `web`'s page builders only.
+  `domain`, `application`, `persistence` and `main.py` do not change, and no test above the page
+  layer changes. Dropping the script touches `web/surface/` and the page policy only.
+  — *verified by:* review at `development-design` when a change touches `web/surface/` or `web`'s
+  page builders. No test can exercise a swap that has not happened; QC-14, QC-16 and QC-71 keep the
+  inner parts from knowing the surface *(traces to: ADR-0002; ADR-0003; FDR PD-17; SDD § 2, *What
+  undoing it would take*; § 9 TO-1)*
+- **QC-74:** The browser driver is replaceable: replacing Selenium touches the end-to-end harness
+  under `tests/e2e/` and `tests/e2e/fetch_drivers.py` only. No test above the harness names a
+  Selenium type outside the harness's own fixtures.
+  — *verified by:* review at `development-design` when a change touches `tests/e2e/`'s harness. No
+  test can exercise a swap that has not happened *(traces to: ADR-0005; SDD § 2, *What undoing it
+  would take*; § 9 TO-3)*
+
+## 2. Security
+
+tracker17's trust boundaries B-1, the listener, B-2, the saved data at start, and B-3, typed text
+shown back, carry. B-4 is restated, and B-5 is new:
+
+- **B-4, setup** — the test dependencies, fetched once from public sources by `uv sync --locked`;
+  the three browser drivers, fetched once per machine by `tests/e2e/fetch_drivers.py` into the
+  machine's cache; and, where `.behave/` is present, its own pinned set and the browser build its
+  browser-driving library installs. The four browsers are the operator's installs at the current
+  release, Safari's driver ships with macOS, and on Linux the browsers come from the system's package
+  manager with administrator rights (SDD § 4 RT-4). uv stands where it stood in tracker17: a
+  prerequisite of the suite, named by no lock file. The browsers and the drivers are not declared
+  dependencies, so no lock file names them and QC-39 does not reach them (ADR-0005).
+- **B-5, shipped outside content** — files in the copy that the product did not write:
+  `web/surface/tokens.css`, copied from the design system (QC-66), and the three type families with
+  their notices (QC-70, QC-78). Each is read by the browser, never executed by the tracker.
+
+The carried entries are QC-30 to QC-33, QC-35 to QC-38 and QC-41. QC-34, QC-39 and QC-40 are
+restated, and two entries are new.
+
+- **QC-34:** *(restated)* *(B-1, B-3)* Every response carries the page policy as a
+  `Content-Security-Policy` header: `default-src 'self'; script-src 'self'; style-src 'self';
+  font-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'`. The one script is a
+  file at the tracker's address, and nothing inline runs or styles. Every resource a page fetches is
+  at the tracker's own address.
+  — *verified by:* layer 3, the route test of QC-7, which reads the header of every response and
+  fails on any other value; layer 5, SRS AC-11's check, which reads every resource each page fetched
+  from the browser's resource timing entries in the network-off run and fails on one outside the
+  tracker's address (SDD § 4 TS-7) *(traces to: ADR-0003; SDD § 4 SEC-3, TS-7; SRS NFR-4, NFR-5,
+  FR-60, AC-11)*
+- **QC-75:** *(B-1)* `web` serves a file only from inside `web/surface/`, and only one the surface
+  holds. A request under `/surface/` whose path holds a `..` segment, encoded or not, an absolute
+  path, a backslash, or a name the directory does not hold, is answered 404, and nothing outside
+  `web/surface/` is read. The served path is resolved and checked to lie under `web/surface/` before
+  the file is opened.
+  — *verified by:* layer 3, a test that sends each of those forms, `/surface/../main.py`,
+  `/surface/%2e%2e/data/`, `/surface//etc/passwd` and `/surface/missing.css` among them, and fails
+  on any answer but 404 or on a file opened outside `web/surface/` *(traces to: SDD § 4 SF-2; SDD § 3,
+  the `web` row, "serving the surface's files at addresses under `/surface/`";
+  `<CORE>/doctrine/engineering/quality_defaults.md` § Input at the boundary; see RN-4)*
+- **QC-39:** *(restated)* *(B-4)* Every test dependency is declared at an exact version, and a
+  committed lock file beside its manifest fixes it and everything it pulls in, in step with that
+  manifest. The suite's set — pytest, ruff, mypy and `selenium` — is declared in `pyproject.toml`'s
+  `dev` group and fixed by `uv.lock`. Where `.behave/` is present, its set is declared in
+  `.behave/pyproject.toml` and fixed by `.behave/uv.lock`, outside the suite's environment (QC-1).
+  — *verified by:* layer 6, the pins test of tracker17's QC-39, as copied, which reads each manifest
+  with `tomllib` and fails on a dependency not pinned with `==`, on a missing lock file, or on a
+  declared dependency its lock file does not fix at its declared version, and reads nothing over
+  `.behave/` when the folder is absent; and `uv lock --check` from the product root, and
+  `uv lock --check --project .behave` at the `development-design` review of a change to the
+  scenario folder's manifest or lock *(traces to: ADR-0005; tracker17's ADR-0013; SDD § 4 RT-4; SRS
+  C-8)*
+- **QC-40:** *(restated)* *(B-4)* tracker17's QC-40 holds for every package either lock file of
+  QC-39 fixes, with its 30-day window for a critical advisory, its rule for a version choice, its
+  dated-exception path and its review moments, and with the browser build that `.behave/`'s
+  browser-driving library installs where that folder is present. The four end-to-end browsers are no
+  pin's choice: they are the operator's installs at the current release, which SRS NFR-11 requires,
+  and the three drivers follow them. Their advisories are each vendor's security releases, and the
+  operator meets them by updating the browser and fetching its driver again.
+  — *verified by:* review at `development-design`, at tracker17's QC-40's two moments, which also
+  reads the release line of the last end-to-end run (QC-82) against each vendor's current release.
+  A run made on a browser that was not the current release does not meet SRS NFR-11, and the review
+  says so. The package feed's
+  state is tracker17's QC-40's reading for the same repository, measured 2026-10-29: down. This run
+  did not measure it again. No command can measure a window *(traces to: ADR-0005; SDD § 4 RT-4;
+  § 11 R-4; SRS NFR-11; `<CORE>/doctrine/engineering/quality_defaults.md` § Dependencies)*
+- **QC-76:** *(B-4)* No test fetches anything. Every end-to-end run sets the driver manager's
+  `SE_OFFLINE` for its own process before it creates a driver, and `tests/e2e/fetch_drivers.py` is
+  the one module that fetches a driver, run by hand and by no test.
+  — *verified by:* layer 6, a walk of `tests/e2e/` that fails when the harness module that creates
+  drivers does not set `SE_OFFLINE` before its first driver, and on an import of
+  `tests/e2e/fetch_drivers.py` from any test; and the network-off run of SRS AC-2, in which a test
+  that fetched would fail *(traces to: ADR-0005; SDD § 4 RT-4, TS-1; SRS NFR-11, AC-2)*
+
+## 3. Authentication & access control
+
+**Identity and authorization — not applicable, as tracker17's NFDR § 3 declares it, and for the same
+boundary.** One operator, on the machine the tracker runs on, and no part adds a user, a role or a
+login; tracker18 has no sign-in screen (FDR R-146; SRS FR-46). The tracker answers only its loopback
+address, `127.0.0.1:8018` (SDD § 4 RT-5; QC-30). tracker17's paragraph on what the loopback boundary
+does not cover carries. **What would change it:** a listener on any other address, or a second
+operator, each a change to SRS C-1 and NFR-7 first.
+
+**Privilege — binds.** tracker17's QC-42 to QC-45 carry, and the script's reach is new.
+
+- **QC-77:** `motion.js` reaches nothing outside the page it runs in. It makes no request and stores
+  nothing: it never names `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`,
+  `localStorage`, `sessionStorage`, `indexedDB`, `caches`, `document.cookie`, `navigator.serviceWorker`
+  or `window.open`, and never assigns `location`.
+  — *verified by:* layer 6, a walk of `motion.js` that fails on each name; and QC-34's policy, under
+  which a request to another address is refused by the browser *(traces to: ADR-0003; SDD § 4 MO-3,
+  EX-2; `<CORE>/doctrine/engineering/quality_defaults.md` § Capability)*
+
+## 4. Privacy, data retention & compliance
+
+tracker18 holds what tracker17 holds, the names the operator types and the work they enter, plus two
+display choices that say nothing about any person, on the machine only, until the operator deletes
+the saved data (PRD § Data & Privacy; SRS NFR-6, DR-7). No regulation is named. tracker17's QC-47
+carries. QC-46 is restated, and two entries are new: one licence obligation the copy must hold at
+release, and the instance's limits on every screen.
+
+- **QC-46:** *(restated)* The saved data holds the fields SRS DR-1 to DR-5 and DR-7 describe, the two
+  identity counters (tracker17's ADR-0008), and nothing else — no other fact about any person, and no
+  record of requests, addresses or usage.
+  — *verified by:* layer 2, tracker17's QC-46 test, as copied, with the theme pick and the motion
+  setting added to the set it allows; the owner's inspection after the AC-1 run-through (SRS AC-17);
+  a review at `development-design` for any change that adds a saved field *(traces to: ADR-0006; SRS
+  NFR-6, DR-7, AC-17; SDD § 3, *What the system holds*)*
+- **QC-78:** Each family's directory under `web/surface/fonts/` holds its font files, the family's
+  copyright notice and its `OFL.txt`, and `web/surface/fonts/README.md` names the three families and
+  where each notice sits.
+  — *verified by:* layer 6, a test that lists `web/surface/fonts/` and fails on a family directory
+  with no `OFL.txt`, no notice file or no font file, or on a missing `README.md`; and the owner's
+  inspection of the copy (SRS AC-24) *(traces to: SDD § 4 FT-1, TS-3; SRS FR-61, AC-24)*
+- **QC-79:** The surface's four promises and the instance's limits are checked on every screen UXD
+  § 6 names, UX-S3 to UX-S10, in every browser, in both themes, with reduced motion off and on. On
+  each, once every effect has ended: each task carries its status word and each overdue task
+  "Overdue"; every declared font face reports loaded, every element with text has a shipped family
+  first in its computed stack, and every character the tracker wrote is one those families carry;
+  every fetched resource is at the tracker's address; and QC-83's stillness holds. A change that adds
+  a screen adds it to the routine.
+  — *verified by:* layer 5, SDD § 4 TS-7's routine (SRS AC-23, AC-25, AC-27, AC-28, AC-11); the
+  limits no machine can decide are the owner's inspection, in each of the four browsers where the
+  result depends on how the page is drawn and in any one where it cannot (SRS § 8's third rule,
+  AC-32), because whether text over a moving effect keeps its contrast at every moment, or whether
+  focus stays visible beside a tilted slab at 400% zoom, is a judgement no check can make (SDD § 11
+  R-7) *(traces to: SDD § 4 TS-7, FT-2, EX-15 to EX-21; SDD RN-12; SRS NFR-15, FR-47, FR-62,
+  AC-32; FDR R-198)*
+
+## 5. Performance & capacity
+
+tracker17's QC-48 carries: the timed run, `python3 tests/timed_run.py`, at SRS NFR-1's volume, and a
+change that adds an action adds it to the run, the two display choices included. One page in the
+browser is new. No smoothness bar, such as a frame rate, is an obligation: whether the effects show
+the design is the owner's call (SRS RN-14, AC-33; FDR OOS-23).
+
+- **QC-80:** With 1,000 tasks in one project and 20 comments on every task, its Tasks view, a board
+  of 1,000 slabs on the 3D stage, fires its load event within 1 second of the navigation's start, in
+  each of the four browsers.
+  — *verified by:* layer 5, the end-to-end test `first-board`'s bar names, which reads the browser's
+  navigation timing *(traces to: SDD § 6 S-1, the command half; § 11 R-3; SDD RN-16; SRS NFR-1,
+  AC-15)*
+
+## 6. Availability & reliability
+
+tracker17's QC-49 to QC-54 carry. A display choice is an action like any other, so a failed save
+leaves it as it was (QC-49), and a broken display choice is one more kind of break the start refuses
+whole (QC-51; SRS DR-8). The page for unreadable saved data has one new clause.
+
+- **QC-81:** With saved data that cannot be read, or that breaks a rule of SRS DR-6 or DR-8, the one
+  page carries no `data-theme`, no `data-motion`, no pause control and no theme control, even when a
+  pick and a pause were saved before the break, and nothing on it is still moving five seconds after
+  it opened.
+  — *verified by:* layer 3 and layer 4, SRS AC-7's tests, one per kind of break DR-6 and DR-8 name,
+  each with a pick opposite to the machine's setting and a pause saved first, asserting the page's
+  root and controls and the saved data's bytes; layer 5, QC-79's stillness check on UX-S9 *(traces
+  to: ADR-0006; SDD § 4 DC-4; SRS FR-63, DR-8, AC-7; FDR R-193 to R-197)*
+
+## 7. Observability & monitoring
+
+tracker17's QC-55 to QC-58 carry: the console the tracker was started from is the only place a
+failure shows outside a page. The end-to-end layer's own failures are new: a missing browser must
+show, and so must the release a pass was made on.
+
+- **QC-82:** A browser of the four that is not installed fails its leg and does not skip it, and every
+  end-to-end run prints one line per browser naming the release it drove, read from the driver.
+  — *verified by:* layer 6, a walk of `tests/e2e/` that fails on a `skip`, `skipif` or `xfail` marker
+  or call keyed to a browser, Safari's leg on a machine that is not a Mac excepted; and a test of the
+  harness, run under pytest's own `pytester`, that fails when a run's summary lacks a release line
+  for a browser it drove *(traces to: ADR-0005; SDD § 4 TS-1; § 11 R-6; SRS NFR-11, AC-2)*
+
+## 8. Operational constraints
+
+The execution context — headless, the suite command — is `system/projects/tracker18/project.md`'s.
+The start command, the address and the setup steps are behaviour (FDR R-132 to R-142, R-200,
+R-201). tracker17's QC-59 to QC-62 carry: the Python floor declared and run, no operating-system
+check, and the Ruff and mypy gates.
+
+**The gate environment needs no entry here.** The repository that holds tracker18 tracks no CI
+configuration, so by `<CORE>/doctrine/engineering/languages/README.md` § Gate environment defaults
+the product's gates run on the owner's Mac, and the product owes no environment decision. § 8 records
+none (see RN-5).
+
+## 9. Test strategy
+
+The layer set is **not defined here** — it is `<CORE>/doctrine/engineering/testing_doctrine.md`, and
+this table is one project's realization of it. Tooling and paths come from that doctrine's language
+overlay (`testing_python.md` for Python; a product in another language records its own tools here). If
+this table and the doctrine disagree on the layers, this table is the copy and is wrong.
+
+SDD § 4 TS-1 names three layers — unit, integration and end-to-end — and the table places what it
+names on the doctrine's seven.
+
+| Level | Scope | Tool | Where it lives |
+|---|---|---|---|
+| 1 — Unit | `domain`, `domain/display.py` included: every rule, with no file and no clock; QC-30's address check; QC-66's token comparison | pytest | `tests/`, one module per feature word |
+| 2 — Integration | `persistence` against real files in a test's own directory: AC-7, with DR-8's breaks, AC-9, AC-16, the restart tests; each contract's suite, handed the real implementation and the fake (QC-64) | pytest with `tmp_path` | `tests/` |
+| 3 — Application | `web` with `application` and `domain` in one process with no socket, the clock and the saver handed in: refusals, the request check, the page policy, the route test, the two display-choice actions, and serving `/surface/` (QC-75) | pytest | `tests/` |
+| 4 — UI | the page `web` builds for a given state: escaping, `maxlength`, `autofocus`, the root's attributes and the controls' strings (QC-85), the page's structure (QC-67, QC-69), the unreadable-data page (QC-81) — asserted in the same in-process tests as layer 3 | pytest | `tests/` |
+| 5 — End-to-End | a tracker started by `main` on its own location and port, driven in each of Chrome, Edge, Firefox and, on a Mac, Safari, their installed releases, through WebDriver; TS-7's routine on every screen; everything `motion.js` and the view transitions do | pytest with `selenium`, pinned (SDD § 4 RT-4) | `tests/e2e/` |
+| 6 — Architecture | the import graph and the reach checks of §§ 1–3 and § 8, and the walks over `tracker18.css`, `motion.js` and `web/surface/` | pytest | `tests/architecture/` |
+| 7 — Specification | feature scenarios in the BDD style, through the browser way in (below) | Behave | `.behave/features/` |
+
+- **Layer 3 and layer 4 are both present**, for the reason tracker17's NFDR § 9 gives: the in-process
+  tests enter inside the listener, and their assertions on built pages are layer 4's scope.
+- **The script has no layer 1 to 4 of its own.** `motion.js` is a browser script, and the
+  JavaScript packet's runtime is Node with no browser runtime in scope
+  (`<CORE>/doctrine/engineering/languages/javascript/toolchain.md` § Runtime), so a `node:test` case
+  cannot reach what it does in a page. Its behaviour is checked at layer 5 in the four browsers that
+  run it, and its rules at layer 6 (QC-71, QC-73, QC-77). The packet's layer 4 asks a product with a
+  UI to name its component-test tool here: tracker18's component is the page, which Python builds
+  and layer 4 tests in pytest, and none is named for JavaScript. The packet's two gates, `node --check`
+  and `node --test`, are not installed (ADR-0003; see RN-10).
+- **Layers 6 and 7 are QA-owned.** QA is not a step in this product's chain. Until it is, layer 6 is
+  written as plain pytest under `tests/architecture/` with the change that first builds what it
+  checks, and every walk fails when the directory or file it reads holds nothing. Layer 7 has no
+  producer: no stage writes scenarios and no `Test command:` runs them, so a failing scenario fails no
+  gate. SRS § 8's criteria are verified by the tests SDD § 6's slices name at layers 1 to 5, and by
+  the owner's run-throughs and inspections for AC-1, AC-5, AC-17, AC-22, AC-24, AC-30, AC-32 and
+  AC-33.
+- **Layer 5 runs on fewer systems than the rest.** On macOS it runs where the four browsers are
+  installed, Edge among them. On Linux it runs where the vendors publish Chrome, Edge and Firefox,
+  as SDD § 4 RT-4 lists them with the date it read them, and with no Safari leg. On arm64 Linux, or
+  any Linux where one of the three cannot be installed, the tracker and `uv run pytest tests/` run,
+  and `uv run pytest tests/e2e/` fails that browser's leg (SDD § 4 RT-3, RT-4; § 11 R-10). Layers 1
+  to 4 and 6 need no browser and no administrator rights.
+- **Layer 5 reads two things of the machine**: its installed browsers and the driver cache under the
+  home folder (ADR-0005). Run through the gate tool on the owner's Mac, whose empty home carries no
+  Selenium cache, the Chrome, Edge and Firefox legs are expected to find no driver. That is
+  unresolved, and it is the companion's § 1.1.
+- **Outside the layers.** `python3 tests/timed_run.py` is § 5's measurement, and the pointer test of
+  QC-11 runs in `pytest tests/`. The two Python gates of
+  `<CORE>/doctrine/engineering/languages/python/quality_gates.md` — compile and suite — apply, and
+  QC-62 adds the Ruff and mypy gates.
+
+The Behave line below records whether this product needs its behaviour tested with Behave. `behave`
+means it does. tracker18 is a product this repository owns, with code, that a person — the operator
+— uses, so the first of the owner's criteria of 2026-11-10 makes it `behave`, and its project card's
+`Test command:` is not `none` (see RN-6).
+
+**Behave:** behave
+
+The way-in line below records how Behave reaches this product: exactly one of `command`, `server` or
+`browser`, the three ways in the Behave starter ships, each described in
+`<CORE>/templates/behave-starter/README.md` § *The three ways in*. tracker18's is `browser`. The
+browser is its only interface (SRS § 5.1), and most of what tracker18 adds — the motion and its
+pause, the themes, the fonts, a press during a travel — shows only in a page a browser runs. The
+starter's browser way in drives headless Chromium through Playwright, not a released browser, so a
+Behave scenario is no evidence for SRS NFR-11's four-browser bar, which layer 5 holds (see RN-6).
+
+**Behave way in:** browser
+
+## 10. Verification map
+
+**"Runs over" is not decoration.** The same check catches different defects at different scopes: a
+secrets scan over a change's diff catches a secret being *introduced*, over the whole tree catches one
+already *there*; a dependency audit is only meaningful over the whole resolved set; a path-confinement
+test runs against the entry points a change touches. Two values, and a row that cannot pick one has not
+decided what it is checking.
+
+Every row's command is typed from the product root. A command that runs a test dependency is typed
+through `uv run`, after the `uv sync --locked` and the driver fetch of SDD § 4 RT-4, so a row's
+`pytest tests/` reads as `uv run pytest tests/`, as SDD § 6's preamble reads a slice's. "Suite" in
+the last column means the green suite that `development-implementation`,
+`development-code-integrity` and the step that seals a change each end on, run with the project
+card's `Test command:`. Read from the product root, that runs both suites, `pytest tests/` and
+`pytest tests/e2e/`, the second in each of the four browsers. A row for a carried entry is carried
+with it; its command is read in tracker18's product root.
+
+| QC | Check | Command / layer | Runs over | Gated at |
+|---|---|---|---|---|
+| QC-1 | top-level parts | `pytest tests/` · layer 6 | the tree | suite |
+| QC-2 | composition root | `pytest tests/` · layer 6 | the tree | suite |
+| QC-3 | contracts are structural | `pytest tests/` · layer 6 | the tree | suite |
+| QC-4 | one error base | `pytest tests/` · layer 6 | the tree | suite |
+| QC-5 | one refusal per condition | `pytest tests/` · layer 3 (AC-12) | the tree | suite |
+| QC-6 | immutable entities | `pytest tests/` · layer 6 | the tree | suite |
+| QC-7 | only submissions change state; `/surface/` served in both states | `pytest tests/` · layer 3 | the tree | suite |
+| QC-8 | no cookie | `pytest tests/` · layers 3 and 6 | the tree | suite |
+| QC-9 | lengths stated once | `pytest tests/` · layers 3, 4 and 6; `pytest tests/e2e/` · layer 5 (AC-20) | the tree | suite |
+| QC-10 | identities never reissued | `pytest tests/` · layer 2 | the tree | suite |
+| QC-11 | trace pointers, the surface's rows included | `pytest tests/` · pointer test | the tree | suite |
+| QC-13 | `domain/` imports | `pytest tests/` · layer 6 | the tree | suite |
+| QC-14 | `application/` imports | `pytest tests/` · layer 6 | the tree | suite |
+| QC-15 | `persistence/` imports | `pytest tests/` · layer 6 | the tree | suite |
+| QC-16 | `web/` imports | `pytest tests/` · layer 6 | the tree | suite |
+| QC-17 | `main.py` imports | `pytest tests/` · layer 6 | the tree | suite |
+| QC-18 | `errors.py` imports | `pytest tests/` · layer 6 | the tree | suite |
+| QC-19 | no third-party at run time | `pytest tests/` · layer 6 | the tree | suite |
+| QC-20 | `domain` does no I/O | `pytest tests/` · layer 6 | the tree | suite |
+| QC-21 | `application` does no I/O; saves only a reported change | `pytest tests/` · layers 1, 3 and 6 | the tree | suite |
+| QC-22 | rules enforced at start | `pytest tests/` · layer 2 (AC-7) | the tree | suite |
+| QC-23 | `web` reach; no style or script of its own | `pytest tests/` · layers 4 and 6 | the tree | suite |
+| QC-24 | `main.py` reach | `pytest tests/` · layer 6 | the tree | suite |
+| QC-28 | clock handed in, no patching | `pytest tests/` · layers 1–3 (AC-13) and 6 | the tree | suite |
+| QC-29 | saver handed in | `pytest tests/` · layers 2–3 (AC-9, AC-18) | the tree | suite |
+| QC-30 | loopback only | `pytest tests/` · layer 1 | the tree | suite |
+| QC-31 | `Host` check | `pytest tests/` · layer 3 | the tree | suite |
+| QC-32 | request check by `Sec-Fetch-Site` | `pytest tests/` · layer 3 (AC-10) | the tree | suite |
+| QC-33 | no framing; policy as a header | `pytest tests/` · layers 3 and 4 | the tree | suite |
+| QC-34 | page policy; every fetch at the tracker's address | `pytest tests/` · layer 3; `pytest tests/e2e/` · layer 5 (AC-11) | the tree | suite |
+| QC-35 | no outbound connection | `pytest tests/` · layer 3 | the tree | suite |
+| QC-36 | typed text shown as text | `pytest tests/e2e/` · layer 5 | the change | suite |
+| QC-37 | saved data read as data | `pytest tests/` · layers 2 and 6 | the tree | suite |
+| QC-38 | rules before state changes | `pytest tests/` · layer 3 (AC-12) | the tree | suite |
+| QC-39 | test dependencies pinned, both sets | `pytest tests/` · layer 6 | the tree | suite |
+| QC-39 | each lock file in step with its manifest | `uv lock --check` (the root); `uv lock --check --project .behave` (the scenario folder, where present) | the tree | suite, for the root; `development-design`, for a change to `.behave/pyproject.toml` or `.behave/uv.lock` |
+| QC-42 | file writes | `pytest tests/` · layers 2 and 6 | the tree | suite |
+| QC-43 | sockets | `pytest tests/` · layer 6 | the tree | suite |
+| QC-44 | clock reads | `pytest tests/` · layer 6 | the tree | suite |
+| QC-45 | console writes | `pytest tests/` · layer 6 | the tree | suite |
+| QC-46 | stored fields, the display choices included | `pytest tests/` · layer 2 | the tree | suite |
+| QC-47 | `data/` ignored | `git check-ignore -q data/probe`; `pytest tests/` · its test — both in a Git repository only | the tree | suite |
+| QC-48 | response time | `python3 tests/timed_run.py` | the tree | `development-implementation`, on the owner's machine |
+| QC-49 | save before current | `pytest tests/` · layer 3 (AC-18) | the tree | suite |
+| QC-50 | atomic replace | `pytest tests/` · layer 2 (AC-9) | the tree | suite |
+| QC-51 | unreadable data untouched | `pytest tests/` · layer 2 (AC-7) | the tree | suite |
+| QC-52 | one tracker per location | `pytest tests/` · layer 2 (AC-16) | the tree | suite |
+| QC-53 | one action at a time | `pytest tests/` · layer 3 | the tree | suite |
+| QC-54 | read once at start | `pytest tests/` · layer 3 | the tree | suite |
+| QC-55 | start message first | `pytest tests/e2e/` · layer 5 | the tree | suite |
+| QC-56 | failure path | `pytest tests/` · layer 3 (AC-18) | the tree | suite |
+| QC-57 | no Python error text on a page | `pytest tests/` · layer 3 (AC-18) | the tree | suite |
+| QC-58 | refused start | `pytest tests/` · layer 2 | the tree | suite |
+| QC-59 | Python floor declared | `pytest tests/` · layer 6 | the tree | suite |
+| QC-61 | no OS check | `pytest tests/` · layer 6 | the tree | suite |
+| QC-62 | formatting | `ruff format --check .` | the tree | suite |
+| QC-62 | lint | `ruff check .` | the tree | suite |
+| QC-62 | types | `mypy main.py errors.py domain application persistence web` | the tree | suite |
+| QC-63 | confirmed actions' pages: 202 for a pending confirmation, `no-store`; the bare 404 | `pytest tests/` · layer 3; `pytest tests/e2e/` · layer 5 | the tree | suite |
+| QC-64 | one verified fake per contract | `pytest tests/` · layers 2 and 6 | the tree | suite |
+| QC-65 | the surface's files | `pytest tests/` · layer 6 | the tree | suite |
+| QC-66 | `tokens.css` is the design system's | `pytest tests/` · layer 1 | the tree | suite |
+| QC-67 | values from tokens; no inline style | `pytest tests/` · layers 4 and 6 | the tree | suite |
+| QC-68 | both themes complete; failing pairs unused | `pytest tests/` · layers 1 and 3 | the tree | suite |
+| QC-69 | the page whole without its script | `pytest tests/` · layer 4 | the tree | suite |
+| QC-70 | fonts declared from the copy, one family per stack | `pytest tests/` · layer 6; `pytest tests/e2e/` · layer 5 | the tree | suite |
+| QC-71 | the surface imports nothing | `pytest tests/` · layer 6 | the tree | suite |
+| QC-72 | nothing imported from tracker17's copy | `pytest tests/` · layer 6 | the tree | suite |
+| QC-73 | the surface writes no word and moves no focus | `pytest tests/` · layer 6 | the tree | suite |
+| QC-75 | `/surface/` confinement | `pytest tests/` · layer 3 | the tree | suite |
+| QC-76 | no test fetches | `pytest tests/` · layer 6; the network-off run of AC-2 | the tree | suite |
+| QC-77 | the script's reach | `pytest tests/` · layer 6 | the tree | suite |
+| QC-78 | font licences in the copy | `pytest tests/` · layer 6 | the tree | suite |
+| QC-79 | every screen, both themes, both motion settings | `pytest tests/e2e/` · layer 5 | the tree | suite |
+| QC-80 | 1,000-slab board within 1 second | `pytest tests/e2e/` · layer 5 | the tree | suite |
+| QC-81 | the unreadable-data page | `pytest tests/` · layers 3 and 4; `pytest tests/e2e/` · layer 5 | the tree | suite |
+| QC-82 | a missing browser fails; releases named | `pytest tests/` · layer 6 and the harness test | the tree | suite |
+| QC-83 | long motion stilled; moves end in five seconds | `pytest tests/e2e/` · layer 5 | the tree | suite |
+| QC-84 | view transitions; input reaches the live page | `pytest tests/` · layer 6; `pytest tests/e2e/` · layer 5 | the tree | suite |
+| QC-85 | display choices on the root | `pytest tests/` · layer 4; `pytest tests/e2e/` · layer 5 | the tree | suite |
+
+QC-12, QC-25, QC-26, QC-27, QC-40, QC-41, QC-60 and QC-74 are review gates and have no row.
+
+---
+
+## NFDR Review Notes
+
+- **RN-1:** This document carries tracker17's NFDR at version 33 by reference, and its header states
+  the carry rule — *because* ADR-0001 records the carry, which follows the SRS's, the SDD's and the
+  FDR's own (SRS RN-1; SDD RN-1; FDR RN-1). The rule differs from the FDR's in one place: inside a
+  carried entry, an `ADR-n` names tracker17's record, because tracker18's log is numbered from
+  ADR-0001 by its own skill and the two logs' numbers mean different decisions. It is a choice the
+  owner confirms in the companion's § 2.1. *(re: the header; every carried entry)*
+- **RN-2:** This run read inputs beyond the three the skill names first, and says which so the next
+  run can reproduce it: tracker17's NFDR and decision log, because the SDD carries the design they
+  record (SDD RN-2 read them too); `<CORE>/doctrine/engineering/quality_defaults.md`'s headings and
+  its § The boundary set, `arch_defaults.md`'s headings, `testing_doctrine.md` § *A test reads
+  nothing of the machine it runs on*, the JavaScript packet's router, `quality_gates.md`, `testing.md`
+  and the runtime section of `toolchain.md`, `<CORE>/templates/behave-starter/README.md`,
+  `<CORE>/prompts/gate_suite.md`'s § Step 3, § The check and § The environment entry, and
+  `<CORE>/tools/empty_home.py`'s opening and `toolchain_dirs`. It read the PRD, UXD, DESIGN and
+  CONTENT only as `Inputs read:` says: no entry here derives from their bodies beyond what the SDD
+  and the SRS cite. *(re: the header)*
+- **RN-3:** Nine carried entries are restated, each because a tracker18 upstream fact moved its
+  text. QC-1: a sixth part (ADR-0002). QC-7: tracker17's clause for `GET /style.css` is
+  `GET /surface/<path>` here, answered 200 in both states, because the unreadable-data page is drawn
+  in the same stylesheet and fonts (SDD § 4 SF-2, DC-4); the rest of QC-7 carries, with its tests.
+  QC-11: SDD § 4 TS-3 and TS-4 add four surface rows whose entry points are a stylesheet's opening
+  comment and a fonts README. QC-23: `web` serves the surface and writes no style. QC-27: the browser
+  interface now holds the surface. QC-34: SEC-3's policy allows one script. QC-39 and QC-40: the
+  browser-driving library and who chooses the browser moved (ADR-0005). QC-46: DR-7's two fields.
+  *(re: QC-1, QC-7, QC-11, QC-23, QC-27, QC-34, QC-39, QC-40, QC-46)*
+- **RN-4:** Seven entries strengthen the SDD's text beyond a direct reading, each logged here.
+  **QC-67**'s walk names the literal forms it fails on, because SF-1 says every value comes from
+  `tokens.css` and names no check; it leaves lengths and angles to review, because the tower classes
+  are percentages SF-1 allows. **QC-69** turns EX-2's "every interaction is a link or a form
+  submission" into a check that no button sits outside a form and no element carries an inline
+  handler, which SEC-3's policy would refuse at run time but no test would name. **QC-71** and
+  **QC-73** give the surface's *Must not own* column (SDD § 3) checkable forms. **QC-75** is a
+  path-confinement obligation the SDD does not state: serving files by the request's path opens the
+  saved data and the code to a `..` request, and `quality_defaults.md` § Input at the boundary is the
+  floor it applies. Two architects reading SF-2 would derive the same rule, so it is derived, not
+  routed. **QC-77** names the reach MO-3's "makes no request, stores nothing" forbids. **QC-82**'s
+  harness test is how TS-1's release line becomes something a check can fail on. *(re: QC-67,
+  QC-69, QC-71, QC-73, QC-75, QC-77, QC-82)*
+- **RN-5:** § 8 records no environment entry — *because* the repository that holds tracker18 tracks
+  no CI configuration: its `.github/` holds three issue templates and no workflow, as
+  `git ls-files` read on 2026-11-17, and by `<CORE>/doctrine/engineering/languages/README.md`
+  § Gate environment defaults a product with no CI runs its gates on the owner's Mac. tracker17, in
+  the same repository, records the same reading (its NFDR RN-54). The gate tool's check,
+  `<CORE>/prompts/gate_suite.md` § The check, takes a change key and a change worktree, and this run
+  is not in a change, so the check was not run; the reading is the defaults' own text. *(re: § 8)*
+- **RN-6:** The Behave call is `behave`, and the way in is `browser` — *because* tracker18 is a
+  product this repository owns, with code, that a person uses (the owner's first criterion of
+  2026-11-10), and its card's `Test command:` reads `pytest tests/`, not `none`. The way in is
+  `browser` for the reason tracker17's is, and more strongly: what tracker18 adds shows only in a
+  browser. The starter's browser way in drives Playwright's headless Chromium, which is the kind of
+  engine build SRS NFR-11 and ADR-0005 turned down for the end-to-end layer. Layer 7 is not layer 5,
+  so the pick breaks no requirement, but a reader could take a Behave pass for a browser pass. That
+  reaches the owner in the companion's § 2.3. *(re: § 9, the two Behave lines)*
+- **RN-7:** Three upstream decisions earn no record and no entry of their own. SDD § 9 TO-6, a tower's
+  height as a class per percent, and TO-7, the fonts unconverted, each fail the reversal gate: TO-6
+  undoes with one allowance in the page policy and TO-7 with a conversion step. Their obligations
+  are QC-67's and QC-70's, tracing to the SDD. SDD § 4 RT-5's address is a value one constant holds,
+  cheap to change, and FDR R-132 states the behaviour. *(re: QC-67, QC-70; the log)*
+- **RN-8:** § 9 and ADR-0005 record that the end-to-end layer reads the machine's installed browsers
+  and a driver cache under the home folder, and that the gate tool's empty home carries no Selenium
+  cache — *because* `testing_doctrine.md` § *A test reads nothing of the machine it runs on* forbids
+  both a home-folder cache and a dependence on the system's own tools, while SRS NFR-11 requires the
+  released browsers, which are the system's own tools by that section's words. This run records what
+  the SDD decided and resolves nothing. The question is the owner's, in the companion's § 1.1, and
+  the tool's side is the finding
+  `docs/findings/2026-11-17_the-empty-home-carries-no-selenium-driver-cache.md`. *(re: § 9; ADR-0005;
+  QC-76, QC-79, QC-80, QC-82 to QC-85)*
+- **RN-9:** The project card still reads `Languages: <blank>`, its `Behave:` line still carries both
+  forms, and its `Test command:` names `pytest tests/` from the change worktree's root, where an
+  internal product prefixes its product path. Each is the `product-card` step's to write after this
+  run, as SDD § 3 and RN-6 already say of the languages; this document edits no card. *(re: § 9,
+  § 10)*
+- **RN-10:** § 9 records that `motion.js` has no Node gate — *because* ADR-0003 reads the SDD's test
+  layers and pins as leaving Node out, and the JavaScript packet's runtime cannot reach a browser
+  script's behaviour. The SDD never states it, so it is reconstructed, and the CTO confirms or
+  overrides it in the companion's § 2.2. If overridden, `node --check web/surface/motion.js` joins
+  § 10 as a suite row and Node joins the suite's prerequisites. *(re: § 9; ADR-0003)*
