@@ -50,7 +50,7 @@ Every `SDD §` reference below is to `products/tracker18/docs/SDD.md`, version 1
   `first-board`'s artifact bar, which names the card's line, cannot be met. The question is whether
   the owner sets the card to `Python, JavaScript`, or wants the surface's unit to carry a different
   language value, which would move SDD § 3's units table.
-- **Answer:** 
+- **Answer:** `Python, JavaScript`. The card's `Languages:` line takes that value, in that prose spelling, and SDD § 3's units table stands as written: the product root is a Python package, and `web/surface` is governed by the JavaScript packet, the one packet among the surface's three kinds of file. The card is `product-card`'s to write, and this round names it a run. Reasoning: `products/tracker18/docs/trail/sdd/self_answer-1.md` § 1.1.
 
 ## 2. Choices to confirm — a best-effort answer was drafted; confirm or override
 
@@ -85,7 +85,7 @@ Every `SDD §` reference below is to `products/tracker18/docs/SDD.md`, version 1
   § 4 RT-4's pin, `fetch_drivers.py` and the harness, and nothing above the end-to-end layer. An
   override that drops the fail-rather-than-skip rule for a missing browser rewrites § 4 TS-1 and
   weakens every slice's "both suites pass" to the browsers present.
-- **Confirm or override:** 
+- **Confirm or override:** confirm, with three additions. (1) Selenium Manager's offline mode is set by the `SE_OFFLINE` environment variable or its config file, not through a browser option, so the harness sets it for the test process itself (`https://www.selenium.dev/documentation/selenium_manager/`, read 2026-11-17). (2) The driver cache is the machine's, `~/.cache/selenium`, not the copy's: a second fresh copy on the same machine needs no fetch, a fresh machine does, and the setup instructions say so. (3) Selenium's Safari page confirms the driver ships with the operating system and is enabled with `safaridriver --enable`, and says nothing about an administrator password or a session limit; Apple's page could not be read on this run, so those two claims rest on the record, and running Safari's leg alone (§ 11 R-5) holds either way. Reasoning: `products/tracker18/docs/trail/sdd/self_answer-1.md` § 2.1.
 
 ### 2.2 The travel is a cross-document view transition: Firefox shows a fade in its place today, and a second press mid-flight starts the next travel from the landing place
 - **Raised by:** CTO
@@ -118,7 +118,7 @@ Every `SDD §` reference below is to `products/tracker18/docs/SDD.md`, version 1
   bars and § 11 R-1 are rewritten. No seam and no order in § 7 changes. An override that accepts the
   draft but asks DESIGN § Motion's "from where it is" to be reworded is a `DESIGN` item, not this
   document's.
-- **Confirm or override:** 
+- **Confirm or override:** confirm, with two additions. (1) The browser facts hold at the source on 2026-11-17: Chrome and Edge draw cross-document view transitions from 126, Safari from 18.2, Firefox does not, and Firefox draws same-document transitions from 144. (2) The confirmation leaves `DESIGN.md` § Motion saying a travelling slab "turns from where it is", which no browser draws under this design; that sentence is the CDO's to re-cut, and this run opened `products/tracker18/docs/DESIGN_open_issues.md` § 2.1 to carry it. How the page being left names the departing slab is a separate technical matter, raised as § 2.4 below; it changes nothing a person sees in this item. Reasoning: `products/tracker18/docs/trail/sdd/self_answer-1.md` § 2.2.
 
 ### 2.3 What a person can watch at the end of each slice, as drafted from the UXD, and how screens arrive in steps
 - **Raised by:** CTO
@@ -152,7 +152,43 @@ Every `SDD §` reference below is to `products/tracker18/docs/SDD.md`, version 1
   `first-board`, `slab-travel` and `comments-and-name`, and `long-motion-and-pause` shrinks to the
   control alone, which is also § 3.2 below. An override that wants the theme control from the first
   slice merges `two-themes` into `first-board`.
+- **Confirm or override:** confirm. The behaviour lines restate UXD entries, the three interim rules keep every screen inside `motion-can-pause` and `reduced-motion-honoured` on the day it lands, and the still forms shown before `long-motion-and-pause` are the ones DESIGN § Motion's table gives the pause control, so nothing is designed twice. Decided together with §§ 3.2 and 3.3 below, which keep the slices these rules assume. Reasoning: `products/tracker18/docs/trail/sdd/self_answer-1.md` § 2.3.
+
+### 2.4 The page being left names the departing slab by the move button's focus, and Safari does not focus a button on a click
+- **Raised by:** CTO
+- **Seat:** cto
+- **Drafted into the SDD:** nothing new. § 4 MO-4 keys the travel on "the slab whose move button
+  has focus on the page being left", and the theme cross-fade on "a theme segment has focus on the
+  page being left". This item asks for that mechanism to change.
+- **Rationale:** a cross-document view transition pairs an element on the page being left with one
+  on the landing page through a shared transition name, so the page being left must know, before it
+  unloads, which slab is leaving. MO-4 reads that from focus. "Most browsers do give focus to a
+  button being clicked, but Safari does not, by design"
+  (`https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button`, § Clicking and
+  focus, read 2026-11-17). So in Safari a pointer press on a move button leaves no slab named, the
+  browser finds no pair, and the travel is not drawn; a keyboard press still works. Safari is one of
+  the three browsers § 4 MO-5 says draw the travel, and `slab-travel`'s behaviour bar requires it
+  there. The theme cross-fade fails the same way. The lean: mark the slab at the press rather than
+  at focus. `motion.js` takes an eighth job, setting one attribute on the pressed slab or theme
+  segment as its form submits, which `tracker18.css` reads into the transition name; with the
+  script absent the travel is not drawn and the move still saves, which is the no-script mode MO-3
+  already promises nothing of the surface in. A CSS-only form, `:active` on the slab's button, does
+  not hold through the navigation and pairs nothing. This changes § 4 MO-3 (eight jobs, not seven),
+  MO-4's two focus sentences, § 9 TO-1's count, `slab-travel`'s and `two-themes`'s *Artifact*
+  lines, and § 11 R-5's list of Safari differences. Nothing a person sees moves: the travel is still
+  drawn in Chrome, Edge and Safari, and Firefox still fades.
+- **If overridden:** an override that keeps the focus rule accepts no travel and no theme
+  cross-fade in Safari after a pointer press, and § 6 S-2's and S-4's behaviour bars must then say
+  so. An override that moves the mark to the server, `web` writing the pressed slab's name onto the
+  page being left, cannot work: that page was built before the press.
 - **Confirm or override:** 
+
+> **No producing run wrote this item.** A `companion-self-answer` run raised it on 2026-11-17, in
+> the owner's seat, while answering this file's § 2.2. `product-sdd` has no record of writing it. It
+> exists because reading § 4 MO-4 whole against the four-browser bar found a mechanism that fails in
+> one of the three browsers it is meant for. The reasoning is in
+> `products/tracker18/docs/trail/sdd/self_answer-1.md` § Raised on this document.
+
 
 ## 3. Cut calls to confirm — where the slicing could reasonably have gone another way
 
@@ -177,7 +213,7 @@ Every `SDD §` reference below is to `products/tracker18/docs/SDD.md`, version 1
   surface's riskiest screen first; the alternative lands something visible sooner and smaller. The
   code is finished, so the draft's breadth costs little to build, but the owner may want a smaller
   first thing to look at.
-- **Keep or re-cut:** 
+- **Keep or re-cut:** keep. The first slice is where the surface is most likely to be wrong, and the finish line's Simple-to-set-up bar is met whole before anything is built on it; the carried code makes the breadth cheap. A smaller first slice would show a page with no stage, which proves none of that. Reasoning: `products/tracker18/docs/trail/sdd/self_answer-1.md` § 3.1.
 
 ### 3.2 The six long motions land with the pause control, in one slice
 - **Raised by:** CTO
@@ -200,7 +236,7 @@ Every `SDD §` reference below is to `products/tracker18/docs/SDD.md`, version 1
   interim. The difference is whether the owner wants the surface to come alive in one step, with the
   control, or motion by motion, with the control catching up. The draft takes one step because it keeps
   every screen within the instance's limit on the day it lands.
-- **Keep or re-cut:** 
+- **Keep or re-cut:** keep. The alternative either ships long motion with no pause control, which `motion-can-pause` forbids, or a control with nothing to pause, which § 5 step 2 strikes. The stilled interim forms are accepted under § 2.3, decided together with this. Reasoning: `products/tracker18/docs/trail/sdd/self_answer-1.md` § 3.2.
 
 ### 3.3 The two themes are their own slice, not part of a single display-controls slice
 - **Raised by:** CTO
@@ -220,7 +256,7 @@ Every `SDD §` reference below is to `products/tracker18/docs/SDD.md`, version 1
   that a theme-only bar and a motion-only bar are each checkable alone, and lets `two-themes` move in
   the order if the owner wants Day checked earlier or later. The alternative lands the controls' row
   whole, which may read better to a person watching the build.
-- **Keep or re-cut:** 
+- **Keep or re-cut:** keep. Two bars each checkable alone, `two-themes` free to move in the order, and the § 7 edge that shows the saved path carries two fields. Decided together with § 2.3, whose interim theme rule assumes this slice. Reasoning: `products/tracker18/docs/trail/sdd/self_answer-1.md` § 3.3.
 
 ---
 
