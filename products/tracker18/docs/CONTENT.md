@@ -1,0 +1,460 @@
+---
+name: tracker18
+omitted:
+  message patterns / partial: tracker18 adds no state in which part of an action worked and part did not. A refused or failed action changes nothing (UXD UX-I3, UX-I5, carried). A task's travel is drawn between two saved states and keeps no state of its own (UXD UX-F4). A display choice is shown only once it is saved, so it is whole or it is not there (UXD UX-F12, UX-F13).
+  message patterns / recovered: nothing in tracker18 comes back by itself. Pages do not update themselves, except that the theme follows the machine until the reader picks one and the page follows the machine's reduced-motion setting (UXD UX-I9). Those two follow a change the reader's machine made, and the page says nothing about it beyond the control's own words (§ Message patterns, Display controls).
+---
+
+# CONTENT — tracker18
+
+**Status:** Draft
+**Owner:** Content Manager
+**Version:** 1 — first authoring, from PRD version 3, UXD version 2, SRS version 3 and DESIGN version 2. It carries tracker17's verbal language at version 22 by pinned reference, and states what tracker18's surface changes and adds: the board, the display controls, the one celebration word, the words an empty lane says, and the vocabulary the new surface must keep out of strings.
+**Inputs read:** PRD Settled (version 3) · UXD Settled (version 2) · SRS Settled (version 3) · DESIGN Settled (version 2) · tracker17 CONTENT Settled (version 22; pinned by this document) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled)
+
+> The verbal language is the source of truth for everything this product says to a person. It is
+> the peer of `DESIGN.md`, not a part of it: a rule about how something **looks** belongs there,
+> a rule about what it **says** belongs here. It is authored off the UXD — the states the words
+> live in are named there — and it holds **no per-change copy**: a line that would need editing
+> when a feature ships belongs to that change, not to this file. Updated in place with
+> versioning (bump the line above whenever a rule or the prose changes); on a revision it is
+> **stable by default** — every shipped string was written under the voice as it stood, so a
+> silent re-voicing invalidates the corpus without telling anyone. Every delta traces to an
+> owner answer, a change in the evidence, or an upstream UXD/PRD change.
+
+**Scope.** This language governs every word tracker18 says to a person: the pages in the browser, the
+text the tracker prints in the terminal it was started from, and the written setup instructions. It
+governs no code comment and no test name. It governs no output of a script a developer runs to check or
+measure the tracker. It governs no font notice and no font licence: those ship verbatim beside each
+font, and no rule here edits them. It governs every string in the product and none in a design-system
+preview. The design system's previews carry sample words for layout, such as "Reopen" or "Start", and
+no string in a copied preview ships as it came. Each is replaced by a string written to this document.
+The examples below illustrate a rule. None of them specifies a screen.
+
+---
+
+## What tracker18 carries from tracker17's verbal language
+
+tracker18's PRD keeps tracker17's features, rules and experience, and changes only its look and
+motion (PRD § UX Notes, first item, "The words stay plain"). tracker17's verbal language is
+`products/tracker17/docs/CONTENT.md`, which is Settled at version 22. So tracker18 takes each section
+listed below as that document states it at version 22, reading "tracker17" as "tracker18". A later
+change to tracker17's CONTENT.md reaches tracker18 only when this document says so. *(why, RN-1)*
+
+**Four ways a section is taken.** The table says which applies to each.
+
+- **Carried** — tracker17's text governs as written.
+- **Carried with additions** — tracker17's text governs, and this document adds rules under the same
+  heading. Where the two meet, this document's rule governs.
+- **Restated** — this document's text replaces tracker17's.
+- **Not carried** — tracker17's text has no counterpart in tracker18.
+
+| Section of tracker17's CONTENT.md | How tracker18 takes it |
+|---|---|
+| Scope | Restated, above |
+| Voice | Carried with additions |
+| Tone | Carried with additions |
+| Grammar and mechanics | Carried with additions |
+| Terminology | Carried with additions. Three rows are restated (§ Terminology) |
+| Message patterns | Carried with additions. Error, Empty and Completed gain forms. Display controls is a new pattern. Needs confirming and Loading are carried. Partial and Recovered are omitted, as in tracker17 |
+| Accessibility of text | Carried with additions. The row-position rule is restated |
+| Localization | Carried with additions |
+| Traceability | Restated |
+| CONTENT Review Notes | Not carried. tracker17's notes stay tracker17's, and carried rules cite them |
+
+**How a carried rule reads.** Inside a carried section:
+
+- "tracker17" reads "tracker18". The product name `tracker18` is lowercase and never starts a sentence.
+- An example that shows tracker17's address or saved-data location shows a form. tracker18's own address
+  and location stand in its place (PRD § Data & Privacy).
+- "The task list", "this list" and "off the list", said of the page's tasks, read "the board", "this
+  board" and "off the board". "The assignee list" keeps "list".
+- A "row" or a "list row" reads as a task's place on the board.
+- A `UXD UX-…` ID names the entry of the same ID in this product's UXD. A document name such as
+  `DESIGN.md` names this product's own. A path to code, such as one under `web/`, names tracker17's code
+  and no rule here depends on it.
+- A rule's Review Note, such as "RN-26", names tracker17's own note, under `products/tracker17/docs/`.
+
+---
+
+## Voice
+
+tracker18 speaks as tracker17 does: as "the tracker", to one person it addresses as "you". That person
+is a developer on their own machine, who pressed something and wants to know whether it happened and
+what is true now. The surface adds a great deal to look at and nothing new to say, so the words hold
+still while the page moves. Every string says what happened or what the reader can do, and none of
+them describes how the page looks. When no rule here or in tracker17's voice decides a string, three
+fallbacks apply in this order. First, prefer the wording that lets the reader name who acted and what
+state the thing is in. Second, prefer a complete plain sentence to a shorter one that leaves the reader
+to infer the rest. Third, prefer the sentence that says nothing about how the page looks or moves. Any of
+the three may be replaced by a rule below.
+
+**Conversational or casual:** conversational and not casual, as tracker17's. It is also not playful.
+The design system's own voice is "a little playful", and tracker18 does not take that part of it. The
+reason is the PRD's: the showcase is the design and not the wording, and the words stay plain (PRD § UX
+Notes). The reason is also the surface's own: the same voice words a move to `done`, which is final,
+and a move to `cancelled`, which asks for confirmation, so a register that could play in one place would
+play beside the other. *(why, RN-2)*
+
+These rows add to tracker17's six. All nine hold.
+
+| We do | We are not | On a real string |
+|---|---|---|
+| End a finished task's celebration at one word. A move to `done` adds the string "Done." and no other celebratory string. A move to any other status adds none. | Cheering, which adds praise or a second sentence to a finished task. | Right: "Done." beside the status word `done` and the line "You moved 'Set up CI' to done." Wrong: "Done! Great job, another task finished." |
+| State what a display control is set to and what pressing it does, and nothing about how the page looks. | Showing off, which names the effect or the look the control changes. | Right: "The page shows Night, which you picked." Wrong: "Enjoy the immersive Night theme." |
+| Name what the reader works with, by the product's own term: a task, a status, a count. | Staging, which names the drawing instead: the slab, the lane, the tower. | Right: "The status filter hides cancelled." Wrong: "The cancelled lane is hidden." |
+
+**Limits the product holds, stated as its own rules.** These are added to the limits tracker17's voice
+states, and each is a rule about the strings.
+
+- No string praises the product, its design or its effects.
+- Where an effect shows a state, a change or an outcome, words on the page say the same thing, and those
+  words stay on the page after the effect has ended. A word shown only while an effect runs may repeat a
+  word that stays, and may not be the only one.
+- Every string meets the text criteria of WCAG 2.2 Level AA (§ Accessibility of text).
+- No word on any screen is one a first-time reader would have to look up.
+
+## Tone
+
+The voice stays the same and its magnitude changes, on tracker17's three levels: Level 0 is the result
+and nothing else, Level 1 adds one next action where one exists, and Level 2 adds the consequence and
+why it can't be reversed. tracker18 never goes beyond Level 2, and no level adds a feeling. The
+surface's loudest moment gets no louder words.
+
+**Across finishing a task** (UXD UX-F4), the one flow where the picture is loud and the words must not
+be:
+
+| Moment | Tone, and how far | Why it changes here |
+|---|---|---|
+| The reader presses `done` on a task | Level 0. The label is the bare status word. | A move to `done` takes effect on the first press and isn't one of the three steps that ask for confirmation, so the label carries no warning word. |
+| The move is saved and the task travels to its lane | Level 0. The line says "You moved 'Set up CI' to done." and the status word reads `done`. Both are on the page from the first frame. | The words never depend on the travel. A reader who sees no travel reads the same two strings. |
+| The burst plays | Level 0 plus one word: "Done." Nothing else. | The picture is loud here and the words stay as quiet as every other move. A second celebratory word would be praise. |
+| The burst ends | Silence. The status word and the line stay. "Done." may leave. | Nothing is left to say. |
+
+**Across the lifecycle**, for what tracker18 adds to tracker17's table:
+
+| Stage | Tone, and how far | Why it changes here |
+|---|---|---|
+| First visit | Level 0. Each display control says what is in effect, and nothing welcomes the reader to the design. | The product has no onboarding beyond its empty states, and a welcome would be praise of the surface. |
+| A machine that asks for reduced motion | Level 0. The pause control stops saying "playing" when it isn't true (§ Message patterns, Display controls). | The tracker can establish what the machine asked for, so it says that and no more. |
+| A display choice that didn't save | Level 1, as a failure that isn't a refusal. | The reader needs to know nothing changed and what to do, as for any failed action. |
+| Saved data that can't be read | As tracker17's. The page carries no display control, so it carries no display words. | The display choices are kept in the saved data that can't be read (UXD UX-F11). |
+
+## Grammar and mechanics
+
+tracker17's rules govern: person, tense, sentence case, sentence endings, banned punctuation, quotes,
+contractions, sentence length, numbers, dates and times, paths, abbreviations, verbs for pressing,
+control labels, and setup and set up. These rules are added or restated.
+
+- **Theme names.** The two themes are written "Night" and "Day", capitalised wherever they appear. They
+  are names, as the status words are, and they are never written as "night mode" or "day theme". The
+  machine's own setting is written "light" or "dark", lowercase, and it names the machine's setting and
+  never one of the two themes.
+- **The celebration string.** The one string that is a status word followed by a full stop is "Done.",
+  with a capital D. It appears only on a task that moved to `done`. It is the one exception to the rule
+  that a status word is written as defined, and to the rule that no string starts with one. Every other
+  string that is only a status word is the bare status word as defined.
+- **A status word is a lowercase string.** Strings hold `todo`, `in-progress`, `done` and `cancelled`
+  as defined. A capitalised look is the display's, applied to the lowercase string. No string is
+  written in capitals to get that look.
+- **Verbs for pressing, added.** No string says "hover", "tap", "swipe" or "drag", and none tells the
+  reader to point at something. They name an action a keyboard doesn't have.
+- **A count that rolls.** A count's text holds its final value from the first frame. No intermediate
+  number is ever in the text, so a reader of the text never sees one.
+- **Case for a lane's heading.** The first exception in tracker17's Case rule, a string whose whole text
+  is a status word, covers a board's lane heading.
+
+## Terminology
+
+tracker17's rows govern. These rows are added. A row marked as restated replaces tracker17's row or its rejection.
+
+| Concept | The term | Rejected, and why | Notes |
+|---|---|---|---|
+| The running product | "the tracker" | As tracker17's. | A restated row, for the product's name only. `tracker18` is written as § Grammar and mechanics sets it. |
+| The page's tasks, shown together | board | list, task list, kanban, columns, wall, stage. "List" says one column, and the page shows four. "Kanban" is a word a first-time reader may have to look up. | A restated row. tracker17's row for a group of tasks rejects "board" for a project, and that stands: "board" never means a project. The reader sees the board's tasks and counts, and no string says "slab", "lane" or "stage". |
+| A task's place on the board | "number {position} on the board" | "on the task list", "row {n}", "item {n}". | A restated row (§ Accessibility of text). |
+| Where tasks of one status sit | the status itself, such as `todo` | lane, column, swimlane, stage. | A string names the status and never the lane that holds it. |
+| The page's look, Night or Day | theme, with the names Night and Day | mode, skin, style, appearance, "dark mode", "light mode". "Dark" and "light" are the machine's words for its own setting. | The reader picks a theme. The machine has a light or dark setting. The two never share a word. |
+| What the machine asks for | "your machine's light or dark setting", and "reduced motion" | system setting, OS setting, device setting, preference. | "Reduced motion" is the name the machine's own setting carries. |
+| Everything on the page that moves for long | motion | animation, animations, effects, transitions, movement. | "Effects" names a mechanism. The PRD uses "motion" for what the control pauses. |
+| Making the long motion hold still | pause, and "turn motion back on" | stop, freeze, disable, turn off, mute. | "Stop" is the word for ending the tracker in the setup instructions, so the two never share it. Motion is "playing" or "paused". |
+| The one word shown on a task that moved to `done` | "Done." | "Complete", "Finished", "Nice", "Woohoo". | A fixed string and not a term. It is not a second name for the status, which stays `done`. |
+| Moving a task to its next status | the status word, on the button | Start, Finish, Complete, Close, Reopen. | The button reads the status it moves the task to, as tracker17's rule allows. "Start" is the design system's sample word, and it would be a second name for `in-progress`. Nothing offers "Reopen" (UXD UX-I1). |
+
+**Banned in anything a person sees**, added to tracker17's table:
+
+| Never | Say instead | Why |
+|---|---|---|
+| slab, lane, stage, tower, plate, floor, glass, sheen, beam, burst, ambient, as the name of a part of the page | The task, the status, the count | They name the drawing and not what the reader works with. |
+| hover, tap, swipe, drag, "point at" | press, open, pick, type | They name an action a keyboard doesn't have (UXD UX-A1). |
+| stunning, immersive, premium, delightful, beautiful, sleek, smooth, cinematic | Nothing | They praise the design, and the showcase is not the wording. |
+| Great job, Nice, Congrats, Woohoo, Hooray | "Done." for a finished task, and nothing for any other | A celebration is one word, and no other string cheers. |
+| animation, animations, effects, as a name for motion | motion | They name a mechanism. |
+| dark mode, light mode, as a name for Night or Day | Night, Day | The two words belong to the machine. |
+| Reopen, Start, Finish, Complete, as a control label | The status word | tracker18 offers no reopen, and the others rename a status. |
+
+## Message patterns
+
+The five standing states are error, empty, loading, partial and recovered, and the three tracker17 adds
+are a completed action, a step that needs confirming, and the tracker being ready. All are carried.
+Partial and Recovered stay omitted, with the reasons in the frontmatter. These forms are added.
+
+### Error
+
+**A refusal, a failure that is not a refusal, an address with nothing at it, saved data that can't be
+read, and the terminal messages** are carried as tracker17's section states them, with "board" where
+a carried example says "list" about the page's tasks.
+
+**A display choice that didn't save** (UXD UX-F12, UX-F13, UX-I5).
+**Formula:** the tracker couldn't do the named action, said as "The tracker couldn't…", and nothing was
+changed, then one action. Two sentences. It is tracker17's failure formula without the sentence about
+typed text, because the reader typed nothing. The action is named in the product's own verb: "pause
+motion", "turn motion back on", "show Night" or "show Day". Each of the four is its own complete string.
+**Examples:**
+- "The tracker couldn't pause motion, and nothing was changed. Try again."
+- "The tracker couldn't show Night, and nothing was changed. Try again."
+
+### Empty
+
+tracker17's formula, forms and examples are carried. These forms are added, for a lane with no tasks
+in it (UXD UX-F5, UX-S4). They apply on a board that has tasks. A board with no tasks, and a board no
+task matches, show their own states instead, as tracker17's examples do.
+**Formula:** one sentence that says what is absent, naming the status in its own word, and three
+cases that differ in what they claim. With no filter set, the lane has none. With a filter set that
+doesn't name the status, it says the filter is the reason. Where the status filter hides the status, it
+says so and names the one action, Clear, with its object. It never says "empty" or "nothing here".
+**Examples:**
+- "No task is in done."
+- "No task in done matches this filter."
+- "The status filter hides cancelled. Press Clear to show its tasks."
+
+"No task is in done" is said only where no filter is set, because with a filter the tracker can't say
+the project has no such task (§ Voice, "State only what the tracker established"). The three forms hold
+the same distinction as tracker17's no-tasks and no-match states.
+
+### Loading
+
+Carried. A page appears whole or not at all. No string appears while a page loads, and no string appears
+only while an effect runs and nothing else says the same.
+
+### Completed
+
+tracker17's formula, verbs and examples are carried, with "board" where its example says "list". These
+are added.
+
+- **A move to `done` adds one string and no sentence.** The line "You moved 'Set up CI' to done." is
+  shown once the move is saved, and "Done." is the celebration beside it (§ Voice). The line is on the page
+  whether or not the travel is still playing.
+- **A display choice adds no line.** Pausing motion and picking a theme change the control's own words,
+  and those words say what is in effect (Display controls, below). A line beside them would repeat them.
+- **The travel adds no string.** A slab leaving the board for a status filter gets tracker17's line, with
+  "board" for "list".
+
+**Examples:**
+- "You moved 'Set up CI' to done, so it no longer matches the status filter and has left this board."
+
+### Display controls
+
+This pattern covers the pause control and the theme control (UXD UX-F12, UX-F13, UX-S11), which are on
+every page except the one shown for saved data that can't be read. Each control says in words what is in
+effect now, and what pressing it does is in its accessible name.
+
+**The pause control.** A button with one visible label.
+**Formula:** the visible label is the word "Motion" and what is in effect. The accessible name is the
+visible label as one unbroken string, a comma, then what pressing does.
+- Motion is playing: the label is "Motion playing" and the name is "Motion playing, press to pause".
+- Motion is paused: the label is "Motion paused" and the name is "Motion paused, press to turn motion back on".
+- The machine asks for reduced motion and the saved setting is playing: the label is "Motion reduced by
+  your machine" and the name is "Motion reduced by your machine, press to pause". The label never says
+  "playing" here, because nothing is playing. A saved setting of paused reads "Motion paused", which is
+  true either way.
+
+**The theme control.** A group of two buttons and a caption.
+**Formula:** the group's name is "Theme". Each button's visible label is its theme name, "Night" or
+"Day", and its accessible name is "Show " followed by the label, so "Show Night" and "Show Day". The
+caption is one complete sentence, in one of four strings, naming the theme shown and why it is shown.
+**Examples:**
+- "The page shows Night, following your machine's setting."
+- "The page shows Day, following your machine's setting."
+- "The page shows Night, which you picked."
+- "The page shows Day, which you picked."
+
+The caption is one string per theme and cause, and no string is built from a theme name and a cause.
+
+### Needs confirming
+
+Carried. It covers deleting a project, deleting a task and moving a task to `cancelled`. On a board
+the confirmation takes the move button's place on the task, and its words are the carried examples.
+
+## Accessibility of text
+
+tracker17's section governs, and it binds the text to this product's accessibility requirements (UXD
+UX-A1 to UX-A13). tracker18 conforms to WCAG 2.2 Level AA in full (UXD § 8). These rules are added or
+restated.
+
+- **A control in a board's task ends its accessible name with the task's position.** This restates
+  tracker17's rule for a list row. The ending is ", number {position} on the board", with the position
+  being the task's place in the board's sort across all four lanes, counted from 1, as the page was
+  built. So the move button reads "Move 'Set up CI' to in-progress, number 2 on the board", and its
+  visible label `in-progress` stays one unbroken string inside the name. The title link keeps its name,
+  the task's title with the same ending. The reasons tracker17 gives hold, and the board's Tab order is
+  its sort, so the number is the order a keyboard reader meets the tasks in (UXD UX-I6).
+- **A lane's heading reads its status and its count together.** Its text is the status word, a comma and
+  the count with its noun: "todo, 3 tasks", "in-progress, 1 task", "done, 0 tasks". A bare number is
+  never the whole of a name.
+- **The display controls' names are the ones § Message patterns fixes** (SC 2.5.3 Label in Name,
+  SC 4.1.2 Name, Role, Value). A name contains its visible label as one unbroken string, and says what
+  pressing the control does.
+- **A change to a display control is announced as a status message** (SC 4.1.3). A press on the pause
+  control and a press on a theme button each change the words that say what is in effect, and a screen
+  reader announces the new words without the focus moving. So does the theme caption when it changes
+  because the machine's setting changed. The page requires this of how it is built, and `DESIGN.md`
+  and the SDD decide how.
+- **A graphic that only decorates has an empty text alternative.** That covers a status mark beside
+  its word, the dot beside "Overdue", the summary plate and its towers' faces, the stage and the
+  burst. What they decorate is text on the page: the status word, "Overdue", the counts and the
+  words under them (UXD UX-A13). The status mark never stands alone, so it has no name of its own.
+- **A string never depends on an effect to be read.** With every effect stopped, the page's text still
+  says each status, each overdue task, each finished task and each display choice. "Done." may leave
+  with the burst, because the status word and the line say the same and stay.
+- **Link text, error identification, field labels, page titles, the page language and the reading bar**
+  are as tracker17's. A page title ends " - tracker18", for example "Alpha: Tasks - tracker18" and "All
+  tasks - tracker18".
+
+## Localization
+
+tracker17's rules govern, and tracker18 ships in English only (PRD § UX Notes). These are added.
+
+- **Each display string is one complete string.** The pause control's three labels and names, the theme
+  control's two names and four captions, and the four failures of a display choice are written out whole.
+  No theme name, state word or cause is joined to a stem by code.
+- **Night, Day and the pause control's state words are product values.** They are translated once each,
+  as one table, as the status words are, so each is spelled one way everywhere.
+- **"Done." is one complete string,** handed over with a note that it is shown on a task that moved to
+  `done`, beside the status word and the line that say the same.
+- **Never translated, added:** the product name `tracker18`, and each font's notice and licence, which
+  ship verbatim.
+- **Expansion.** A control's label and a lane's heading wrap and nothing is shortened, as `DESIGN.md`
+  states for every row.
+
+## Traceability
+
+| UXD state or requirement | Covered by | Notes |
+|---|---|---|
+| UX-S1 Setup instructions | Voice, Terminology | The sections' words are per-change copy. The two headings others point to, "Starting the tracker again" and "Setting saved data aside", are carried from tracker17. |
+| UX-S2 Start command | Carried (Error, terminal messages; Loading, the ready line) | tracker18's address and data location fill the carried forms. |
+| UX-S3 Projects | Carried (Empty, Error, Completed) | |
+| UX-S4 Project, Tasks — the board | Empty (the empty-lane forms), Error, Completed, Accessibility (a board task's accessible name, a lane's heading), Terminology (board) | Two board states, no tasks and no match, are tracker17's. |
+| UX-S5 Project, Summary | Carried (Terminology, "Due on {date}"), Accessibility (decorative plate) | The words under each tower are the summary's carried labels. |
+| UX-S6 Task | Carried (Empty, Error, Completed), Completed (the move to `done`) | The status mark is decorative beside its word. |
+| UX-S7 All tasks | As UX-S4 | |
+| UX-S8 People | Carried | |
+| UX-S9 Saved data can't be read | Carried (Error) | No display words, because the page carries neither control. |
+| UX-S10 Not found | Carried (Error, an address with nothing at it) | |
+| UX-S11 Display controls | Message patterns, Display controls | All four states of each control. A display choice adds no completion line. |
+| UX-F1 From a fresh copy to the browser | Terminology, Voice | The setup instructions' words are per-change copy. |
+| UX-F4 Move a task to its next status | Voice (the celebration row), Tone (finishing a task), Completed | The burst's string is "Done.". The move buttons read the status words. |
+| UX-F5 Narrow and sort a board | Empty (the empty-lane forms) | |
+| UX-F6 Open a project's summary | Carried | |
+| UX-F11 Saved data that can't be read | Carried | |
+| UX-F12 Pause motion | Display controls, Error (a display choice that didn't save) | |
+| UX-F13 Pick a theme | Display controls, Error (a display choice that didn't save) | |
+| UX-I1 The status workflow is shown | Terminology (the move button row) | |
+| UX-I6 The keyboard model | Accessibility (a board task's accessible name) | |
+| UX-I10 to UX-I15 | Voice (limits), Accessibility (a string never depends on an effect) | The moves have no words of their own. The words they sit over are covered where each state is. |
+| UX-A4 States in words | Voice (limits), Accessibility | |
+| UX-A5 Status messages and names | Accessibility | |
+| UX-A13 Decorative graphics | Accessibility | |
+| UXD Open Question: the words on the move buttons | Terminology (the move button row) | Settled here (RN-4). |
+| UXD Open Question: a 1,000-task board within one second | none | It is about speed and not words. |
+
+## CONTENT Review Notes
+
+- **RN-1:** tracker18 carries tracker17's verbal language at version 22 by pinned reference and does not
+  copy it. *Because* the PRD keeps tracker17's rules and its experience, and the UXD already takes
+  tracker17's UXD the same way, at a pinned version, with the owner's confirmation. tracker17's verbal
+  language is where those rules are defined at this tier, and a copy would be a second home for about six
+  hundred lines of settled rules, free to drift from the first. A later change to tracker17's CONTENT.md
+  reaches tracker18 only when this document says so. The cost is that a writer reads two documents. The
+  carried rules and the additions are told apart in the table above so each answer is in one place.
+  *(re: the carry section; source: PRD § Core Features, opening paragraph; § UX Notes, first item. Choice
+  to confirm, 2.1.)*
+- **RN-2:** tracker18's voice is plain and not playful, and the design system's "a little playful" is not
+  taken. *Because* the PRD says the words stay plain, and one voice words both a move to `done`, which is
+  final, and a move to `cancelled`, which is confirmed. The design system's voice rules name three
+  habits: short, active, and buttons that say what happens. The first two are already tracker17's rules.
+  The third is kept, as the status word on the button. The playful part, and "Start", are left out.
+  *(re: § Voice; source: PRD § UX Notes, "The words stay plain". Choice to confirm, 2.3.)*
+- **RN-3:** The one celebration string is "Done." with a capital D and a full stop, and it is an exception
+  to tracker17's rule that a status word is written as defined. *Because* the UXD (UX-F4, UX-S6, UX-A4)
+  and `DESIGN.md` both name that string and the design system's voice names it. It is a statement of
+  what happened, so it holds the plain-words limit, and it adds no second word of praise. The status
+  word `done` and the confirmation line stay on the page after it goes. The alternative, to show the
+  bare `done`, would keep one spelling and change the UXD and `DESIGN.md`, which this seat does not do
+  silently. *(re: § Voice, § Grammar and mechanics; source: UXD UX-F4, UX-A4. Choice to confirm, 2.3.)*
+- **RN-4:** The move buttons are labelled with the status they move to, and "Start" is rejected. *Because*
+  the PRD fixes the four status words as values and tracker17's RN-8 lets a button use the status as
+  defined. "Start" would be a second name for `in-progress` on the same page as `in-progress`, and the
+  PRD says the words stay plain. This settles the UXD's open question on the move buttons.
+  *(re: § Terminology; source: UXD Open Questions; PRD § Core Features, opening paragraph. Choice to
+  confirm, 2.5.)*
+- **RN-5:** "Board" replaces "task list" and "list" for the page's tasks. *Because* the page shows four
+  lanes and not a list, and a string that said "list" would describe a page the reader doesn't see. The
+  word "board" is the UXD's own and is plain. tracker17's rejection of "board" for a project stands,
+  and the Terminology row says so. The cost is that tracker18's strings differ from tracker17's wherever
+  they name the page's tasks, and a reader comparing the two sees that. *(re: § Terminology, § Accessibility
+  of text; source: UXD § 0, § 4. Choice to confirm, 2.4.)*
+- **RN-6:** The pause control's label states what is in effect, and it never says "playing" while the
+  machine asks for reduced motion. *Because* a word the tracker can't keep is the most expensive kind. UXD
+  UX-S11 asks the label to say what is in effect now, and under reduced motion every long motion is still
+  whatever the saved setting is (UXD UX-F12). The UXD names the state, "under reduced motion the control
+  is still shown and still works", and leaves its words open, so this seat wrote them. The control's name
+  carries what pressing it does, because the rule on control names asks that a name say what a control
+  does and contain its visible label. *(re: § Message patterns, Display controls; source: UXD UX-F12,
+  UX-S11, UX-A5. Choice to confirm, 2.6.)*
+- **RN-7:** The theme control's captions are four whole strings, and the caption says which theme is shown
+  and whether the machine or the reader chose it. *Because* UXD UX-F13 asks the control to say both in
+  words, and four whole strings follow the localization rule against building a string from a theme name
+  and a cause. The buttons' names are "Show Night" and "Show Day" so each name says what it does and
+  contains its label. *(re: § Message patterns, Display controls; source: UXD UX-F13. Choice to confirm,
+  2.6.)*
+- **RN-8:** A display choice produces no completion line. *Because* the control's own words change to say
+  what is now in effect, and tracker17's voice says nothing a successful action does not need. A line
+  beside them would say the same thing twice. The UXD's success cell for the display controls says the
+  control says so in words, which is this reading. *(re: § Message patterns, Completed; source: UXD
+  UX-S11. Choice to confirm, 2.6.)*
+- **RN-9:** An empty lane has three forms and "No task is in done" is said only where no filter is set.
+  *Because* with a filter set the tracker holds only the tasks that match, and "no task is in done" would
+  claim the project has none. That is the distinction tracker17 already draws between no tasks and no
+  match. The UXD gives "no task is in done" as an example of the words. *(re: § Message patterns, Empty;
+  source: UXD UX-F5. Choice to confirm, 2.7.)*
+- **RN-10:** The vocabulary of the surface is banned as the name of a part of the page, and the effects
+  are banned as praise. *Because* the UXD and `DESIGN.md` use "slab", "lane", "stage" and "tower" to
+  define the surface, and a first-time reader has to look each one up, which the plain-words limit rules
+  out. The design system's praise words are banned for the PRD's reason, that the showcase is the design
+  and not the wording. The setup instructions may still say what the product is, "built to show what
+  Claude design can do", because that states the purpose and praises nothing. *(re: § Terminology;
+  source: PRD § UX Notes, "The words stay plain".)*
+- **RN-11:** A status word is a lowercase string and the capital look is the display's. *Because*
+  `DESIGN.md` sets status words in uppercase for lane headings and chips. If the stored string were
+  capitalised, "in-progress" would have two spellings in the product. No collision with `DESIGN.md`
+  remains: it sets the look, this document sets the string. *(re: § Grammar and mechanics; source:
+  `DESIGN.md` § Typography.)*
+- **RN-12:** A count that rolls holds its final value in its text. *Because* the limit that words stay
+  after an effect ends has a check that stops every effect and reads the text, and a text holding an
+  intermediate number would fail it. *(re: § Grammar and mechanics; source: UXD UX-I10.)*
+- **RN-13:** Finding for the CDO. `DESIGN.md` makes the pause control a toggle that carries its pressed
+  state, and the UXD asks its name to say what is in effect now. A control that does both announces its
+  state twice, and one that changes its name with its state is read as a different control each time.
+  The words here follow the UXD, because the UXD binds the text bar. Which of the two stands is open
+  (companion, 1.1). *(re: § Message patterns, Display controls; source: `DESIGN.md` § Components, the
+  display controls; UXD UX-A5.)*
+- **RN-14:** No other collision with `DESIGN.md` needs surfacing. Its rule that every row wraps and
+  nothing is shortened fits the display strings, and its lane-empty plate holds the one or two sentences
+  the empty-lane forms use.
+- **RN-15:** No tracker18 string exists yet, so the corpus is tracker17's, and this revision did not
+  re-read it. Each new rule was tried on a drafted string before it was written down: "Motion playing",
+  "Show Night", "No task in done matches this filter." and the failure for a pause. A rule that fits the
+  design system's sample words but none of those strings was cut. *Because* the corpus test asks that a
+  rule decide a real string. Whether the product's strings meet these rules is what a change that
+  publishes text finds out.
