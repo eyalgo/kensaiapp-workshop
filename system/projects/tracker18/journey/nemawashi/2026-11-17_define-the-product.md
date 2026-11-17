@@ -36,7 +36,7 @@ active 宿場 Shukuba, and when its reached-when is met the Shukuba file moves t
 
 ## Stations (dynamic checklist — grow it as the work reveals them)
 
-- [ ] 1. **product-prd** — author tracker18's PRD, the product source of truth: what it is, who
+- [x] 1. **product-prd** — author tracker18's PRD, the product source of truth: what it is, who
   it is for, the problem it removes, what success looks like, what is out of scope. Lands at
   `<product>/docs/PRD.md` (CPO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-prd tracker18`.
@@ -47,7 +47,7 @@ active 宿場 Shukuba, and when its reached-when is met the Shukuba file moves t
   > That does not belong in the PRD's companion file and it is not carried by this seed. Seed it
   > as **its own file** in this seedbed, so it survives the round that found it.
 
-- [ ] 2. **project-finish-line** — declare tracker18's finish line, the terminus: the condition under
+- [x] 2. **project-finish-line** — declare tracker18's finish line, the terminus: the condition under
   which this product is done or shipped. Fills `system/projects/tracker18/finish_line.md` (CPO).
   Declared off the back of the settled PRD, and **before** the SRS. Run it through
   `<CORE>/launchers/skill/launcher.sh project-finish-line tracker18`.
