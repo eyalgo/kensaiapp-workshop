@@ -1,9 +1,9 @@
 # SDD — tracker18
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CTO — writes every part; the CPO and the CDO decide the parts the lane table names, through `SDD_open_issues.md` items carrying their `Seat:`
-**Version:** 1 — first authoring, from PRD version 3, SRS version 3 and UXD version 2. It keeps tracker17's design whole, as SRS C-5 prefers, and puts a surface layer on it: the design system's tokens and styles in CSS, long motion and moves in CSS, the travel between lanes as a cross-document view transition, and one small script for pointer-driven motion, the entrance's skip and the burst. It cuts the work into eight slices, the first of which proves the surface layer and the four-browser suite on a board of slabs.
-**Inputs read:** PRD Settled (version 3) · SRS Settled (version 3) · UXD Settled (version 2) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · no `products/tracker18/docs/adr/` and no `products/tracker18/docs/nfdr.md` on disk when read · DESIGN Settled (version 3) (a sibling, opened beyond the skill's list for the surface's components and motion; why, RN-2) · CONTENT Settled (version 2) (a sibling, opened beyond the skill's list for the display controls' words; why, RN-2) · visual_restrictions Settled (version 2) and voice_restrictions Settled (version 2) (the limits SRS NFR-15 names; why, RN-2) · tracker17 PRD Settled (version 9), SRS Settled (version 8) and UXD Settled (version 12) (pinned by tracker18's PRD, SRS and UXD) · tracker17 SDD Settled (version 23), ADR-0001 to ADR-0016 and NFDR Settled (version 33), with tracker17's code and README (the preferred starting point SRS C-5 names; why, RN-2) · tracker18 design system no Status line (reference material; why, RN-2)
+**Version:** 2 — the owner's seven answers folded in (`products/tracker18/docs/trail/sdd/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-1.md`). The project card's `Languages:` line takes `Python, JavaScript`, and § 3's units table stands (§ 1.1). The end-to-end layer drives the four released browsers through WebDriver with Selenium (§ 2.1). The harness sets the driver manager's offline mode for its own process, and the driver cache is the machine's, not the copy's. The travel is a cross-document view transition, Firefox shows a fade in its place, and a second press starts the next travel from the landing lane (§ 2.2); `DESIGN.md` at version 4 now states that too. Every behaviour bar and the three arrive-in-steps rules are confirmed (§ 2.3), and the three cut calls keep the cut as drawn (§§ 3.1 to 3.3). One item that round raised in the CTO's seat, § 2.4, is decided here (§ 4 MO-3, MO-4; RN-18). The page being left names the departing slab, or the theme segment, by a mark the script sets at the form's submission, not by focus, because Safari does not focus a button on a click. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-20). At 1: first authoring, from PRD version 3, SRS version 3 and UXD version 2. It keeps tracker17's design whole, as SRS C-5 prefers, and puts a surface layer on it: the design system's tokens and styles in CSS, long motion and moves in CSS, the travel between lanes as a cross-document view transition, and one small script for pointer-driven motion, the entrance's skip and the burst. It cuts the work into eight slices, the first of which proves the surface layer and the four-browser suite on a board of slabs.
+**Inputs read:** PRD Settled (version 3) · SRS Settled (version 3) · UXD Settled (version 2) · SDD open issues (answered round, no Status line) · SDD trail self-answer report 1 (no Status line) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · project card no Status line (its `Languages:` line read `<blank>`) · no `products/tracker18/docs/adr/` and no `products/tracker18/docs/nfdr.md` on disk when read · DESIGN Settled (version 4) (a sibling; its header and § Motion, for the travel's re-cut; why, RN-2) · tracker18 design system no Status line (`components/LaneMove/README.md`, reference material; why, RN-2)
 
 > The SDD is the technical **how**, and it ends in a **cut**. It states the architecture the rest of
 > the system builds against — derived from the PRD (the *what and why*), the SRS (the system-level
@@ -37,10 +37,15 @@ the display choices, the fonts, the browsers, and the cut. A reader can put the 
 by side and see that only the surface changed, which is what PRD § Why This asks of the product.
 
 **How to read the markers.** A statement with no marker is derived from the PRD, the SRS, the UXD
-or tracker17's SDD, and names its source inline. A statement marked *(proposed; awaiting the owner:
-`SDD_open_issues.md` § n.n)* is a call the inputs do not make. The CTO drafted it, and the seat the
-item names answers it in that file. The Review Note named beside a marker says why this document
-reads as it does.
+or tracker17's SDD, and names its source inline. A statement marked *(confirmed:
+`products/tracker18/docs/trail/sdd/cycle-1.md` § n.n)* is a call the inputs do not make. The CTO
+drafted it, and the seat the item names answered it in that item of that file, sometimes with an
+addition the statement now carries. The reasoning behind each answer is in
+`products/tracker18/docs/trail/sdd/self_answer-1.md`, under the same item. A statement marked
+*(decided by the CTO; why, RN-n)* is a call inside the CTO's own part that the inputs leave open,
+and the named Review Note says why it reads as it does. Nothing in this document awaits the owner:
+the companion, `SDD_open_issues.md`, is removed, and its absence beside this document is the done
+signal (RN-20).
 
 ## Who decides what
 
@@ -179,10 +184,10 @@ its whole state in its markup, so the script adds nothing a person needs to read
 
 | Shape | Right when | Wrong when | Taken? |
 |---|---|---|---|
-| **tracker17's core and pages, kept whole, with a surface layer**: CSS for every token, long motion and move; cross-document view transitions for the travel; one script for pointer-driven motion, the entrance's skip and the burst | The rules are finished and the surface is where change arrives (force 1). Pages appear whole and do not update themselves (UXD UX-I8, UX-I9). The design asks for motion CSS alone cannot drive: a stage that turns toward the pointer, an entrance that ends at the first input, a burst on one canvas (UXD UX-I10, UX-I11; DESIGN § Motion). | The design asked for nothing pointer-driven and no skip, so the script would be a part with no job. Or pages had to change in place, so whole-page moves could not carry the experience. | **yes** — forces 1 and 3 keep tracker17's shape, and the three motions above are what adds the script |
-| **tracker17's shape exactly, with no script in any page** (tracker17's SDD § 4 EX-2, § 9 TO-2) | No motion follows the pointer, nothing has to end at the operator's first input, and no effect needs a canvas. It would win here if the CDO dropped the pointer tilt, the sheen, the magnet, the skip and the burst. | The UXD and the design language require all five (UXD UX-I10, UX-I11; DESIGN § Motion, § Components). CSS reacts to hover and focus and to nothing else: it cannot read the pointer's position, detect the first input, or draw particles. | no — force 1: the surface's own requirements need a script, and a page that cannot meet them is not the surface the PRD asks for |
+| **tracker17's core and pages, kept whole, with a surface layer**: CSS for every token, long motion and move; cross-document view transitions for the travel; one script for pointer-driven motion, the entrance's skip, the burst and the departing mark | The rules are finished and the surface is where change arrives (force 1). Pages appear whole and do not update themselves (UXD UX-I8, UX-I9). The design asks for motion CSS alone cannot drive: a stage that turns toward the pointer, an entrance that ends at the first input, a burst on one canvas (UXD UX-I10, UX-I11; DESIGN § Motion). It also needs the page being left to name the slab departing at the press (§ 4 MO-4). | The design asked for nothing pointer-driven and no skip, so the script would be a part with no job. Or pages had to change in place, so whole-page moves could not carry the experience. | **yes** — forces 1 and 3 keep tracker17's shape, and the four jobs above are what adds the script |
+| **tracker17's shape exactly, with no script in any page** (tracker17's SDD § 4 EX-2, § 9 TO-2) | No motion follows the pointer, nothing has to end at the operator's first input, no effect needs a canvas, and every supported browser focuses a pressed button. It would win here if the CDO dropped the pointer tilt, the sheen, the magnet, the skip and the burst, and Safari focused a button on a click. | The UXD and the design language require all five (UXD UX-I10, UX-I11; DESIGN § Motion, § Components). CSS reacts to hover and focus and to nothing else: it cannot read the pointer's position, detect the first input, or draw particles. Nor can it name the pressed slab in a browser that does not focus a button on a click (§ 4 MO-4; RN-18). | no — force 1: the surface's own requirements need a script, and a page that cannot meet them is not the surface the PRD asks for |
 | **A browser application over a local data interface**: the page fetches data and draws the board itself | Pages must change without a reload: live updates, drag and drop, a travel that continues from mid-air on a second press. It would win here if the UXD asked for any of them. | Pages do not update themselves and each appears whole (UXD UX-I8, UX-I9). The product exposes no programmatic interface (SRS § 5.2). It adds a second state to keep in step, an interface between the two, and a body of code the reader has to read (SRS NFR-10). | no — forces 1 and 3, and § 1: it rebuilds what is finished and makes the product harder to read for no UXD entry |
-| **Whole pages with script-driven travel**: a script measures the slab before the move, keeps its position in the browser, and animates it on the next page | Every supported browser must draw the travel the same way today, and the second press must redirect the slab from mid-air (DESIGN § Motion, "turns from where it is"). | The slab's position has to survive a page load, so the browser holds state between requests, which tracker17's shape forbids (tracker17's SDD § 4 RT-7), and the script becomes the thing that draws the signature move. A browser that cannot draw a view transition today draws one tomorrow with no change here. | no — force 4: the fallback a view transition gives costs nothing, and the browser state it avoids is the cost § 9 TO-2 names |
+| **Whole pages with script-driven travel**: a script measures the slab before the move, keeps its position in the browser, and animates it on the next page | Every supported browser must draw the travel the same way today, and the second press must redirect the slab from mid-air. It would win here if the design language asked for either; DESIGN § Motion at version 4 asks for the opposite, the next travel starting from the lane the slab landed in (its RN-24). | The slab's position has to survive a page load, so the browser holds state between requests, which tracker17's shape forbids (tracker17's SDD § 4 RT-7), and the script becomes the thing that draws the signature move. A browser that cannot draw a view transition today draws one tomorrow with no change here. | no — force 4: the fallback a view transition gives costs nothing, and the browser state it avoids is the cost § 9 TO-2 names |
 | **Partial-page updates**: the page fetches a fragment and swaps it in place after each action | Some actions should not reload the page, and a server-rendered fragment is cheaper than a whole page. | A page appears whole or not at all, and pages do not update themselves (UXD UX-I8, UX-I9). The browser's back, forward and reload must work on every page (UXD § 4). | no — § 1 and force 1: the UXD rules it out, and it adds the interface the shape above adds |
 
 **Where this product falls.** tracker18 has finished rules, a surface where every change arrives,
@@ -193,8 +198,9 @@ reaches all four browsers.
 
 **What undoing it would take.** Removing the surface layer is cheap: it is one directory and the
 page builders in `web`, and no rule depends on it. Dropping the script costs the pointer-driven
-motion, the entrance's skip and the burst, and nothing else, because the pages are complete without
-it (§ 4 MO-3). Replacing the view transitions with script-driven travel is the one reversal with a
+motion, the entrance's skip, the burst and the departing mark, so the travel and the theme
+cross-fade take their MO-5 form in every browser; nothing else changes, because the pages are
+complete without it (§ 4 MO-3). Replacing the view transitions with script-driven travel is the one reversal with a
 cost, and § 9 TO-2 states it. Replacing the browser driver costs the end-to-end layer's harness and
 nothing above it (§ 9 TO-3).
 
@@ -224,10 +230,11 @@ product root itself, a Python package as tracker17's is. Its frame places `main.
 error derives from. The second unit, `web/surface`, is a directory of files the browser reads and
 Python never imports: CSS, one JavaScript file, and font files. The JavaScript packet governs the
 script, so the row names JavaScript. It takes `directory` for its Kind because nothing is built from
-it: the browser reads the files as they stand. The project card's `Languages:` line is blank as this
-document is written, and the card is the file at fault: it has to read `Python, JavaScript` for the
-units table and the card to agree *(proposed; awaiting the owner: `SDD_open_issues.md` § 1.1; why,
-RN-6)*.
+it: the browser reads the files as they stand. The project card's `Languages:` line must read
+`Python, JavaScript` for the units table and the card to agree, and the owner set that value
+*(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md` § 1.1; why, RN-6)*. The card still read
+`<blank>` when this revision was written, on 2026-11-17. The answer names a `product-card` run to
+write it, and this document does not edit the card.
 
 **The seams.** Each names what crosses and which side owns the contract.
 
@@ -282,15 +289,20 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   (TS-1). Setting up the suite is the one step that needs a network connection, once: `uv sync
   --locked` fetches the test dependencies, and `uv run python tests/e2e/fetch_drivers.py` fetches
   the driver for each of Chrome, Edge and Firefox that is installed on the machine, through the
-  driver manager the library bundles, into its cache. Safari's driver ships with macOS and is
-  fetched by nothing; the instructions say to run `safaridriver --enable` once on a Mac, which asks
-  for the machine's administrator password and for no account, key or sign-up (SRS C-2). Every
-  end-to-end run sets the driver manager to work offline, so a run never fetches during a test, with
-  the network on or off, and a driver missing from the cache fails the leg with the fetch command
-  named. The four browsers are the machine's own installed releases, and the instructions' test
-  section says so, with Edge named as a browser the owner installs on a Mac (SRS FR-44). *(serves SRS
-  C-8, NFR-11, NFR-13, FR-44)* *(proposed; awaiting the owner: `SDD_open_issues.md` § 2.1; why,
-  RN-4)*
+  driver manager the library bundles, into its cache. The cache is the machine's, under
+  `~/.cache/selenium`, not the copy's: a second fresh copy on the same machine needs no fetch, a
+  fresh machine does, and the instructions' test section says so. Safari's driver ships with macOS
+  and is fetched by nothing; the instructions say to run `safaridriver --enable` once on a Mac. That
+  command asks for no account, key or sign-up (SRS C-2). That it asks for the machine's
+  administrator password rests on the record: Apple's page on the driver could not be read on
+  2026-11-17, and Selenium's says nothing of it (§ 11 R-5; Open Questions). Every end-to-end run
+  sets the driver manager to work offline for the test process itself, through the manager's own
+  `SE_OFFLINE` environment variable, which no browser option sets. So a run never fetches during a
+  test, with the network on or off, and a driver missing from the cache fails the leg with the fetch
+  command named. The four browsers are the machine's own installed releases, and the instructions'
+  test section says so, with Edge named as a browser the owner installs on a Mac (SRS FR-44).
+  *(serves SRS C-8, NFR-11, NFR-13, FR-44)* *(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md`
+  § 2.1; why, RN-4)*
 - **RT-5** *(restated)*: **The tracker listens on one loopback address and on no other.** The
   address is `127.0.0.1:8018`, fixed in one constant, `ADDRESS` in `main.py`. It differs from
   tracker17's `127.0.0.1:8017`, so both run at once (SRS FR-42). `main` passes it to `web`, so a test
@@ -338,37 +350,46 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   `transform` and `opacity`, and `filter` or `box-shadow` only on one small element. No move changes
   layout on the stage. Under reduced motion every move is replaced by an opacity fade of at most
   `dur-fast`, or by nothing. *(serves SRS FR-50, FR-54; UXD UX-I10, UX-I13)*
-- **MO-3: One script, `web/surface/motion.js`, and it adds nothing a person needs.** It does seven
-  things and no eighth: turns the floor toward the pointer and tips a slab, within the angles
+- **MO-3: One script, `web/surface/motion.js`, and it adds nothing a person needs.** It does eight
+  things and no ninth: turns the floor toward the pointer and tips a slab, within the angles
   DESIGN § Elevation & Depth sets; positions a slab's and a button's sheen at the pointer; leans a
   button toward the pointer; draws a ripple from a press; draws the burst on one canvas after a saved
   move to `done`; ends a page's entrance at the operator's first input by setting one attribute on
   the root that the stylesheet reads; and skips a running view transition at the first input so the
-  live page takes it (MO-4). It reads the machine's reduced-motion setting and does nothing that
-  moves while it is on. It reads `data-motion` and lets paused motion stay paused. It makes no
-  request, stores nothing in the browser, changes no text, and changes nothing a page says about the
-  operator's work. With the script absent the page is whole and every function works: the stage
-  rests at `tilt-rest`, no sheen or magnet plays, the entrance plays to its capped end, and a move
-  to `done` shows the word "Done." and the go border with no burst. *(serves SRS FR-55, NFR-10;
-  UXD UX-I8, UX-I9, UX-I11; `system/experience/visual_restrictions.md`, `effects-never-block`)*
-  *(why, RN-3, RN-17)*
+  live page takes it (MO-4). The eighth marks the slab whose move form is being submitted, or the
+  theme segment whose form is, as departing: it sets one attribute on it at the form's `submit`
+  event, which `tracker18.css` reads into the transition name (MO-4). It reads the machine's
+  reduced-motion setting and does nothing that moves while it is on. It reads `data-motion` and lets
+  paused motion stay paused. It makes no request, stores nothing in the browser, changes no text, and
+  changes nothing a page says about the operator's work. With the script absent the page is whole and
+  every function works: the stage rests at `tilt-rest`, no sheen or magnet plays, the entrance plays
+  to its capped end, and a move to `done` shows the word "Done." and the go border with no burst.
+  Nor is a travel or a theme cross-fade drawn then, because nothing names the departing element, so
+  the slab appears in its new lane in MO-5's form. *(serves SRS FR-55, NFR-10; UXD UX-I8, UX-I9, UX-I11;
+  `system/experience/visual_restrictions.md`, `effects-never-block`)* *(the departing mark decided
+  by the CTO; why, RN-3, RN-17, RN-18)*
 - **MO-4: The travel is a cross-document view transition, and input reaches the live page while it
   runs.** Both pages opt in with `@view-transition { navigation: auto }`. The root element carries
-  no transition name, so a navigation does not cross-fade the whole page. The slab whose move button
-  has focus on the page being left, and the slab the landing page marks as the one the last action
-  moved, share one transition name, so the browser draws the first as travelling to the second's
-  place, rising to `z-4` at mid-flight (DESIGN § Motion, Travel). Each lane's count carries its own
+  no transition name, so a navigation does not cross-fade the whole page. The slab the script marked
+  as departing on the page being left (MO-3) and the slab the landing page marks as the one the last
+  action moved share one transition name. So the browser draws the first as travelling to the
+  second's place, rising to `z-4` at mid-flight (DESIGN § Motion, Travel). The mark is set at the
+  move form's `submit` event, so a pointer press and a keyboard press name the slab alike. That holds
+  in Safari too, which does not focus a button on a click
+  (`https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button`, § Clicking and
+  focus, read 2026-11-17). Each lane's count carries its own
   transition name, and its old and new snapshots roll over `dur-base`, delayed by `dur-slow`, so the
   count changes as the slab lands. The `::view-transition` pseudo-element is given
   `pointer-events: none`, so a press during the travel reaches the live landing page, which already
   shows the task's new status and the moves it allows; the press acts on the saved state and starts
   the next travel from the slab's landing place (UXD UX-F4, UX-I11). The script also skips the
   running transition at that press (MO-3), so nothing drawn stands between the operator and the
-  page. The theme change is the one navigation that names the root: when a theme segment has focus
-  on the page being left and the landing page marks the theme as changed, the whole page cross-fades
-  over `dur-base` (UXD UX-F13). Under reduced motion a navigation plays a root cross-fade of at most
-  `dur-fast` and nothing else moves. *(serves SRS FR-50, FR-55; UXD UX-F4, UX-I10, UX-I11)*
-  *(proposed; awaiting the owner: `SDD_open_issues.md` § 2.2; why, RN-8)*
+  page. The theme change is the one navigation that names the root. When the script marked a theme
+  segment as departing on the page being left, and the landing page marks the theme as changed, the
+  whole page cross-fades over `dur-base` (UXD UX-F13). Under reduced motion a navigation plays a root
+  cross-fade of at most `dur-fast` and nothing else moves. *(serves SRS FR-50, FR-55; UXD UX-F4,
+  UX-I10, UX-I11)* *(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md` § 2.2; the departing
+  mark decided by the CTO; why, RN-8, RN-18)*
 - **MO-5: A browser that does not draw view transitions shows the reduced-motion form of the
   move.** The landing page marks the slab the last action moved, and `tracker18.css` fades that slab
   in over `dur-fast` from its first frame, so a browser that ignores `@view-transition` shows the
@@ -376,8 +397,10 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   browser today: cross-document view transitions are drawn by Chrome and Edge from release 126 and
   Safari from 18.2, and not by Firefox, which draws same-document transitions from release 144
   (`https://developer.chrome.com/docs/web-platform/view-transitions/cross-document`, read
-  2026-11-17). When Firefox draws them, it draws the travel with no change here. *(serves SRS
-  NFR-16; UXD UX-I13)* *(proposed; awaiting the owner: `SDD_open_issues.md` § 2.2; why, RN-8)*
+  2026-11-17). When Firefox draws them, it draws the travel with no change here. The theme change
+  takes the same form there: the page changes theme with no cross-fade, which is one change of
+  brightness and no flash (UXD UX-A10). *(serves SRS NFR-16; UXD UX-I13)* *(confirmed:
+  `products/tracker18/docs/trail/sdd/cycle-1.md` § 2.2; why, RN-8, RN-19)*
 
 ### The display choices — CTO
 
@@ -505,8 +528,8 @@ own code (SRS NFR-9). "Tested throughout" is not a feature the operator uses and
 Each condition restates a UXD entry as something a slice could break. The UXD entry is the source,
 and where the two differ the UXD is right. EX-1, EX-3 to EX-9 and EX-11 to EX-14 are carried from
 tracker17's SDD § 4 as this section's opening says. The conditions below are restated or new, and
-every one of them is drafted by the CTO from the UXD for the CDO to confirm *(proposed; awaiting the
-owner: `SDD_open_issues.md` § 2.3; why, RN-13)*.
+every one of them was drafted by the CTO from the UXD and confirmed by the owner in the CDO's seat
+*(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md` § 2.3; why, RN-13)*.
 
 - **EX-2** *(restated)*: **A page is complete without its script.** Every interaction is a link or a
   form submission answered by a whole page. The script draws and never decides: it changes no text,
@@ -646,10 +669,12 @@ the sixth is what a plan drifts into when it has a monitor in it.
 ## 6. The slices
 
 In every block, the behaviour lines of *Reached when* and the UXD entries of *Traces to* are the
-CDO's clauses, drafted by the CTO from the UXD *(proposed; awaiting the owner: `SDD_open_issues.md`
-§ 2.3)*. *Slug*, *Delivers*, *Moves toward*, *Not in this slice* and the PRD entries of *Traces to*
-are the CPO's, drafted by the CTO from the PRD and the finish line *(proposed; awaiting the owner:
-`SDD_open_issues.md` §§ 3.1 to 3.3; why, RN-14)*.
+CDO's clauses, drafted by the CTO from the UXD and confirmed *(confirmed:
+`products/tracker18/docs/trail/sdd/cycle-1.md` § 2.3; why, RN-13)*. *Slug*, *Delivers*, *Moves
+toward*, *Not in this slice* and the PRD entries of *Traces to* are the CPO's, drafted by the CTO
+from the PRD and the finish line. The three cut boundaries the CPO could have drawn another way were
+kept as drawn *(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md` §§ 3.1 to 3.3; why,
+RN-14)*.
 
 Every suite command is typed from the product root through `uv run`, after the `uv sync --locked`
 and the driver fetch the setup instructions give for the test dependencies (§ 4 RT-4). "Both suites
@@ -667,7 +692,8 @@ border is solid `alarm` with the word "Overdue". So no screen carries motion tha
 seconds before the control that pauses it exists
 (`system/experience/visual_restrictions.md`, `motion-can-pause`). Until `two-themes`, the theme
 follows the machine's setting with no control and no caption. The setup instructions describe the
-tracker as it stands after each slice. *(proposed; awaiting the owner: `SDD_open_issues.md` § 2.3)*
+tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md`
+§ 2.3; why, RN-13)*
 
 ### S-1 — A board of slabs on the stage, from a fresh copy
 
@@ -726,16 +752,19 @@ tracker as it stands after each slice. *(proposed; awaiting the owner: `SDD_open
     prints, with `http://127.0.0.1:8018`; where the saved data is kept and that it also keeps the
     theme and the pause setting; starting again; setting the data aside; running the suite with
     `uv sync --locked`, `uv run python tests/e2e/fetch_drivers.py`, `uv run pytest tests/` and
-    `uv run pytest tests/e2e/`, and that the suite runs again with the network off; and, last and
-    marked optional, running tracker17 beside it. `pyproject.toml` declares `requires-python =
+    `uv run pytest tests/e2e/`, that the suite runs again with the network off, and that the driver
+    cache is the machine's, under `~/.cache/selenium`, so a second copy on the same machine fetches
+    nothing and a fresh machine fetches once (§ 4 RT-4); and, last and marked optional, running
+    tracker17 beside it. `pyproject.toml` declares `requires-python =
     ">=3.11"` and pins `selenium` in its `dev` group, and `uv.lock` locks it. `main.py` holds
     `ADDRESS = ("127.0.0.1", 8018)`. `domain/`, `application/`, `persistence/` and `web/` exist with
     tracker17's modules carried, `web/surface/tokens.css`, `web/surface/tracker18.css`,
     `web/surface/motion.js` and `web/surface/fonts/` exist, and each family's directory under
     `fonts/` holds its font files, its copyright notice and `OFL.txt` (SRS AC-24).
     `web/surface/fonts/README.md` and the opening comment of `tracker18.css` name what § 4 TS-3
-    asks. `tests/e2e/fetch_drivers.py` exists. The project card's `Languages:` line reads `Python,
-    JavaScript` (§ 3, the units).
+    asks. `tests/e2e/fetch_drivers.py` exists, and the end-to-end harness sets `SE_OFFLINE` for
+    its own process (§ 4 RT-4). The project card's `Languages:` line reads `Python, JavaScript`
+    (§ 3, the units).
 - **Rests on:** § 2; § 3, all six parts and all eight seams; § 4, every condition but MO-4, MO-5
   and DC-2 to DC-3, which `slab-travel`, `long-motion-and-pause` and `two-themes` first exercise.
   No earlier slice.
@@ -801,13 +830,15 @@ tracker as it stands after each slice. *(proposed; awaiting the owner: `SDD_open
     presses a move, and during the travel presses a second move on the same slab, and finds the
     second move saved (AC-29). In every browser an end-to-end test finds the status word, the
     confirmation line and "Done." on the landing page's first frame and still there after one
-    second (AC-28). An integration test finds the moved slab marked on the landing page and the
-    slab whose move button has focus the only element with the travel's transition name. `python3
+    second (AC-28). An integration test finds the moved slab marked on the landing page. In every
+    browser an end-to-end test holds a move form's submission with a one-time listener, presses its
+    button by pointer, and finds the pressed slab the only element carrying the departing mark; in
+    Safari the same test finds the button unfocused at that moment (§ 4 MO-4). `python3
     tests/timed_run.py` exits 0 and covers a move.
   - *Artifact.* `domain/workflow.py` exists. `tracker18.css` holds the `@view-transition` rule, the
     travel's and the counts' transition names and keyframes, and `::view-transition { pointer-events:
-    none }`. `motion.js` draws the burst on one canvas and skips a running transition at the first
-    input.
+    none }`. `motion.js` draws the burst on one canvas, skips a running transition at the first
+    input, and sets the departing mark at a move form's submission.
 - **Rests on:** § 4 MO-2, MO-3, MO-4, MO-5, EX-15; `first-board`.
 - **Traces to:** PRD § Key Use Cases 3, § Core Features A control that pauses motion ("a task
   travelling to its new status"), § UX Notes What must stay effortless, Motion never holds the
@@ -900,8 +931,9 @@ tracker as it stands after each slice. *(proposed; awaiting the owner: `SDD_open
     says the page shows Night or Day following the machine's setting (CONTENT § Message patterns,
     Display controls). A change of the machine's setting changes the open page and the caption. A
     press on a segment cross-fades the whole page into that theme, fills the picked segment ion,
-    and the caption says the page shows that theme, which the operator picked (UX-F13, UX-A10). The
-    pick holds over a later change of the machine's setting, on every other page, after a reload and
+    and the caption says the page shows that theme, which the operator picked (UX-F13, UX-A10). In
+    Firefox, which draws no cross-document view transition today, the page changes theme with no
+    cross-fade and the same words (§ 4 MO-5; SRS NFR-16). The pick holds over a later change of the machine's setting, on every other page, after a reload and
     after a stop and a start, and a page opened with a pick shows no other theme at any point before
     it is drawn (UX-F13). The control offers no way back to following the machine. In Day every
     surface, text, control, glow and state colour takes Day's value; the browser's date picker,
@@ -918,7 +950,8 @@ tracker as it stands after each slice. *(proposed; awaiting the owner: `SDD_open
     `data-theme` values. A unit test finds the four pairs DESIGN § Colors names as failing used
     nowhere in `tracker18.css`.
   - *Artifact.* `domain/display.py` holds the theme pick and its refusal. `tracker18.css` holds the
-    no-pick rule § 4 DC-1 states and the theme change's root transition. `products/tracker18/README.md`
+    no-pick rule § 4 DC-1 states and the theme change's root transition, keyed on the departing mark
+    the script sets at the theme form's submission (§ 4 MO-4). `products/tracker18/README.md`
     says the saved data keeps the theme and that setting it aside resets it (SRS FR-44).
 - **Rests on:** § 3, `domain/display.py` and `SM-8`'s `data-theme`; § 4 DC-1 to DC-4, MO-4's theme
   clause, EX-10, EX-20; `first-board`.
@@ -1144,13 +1177,14 @@ one of its seeds without one.
 - **TO-1: One script in every page, where tracker17 had none.** The design gives up one language
   for the reader and the guarantee by construction that a page cannot change after it loads. — *buys*
   the pointer-driven motion, the entrance's skip and the burst the UXD and the design language ask
-  for (§ 4 MO-3), with the page still whole without it. — *undoing it costs* deleting `motion.js`,
-  one line in § 4 SEC-3's policy and those three motions; no rule, page or test above the surface
-  changes.
+  for, and the departing mark the travel and the theme cross-fade are keyed on (§ 4 MO-3, MO-4),
+  with the page still whole without it. — *undoing it costs* deleting `motion.js`, one line in § 4
+  SEC-3's policy, those three motions, and the travel and the theme cross-fade in every browser,
+  which then take their MO-5 form; no rule, page or test above the surface changes.
 - **TO-2: The travel is a cross-document view transition, not a script-drawn move.** The design
   gives up the travel in Firefox until Firefox draws such transitions, and a second press that
-  redirects a slab from mid-air: the second travel starts from the landing place (§ 4 MO-4, MO-5).
-  — *buys* a travel drawn with no state held in the browser and no script in the path, a fallback
+  redirects a slab from mid-air: the second travel starts from the landing place (§ 4 MO-4, MO-5),
+  which DESIGN § Motion states as its own rule at version 4 (its RN-24). — *buys* a travel drawn with no state held in the browser and no script in the path, a fallback
   every browser takes by ignoring one at-rule, and a Firefox that gains the travel with no change
   here. — *undoing it costs* a script that measures the pressed slab, carries its position across
   the page load in the browser's storage, and animates it on the landing page, which is browser
@@ -1158,7 +1192,8 @@ one of its seeds without one.
 - **TO-3: The end-to-end layer drives released browsers through WebDriver, with Selenium's Python
   bindings, where tracker17 drove a fetched Chromium through Playwright.** The design gives up one
   library that fetches its own browsers, and gains four browsers the owner installs, three drivers
-  fetched once at setup, `safaridriver --enable` on a Mac, and a suite that runs four times. — *buys*
+  fetched once per machine at setup, `safaridriver --enable` on a Mac, and a suite that runs four
+  times. — *buys*
   SRS NFR-11: the released browsers themselves, Firefox and Safari included, which Playwright does
   not drive in their branded form, and one driver contract for all four. — *undoing it costs* the
   end-to-end harness and `fetch_drivers.py`, and the loss of the Firefox and Safari legs, which the
@@ -1213,9 +1248,12 @@ one of its seeds without one.
   *shows up as* one browser's leg failing to start with a version message. — *response* the
   instructions say to run `uv run python tests/e2e/fetch_drivers.py` again with the network on; the
   harness's failure message names that command.
-- **R-5: Safari's driver refuses or behaves differently.** Safari allows one WebDriver session at a
-  time, needs `safaridriver --enable` once, and draws `backdrop-filter` and `preserve-3d` with its
-  own rules. — *shows up as* the Safari leg failing where the other three pass, on a test that
+- **R-5: Safari's driver refuses or behaves differently.** Safari needs `safaridriver --enable`
+  once, and as far as the record says allows one WebDriver session at a time: Apple's page on its
+  driver could not be read on 2026-11-17, and Selenium's confirms the enable step and nothing more
+  (§ 4 RT-4). Safari does not focus a button on a click, which is why the departing mark is set at
+  the press and not read from focus (§ 4 MO-4; RN-18). It draws `backdrop-filter` and
+  `preserve-3d` with its own rules. — *shows up as* the Safari leg failing where the other three pass, on a test that
   passes by hand in Safari. — *response* the harness runs Safari's leg alone and in order, and a
   drawing difference falls under SRS NFR-16: the reduced-motion form of that move in Safari, as an
   item on `DESIGN`'s companion.
@@ -1280,15 +1318,21 @@ this section's.
   limit files, because SRS NFR-15 binds every one of their entries; tracker17's SDD, ADRs, NFDR, code
   and README, because they are the design of the code SRS C-5 carries; and the design system, because
   SRS FR-45 names it as the source of every token. None was read as a source of a requirement.
-  *(re: the header, § 2, § 3, § 4)*
+  Version 2 opened DESIGN again, at version 4, for its header and § Motion, because the owner's
+  answer to cycle-1 § 2.2 sent the travel's second press to `DESIGN`'s companion and the re-cut
+  landed there (DESIGN RN-24); and the design system's `components/LaneMove/README.md`, for the
+  same item. It did not open CONTENT, the two limit files, or tracker17's documents and code again:
+  no answer touched what this document derived from them, and every statement so derived stands as
+  version 1 wrote it. *(re: the header, § 2, § 3, § 4)*
 - **RN-3:** *(CTO)* *(changed)* tracker18 runs one script in every page, where tracker17's SDD § 4
   EX-2 and § 9 TO-2 ran none — *because* three things the UXD and the design language require cannot
   be drawn by CSS: the floor and a slab turning toward the pointer and the sheen following it (UXD
   UX-I10; DESIGN § Elevation & Depth), an entrance that ends at the operator's first input (UXD
   UX-I11; `effects-never-block`), and the burst drawn on one canvas (DESIGN § Motion). The script is
-  bounded to seven jobs, keeps nothing and changes no text, so UXD UX-I8 and UX-I9 hold by
-  construction as they did. SEC-3's policy allows the one file at the tracker's address and nothing
-  inline. *(re: § 2, § 4 MO-3, SEC-3, EX-2; § 9 TO-1; source: UXD UX-I10, UX-I11; DESIGN § Motion)*
+  bounded to eight jobs, keeps nothing and changes no text, so UXD UX-I8 and UX-I9 hold by
+  construction as they did; the eighth job, the departing mark, is RN-18's. SEC-3's policy allows
+  the one file at the tracker's address and nothing inline. *(re: § 2, § 4 MO-3, SEC-3, EX-2; § 9
+  TO-1; source: UXD UX-I10, UX-I11; DESIGN § Motion)*
 - **RN-4:** *(CTO)* *(added)* The end-to-end layer drives the four released browsers through
   WebDriver with Selenium's Python bindings — *because* SRS NFR-11 requires "the released browser
   itself" in each of the four, and tracker17's library drives its own builds of Firefox and of
@@ -1299,8 +1343,14 @@ this section's.
   read 2026-11-17). Safari's driver ships with macOS and is enabled once with `safaridriver --enable`
   (`https://www.selenium.dev/documentation/webdriver/browsers/safari/`, read 2026-11-17). This closes
   the SRS's first open question. The pin is chosen at the first slice from the release current then;
-  Selenium's Python package stood at 4.52.0 on its index as read 2026-11-17. *(re: § 4 RT-4, TS-1;
-  § 9 TO-3; source: SRS NFR-11, § Open Questions)*
+  Selenium's Python package stood at 4.52.0 on its index as read 2026-11-17. The owner confirmed it
+  with three additions (`products/tracker18/docs/trail/sdd/cycle-1.md` § 2.1): the offline mode is
+  the driver manager's own switch, `SE_OFFLINE`, set by the harness for its own process and not
+  through a browser option; the driver cache is the machine's, `~/.cache/selenium`, so a fresh copy
+  on the same machine fetches nothing and a fresh machine fetches once; and the administrator-password
+  and one-session claims about Safari's driver rest on the record, because Apple's page could not be
+  read, which § 11 R-5 and the Open Questions carry. *(re: § 4 RT-4, TS-1; § 6 `first-board`; § 9
+  TO-3; § 11 R-5; source: SRS NFR-11, § Open Questions)*
 - **RN-5:** *(CTO)* *(added)* tracker18's address is `127.0.0.1:8018` — *because* SRS FR-42 asks for
   an address of its own and leaves the number to this document (SRS RN-3). The port one above
   tracker17's reads as the next tracker and collides with nothing the instance runs. *(re: § 4 RT-5;
@@ -1310,7 +1360,10 @@ this section's.
   table names a language per unit from the card, the card is blank, and the template says the author
   decides which file is at fault. The card is: the units table states the design fact, and the card
   lists the languages. The CSS and the fonts have no packet, so the row names the one language that
-  has one, JavaScript, which governs `motion.js`. *(re: § 3, the units; `SDD_open_issues.md` § 1.1)*
+  has one, JavaScript, which governs `motion.js`. The owner answered `Python, JavaScript`
+  (`products/tracker18/docs/trail/sdd/cycle-1.md` § 1.1). The card still read `<blank>` on 2026-11-17,
+  when this revision was written; the answer names a `product-card` run to write it, and this
+  document does not edit the card. *(re: § 3, the units; § 6 `first-board`, the artifact half)*
 - **RN-7:** *(CTO)* *(added)* No style attribute is written into a page: a slab's lane is an
   attribute selector and a tower's height is one class per whole percent — *because* a policy that
   allows inline styles loosens § 4 SEC-3 for every page to serve one screen, and the number under
@@ -1323,8 +1376,13 @@ this section's.
   whole and stateless, and SRS NFR-16 lets a browser that cannot draw a motion show the change as
   reduced motion would. Two things a person sees follow from it and are the CDO's to confirm: no
   travel in Firefox today, and a second press that starts the next travel from the landing place
-  rather than from mid-air, which DESIGN § Motion words as "turns from where it is". *(re: § 4 MO-4,
-  MO-5; § 9 TO-2; § 11 R-1; `SDD_open_issues.md` § 2.2; source: UXD UX-F4, UX-I13; SRS NFR-16)*
+  rather than from mid-air, which DESIGN § Motion at version 3 worded as "turns from where it is".
+  The owner confirmed both (`products/tracker18/docs/trail/sdd/cycle-1.md` § 2.2), checking the
+  browser facts at their source the same day, and sent that DESIGN sentence to `DESIGN`'s companion
+  as the CDO's to re-cut. The re-cut landed: DESIGN at version 4 states that the next travel starts
+  from the lane the slab landed in (DESIGN RN-24), so the two documents agree. How the page being
+  left names the departing slab was raised apart, as cycle-1 § 2.4, and RN-18 records it. *(re: § 4
+  MO-4, MO-5; § 9 TO-2; § 11 R-1; source: UXD UX-F4, UX-I13; SRS NFR-16; DESIGN § Motion)*
 - **RN-9:** *(CTO)* *(added)* An unpicked theme follows the machine through a media query in CSS,
   and the display controls' setting-dependent words are both written into the page and chosen by a
   media query — *because* the tracker cannot know the machine's light-or-dark or reduced-motion
@@ -1357,14 +1415,24 @@ this section's.
 - **RN-13:** *(CTO)* *(added)* § 4's experience conditions and every behaviour bar in § 6 are the
   CTO's draft of the CDO's clauses — *because* the UXD describes each screen finished and says
   nothing about screens arriving in steps, and the no-long-motion rule before `long-motion-and-pause`
-  is this document's reading of `motion-can-pause`. *(re: § 4 EX-2, EX-10, EX-15 to EX-21; § 6, every
-  behaviour line; `SDD_open_issues.md` § 2.3)*
+  is this document's reading of `motion-can-pause`. The owner confirmed every behaviour line and the
+  three arrive-in-steps rules (`products/tracker18/docs/trail/sdd/cycle-1.md` § 2.3): the lines
+  restate their UXD entries, the rules keep every screen inside `motion-can-pause` and
+  `reduced-motion-honoured` on the day it lands, and the still forms shown before
+  `long-motion-and-pause` are the ones DESIGN § Motion's table gives the pause control, so nothing
+  is designed twice. *(re: § 4 EX-2, EX-10, EX-15 to EX-21; § 6, every behaviour line and the
+  preamble)*
 - **RN-14:** *(CTO)* *(added)* The cut is eight slices, and three of its boundaries could reasonably
   have gone another way — *because* the carried code makes a slice cheap to widen, so where the
   boundary sits is appetite, which is the CPO's. `first-board` carries projects, tasks, the assignee
   list and the unreadable-data page in one slice where tracker17 took three; the six long motions
-  land with the pause control in one slice; and the two themes are their own slice. Each is raised
-  for the CPO. *(re: § 6, S-1, S-3, S-4; `SDD_open_issues.md` §§ 3.1 to 3.3)*
+  land with the pause control in one slice; and the two themes are their own slice. Each was raised
+  for the CPO, and the owner kept all three (`products/tracker18/docs/trail/sdd/cycle-1.md` §§ 3.1
+  to 3.3): `first-board` because the first slice is where the surface is most likely to be wrong,
+  and the Simple-to-set-up bar is met whole before anything is built on it; `long-motion-and-pause`
+  because the alternative either ships long motion with no pause control or a control with nothing
+  to pause; `two-themes` because two bars are each checkable alone and the slice stays free to move.
+  *(re: § 6, S-1, S-3, S-4)*
 - **RN-15:** *(CPO)* *(added)* § 1 is drafted from the PRD and the finish line and raises no item —
   *because* every sentence in it restates a PRD section or a finish-line bar, and nothing in it is
   this document's own call. It is the CPO's to overrule, and the companion stands open for that.
@@ -1381,6 +1449,37 @@ this section's.
   script. The entrance is capped at 1.5 seconds and never blocks input, so the limit's main clause
   holds with or without it. *(re: § 4 MO-3; § 11 R-8; source: `system/experience/visual_restrictions.md`,
   `effects-never-block`)*
+- **RN-18:** *(CTO)* *(changed)* The page being left names the departing slab, or the theme segment,
+  by a mark the script sets at the form's `submit` event, where version 1 read it from the move
+  button's focus — *because* "Most browsers do give focus to a button being clicked, but Safari does
+  not, by design" (`https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button`,
+  § Clicking and focus, read 2026-11-17). Under the focus rule a pointer press in Safari named no
+  element, so no pair formed and no travel was drawn, and the theme cross-fade failed the same way,
+  in one of the three browsers § 4 MO-5 names and `slab-travel`'s bar requires. A keyboard press still
+  worked, which is how the hole hid. The `companion-self-answer` run raised it as cycle-1 § 2.4 in
+  the CTO's seat, with an empty slot, and this run decides it as the seat the item names: the call is
+  a mechanism inside § 4, and nothing a person sees moves. A CSS-only form, `:active` on the button,
+  does not hold through the navigation. A mark written by `web` cannot work, because the page being
+  left was built before the press. The `submit` event fires for a pointer press and a keyboard press
+  alike, so one mechanism names the slab in every browser. So `motion.js` takes an eighth job
+  (MO-3), MO-4's two focus sentences are rewritten, and § 2's first two rows and its undoing
+  paragraph, § 9 TO-1, `slab-travel`'s and `two-themes`'s command and artifact lines and § 11 R-5
+  follow. With the script absent no travel is drawn, which MO-3's no-script mode and § 11 R-8
+  already promise nothing of. *(re: § 2; § 4 MO-3, MO-4; § 6 `slab-travel`, `two-themes`; § 9 TO-1;
+  § 11 R-5; source: `products/tracker18/docs/trail/sdd/cycle-1.md` § 2.4, and
+  `products/tracker18/docs/trail/sdd/self_answer-1.md` § Raised on this document)*
+- **RN-19:** *(CTO)* *(added)* In Firefox the theme change is drawn with no cross-fade — *because*
+  the theme cross-fade is a cross-document view transition on the root (§ 4 MO-4), and Firefox
+  draws none today (MO-5). SRS NFR-16 and UXD UX-I13 let a browser that cannot draw a motion show
+  the change as reduced motion would, and the owner confirmed that policy for the travel
+  (`products/tracker18/docs/trail/sdd/cycle-1.md` § 2.2); the theme change is the same mechanism in
+  the same browser. One change of brightness is not a flash under UXD UX-A10. *(re: § 4 MO-5; § 6
+  `two-themes`; source: SRS NFR-16; UXD UX-I13, UX-A10)*
+- **RN-20:** *(CTO)* *(added)* This revision removes the companion and sets Status to Settled —
+  *because* the owner's seven answers resolve every item version 1 raised, and the one item raised
+  since, cycle-1 § 2.4, is the CTO's and is decided in RN-18. The answered companion is kept whole at
+  `products/tracker18/docs/trail/sdd/cycle-1.md`, and its absence beside this document is the done
+  signal. *(re: the header)*
 
 ---
 
@@ -1395,3 +1494,7 @@ this section's.
 - [OPEN: Which release of Selenium's Python bindings `pyproject.toml` pins, and which releases of the
   four browsers the first suite run drives. Both are read on the day `first-board` is built, and the
   run names them (§ 4 TS-1).]
+- [OPEN: Whether `safaridriver --enable` asks for the machine's administrator password, and whether
+  Safari allows one WebDriver session at a time. Both claims rest on the record, because Apple's
+  page on the driver could not be read on 2026-11-17. `first-board`'s Safari leg settles both, and
+  § 4 RT-4 and § 11 R-5 hold either way.]
