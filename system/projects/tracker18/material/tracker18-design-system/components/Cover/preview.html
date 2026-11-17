@@ -1,0 +1,45 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600&family=Unbounded:wght@800&display=swap">
+<style>
+body{margin:0;background:var(--void)}
+.cover{position:relative;width:960px;height:288px;overflow:hidden;background:var(--void)}
+svg{position:absolute;inset:0}
+.flare{fill:var(--flare)}.ion{fill:var(--ion)}.pulse{fill:var(--pulse)}.deep{fill:var(--surface-3)}.go{fill:var(--go)}
+.slab{rx:var(--radius-md)}
+.arc{fill:none;stroke:var(--ion);stroke-width:4px;stroke-linecap:round}
+.text{position:absolute;left:48px;bottom:40px;width:440px;display:flex;flex-direction:column;gap:16px}
+.name{margin:0;font:800 64px/.95 var(--font-display);letter-spacing:-0.02em;color:var(--ink)}
+.tag{margin:0;font:600 14px/20px var(--font-body);color:var(--ink-muted)}
+</style>
+</head>
+<body>
+<div class="cover">
+<svg viewBox="0 0 960 288" width="960" height="288" aria-hidden="true">
+<!--
+blocks: surface-3 192x112, flare 192x112, pulse 144x96, ion 128x80, go disc r=24 (sides are multiples of space-4 and space-12)
+arrangement: a staggered stack rising to the right and bleeding off the top-right edge, one slab in three moments of a flight, over its own underside
+pattern: the literal-motif row, arcs. The system's signature is the travel move, so four quarter-arcs trace the flight path between the slabs
+steps and radii: space-4 (16), space-6 (24), space-12 (48); radius-md on every slab; the disc is half its short side
+-->
+<rect class="deep slab" x="512" y="160" width="192" height="112"/>
+<rect class="flare slab" x="528" y="144" width="192" height="112"/>
+<rect class="pulse slab" x="672" y="64" width="144" height="96"/>
+<rect class="ion slab" x="848" y="-16" width="128" height="80"/>
+<circle class="go" cx="904" cy="216" r="24"/>
+<path class="arc" d="M536 120a96 96 0 0 1 96-96"/>
+<path class="arc" d="M560 120a72 72 0 0 1 72-72"/>
+<path class="arc" d="M744 208a96 96 0 0 0 96-96"/>
+<path class="arc" d="M744 232a120 120 0 0 0 120-120"/>
+</svg>
+<div class="text">
+<h1 class="name">tracker18</h1>
+<p class="tag">Work is a scene with depth. Every change is a move you can watch.</p>
+</div>
+</div>
+</body>
+</html>
