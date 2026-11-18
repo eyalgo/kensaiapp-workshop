@@ -1038,7 +1038,12 @@ def test_timed_name_fixture_does_not_touch_product_data_or_other_fixtures(
 SITE_HOST = "127.0.0.1:8018"
 SAVED_FILE = "tracker.json"
 FIXED_INSTANT = datetime(2026, 10, 2, 12, 0, tzinfo=UTC)
-SUMMARY_INSTANT = datetime(2026, 11, 3, 12, 0, tzinfo=UTC)
+SUMMARY_INSTANT = datetime(2026, 11, 9, 12, 0, tzinfo=UTC)
+# The two days the midnight cases bracket the request with. Task due dates run from 2026-11-01 for
+# 60 days, so on each of them, and on none of the days around the fixed day, tasks fall due and a
+# different number of tasks is overdue.
+BRACKET_FIRST = date(2026, 12, 4)
+BRACKET_NEXT = date(2026, 12, 5)
 COMMENT_TASK = 250
 COMMENT_POST = f"/tasks/{COMMENT_TASK}/comments"
 COMMENT_LANDING = f"/tasks/{COMMENT_TASK}?comment_added=21"
@@ -4532,34 +4537,33 @@ def test_every_open_volume_helper_takes_its_clock(
 def test_the_fixed_day_and_either_side_each_change_the_page(
     harness: ModuleType, tmp_path: Path, shape: str
 ) -> None:
-    """Every edit the midnight test applies changes the page on the fixed day, the day before and
-    the day after, whatever the machine's date, so the test's precondition holds by construction:
-    the due-on label, the due-on count and the overdue count each differ from the page's own."""
+    """Every edit the midnight test applies changes the page whichever of the fixed day, the day
+    before and the day after the site's clock reads as local (a machine's zone can move the fixed
+    instant to either side), so the test's precondition holds by construction on any machine: the
+    due-on label, the due-on count and the overdue count it writes each differ from the page's."""
     site, _, loaded = _summary_fixture(harness, tmp_path)
     real = _edited(_real_summary(harness, site), SUMMARY_SHAPES[shape])
     fixed = _fixed_day()
-    shown = dict(_summary_oracle(loaded, fixed))
-    for day in (fixed - timedelta(days=1), fixed, fixed + timedelta(days=1)):
-        rows = dict(_summary_oracle(loaded, day))
-        label = _due_on_label(day)
-        assert rows[label] > 0, day
-        wrong_due_on = _with_the_due_on_row_of(real, loaded, day, shown["Overdue"])
-        assert (wrong_due_on.body != real.body) == (day != fixed), day
-        assert (
-            _edited(
-                real,
-                lambda t: _set_count(
-                    t, "Due dates", _due_on_label(fixed), shown[_due_on_label(fixed)] + 1
-                ),
-            ).body
-            != real.body
+    for page_day in (fixed - timedelta(days=1), fixed, fixed + timedelta(days=1)):
+        page = dict(_summary_oracle(loaded, page_day))
+        for bracket in (BRACKET_FIRST, BRACKET_NEXT):
+            written = dict(_summary_oracle(loaded, bracket))
+            assert written[_due_on_label(bracket)] != page[_due_on_label(page_day)], (
+                page_day,
+                bracket,
+            )
+            assert written["Overdue"] != page["Overdue"], (page_day, bracket)
+            assert _due_on_label(bracket) != _due_on_label(page_day)
+    # the page really served: both edits change it, whatever the shape
+    for bracket in (BRACKET_FIRST, BRACKET_NEXT):
+        edited = _with_the_due_on_row_of(
+            real, loaded, bracket, dict(_summary_oracle(loaded, bracket))["Overdue"]
         )
-        assert _with_the_due_on_row_of(real, loaded, day, rows["Overdue"] + 1).body != real.body, (
-            day
-        )
-    days = [fixed - timedelta(days=1), fixed, fixed + timedelta(days=1)]
-    overdues = [dict(_summary_oracle(loaded, day))["Overdue"] for day in days]
-    assert len(set(overdues)) == 3
+        assert edited.body != real.body
+    overdues = {
+        dict(_summary_oracle(loaded, day))["Overdue"] for day in (BRACKET_FIRST, BRACKET_NEXT)
+    }
+    assert len(overdues) == 2
 
 
 @pytest.mark.parametrize("shape", SUMMARY_SHAPES)
@@ -4568,13 +4572,13 @@ def test_timed_summary_accepts_a_run_that_crosses_midnight(
 ) -> None:
     """The overdue row and the due-on row are counted on the local day,
     so a GET answered on either of the two days that bracket the request passes with that day's
-    rows, and a row that fits neither day fails. The two days are the one before the fixed day and
-    the one after it, handed to the measurement as its day reader; the site's clock is fixed, so
+    rows, and a row that fits neither day fails. The two days are two fixed days of the fixture's due
+    dates, handed to the measurement as its day reader; the site's clock is fixed, so
     the answer does not depend on the machine's date. The edited cells are the overdue count,
     anchored in the linked shape, and the due-on label and count."""
     site, saved_data, loaded = _summary_fixture(harness, tmp_path)
     real = _edited(_real_summary(harness, site), SUMMARY_SHAPES[shape])
-    first, next_day = _fixed_day() - timedelta(days=1), _fixed_day() + timedelta(days=1)
+    first, next_day = BRACKET_FIRST, BRACKET_NEXT
     overdue_first = dict(_summary_oracle(loaded, first))["Overdue"]
     overdue_next = dict(_summary_oracle(loaded, next_day))["Overdue"]
     assert overdue_first != overdue_next
@@ -4677,9 +4681,12 @@ def test_timed_run_includes_summary_failure_in_exit_status(
     non-zero, while every earlier status is unchanged."""
     measure = harness.measure_project_summary
 
-    def rejected(*, site, saved_data, timer):
+    def rejected(*, site, saved_data, timer, today):
         return measure(
-            site=SUMMARY_FAILURES[failure](site, saved_data), saved_data=saved_data, timer=timer
+            site=SUMMARY_FAILURES[failure](site, saved_data),
+            saved_data=saved_data,
+            timer=timer,
+            today=today,
         )
 
     monkeypatch.setattr(harness, "measure_project_summary", rejected)

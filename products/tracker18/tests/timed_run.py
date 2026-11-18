@@ -85,7 +85,7 @@ if not __package__:
         ).returncode
     )
 
-from application import Tracker
+from application import Clock, Tracker
 from domain import (
     LONG_TEXT_MAX,
     SHORT_TEXT_MAX,
@@ -434,12 +434,15 @@ def seeded_state() -> TrackerState:
     )
 
 
-def _open_volume(saved_data: SavedData, state: TrackerState) -> tuple[Site, TrackerState]:
-    """Save the state through the real saved data, load it as a start would, and serve it."""
+def _open_volume(
+    saved_data: SavedData, state: TrackerState, clock: Clock
+) -> tuple[Site, TrackerState]:
+    """Save the state through the real saved data, load it as a start would, and serve it, with a
+    tracker that reads the clock it is handed."""
     saved_data.save(state)
     loaded = saved_data.load()
     assert loaded is not None
-    return Site(Tracker(loaded, saved_data, SystemClock()), HOST), loaded
+    return Site(Tracker(loaded, saved_data, clock), HOST), loaded
 
 
 def _summary_task(number: int) -> Task:
@@ -490,14 +493,14 @@ def summary_state() -> TrackerState:
     )
 
 
-def open_summary_volume(saved_data: SavedData) -> tuple[Site, TrackerState]:
+def open_summary_volume(saved_data: SavedData, clock: Clock) -> tuple[Site, TrackerState]:
     """The Summary fixture, saved, loaded and served."""
-    return _open_volume(saved_data, summary_state())
+    return _open_volume(saved_data, summary_state(), clock)
 
 
-def open_task_volume(saved_data: SavedData) -> tuple[Site, TrackerState]:
+def open_task_volume(saved_data: SavedData, clock: Clock) -> tuple[Site, TrackerState]:
     """The 1,000-task fixture, saved, loaded and served."""
-    return _open_volume(saved_data, seeded_state())
+    return _open_volume(saved_data, seeded_state(), clock)
 
 
 def project_delete_state() -> TrackerState:
@@ -531,24 +534,26 @@ def project_delete_state() -> TrackerState:
     )
 
 
-def open_project_delete_volume(saved_data: SavedData) -> tuple[Site, TrackerState]:
+def open_project_delete_volume(saved_data: SavedData, clock: Clock) -> tuple[Site, TrackerState]:
     """The two-project fixture, saved, loaded and served."""
-    return _open_volume(saved_data, project_delete_state())
+    return _open_volume(saved_data, project_delete_state(), clock)
 
 
-def open_assignee_add_volume(saved_data: SavedData) -> tuple[Site, TrackerState]:
+def open_assignee_add_volume(saved_data: SavedData, clock: Clock) -> tuple[Site, TrackerState]:
     """The 1,000-task fixture, whose assignee list does not yet hold the name to be added."""
-    return _open_volume(saved_data, seeded_state())
+    return _open_volume(saved_data, seeded_state(), clock)
 
 
-def open_assignee_remove_volume(saved_data: SavedData) -> tuple[Site, TrackerState]:
+def open_assignee_remove_volume(saved_data: SavedData, clock: Clock) -> tuple[Site, TrackerState]:
     """The 1,000-task fixture, whose assignee list holds the name to be removed."""
-    return _open_volume(saved_data, replace(seeded_state(), assignees=(ASSIGNEE_NAME,)))
+    return _open_volume(saved_data, replace(seeded_state(), assignees=(ASSIGNEE_NAME,)), clock)
 
 
-def open_comment_volume(saved_data: SavedData) -> tuple[Site, TrackerState]:
+def open_comment_volume(saved_data: SavedData, clock: Clock) -> tuple[Site, TrackerState]:
     """The 1,000-task fixture with the saved operator name a comment is written under."""
-    return _open_volume(saved_data, replace(seeded_state(), operator_name=COMMENT_OPERATOR_NAME))
+    return _open_volume(
+        saved_data, replace(seeded_state(), operator_name=COMMENT_OPERATOR_NAME), clock
+    )
 
 
 def _added_task_address(location: str, expected_id: int) -> bool:
@@ -1456,7 +1461,7 @@ def _summary_landing_shows(
 
 
 def measure_project_summary(
-    *, site: Site, saved_data: SavedData, timer: Callable[[], float]
+    *, site: Site, saved_data: SavedData, timer: Callable[[], float], today: Callable[[], date]
 ) -> list[Timed]:
     """Open the timed project's Summary and time that one GET.
 
@@ -1469,11 +1474,11 @@ def measure_project_summary(
     before = saved_data.load()
     assert before is not None
     bytes_before = _saved_bytes(saved_data)
-    first_day = _local_today()
+    first_day = today()
     started = timer()
     response = site.handle("GET", SUMMARY_ADDRESS, FILTER_HEADERS, b"")
     seconds = timer() - started
-    days = (first_day, _local_today())
+    days = (first_day, today())
     shown = (
         response.status == 200
         and dict(response.headers).get("Content-Type", "").startswith("text/html")
@@ -1816,39 +1821,40 @@ def main(directory: Path | None = None, timer: Callable[[], float] = time.perf_c
     if directory is None:
         with tempfile.TemporaryDirectory() as temporary:
             return main(Path(temporary), timer)
+    clock = SystemClock()
     saved_data = SavedData(directory / "data")
-    project_site = Site(Tracker(empty_state(), saved_data, SystemClock()), HOST)
+    project_site = Site(Tracker(empty_state(), saved_data, clock), HOST)
     creates = timed_creates(site=project_site, to_time=specs(), timer=timer)
     status = verdict(creates, LIMIT_SECONDS)
     task_data = SavedData(directory / "task-volume")
-    task_site, seeded = open_task_volume(task_data)
+    task_site, seeded = open_task_volume(task_data, clock)
     print(fixture_report(seeded))
     task_status = verdict(measure_task_volume(task_site, task_data, timer), LIMIT_SECONDS)
     edit_data = SavedData(directory / "edit-volume")
-    edit_site, edit_seeded = open_task_volume(edit_data)
+    edit_site, edit_seeded = open_task_volume(edit_data, clock)
     print(edit_fixture_report(edit_seeded))
     edit_status = verdict(measure_task_edit(edit_site, edit_data, timer), LIMIT_SECONDS)
     label_status = 0
     for action, measure in ((LABEL_ADD, measure_label_add), (LABEL_REMOVE, measure_label_remove)):
         label_data = SavedData(directory / f"label-{action.name}-volume")
-        label_site, label_seeded = open_task_volume(label_data)
+        label_site, label_seeded = open_task_volume(label_data, clock)
         print(label_fixture_report(label_seeded, action))
         label_status = max(
             label_status, verdict(measure(label_site, label_data, timer), LIMIT_SECONDS)
         )
     name_data = SavedData(directory / "name-volume")
-    name_site, name_seeded = open_task_volume(name_data)
+    name_site, name_seeded = open_task_volume(name_data, clock)
     print(name_fixture_report(name_seeded))
     name_results = measure_operator_name(site=name_site, saved_data=name_data, timer=timer)
     name_status = verdict(name_results, LIMIT_SECONDS)
-    new_action_status = _run_new_actions(directory, timer)
-    move_status = _run_move(directory, timer)
-    filter_status = _run_filter(directory, timer)
-    sort_status = _run_sort(directory, timer)
-    summary_status = _run_summary(directory, timer)
-    delete_status = _run_delete(directory, timer)
-    rename_status = _run_rename(directory, timer)
-    project_delete_status = _run_project_delete(directory, timer)
+    new_action_status = _run_new_actions(directory, timer, clock)
+    move_status = _run_move(directory, timer, clock)
+    filter_status = _run_filter(directory, timer, clock)
+    sort_status = _run_sort(directory, timer, clock)
+    summary_status = _run_summary(directory, timer, clock, _local_today)
+    delete_status = _run_delete(directory, timer, clock)
+    rename_status = _run_rename(directory, timer, clock)
+    project_delete_status = _run_project_delete(directory, timer, clock)
     return max(
         status,
         task_status,
@@ -1866,7 +1872,7 @@ def main(directory: Path | None = None, timer: Callable[[], float] = time.perf_c
     )
 
 
-def _run_new_actions(directory: Path, timer: Callable[[], float]) -> int:
+def _run_new_actions(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
     """Time the comment add, the assignee add and the assignee remove, each on a fixture of its own.
 
     Each prints its fixture line and then its three rows, in that order, after every older line.
@@ -1889,14 +1895,14 @@ def _run_new_actions(directory: Path, timer: Callable[[], float]) -> int:
     status = 0
     for location, open_volume, report, measure in actions:
         action_data = SavedData(directory / location)
-        action_site, action_seeded = open_volume(action_data)
+        action_site, action_seeded = open_volume(action_data, clock)
         print(report(action_seeded))
         results = measure(site=action_site, saved_data=action_data, timer=timer)
         status = max(status, verdict(results, LIMIT_SECONDS))
     return status
 
 
-def _run_move(directory: Path, timer: Callable[[], float]) -> int:
+def _run_move(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
     """Time the status move on a fixture of its own, after every older line the run prints.
 
     Prints the fixture line, then the move's three rows: the POST, the landing and the total. The
@@ -1904,84 +1910,90 @@ def _run_move(directory: Path, timer: Callable[[], float]) -> int:
     rename block and the project deletion block.
     """
     move_data = SavedData(directory / "move-volume")
-    move_site, move_seeded = open_task_volume(move_data)
+    move_site, move_seeded = open_task_volume(move_data, clock)
     print(move_fixture_report(move_seeded))
     results = measure_task_move(site=move_site, saved_data=move_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_filter(directory: Path, timer: Callable[[], float]) -> int:
+def _run_filter(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
     """Time the status filter on a fixture of its own, after the move block and before the sort.
 
     Prints the fixture line, then the filter's three rows: Apply, the landing and the total.
     """
     filter_data = SavedData(directory / "filter-volume")
-    filter_site, filter_seeded = open_task_volume(filter_data)
+    filter_site, filter_seeded = open_task_volume(filter_data, clock)
     print(filter_fixture_report(filter_seeded))
     results = measure_task_filter(site=filter_site, saved_data=filter_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_sort(directory: Path, timer: Callable[[], float]) -> int:
+def _run_sort(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
     """Time the priority sort on a fixture of its own, after the filter block and before the
     Summary block.
 
     Prints the fixture line, then the sort's three rows: Apply, the landing and the total.
     """
     sort_data = SavedData(directory / "sort-volume")
-    sort_site, sort_seeded = open_task_volume(sort_data)
+    sort_site, sort_seeded = open_task_volume(sort_data, clock)
     print(sort_fixture_report(sort_seeded))
     results = measure_task_sort(site=sort_site, saved_data=sort_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_summary(directory: Path, timer: Callable[[], float]) -> int:
+def _run_summary(
+    directory: Path, timer: Callable[[], float], clock: Clock, today: Callable[[], date]
+) -> int:
     """Time the project Summary on a fixture of its own, after the sort block and before the
     deletion block.
 
     Prints the fixture line, then the one result row: the single GET.
     """
     summary_data = SavedData(directory / "summary-volume")
-    summary_site, summary_seeded = open_summary_volume(summary_data)
+    summary_site, summary_seeded = open_summary_volume(summary_data, clock)
     print(summary_fixture_report(summary_seeded))
-    results = measure_project_summary(site=summary_site, saved_data=summary_data, timer=timer)
+    results = measure_project_summary(
+        site=summary_site, saved_data=summary_data, timer=timer, today=today
+    )
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_delete(directory: Path, timer: Callable[[], float]) -> int:
+def _run_delete(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
     """Time the task deletion on a fixture of its own, after the Summary block and before the
     rename block.
 
     Prints the fixture line, then the deletion's three rows: the POST, the landing and the total.
     """
     delete_data = SavedData(directory / "delete-volume")
-    delete_site, delete_seeded = open_task_volume(delete_data)
+    delete_site, delete_seeded = open_task_volume(delete_data, clock)
     print(delete_fixture_report(delete_seeded))
     results = measure_task_delete(site=delete_site, saved_data=delete_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_rename(directory: Path, timer: Callable[[], float]) -> int:
+def _run_rename(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
     """Time the project rename on a fixture of its own, after the deletion block and before the
     project deletion block.
 
     Prints the fixture line, then the rename's three rows: the POST, the landing and the total.
     """
     rename_data = SavedData(directory / "rename-volume")
-    rename_site, rename_seeded = open_task_volume(rename_data)
+    rename_site, rename_seeded = open_task_volume(rename_data, clock)
     print(rename_fixture_report(rename_seeded))
     results = measure_project_rename(site=rename_site, saved_data=rename_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_project_delete(directory: Path, timer: Callable[[], float]) -> int:
+def _run_project_delete(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
     """Time the project deletion on a two-project fixture of its own, after the rename block and
     last of all.
 
     Prints the fixture line, then the deletion's three rows: the POST, the landing and the total.
     """
     project_delete_data = SavedData(directory / "project-delete-volume")
-    project_delete_site, project_delete_seeded = open_project_delete_volume(project_delete_data)
+    project_delete_site, project_delete_seeded = open_project_delete_volume(
+        project_delete_data, clock
+    )
     print(project_delete_fixture_report(project_delete_seeded))
     results = measure_project_delete(
         site=project_delete_site, saved_data=project_delete_data, timer=timer
