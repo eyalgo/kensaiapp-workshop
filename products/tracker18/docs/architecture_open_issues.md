@@ -83,7 +83,13 @@ None.
 
   Any change to the test is the delivery tier's. To take the draft, write `confirm` below. To refuse
   it, write `override: move the test out of pytest tests/` or `override: delete the test`.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm. The owner, 2026-11-18: "this is not a unit test. a test that
+  needs an external resource cannot be a unit test. it can be *integration* or higher level in the
+  pyramid, but a test that must use an external resource is not a unit test. mocking git isn't the
+  solution." The test uses the real `git`, `/bin/sh` and command folders because it is not a unit
+  test: real resources belong to layers 2 and 5 (`testing_doctrine.md` § *A unit test hands its unit
+  fakes and touches nothing real*). It fails, never skips, where one is missing. Record it in § 9 as a
+  test above layer 1, not as an exception to a unit rule.
 
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
