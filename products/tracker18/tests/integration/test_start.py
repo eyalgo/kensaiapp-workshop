@@ -712,7 +712,8 @@ def _quoted_lines(section: str) -> list[str]:
     lines = _readme_text().splitlines()
     start = next(i for i, line in enumerate(lines) if line == f"## {section}")
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
-    blocks, current = [], None
+    blocks: list[str] = []
+    current: list[str] | None = None
     for line in lines[start + 1 : end]:
         if line.startswith("```"):
             if current is None:

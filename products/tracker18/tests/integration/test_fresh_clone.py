@@ -199,9 +199,9 @@ def _lines_onto(stream: IO[str], lines: queue.Queue[str | None]) -> None:
     lines.put(None)
 
 
-def _answer(port: int) -> tuple[int, str] | None:
+def _answer(port: int, timeout: float) -> tuple[int, str] | None:
     """The status and body `GET /` gets at the loopback port, or None when nothing answers."""
-    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=REQUEST_TIMEOUT_SECONDS)
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
         connection.request("GET", "/")
         response = connection.getresponse()
@@ -252,10 +252,10 @@ def _await_tracker(
     findings = first_line_findings(line, clone)
     if findings:
         return findings
-    while time.monotonic() < deadline:
+    while (remaining := deadline - time.monotonic()) > 0:
         if process.poll() is not None:
             return ["the tracker is not still running"]
-        answer = _answer(port)
+        answer = _answer(port, min(REQUEST_TIMEOUT_SECONDS, remaining))
         if answer is not None and answer[0] == 200:
             if process.poll() is not None:
                 return ["the tracker is not still running"]
@@ -283,31 +283,35 @@ def run_fresh_clone(
     if findings:
         return FreshCloneRun(findings, scratch=None, group=None)
     scratch = Path(tempfile.mkdtemp()).resolve()
-    deadline = time.monotonic() + deadline_seconds
-    clone = _clone(source, scratch, clone_name)
-    interpreter = Path(getattr(sys, "_base_executable", sys.executable))
-    process = subprocess.Popen(
-        ["/bin/sh", "-c", "\n".join(commands)],
-        cwd=scratch,
-        env=commands_environment(scratch, interpreter),
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        text=True,
-        start_new_session=True,
-    )
-    lines: queue.Queue[str | None] = queue.Queue()
-    reader = threading.Thread(target=_lines_onto, args=(process.stdout, lines), daemon=True)
-    reader.start()
+    process: subprocess.Popen[str] | None = None
+    reader: threading.Thread | None = None
     try:
+        deadline = time.monotonic() + deadline_seconds
+        clone = _clone(source, scratch, clone_name)
+        interpreter = Path(getattr(sys, "_base_executable", sys.executable))
+        process = subprocess.Popen(
+            ["/bin/sh", "-c", "\n".join(commands)],
+            cwd=scratch,
+            env=commands_environment(scratch, interpreter),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            start_new_session=True,
+        )
+        lines: queue.Queue[str | None] = queue.Queue()
+        reader = threading.Thread(target=_lines_onto, args=(process.stdout, lines), daemon=True)
+        reader.start()
         findings = _await_tracker(process, lines, clone, port, deadline, deadline_seconds)
     finally:
-        _stop(process)
-        reader.join(timeout=STOP_BOUND_SECONDS)
-        still_answering = address_finding(port)
+        if process is not None:
+            _stop(process)
+        if reader is not None:
+            reader.join(timeout=STOP_BOUND_SECONDS)
+        still_answering = address_finding(port) is not None
         shutil.rmtree(scratch)
     if still_answering:
-        findings.append(still_answering)
+        findings.append(f"after the stop, something still answers at http://127.0.0.1:{port}")
     return FreshCloneRun(findings, scratch, group=process.pid)
 
 
@@ -585,7 +589,7 @@ def test_a_page_that_never_answers_does_not_hold_the_run_past_its_deadline(
     clone = tmp_path / CLONE_DIRECTORY
     lines: queue.Queue[str | None] = queue.Queue()
     lines.put(READY_PREFIX + str(clone / "products" / "tracker18" / "data") + READY_SUFFIX)
-    running = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    running = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], text=True)
     deadline_seconds = 0.5
     try:
         with socket.socket() as silent:
