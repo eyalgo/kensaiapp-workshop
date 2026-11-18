@@ -27,3 +27,6 @@ Not in this change: the written setup instructions and their fresh-clone test (s
 **Category:** feature
 **Behaviour:** changing
 **Classified because:** the station's reached-when, item 6, opens the change as `feature` with `Behaviour: changing`: it adds the whole tracker, with its pages, address and start, to a product that has none, and that adds to the FDR-level contract.
+
+**Sealed:** 2026-11-18 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
