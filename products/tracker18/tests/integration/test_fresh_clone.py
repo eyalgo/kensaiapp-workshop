@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
+import pytest
 from test_start import PRODUCT_ROOT, PUBLIC_ADDRESS, READY_LINE, fenced_blocks
 
 import main
@@ -478,7 +479,9 @@ def _nothing_of_the_run_is_left(run: FreshCloneRun) -> bool:
 
 
 def test_the_readmes_fresh_copy_commands_start_the_tracker_from_a_fresh_clone() -> None:
-    block = clone_block(README.read_text(encoding="utf-8"))
+    readme = README.read_text(encoding="utf-8")
+    assert part_three_findings(readme) == []
+    block = clone_block(readme)
     assert block is not None
     port = main.ADDRESS[1]
     data = PRODUCT_ROOT / "data"
@@ -525,3 +528,81 @@ def test_a_tracker_that_is_still_running_when_the_run_fails_is_stopped(tmp_path:
     run = _stand_in_run(tmp_path, "print(LINE, flush=True)\ntime.sleep(60)\n")
     assert any("page" in finding for finding in run.findings)
     assert _nothing_of_the_run_is_left(run)
+
+
+def _scratches_in(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A directory of the case's own where every scratch the run makes lands, so the case can see
+    whether one was left behind."""
+    scratches = tmp_path / "scratches"
+    scratches.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(scratches))
+    return scratches
+
+
+def test_a_run_with_something_at_the_address_runs_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scratches = _scratches_in(tmp_path, monkeypatch)
+    with socket.socket() as held:
+        held.bind(("127.0.0.1", 0))
+        held.listen()
+        run = run_fresh_clone(
+            STAND_IN_COMMANDS,
+            source=tmp_path / "never-read",
+            clone_name=CLONE_DIRECTORY,
+            port=held.getsockname()[1],
+            deadline_seconds=STAND_IN_DEADLINE_SECONDS,
+        )
+    assert any("already answers" in finding for finding in run.findings)
+    assert run.scratch is None and run.group is None
+    assert list(scratches.iterdir()) == []
+
+
+def test_a_run_whose_clone_fails_leaves_no_scratch_behind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scratches = _scratches_in(tmp_path, monkeypatch)
+    not_a_repository = tmp_path / "plain"
+    not_a_repository.mkdir()
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    try:
+        run: FreshCloneRun | None = run_fresh_clone(
+            STAND_IN_COMMANDS,
+            source=not_a_repository,
+            clone_name=CLONE_DIRECTORY,
+            port=_free_port(),
+            deadline_seconds=STAND_IN_DEADLINE_SECONDS,
+        )
+    except subprocess.CalledProcessError:
+        run = None
+    assert run is None or run.findings
+    assert list(scratches.iterdir()) == []
+
+
+def test_a_page_that_never_answers_does_not_hold_the_run_past_its_deadline(
+    tmp_path: Path,
+) -> None:
+    clone = tmp_path / CLONE_DIRECTORY
+    lines: queue.Queue[str | None] = queue.Queue()
+    lines.put(READY_PREFIX + str(clone / "products" / "tracker18" / "data") + READY_SUFFIX)
+    running = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    deadline_seconds = 0.5
+    try:
+        with socket.socket() as silent:
+            silent.bind(("127.0.0.1", 0))
+            silent.listen()
+            started = time.monotonic()
+            findings = _await_tracker(
+                running,
+                lines,
+                clone,
+                silent.getsockname()[1],
+                started + deadline_seconds,
+                deadline_seconds,
+            )
+            elapsed = time.monotonic() - started
+    finally:
+        running.kill()
+        running.wait()
+    assert any("page" in finding for finding in findings)
+    assert elapsed < deadline_seconds + 1
