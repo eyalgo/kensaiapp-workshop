@@ -46,6 +46,18 @@ The machine rule is the one statement of what a test may read and depend on, and
 writes, plans or reviews tests points at it. While its text and the owner's reading disagree, a test
 like this one is passed or refused depending on which section a reviewer opens first.
 
+## What it cost
+
+Under the every-layer reading, the Principal Architect could record the fresh-clone test only as an
+*exception* to doctrine, and only the owner grants one. So the item went into the architecture
+companion, raised in `products/tracker18/docs/trail/architecture/self_answer-6.md`. Five owner's-seat
+rounds handed it back unanswered (`self_answer-6.md` to `self_answer-11.md`). While the companion
+stood, the definition walk could not settle. The build-idea queue's sweep row ended "machinery" on
+the empty producer run behind it ("the launched run produced nothing — not evidence this document is
+settled"), and the seed pick and route cut stayed blocked until the owner answered at `587d5c0`.
+tracker17's QC-47 carries the same requirement. Every later product with an integration or end-to-end
+test that starts a real tool will raise the question again until the rule's text changes.
+
 ## Not repaired here
 
 The rule is shared core's and the owner's: doctrine is user-owned (`core/roles/CROSS_ROLE.md` § 3).
@@ -53,3 +65,13 @@ The likely repair is to say, in § *A test reads nothing of the machine it runs 
 items bind every layer and which bind layer 1 only, and to bring the contract-suite sentence into
 line. That choice is the owner's, and it is made in shared core, in this instance's copy or in the
 public KensaiApp it is cloned from. tracker18's records hold the owner's ruling as given until then.
+
+The owner's ruling already settles what those items are. *The system's own tools* and its "fakes
+every process" instruction bind layer 1 only. Layers 2 and 5 use real tools, and a test fails rather
+than skips where one is missing. Whether the section's other items (the home folder, a private
+project's folder, the repository's history, who runs it, the terminal, the network) stay on every
+layer is not ruled yet. A change made only in this instance's copy is overwritten at the next core
+update.
+
+Related: `docs/findings/2026-11-17_an-item-left-for-the-owner-still-owes-the-producer-and-the-walk-loops.md`.
+That finding's empty-producer "machinery" end happened again on this item.
