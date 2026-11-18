@@ -1,0 +1,55 @@
+# 根回し Nemawashi seed — steady the timed-run harness: its measurement seams, and its timing tests under load
+
+## What it is
+
+Two timing tests in `products/tracker18/tests/integration/test_timed_run.py`,
+`test_timed_run_exercises_and_reports_task_volume` (L86) and
+`test_timed_run_reports_name_save_and_landing_at_exact_volume` (L799), fail when the machine is
+heavily loaded, and pass again when it is not. The carry's red run failed them at a load average of
+23.72 and its closing run failed a pair at 12 to 19, while each repeat passed. So any station whose
+bar asks for the whole suite to pass can fail for a reason that is not its own. The same file stands
+a rejected measurement in through `monkeypatch.setattr(harness, …)` at four sites (L3360, L3743,
+L4692, L5420, from `grep -nE "monkeypatch.setattr\(harness" tests/integration/test_timed_run.py`),
+against the testing packet's rule that a seam is a hand-written fake passed to the constructor.
+Fixing them makes `main` in `products/tracker18/tests/timed_run.py` (L1816) take its measurements as
+collaborators, which reshapes the harness's entry. After this seed, both are gone: the harness takes
+its measurements as handed-in collaborators, and a loaded machine no longer fails the suite.
+
+Serves the Way `show-it-real`: a stranger who clones the instance and runs the suite the README
+names should see it pass, not fail on a slow machine. Moves the finish line's first bar, Works (the
+full automated suite passes).
+
+## Source
+
+Cut from `system/projects/tracker18/docs/seeds-from-idea/2026-11-18_steady-the-timed-run-tests_brief.md`,
+which quotes recommendation 2 of the PM's `shukuba-refine` of
+`tracker18 · tobiishi · 2026-11-18_carry-tracker17-code`, filed with
+`tracker18 · nemawashi · 2026-11-17_carry-tracker17-and-run-it-on-its-own-address`:
+"Cut a seed for the timed-run harness: its measurement seams and its timing tests under load";
+"Two timing tests in `tests/integration/test_timed_run.py` fail when the machine is heavily";
+"The same file's four `monkeypatch.setattr` sites depart from the testing packet, and";
+"fixing them reshapes the harness's entry, which is the same reshaping. Both have no owner. The";
+"failure can stop any station whose bar asks for the whole suite to pass, the next one included."
+
+Grounded on that unit's `code-integrity-report.md` § Calls made, item 1 (the two readings of the
+failures, and "That belongs to a seed of its own, not this change."), its `deferred_decisions.md`
+entry *The timed-run test's patched measurements* (`Owner: none`), its developer's closing commit
+`0ee36b0`, and `<CORE>/doctrine/engineering/testing_python.md` § Rules.
+
+## Stations — dynamic checklist
+
+- [ ] measurement-seams — `main` in `tests/timed_run.py` takes its measurements as collaborators handed in, the four `monkeypatch.setattr(harness, …)` sites in `tests/integration/test_timed_run.py` become hand-written fakes passed in, and `python3 tests/timed_run.py`, run from the product root, still exits 0
+- [ ] timing-under-load — the Tech Lead's call on how the suite holds the timed run's one-second bar is made and recorded: the two timing cases either leave the layers-1-to-4 run for a gate of their own, or stay in it and stop failing on a loaded machine; either way `uv run --locked pytest tests/` exits 0 on a run made while the machine's load average stands above 12
+
+## Relation to existing work
+
+`tracker18 · nemawashi · 2026-11-17_draw-the-board-as-slabs-on-the-stage` asks in its `speed-bar`
+station that `python3 tests/timed_run.py` exits 0; this seed leaves that command working and does
+not touch the one-second limit itself. `tracker18 · nemawashi · 2026-11-17_run-the-suite-in-four-browsers-offline`
+is a full-suite bar this failure can stop.
+
+## Out (later / elsewhere)
+
+"How the suite holds QC-48 is the Tech Lead's call inside that seed" — the recommendation's own
+fence: this seed does not choose between the two readings in advance. Any change to the one-second
+limit, to what the timed run measures, or to tracker17's copy of the same tests.
