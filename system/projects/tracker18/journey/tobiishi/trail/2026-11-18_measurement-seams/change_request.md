@@ -11,3 +11,6 @@
 **Classified because:** the station reshapes the harness's test tooling, which is `nfdr` work, and `main` gains parameters, so what a public name accepts changes, which makes it `changing`.
 
 ---
+
+**Sealed:** 2026-11-19 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI

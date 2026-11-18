@@ -60,6 +60,7 @@ task count. Its harness is checked by tests/integration/test_timed_run.py.
 
 from __future__ import annotations
 
+import contextlib
 import re
 import subprocess
 import sys
@@ -346,6 +347,10 @@ class Timed:
     label: str
     seconds: float
     created: bool
+
+
+# What a timed action's measurement is: called by keyword only, it returns the rows to judge.
+Measurement = Callable[..., list[Timed]]
 
 
 def specs() -> list[Spec]:
@@ -1813,83 +1818,146 @@ def project_delete_fixture_report(state: TrackerState) -> str:
     )
 
 
-def main(directory: Path | None = None, timer: Callable[[], float] = time.perf_counter) -> int:
+def main(
+    directory: Path | None = None,
+    timer: Callable[[], float] = time.perf_counter,
+    *,
+    project_creates: Measurement = timed_creates,
+    task_add: Measurement = measure_task_volume,
+    task_edit: Measurement = measure_task_edit,
+    label_add: Measurement = measure_label_add,
+    label_remove: Measurement = measure_label_remove,
+    name_save: Measurement = measure_operator_name,
+    comment_add: Measurement = measure_comment_add,
+    assignee_add: Measurement = measure_assignee_add,
+    assignee_remove: Measurement = measure_assignee_remove,
+    status_move: Measurement = measure_task_move,
+    status_filter: Measurement = measure_task_filter,
+    priority_sort: Measurement = measure_task_sort,
+    summary_open: Measurement = measure_project_summary,
+    task_delete: Measurement = measure_task_delete,
+    project_rename: Measurement = measure_project_rename,
+    project_delete: Measurement = measure_project_delete,
+) -> int:
     """Run the project creates, then the add, the edit, the label add and remove, the name save, the
     comment add, the assignee add and remove, the status move, the status filter, the sort, the
     project Summary, the task deletion, the project rename and the project deletion at task volume;
-    1 when any failed."""
-    if directory is None:
-        with tempfile.TemporaryDirectory() as temporary:
-            return main(Path(temporary), timer)
-    clock = SystemClock()
-    saved_data = SavedData(directory / "data")
-    project_site = Site(Tracker(empty_state(), saved_data, clock), HOST)
-    creates = timed_creates(site=project_site, to_time=specs(), timer=timer)
-    status = verdict(creates, LIMIT_SECONDS)
-    task_data = SavedData(directory / "task-volume")
-    task_site, seeded = open_task_volume(task_data, clock)
-    print(fixture_report(seeded))
-    task_status = verdict(measure_task_volume(task_site, task_data, timer), LIMIT_SECONDS)
-    edit_data = SavedData(directory / "edit-volume")
-    edit_site, edit_seeded = open_task_volume(edit_data, clock)
-    print(edit_fixture_report(edit_seeded))
-    edit_status = verdict(measure_task_edit(edit_site, edit_data, timer), LIMIT_SECONDS)
-    label_status = 0
-    for action, measure in ((LABEL_ADD, measure_label_add), (LABEL_REMOVE, measure_label_remove)):
-        label_data = SavedData(directory / f"label-{action.name}-volume")
-        label_site, label_seeded = open_task_volume(label_data, clock)
-        print(label_fixture_report(label_seeded, action))
-        label_status = max(
-            label_status, verdict(measure(label_site, label_data, timer), LIMIT_SECONDS)
+    1 when any failed.
+
+    Each timed action is measured by the input that names it, and each input is the real
+    measurement unless a test hands in another. `main` is the composition root of this harness: the
+    only function that names the real measurements, and the only one that defaults to them. Every
+    measurement is called by keyword, once, with the site and the saved data of its own fixture and
+    the run's timer (the creates with the site and the specs to time, the Summary with today's date
+    source too), and what it returns goes to the verdict. Without a directory the run uses a
+    temporary one.
+    """
+    with contextlib.ExitStack() as cleanup:
+        if directory is None:
+            directory = Path(cleanup.enter_context(tempfile.TemporaryDirectory()))
+        clock = SystemClock()
+        saved_data = SavedData(directory / "data")
+        project_site = Site(Tracker(empty_state(), saved_data, clock), HOST)
+        creates = project_creates(site=project_site, to_time=specs(), timer=timer)
+        status = verdict(creates, LIMIT_SECONDS)
+        task_data = SavedData(directory / "task-volume")
+        task_site, seeded = open_task_volume(task_data, clock)
+        print(fixture_report(seeded))
+        task_results = task_add(site=task_site, saved_data=task_data, timer=timer)
+        task_status = verdict(task_results, LIMIT_SECONDS)
+        edit_data = SavedData(directory / "edit-volume")
+        edit_site, edit_seeded = open_task_volume(edit_data, clock)
+        print(edit_fixture_report(edit_seeded))
+        edit_results = task_edit(site=edit_site, saved_data=edit_data, timer=timer)
+        edit_status = verdict(edit_results, LIMIT_SECONDS)
+        label_status = 0
+        for action, measure in ((LABEL_ADD, label_add), (LABEL_REMOVE, label_remove)):
+            label_data = SavedData(directory / f"label-{action.name}-volume")
+            label_site, label_seeded = open_task_volume(label_data, clock)
+            print(label_fixture_report(label_seeded, action))
+            label_results = measure(site=label_site, saved_data=label_data, timer=timer)
+            label_status = max(label_status, verdict(label_results, LIMIT_SECONDS))
+        name_data = SavedData(directory / "name-volume")
+        name_site, name_seeded = open_task_volume(name_data, clock)
+        print(name_fixture_report(name_seeded))
+        name_results = name_save(site=name_site, saved_data=name_data, timer=timer)
+        name_status = verdict(name_results, LIMIT_SECONDS)
+        new_action_status = _run_new_actions(
+            directory=directory,
+            timer=timer,
+            clock=clock,
+            comment_add=comment_add,
+            assignee_add=assignee_add,
+            assignee_remove=assignee_remove,
         )
-    name_data = SavedData(directory / "name-volume")
-    name_site, name_seeded = open_task_volume(name_data, clock)
-    print(name_fixture_report(name_seeded))
-    name_results = measure_operator_name(site=name_site, saved_data=name_data, timer=timer)
-    name_status = verdict(name_results, LIMIT_SECONDS)
-    new_action_status = _run_new_actions(directory, timer, clock)
-    move_status = _run_move(directory, timer, clock)
-    filter_status = _run_filter(directory, timer, clock)
-    sort_status = _run_sort(directory, timer, clock)
-    summary_status = _run_summary(directory, timer, clock, _local_today)
-    delete_status = _run_delete(directory, timer, clock)
-    rename_status = _run_rename(directory, timer, clock)
-    project_delete_status = _run_project_delete(directory, timer, clock)
-    return max(
-        status,
-        task_status,
-        edit_status,
-        label_status,
-        name_status,
-        new_action_status,
-        move_status,
-        filter_status,
-        sort_status,
-        summary_status,
-        delete_status,
-        rename_status,
-        project_delete_status,
-    )
+        move_status = _run_move(
+            directory=directory, timer=timer, clock=clock, status_move=status_move
+        )
+        filter_status = _run_filter(
+            directory=directory, timer=timer, clock=clock, status_filter=status_filter
+        )
+        sort_status = _run_sort(
+            directory=directory, timer=timer, clock=clock, priority_sort=priority_sort
+        )
+        summary_status = _run_summary(
+            directory=directory,
+            timer=timer,
+            clock=clock,
+            today=_local_today,
+            summary_open=summary_open,
+        )
+        delete_status = _run_delete(
+            directory=directory, timer=timer, clock=clock, task_delete=task_delete
+        )
+        rename_status = _run_rename(
+            directory=directory, timer=timer, clock=clock, project_rename=project_rename
+        )
+        project_delete_status = _run_project_delete(
+            directory=directory, timer=timer, clock=clock, project_delete=project_delete
+        )
+        return max(
+            status,
+            task_status,
+            edit_status,
+            label_status,
+            name_status,
+            new_action_status,
+            move_status,
+            filter_status,
+            sort_status,
+            summary_status,
+            delete_status,
+            rename_status,
+            project_delete_status,
+        )
 
 
-def _run_new_actions(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
+def _run_new_actions(
+    *,
+    directory: Path,
+    timer: Callable[[], float],
+    clock: Clock,
+    comment_add: Measurement,
+    assignee_add: Measurement,
+    assignee_remove: Measurement,
+) -> int:
     """Time the comment add, the assignee add and the assignee remove, each on a fixture of its own.
 
     Each prints its fixture line and then its three rows, in that order, after every older line.
     """
     actions = (
-        ("comment-volume", open_comment_volume, comment_fixture_report, measure_comment_add),
+        ("comment-volume", open_comment_volume, comment_fixture_report, comment_add),
         (
             "assignee-add-volume",
             open_assignee_add_volume,
             assignee_add_fixture_report,
-            measure_assignee_add,
+            assignee_add,
         ),
         (
             "assignee-remove-volume",
             open_assignee_remove_volume,
             assignee_remove_fixture_report,
-            measure_assignee_remove,
+            assignee_remove,
         ),
     )
     status = 0
@@ -1902,7 +1970,9 @@ def _run_new_actions(directory: Path, timer: Callable[[], float], clock: Clock) 
     return status
 
 
-def _run_move(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
+def _run_move(
+    *, directory: Path, timer: Callable[[], float], clock: Clock, status_move: Measurement
+) -> int:
     """Time the status move on a fixture of its own, after every older line the run prints.
 
     Prints the fixture line, then the move's three rows: the POST, the landing and the total. The
@@ -1912,11 +1982,13 @@ def _run_move(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
     move_data = SavedData(directory / "move-volume")
     move_site, move_seeded = open_task_volume(move_data, clock)
     print(move_fixture_report(move_seeded))
-    results = measure_task_move(site=move_site, saved_data=move_data, timer=timer)
+    results = status_move(site=move_site, saved_data=move_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_filter(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
+def _run_filter(
+    *, directory: Path, timer: Callable[[], float], clock: Clock, status_filter: Measurement
+) -> int:
     """Time the status filter on a fixture of its own, after the move block and before the sort.
 
     Prints the fixture line, then the filter's three rows: Apply, the landing and the total.
@@ -1924,11 +1996,13 @@ def _run_filter(directory: Path, timer: Callable[[], float], clock: Clock) -> in
     filter_data = SavedData(directory / "filter-volume")
     filter_site, filter_seeded = open_task_volume(filter_data, clock)
     print(filter_fixture_report(filter_seeded))
-    results = measure_task_filter(site=filter_site, saved_data=filter_data, timer=timer)
+    results = status_filter(site=filter_site, saved_data=filter_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_sort(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
+def _run_sort(
+    *, directory: Path, timer: Callable[[], float], clock: Clock, priority_sort: Measurement
+) -> int:
     """Time the priority sort on a fixture of its own, after the filter block and before the
     Summary block.
 
@@ -1937,12 +2011,17 @@ def _run_sort(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
     sort_data = SavedData(directory / "sort-volume")
     sort_site, sort_seeded = open_task_volume(sort_data, clock)
     print(sort_fixture_report(sort_seeded))
-    results = measure_task_sort(site=sort_site, saved_data=sort_data, timer=timer)
+    results = priority_sort(site=sort_site, saved_data=sort_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
 def _run_summary(
-    directory: Path, timer: Callable[[], float], clock: Clock, today: Callable[[], date]
+    *,
+    directory: Path,
+    timer: Callable[[], float],
+    clock: Clock,
+    today: Callable[[], date],
+    summary_open: Measurement,
 ) -> int:
     """Time the project Summary on a fixture of its own, after the sort block and before the
     deletion block.
@@ -1952,13 +2031,13 @@ def _run_summary(
     summary_data = SavedData(directory / "summary-volume")
     summary_site, summary_seeded = open_summary_volume(summary_data, clock)
     print(summary_fixture_report(summary_seeded))
-    results = measure_project_summary(
-        site=summary_site, saved_data=summary_data, timer=timer, today=today
-    )
+    results = summary_open(site=summary_site, saved_data=summary_data, timer=timer, today=today)
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_delete(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
+def _run_delete(
+    *, directory: Path, timer: Callable[[], float], clock: Clock, task_delete: Measurement
+) -> int:
     """Time the task deletion on a fixture of its own, after the Summary block and before the
     rename block.
 
@@ -1967,11 +2046,13 @@ def _run_delete(directory: Path, timer: Callable[[], float], clock: Clock) -> in
     delete_data = SavedData(directory / "delete-volume")
     delete_site, delete_seeded = open_task_volume(delete_data, clock)
     print(delete_fixture_report(delete_seeded))
-    results = measure_task_delete(site=delete_site, saved_data=delete_data, timer=timer)
+    results = task_delete(site=delete_site, saved_data=delete_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_rename(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
+def _run_rename(
+    *, directory: Path, timer: Callable[[], float], clock: Clock, project_rename: Measurement
+) -> int:
     """Time the project rename on a fixture of its own, after the deletion block and before the
     project deletion block.
 
@@ -1980,11 +2061,13 @@ def _run_rename(directory: Path, timer: Callable[[], float], clock: Clock) -> in
     rename_data = SavedData(directory / "rename-volume")
     rename_site, rename_seeded = open_task_volume(rename_data, clock)
     print(rename_fixture_report(rename_seeded))
-    results = measure_project_rename(site=rename_site, saved_data=rename_data, timer=timer)
+    results = project_rename(site=rename_site, saved_data=rename_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
-def _run_project_delete(directory: Path, timer: Callable[[], float], clock: Clock) -> int:
+def _run_project_delete(
+    *, directory: Path, timer: Callable[[], float], clock: Clock, project_delete: Measurement
+) -> int:
     """Time the project deletion on a two-project fixture of its own, after the rename block and
     last of all.
 
@@ -1995,9 +2078,7 @@ def _run_project_delete(directory: Path, timer: Callable[[], float], clock: Cloc
         project_delete_data, clock
     )
     print(project_delete_fixture_report(project_delete_seeded))
-    results = measure_project_delete(
-        site=project_delete_site, saved_data=project_delete_data, timer=timer
-    )
+    results = project_delete(site=project_delete_site, saved_data=project_delete_data, timer=timer)
     return verdict(results, LIMIT_SECONDS)
 
 
