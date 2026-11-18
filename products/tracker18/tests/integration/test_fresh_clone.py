@@ -8,11 +8,14 @@ fail for the one reason it exists.
 
 from __future__ import annotations
 
+import re
 import socket
 import sys
 from pathlib import Path
 
 from test_start import PRODUCT_ROOT, PUBLIC_ADDRESS, READY_LINE, fenced_blocks
+
+import main
 
 README = PRODUCT_ROOT / "README.md"
 CLONE_LINE = f"git clone {PUBLIC_ADDRESS}"
@@ -20,10 +23,112 @@ START_LINE = "python3 main.py"
 CLONED_PRODUCT = "kensaiapp-workshop/products/tracker18"
 GOOD_BLOCK = [CLONE_LINE, f"cd {CLONED_PRODUCT}", START_LINE]
 OPERATING_SYSTEM_DIRECTORIES = ("/usr/bin", "/bin", "/usr/sbin", "/sbin")
+MINIMUM_PYTHON = (3, 11)
+CLONE_COMMAND = "git clone"
+READY_PREFIX, READY_SUFFIX = READY_LINE.format(port=main.ADDRESS[1], location="{location}").split(
+    "{location}"
+)
+PRODUCT_DATA_END = ("products", "tracker18", "data")
+FIRST_RUN_SENTENCE = "There are no projects yet."
+CREATE_FORM = 'action="/projects"'
+PROJECT_LINK = re.compile(r'href="/projects/\d+"')
 FIRST_RUN_PAGE = (
     '<p class="empty">There are no projects yet. Type a name for your first project and press '
     'Create.</p><form method="post" action="/projects"><input name="name"></form>'
 )
+
+
+def part_three_findings(readme: str) -> list[str]:
+    """Every way the README's fresh-copy block is not the three commands a reader types.
+
+    The block is the README's only fenced block whose first line begins `git clone`. It is exactly
+    three commands, one to a line: the clone of the public address, a move into the tracker's
+    directory, and the start. None of them names uv.
+    """
+    blocks = [
+        block for block in fenced_blocks(readme) if block and block[0].startswith(CLONE_COMMAND)
+    ]
+    if len(blocks) != 1:
+        return [f"{len(blocks)} blocks begin with {CLONE_COMMAND}, and exactly one must"]
+    commands = [line.strip() for line in blocks[0] if line.strip()]
+    findings = []
+    if len(commands) != len(GOOD_BLOCK):
+        findings.append(f"the block holds {len(commands)} commands, and must hold three")
+    if commands[0] != f"{CLONE_COMMAND} {PUBLIC_ADDRESS}":
+        findings.append("the first command is not a clone of the public address")
+    if commands[-1] != START_LINE:
+        findings.append(f"the last command is not {START_LINE}")
+    for command in commands:
+        if "&&" in command or ";" in command:
+            findings.append(f"{command!r} joins commands on one line")
+        if re.search(r"\buv\b", command):
+            findings.append(f"{command!r} names uv")
+    return findings
+
+
+def address_finding(port: int) -> str | None:
+    """A finding when anything answers at the loopback address: only a refused connection is free."""
+    address = f"http://127.0.0.1:{port}"
+    try:
+        socket.create_connection(("127.0.0.1", port), timeout=2).close()
+    except ConnectionRefusedError:
+        return None
+    except OSError as error:
+        return f"Something already answers at {address}: {error}."
+    return f"Something already answers at {address}, so nothing was run."
+
+
+def interpreter_finding(version: tuple[int, int]) -> str | None:
+    """A finding when the interpreter the commands would get is older than Python 3.11."""
+    if version < MINIMUM_PYTHON:
+        return "No Python 3.11 or later was found, so the README's commands cannot run."
+    return None
+
+
+def commands_environment(scratch: Path, interpreter: Path) -> dict[str, str]:
+    """The environment the README's commands run under, built from nothing inside the scratch.
+
+    It holds `HOME`, an empty directory of the scratch's own, and `PATH`: first a `bin` directory
+    of the scratch holding one `python3`, a link to the interpreter, and so no uv; then those of
+    the operating system's own command directories that exist.
+    """
+    home = scratch / "home"
+    home.mkdir()
+    binaries = scratch / "bin"
+    binaries.mkdir()
+    (binaries / "python3").symlink_to(interpreter.resolve())
+    system = [directory for directory in OPERATING_SYSTEM_DIRECTORIES if Path(directory).is_dir()]
+    return {"HOME": str(home), "PATH": ":".join([str(binaries), *system])}
+
+
+def first_line_findings(line: str, clone: Path) -> list[str]:
+    """Every way the tracker's first line is not the start line for a location inside the clone.
+
+    Paths are compared resolved, because macOS prints the resolved form of a scratch directory.
+    """
+    if not (line.startswith(READY_PREFIX) and line.endswith(READY_SUFFIX)):
+        return [f"the first line is not the start line: {line!r}"]
+    location = Path(line[len(READY_PREFIX) : -len(READY_SUFFIX)]).resolve()
+    findings = []
+    if not location.is_relative_to(clone.resolve()):
+        findings.append(f"the saved data location {location} is outside the clone")
+    if location.parts[-len(PRODUCT_DATA_END) :] != PRODUCT_DATA_END:
+        findings.append(f"the saved data location {location} does not end in {PRODUCT_DATA_END}")
+    return findings
+
+
+def page_findings(status: int, body: str) -> list[str]:
+    """Every way a response is not the Projects page in its first-run state."""
+    findings = []
+    if status != 200:
+        findings.append(f"the status is {status}, not 200")
+    if PROJECT_LINK.search(body):
+        findings.append("the page lists a project")
+    if FIRST_RUN_SENTENCE not in body:
+        findings.append(f"the page lacks the sentence beginning {FIRST_RUN_SENTENCE!r}")
+    if CREATE_FORM not in body:
+        findings.append("the page lacks the form that creates a project")
+    return findings
 
 
 def _readme_with(*blocks: list[str]) -> str:
