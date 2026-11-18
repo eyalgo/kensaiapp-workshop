@@ -92,6 +92,67 @@ None.
   Any change to the test is the delivery tier's.
 - **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
+### 2.2 The fresh-clone test stops reading the repository's history and the operator's saved tasks
+> **No producing run wrote this item.** `companion-self-answer` raised it on 2026-11-18, while
+> answering item 2.1 in the owner's seat (`products/tracker18/docs/trail/architecture/self_answer-8.md`
+> § 2.1 and § 2.2). Item 2.1 asked two questions with different owners. Removing two reads the house
+> testing rule already forbids only applies that rule, so that run could answer it, and this item is
+> that half, points 2 and 3 of 2.1's draft. Keeping the system's tools is an exception to core
+> doctrine, and only the owner can grant one. **Item 2.1 now asks only that:** whether the test may
+> keep using `git`, `/bin/sh` and the system's command folders, failing rather than skipping where
+> one is missing, or whether the test leaves `pytest tests/`. 2.1's heading still names all three
+> reads, and its "keep all three" and "keep the history read too" overrides are now overrides of
+> this item.
+- **Lands in:** `nfdr.md` § 9, the bullet on the fresh-clone test, and a new Review Note. The test
+  change itself is the delivery tier's.
+- **Drafted into the records:** nothing yet. The records carry this only as points 2 and 3 of item
+  2.1's draft. On "confirm", § 9's bullet says the test reads neither a commit of the repository's
+  history nor the files under `data/`. Until the test changes, it says both reads are still in the
+  test and have to come out. When the test changes, the bullet drops "It clones the commit the
+  checkout is on, not the working tree" and the warning that a run before a commit checks the last
+  commit's README.
+- **Rationale:** `testing_doctrine.md` § *A test reads nothing of the machine it runs on* allows a test
+  to read only what is committed beside it or what it makes itself. It names "a commit of the
+  repository's history" as forbidden. `data/` is ignored by Git (QC-47), so it is neither committed
+  nor made by the test. Removing both reads needs no exception, and the test checks what it checks now
+  without them:
+  1. **History.** `_clone` reads `rev-parse HEAD` and clones the local repository at that commit. It
+     never clones what a stranger clones. The test can instead build its clone source the way its
+     stand-in cases already do (`_stand_in_source`): a repository it makes in a temporary folder,
+     holding the product's files as they stand beside the test under `products/tracker18/`,
+     committed there. The files can be the ones `git ls-files --cached --others --exclude-standard`
+     lists, or a walk that skips what `.gitignore` ignores. Reading the index is not reading a commit.
+     Which way is the delivery tier's choice. The copy holds the edit in hand, which the current
+     clone does not.
+  2. **Saved tasks.** The before-and-after comparison (`_data_state`) guards against a run that
+     touches the operator's `data/`. Three checks already cover that. `first_line_findings` fails a
+     tracker whose first line names a data folder outside the clone. `page_findings` fails a
+     first-run page that lists a project, which is what a tracker reading the operator's saved tasks
+     shows when there are any. And `tests/unit/test_address.py` and
+     `tests/integration/test_saved_data.py` hold `main` to `DEFAULT_LOCATION`, the product's own
+     `data/` folder.
+
+  Where it fails:
+  - **Absent:** the product reads nothing outside its own folder today (`persistence/saved_data.py`
+    puts its data under the product, and ADR-0007 imports nothing from tracker17). So a copy of the
+    product folder holds everything a stranger's clone gives the README's commands. If a later change
+    makes the product read a file elsewhere in the repository, a copy of the product folder alone
+    fails where a stranger's clone works. The copy should then take its files from the repository
+    root, which the same listing gives.
+  - **Stale:** the run checks the edit in hand, not the last commit. It still does not check the
+    public repository's branch, and that stays with the owner's AC-1 run-through.
+  - **Nothing catches the read coming back.** The commit-time check of the house rule,
+    `check_test_isolation.py`, reported no hits when run over this instance on 2026-11-18, this test
+    included. It catches a commit hash written into a test, and this test reads `HEAD` while it runs.
+    So § 9's bullet must not say a hook guards against the history read.
+  - **Refused:** if the owner turns down the tools read under item 2.1 too, this item still holds for
+    an owner-run check. If the test is deleted instead, the change this item asks for is not needed.
+- **If overridden:** the test keeps one or both reads. Only the owner can allow that, because each is
+  an exception to core doctrine, so an override here should come from the owner. § 9's bullet then
+  names the kept reads as accepted, and keeps the warning about the last commit when the history read
+  stays. § 10 gains no row and no ADR supersedes, either way.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
 None.
