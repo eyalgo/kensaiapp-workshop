@@ -447,6 +447,15 @@ def test_the_sweep_checks_identifiers_against_tracker18s_records() -> None:
     assert stale_pointers("SD-2 and SM-3, carried.", RECORDS) == []
     assert stale_pointers("QC-48 and QC-11.", RECORDS) == []
     assert stale_pointers("A change unit's D-6.", RECORDS) == ["D-6"]
+    assert stale_pointers("Valued by the address (design § 3 C, D-6).", RECORDS) == [
+        "D-6",
+        "design § 3",
+    ]
+    assert stale_pointers("Design § 4 (form values) and design § 3 A.3.", RECORDS) == [
+        "Design § 4",
+        "design § 3",
+    ]
+    assert stale_pointers("SDD § 3, seam SM-5, and docs/DESIGN.md's Components.", RECORDS) == []
     assert stale_pointers("Rule CP-12 of tracker17's change spec.", RECORDS) == ["CP-12"]
     assert stale_pointers("Task T14 and P7.", RECORDS) == ["T14", "P7"]
     assert stale_pointers("SD-99.", RECORDS) == ["SD-99"]

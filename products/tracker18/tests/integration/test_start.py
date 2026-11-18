@@ -425,6 +425,58 @@ def test_the_readme_holds_only_what_exists_now() -> None:
     assert set(re.findall(r"products/([\w-]+)", text)) == {"tracker18"}
 
 
+NOT_YET_HELD_SUBJECTS = ("driver", "end-to-end", "theme", "pause")
+
+
+def test_the_readme_says_nothing_of_drivers_end_to_end_tests_themes_or_the_pause() -> None:
+    """FR-4: none of these is in the product yet, so no sentence of the README is about one; the
+    word "browser" stays, for the address the reader opens."""
+    text = _readme_text().lower()
+    for subject in NOT_YET_HELD_SUBJECTS:
+        assert subject not in text, subject
+    assert "browser" in text
+
+
+EXAMPLE_LOCATION = Path("/Users/sam/copy/products/tracker18/data")
+ANOTHER_TRACKER_LINE = (
+    "The tracker didn't start, because another tracker is already running on the same saved data. "
+    "Stop that one first, then start this one."
+)
+
+
+def _quoted_lines(section: str) -> list[str]:
+    """Every fenced block under the README heading with this name, but the first, which holds the
+    commands, up to the next heading of the same level."""
+    lines = _readme_text().splitlines()
+    start = next(i for i, line in enumerate(lines) if line == f"## {section}")
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    blocks, current = [], None
+    for line in lines[start + 1 : end]:
+        if line.startswith("```"):
+            if current is None:
+                current = []
+            else:
+                blocks.append("\n".join(current))
+                current = None
+        elif current is not None:
+            current.append(line)
+    return blocks[1:]
+
+
+def test_every_line_the_start_section_quotes_is_a_line_tracker18_prints() -> None:
+    """FR-1 and FR-42: the ready line, the unreadable-data line and the two refusals the start
+    section shows are, word for word, the lines tracker18 prints at its own address, with the
+    section's example location."""
+    port = main.ADDRESS[1]
+    assert _quoted_lines(AGAIN_SECTION) == [
+        READY_LINE.format(port=port, location=EXAMPLE_LOCATION),
+        ANNOUNCEMENT_LINE.format(port=port, location=EXAMPLE_LOCATION),
+        ANOTHER_TRACKER_LINE,
+        ADDRESS_TAKEN_LINE.format(address=f"127.0.0.1:{port}"),
+    ]
+    assert main.ANOTHER_TRACKER_LINE == ANOTHER_TRACKER_LINE
+
+
 def test_the_start_section_opens_with_the_two_start_commands() -> None:
     """FR-4: the first command block under Starting the tracker again is the two commands typed at
     the top of a copy."""

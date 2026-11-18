@@ -138,11 +138,39 @@ def test_the_walk_passes_on_the_real_tree_itself_included() -> None:
 
 def test_a_sys_path_insert_in_a_conftest_fails_naming_file_and_line(tmp_path: Path) -> None:
     write(tmp_path / "tests" / "conftest.py", "import sys\n\nsys.path.insert(0, 'x')\n")
-    write(tmp_path / "tests" / "other.py", "import sys\n\nsys.path[:] = []\nsys.path += ['y']\n")
+    write(
+        tmp_path / "tests" / "other.py",
+        "import sys\n\nsys.path[:] = []\nsys.path += ['y']\nsys.path = ['w']\nsys.path[0] = 'v'\n",
+    )
     assert walk(tmp_path) == [
         "tests/conftest.py:3: calls sys.path.insert",
         "tests/other.py:3: assigns to sys.path",
         "tests/other.py:4: assigns to sys.path",
+        "tests/other.py:5: assigns to sys.path",
+        "tests/other.py:6: assigns to sys.path",
+    ]
+
+
+def test_a_sys_path_edit_or_a_file_load_under_another_name_fails(tmp_path: Path) -> None:
+    write(
+        tmp_path / "tests" / "conftest.py",
+        "import sys as system\n"
+        "from sys import path\n"
+        "from sys import path as search\n"
+        "from importlib.util import spec_from_file_location as locate\n"
+        "from importlib import machinery as loaders\n\n"
+        "system.path.insert(0, 'a')\n"
+        "path.append('b')\n"
+        "search[:] = []\n"
+        "spec = locate('m', 'm.py')\n"
+        "loader = loaders.SourceFileLoader('m', 'm.py')\n",
+    )
+    assert walk(tmp_path) == [
+        "tests/conftest.py:7: calls sys.path.insert",
+        "tests/conftest.py:8: calls sys.path.append",
+        "tests/conftest.py:9: assigns to sys.path",
+        "tests/conftest.py:10: loads a module from a file path",
+        "tests/conftest.py:11: loads a module from a file path",
     ]
 
 
