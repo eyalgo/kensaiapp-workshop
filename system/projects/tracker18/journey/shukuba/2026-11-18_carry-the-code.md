@@ -25,3 +25,21 @@
 - Playwright, the e2e tests and the Selenium pin stay out of the product's own `pyproject.toml`.
 - The README holds only what exists now, and no text about the browsers the tests drive.
 - **Not here:** the written setup instructions and their fresh-clone test — `tracker18 · nemawashi · 2026-11-17_carry-tracker17-and-run-it-on-its-own-address`, item 2, `setup-instructions`. The four-browser suite, `tests/e2e/` and the network-off run — `tracker18 · nemawashi · 2026-11-17_run-the-suite-in-four-browsers-offline`. Tokens, fonts, the stylesheet and `motion.js` — `tracker18 · nemawashi · 2026-11-17_put-the-design-system-on-every-page`. The stage and slabs — `tracker18 · nemawashi · 2026-11-17_draw-the-board-as-slabs-on-the-stage`.
+
+## Owner's check
+
+SRS AC-22, side by side with tracker17, 2026-11-18, against tracker18 at `d8244fb`. Run by the owner
+in their browser; the saved-data fingerprints were taken by the Claude Code session alongside.
+
+- **The owner's words:** "both are running now" · "just saved something in tracker18" · (after
+  restarting tracker17 with tracker18 running and saving in it) "done".
+- **tracker18 starts beside a running tracker17:** tracker17 (the copy at
+  `kensaiapp-dev/products/tracker17`) served 8017; tracker18 started on 8018; both answered 200. The
+  owner saved one project in tracker18 ("new project in tracker18"), written to tracker18's own
+  `products/tracker18/data/tracker.json`. tracker17's `data/tracker.json` SHA-256 began
+  `5bf1c117fbcf72ce` before tracker18's start and after that save: unchanged.
+- **tracker17 starts beside a running tracker18:** with tracker18 serving and holding its project,
+  the owner restarted tracker17 (started 15:48:07) and saved one thing in it (its file changed at
+  15:48:55). tracker18's `data/tracker.json` SHA-256 began `385185e3d21f580c` before tracker17's start
+  and after that save: unchanged. Both answered 200 afterwards.
+- **Result:** passed in both orders.
