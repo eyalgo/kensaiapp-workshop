@@ -22,3 +22,6 @@ Not in this change: the carried code and the AC-22 check (already closed); the f
 **Category:** feature
 **Behaviour:** changing
 **Classified because:** the station's reached-when, items 1 and 3, adds setup instructions a reader acts on and a new test that decides pass or fail on a fresh clone, and a new document a reader acts on adds to the contract.
+
+**Sealed:** 2026-11-18 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI

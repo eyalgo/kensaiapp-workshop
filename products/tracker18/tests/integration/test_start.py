@@ -329,25 +329,38 @@ def test_the_announcement_quotes_a_heading_the_readme_has(starts: _Starts, tmp_p
     assert SET_ASIDE_SECTION in _readme_headings()
 
 
-def _headings(markdown: str) -> list[str]:
-    """Every ATX heading line of a Markdown text, any level, its `#` run and one space removed.
+def _scan(markdown: str) -> Iterator[tuple[str, str]]:
+    """Every line of a Markdown text with its kind: `text`, `fence` for a line that opens or closes
+    a fenced code block, or `code` for a line inside one.
 
-    A line inside a fenced code block is code, so it is skipped. A fence closes on a line of its
-    own character at least as long as the one that opened it.
+    A fence closes on a line of its own character at least as long as the one that opened it.
     """
-    headings = []
     fence = ""
     for line in markdown.splitlines():
         if fence:
             marker = line.strip()
             if marker.startswith(fence) and marker == fence[0] * len(marker):
                 fence = ""
+                yield "fence", line
+            else:
+                yield "code", line
             continue
         opening = _FENCE.match(line)
         if opening:
             fence = opening.group(1)
+            yield "fence", line
             continue
-        heading = _ATX_HEADING.fullmatch(line)
+        yield "text", line
+
+
+def _headings(markdown: str) -> list[str]:
+    """Every ATX heading line of a Markdown text, any level, its `#` run and one space removed.
+
+    A line inside a fenced code block is code, so it is skipped.
+    """
+    headings = []
+    for kind, line in _scan(markdown):
+        heading = _ATX_HEADING.fullmatch(line) if kind == "text" else None
         if heading:
             headings.append(heading.group(1))
     return headings
@@ -405,24 +418,273 @@ ABSENT_FROM_THE_README = (
     "web/surface",
 )
 OWN_ADDRESS = "http://127.0.0.1:8018"
+PUBLIC_ADDRESS = "https://github.com/eyalgo/kensaiapp-workshop"
+# The other tracker's name is built from parts, so no string of this module is a path inside its copy.
+OTHER_TRACKER = "tracker" + "17"
+OTHER_ADDRESS = "http://127.0.0.1:8017"
+OTHER_PATH = f"products/{OTHER_TRACKER}"
+_ADDRESS = re.compile(r"https?://[^\s`)]+")
 
 
 def _readme_text() -> str:
     return (PRODUCT_ROOT / "README.md").read_text(encoding="utf-8")
 
 
+def _sections(markdown: str) -> tuple[str, list[tuple[str, str]]]:
+    """The text above the first level-two heading, and each level-two section as its heading and
+    its body. A `## ` line inside a fenced block is code, so it starts no section."""
+    opening: list[str] = []
+    sections: list[tuple[str, list[str]]] = []
+    for kind, line in _scan(markdown):
+        heading = re.fullmatch(r"## (.*)", line) if kind == "text" else None
+        if heading:
+            sections.append((heading.group(1), []))
+        else:
+            (sections[-1][1] if sections else opening).append(line)
+    return "\n".join(opening), [(name, "\n".join(lines)) for name, lines in sections]
+
+
+def fenced_blocks(markdown: str) -> list[list[str]]:
+    """Each fenced block of a Markdown text as its lines, in order."""
+    blocks: list[list[str]] = []
+    current: list[str] | None = None
+    for kind, line in _scan(markdown):
+        if kind == "fence":
+            if current is None:
+                current = []
+            else:
+                blocks.append(current)
+                current = None
+        elif kind == "code" and current is not None:
+            current.append(line)
+    return blocks
+
+
+def _clone_line(markdown: str) -> str | None:
+    """The first line of the first fenced block whose first line begins `git clone`."""
+    for block in fenced_blocks(markdown):
+        if block and block[0].startswith("git clone"):
+            return block[0]
+    return None
+
+
+def _address_findings(text: str) -> list[str]:
+    """Every way a README text breaks the address rules; none when it keeps them.
+
+    The tracker's own address and port 8018 may stand anywhere. The other tracker's address, port
+    and path may stand in the last level-two section only. The public address may stand in the
+    clone line only. Any other web address may stand only in the third setup part from the end of
+    the README, the one about running the tests.
+    """
+    findings = []
+    clone = _clone_line(text)
+    remaining = text.replace(clone, "", 1) if clone else text
+    if PUBLIC_ADDRESS in remaining:
+        findings.append("the public address stands outside the clone line")
+    if clone is None or PUBLIC_ADDRESS not in clone:
+        findings.append("the clone line does not hold the public address")
+    opening, sections = _sections(remaining)
+    chunks = [(opening, False, False)] + [
+        (body, index == len(sections) - 1, index == len(sections) - 2)
+        for index, (_, body) in enumerate(sections)
+    ]
+    for body, is_last, is_suite_part in chunks:
+        for address in {url.rstrip(".,") for url in _ADDRESS.findall(body)}:
+            if address in (OWN_ADDRESS, PUBLIC_ADDRESS):
+                continue
+            if address == OTHER_ADDRESS and is_last:
+                continue
+            if address != OTHER_ADDRESS and is_suite_part:
+                continue
+            findings.append(f"{address} stands where it may not")
+        for port in set(re.findall(r"127\.0\.0\.1:(\d+)", body)):
+            if port != "8018" and not (port == "8017" and is_last):
+                findings.append(f"port {port} stands where it may not")
+        for name in set(re.findall(r"products/([\w-]+)", body)):
+            if name != "tracker18" and not (name == OTHER_TRACKER and is_last):
+                findings.append(f"products/{name} stands where it may not")
+    for required in (OWN_ADDRESS, OTHER_ADDRESS):
+        if required not in text:
+            findings.append(f"{required} is missing")
+    return findings
+
+
 def test_the_readme_holds_only_what_exists_now() -> None:
     """FR-4: the README says none of the three not-built-yet sentences, names no browser product,
-    Selenium, Playwright or web/surface, and shows only the tracker's own address and directory."""
+    Selenium, Playwright or web/surface, and holds only the addresses and directories the setup
+    instructions give, each where it may stand."""
     text = _readme_text()
     for sentence in NOT_BUILT_SENTENCES:
         assert sentence not in text
     for name in ABSENT_FROM_THE_README:
         assert name not in text, name
-    addresses = {url.rstrip(".,") for url in re.findall(r"https?://[^\s`)]+", text)}
-    assert addresses == {OWN_ADDRESS}
-    assert set(re.findall(r"127\.0\.0\.1:(\d+)", text)) == {"8018"}
-    assert set(re.findall(r"products/([\w-]+)", text)) == {"tracker18"}
+    assert _address_findings(text) == []
+
+
+def _constructed_readme(**added: str) -> str:
+    """A README text that follows every rule of the setup instructions' structure and addresses.
+
+    Each keyword adds a line to the part it names: opening, prerequisites, copy, prints, data,
+    suite, beside or after (a section after the last part).
+    """
+    return (
+        "# tracker18\n\n"
+        f"This is tracker18, at {OWN_ADDRESS}, copied from {OTHER_TRACKER}.\n{added.get('opening', '')}\n\n"
+        "## What you need\n\n"
+        "Python 3.11, checked with\n\n```\npython3 --version\n```\n\n"
+        f"macOS, Linux, Windows, git, uv.\n{added.get('prerequisites', '')}\n\n"
+        "## Making a copy\n\n"
+        f"```\ngit clone {PUBLIC_ADDRESS}\ncd kensaiapp-workshop/products/tracker18\n"
+        f"python3 main.py\n```\n{added.get('copy', '')}\n\n"
+        "## What it prints\n\n"
+        "```\n"
+        + READY_LINE.format(port=main.ADDRESS[1], location=EXAMPLE_LOCATION)
+        + f"\n```\n{added.get('prints', '')}\n\n"
+        "## Where the data is\n\n"
+        f"In `data/` inside `products/tracker18`.\n{added.get('data', '')}\n\n"
+        f"## {AGAIN_SECTION}\n\nAgain.\n\n"
+        f"## {SET_ASIDE_SECTION}\n\nAside.\n\n"
+        "## The tests\n\n"
+        "```\ncd products/tracker18\nuv sync --locked\nuv run pytest tests/\n```\n"
+        f"Install uv from https://docs.astral.sh/uv/. Needs git.\n{added.get('suite', '')}\n\n"
+        "## The other tracker\n\n"
+        "This part is optional.\n\n"
+        f"```\ncd {OTHER_PATH}\npython3 main.py\n```\n"
+        f"Open {OTHER_ADDRESS} in your browser.\n{added.get('beside', '')}\n"
+        + (f"\n## After\n\n{added['after']}\n" if "after" in added else "")
+    )
+
+
+def test_the_section_reader_ignores_a_heading_inside_a_fence() -> None:
+    """A `## ` line inside a fenced block is code and starts no section."""
+    markdown = "Opening\n\n## One\n\n```\n## Not a section\n```\n\n## Two\n\ntext\n"
+    opening, sections = _sections(markdown)
+    assert opening.strip() == "Opening"
+    assert [name for name, _ in sections] == ["One", "Two"]
+    assert "## Not a section" in sections[0][1]
+
+
+def test_the_address_check_accepts_a_text_built_to_the_rules() -> None:
+    assert _address_findings(_constructed_readme()) == []
+
+
+def test_the_address_check_refuses_another_port_anywhere() -> None:
+    for part in ("opening", "prerequisites", "suite", "beside"):
+        text = _constructed_readme(**{part: "See http://127.0.0.1:8019."})
+        assert _address_findings(text), part
+
+
+def test_the_address_check_refuses_tracker17s_address_outside_part_nine() -> None:
+    for part in ("opening", "prerequisites", "prints", "suite"):
+        text = _constructed_readme(**{part: f"See {OTHER_ADDRESS}."})
+        assert _address_findings(text), part
+
+
+def test_the_address_check_refuses_a_tracker17_path_outside_part_nine() -> None:
+    for part in ("opening", "data", "suite"):
+        text = _constructed_readme(**{part: f"See {OTHER_PATH}."})
+        assert _address_findings(text), part
+
+
+def test_the_address_check_refuses_an_address_outside_the_set() -> None:
+    for part in ("opening", "prerequisites", "beside"):
+        text = _constructed_readme(**{part: "See https://example.com/page."})
+        assert _address_findings(text), part
+
+
+def test_the_address_check_refuses_the_public_address_outside_the_clone_line() -> None:
+    for part in ("opening", "copy", "suite"):
+        text = _constructed_readme(**{part: f"See {PUBLIC_ADDRESS}."})
+        assert _address_findings(text), part
+
+
+def _setup_part_findings(text: str) -> list[str]:
+    """Every way the last eight level-two sections of a README text are not parts 2 to 9, in order,
+    anchored on the two fixed headings and on the fenced blocks each part holds."""
+    _, sections = _sections(text)
+    names = [name for name, _ in sections]
+    if AGAIN_SECTION not in names:
+        return ["the section Starting the tracker again is missing"]
+    again = names.index(AGAIN_SECTION)
+    if again < 4 or len(sections) - again != 4:
+        return ["the sections are not the eight parts, ending with the two the setup keeps"]
+    checks = {
+        "part 2 holds the version command": "python3 --version" in sections[again - 4][1],
+        "part 3 holds the clone block": _clone_line(sections[again - 3][1]) is not None,
+        "part 4 holds the start line": READY_LINE.split("{")[0] in sections[again - 2][1],
+        "part 5 names the data": "data/" in sections[again - 1][1],
+        "part 7 follows part 6": names[again + 1] == SET_ASIDE_SECTION,
+        "part 8 holds the suite block": any(
+            "uv sync --locked" in block for block in fenced_blocks(sections[again + 2][1])
+        ),
+        "part 9 holds the other tracker's block": any(
+            f"cd {OTHER_PATH}" in block for block in fenced_blocks(sections[again + 3][1])
+        ),
+    }
+    return [what for what, held in checks.items() if not held]
+
+
+def test_the_readme_gives_the_setup_parts_in_order() -> None:
+    assert _setup_part_findings(_readme_text()) == []
+    assert _setup_part_findings(_constructed_readme()) == []
+    assert _setup_part_findings(_constructed_readme(after="More.")) != []
+
+
+def test_the_opening_says_tracker18_is_tracker17s_tracker() -> None:
+    opening, _ = _sections(_readme_text())
+    assert OTHER_TRACKER in opening
+
+
+def test_the_prerequisites_name_what_a_reader_needs() -> None:
+    _, sections = _sections(_readme_text())
+    again = [name for name, _ in sections].index(AGAIN_SECTION)
+    prerequisites = sections[again - 4][1]
+    for needed in ("3.11", "python3 --version", "macOS", "Linux", "Windows", "git", "uv"):
+        assert needed in prerequisites, needed
+
+
+ACCOUNT_WORDS = ("sign up", "sign-up", "sign in", "account", "password", "payment", "api key")
+
+
+def test_the_readme_asks_for_no_account_key_or_payment() -> None:
+    text = _readme_text().lower()
+    for word in ACCOUNT_WORDS:
+        assert word not in text, word
+
+
+def test_the_start_print_part_quotes_the_line_tracker18_prints() -> None:
+    _, sections = _sections(_readme_text())
+    again = [name for name, _ in sections].index(AGAIN_SECTION)
+    blocks = fenced_blocks(sections[again - 2][1])
+    assert blocks == [[READY_LINE.format(port=main.ADDRESS[1], location=EXAMPLE_LOCATION)]]
+
+
+def test_the_saved_data_part_names_where_the_data_is() -> None:
+    _, sections = _sections(_readme_text())
+    again = [name for name, _ in sections].index(AGAIN_SECTION)
+    saved_data = sections[again - 1][1]
+    assert "data/" in saved_data
+    assert "products/tracker18" in saved_data
+
+
+def test_the_suite_part_gives_the_three_suite_commands() -> None:
+    _, sections = _sections(_readme_text())
+    suite = sections[-2][1]
+    assert fenced_blocks(suite)[0] == [
+        "cd products/tracker18",
+        "uv sync --locked",
+        "uv run pytest tests/",
+    ]
+    assert "git" in suite
+
+
+def test_the_last_part_runs_tracker17_beside_tracker18() -> None:
+    _, sections = _sections(_readme_text())
+    heading, last = sections[-1]
+    first_paragraph = last.strip().split("\n\n")[0]
+    assert "optional" in heading.lower() or "optional" in first_paragraph.lower()
+    assert fenced_blocks(last)[0] == [f"cd {OTHER_PATH}", "python3 main.py"]
+    assert OTHER_ADDRESS in last
 
 
 NOT_YET_HELD_SUBJECTS = ("driver", "end-to-end", "theme", "pause")
@@ -450,7 +712,8 @@ def _quoted_lines(section: str) -> list[str]:
     lines = _readme_text().splitlines()
     start = next(i for i, line in enumerate(lines) if line == f"## {section}")
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
-    blocks, current = [], None
+    blocks: list[str] = []
+    current: list[str] | None = None
     for line in lines[start + 1 : end]:
         if line.startswith("```"):
             if current is None:
