@@ -19,7 +19,9 @@ Cut from `products/tracker18/docs/SDD.md` § 6 slice `first-board` (*Behaviour*:
 order, pointer, entrance, 1040px and 400% zoom, reduced motion; *Command*: the 1,000-task test and the
 entrance test; *Artifact*: `motion.js`), § 4 MO-3, SF-3, TS-7, § 11 R-3, `products/tracker18/docs/DESIGN.md`
 § Layout, § Elevation & Depth, § Components, and ADR-0003 in `products/tracker18/docs/adr/`. NFDR QC-48,
-QC-77, QC-80, QC-83. Tracker17's markup to restyle: `products/tracker17/web/pages.py`.
+QC-77, QC-80, QC-83. The markup to restyle: tracker18's own `products/tracker18/web/pages.py`, carried from
+tracker17's by `tracker18 · nemawashi · 2026-11-17_carry-tracker17-and-run-it-on-its-own-address`
+(ADR-0007: nothing is imported from tracker17).
 
 ## Stations — dynamic checklist
 
