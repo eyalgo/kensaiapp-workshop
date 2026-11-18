@@ -41,3 +41,10 @@ can be confirmed rather than re-derived.
 **Why not this change:** the request's words: "tracker17's rules and look stay as they are, with no change to behaviour". SDD § 6 places these in slices `long-motion-and-pause` and `two-themes`, and no seed holds either yet
 **Owner:** none — for shukuba-refine
 **Status:** open
+
+## The timed-run test's patched measurements — packet departure, handed on by development-design (2026-11-18)
+**Packet line:** `<CORE>/doctrine/engineering/testing_python.md` § Rules, "The seam is a hand-written fake passed to the constructor — not `monkeypatch.setattr` on the module under test."
+**Code:** the carried `tests/integration/test_timed_run.py`, at tracker17's L3357, L3740, L4591 and L5319: `monkeypatch.setattr(harness, …, rejected)`, standing a rejected measurement in for one that `tests/timed_run.py`'s `main` calls by name. The fifth site, the midnight test's `_local_today` at L4506, is fixed in this change by the day reader it hands in (change design, Architect Review Notes)
+**Why not this change:** the fix makes `main` take its measurements as collaborators, which reshapes the harness's entry and every test of it. This change carries the tests "changed only to fit tracker18" (the request), and the four sites reach no real resource and build no collaborator, so the packet's always-fix rule does not take them in
+**Owner:** none — for shukuba-refine
+**Status:** open
