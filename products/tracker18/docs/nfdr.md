@@ -2,8 +2,8 @@
 
 **Status:** Settled
 **Owner:** Principal Architect
-**Version:** 3 — the owner's answer to the second companion's one item folded in (`products/tracker18/docs/trail/architecture/cycle-2.md` § 1.1, option (a), read in the corrected form of `products/tracker18/docs/trail/architecture/self_answer-3.md` § 1.1). The end-to-end layer may drive the machine's installed browsers and keep their drivers in the home folder's cache, as an exception to the house testing rule, and the gate tool's empty home is to carry that cache across. Both halves are shared core's, not yet in the pinned core, so ADR-0005 and § 9 now name that dependence instead of an open question. ADR-0005 is accepted, every record is Accepted, and nothing is left for the owner, so the companion is removed and this document is Settled (RN-12). At 2: three of the first companion's four items folded in (`products/tracker18/docs/trail/architecture/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/architecture/self_answer-1.md`). The carry is confirmed (§ 2.1): tracker17's log is pinned to commit `da7d9b4` as well as its date, and the carry rule now says that a browser or library a carried check names as the one it drives is tracker17's, which settles the carried QC-63's Chromium line. No Node gate for `motion.js` is confirmed (§ 2.2), and QC-84 and § 9 now name the departing-mark test as the one check that fails when the script does not parse. `behave` through the browser is confirmed (§ 2.3), and § 9 is corrected: once the card reads `behave`, the chain's QA step writes scenarios and the close runs them before every seal. ADR-0001 and ADR-0003 are accepted. One item, the gate tool's missing Selenium driver cache, still waits for the owner (RN-11). At 1: first authoring. It carries tracker17's constraint set at version 33 by reference (ADR-0001), restates the nine entries tracker18 changes (QC-1, QC-7, QC-11, QC-23, QC-27, QC-34, QC-39, QC-40, QC-46), and adds QC-65 to QC-85 for the surface: its files and values, the one script and what it may reach, the fonts and their licences, the display choices on the root, the view transitions, the four-browser end-to-end layer, and the page for unreadable saved data. The Behave call is `behave`, reached through the browser. Four items wait for the owner in the companion.
-**Inputs read:** SRS Settled (version 3; its header, and no commit to it since version 2 of this document read it) · SDD Settled (version 3; its header, and no commit to it since) · FDR Settled (version 2; its header, and no commit to it since; no `fdr_open_issues.md` beside it) · finish line no Status line (`finish_line_template.md` carries none; read in full) · tracker18 doctrine no Status line (stamped, unfilled) · project card no Status line (its `Languages:` now reads `Python, JavaScript`, its `Behave:` reads `behave`, and its `Test command:` prefixes the product path) · the second companion, answered, and architecture trail self-answer reports 2 to 4 (no Status line) · `<CORE>/tools/empty_home.py` version 1.1.0 (its opening and `toolchain_dirs`) · `testing_doctrine.md` § *A test reads nothing of the machine it runs on* (no Status line) · the finding `docs/findings/2026-11-17_the-empty-home-carries-no-selenium-driver-cache.md` (no Status line). At 2: SRS Settled (version 3) · SDD Settled (version 3; no `SDD_open_issues.md` beside it when read) · FDR Settled (version 2; no `fdr_open_issues.md` beside it when read) · PRD Settled (version 3; § Core Features, § Data & Privacy and § Risks read) · UXD Settled (version 2; its headings read) · DESIGN Settled (version 4; its header and headings read) · CONTENT Settled (version 2; its header and headings read) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · project card no Status line (its `Languages:` line still reads `<blank>`) · tracker17 NFDR Settled (version 33; §§ 1–10 read, its Review Notes not) · tracker17 decision log no Status line (at commit `da7d9b4`; its index; ADR-0001 and ADR-0003 in full, ADR-0013 in part, and the dependence lines of the other carried records) · architecture trail cycle 1 and self-answer report 1 (an answered round, no Status line; read at version 2) · tracker17 NFDR QC-63 in full (read at version 2, for the carry rule's browser sentence)
+**Version:** 4 — the owner's answer to the third companion's one item folded in (`products/tracker18/docs/trail/architecture/cycle-3.md` § 3.1, with the reasoning in `products/tracker18/docs/trail/architecture/self_answer-5.md` § 3.1). The PM raised that QC-40 named no dependency audit. QC-40 now names uv's own, `uv audit --locked` over each lock file, run by `development-security` on every change and not by the suite, and § 10 gains its row. The window, the exception path and both review moments stand. No record moves, nothing is left for the owner, the companion is removed and this document stays Settled (RN-13). At 3: the owner's answer to the second companion's one item folded in (`products/tracker18/docs/trail/architecture/cycle-2.md` § 1.1, option (a), read in the corrected form of `products/tracker18/docs/trail/architecture/self_answer-3.md` § 1.1). The end-to-end layer may drive the machine's installed browsers and keep their drivers in the home folder's cache, as an exception to the house testing rule, and the gate tool's empty home is to carry that cache across. Both halves are shared core's, not yet in the pinned core, so ADR-0005 and § 9 now name that dependence instead of an open question. ADR-0005 is accepted, every record is Accepted, and nothing is left for the owner, so the companion is removed and this document is Settled (RN-12). At 2: three of the first companion's four items folded in (`products/tracker18/docs/trail/architecture/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/architecture/self_answer-1.md`). The carry is confirmed (§ 2.1): tracker17's log is pinned to commit `da7d9b4` as well as its date, and the carry rule now says that a browser or library a carried check names as the one it drives is tracker17's, which settles the carried QC-63's Chromium line. No Node gate for `motion.js` is confirmed (§ 2.2), and QC-84 and § 9 now name the departing-mark test as the one check that fails when the script does not parse. `behave` through the browser is confirmed (§ 2.3), and § 9 is corrected: once the card reads `behave`, the chain's QA step writes scenarios and the close runs them before every seal. ADR-0001 and ADR-0003 are accepted. One item, the gate tool's missing Selenium driver cache, still waits for the owner (RN-11). At 1: first authoring. It carries tracker17's constraint set at version 33 by reference (ADR-0001), restates the nine entries tracker18 changes (QC-1, QC-7, QC-11, QC-23, QC-27, QC-34, QC-39, QC-40, QC-46), and adds QC-65 to QC-85 for the surface: its files and values, the one script and what it may reach, the fonts and their licences, the display choices on the root, the view transitions, the four-browser end-to-end layer, and the page for unreadable saved data. The Behave call is `behave`, reached through the browser. Four items wait for the owner in the companion.
+**Inputs read:** SRS Settled (version 3; no commit to it since version 3 of this document read it) · SDD Settled (version 3; no commit to it since) · FDR Settled (version 2; no commit to it since) · the third companion, opened by the PM and answered, and architecture trail self-answer report 5 (no Status line) · tracker17 NFDR Settled (version 33; QC-40 in full) · `development-security`'s SKILL.md (its audit steps, no Status line) · `nfdr_template.md` § 2 (its *Advisory exception record* line) · `uv audit --help` at uv 0.11.14. At 3: SRS Settled (version 3; its header, and no commit to it since version 2 of this document read it) · SDD Settled (version 3; its header, and no commit to it since) · FDR Settled (version 2; its header, and no commit to it since; no `fdr_open_issues.md` beside it) · finish line no Status line (`finish_line_template.md` carries none; read in full) · tracker18 doctrine no Status line (stamped, unfilled) · project card no Status line (its `Languages:` now reads `Python, JavaScript`, its `Behave:` reads `behave`, and its `Test command:` prefixes the product path) · the second companion, answered, and architecture trail self-answer reports 2 to 4 (no Status line) · `<CORE>/tools/empty_home.py` version 1.1.0 (its opening and `toolchain_dirs`) · `testing_doctrine.md` § *A test reads nothing of the machine it runs on* (no Status line) · the finding `docs/findings/2026-11-17_the-empty-home-carries-no-selenium-driver-cache.md` (no Status line). At 2: SRS Settled (version 3) · SDD Settled (version 3; no `SDD_open_issues.md` beside it when read) · FDR Settled (version 2; no `fdr_open_issues.md` beside it when read) · PRD Settled (version 3; § Core Features, § Data & Privacy and § Risks read) · UXD Settled (version 2; its headings read) · DESIGN Settled (version 4; its header and headings read) · CONTENT Settled (version 2; its header and headings read) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · project card no Status line (its `Languages:` line still reads `<blank>`) · tracker17 NFDR Settled (version 33; §§ 1–10 read, its Review Notes not) · tracker17 decision log no Status line (at commit `da7d9b4`; its index; ADR-0001 and ADR-0003 in full, ADR-0013 in part, and the dependence lines of the other carried records) · architecture trail cycle 1 and self-answer report 1 (an answered round, no Status line; read at version 2) · tracker17 NFDR QC-63 in full (read at version 2, for the carry rule's browser sentence)
 
 > The NFDR is the product's **standing obligations, consolidated and verifiable**: every quality
 > constraint a change is checked against, derived from the SRS, the SDD, the FDR and the ADR — never
@@ -304,17 +304,28 @@ restated, and two entries are new.
 - **QC-40:** *(restated)* *(B-4)* tracker17's QC-40 holds for every package either lock file of
   QC-39 fixes, with its 30-day window for a critical advisory, its rule for a version choice, its
   dated-exception path and its review moments, and with the browser build that `.behave/`'s
-  browser-driving library installs where that folder is present. The four end-to-end browsers are no
-  pin's choice: they are the operator's installs at the current release, which SRS NFR-11 requires,
-  and the three drivers follow them. Their advisories are each vendor's security releases, and the
-  operator meets them by updating the browser and fetching its driver again.
-  — *verified by:* review at `development-design`, at tracker17's QC-40's two moments, which also
-  reads the release line of the last end-to-end run (QC-82) against each vendor's current release.
-  A run made on a browser that was not the current release does not meet SRS NFR-11, and the review
-  says so. The package feed's
+  browser-driving library installs where that folder is present. One clause of it does not carry:
+  an audit command exists for this product, in place of tracker17's "no audit command exists for
+  this product". `uv audit --locked`, typed from the product root, reads every package `uv.lock`
+  fixes, and, where `.behave/` is present, `uv audit --locked --project .behave` reads every package
+  `.behave/uv.lock` fixes, each against the OSV advisory database. Both use the uv that B-4 already
+  names, so naming them installs nothing. The four end-to-end browsers are no pin's choice: they are
+  the operator's installs at the current release, which SRS NFR-11 requires, and the three drivers
+  follow them. Their advisories are each vendor's security releases, and the operator meets them by
+  updating the browser and fetching its driver again.
+  — *verified by:* the two audit commands, over the whole set each lock file fixes, run by
+  `development-security` on every change, where a reported advisory is answered before its report
+  passes. They are not in the suite: they need the network, which the network-off run of SRS AC-2
+  and QC-76 keep out of it, and their reading moves with the advisory database when the tree has
+  not. The audit reads advisories, not how long one has been open, and it reaches neither the
+  browser build `.behave/` installs nor the four browsers, so the rest stays a review at
+  `development-design`, at tracker17's QC-40's two moments, which also reads the release line of the
+  last end-to-end run (QC-82) against each vendor's current release. A run made on a browser that
+  was not the current release does not meet SRS NFR-11, and the review says so. The package feed's
   state is tracker17's QC-40's reading for the same repository, measured 2026-10-29: down. This run
   did not measure it again. No command can measure a window *(traces to: ADR-0005; SDD § 4 RT-4;
-  § 11 R-4; SRS NFR-11; `<CORE>/doctrine/engineering/quality_defaults.md` § Dependencies)*
+  § 11 R-4; SRS NFR-11; `<CORE>/doctrine/engineering/quality_defaults.md` § Dependencies;
+  `products/tracker18/docs/trail/architecture/cycle-3.md` § 3.1; see RN-13)*
 - **QC-76:** *(B-4)* No test fetches anything. Every end-to-end run sets the driver manager's
   `SE_OFFLINE` for its own process before it creates a driver, and `tests/e2e/fetch_drivers.py` is
   the one module that fetches a driver, run by hand and by no test.
@@ -577,6 +588,7 @@ says.
 | QC-38 | rules before state changes | `pytest tests/` · layer 3 (AC-12) | the tree | suite |
 | QC-39 | test dependencies pinned, both sets | `pytest tests/` · layer 6 | the tree | suite |
 | QC-39 | each lock file in step with its manifest | `uv lock --check` (the root); `uv lock --check --project .behave` (the scenario folder, where present) | the tree | suite, for the root; `development-design`, for a change to `.behave/pyproject.toml` or `.behave/uv.lock` |
+| QC-40 | advisories against both lock files | `uv audit --locked` (the root); `uv audit --locked --project .behave` (the scenario folder, where present) | the tree | `development-security`, on every change |
 | QC-42 | file writes | `pytest tests/` · layers 2 and 6 | the tree | suite |
 | QC-43 | sockets | `pytest tests/` · layer 6 | the tree | suite |
 | QC-44 | clock reads | `pytest tests/` · layer 6 | the tree | suite |
@@ -622,7 +634,9 @@ says.
 | QC-84 | view transitions; input reaches the live page | `pytest tests/` · layer 6; `pytest tests/e2e/` · layer 5 | the tree | suite |
 | QC-85 | display choices on the root | `pytest tests/` · layer 4; `pytest tests/e2e/` · layer 5 | the tree | suite |
 
-QC-12, QC-25, QC-26, QC-27, QC-40, QC-41, QC-60 and QC-74 are review gates and have no row.
+QC-12, QC-25, QC-26, QC-27, QC-41, QC-60 and QC-74 are review gates and have no row. QC-40's row
+is its audit only: its window, its version choice and its browsers stay a review at
+`development-design`.
 
 ---
 
@@ -746,3 +760,25 @@ QC-12, QC-25, QC-26, QC-27, QC-40, QC-41, QC-60 and QC-74 are review gates and h
   nothing about it is still open. Where the core change is made, in this instance's copy or in the
   public KensaiApp it is cloned from, is not these records' to say. Nothing an answer did not touch
   was re-derived. *(re: the header; § 9; ADR-0005; RN-8, RN-9)*
+- **RN-13:** Version 4 restates QC-40's verification with an audit command and adds its § 10 row
+  — *because* the owner's seat answered the PM's item that QC-40 named none
+  (`products/tracker18/docs/trail/architecture/cycle-3.md` § 3.1;
+  `products/tracker18/docs/trail/architecture/self_answer-5.md` § 3.1). The obligation is not new:
+  it is `quality_defaults.md` § Dependencies, which tracker17's QC-40 realized and this document
+  already restated, and whose machine check is "the language packet's audit command, run as a
+  gate". The Python packet names none, so the product names `uv audit`, which needs no install
+  beyond B-4's uv and reads exactly the sets `uv sync --locked` installs. It is gated at
+  `development-security`, which runs the NFDR's audit on every change, and kept out of the suite for
+  the network and the moving database. QC-40's text replaces tracker17's "no audit command exists
+  for this product", and QC-40 leaves § 10's closing list of review gates. Three things the answer
+  names stay as they are, and a reader should not take the audit for them: `uv audit` reports itself
+  experimental, so a changed output that the security step cannot read is reported as an audit that
+  did not run; it does not reach the browser build `.behave/` installs or the four browsers, which
+  stay with the vendor-release comparison at review; and an advisory published between changes is
+  read at the next change, not before. This document names no *Advisory exception record*, so
+  `development-security`'s default record applies, and `uv audit` reads no record (it takes an
+  exception as `--ignore <ID>`): the first exception will be reported as one the audit does not
+  read. No advisory is open today, so the answer leaves that wiring to the first exception, and
+  this run leaves it there. No record moves: ADR-0005's dependence on uv is not widened, because uv
+  is already B-4's prerequisite. Nothing an answer did not touch was re-derived. *(re: the header;
+  QC-40; § 10)*
