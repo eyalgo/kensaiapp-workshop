@@ -49,6 +49,6 @@ None.
 - **If a document has to be written:** none. What is owed is a decision in the NFDR: name an audit
   command and its § 10 row (for example `osv-scanner` over both lock files), or state that QC-40 is
   held by review alone and why.
-- **Answer:** <the owner fills this in>
+- **Answer:** Name an audit. QC-40 is verified by `uv audit --locked`, typed from the product root, and, where `.behave/` is present, `uv audit --locked --project .behave`, each over the whole set its lock file fixes. § 10 gains one QC-40 row: "advisories against both lock files", those two commands, runs over the tree, gated at `development-security` on every change. It is not gated at the suite: it needs the network, which the network-off run of SRS AC-2 and QC-76 keep out of the suite, and its reading moves with the advisory database when the tree has not. QC-40 leaves § 10's closing list of review gates. The window, the exception path and both review moments stand, and QC-40's text says that an audit command now exists, in place of the carried "no audit command exists for this product". The reasoning, the measurement and the cases this does not cover are in `products/tracker18/docs/trail/architecture/self_answer-5.md` § 3.1.
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
