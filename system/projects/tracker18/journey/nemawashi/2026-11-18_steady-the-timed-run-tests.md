@@ -38,8 +38,10 @@ entry *The timed-run test's patched measurements* (`Owner: none`), its developer
 
 ## Stations — dynamic checklist
 
-- [ ] measurement-seams — `main` in `tests/timed_run.py` takes its measurements as collaborators handed in, the four `monkeypatch.setattr(harness, …)` sites in `tests/integration/test_timed_run.py` become hand-written fakes passed in, and `python3 tests/timed_run.py`, run from the product root, still exits 0
-- [ ] timing-under-load — the Tech Lead's call on how the suite holds the timed run's one-second bar is made and recorded: the two timing cases either leave the layers-1-to-4 run for a gate of their own, or stay in it and stop failing on a loaded machine; either way `uv run --locked pytest tests/` exits 0 on a run made while the machine's load average stands above 12
+- [ ] measurement-seams — `main` in `tests/timed_run.py` takes its measurements as collaborators handed in; `grep -nE "monkeypatch.setattr\(harness" tests/integration/test_timed_run.py` prints nothing (it prints four sites today), the tests that used them pass hand-written fakes to `main` instead, and `python3 tests/timed_run.py` from the product root and `uv run --locked pytest tests/` still exit 0
+- [ ] timing-under-load — `test_timed_run_exercises_and_reports_task_volume` and `test_timed_run_reports_name_save_and_landing_at_exact_volume` either leave the layers-1-to-4 run for a gate of their own or stay in it, the Tech Lead's call, and the choice stands in the change's design; with busy processes holding the load average above 12 (read by `os.getloadavg()` before the run), `uv run --locked pytest tests/` exits 0 across three runs in a row, where those two cases fail under that load today, and the one-second limit and what the timed run measures are unchanged
+
+The re-cut keeps the proposal's two stations and their order, and sharpens both bars. Order stands as a real dependency, since the timing fix is built on `main`'s reshaped entry. *measurement-seams*: its reached-when named a command that exits 0 today, which checks nothing alone, so the four-site grep and the whole-suite exit are the bar and the command stays as a guard. *timing-under-load*: "made and recorded" described an act, so the bar is a loaded-machine run that fails today and passes after, the load read from the machine; the Tech Lead's call stays open between the two readings, as the seed's fence says. No SDD slice covers harness work, so no whole-slice rule or split item applies.
 
 ## Relation to existing work
 
