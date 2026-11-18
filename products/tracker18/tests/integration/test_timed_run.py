@@ -15,12 +15,13 @@ from __future__ import annotations
 
 import contextlib
 import importlib
+import inspect
 import io
 import json
 import re
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from html import escape, unescape
 from pathlib import Path
 from types import ModuleType
@@ -32,6 +33,7 @@ from application import Tracker
 from domain import Comment, Priority, TaskStatus, find_task, restore_state
 from main import SystemClock
 from persistence import SavedData
+from tests.fakes import FakeClock
 from web import Response, Site
 
 TESTS_DIRECTORY = Path(__file__).resolve().parent.parent
@@ -77,7 +79,7 @@ def _page(text: str) -> Response:
 
 def _seeded(harness: ModuleType, tmp_path: Path):
     saved_data = SavedData(tmp_path / "data")
-    site, seeded = harness.open_task_volume(saved_data)
+    site, seeded = harness.open_task_volume(saved_data, SystemClock())
     return site, saved_data, seeded
 
 
@@ -432,8 +434,8 @@ def test_timed_edit_and_add_have_independent_volume_fixtures(
 ) -> None:
     """The edit starts and ends with 1,000 tasks; the add still starts at 1,000 and ends at 1,001."""
     edit_data, add_data = SavedData(tmp_path / "edit"), SavedData(tmp_path / "add")
-    edit_site, edit_seeded = harness.open_task_volume(edit_data)
-    add_site, add_seeded = harness.open_task_volume(add_data)
+    edit_site, edit_seeded = harness.open_task_volume(edit_data, SystemClock())
+    add_site, add_seeded = harness.open_task_volume(add_data, SystemClock())
     assert len(edit_seeded.tasks) == len(add_seeded.tasks) == 1000
 
     harness.measure_task_edit(edit_site, edit_data, Ticks(0.0, 0.1, 0.2, 0.3))
@@ -746,8 +748,8 @@ def test_timed_label_fixtures_leave_product_data_untouched(
     product_data = PRODUCT_ROOT / "data"
     existed = product_data.exists()
     add_data, remove_data = SavedData(tmp_path / "add"), SavedData(tmp_path / "remove")
-    add_site, add_seeded = harness.open_task_volume(add_data)
-    remove_site, remove_seeded = harness.open_task_volume(remove_data)
+    add_site, add_seeded = harness.open_task_volume(add_data, SystemClock())
+    remove_site, remove_seeded = harness.open_task_volume(remove_data, SystemClock())
 
     harness.measure_label_add(add_site, add_data, Ticks(0.0, 0.1, 0.2, 0.3))
     unchanged = remove_data.load()
@@ -1016,8 +1018,8 @@ def test_timed_name_fixture_does_not_touch_product_data_or_other_fixtures(
     product_data = PRODUCT_ROOT / "data"
     existed = product_data.exists()
     name_data, add_data = SavedData(tmp_path / "name"), SavedData(tmp_path / "add")
-    name_site, name_seeded = harness.open_task_volume(name_data)
-    add_site, add_seeded = harness.open_task_volume(add_data)
+    name_site, name_seeded = harness.open_task_volume(name_data, SystemClock())
+    add_site, add_seeded = harness.open_task_volume(add_data, SystemClock())
 
     harness.measure_operator_name(site=name_site, saved_data=name_data, timer=Ticks(*QUICK))
 
@@ -1036,6 +1038,7 @@ def test_timed_name_fixture_does_not_touch_product_data_or_other_fixtures(
 SITE_HOST = "127.0.0.1:8018"
 SAVED_FILE = "tracker.json"
 FIXED_INSTANT = datetime(2026, 10, 2, 12, 0, tzinfo=UTC)
+SUMMARY_INSTANT = datetime(2026, 11, 3, 12, 0, tzinfo=UTC)
 COMMENT_TASK = 250
 COMMENT_POST = f"/tasks/{COMMENT_TASK}/comments"
 COMMENT_LANDING = f"/tasks/{COMMENT_TASK}?comment_added=21"
@@ -1047,12 +1050,15 @@ COMMENT_LABELS = (
 SEEDED_TITLE = "Seeded task {}: write up the work for this part"
 
 
-def _site_over(harness: ModuleType, saved_data: SavedData, state):
-    """The real site over a state saved and loaded through the real saved data."""
+def _site_over(harness: ModuleType, saved_data: SavedData, state, clock=None):
+    """The real site over a state saved and loaded through the real saved data, on the system
+    clock unless the test hands it another."""
     saved_data.save(state)
     loaded = saved_data.load()
     assert loaded is not None
-    return Site(Tracker(loaded, saved_data, SystemClock()), SITE_HOST), loaded
+    return Site(
+        Tracker(loaded, saved_data, SystemClock() if clock is None else clock), SITE_HOST
+    ), loaded
 
 
 def _comment(text: str, author: str) -> Comment:
@@ -1097,7 +1103,7 @@ def _comment_landing_page(title: str, text: str) -> Response:
 def _comment_fixture(harness: ModuleType, tmp_path: Path):
     """The comment fixture as the harness opens it: its saved data, the real site and the state."""
     saved_data = SavedData(tmp_path / "comment")
-    site, seeded = harness.open_comment_volume(saved_data)
+    site, seeded = harness.open_comment_volume(saved_data, SystemClock())
     return site, saved_data, seeded
 
 
@@ -1107,7 +1113,7 @@ def test_timed_comment_fixture_saves_full_volume_and_operator(
     """1,000 tasks of 20 comments and a saved operator name, loaded before any request."""
     saved_data = SavedData(tmp_path / "comment")
 
-    site, loaded = harness.open_comment_volume(saved_data)
+    site, loaded = harness.open_comment_volume(saved_data, SystemClock())
 
     assert saved_data.load() == loaded
     assert len(loaded.tasks) == 1000
@@ -1597,7 +1603,7 @@ def _assert_boundary_matrix(
     names = dict(zip(("submission", "landing", "total"), labels))
     for position, (values, expected, failing) in enumerate(BOUNDARY_CASES):
         saved_data = SavedData(tmp_path / str(position))
-        site, _ = open_volume(saved_data)
+        site, _ = open_volume(saved_data, SystemClock())
 
         results = measure(site=site, saved_data=saved_data, timer=Ticks(*values))
 
@@ -1619,7 +1625,7 @@ def test_timed_assignee_add_fixture_starts_without_submitted_name(
     """Real save and load, 1,000 tasks of 20 comments, the name to add not yet listed."""
     saved_data = SavedData(tmp_path / "add")
 
-    site, loaded = harness.open_assignee_add_volume(saved_data)
+    site, loaded = harness.open_assignee_add_volume(saved_data, SystemClock())
 
     assert saved_data.load() == loaded
     assert len(loaded.tasks) == 1000
@@ -1792,7 +1798,7 @@ def test_assignee_add_fixture_report_uses_loaded_values_and_code_points(
     harness: ModuleType, tmp_path: Path
 ) -> None:
     """Every count is read from the loaded fixture; a character is one code point."""
-    _, loaded = harness.open_assignee_add_volume(SavedData(tmp_path))
+    _, loaded = harness.open_assignee_add_volume(SavedData(tmp_path), SystemClock())
     first = loaded.tasks[0]
 
     assert harness.assignee_add_fixture_report(loaded) == (
@@ -1854,7 +1860,7 @@ def test_timed_assignee_remove_fixture_starts_with_submitted_name(
     """Real save and load, 1,000 tasks of 20 comments, the name to remove already listed."""
     saved_data = SavedData(tmp_path / "remove")
 
-    site, loaded = harness.open_assignee_remove_volume(saved_data)
+    site, loaded = harness.open_assignee_remove_volume(saved_data, SystemClock())
 
     assert saved_data.load() == loaded
     assert len(loaded.tasks) == 1000
@@ -2039,7 +2045,7 @@ def test_assignee_remove_fixture_report_uses_loaded_values_and_code_points(
     harness: ModuleType, tmp_path: Path
 ) -> None:
     """Every count is read from the loaded fixture; a character is one code point."""
-    _, loaded = harness.open_assignee_remove_volume(SavedData(tmp_path))
+    _, loaded = harness.open_assignee_remove_volume(SavedData(tmp_path), SystemClock())
     first = loaded.tasks[0]
 
     assert harness.assignee_remove_fixture_report(loaded) == (
@@ -2213,9 +2219,11 @@ def test_new_timed_fixtures_are_independent_and_preserve_name_save_precondition(
         assert len(loaded.tasks) == 1000
         assert [len(t.comments) for t in loaded.tasks if t.id != COMMENT_TASK] == [20] * 999
 
-    _, comment_before = harness.open_comment_volume(SavedData(tmp_path / "comment"))
-    _, add_before = harness.open_assignee_add_volume(SavedData(tmp_path / "add"))
-    _, remove_before = harness.open_assignee_remove_volume(SavedData(tmp_path / "remove"))
+    _, comment_before = harness.open_comment_volume(SavedData(tmp_path / "comment"), SystemClock())
+    _, add_before = harness.open_assignee_add_volume(SavedData(tmp_path / "add"), SystemClock())
+    _, remove_before = harness.open_assignee_remove_volume(
+        SavedData(tmp_path / "remove"), SystemClock()
+    )
     comment_after = comment_data.load()
     assert comment_after is not None
     assert _with_new_comment_time_masked(comment_after, COMMENT_TASK) == (
@@ -2229,7 +2237,7 @@ def test_new_timed_fixtures_are_independent_and_preserve_name_save_precondition(
     assert add_data.load() == replace(add_before, assignees=(ASSIGNEE,))
     assert remove_data.load() == replace(remove_before, assignees=())
 
-    _, name_before = harness.open_task_volume(SavedData(tmp_path / "name"))
+    _, name_before = harness.open_task_volume(SavedData(tmp_path / "name"), SystemClock())
     assert name_before.operator_name is None
 
     # Acting on one fixture leaves another as it was saved.
@@ -2253,8 +2261,8 @@ def test_timed_run_reports_actual_fixture_lengths_for_all_three_actions(
     """Each fixture line states its loaded volume and actual lengths."""
     _, _, lines, _, _ = whole_run
     by_label = {line.split(":")[0]: line for line in lines}
-    _, comment_state = harness.open_comment_volume(SavedData(tmp_path / "comment"))
-    _, plain_state = harness.open_assignee_add_volume(SavedData(tmp_path / "plain"))
+    _, comment_state = harness.open_comment_volume(SavedData(tmp_path / "comment"), SystemClock())
+    _, plain_state = harness.open_assignee_add_volume(SavedData(tmp_path / "plain"), SystemClock())
     selected = find_task(comment_state, COMMENT_TASK)
     assert selected is not None
     first = plain_state.tasks[0]
@@ -2362,7 +2370,7 @@ def test_new_timed_action_reads_the_saved_state_back_before_the_landing_interval
     interval, so the fresh load sits between the POST's closing reading and the GET's opening one."""
     open_volume, measure = _new_action(harness, action)
     saved_data = SavedData(tmp_path / "volume")
-    site, _ = open_volume(saved_data)
+    site, _ = open_volume(saved_data, SystemClock())
     log = EventLog()
 
     results = measure(
@@ -2445,11 +2453,11 @@ def _populated(harness: ModuleType, tasks: int = 50, comments: int = 2):
     return _shrunk(state, tasks=tasks, comments=comments)
 
 
-def _move_fixture(harness: ModuleType, location: Path, state=None):
+def _move_fixture(harness: ModuleType, location: Path, state=None, clock=None):
     """The real site over this state (the run's own fixture by default), saved and loaded."""
     saved_data = SavedData(location)
     site, loaded = _site_over(
-        harness, saved_data, harness.seeded_state() if state is None else state
+        harness, saved_data, harness.seeded_state() if state is None else state, clock
     )
     return site, saved_data, loaded
 
@@ -2937,7 +2945,7 @@ def test_timed_run_appends_exact_move_block_and_nothing_after(
     filter's four, then exactly the sort's four, then the Summary's two, the deletion's four and no
     footer."""
     _, status, lines, _, _ = whole_run
-    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"))
+    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"), SystemClock())
 
     assert status == 0
     assert [line.split(":")[0] for line in lines[:-26]] == [*OLD_RUN_LABELS, *NEW_RUN_LABELS]
@@ -2969,7 +2977,7 @@ def test_timed_move_fixture_is_independent_and_product_data_unchanged(
     product's data directory as the run found it."""
     directory, _, _, before, after = whole_run
     moved = SavedData(directory / "move-volume")
-    _, seeded = harness.open_task_volume(SavedData(tmp_path / "fresh"))
+    _, seeded = harness.open_task_volume(SavedData(tmp_path / "fresh"), SystemClock())
 
     state = moved.load()
     assert state is not None
@@ -3065,7 +3073,7 @@ def test_timed_filter_uses_independent_loaded_fixture(
     requests same-origin GETs, and the product's data directory as the run found it."""
     directory, _, _, before, after = whole_run
     filtered = SavedData(directory / "filter-volume")
-    _, seeded = harness.open_task_volume(SavedData(tmp_path / "fresh"))
+    _, seeded = harness.open_task_volume(SavedData(tmp_path / "fresh"), SystemClock())
     assert filtered.load() == seeded
     earlier = {directory / name for name in (*EARLIER_FIXTURES, "move-volume")}
     assert filtered.location not in earlier and filtered.location.parent == directory
@@ -3110,7 +3118,7 @@ def test_timed_filter_reports_loaded_counts_and_first_displayed_lengths(
         f"title of 7 characters, comment of 6 characters; status in-progress, "
         f"{len(_in_progress_ids(loaded))} matching"
     )
-    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"))
+    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"), SystemClock())
     assert harness.filter_fixture_report(fresh).endswith("status in-progress, 250 matching")
 
 
@@ -3396,7 +3404,7 @@ def test_timed_sort_uses_its_own_loaded_volume_and_two_same_origin_reads(
     filter choice, Priority descending sent by both same-origin GETs, and bytes untouched."""
     directory, _, _, before, after = whole_run
     sorted_data = SavedData(directory / "sort-volume")
-    _, seeded = harness.open_task_volume(SavedData(tmp_path / "fresh"))
+    _, seeded = harness.open_task_volume(SavedData(tmp_path / "fresh"), SystemClock())
     assert sorted_data.load() == seeded
     earlier = {directory / name for name in (*EARLIER_FIXTURES, "move-volume", "filter-volume")}
     assert sorted_data.location not in earlier and sorted_data.location.parent == directory
@@ -3744,7 +3752,7 @@ def test_full_run_keeps_the_sort_block_before_the_summary_block(
     """Every earlier line in its place and unchanged, then the sort's four lines, with
     only the Summary's two and the deletion's four after them."""
     _, status, lines, _, _ = whole_run
-    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"))
+    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"), SystemClock())
 
     assert status == 0
     assert [line.split(":")[0] for line in lines] == [
@@ -3792,8 +3800,9 @@ PRIORITY_WORDS = ("low", "medium", "high", "critical")
 SUMMARY_HARNESS_TEXT = (TESTS_DIRECTORY / "timed_run.py").read_text(encoding="utf-8")
 
 
-def _local_today() -> date:
-    return datetime.now().astimezone().date()
+def _fixed_day() -> date:
+    """The day the Summary fixtures' clock gives, taken the way the application takes it."""
+    return SUMMARY_INSTANT.astimezone().date()
 
 
 def _due_on_label(day: date) -> str:
@@ -3910,7 +3919,7 @@ SUMMARY_SHAPES = {"bare": _unlink_selected_counts, "linked": _served_linked}
 def _summary_fixture(harness: ModuleType, location: Path, state=None):
     """The real site over a small Summary fixture (or the given state), saved and loaded."""
     chosen = _shrunk(harness.summary_state(), tasks=120, comments=2) if state is None else state
-    return _move_fixture(harness, location, chosen)
+    return _move_fixture(harness, location, chosen, FakeClock(SUMMARY_INSTANT))
 
 
 def _real_summary(harness: ModuleType, site) -> Response:
@@ -3937,7 +3946,7 @@ def test_summary_oracle_reads_the_real_page_as_the_fixture_says(
 
     found = SUMMARY_ROW.findall(body)
     rows = [(unescape(label), int(count)) for label, _, count, _ in found]
-    assert rows == _summary_oracle(loaded, _local_today())
+    assert rows == _summary_oracle(loaded, _fixed_day())
     assert re.findall(r"<h2>(.*?)</h2>", body) == list(SUMMARY_HEADINGS)
     assert len({count for _, count in rows[1:5]}) > 1 and len(rows) > 14
     linked = [unescape(label) for label, opened, _, closed in found if opened and closed]
@@ -3952,13 +3961,16 @@ def test_timed_summary_reads_real_full_volume_once(harness: ModuleType, tmp_path
     """A real Summary over the loaded 1,000 by 20 fixture passes, and the handed-in
     recorder sees exactly one same-origin GET of the target Summary."""
     saved_data = SavedData(tmp_path / "volume")
-    site, loaded = harness.open_summary_volume(saved_data)
+    site, loaded = harness.open_summary_volume(saved_data, FakeClock(SUMMARY_INSTANT))
     assert len(loaded.tasks) == 1000
     assert [len(task.comments) for task in loaded.tasks] == [20] * 1000
     recording = Intercept(site)
 
     results = harness.measure_project_summary(
-        site=recording, saved_data=saved_data, timer=Ticks(*SUMMARY_QUICK)
+        site=recording,
+        saved_data=saved_data,
+        timer=Ticks(*SUMMARY_QUICK),
+        today=_fixed_day,
     )
 
     assert [(m, t) for m, t, _, _ in recording.requests] == [("GET", SUMMARY_ADDRESS)]
@@ -3974,6 +3986,7 @@ def _created(harness: ModuleType, site, saved_data: SavedData, response: Respons
         site=Intercept(site, lambda method, target: response),
         saved_data=saved_data,
         timer=Ticks(*SUMMARY_QUICK),
+        today=_fixed_day,
     )
     assert len(results) == 1
     return results[0].created
@@ -3998,11 +4011,11 @@ def test_timed_summary_accepts_bare_and_selected_linked_counts(
     for response in (bare, linked):
         found = SUMMARY_ROW.findall(response.body.decode("utf-8"))
         assert [(unescape(label), int(count)) for label, _, count, _ in found] == _summary_oracle(
-            loaded, _local_today()
+            loaded, _fixed_day()
         )
         assert _created(harness, site, saved_data, response)
     if empty:
-        assert {count for _, count in _summary_oracle(loaded, _local_today())} == {0}
+        assert {count for _, count in _summary_oracle(loaded, _fixed_day())} == {0}
         assert linked.body.decode("utf-8").count('">0</a></td>') == 9
 
 
@@ -4039,7 +4052,7 @@ def test_timed_summary_forbids_links_outside_selected_count_cells(
     site, saved_data, loaded = _summary_fixture(harness, tmp_path, state)
     linked = _real_summary(harness, site)
     bare = _edited(linked, _unlink_selected_counts)
-    oracle = _summary_oracle(loaded, _local_today())
+    oracle = _summary_oracle(loaded, _fixed_day())
     assignees = oracle[oracle.index(("No due date", dict(oracle)["No due date"])) + 1 :]
     assert set(LOOKALIKES) <= {label for label, _ in assignees}
     assert [label for label, _ in assignees].count("(unassigned)") == 2
@@ -4051,7 +4064,7 @@ def test_timed_summary_forbids_links_outside_selected_count_cells(
         return f'<a href="/projects/1">{old}</a>'
 
     cells = [
-        *_outside_the_nine(_local_today()),
+        *_outside_the_nine(_fixed_day()),
         *[("Open tasks by assignee", label) for label, _ in assignees],
     ]
     for heading, label in cells:
@@ -4065,7 +4078,7 @@ def test_timed_summary_forbids_links_outside_selected_count_cells(
         for heading, rows in (
             ("Tasks by status", ["Total", *STATUS_WORDS]),
             ("Tasks by priority", PRIORITY_WORDS),
-            ("Due dates", ["Overdue", _due_on_label(_local_today()), "No due date"]),
+            ("Due dates", ["Overdue", _due_on_label(_fixed_day()), "No due date"]),
             ("Open tasks by assignee", [label for label, _ in assignees]),
         )
         for label in rows
@@ -4161,7 +4174,10 @@ def test_timed_summary_enforces_the_strict_one_second_limit(
     site, saved_data, _ = _summary_fixture(harness, tmp_path)
 
     results = harness.measure_project_summary(
-        site=site, saved_data=saved_data, timer=Ticks(*readings)
+        site=site,
+        saved_data=saved_data,
+        timer=Ticks(*readings),
+        today=_fixed_day,
     )
 
     assert [(r.label, r.created) for r in results] == [(SUMMARY_LABEL, True)]
@@ -4176,7 +4192,7 @@ def _summary_rejections(harness: ModuleType, site, saved_data, loaded, shape: st
     this shape. Each wrong answer is the real page in that shape with one edit, located by its group
     and label, and it must differ from the real page."""
     real = _edited(_real_summary(harness, site), SUMMARY_SHAPES[shape])
-    oracle = dict(_summary_oracle(loaded, _local_today()))
+    oracle = dict(_summary_oracle(loaded, _fixed_day()))
     todo, total = oracle["todo"], oracle["Total"]
     name = loaded.projects[0].name
     page_headers = real.headers
@@ -4259,7 +4275,10 @@ def test_timed_summary_rejects_fast_incorrect_responses(
     served = _summary_rejections(harness, site, saved_data, loaded, shape)[rejection]
 
     results = harness.measure_project_summary(
-        site=served, saved_data=saved_data, timer=Ticks(*SUMMARY_QUICK)
+        site=served,
+        saved_data=saved_data,
+        timer=Ticks(*SUMMARY_QUICK),
+        today=_fixed_day,
     )
 
     assert [(r.label, r.created) for r in results] == [(SUMMARY_LABEL, False)]
@@ -4291,7 +4310,7 @@ def test_timed_summary_validates_rows_independently(
     application read. Each edit is located by its group and label and must change the page."""
     site, saved_data, loaded = _summary_fixture(harness, tmp_path / "rows")
     real = _edited(_real_summary(harness, site), SUMMARY_SHAPES[shape])
-    oracle = _summary_oracle(loaded, _local_today())
+    oracle = _summary_oracle(loaded, _fixed_day())
     named = [(label, count) for label, count in oracle if label in (*STATUS_WORDS,)]
     priorities = [(label, count) for label, count in oracle if label in PRIORITY_WORDS]
     assignees = oracle[oracle.index(("No due date", dict(oracle)["No due date"])) + 1 :]
@@ -4320,12 +4339,14 @@ def test_timed_summary_validates_rows_independently(
             site=Intercept(site, lambda method, target, edited=edited: edited),
             saved_data=saved_data,
             timer=Ticks(*SUMMARY_QUICK),
+            today=_fixed_day,
         )
         assert [r.created for r in results] == [False], name
     control = harness.measure_project_summary(
         site=Intercept(site, lambda method, target: real),
         saved_data=saved_data,
         timer=Ticks(*SUMMARY_QUICK),
+        today=_fixed_day,
     )
     assert [r.created for r in control] == [True]
 
@@ -4338,6 +4359,7 @@ def test_timed_summary_validates_rows_independently(
         site=Intercept(other_site, lambda method, target: served),
         saved_data=other_data,
         timer=Ticks(*SUMMARY_QUICK),
+        today=_fixed_day,
     )
     assert [r.created for r in stale] == [False]
 
@@ -4354,7 +4376,10 @@ def test_timed_summary_checks_fixture_and_saved_bytes_outside_the_interval(
     log = EventLog()
 
     results = harness.measure_project_summary(
-        site=log.site(site), saved_data=saved_data, timer=log.timer(0.0, 0.1)
+        site=log.site(site),
+        saved_data=saved_data,
+        timer=log.timer(0.0, 0.1),
+        today=_fixed_day,
     )
 
     assert log.events == ["tick", "GET", "tick"]
@@ -4371,6 +4396,7 @@ def test_timed_summary_checks_fixture_and_saved_bytes_outside_the_interval(
         site=Intercept(site, advance),
         saved_data=_SlowSavedData(saved_data, clock),
         timer=lambda: clock[0],
+        today=_fixed_day,
     )
     assert [r.seconds for r in results] == [pytest.approx(0.1)]
     assert [r.created for r in results] == [True]
@@ -4402,6 +4428,7 @@ def _measured_with_slow_readbacks(harness: ModuleType, served: Intercept, saved_
         site=_SlowGet(served, clock),
         saved_data=_SlowSavedData(saved_data, clock),
         timer=lambda: clock[0],
+        today=_fixed_day,
     )
 
 
@@ -4413,8 +4440,8 @@ def test_timed_summary_check_holds_the_page_to_the_due_on_row(
     row dropped, a wrong date or count in it, or an anchor on its count or its label fails it."""
     site, saved_data, loaded = _summary_fixture(harness, tmp_path)
     real = _edited(_real_summary(harness, site), SUMMARY_SHAPES[shape])
-    label = _due_on_label(_local_today())
-    shown = dict(_summary_oracle(loaded, _local_today()))[label]
+    label = _due_on_label(_fixed_day())
+    shown = dict(_summary_oracle(loaded, _fixed_day()))[label]
 
     assert _created(harness, site, saved_data, real)
     wrong = {
@@ -4443,58 +4470,133 @@ def test_timed_summary_check_holds_the_page_to_the_due_on_row(
         assert not _created(harness, site, saved_data, edited), name
 
 
+def _scripted_days(*days: date) -> Callable[[], date]:
+    """A day reader that gives each day in turn, and the last again after that."""
+    remaining = list(days)
+
+    def read() -> date:
+        return remaining.pop(0) if len(remaining) > 1 else remaining[0]
+
+    return read
+
+
+def _with_the_due_on_row_of(real: Response, loaded, day: date, overdue: int) -> Response:
+    """The real page showing this day's due-on row and this overdue count, in place of the fixed
+    day's."""
+    label = _due_on_label(day)
+
+    def edit(text: str) -> str:
+        relabelled = _in_group(
+            text,
+            "Due dates",
+            lambda section: section.replace(_due_on_label(_fixed_day()), label),
+        )
+        counted = _set_count(
+            relabelled, "Due dates", label, dict(_summary_oracle(loaded, day))[label]
+        )
+        return _set_count(counted, "Due dates", "Overdue", overdue)
+
+    return _edited(real, edit)
+
+
+OPEN_VOLUME_HELPERS = (
+    "open_task_volume",
+    "open_summary_volume",
+    "open_project_delete_volume",
+    "open_assignee_add_volume",
+    "open_assignee_remove_volume",
+    "open_comment_volume",
+)
+
+
+@pytest.mark.parametrize("name", OPEN_VOLUME_HELPERS)
+def test_every_open_volume_helper_takes_its_clock(
+    harness: ModuleType, tmp_path: Path, name: str
+) -> None:
+    """Each helper takes its clock as a parameter with no default, and the site it opens has a
+    tracker that reads that clock and no other: a Summary request reads the one handed in."""
+    helper = getattr(harness, name)
+    clock_parameter = inspect.signature(helper).parameters["clock"]
+    assert clock_parameter.default is inspect.Parameter.empty
+    clock = FakeClock(SUMMARY_INSTANT)
+
+    site, _ = helper(SavedData(tmp_path), clock)
+
+    assert clock.reads == 0
+    response = site.handle("GET", SUMMARY_ADDRESS, harness.FILTER_HEADERS, b"")
+    assert response.status == 200
+    assert clock.reads == 1
+
+
+@pytest.mark.parametrize("shape", SUMMARY_SHAPES)
+def test_the_fixed_day_and_either_side_each_change_the_page(
+    harness: ModuleType, tmp_path: Path, shape: str
+) -> None:
+    """Every edit the midnight test applies changes the page on the fixed day, the day before and
+    the day after, whatever the machine's date, so the test's precondition holds by construction:
+    the due-on label, the due-on count and the overdue count each differ from the page's own."""
+    site, _, loaded = _summary_fixture(harness, tmp_path)
+    real = _edited(_real_summary(harness, site), SUMMARY_SHAPES[shape])
+    fixed = _fixed_day()
+    shown = dict(_summary_oracle(loaded, fixed))
+    for day in (fixed - timedelta(days=1), fixed, fixed + timedelta(days=1)):
+        rows = dict(_summary_oracle(loaded, day))
+        label = _due_on_label(day)
+        assert rows[label] > 0, day
+        wrong_due_on = _with_the_due_on_row_of(real, loaded, day, shown["Overdue"])
+        assert (wrong_due_on.body != real.body) == (day != fixed), day
+        assert (
+            _edited(
+                real,
+                lambda t: _set_count(
+                    t, "Due dates", _due_on_label(fixed), shown[_due_on_label(fixed)] + 1
+                ),
+            ).body
+            != real.body
+        )
+        assert _with_the_due_on_row_of(real, loaded, day, rows["Overdue"] + 1).body != real.body, (
+            day
+        )
+    days = [fixed - timedelta(days=1), fixed, fixed + timedelta(days=1)]
+    overdues = [dict(_summary_oracle(loaded, day))["Overdue"] for day in days]
+    assert len(set(overdues)) == 3
+
+
 @pytest.mark.parametrize("shape", SUMMARY_SHAPES)
 def test_timed_summary_accepts_a_run_that_crosses_midnight(
-    harness: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shape: str
+    harness: ModuleType, tmp_path: Path, shape: str
 ) -> None:
     """The overdue row and the due-on row are counted on the local day,
     so a GET answered on either of the two days that bracket the request passes with that day's
-    rows, and a row that fits neither day fails. The edited cells are the overdue count, anchored
-    in the linked shape, and the due-on label and count."""
+    rows, and a row that fits neither day fails. The two days are the one before the fixed day and
+    the one after it, handed to the measurement as its day reader; the site's clock is fixed, so
+    the answer does not depend on the machine's date. The edited cells are the overdue count,
+    anchored in the linked shape, and the due-on label and count."""
     site, saved_data, loaded = _summary_fixture(harness, tmp_path)
     real = _edited(_real_summary(harness, site), SUMMARY_SHAPES[shape])
-    first, next_day = date(2000, 1, 1), date(2000, 1, 2)
+    first, next_day = _fixed_day() - timedelta(days=1), _fixed_day() + timedelta(days=1)
     overdue_first = dict(_summary_oracle(loaded, first))["Overdue"]
     overdue_next = dict(_summary_oracle(loaded, next_day))["Overdue"]
     assert overdue_first != overdue_next
 
-    shown_now = _local_today()
-
-    def with_overdue(count: int, day: date) -> Response:
-        """The real page showing this overdue count, and the due-on row of this day with the count
-        the fixture gives it."""
-
-        def edit(text: str) -> str:
-            relabelled = _in_group(
-                text,
-                "Due dates",
-                lambda section: section.replace(_due_on_label(shown_now), _due_on_label(day)),
-            )
-            counted = _set_count(
-                relabelled,
-                "Due dates",
-                _due_on_label(day),
-                dict(_summary_oracle(loaded, day))[_due_on_label(day)],
-            )
-            return _set_count(counted, "Due dates", "Overdue", count)
-
-        edited = _edited(real, edit)
-        assert edited.body != real.body
-        return edited
-
-    earlier = with_overdue(overdue_first, first)
-    later = with_overdue(overdue_next, next_day)
-    neither = with_overdue(overdue_first + overdue_next + 1, first)
+    earlier = _with_the_due_on_row_of(real, loaded, first, overdue_first)
+    later = _with_the_due_on_row_of(real, loaded, next_day, overdue_next)
+    neither = _with_the_due_on_row_of(real, loaded, first, overdue_first + overdue_next + 1)
     for page in (earlier, later, neither):
+        assert page.body != real.body
         shown = f'href="{_count_href("Overdue")}"'
         assert (shown in page.body.decode("utf-8")) == (shape == "linked")
     assert neither.body != real.body and neither.body not in (earlier.body, later.body)
     assert earlier.body != later.body
 
     def passes(days: tuple[date, date], page: Response) -> bool:
-        readings = iter(days)
-        monkeypatch.setattr(harness, "_local_today", lambda: next(readings))
-        return _created(harness, site, saved_data, page)
+        results = harness.measure_project_summary(
+            site=Intercept(site, lambda method, target: page),
+            saved_data=saved_data,
+            timer=Ticks(*SUMMARY_QUICK),
+            today=_scripted_days(*days),
+        )
+        return results[0].created
 
     assert passes((first, next_day), earlier) and passes((first, next_day), later)
     assert not passes((first, next_day), neither)
@@ -4513,7 +4615,9 @@ def test_timed_run_appends_summary_after_all_existing_blocks(
     summary_data = SavedData(directory / "summary-volume")
     loaded = summary_data.load()
     assert loaded is not None
-    _, fresh = harness.open_summary_volume(SavedData(tmp_path / "fresh"))
+    _, fresh = harness.open_summary_volume(
+        SavedData(tmp_path / "fresh"), FakeClock(SUMMARY_INSTANT)
+    )
 
     assert status == 0
     assert [line.split(":")[0] for line in lines[:-14]] == [
@@ -4728,7 +4832,7 @@ def test_full_volume_deletion_measures_post_landing_and_total(
     """The fixture line states the volume and actual lengths, then three rows in order,
     each under the limit, and the whole run exits 0."""
     _, status, lines, _, _ = whole_run
-    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"))
+    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"), SystemClock())
     task = find_task(fresh, DELETE_TASK)
     assert task is not None
 
@@ -5266,7 +5370,7 @@ def test_whole_run_keeps_older_actions_and_appends_rename(
     place, the rename's fixture is its own and holds the renamed state, and only the project
     deletion's block follows it."""
     directory, status, lines, _, _ = whole_run
-    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"))
+    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"), SystemClock())
 
     assert status == 0
     assert lines[-8:-4] == [
@@ -5334,7 +5438,7 @@ PROJECT_DELETE_RUN_LABELS = ("project delete fixture", *PROJECT_DELETE_LABELS)
 
 def _pd_seeded(harness: ModuleType, tmp_path: Path):
     saved_data = SavedData(tmp_path)
-    site, seeded = harness.open_project_delete_volume(saved_data)
+    site, seeded = harness.open_project_delete_volume(saved_data, SystemClock())
     return site, saved_data, seeded
 
 
@@ -5430,7 +5534,7 @@ def test_project_delete_measurement_uses_full_volume_and_reports_actual_lengths(
     another project holds the survivors, the fixture is saved at a location of its own, and the line
     states the actual volume and ordinary text lengths read from the loaded fixture."""
     directory, status, lines, _, _ = whole_run
-    _, fresh = harness.open_project_delete_volume(SavedData(tmp_path / "fresh"))
+    _, fresh = harness.open_project_delete_volume(SavedData(tmp_path / "fresh"), SystemClock())
     held = [t for t in fresh.tasks if t.project_id == PD_ID]
     elsewhere = [t for t in fresh.tasks if t.project_id == PD_SURVIVOR_ID]
     first = min(held, key=lambda t: t.id)
@@ -5752,7 +5856,7 @@ def test_whole_run_appends_project_deletion_and_keeps_every_older_action(
     its labels and place, the saved delta of each is unchanged, and nothing follows the new block."""
     directory, status, lines, before, after = whole_run
     labels = [line.split(":")[0] for line in lines]
-    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"))
+    _, fresh = harness.open_task_volume(SavedData(tmp_path / "fresh"), SystemClock())
 
     assert status == 0
     assert labels[-8:-4] == list(RENAME_RUN_LABELS)
