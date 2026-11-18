@@ -79,7 +79,7 @@ OPERATOR_NAME_ADDRESS = "/operator-name"
 
 
 class AssigneeRefusal(Enum):
-    """The refusals People shows, valued by the code an address carries (design § 3 D)."""
+    """The refusals People shows, valued by the code an address carries."""
 
     BLANK_NAME = "blank-name"
     ASSIGNEE_NAME_IN_USE = "assignee-name-in-use"
@@ -88,7 +88,7 @@ class AssigneeRefusal(Enum):
 
 
 class TaskRefusal(Enum):
-    """The refusals the add-task form shows, valued by the code an address carries (design § 3 D)."""
+    """The refusals the add-task form shows, valued by the code an address carries."""
 
     BLANK_TITLE = "blank-title"
     TOO_LONG = "too-long"
@@ -114,7 +114,7 @@ class TaskForm:
 
 
 class TaskEditRefusal(Enum):
-    """The refusals the task-edit form shows, valued by the code an address carries (design § 3 C).
+    """The refusals the task-edit form shows, valued by the code an address carries.
 
     The vocabulary is its own, so the add form's codes stay separate from the edit's.
     """
@@ -149,7 +149,7 @@ class FailedAction(Enum):
 
 
 class LabelRefusal(Enum):
-    """The refusals the label area shows, valued by the code an address carries (design § 3 C)."""
+    """The refusals the label area shows, valued by the code an address carries."""
 
     EMPTY = "empty"
     TOO_LONG = "too-long"
@@ -173,7 +173,7 @@ class LabelArea:
 
 
 class CommentRefusal(Enum):
-    """The refusals the comment form shows, valued by the code an address carries (design § 3 D)."""
+    """The refusals the comment form shows, valued by the code an address carries."""
 
     TOO_LONG = "too-long"
     BLANK = "blank"

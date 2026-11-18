@@ -2371,7 +2371,7 @@ def test_new_timed_action_refusal_prints_each_rows_problems(
 def test_new_timed_action_reads_the_saved_state_back_before_the_landing_interval(
     harness: ModuleType, tmp_path: Path, action: str
 ) -> None:
-    """Design § 3, measurement contract point 5: the saved-state check is made before the landing
+    """The saved-state check is made before the landing
     interval, so the fresh load sits between the POST's closing reading and the GET's opening one."""
     open_volume, measure = _new_action(harness, action)
     saved_data = SavedData(tmp_path / "volume")

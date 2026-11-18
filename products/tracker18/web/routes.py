@@ -498,8 +498,8 @@ class Site:
     def _stored_as_asked(
         query: Mapping[str, list[str]], *, deleting: bool = False
     ) -> tuple[tuple[str, str], ...]:
-        """A page that carries a move's interaction or outcome is never stored (design § 3 A.3),
-        nor one showing a deletion's interaction or outcome (`deleting`, design § 3 C)."""
+        """A page that carries a move's interaction or outcome is never stored,
+        nor one showing a deletion's interaction or outcome (`deleting`)."""
         return (NOT_STORED,) if "move_task" in query or deleting else ()
 
     def _move_view(

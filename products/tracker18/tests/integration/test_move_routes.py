@@ -265,7 +265,7 @@ def test_a_non_status_or_missing_status_is_refused_and_answered_like_a_stale_pre
     assert snapshot(world) == before
 
 
-# Titles holding `<`, `&` and a double quote. The spec's own title stays text even
+# Titles holding `<`, `&` and a double quote. The first title stays text even
 # if it reached the page unescaped, so the second one forms an element unless it is escaped.
 HOSTILE_TITLES = ['a < b & "c"', '<b>a</b> & "c"']
 

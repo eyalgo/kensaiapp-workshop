@@ -230,7 +230,7 @@ def test_an_undecodable_body_answers_400_with_an_empty_body() -> None:
 def test_a_percent_encoded_value_that_is_not_utf_8_answers_400_with_an_empty_body(
     body: bytes,
 ) -> None:
-    """Design § 4 (form values, strict UTF-8) and QC-9: no typed value is changed, so a value
+    """QC-9: no typed value is changed, so a value
     whose bytes are not UTF-8 is not saved with a replacement character in their place."""
     saver = FakeSaver()
     site, tracker = make_site(saver)

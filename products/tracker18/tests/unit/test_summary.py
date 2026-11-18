@@ -96,7 +96,7 @@ def assignee_rows(summary: ProjectSummary) -> list[tuple[str | None, int]]:
 
 
 def mixed_state() -> TrackerState:
-    """The change spec's Example 9: five Alpha tasks across every row, and one Beta task."""
+    """Five Alpha tasks across every row, and one Beta task."""
     return make_state(
         make_task(1, status=TaskStatus.TODO, priority=Priority.LOW, due=YESTERDAY),
         make_task(2, status=TaskStatus.IN_PROGRESS, priority=Priority.MEDIUM, assignee="ari"),

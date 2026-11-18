@@ -583,7 +583,7 @@ def problem_shapes(problem: ProjectListRefused) -> list[tuple[type, tuple[object
 
 
 def test_default_all_order_interleaves_projects():
-    """the spec's Alpha/Beta fixture lists 2, 1, 4, 3 whatever order the tasks arrive in."""
+    """the Alpha/Beta fixture lists 2, 1, 4, 3 whatever order the tasks arrive in."""
     alpha_beta = [
         make_task(1, project_id=1, due=date(2026, 10, 9)),
         make_task(2, project_id=2, due=date(2026, 10, 1)),

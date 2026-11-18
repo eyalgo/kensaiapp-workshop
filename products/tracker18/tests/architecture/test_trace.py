@@ -58,6 +58,9 @@ REVIEW_NOTE = re.compile(r"\bRN-\d+\b")
 DECISION = re.compile(r"\bADR-(\d+)\b")
 # A form between double quotes is a title a fixture gives a task, and no pointer.
 OTHER_UNITS_FORMS = re.compile(r'(?<!")\b(?:CP-\d+|D-\d+|[PT]\d+)\b(?!")')
+# A numbered section of "design" is a section of one of tracker17's change designs: tracker18's
+# docs/DESIGN.md numbers none, and its SDD is cited as SDD.
+CHANGE_DESIGN_SECTION = re.compile(r"\b[Dd]esign § \d+")
 ID_RANGE = re.compile(r"\b([A-Z]+)-([A-Z]?)(\d+) to \1-\2(\d+)\b")
 ANY_ID = re.compile(r"\b[A-Z]+-[A-Z]?\d+\b")
 STATED_ID = re.compile(r"(?:\*\*|`|^\|\s*|\| )([A-Z]+-[A-Z]?\d+)\b", re.MULTILINE)
@@ -259,6 +262,7 @@ def stale_pointers(text: str, records: Records) -> list[str]:
     for pattern, known in checks:
         found += [name for name in pattern.findall(text) if name not in known]
     found += OTHER_UNITS_FORMS.findall(text)
+    found += CHANGE_DESIGN_SECTION.findall(text)
     found += bad_decisions(text, records.product_root)
     return found
 

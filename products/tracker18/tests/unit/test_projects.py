@@ -170,7 +170,7 @@ def test_find_project_returns_none_for_an_unknown_identity():
 
 
 def test_the_predecessors_project_name_rules_come_over():
-    # tracker16-X's project-name tests (SDD § 11 R-5), re-expressed for these rules.
+    # The predecessor's project-name tests, re-expressed for these rules.
     project = Project(id=1, name="alpha", description="")
     with pytest.raises(dataclasses.FrozenInstanceError):
         project.name = "beta"  # type: ignore[misc]
