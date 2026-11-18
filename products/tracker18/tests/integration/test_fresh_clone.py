@@ -8,9 +8,12 @@ fail for the one reason it exists.
 
 from __future__ import annotations
 
+import os
 import re
 import socket
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 from test_start import PRODUCT_ROOT, PUBLIC_ADDRESS, READY_LINE, fenced_blocks
@@ -239,3 +242,106 @@ def test_the_page_check_refuses_a_page_that_is_not_the_first_run_page() -> None:
     assert any("sentence" in found for found in page_findings(200, no_sentence))
     assert any("form" in found for found in page_findings(200, no_form))
     assert any("200" in found for found in page_findings(503, FIRST_RUN_PAGE))
+
+
+README_DEADLINE_SECONDS = 600
+STAND_IN_DEADLINE_SECONDS = 4
+STAND_IN_COMMANDS = [f"cd {CLONED_PRODUCT}", START_LINE]
+CLONE_DIRECTORY = "kensaiapp-workshop"
+GIT_QUIETLY = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false"]
+STAND_IN_IDENTITY = ["-c", "user.name=stand-in", "-c", "user.email=stand-in@example.invalid"]
+_STAND_IN_HEAD = (
+    "import time\nfrom pathlib import Path\n"
+    f"LINE = {READY_PREFIX!r} + str(Path(__file__).resolve().parent / 'data') + {READY_SUFFIX!r}\n"
+)
+OUTSIDE_LINE = f"{READY_PREFIX}/nowhere/products/tracker18/data{READY_SUFFIX}"
+
+
+def _data_state(directory: Path) -> dict[str, bytes] | None:
+    """The bytes of every file under the directory, or None when there is no directory."""
+    if not directory.exists():
+        return None
+    return {
+        str(path.relative_to(directory)): path.read_bytes()
+        for path in sorted(directory.rglob("*"))
+        if path.is_file()
+    }
+
+
+def _stand_in_source(tmp_path: Path, program: str) -> Path:
+    """A Git repository whose tracker directory holds a stand-in `main.py`, committed."""
+    source = tmp_path / "source"
+    tracker = source / "products" / "tracker18"
+    tracker.mkdir(parents=True)
+    (tracker / "main.py").write_text(_STAND_IN_HEAD + program, encoding="utf-8")
+    subprocess.run([*GIT_QUIETLY, "init", "--quiet", str(source)], check=True)
+    subprocess.run([*GIT_QUIETLY, "-C", str(source), "add", "."], check=True)
+    commit = [*GIT_QUIETLY, *STAND_IN_IDENTITY, "-C", str(source), "commit", "--quiet", "-m", "x"]
+    subprocess.run(commit, check=True)
+    return source
+
+
+def _stand_in_run(tmp_path: Path, program: str) -> FreshCloneRun:
+    return run_fresh_clone(
+        STAND_IN_COMMANDS,
+        source=_stand_in_source(tmp_path, program),
+        clone_name=CLONE_DIRECTORY,
+        port=_free_port(),
+        deadline_seconds=STAND_IN_DEADLINE_SECONDS,
+    )
+
+
+def _nothing_of_the_run_is_left(run: FreshCloneRun) -> bool:
+    try:
+        os.killpg(run.group, 0)
+    except ProcessLookupError:
+        return not run.scratch.exists()
+    return False
+
+
+def test_the_readmes_fresh_copy_commands_start_the_tracker_from_a_fresh_clone() -> None:
+    block = clone_block(README.read_text(encoding="utf-8"))
+    assert block is not None
+    port = main.ADDRESS[1]
+    data = PRODUCT_ROOT / "data"
+    before = _data_state(data)
+
+    run = run_fresh_clone(
+        block[1:],
+        source=PRODUCT_ROOT,
+        clone_name=clone_directory(block[0]),
+        port=port,
+        deadline_seconds=README_DEADLINE_SECONDS,
+    )
+
+    assert run.findings == []
+    assert _nothing_of_the_run_is_left(run)
+    assert address_finding(port) is None
+    assert _data_state(data) == before
+
+
+def test_a_tracker_that_ends_after_its_line_fails_the_run(tmp_path: Path) -> None:
+    run = _stand_in_run(tmp_path, "print(LINE, flush=True)\n")
+    assert any("not still running" in finding for finding in run.findings)
+    assert _nothing_of_the_run_is_left(run)
+
+
+def test_a_run_that_prints_nothing_fails_at_its_deadline(tmp_path: Path) -> None:
+    started = time.monotonic()
+    run = _stand_in_run(tmp_path, "time.sleep(60)\n")
+    elapsed = time.monotonic() - started
+    assert any("printed no first line" in finding for finding in run.findings)
+    assert elapsed < STAND_IN_DEADLINE_SECONDS + STOP_BOUND_SECONDS + 5
+    assert _nothing_of_the_run_is_left(run)
+
+
+def test_a_run_that_answers_with_a_wrong_first_line_fails_the_run(tmp_path: Path) -> None:
+    run = _stand_in_run(tmp_path, f"print({OUTSIDE_LINE!r}, flush=True)\ntime.sleep(60)\n")
+    assert any("outside the clone" in finding for finding in run.findings)
+    assert _nothing_of_the_run_is_left(run)
+
+
+def test_a_tracker_that_is_still_running_when_the_run_fails_is_stopped(tmp_path: Path) -> None:
+    run = _stand_in_run(tmp_path, "print(LINE, flush=True)\ntime.sleep(60)\n")
+    assert any("page" in finding for finding in run.findings)
+    assert _nothing_of_the_run_is_left(run)
