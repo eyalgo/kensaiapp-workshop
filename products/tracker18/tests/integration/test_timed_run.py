@@ -5947,7 +5947,8 @@ def test_main_hands_each_measurement_what_the_real_one_receives(
 ) -> None:
     """All 16 measurements are handed in, each delegating to the real one: each is called once, in
     the order the run times them, by keyword, with the site, saved data and timer its real
-    measurement gets, right after its fixture line, and the run prints what the default run does."""
+    measurement gets, each site its own action's, right after its fixture line, and the run prints
+    what the default run does."""
     timer = _run_readings()
     chunks: list[str] = []
     calls: list[tuple[str, dict[str, object], list[str]]] = []
@@ -5985,6 +5986,8 @@ def test_main_hands_each_measurement_what_the_real_one_receives(
         assert [line.split(":")[0] for line in before] == list(
             WHOLE_RUN_LABELS[: WHOLE_RUN_LABELS.index(fixture) + 1]
         )
+    sites = [received["site"] for _, received, _ in calls]
+    assert len({id(site) for site in sites}) == len(MEASUREMENT_INPUTS)
     summary = {name: received for name, received, _ in calls}["summary_open"]
     assert summary["today"] is harness._local_today
     printed = "".join(chunks).splitlines()
