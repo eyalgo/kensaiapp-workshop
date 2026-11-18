@@ -21,3 +21,6 @@ venv/
 .dmypy.json
 dmypy.json
 .ruff_cache/
+
+# What the running tracker saves; the README's Setting saved data aside moves it out of the way
+data/

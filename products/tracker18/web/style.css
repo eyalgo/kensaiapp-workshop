@@ -1,0 +1,637 @@
+/* The one stylesheet every page links. Every value is docs/DESIGN.md's: colours from its colors
+   table, sizes in rem at the 16px root, spacing from its 4px scale. Nothing is fetched. */
+
+:root {
+  color-scheme: light;
+  accent-color: #23674A;
+  --primary: #23674A;
+  --primary-deep: #1A523A;
+  --paper: #EDF1EC;
+  --surface: #FBFCFA;
+  --surface-sunk: #DDE4DD;
+  --ink: #18211C;
+  --ink-muted: #4F5C54;
+  --late: #AE2530;
+  --late-tint: #FAE8E7;
+  --done-tint: #E1EEE5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+html {
+  background: var(--paper);
+}
+
+/* Header: product name on the left, the links after it, a 1px muted line under. */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ink-muted);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.site-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--primary);
+}
+
+h1 {
+  margin: 24px 0 16px;
+  padding: 0 16px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Names and descriptions show surrounding spaces and the line breaks the operator typed. */
+.pre-wrap {
+  white-space: pre-wrap;
+}
+
+/* A sheet: square, white, no border, no shadow. */
+main > ul,
+main > p,
+main > form,
+main > .sheet,
+main > .table-scroll,
+main > dl {
+  margin: 0 0 16px;
+  padding: 24px;
+  background: var(--surface);
+  border-radius: 0;
+}
+
+.project-list,
+.assignee-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+/* A section heading: the sheet's own title, and a focus target after a remove. */
+h2 {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.project-list li + li,
+.assignee-list li + li {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-sunk);
+}
+
+/* An assignee row: the name takes the spare width and wraps, the Remove keeps its size. */
+.assignee-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.assignee-name {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.assignee-list .reason {
+  flex-basis: 100%;
+}
+
+.remove-form {
+  margin: 0;
+}
+
+.project-name {
+  font-size: 1rem;
+}
+
+.description {
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+main > p.description {
+  margin-top: 0;
+}
+
+/* The form: one column, labels above fields, at most 560px wide. */
+.create-form {
+  max-width: 560px;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  padding: 4px 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  border-radius: 4px;
+}
+
+input[type="text"],
+input[type="date"],
+select,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ink-muted);
+}
+
+input[type="text"],
+input[type="date"],
+select {
+  height: 36px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* A field hint sits under its label, above the field. */
+.note {
+  margin: 0 0 4px;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+button {
+  height: 36px;
+  padding: 0 16px;
+  background: var(--primary);
+  color: var(--surface);
+  border: 1px solid var(--primary);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--primary-deep);
+}
+
+/* A status move on a task row or on the task page: row-control tall (28px, clearing the 24px
+   target floor), the surface fill, the control type, and the secondary button's 1px muted edge. */
+button.move-button {
+  height: 28px;
+  min-width: 24px;
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ink-muted);
+  border-radius: 4px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+button.move-button:hover {
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+
+/* The moves in one cell, or in the status area, sit side by side with 8px between them. */
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* The cancelled move's slot: it holds the button, or the confirmation that takes the button's
+   place. The moves keep room for the confirmation, so the slot starts where the button stood
+   whether or not it is open. */
+.moves {
+  min-width: 27rem;
+}
+
+.move-slot {
+  flex: 0 0 auto;
+}
+
+/* The confirmation (DESIGN.md confirm-strip): the sentence covers the spot the button stood in and
+   is at least as tall; the controls follow below it, to the right of that spot. The sentence's box
+   runs down behind the controls, so it is as tall as the whole strip. A page that opens with the
+   strip is taller than the one the press came from, and a press made at the page's bottom lands
+   with the strip shifted up by the height it added; the sentence still reaches the first button's
+   whole spot then, and a click there hits the sentence, never a control. */
+.confirm-strip {
+  display: grid;
+  grid-template-columns: 6.5rem auto;
+  justify-content: start;
+  align-items: start;
+  gap: 8px;
+  width: 18rem;
+}
+
+.confirm-strip form {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+}
+
+.confirm-strip form:first-of-type {
+  grid-row: 2;
+}
+
+.confirm-strip form:last-of-type {
+  grid-row: 3;
+}
+
+/* The bottom padding is the two controls and the gaps around them: the confirming control's 28px,
+   the back-out control's 36px and two 8px gaps. */
+.confirm-sentence {
+  grid-area: 1 / 1 / 4 / 3;
+  box-sizing: border-box;
+  min-height: 28px;
+  margin: 0;
+  padding: 4px 8px 80px;
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+/* The confirming control is as tall as the button it follows (row-control); the ink fill is the
+   darkest the product has. The back-out control is the secondary button. */
+.strip-row-control button.button-confirm {
+  height: 28px;
+  min-width: 24px;
+  padding: 0 12px;
+  background: var(--ink);
+  color: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+}
+
+.strip-row-control button.button-confirm:hover {
+  background: var(--ink-muted);
+  border-color: var(--ink-muted);
+}
+
+/* A full-size confirmation strip (DESIGN.md confirm-strip), a task's deletion or a project's: the
+   first button it replaces is the full-size secondary button, so the sentence and the confirming
+   control take that height, and the bottom padding is the two full-size controls and the two 8px
+   gaps around them. */
+.strip-control .confirm-sentence {
+  min-height: 36px;
+  padding-bottom: 88px;
+}
+
+/* The project's Delete project area holds one control and nothing beside it, so it keeps none of
+   the room a task row's moves reserve; at 400% zoom that room would widen the whole page. */
+#delete-project .moves {
+  min-width: 0;
+}
+
+.strip-control button.button-confirm {
+  height: 36px;
+  min-width: 24px;
+  padding: 0 16px;
+  background: var(--ink);
+  color: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+}
+
+.strip-control button.button-confirm:hover {
+  background: var(--ink-muted);
+  border-color: var(--ink-muted);
+}
+
+button.button-secondary {
+  height: 36px;
+  min-width: 24px;
+  padding: 0 16px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ink-muted);
+  border-radius: 4px;
+}
+
+button.button-secondary:hover {
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+
+/* A refusal or a failure: red pencil margin mark on a late tint. */
+.reason {
+  margin: 0 0 4px;
+  padding: 12px;
+  background: var(--late-tint);
+  border-left: 3px solid var(--late);
+  color: var(--ink);
+}
+
+/* A confirmation: the green margin mark on a done tint. */
+main > p.created,
+main > p.added,
+main > p.saved,
+.sheet > p.outcome {
+  padding: 12px;
+  background: var(--done-tint);
+  border-left: 3px solid var(--primary);
+}
+
+.sheet > p.outcome {
+  margin: 0 0 16px;
+}
+
+.sheet > .empty {
+  padding: 0 0 16px;
+}
+
+.empty,
+.no-tasks {
+  padding: 40px;
+}
+
+/* Focus: a 2px primary ring 2px outside, on a control, a link, or the heading or name
+   focus lands on. */
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+h1:focus,
+h2:focus,
+.assignee-name:focus,
+.confirm-sentence:focus,
+.list-section:focus,
+.comment-list li:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The task list: a plain table on a sheet, header cells set apart by weight. */
+main > .table-scroll {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.table-scroll > table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+.task-list th,
+.task-list td {
+  padding: 8px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--surface-sunk);
+}
+
+.task-list th {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* The four columns that wrap (title, project, assignee, labels) keep a minimum width; below it the
+   table scrolls in its own container (DESIGN.md, Layout). */
+.task-list td:first-child,
+.task-list td.project-cell,
+.task-list td.pre-wrap {
+  min-width: 6rem;
+}
+
+/* The overdue word: the late colour on its tint, beside the date. */
+.overdue {
+  padding: 0 4px;
+  background: var(--late-tint);
+  color: var(--late);
+  font-weight: 600;
+}
+
+/* A task's page: the project, labelled, under the heading. */
+.task-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+}
+
+.task-facts dt {
+  font-weight: 600;
+}
+
+.task-facts dd {
+  margin: 0;
+}
+
+select:focus-visible,
+input[type="date"]:focus-visible,
+form:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* A task's comments: one flat list, each comment's author and time above its text, a 1px line
+   between one comment and the next. */
+.comment-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.comment-list li + li {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-sunk);
+}
+
+.comment-meta {
+  margin: 0 0 4px;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.comment-text {
+  margin: 0;
+}
+
+.sheet > .notice {
+  margin: 0 0 16px;
+}
+
+/* The filter controls: a wrapping row above the task table, each control a label above its field,
+   then Apply and Clear. Under 30rem, which is 400% zoom on a 1280px window, the fields stack. */
+.filter-form {
+  max-width: none;
+  padding: 16px 24px 8px;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.filter-field {
+  flex: 1 1 8rem;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 8px;
+}
+
+.filter-field select,
+.filter-field input[type="date"] {
+  max-width: 100%;
+}
+
+@media (max-width: 30rem) {
+  .filter-field {
+    flex-basis: 100%;
+  }
+}
+
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+a.button-link {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  min-width: 24px;
+  padding: 0 16px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ink-muted);
+  border-radius: 4px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+a.button-link:hover {
+  background: var(--surface-sunk);
+}
+
+/* A value the address carried that no control can hold, shown as it came. */
+.attempt {
+  margin: 0 0 4px;
+}
+
+.attempted {
+  display: inline-block;
+  min-width: 1.5rem;
+  min-height: 1.5em;
+  margin: 0 8px 4px 0;
+  padding: 0 8px;
+  border: 1px solid var(--ink-muted);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The Tasks and Summary links under a project's name: a plain row that wraps. */
+.project-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 0 16px;
+  padding: 0 16px;
+}
+
+.project-views a {
+  min-width: 24px;
+  min-height: 36px;
+}
+
+/* A Summary group: a two-column sheet that wraps its long names instead of scrolling. */
+.summary-group table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.summary-group th,
+.summary-group td {
+  padding: 8px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--surface-sunk);
+  overflow-wrap: anywhere;
+}
+
+.summary-group thead th {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.summary-group tbody th {
+  font-weight: 400;
+}
+
+.summary-group td {
+  width: 6rem;
+}
+
+/* A count that links to its tasks: a target of at least 24 by 24 pixels that keeps the inherited
+   focus ring and, with the cell's wrapping, fits the sheet at a 320-pixel width. */
+.summary-group .count-link {
+  display: inline-block;
+  min-width: 24px;
+  min-height: 24px;
+  line-height: 24px;
+  text-align: center;
+}
