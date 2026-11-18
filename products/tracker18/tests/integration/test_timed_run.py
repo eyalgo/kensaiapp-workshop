@@ -4682,7 +4682,7 @@ def test_timed_run_includes_summary_failure_in_exit_status(
             today=today,
         )
 
-    status = harness.main(tmp_path, _run_readings(), project_summary=rejected)
+    status = harness.main(tmp_path, _run_readings(), summary_open=rejected)
 
     lines = capsys.readouterr().out.splitlines()
     assert status == 1
@@ -5935,7 +5935,7 @@ MEASUREMENT_INPUTS = (
     ("status_move", "measure_task_move", "move fixture", "move-volume"),
     ("status_filter", "measure_task_filter", "filter fixture", "filter-volume"),
     ("priority_sort", "measure_task_sort", "sort fixture", "sort-volume"),
-    ("project_summary", "measure_project_summary", "summary fixture", "summary-volume"),
+    ("summary_open", "measure_project_summary", "summary fixture", "summary-volume"),
     ("task_delete", "measure_task_delete", "delete fixture", "delete-volume"),
     ("project_rename", "measure_project_rename", "rename fixture", "rename-volume"),
     ("project_delete", "measure_project_delete", "project delete fixture", "project-delete-volume"),
@@ -5978,14 +5978,14 @@ def test_main_hands_each_measurement_what_the_real_one_receives(
             continue
         assert set(received) == (
             {"site", "saved_data", "timer", "today"}
-            if name == "project_summary"
+            if name == "summary_open"
             else {"site", "saved_data", "timer"}
         )
         assert received["saved_data"].location == tmp_path / folder
         assert [line.split(":")[0] for line in before] == list(
             WHOLE_RUN_LABELS[: WHOLE_RUN_LABELS.index(fixture) + 1]
         )
-    summary = {name: received for name, received, _ in calls}["project_summary"]
+    summary = {name: received for name, received, _ in calls}["summary_open"]
     assert summary["today"] is harness._local_today
     printed = "".join(chunks).splitlines()
     assert [line.split(":")[0] for line in printed] == list(WHOLE_RUN_LABELS)
