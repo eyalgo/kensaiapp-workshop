@@ -31,6 +31,40 @@ None.
 
 None.
 
+> **No producing run wrote item 2.1.** `companion-self-answer` raised it on 2026-11-18, while
+> answering item 3.1 in the owner's seat. Checking the fresh-clone test against
+> `testing_doctrine.md` § *A test reads nothing of the machine it runs on* showed that two of its
+> reads are ones that section forbids, and that the owner's only accepted exception, layer 5's,
+> does not reach them. Item 3.1 asks § 9 to record what the test reads. This item asks whether those
+> reads are accepted, which is a different question with a different seat.
+
+### 2.1 The fresh-clone test reads two things the house testing rule forbids, and no one has accepted them as an exception
+- **Lands in:** `nfdr.md` § 9, the bullet item 3.1 adds
+- **Drafted into the records:** nothing yet. This run raised the item and wrote no record. Its lean:
+  accept both reads as this one test's exception, in the form the owner gave layer 5's and tracker17's
+  QC-47. The test fails, rather than skips, where `git`, a Git repository with a commit, or `/bin/sh`
+  is missing, and § 9's bullet says the owner accepted it.
+- **Rationale:** `tests/integration/test_fresh_clone.py` checks SRS FR-4 and C-7: that the README's
+  commands, typed in a fresh clone, start the tracker with nothing the reader was not told to install.
+  It reads a commit of the repository's history (it clones the commit the checkout is on) and the
+  system's own tools (`git`, `/bin/sh`, the system's command folders). `testing_doctrine.md`
+  § *A test reads nothing of the machine it runs on* forbids both. Its remedies do not reach this
+  test. Faking every process would check a stand-in, not the README. Building a repository in a
+  temporary folder in place of the clone would still need `git` and `/bin/sh`, and would check a copy
+  the test made, not the one a stranger clones. § 9 says that where it and the doctrine disagree,
+  § 9 is the copy and is wrong. Doctrine is the owner's (`<CORE>/roles/CROSS_ROLE.md` § 3), and the
+  one exception these records carry, layer 5's, was the owner's call
+  (`products/tracker18/docs/trail/architecture/cycle-2.md` § 1.1). So whether the product keeps a
+  test that breaks the rule is the owner's to settle. No SRS or SDD line decides it: SDD § 6
+  `first-board` verifies the setup instructions by its *Artifact* line and the owner's run-through,
+  and names no such test.
+- **If overridden:** the test changes, not these records. Taking it out of `pytest tests/` and making
+  it an owner-run check beside `python3 tests/timed_run.py` (§ 5, QC-48) keeps the README checked
+  without the suite reading the machine. Deleting it leaves FR-4 to the owner's AC-1 run-through.
+  Either one is a delivery-tier change, and § 9's bullet then names only what remains. No ADR
+  supersedes.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
 ### 3.1 § 9 names layer 5 as the only test that reads the machine, and the fresh-clone test reads it too
@@ -52,6 +86,20 @@ None.
   repository are QC-47's carried prerequisite, so the test fails rather than skips without them, and
   that the address is checked first and the test fails rather than skips when something already
   answers there.
-- **Answer:** <the owner fills this in>
+- **Answer:** Yes: § 9 is owed a bullet for the fresh-clone test, beside layer 5's, with three
+  corrections to the line drafted above. (1) The commands' `PATH` is a folder the test makes, holding
+  one `python3` link, followed by the system's command folders. It is not `python3`'s own folder, so
+  uv is out of reach, and `HOME` is an empty folder the test makes. (2) The test clones the commit the
+  checkout is on, not the working tree, so an edit not yet committed is not what it checks. (3) Two of
+  its reads are ones `testing_doctrine.md` § *A test reads nothing of the machine it runs on* forbids:
+  a commit of the repository's history, and the system's own tools (`git`, `/bin/sh` and the system's
+  command folders). The owner's acceptance of layer 5's two reads covers the end-to-end layer only
+  (`products/tracker18/docs/trail/architecture/cycle-2.md` § 1.1). So the bullet names these reads as
+  what they are and does not put them under that acceptance, and item 2.1 below asks the owner
+  whether to accept them. Keep the two fail-not-skip clauses: `git` and a Git repository are QC-47's
+  carried prerequisite, so the test fails without them. The address `127.0.0.1:8018` is checked
+  first, so the test fails, rather than skips, when anything already answers there, the operator's own
+  tracker18 or a second suite run included. § 10 gains no row: the test checks SRS FR-4 and C-7,
+  which are behaviour, and no QC. Reasoning: `products/tracker18/docs/trail/architecture/self_answer-6.md` § 3.1.
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
