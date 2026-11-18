@@ -9,7 +9,8 @@ beside this file.
 This is **kensaiapp-workshop**, the public instance where KensaiApp is shown at work and managed
 from. It is public as it stands, so every commit is written to be read. A stranger who clones it
 gets a real instance, with its history, its journeys and its records as they were made, not a
-tidied demo.
+tidied demo. Its public address is `https://github.com/eyalgo/kensaiapp-workshop`, the one a
+product's setup instructions name as the place to clone from.
 
 It runs two projects. **tracker18** is tracker17 rebuilt on a new design system: the same task
 tracker, with a surface built to show what Claude design can do. The **KensaiApp management app**
