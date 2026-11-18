@@ -141,9 +141,11 @@ def first_line_findings(line: str, clone: Path) -> list[str]:
     location = Path(line[len(READY_PREFIX) : -len(READY_SUFFIX)]).resolve()
     findings = []
     if not location.is_relative_to(clone.resolve()):
-        findings.append(f"the saved data location {location} is outside the clone")
+        findings.append(f"the first line's saved data location {location} is outside the clone")
     if location.parts[-len(PRODUCT_DATA_END) :] != PRODUCT_DATA_END:
-        findings.append(f"the saved data location {location} does not end in {PRODUCT_DATA_END}")
+        findings.append(
+            f"the first line's saved data location {location} does not end in {PRODUCT_DATA_END}"
+        )
     return findings
 
 
@@ -513,7 +515,9 @@ def test_a_run_that_prints_nothing_fails_at_its_deadline(tmp_path: Path) -> None
 
 def test_a_run_that_answers_with_a_wrong_first_line_fails_the_run(tmp_path: Path) -> None:
     run = _stand_in_run(tmp_path, f"print({OUTSIDE_LINE!r}, flush=True)\ntime.sleep(60)\n")
-    assert any("outside the clone" in finding for finding in run.findings)
+    assert any(
+        "first line" in finding and "outside the clone" in finding for finding in run.findings
+    )
     assert _nothing_of_the_run_is_left(run)
 
 
