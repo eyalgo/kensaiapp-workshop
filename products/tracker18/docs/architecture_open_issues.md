@@ -16,14 +16,16 @@
 > them find gaps the authoring run could not. § 3 is where such a seat says so, against both records
 > — an ADR's binding and an NFDR obligation reach the same file.
 
-> **Item 2.1 was not raised by a producing run.** `companion-self-answer` raised it on 2026-11-18,
-> while answering the PM's item on § 9 in the owner's seat
-> (`products/tracker18/docs/trail/architecture/self_answer-6.md`). `product-architecture` folded that
-> item at NFDR version 5 (`products/tracker18/docs/trail/architecture/cycle-4.md` § 3.1) and carried
-> this one forward unanswered. The next owner's-seat round left it for you and found the draft wrong
-> in three places (`products/tracker18/docs/trail/architecture/self_answer-7.md` § 2.1).
-> `product-architecture` checked those against the test file and rewrote the item at NFDR version 6.
-> No one had answered it, so nothing of yours was changed.
+> **Items 2.1 and 2.2 were not raised by a producing run.** `companion-self-answer` raised the
+> first on 2026-11-18, while answering the PM's item on § 9 in the owner's seat
+> (`products/tracker18/docs/trail/architecture/self_answer-6.md`), and `product-architecture` carried
+> it forward unanswered at NFDR versions 5 and 6. The next owner's-seat round found it asked two
+> questions with different owners, and split it
+> (`products/tracker18/docs/trail/architecture/self_answer-8.md`). Removing the two reads the house
+> testing rule forbids only applies that rule, and became item 2.2. Keeping the system's tools is an
+> exception only you can grant, and stays item 2.1. At NFDR version 7, `product-architecture`
+> rewrote 2.1 to ask only that, and wrote 2.2's draft into § 9. No one had answered either item, so
+> nothing of yours was changed. The two can be answered apart.
 
 ---
 
@@ -33,42 +35,22 @@ None.
 
 ## 2. Choices to confirm — the Principal Architect drafted a best-effort answer; confirm or override
 
-### 2.1 The fresh-clone test reads three things the house testing rule forbids, and no one has decided which of them it may keep
-- **Lands in:** `nfdr.md` § 9, the bullet on the fresh-clone test, and RN-14 and RN-15
-- **Drafted into the records:** the `nfdr.md` § 9 bullet *The fresh-clone test reads the machine too,
-  and no one has accepted that*, corrected at version 6. It names the three reads and says none of
-  them is decided yet. It does not claim any of them as accepted. The draft answer is to keep one
-  read and remove two:
-  1. **Keep** the test's use of the system's own tools, `git`, `/bin/sh` and the system's command
-     folders, as this one test's exception to the rule. The test fails, rather than skips, where one
-     is missing. That is the form you gave layer 5's exception, and the form tracker17's QC-47 carries.
-  2. **Remove** its read of a commit of the repository's history. The test builds the copy it clones
-     in a folder it makes, from the product's files as they stand beside it, committed in a
-     repository it makes. Its own stand-in cases already do this.
-  3. **Remove** its read of the operator's saved tasks under `data/`, the before-and-after comparison.
-     The check on the tracker's first line already fails a run whose tracker uses a data folder
-     outside the clone, which is the case the comparison guards.
-
-  On "confirm", the bullet says you kept the tools read and turned down the other two. Until the test
-  changes, it also says the two turned-down reads are still in the test and have to come out, and
-  that it still clones the last commit rather than the edit in hand. RN-15 records your answer.
+### 2.1 May the fresh-clone test keep using the system's own `git`, `/bin/sh` and command folders?
+- **Lands in:** `nfdr.md` § 9, the bullet on the fresh-clone test, and RN-14 to RN-16
+- **Drafted into the records:** the `nfdr.md` § 9 bullet on the fresh-clone test names the tools read
+  and says it is not yet decided. The draft answer is to keep it, as this one test's exception to
+  `testing_doctrine.md` § *A test reads nothing of the machine it runs on*, with the test failing,
+  rather than skipping, where one of them is missing. That is the form you gave layer 5's exception,
+  and the form tracker17's QC-47 carries. On "confirm", the bullet says you accepted the tools read as
+  this test's exception, and a Review Note records your answer. This item no longer covers the test's
+  read of the repository's history or of the saved tasks under `data/`: those are item 2.2's.
 - **Rationale:** `tests/integration/test_fresh_clone.py` checks SRS FR-4 and C-7: that the README's
   commands, typed in a fresh clone, start the tracker with nothing the reader was not told to install.
-  `testing_doctrine.md` § *A test reads nothing of the machine it runs on* allows a test to read only
-  what is committed beside it or what it makes itself. This test reads three other things. It clones
-  the commit the checkout is on (`_clone` reads `rev-parse HEAD`). It runs the README's commands with
-  the system's `git`, `/bin/sh` and command folders. It reads every file under `data/`, which Git
-  ignores, before and after the run (`_data_state`). The rule names the first two. The third falls
-  under its opening sentence, because `data/` is neither committed nor made by the test.
-
-  The three reads are not one decision. The tools are what this test exists to check: the README's
-  commands mean something only when a real `git` and a real shell run them, and faking every process
-  would check a stand-in. The history and the saved tasks are not needed. The version 5 draft said
-  building a repository in a temporary folder "would check a copy the test made, not the one a
-  stranger clones". That was wrong: the test never clones what a stranger clones. It clones the local
-  repository, not the public address. A copy built from the files beside the test differs from it in
-  one way only. It holds the edit in hand, which is better. What a stranger actually clones, the
-  public repository's branch, no form of this test reads, and it stays with your AC-1 run-through.
+  It runs those commands as one `/bin/sh` script, with `git`, and with a `PATH` of one `python3` link
+  followed by the system's command folders. The rule names the system's own tools as a read a test may
+  not make. But the tools are what this test exists to check: the README's commands mean something
+  only when a real `git` and a real shell run them, and faking every process the test starts would
+  check a stand-in for the commands, not the commands.
 
   Keeping the tools read changes no settled fact. The suite already needs `git` and a Git repository
   through QC-47, carried from tracker17 with its fail-not-skip form, and the product supports no
@@ -80,37 +62,34 @@ None.
   SDD § 6 `first-board` verifies the setup instructions by its *Artifact* line and your run-through,
   and names no such test.
 - **If overridden:** the test changes, not these records. No ADR supersedes, and § 10 gains no row
-  either way. Three overrides are plain:
-  - **Keep all three reads.** The bullet says you accepted all three, and the test stays as it is.
-  - **Keep the history read too.** As above, without the history change. The bullet keeps its warning
-    that a run before a commit checks the last commit's README, not the edit in hand.
-  - **Keep none.** The test cannot stay in `pytest tests/`. It becomes an owner-run check beside
-    `python3 tests/timed_run.py` (§ 5, QC-48), or it is deleted and FR-4 is left to your AC-1
-    run-through. Either way, the README's commands go unchecked on a change that edits them, unless
-    someone runs the check by hand. § 9's bullet then names only what remains.
+  either way.
+  - **Keep none of the test's machine reads.** The test cannot stay in `pytest tests/`. It becomes an
+    owner-run check beside `python3 tests/timed_run.py` (§ 5, QC-48), or it is deleted and FR-4 is
+    left to your AC-1 run-through. Either way, a change that edits the README's commands goes
+    unchecked unless someone runs the check by hand. § 9's bullet then names only what remains.
+    Item 2.2 still holds for an owner-run check; if the test is deleted, the change 2.2 asks for is
+    not needed.
+  - **Keep the history read, or all three reads, as well.** That is now an override of item 2.2, not
+    of this one.
 
   Any change to the test is the delivery tier's.
 - **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
 ### 2.2 The fresh-clone test stops reading the repository's history and the operator's saved tasks
-> **No producing run wrote this item.** `companion-self-answer` raised it on 2026-11-18, while
-> answering item 2.1 in the owner's seat (`products/tracker18/docs/trail/architecture/self_answer-8.md`
-> § 2.1 and § 2.2). Item 2.1 asked two questions with different owners. Removing two reads the house
-> testing rule already forbids only applies that rule, so that run could answer it, and this item is
-> that half, points 2 and 3 of 2.1's draft. Keeping the system's tools is an exception to core
-> doctrine, and only the owner can grant one. **Item 2.1 now asks only that:** whether the test may
-> keep using `git`, `/bin/sh` and the system's command folders, failing rather than skipping where
-> one is missing, or whether the test leaves `pytest tests/`. 2.1's heading still names all three
-> reads, and its "keep all three" and "keep the history read too" overrides are now overrides of
-> this item.
-- **Lands in:** `nfdr.md` § 9, the bullet on the fresh-clone test, and a new Review Note. The test
-  change itself is the delivery tier's.
-- **Drafted into the records:** nothing yet. The records carry this only as points 2 and 3 of item
-  2.1's draft. On "confirm", § 9's bullet says the test reads neither a commit of the repository's
-  history nor the files under `data/`. Until the test changes, it says both reads are still in the
-  test and have to come out. When the test changes, the bullet drops "It clones the commit the
-  checkout is on, not the working tree" and the warning that a run before a commit checks the last
-  commit's README.
+> **Raised in the owner's seat, not by a producing run.** `companion-self-answer` raised it on
+> 2026-11-18, while answering item 2.1 (`products/tracker18/docs/trail/architecture/self_answer-8.md`
+> § 2.1 and § 2.2). It is points 2 and 3 of 2.1's earlier draft, moved out because removing a read the
+> house rule forbids needs no one's permission, while keeping one does. That round confirmed it, with
+> four additions, and left the slot for this round, as a run that raises an item does.
+- **Lands in:** `nfdr.md` § 9, the bullet on the fresh-clone test, and RN-16. The test change itself
+  is the delivery tier's.
+- **Drafted into the records:** the `nfdr.md` § 9 bullet, at version 7. It says neither read is
+  accepted, that the drafted answer is that both come out, and that until the test changes both are
+  still in it. It also says no commit-time check catches either read. On "confirm", the bullet says
+  you turned both down, and a Review Note records your answer. When the test changes, the bullet says
+  the test reads neither a commit of the repository's history nor the files under `data/`, and drops
+  "It clones the commit the checkout is on, not the working tree" and the warning that a run before a
+  commit checks the last commit's README.
 - **Rationale:** `testing_doctrine.md` § *A test reads nothing of the machine it runs on* allows a test
   to read only what is committed beside it or what it makes itself. It names "a commit of the
   repository's history" as forbidden. `data/` is ignored by Git (QC-47), so it is neither committed
