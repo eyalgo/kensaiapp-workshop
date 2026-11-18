@@ -444,7 +444,7 @@ def _sections(markdown: str) -> tuple[str, list[tuple[str, str]]]:
     return "\n".join(opening), [(name, "\n".join(lines)) for name, lines in sections]
 
 
-def _fenced_blocks(markdown: str) -> list[list[str]]:
+def fenced_blocks(markdown: str) -> list[list[str]]:
     """Each fenced block of a Markdown text as its lines, in order."""
     blocks: list[list[str]] = []
     current: list[str] | None = None
@@ -462,7 +462,7 @@ def _fenced_blocks(markdown: str) -> list[list[str]]:
 
 def _clone_line(markdown: str) -> str | None:
     """The first line of the first fenced block whose first line begins `git clone`."""
-    for block in _fenced_blocks(markdown):
+    for block in fenced_blocks(markdown):
         if block and block[0].startswith("git clone"):
             return block[0]
     return None
@@ -615,10 +615,10 @@ def _setup_part_findings(text: str) -> list[str]:
         "part 5 names the data": "data/" in sections[again - 1][1],
         "part 7 follows part 6": names[again + 1] == SET_ASIDE_SECTION,
         "part 8 holds the suite block": any(
-            "uv sync --locked" in block for block in _fenced_blocks(sections[again + 2][1])
+            "uv sync --locked" in block for block in fenced_blocks(sections[again + 2][1])
         ),
         "part 9 holds the other tracker's block": any(
-            f"cd {OTHER_PATH}" in block for block in _fenced_blocks(sections[again + 3][1])
+            f"cd {OTHER_PATH}" in block for block in fenced_blocks(sections[again + 3][1])
         ),
     }
     return [what for what, held in checks.items() if not held]
@@ -655,7 +655,7 @@ def test_the_readme_asks_for_no_account_key_or_payment() -> None:
 def test_the_start_print_part_quotes_the_line_tracker18_prints() -> None:
     _, sections = _sections(_readme_text())
     again = [name for name, _ in sections].index(AGAIN_SECTION)
-    blocks = _fenced_blocks(sections[again - 2][1])
+    blocks = fenced_blocks(sections[again - 2][1])
     assert blocks == [[READY_LINE.format(port=main.ADDRESS[1], location=EXAMPLE_LOCATION)]]
 
 
@@ -670,7 +670,7 @@ def test_the_saved_data_part_names_where_the_data_is() -> None:
 def test_the_suite_part_gives_the_three_suite_commands() -> None:
     _, sections = _sections(_readme_text())
     suite = sections[-2][1]
-    assert _fenced_blocks(suite)[0] == [
+    assert fenced_blocks(suite)[0] == [
         "cd products/tracker18",
         "uv sync --locked",
         "uv run pytest tests/",
@@ -683,7 +683,7 @@ def test_the_last_part_runs_tracker17_beside_tracker18() -> None:
     heading, last = sections[-1]
     first_paragraph = last.strip().split("\n\n")[0]
     assert "optional" in heading.lower() or "optional" in first_paragraph.lower()
-    assert _fenced_blocks(last)[0] == [f"cd {OTHER_PATH}", "python3 main.py"]
+    assert fenced_blocks(last)[0] == [f"cd {OTHER_PATH}", "python3 main.py"]
     assert OTHER_ADDRESS in last
 
 
