@@ -1,6 +1,7 @@
 """Integration tests of web's unreadable-data page builder, read back as a browser parses it.
 
-The words are the approved text of the change's content step.
+Checks SRS FR-8 (the page says the saved data cannot be read and names its location) and FR-48
+(that page carries no pause control). The words are the approved text of the change's content step.
 """
 
 from __future__ import annotations

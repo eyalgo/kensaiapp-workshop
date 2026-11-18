@@ -2,8 +2,9 @@
 (layer 4).
 
 The page is built through the real Site over a real Tracker, so the area is read from the
-application's read model exactly as a browser is served it. Where a test checks words, they are the
-strings of this change's text record.
+application's read model exactly as a browser is served it. Checks SRS FR-31 to FR-35 (the
+filter's fields and the list they narrow). Where a test checks words, they are the strings of this
+change's text record.
 """
 
 from __future__ import annotations

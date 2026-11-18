@@ -1,7 +1,7 @@
 """The whole request path in one process, with no socket: `Site.handle`, and `UnreadableSite.handle`
 for saved data that cannot be read (SDD § 3 web; NFDR QC-7).
 
-A request is checked, routed, answered and turned into a `Response`. Page building is `pages.py`;
+A request is checked, routed, answered and turned into a `Response`. Page building is `web/pages.py`;
 every rule is `application`'s and `domain`'s. The site keeps no state between requests of its own:
 the one lock lives on the object and serializes the requests that reach the tracker (RT-6).
 """

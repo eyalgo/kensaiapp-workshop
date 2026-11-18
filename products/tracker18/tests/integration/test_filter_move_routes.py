@@ -1,7 +1,8 @@
 """Integration tests of the moves pressed on a filtered list, through the real Site (layer 3).
 
 The real Site, Tracker and SavedData are used, with an injected Clock and a saver that can be made
-to fail. Where a test checks words, they are the strings of this change's text record.
+to fail. Checks SRS FR-32 (a filtered list) and FR-19 (the moves a task offers). Where a test
+checks words, they are the strings of this change's text record.
 """
 
 from __future__ import annotations

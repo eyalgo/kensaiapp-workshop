@@ -202,7 +202,7 @@ def test_every_label_outcome_line_shows_typed_text_as_text(
     area: pages.LabelArea, line: str
 ) -> None:
     """QC-36: each line that quotes a label or the title shows them exactly
-    as typed, as text, and is the focused element's description (change_text.md: a typed value is
+    as typed, as text, and is the focused element's description (the content stage's text: a typed value is
     placed exactly as typed, between the straight single quotes)."""
     html = pages.task_page(context_of(a_task(1, HOSTILE, labels=(HOSTILE,))), label_area=area)
     root = parse(html)

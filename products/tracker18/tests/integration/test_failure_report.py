@@ -5,8 +5,7 @@ naming the action and the error, and the browser says the action failed). Pins w
 Site._report_failure in web/routes.py writes to the console's error stream when an action fails
 with an OSError whose text holds the path os.fsdecode(b"/tmp/caf\\xe9"): the action's plain
 sentence first, then the error's kind and text exactly as the system reported it, with the path as
-\\udce9 and never rewritten to \\xe9, and writing them raises nothing (docs/CONTENT.md RN-35, SDD
-§ 4 OB-3). The stream is Python's own: a text wrapper over a byte buffer with the error handler
+\\udce9 and never rewritten to \\xe9, and writing them raises nothing (SDD § 4 OB-3). The stream is Python's own: a text wrapper over a byte buffer with the error handler
 Python opens sys.stderr with, because pytest's capture encodes strictly and would raise on the
 message form for a reason that is the capture's and not the tracker's. The real Site and Tracker
 are used, the failure enters through a Tracker handed to Site, and no product name is patched.

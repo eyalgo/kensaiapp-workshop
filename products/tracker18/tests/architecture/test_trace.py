@@ -56,8 +56,9 @@ FDR_ID = re.compile(r"\b(?:R|PD|OOS)-\d+\b")
 EXPERIENCE_ID = re.compile(r"\bUX-[A-Z]?\d+\b")
 REVIEW_NOTE = re.compile(r"\bRN-\d+\b")
 DECISION = re.compile(r"\bADR-(\d+)\b")
-OTHER_UNITS_FORMS = re.compile(r"\b(?:CP-\d+|D-\d+|[PT]\d+)\b")
-ID_RANGE = re.compile(r"\b([A-Z]+)-(\d+) to \1-(\d+)\b")
+# A form between double quotes is a title a fixture gives a task, and no pointer.
+OTHER_UNITS_FORMS = re.compile(r'(?<!")\b(?:CP-\d+|D-\d+|[PT]\d+)\b(?!")')
+ID_RANGE = re.compile(r"\b([A-Z]+)-([A-Z]?)(\d+) to \1-\2(\d+)\b")
 ANY_ID = re.compile(r"\b[A-Z]+-[A-Z]?\d+\b")
 STATED_ID = re.compile(r"(?:\*\*|`|^\|\s*|\| )([A-Z]+-[A-Z]?\d+)\b", re.MULTILINE)
 SRS_ENTRY = re.compile(r"^\s*- \*\*([A-Z]+-\d+):\*\*", re.MULTILINE)
@@ -70,8 +71,8 @@ def read(name: str) -> str:
 def ids_and_ranges(text: str) -> set[str]:
     """Every identifier in the text, with each `X-a to X-b` range filled in."""
     found = set(ANY_ID.findall(text))
-    for prefix, first, last in ID_RANGE.findall(text):
-        found |= {f"{prefix}-{number}" for number in range(int(first), int(last) + 1)}
+    for prefix, letter, first, last in ID_RANGE.findall(text):
+        found |= {f"{prefix}-{letter}{number}" for number in range(int(first), int(last) + 1)}
     return found
 
 
@@ -196,6 +197,27 @@ def quality_rules(nfdr: str) -> set[str]:
     return stated_ids(nfdr) | ids_and_ranges(sentence_after("The carried entries are", nfdr))
 
 
+def carried_ids(uxd: str) -> set[str]:
+    """The identifiers the UXD's coverage table carries, carries with additions or restates.
+
+    The table is the one whose header has a `Carried` cell. Its `Not carried` column is read by no
+    one, as in the SRS's table.
+    """
+    known: set[str] = set()
+    lines = uxd.splitlines()
+    for position, line in enumerate(lines):
+        cells = table_cells(line) if line.lstrip().startswith("|") else []
+        if "Carried" not in cells:
+            continue
+        for row in lines[position + 2 :]:
+            if not row.lstrip().startswith("|"):
+                break
+            for cell in table_cells(row)[1:4]:
+                known |= ids_and_ranges(cell)
+        break
+    return known
+
+
 def design_ids(sdd: str) -> set[str]:
     return stated_ids(sdd) | ids_and_ranges(sentence_after("under the same ID:", sdd))
 
@@ -215,7 +237,7 @@ def bad_decisions(text: str, product_root: Path) -> list[str]:
     found = []
     for match in DECISION.finditer(text):
         number, label = int(match.group(1)), match.group(0)
-        qualified = text[: match.start()].endswith(f"{OLD_PRODUCT}'s ")
+        qualified = re.search(rf"{OLD_PRODUCT}'s\s+$", text[: match.start()]) is not None
         if qualified and number not in BOUND_DECISIONS:
             found.append(f"{OLD_PRODUCT}'s {label}")
         elif not qualified and not list((product_root / "docs" / "adr").glob(f"{number:04d}-*.md")):
@@ -231,7 +253,7 @@ def stale_pointers(text: str, records: Records) -> list[str]:
         (QUALITY_RULE, quality_rules(records.nfdr)),
         (DESIGN_ID, design_ids(records.sdd)),
         (FDR_ID, fdr_ids(records.fdr, records.sdd)),
-        (EXPERIENCE_ID, stated_ids(records.uxd)),
+        (EXPERIENCE_ID, stated_ids(records.uxd) | carried_ids(records.uxd)),
         (REVIEW_NOTE, stated_ids(records.notes)),
     )
     for pattern, known in checks:
@@ -428,6 +450,10 @@ def test_the_sweep_checks_identifiers_against_tracker18s_records() -> None:
     assert stale_pointers("Rule CP-12 of tracker17's change spec.", RECORDS) == ["CP-12"]
     assert stale_pointers("Task T14 and P7.", RECORDS) == ["T14", "P7"]
     assert stale_pointers("SD-99.", RECORDS) == ["SD-99"]
+    assert stale_pointers("UX-I5, UX-A3 and UX-F10, carried.", RECORDS) == []
+    assert stale_pointers("UX-I3 to UX-I5.", RECORDS) == []
+    assert stale_pointers("UX-I99 and UX-S99.", RECORDS) == ["UX-I99", "UX-S99"]
+    assert stale_pointers('A task titled "T1" and one titled "P7".', RECORDS) == []
 
 
 def test_the_sweep_checks_decision_pointers(tmp_path: Path) -> None:
@@ -435,6 +461,7 @@ def test_the_sweep_checks_decision_pointers(tmp_path: Path) -> None:
     assert bad_decisions("ADR-0006 is a record of this product.", root) == []
     assert bad_decisions("ADR-0008 names no file here.", root) == ["ADR-0008"]
     assert bad_decisions(f"{OLD_PRODUCT}'s ADR-0014 binds this product.", root) == []
+    assert bad_decisions(f"{OLD_PRODUCT}'s\n    ADR-0014 binds, broken across a line.", root) == []
     assert bad_decisions(f"{OLD_PRODUCT}'s ADR-0003 does not.", root) == [
         f"{OLD_PRODUCT}'s ADR-0003"
     ]

@@ -2,7 +2,7 @@
 
 Keeps no state and decides no rule. One function, `_escape`, puts a value into a page, so a value
 typed by the operator is always shown as text. Every word on a page is the content stage's
-(`change_text.md` from `docs/CONTENT.md`); this module places those strings and writes none of its
+(`docs/CONTENT.md`); this module places those strings and writes none of its
 own. The refusal codes below are the words an address carries between a submission and the page
 that shows its reason.
 """
@@ -1746,7 +1746,7 @@ _PRIORITY_COUNT_LINKS = {
     ),
 }
 # One string with the date as a placeholder, not words joined to a date in code: a translator may
-# move the placeholder, and the word order is not fixed here (change_text.md, CONTENT.md).
+# move the placeholder, and the word order is not fixed here (docs/CONTENT.md).
 _SUMMARY_DUE_ON_LABEL = "Due on {date}"
 _OVERDUE_COUNT_LINK = _CountLink(
     FilterField.OVERDUE, OVERDUE_VALUE, _CountName("1 overdue task", "{count} overdue tasks")

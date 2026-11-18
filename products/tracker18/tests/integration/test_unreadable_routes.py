@@ -1,4 +1,7 @@
-"""Integration tests of web's unreadable-mode request path, run in one process with no socket."""
+"""Integration tests of web's unreadable-mode request path, run in one process with no socket.
+
+Checks SRS FR-8 (saved data that cannot be read is said so plainly and is never written to).
+"""
 
 from __future__ import annotations
 

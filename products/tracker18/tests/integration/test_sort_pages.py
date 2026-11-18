@@ -2,8 +2,8 @@
 (layer 4).
 
 The page is built through the real Site over a real Tracker, so the controls are read from the
-application's read model exactly as a browser is served them. Where a test checks words, they are
-the strings of this change's text record.
+application's read model exactly as a browser is served them. Checks SRS FR-36 (the sort field and
+its direction). Where a test checks words, they are the strings of this change's text record.
 """
 
 from __future__ import annotations
