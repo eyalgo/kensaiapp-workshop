@@ -8,13 +8,21 @@ fail for the one reason it exists.
 
 from __future__ import annotations
 
+import http.client
 import os
+import queue
 import re
+import shutil
+import signal
 import socket
 import subprocess
 import sys
+import tempfile
+import threading
 import time
+from dataclasses import dataclass
 from pathlib import Path
+from typing import IO
 
 from test_start import PRODUCT_ROOT, PUBLIC_ADDRESS, READY_LINE, fenced_blocks
 
@@ -27,6 +35,9 @@ CLONED_PRODUCT = "kensaiapp-workshop/products/tracker18"
 GOOD_BLOCK = [CLONE_LINE, f"cd {CLONED_PRODUCT}", START_LINE]
 OPERATING_SYSTEM_DIRECTORIES = ("/usr/bin", "/bin", "/usr/sbin", "/sbin")
 MINIMUM_PYTHON = (3, 11)
+STOP_BOUND_SECONDS = 10
+PAGE_RETRY_SECONDS = 0.1
+REQUEST_TIMEOUT_SECONDS = 2
 CLONE_COMMAND = "git clone"
 READY_PREFIX, READY_SUFFIX = READY_LINE.format(port=main.ADDRESS[1], location="{location}").split(
     "{location}"
@@ -41,6 +52,24 @@ FIRST_RUN_PAGE = (
 )
 
 
+def clone_blocks(readme: str) -> list[list[str]]:
+    """Every fenced block of the README whose first line begins `git clone`."""
+    return [
+        block for block in fenced_blocks(readme) if block and block[0].startswith(CLONE_COMMAND)
+    ]
+
+
+def clone_block(readme: str) -> list[str] | None:
+    """The README's fresh-copy block, or None unless exactly one block begins with a clone."""
+    blocks = clone_blocks(readme)
+    return blocks[0] if len(blocks) == 1 else None
+
+
+def clone_directory(clone_command: str) -> str:
+    """The directory `git clone` makes for the command's address: its last path segment, less `.git`."""
+    return clone_command.split()[-1].rstrip("/").rsplit("/", 1)[-1].removesuffix(".git")
+
+
 def part_three_findings(readme: str) -> list[str]:
     """Every way the README's fresh-copy block is not the three commands a reader types.
 
@@ -48,9 +77,7 @@ def part_three_findings(readme: str) -> list[str]:
     three commands, one to a line: the clone of the public address, a move into the tracker's
     directory, and the start. None of them names uv.
     """
-    blocks = [
-        block for block in fenced_blocks(readme) if block and block[0].startswith(CLONE_COMMAND)
-    ]
+    blocks = clone_blocks(readme)
     if len(blocks) != 1:
         return [f"{len(blocks)} blocks begin with {CLONE_COMMAND}, and exactly one must"]
     commands = [line.strip() for line in blocks[0] if line.strip()]
@@ -132,6 +159,153 @@ def page_findings(status: int, body: str) -> list[str]:
     if CREATE_FORM not in body:
         findings.append("the page lacks the form that creates a project")
     return findings
+
+
+@dataclass(frozen=True)
+class FreshCloneRun:
+    """What a run of the README's commands in a fresh clone found, and what it made."""
+
+    findings: list[str]
+    scratch: Path | None
+    group: int | None
+
+
+def _git_output(*arguments: str) -> str:
+    return subprocess.run(
+        ["git", *arguments], capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def _clone(source: Path, scratch: Path, clone_name: str) -> Path:
+    """A clone of the repository that holds `source`, at the commit `source` is on.
+
+    The clone comes from the repository on disk, so nothing is fetched, and it is checked out at
+    the commit read now, so a commit no branch holds is still reached.
+    """
+    toplevel = _git_output("-C", str(source), "rev-parse", "--show-toplevel")
+    commit = _git_output("-C", str(source), "rev-parse", "HEAD")
+    clone = scratch / clone_name
+    subprocess.run(["git", "clone", "--quiet", "--no-checkout", toplevel, str(clone)], check=True)
+    subprocess.run(["git", "-C", str(clone), "checkout", "--quiet", commit], check=True)
+    return clone
+
+
+def _lines_onto(stream: IO[str], lines: queue.Queue[str | None]) -> None:
+    for line in stream:
+        lines.put(line.rstrip("\n"))
+    lines.put(None)
+
+
+def _answer(port: int) -> tuple[int, str] | None:
+    """The status and body `GET /` gets at the loopback port, or None when nothing answers."""
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=REQUEST_TIMEOUT_SECONDS)
+    try:
+        connection.request("GET", "/")
+        response = connection.getresponse()
+        return response.status, response.read().decode("utf-8", errors="replace")
+    except OSError:
+        return None
+    finally:
+        connection.close()
+
+
+def _stop(process: subprocess.Popen[str]) -> None:
+    """Stop the process group the commands ran in: a polite stop, then a forced one."""
+    group = process.pid
+    try:
+        os.killpg(group, signal.SIGINT)
+        process.wait(timeout=STOP_BOUND_SECONDS)
+    except (ProcessLookupError, subprocess.TimeoutExpired):
+        pass
+    try:
+        os.killpg(group, signal.SIGKILL)
+    except ProcessLookupError:
+        return
+    process.wait()
+    gone_by = time.monotonic() + STOP_BOUND_SECONDS
+    while time.monotonic() < gone_by:
+        try:
+            os.killpg(group, 0)
+        except ProcessLookupError:
+            return
+        time.sleep(PAGE_RETRY_SECONDS)
+
+
+def _await_tracker(
+    process: subprocess.Popen[str],
+    lines: queue.Queue[str | None],
+    clone: Path,
+    port: int,
+    deadline: float,
+    deadline_seconds: float,
+) -> list[str]:
+    """Await the first line, then the first-run page, until the deadline; the findings if either fails."""
+    try:
+        line = lines.get(timeout=max(deadline - time.monotonic(), 0))
+    except queue.Empty:
+        return [f"the tracker printed no first line within {deadline_seconds} seconds"]
+    if line is None:
+        return ["the tracker ended before it printed a first line"]
+    findings = first_line_findings(line, clone)
+    if findings:
+        return findings
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            return ["the tracker is not still running"]
+        answer = _answer(port)
+        if answer is not None and answer[0] == 200:
+            if process.poll() is not None:
+                return ["the tracker is not still running"]
+            return page_findings(*answer)
+        time.sleep(PAGE_RETRY_SECONDS)
+    return [f"the first-run page did not answer 200 within {deadline_seconds} seconds"]
+
+
+def run_fresh_clone(
+    commands: list[str], *, source: Path, clone_name: str, port: int, deadline_seconds: float
+) -> FreshCloneRun:
+    """Type the README's remaining commands in a fresh clone, and stop and remove what that made.
+
+    The address is checked first and a finding ends the run before anything is made. One deadline
+    starts as the clone starts. The commands run word for word as one `/bin/sh` script in a session
+    of their own, from the scratch directory, with standard input at end-of-file. Whatever the
+    outcome, the tracker's process group is stopped, nothing is left answering at the address, and
+    the scratch directory is removed from outside.
+    """
+    findings = [
+        found
+        for found in (address_finding(port), interpreter_finding(sys.version_info[:2]))
+        if found
+    ]
+    if findings:
+        return FreshCloneRun(findings, scratch=None, group=None)
+    scratch = Path(tempfile.mkdtemp()).resolve()
+    deadline = time.monotonic() + deadline_seconds
+    clone = _clone(source, scratch, clone_name)
+    interpreter = Path(getattr(sys, "_base_executable", sys.executable))
+    process = subprocess.Popen(
+        ["/bin/sh", "-c", "\n".join(commands)],
+        cwd=scratch,
+        env=commands_environment(scratch, interpreter),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        start_new_session=True,
+    )
+    lines: queue.Queue[str | None] = queue.Queue()
+    reader = threading.Thread(target=_lines_onto, args=(process.stdout, lines), daemon=True)
+    reader.start()
+    try:
+        findings = _await_tracker(process, lines, clone, port, deadline, deadline_seconds)
+    finally:
+        _stop(process)
+        reader.join(timeout=STOP_BOUND_SECONDS)
+        still_answering = address_finding(port)
+        shutil.rmtree(scratch)
+    if still_answering:
+        findings.append(still_answering)
+    return FreshCloneRun(findings, scratch, group=process.pid)
 
 
 def _readme_with(*blocks: list[str]) -> str:
@@ -292,6 +466,8 @@ def _stand_in_run(tmp_path: Path, program: str) -> FreshCloneRun:
 
 
 def _nothing_of_the_run_is_left(run: FreshCloneRun) -> bool:
+    if run.group is None or run.scratch is None:
+        return True
     try:
         os.killpg(run.group, 0)
     except ProcessLookupError:
