@@ -3347,7 +3347,6 @@ def test_timed_filter_failures_reach_main_verdict(
     harness: ModuleType,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
     rejection: Callable,
 ) -> None:
     """Each rejection class makes the complete harness return non-zero while every
@@ -3357,9 +3356,7 @@ def test_timed_filter_failures_reach_main_verdict(
     def rejected(*, site, saved_data, timer):
         return measure(site=rejection(site, saved_data), saved_data=saved_data, timer=timer)
 
-    monkeypatch.setattr(harness, "measure_task_filter", rejected)
-
-    status = harness.main(tmp_path, _run_readings())
+    status = harness.main(tmp_path, _run_readings(), status_filter=rejected)
 
     lines = capsys.readouterr().out.splitlines()
     assert status == 1
@@ -3730,7 +3727,6 @@ def test_timed_sort_failures_reach_main_verdict(
     harness: ModuleType,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
     rejection: Callable,
 ) -> None:
     """Each rejection class makes the complete harness return non-zero while every
@@ -3740,9 +3736,7 @@ def test_timed_sort_failures_reach_main_verdict(
     def rejected(*, site, saved_data, timer):
         return measure(site=rejection(site, saved_data), saved_data=saved_data, timer=timer)
 
-    monkeypatch.setattr(harness, "measure_task_sort", rejected)
-
-    status = harness.main(tmp_path, _run_readings())
+    status = harness.main(tmp_path, _run_readings(), priority_sort=rejected)
 
     lines = capsys.readouterr().out.splitlines()
     assert status == 1
@@ -4674,7 +4668,6 @@ def test_timed_run_includes_summary_failure_in_exit_status(
     harness: ModuleType,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
     failure: str,
 ) -> None:
     """A refused, failed, corrupt or mutating Summary alone makes the full run exit
@@ -4689,9 +4682,7 @@ def test_timed_run_includes_summary_failure_in_exit_status(
             today=today,
         )
 
-    monkeypatch.setattr(harness, "measure_project_summary", rejected)
-
-    status = harness.main(tmp_path, _run_readings())
+    status = harness.main(tmp_path, _run_readings(), project_summary=rejected)
 
     lines = capsys.readouterr().out.splitlines()
     assert status == 1
@@ -5399,27 +5390,26 @@ def test_a_failed_rename_or_other_action_makes_the_run_exit_nonzero(
     harness: ModuleType,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
     failing: str,
 ) -> None:
     """A refused rename, project deletion or older action alone makes the
     whole run exit 1,
-    and a complete success (the whole_run fixture) exits 0. `main` offers no seam for its
-    measurements, so the harness's measurement is replaced by itself driven through a site that
-    refuses, as the older blocks' tests do."""
-    name, refused = {
-        "rename": ("measure_project_rename", RENAME_REFUSALS["refused"]),
-        "delete": ("measure_task_delete", DELETE_REFUSALS["refused"]),
-        "project delete": ("measure_project_delete", PROJECT_DELETE_REFUSALS["refused"]),
+    and a complete success (the whole_run fixture) exits 0. The measurement handed to `main` is
+    the harness's own, driven through a site that refuses."""
+    name, measurement, refused = {
+        "rename": ("project_rename", harness.measure_project_rename, RENAME_REFUSALS["refused"]),
+        "delete": ("task_delete", harness.measure_task_delete, DELETE_REFUSALS["refused"]),
+        "project delete": (
+            "project_delete",
+            harness.measure_project_delete,
+            PROJECT_DELETE_REFUSALS["refused"],
+        ),
     }[failing]
-    measure = getattr(harness, name)
 
     def rejected(*, site, saved_data, timer):
-        return measure(site=Intercept(site, refused), saved_data=saved_data, timer=timer)
+        return measurement(site=Intercept(site, refused), saved_data=saved_data, timer=timer)
 
-    monkeypatch.setattr(harness, name, rejected)
-
-    status = harness.main(tmp_path, _run_readings())
+    status = harness.main(tmp_path, _run_readings(), **{name: rejected})
 
     lines = capsys.readouterr().out.splitlines()
     assert status == 1
@@ -5909,3 +5899,118 @@ def test_a_failed_project_deletion_fails_the_verdict_the_whole_run_returns(
     assert [line.split(":")[0] for line in lines] == list(PROJECT_DELETE_LABELS)
     assert [line for line in lines if line.endswith(" — refused or failed")]
     assert not [line for line in lines if "over" in line]
+
+
+# --- The measurements `main` is handed -----------------------------------------
+
+WHOLE_RUN_LABELS = (
+    *OLD_RUN_LABELS,
+    *NEW_RUN_LABELS,
+    *MOVE_RUN_LABELS,
+    *FILTER_RUN_LABELS,
+    *SORT_RUN_LABELS,
+    *SUMMARY_RUN_LABELS,
+    *DELETE_RUN_LABELS,
+    *RENAME_RUN_LABELS,
+    *PROJECT_DELETE_RUN_LABELS,
+)
+CREATES_LINES = 51
+# Each input of `main`, in the order the run times them: the harness's own measurement for it, the
+# label of the fixture line printed before it is called, and the folder of its saved data.
+MEASUREMENT_INPUTS = (
+    ("project_creates", "timed_creates", None, None),
+    ("task_add", "measure_task_volume", "task fixture", "task-volume"),
+    ("task_edit", "measure_task_edit", "edit fixture", "edit-volume"),
+    ("label_add", "measure_label_add", "label add fixture", "label-add-volume"),
+    ("label_remove", "measure_label_remove", "label remove fixture", "label-remove-volume"),
+    ("name_save", "measure_operator_name", "name fixture", "name-volume"),
+    ("comment_add", "measure_comment_add", "comment fixture", "comment-volume"),
+    ("assignee_add", "measure_assignee_add", "assignee add fixture", "assignee-add-volume"),
+    (
+        "assignee_remove",
+        "measure_assignee_remove",
+        "assignee remove fixture",
+        "assignee-remove-volume",
+    ),
+    ("status_move", "measure_task_move", "move fixture", "move-volume"),
+    ("status_filter", "measure_task_filter", "filter fixture", "filter-volume"),
+    ("priority_sort", "measure_task_sort", "sort fixture", "sort-volume"),
+    ("project_summary", "measure_project_summary", "summary fixture", "summary-volume"),
+    ("task_delete", "measure_task_delete", "delete fixture", "delete-volume"),
+    ("project_rename", "measure_project_rename", "rename fixture", "rename-volume"),
+    ("project_delete", "measure_project_delete", "project delete fixture", "project-delete-volume"),
+)
+
+
+def test_main_hands_each_measurement_what_the_real_one_receives(
+    harness: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """All 16 measurements are handed in, each delegating to the real one: each is called once, in
+    the order the run times them, by keyword, with the site, saved data and timer its real
+    measurement gets, right after its fixture line, and the run prints what the default run does."""
+    timer = _run_readings()
+    chunks: list[str] = []
+    calls: list[tuple[str, dict[str, object], list[str]]] = []
+
+    def recording(name: str, real: Callable):
+        def stand_in(**received):
+            chunks.append(capsys.readouterr().out)
+            calls.append((name, received, "".join(chunks).splitlines()))
+            return real(**received)
+
+        return stand_in
+
+    handed_in = {
+        name: recording(name, getattr(harness, real)) for name, real, _, _ in MEASUREMENT_INPUTS
+    }
+
+    status = harness.main(tmp_path, timer, **handed_in)
+
+    chunks.append(capsys.readouterr().out)
+    assert status == 0
+    assert [name for name, _, _ in calls] == [name for name, *_ in MEASUREMENT_INPUTS]
+    for (name, received, before), (_, _, fixture, folder) in zip(calls, MEASUREMENT_INPUTS):
+        assert received["timer"] is timer
+        if name == "project_creates":
+            assert set(received) == {"site", "to_time", "timer"}
+            assert received["to_time"] == harness.specs()
+            assert before == []
+            continue
+        assert set(received) == (
+            {"site", "saved_data", "timer", "today"}
+            if name == "project_summary"
+            else {"site", "saved_data", "timer"}
+        )
+        assert received["saved_data"].location == tmp_path / folder
+        assert [line.split(":")[0] for line in before] == list(
+            WHOLE_RUN_LABELS[: WHOLE_RUN_LABELS.index(fixture) + 1]
+        )
+    summary = {name: received for name, received, _ in calls}["project_summary"]
+    assert summary["today"] is harness._local_today
+    printed = "".join(chunks).splitlines()
+    assert [line.split(":")[0] for line in printed] == list(WHOLE_RUN_LABELS)
+
+
+def test_main_prints_a_handed_in_creates_measurements_rows(
+    harness: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The rows a handed-in project creates measurement returns are the run's first lines, each
+    judged by the verdict: a refused one is printed as such and makes the run exit 1."""
+    rows = [
+        harness.Timed("scripted create one", 0.25, True),
+        harness.Timed("scripted create two", 0.5, False),
+    ]
+
+    def scripted(*, site, to_time, timer):
+        return rows
+
+    status = harness.main(tmp_path, _run_readings(creates=()), project_creates=scripted)
+
+    lines = capsys.readouterr().out.splitlines()
+    assert status == 1
+    assert lines[:2] == [
+        "scripted create one: 250.0 ms",
+        "scripted create two: 500.0 ms — refused or failed",
+    ]
+    assert [line.split(":")[0] for line in lines[2:]] == list(WHOLE_RUN_LABELS[CREATES_LINES:])
+    assert not [line for line in lines[2:] if "refused" in line or "over" in line]
