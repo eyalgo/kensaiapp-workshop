@@ -130,7 +130,7 @@ None.
   an exception to core doctrine, so an override here should come from the owner. § 9's bullet then
   names the kept reads as accepted, and keeps the warning about the last commit when the history read
   stays. § 10 gains no row and no ADR supersedes, either way.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with one addition. The copy takes only files that are on disk when the test runs. `git ls-files --cached` still lists a file that was deleted from the working tree and not yet staged, so a copy built from that listing alone fails to copy it, and the test fails for a reason that is not the README's. A walk that skips what `.gitignore` ignores has no such case. Either way, the copy keeps the product at `products/tracker18/` inside the repository it builds, because the README's second command and the first-line check both read that path. The reasoning is in `products/tracker18/docs/trail/architecture/self_answer-9.md` § 2.2.
 
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
