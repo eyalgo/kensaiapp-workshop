@@ -15,6 +15,8 @@ where that is first proved; also `show-it-real`, since a stranger can rerun it.
 
 Divergence from the proposal (owner's instruction, 2026-11-17): `four-browser-harness` gains a bar that puts the end-to-end run back into the project card's Test command, which commit 3ccd947 cut because pytest exits 5 on a `tests/e2e/` that holds no test (`docs/findings/2026-11-17_the-card-gates-on-a-test-folder-no-test-has-reached.md`). It sits on that station, not on a station of its own, because that station's release-line bar can only be checked by a run that collects a test in `tests/e2e/`, so it is where the folder first holds one, and a station that only edited the card would deliver nothing on its own.
 
+Divergence from the proposal (PM, shukuba-refine of `tracker18 · tobiishi · 2026-11-18_write-setup-instructions`, 2026-11-18): `setup-text` now names every README line that change handed on with no owner — the driver fetch command, the end-to-end command, the network-off run, the driver cache and what the tests need in each browser, with the FDR, SRS and UXD rows that state them. Its old line named only the prerequisites, `safaridriver`, the Linux bound and "the suite commands", so the rest had no station. The change left the README's setup parts in place and its tests hold them, so the station adds and does not rewrite.
+
 ## Source
 
 Cut from `products/tracker18/docs/SDD.md` § 6 slice `first-board` (*Command*: "Both suites pass, in all four
@@ -30,7 +32,7 @@ request-address check). Existing e2e layout to copy from: `products/tracker17/te
 - [ ] four-browser-harness — one e2e fixture that starts the tracker and drives each of the four browsers; a missing browser fails with a plain message; one release line per browser; the project card's **Test command** (`system/projects/tracker18/project.md`) again ends with `&& uv run --locked --project products/tracker18 pytest products/tracker18/tests/e2e/`, and the whole command exits 0
 - [ ] carried-e2e-through-browsers — tracker17's e2e tests that apply (first project, tasks, start command, unreadable data) run in all four browsers and pass
 - [ ] network-off-run — the same suite passes with the network off; every resource a page fetched is at the tracker's address (SRS AC-11)
-- [ ] setup-text — README gains the browser prerequisites, `safaridriver --enable`, the Linux bound with its source and date, and the suite commands (SDD § 6 `first-board` *Artifact*)
+- [ ] setup-text — README gains the browser prerequisites and what the tests need in each browser (UXD UX-S1), `safaridriver --enable`, the Linux systems the end-to-end suite runs on with their source and date, `uv run python tests/e2e/fetch_drivers.py`, `uv run pytest tests/e2e/`, the network-off run and the driver cache under `~/.cache/selenium` (SDD § 6 `first-board` *Artifact*; SRS FR-44, its second and third bullets; FDR R-11's driver half, R-136, R-138 to R-142, R-200, R-201); the README's other parts stay as they are, and `tests/integration/test_start.py`'s check that the README says nothing of drivers, end-to-end tests, themes or the pause keeps only its themes-and-pause half
 
 ## Relation to existing work
 
