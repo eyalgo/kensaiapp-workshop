@@ -9,6 +9,7 @@ Its finish line, `system/projects/tracker18/finish_line.md`, says what tracker18
 ## What it is made of
 
 - **Python** holds the tracker itself: the rules, the actions, the saved data, the pages it builds for the browser, and the start. It sits at the top of this directory, as tracker17's code does. tracker18 copies tracker17's code and imports nothing from it.
+- **JavaScript** will hold one small script that every page runs, for the motion the new design adds. It isn't written yet.
 
 Behave scenarios describe the tracker's behaviour through the browser.
 
