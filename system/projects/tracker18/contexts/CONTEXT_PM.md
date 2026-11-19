@@ -12,6 +12,6 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 
 ## Current change — PM view
 
-**Status:** Open
+**Status:** Sealed
 
 `2026-11-19_pin-selenium-and-fetch-drivers`, opened from the station `2026-11-19_drivers-and-pins` (item 1 of the seed `2026-11-17_run-the-suite-in-four-browsers-offline`): `selenium` joins the `dev` group in `products/tracker18/pyproject.toml` at an exact pin with `uv.lock` moved by `uv lock`, and a new `products/tracker18/tests/e2e/fetch_drivers.py` fetches the Chrome, Edge and Firefox drivers that are installed into `~/.cache/selenium`, one line per browser saying fetched or cached (Safari never fetched). It is `nfdr` / `changing` / full lane. The scope boundary: the pin, the lock and the one script only; no browser session, no test, no `SE_OFFLINE`, nothing collected by pytest in `tests/e2e/`, and the harness, release lines, Test command and README are later items. It sits inside SDD § 4 RT-4 and § 6 `first-board`; the docs are all present (SDD, FDR, ADR, NFDR).
