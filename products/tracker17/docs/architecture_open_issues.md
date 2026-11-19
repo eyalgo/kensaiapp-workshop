@@ -73,7 +73,7 @@ None.
   2026-12-11, in a repository that is public. tracker18's companion, item 3.1, asks the owner the same
   call for tracker18's `.behave/`, and one answer can serve both, but each product's NFDR records its
   own.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm. The owner, 2026-11-19: "record a dated exception."
 
 ## 3. Raised from downstream — an item from a seat that did not write these records
 

@@ -51,6 +51,19 @@ None.
   Playwright release carries both sets, read again from the feeds before 2026-12-11, and the
   exception is asked again if none has by then. The exception is the owner's alone; this item drafts
   no choice.
-- **Answer:** <the owner fills this in>
+- **Answer:** (a), a dated exception. The owner, 2026-11-19: "record a dated exception." Its terms
+  are the ones tracker17's companion item 2.1 drafts for the same build, which the owner confirmed
+  in the same answer:
+  - **What it covers.** Chromium 158.0.8127.18, the build `playwright==1.65.1` installs in
+    `.behave/`, against the Critical sets in Chrome's Stable posts of 2026-11-11 and 2026-11-17, and
+    nothing else. A later Critical set against the same build gets its own 30 days.
+  - **Why.** No Playwright release lets the pin move. The browser drives only tracker18's own local
+    pages in tests, headless, on the owner's machine, and is given no hostile web content.
+  - **How long it holds.** Until the pin moves to a build that carries both sets, and no later than
+    2027-01-15.
+  - **When a build carries a set.** Its version is at or above a Chrome Stable build that Chrome
+    published on or after that set's post, on the same branch or a later one. This is inferred from
+    how Chrome ships, not stated by Chrome, and the Review Note says so. Today that means Chromium
+    159.0.8154.13 or higher.
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
