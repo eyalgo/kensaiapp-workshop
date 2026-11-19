@@ -76,7 +76,10 @@ def clone_block(readme: str) -> list[str] | None:
 
 
 def clone_directory(clone_command: str) -> str:
-    """The directory `git clone` makes for the command's address: its last path segment, less `.git`."""
+    """The directory `git clone` makes for the command's address.
+
+    Its last path segment, less `.git`.
+    """
     return clone_command.split()[-1].rstrip("/").rsplit("/", 1)[-1].removesuffix(".git")
 
 
@@ -107,7 +110,10 @@ def part_three_findings(readme: str) -> list[str]:
 
 
 def address_finding(port: int) -> str | None:
-    """A finding when anything answers at the loopback address: only a refused connection is free."""
+    """A finding when anything answers at the loopback address.
+
+    Only a refused connection is free.
+    """
     address = f"http://127.0.0.1:{port}"
     try:
         socket.create_connection(("127.0.0.1", port), timeout=2).close()
@@ -260,7 +266,10 @@ def _await_tracker(
     deadline: float,
     deadline_seconds: float,
 ) -> list[str]:
-    """Await the first line, then the first-run page, until the deadline; the findings if either fails."""
+    """Await the first line, then the first-run page, until the deadline.
+
+    It returns the findings if either fails.
+    """
     try:
         line = lines.get(timeout=max(deadline - time.monotonic(), 0))
     except queue.Empty:
@@ -456,17 +465,6 @@ _STAND_IN_HEAD = (
 OUTSIDE_LINE = f"{READY_PREFIX}/nowhere/products/tracker18/data{READY_SUFFIX}"
 
 
-def _data_state(directory: Path) -> dict[str, bytes] | None:
-    """The bytes of every file under the directory, or None when there is no directory."""
-    if not directory.exists():
-        return None
-    return {
-        str(path.relative_to(directory)): path.read_bytes()
-        for path in sorted(directory.rglob("*"))
-        if path.is_file()
-    }
-
-
 def _stand_in_repository(
     tmp_path: Path, files: dict[str, str], outside: dict[str, str] | None = None
 ) -> Path:
@@ -519,8 +517,6 @@ def test_the_readmes_fresh_copy_commands_start_the_tracker_from_a_fresh_clone() 
     block = clone_block(readme)
     assert block is not None
     port = main.ADDRESS[1]
-    data = PRODUCT_ROOT / "data"
-    before = _data_state(data)
 
     run = run_fresh_clone(
         block[1:],
@@ -533,7 +529,6 @@ def test_the_readmes_fresh_copy_commands_start_the_tracker_from_a_fresh_clone() 
     assert run.findings == []
     assert _nothing_of_the_run_is_left(run)
     assert address_finding(port) is None
-    assert _data_state(data) == before
 
 
 def test_a_tracker_that_ends_after_its_line_fails_the_run(tmp_path: Path) -> None:

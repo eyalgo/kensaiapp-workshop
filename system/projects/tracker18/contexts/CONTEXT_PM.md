@@ -12,6 +12,6 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 
 ## Current change — PM view
 
-**Status:** Open
+**Status:** Sealed
 
 `2026-11-19_drop-the-data-read`, opened from the station `2026-11-19_drop-the-data-read` (item 2 of the seed `2026-11-18_fresh-clone-test-builds-its-own-repository`): the fresh-clone test stops reading the operator's saved tasks. `_data_state` and the `data` / `before` lines and the closing `assert` that feed it are removed from `test_fresh_clone.py`, and any docstring this makes false is corrected. It is `nfdr` / `changing` / small lane, with no case red at open (two greps are the proof). The scope boundary: only the test and its helpers change; the first-line check, the first-run-page check and the two `DEFAULT_LOCATION` tests stay as they are, being what replaces the read; the README, the NFDR and product code are not edited. It sits inside the product's NFDR § 9; the docs are all present (SDD, FDR, ADR, NFDR).
