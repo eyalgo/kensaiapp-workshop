@@ -1,1 +1,1 @@
-../../skills/pm/.claude/agents/pm.md
+/Users/eyalgolan/projects/kensai/kensaiapp-dev/skills/pm/.claude/agents/pm.md

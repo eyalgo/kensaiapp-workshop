@@ -1,1 +1,1 @@
-../../skills/principal-pm/.claude/agents/principal-pm.md
+/Users/eyalgolan/projects/kensai/kensaiapp-dev/skills/principal-pm/.claude/agents/principal-pm.md

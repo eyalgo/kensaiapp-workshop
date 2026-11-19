@@ -1,1 +1,1 @@
-../../skills/scrum-master/.claude/agents/scrum-master.md
+/Users/eyalgolan/projects/kensai/kensaiapp-dev/skills/scrum-master/.claude/agents/scrum-master.md

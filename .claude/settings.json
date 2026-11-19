@@ -5,20 +5,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/resolve_core.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/resolve_core.py\""
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/task_map_salience.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/task_map_salience.py\""
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/manifest_salience.py\""
-          }
-          ,
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/manifest_salience.py\""
+          },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/standing_rules_salience.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/standing_rules_salience.py\""
           }
         ]
       }
@@ -28,20 +27,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/resolve_core.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/resolve_core.py\""
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/task_map_salience.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/task_map_salience.py\""
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/manifest_salience.py\""
-          }
-          ,
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/manifest_salience.py\""
+          },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/standing_rules_salience.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/standing_rules_salience.py\""
           }
         ]
       }
@@ -52,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/subagent_stop_notify.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/subagent_stop_notify.py\""
           }
         ]
       }
@@ -63,7 +61,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/development-bash-approve.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/development-bash-approve.py\""
           }
         ]
       },
@@ -72,7 +70,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/written_forward_guard.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/written_forward_guard.py\""
           }
         ]
       },
@@ -81,7 +79,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/brief_anchor_guard.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/brief_anchor_guard.py\""
           }
         ]
       },
@@ -90,7 +88,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/read_first_guard.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/read_first_guard.py\""
           }
         ]
       }
@@ -101,7 +99,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/context_cap.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/context_cap.py\""
           }
         ]
       }
@@ -111,7 +109,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/core/tools/locked_python.sh\" \"${CLAUDE_PROJECT_DIR}/.claude/hooks/permission_mode_reminder.py\""
+            "command": "\"/Users/eyalgolan/projects/kensai/kensaiapp-dev/core/tools/locked_python.sh\" \"/Users/eyalgolan/projects/kensai/kensaiapp-dev/.claude/hooks/permission_mode_reminder.py\""
           }
         ]
       }
