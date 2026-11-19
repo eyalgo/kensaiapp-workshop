@@ -17,6 +17,8 @@ Divergence from the proposal (owner's instruction, 2026-11-17): `four-browser-ha
 
 Divergence from the proposal (PM, shukuba-refine of `tracker18 · tobiishi · 2026-11-18_write-setup-instructions`, 2026-11-18): `setup-text` now names every README line that change handed on with no owner — the driver fetch command, the end-to-end command, the network-off run, the driver cache and what the tests need in each browser, with the FDR, SRS and UXD rows that state them. Its old line named only the prerequisites, `safaridriver`, the Linux bound and "the suite commands", so the rest had no station. The change left the README's setup parts in place and its tests hold them, so the station adds and does not rewrite.
 
+Divergence from the proposal (PM, stations-from-seed, 2026-11-19): `SE_OFFLINE` moves from `drivers-and-pins` to `four-browser-harness`, because the harness is the process that sets it and nothing runs in that process before the harness exists; `drivers-and-pins` now names the fetch's own checks, which the proposal left as a list of parts.
+
 ## Source
 
 Cut from `products/tracker18/docs/SDD.md` § 6 slice `first-board` (*Command*: "Both suites pass, in all four
@@ -28,8 +30,10 @@ request-address check). Existing e2e layout to copy from: `products/tracker17/te
 
 ## Stations — dynamic checklist
 
-- [ ] drivers-and-pins — `selenium` pinned in the `dev` group and locked; `tests/e2e/fetch_drivers.py`; the harness sets `SE_OFFLINE` for its own process; the driver cache is the machine's
-- [ ] four-browser-harness — one e2e fixture that starts the tracker and drives each of the four browsers; a missing browser fails with a plain message; one release line per browser; the project card's **Test command** (`system/projects/tracker18/project.md`) again ends with `&& uv run --locked --project products/tracker18 pytest products/tracker18/tests/e2e/`, and the whole command exits 0
+**Route:** cut 2026-11-19 — 9fc66d00a2a678bb
+
+- [ ] drivers-and-pins — `selenium` pinned in the `dev` group and locked (`uv lock --check` exits 0, the lock names it); `uv run python tests/e2e/fetch_drivers.py` exits 0 on a machine with the four browsers and leaves a driver for each under the machine's driver cache, a second run fetching nothing
+- [ ] four-browser-harness — one e2e fixture that sets `SE_OFFLINE` for its own process, starts the tracker and drives each of the four browsers; a missing browser fails with a plain message; one release line per browser; the project card's **Test command** (`system/projects/tracker18/project.md`) again ends with `&& uv run --locked --project products/tracker18 pytest products/tracker18/tests/e2e/`, and the whole command exits 0 with a test collected in `tests/e2e/`
 - [ ] carried-e2e-through-browsers — tracker17's e2e tests that apply (first project, tasks, start command, unreadable data) run in all four browsers and pass
 - [ ] network-off-run — the same suite passes with the network off; every resource a page fetched is at the tracker's address (SRS AC-11)
 - [ ] setup-text — README gains the browser prerequisites and what the tests need in each browser (UXD UX-S1), `safaridriver --enable`, the Linux systems the end-to-end suite runs on with their source and date, `uv run python tests/e2e/fetch_drivers.py`, `uv run pytest tests/e2e/`, the network-off run and the driver cache under `~/.cache/selenium` (SDD § 6 `first-board` *Artifact*; SRS FR-44, its second and third bullets; FDR R-11's driver half, R-136, R-138 to R-142, R-200, R-201); the README's other parts stay as they are, and `tests/integration/test_start.py`'s check that the README says nothing of drivers, end-to-end tests, themes or the pause keeps only its themes-and-pause half
