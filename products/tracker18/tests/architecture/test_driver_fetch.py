@@ -40,6 +40,141 @@ SELENIUM = "selenium"
 CANNOT_BE_PARSED = "module cannot be parsed"
 
 
+class NothingToWalk(Exception):
+    """The walk read no module, so a pass would prove nothing."""
+
+
+def modules_under(root: Path, folders: tuple[str, ...], skipped: tuple[str, ...]) -> list[Path]:
+    """Every `.py` file under the named folders of `root`, as paths relative to `root`.
+
+    `skipped` names folders by their path from `root`; `__pycache__` is skipped at any depth.
+    Read from disk, never from a list. A walk that finds no module raises `NothingToWalk`.
+    """
+    found: list[Path] = []
+    for folder in folders:
+        for directory, subdirectories, files in os.walk(root / folder):
+            relative = Path(directory).relative_to(root)
+            subdirectories[:] = sorted(
+                name
+                for name in subdirectories
+                if name != PYCACHE and (relative / name).as_posix() not in skipped
+            )
+            found += [relative / name for name in sorted(files) if name.endswith(".py")]
+    if not found:
+        raise NothingToWalk(f"no module under {', '.join(folders)} in {root}")
+    return found
+
+
+def parse(root: Path, relative: Path) -> ast.Module | None:
+    try:
+        return ast.parse((root / relative).read_text(encoding="utf-8"))
+    except (SyntaxError, UnicodeDecodeError):
+        return None
+
+
+def dotted(node: ast.expr) -> str:
+    """`a.b.c` for a chain of attribute names ending in a name, and an empty string otherwise."""
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        parts.append(node.id)
+        return ".".join(reversed(parts))
+    return ""
+
+
+def is_loading_call(call: ast.Call) -> bool:
+    """Whether the call imports, loads or runs code: the import functions, a loader, `runpy`,
+    a `subprocess` call, and `os.system`, `os.popen`, `os.exec*` and `os.spawn*`."""
+    name = dotted(call.func)
+    last = name.rsplit(".", 1)[-1]
+    return (
+        last in LOADING_NAMES
+        or name in LOADING_CALLS
+        or name.startswith("subprocess.")
+        or (name.startswith("os.") and last.startswith(("exec", "spawn")))
+    )
+
+
+def names_the_script(node: ast.AST) -> bool:
+    return any(
+        isinstance(child, ast.Constant)
+        and isinstance(child.value, str)
+        and SCRIPT_NAME in child.value
+        for child in ast.walk(node)
+    )
+
+
+def imports_the_script(node: ast.AST) -> bool:
+    """An import statement with a `fetch_drivers` segment: absolute, relative or a from-alias."""
+    if isinstance(node, ast.Import):
+        return any(SCRIPT_NAME in alias.name.split(".") for alias in node.names)
+    if isinstance(node, ast.ImportFrom):
+        return SCRIPT_NAME in (node.module or "").split(".") or any(
+            alias.name == SCRIPT_NAME for alias in node.names
+        )
+    return False
+
+
+def runs_the_script(node: ast.AST) -> bool:
+    """A loading call whose arguments hold a string naming the script by module or file name."""
+    if not (isinstance(node, ast.Call) and is_loading_call(node)):
+        return False
+    return any(names_the_script(argument) for argument in (*node.args, *node.keywords))
+
+
+def driver_fetch_users(root: Path) -> list[str]:
+    """One finding for each import, load or run of the script, from a module under `tests/` or
+    `.behave/`. The script's own file is not read as an importer."""
+    findings: list[str] = []
+    paths = modules_under(root, ("tests", ".behave"), (".behave/.venv",))
+    for relative in paths:
+        if relative.as_posix() == THE_SCRIPT:
+            continue
+        tree = parse(root, relative)
+        if tree is None:
+            findings.append(f"{relative.as_posix()}: {CANNOT_BE_PARSED}")
+            continue
+        findings += [
+            f"{relative.as_posix()}:{node.lineno}: imports, loads or runs the driver fetch"
+            for node in ast.walk(tree)
+            if imports_the_script(node) or runs_the_script(node)
+        ]
+    return findings
+
+
+def imports_selenium(node: ast.AST) -> bool:
+    if isinstance(node, ast.Import):
+        return any(alias.name.split(".")[0] == SELENIUM for alias in node.names)
+    if isinstance(node, ast.ImportFrom):
+        return node.level == 0 and (node.module or "").split(".")[0] == SELENIUM
+    return False
+
+
+def selenium_importers(root: Path) -> list[str]:
+    """One finding for each import of `selenium` in any module but the driver-fetch script.
+
+    Reads every module under the product root, `tests/` and `.behave/` included, and skips the
+    root `.venv/`, which holds Selenium's own modules once `uv sync` has run, and `.behave/.venv/`.
+    """
+    findings: list[str] = []
+    paths = modules_under(root, (".",), VIRTUAL_ENVIRONMENTS)
+    for relative in paths:
+        if relative.as_posix() == THE_SCRIPT:
+            continue
+        tree = parse(root, relative)
+        if tree is None:
+            findings.append(f"{relative.as_posix()}: {CANNOT_BE_PARSED}")
+            continue
+        findings += [
+            f"{relative.as_posix()}:{node.lineno}: imports selenium"
+            for node in ast.walk(tree)
+            if imports_selenium(node)
+        ]
+    return findings
+
+
 def plant(root: Path, relative: str, source: str) -> None:
     target = root / relative
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -166,9 +301,7 @@ PLANTED_SELENIUM_IMPORTS = [
     pytest.param(
         ".behave/features/steps/steps.py", "import selenium\n", id="import-in-a-behave-step"
     ),
-    pytest.param(
-        "tests/e2e/harness.py", "import selenium\n", id="import-in-another-module-of-e2e"
-    ),
+    pytest.param("tests/e2e/harness.py", "import selenium\n", id="import-in-another-module-of-e2e"),
 ]
 
 
