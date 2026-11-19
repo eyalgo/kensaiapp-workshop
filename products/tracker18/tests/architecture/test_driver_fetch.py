@@ -84,10 +84,32 @@ def dotted(node: ast.expr) -> str:
     return ""
 
 
-def is_loading_call(call: ast.Call) -> bool:
+def imported_names(tree: ast.Module) -> dict[str, str]:
+    """Each name a module's absolute imports bind under a name of their own, with the dotted
+    name it stands for: `sp` for `subprocess` after `import subprocess as sp`, and `run` for
+    `subprocess.run` after `from subprocess import run`."""
+    names: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update({alias.asname: alias.name for alias in node.names if alias.asname})
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names.update(
+                {alias.asname or alias.name: f"{node.module}.{alias.name}" for alias in node.names}
+            )
+    return names
+
+
+def resolved(name: str, names: dict[str, str]) -> str:
+    """`name` with its first segment read through the module's imports."""
+    head, dot, rest = name.partition(".")
+    return f"{names[head]}{dot}{rest}" if head in names else name
+
+
+def is_loading_call(call: ast.Call, names: dict[str, str]) -> bool:
     """Whether the call imports, loads or runs code: the import functions, a loader, `runpy`,
-    a `subprocess` call, and `os.system`, `os.popen`, `os.exec*` and `os.spawn*`."""
-    name = dotted(call.func)
+    a `subprocess` call, and `os.system`, `os.popen`, `os.exec*` and `os.spawn*`, under
+    whatever name the module imported them by."""
+    name = resolved(dotted(call.func), names)
     last = name.rsplit(".", 1)[-1]
     return (
         last in LOADING_NAMES
@@ -117,9 +139,9 @@ def imports_the_script(node: ast.AST) -> bool:
     return False
 
 
-def runs_the_script(node: ast.AST) -> bool:
+def runs_the_script(node: ast.AST, names: dict[str, str]) -> bool:
     """A loading call whose arguments hold a string naming the script by module or file name."""
-    if not (isinstance(node, ast.Call) and is_loading_call(node)):
+    if not (isinstance(node, ast.Call) and is_loading_call(node, names)):
         return False
     return any(names_the_script(argument) for argument in (*node.args, *node.keywords))
 
@@ -136,10 +158,11 @@ def driver_fetch_users(root: Path) -> list[str]:
         if tree is None:
             findings.append(f"{relative.as_posix()}: {CANNOT_BE_PARSED}")
             continue
+        names = imported_names(tree)
         findings += [
             f"{relative.as_posix()}:{node.lineno}: imports, loads or runs the driver fetch"
             for node in ast.walk(tree)
-            if imports_the_script(node) or runs_the_script(node)
+            if imports_the_script(node) or runs_the_script(node, names)
         ]
     return findings
 
