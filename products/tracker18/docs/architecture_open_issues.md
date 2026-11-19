@@ -54,7 +54,17 @@ None.
   4. "No commit-time check catches either read: … this test reads `HEAD` while it runs." — the test
      reads no `HEAD`; the sentence holds only for the `data/` read.
 - **If a document has to be written:** none; the fold is a rewrite of the § 9 bullet.
-- **Answer:** <the owner fills this in>
+- **Answer:** confirmed with addition. Rewrite the § 9 bullet as the item's four points say. Add these: (a) the
+  listing `_clone` copies from is the index's, so a file that is new on disk and was never staged
+  is not in it and is not copied. The copy holds the edit in hand for tracked files that were
+  edited or deleted, and holds a new file only once it is staged. (b) The bullet's "Which of the
+  two is the delivery tier's" is now settled: the test took the listing, less the listed files
+  missing on disk, and "is to build" becomes "builds". (c) The fail-not-skip clauses stand: `_clone`
+  runs `git ls-files` with `check=True`, so with no `git`, or outside a Git repository, the run
+  still fails. (d) The `data/` read is still turned down
+  (`products/tracker18/docs/trail/architecture/cycle-5.md` § 2.2), and it stays in the test until
+  the delivery tier takes it out. "No commit-time check catches it" holds for that read alone. The
+  reasoning is in `products/tracker18/docs/trail/architecture/self_answer-17.md` § 3.1.
 
 ### 3.2 § 9 turns down the history read for the pytest test only; the Behave README copy still reads it
 - **Raised by:** PM — 2026-11-19
@@ -72,6 +82,25 @@ None.
   one. The record should state whether the Behave scenario's copy is held to the same rule — built
   from the files on disk — or may keep the commit, and why.
 - **If a document has to be written:** none.
-- **Answer:** <the owner fills this in>
+- **Answer:** held to the same rule. § 9 should say that the Behave README scenarios build their copy from the
+  files on disk and do not clone the checkout's commit. `testing_doctrine.md` § *A test reads
+  nothing of the machine it runs on* holds on every layer and names a commit of the repository's
+  history among the forbidden reads. Layer 7 is not excepted, and keeping the commit would be an
+  exception only the owner grants, which nothing here asks for. The copy is built the way the
+  pytest copy is: the index's listing, less the listed files missing on disk, made a repository in
+  the scenario's scratch folder and cloned into the directory the README's clone would make. A
+  file never staged is not copied. It differs in one way: it holds every file of the repository
+  that holds the tracker, each at its own path, not tracker18's files alone. The README's last part
+  starts tracker17 from the top of the copy
+  (`.behave/features/the_readme_runs_tracker17_beside_tracker18.feature`), so a copy holding
+  only tracker18 would fail that scenario. Where the scenarios run on a checkout with nothing
+  uncommitted, both copies hold the same files. They differ only when the checkout holds edits,
+  and then the new copy checks the edit in hand. Changing `.behave/features/readme_copy.py` is the
+  delivery tier's job, and layer 7 is QA's. Until that change lands, § 9 says the scenario still
+  clones the commit. No commit-time check catches that read:
+  `check_test_isolation.py` reads only files its test-file pattern matches, and
+  `.behave/features/readme_copy.py` matches none. § 10 gains no row, because no entry is verified
+  by the scenarios. The reasoning is in
+  `products/tracker18/docs/trail/architecture/self_answer-17.md` § 3.2.
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
