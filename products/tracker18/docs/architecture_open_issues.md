@@ -44,6 +44,6 @@ None.
   suite passed, 3482 passed and 2 skipped. Either the rows name a gate that does run the commands, or
   the suite gains a test that runs them; which one is the record's call.
 - **If a document has to be written:** none — the change is to § 10's rows, or to what the suite holds.
-- **Answer:** <the owner fills this in>
+- **Answer:** point the records. The owner, 2026-11-19: "point the records." The three QC-62 rows name a gate that really runs `ruff format --check .`, `ruff check .` and the `mypy` line; the suite gains no test for them. Which gate that is stays this record's to say when it folds the item.
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
