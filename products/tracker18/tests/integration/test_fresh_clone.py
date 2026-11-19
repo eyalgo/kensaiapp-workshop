@@ -1,4 +1,4 @@
-"""Integration test of the README's fresh-copy commands, typed in a fresh clone of the repository.
+"""Integration test of the README's fresh-copy commands, typed in a clone of the product's files.
 
 Checks SRS FR-4 (the written setup instructions take a reader from a fresh copy to the tracker in
 their browser) and C-7 (the tracker needs nothing a reader has not been told to install). Each
