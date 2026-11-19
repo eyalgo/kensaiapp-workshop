@@ -1,0 +1,57 @@
+/* The look of the KensaiApp management app, as CSS custom properties.
+   The rules for using them are in README.md, beside this file. */
+:root {
+  /* colour */
+  --ink: #15171A;
+  --paper: #FBFBF6;
+  --sky: #DCE5FB;
+  --water: #BFE3D0;
+  --water-shade: #7FB39D;
+  --water-line: rgba(31, 63, 209, 0.26);
+  --muted: #4D5258;
+  --line-soft: #9AA0A6;
+  --waiting: #D2330F;
+  --waiting-text: #B32A0C;
+  --progress: #1F3FD1;
+  --finish: #FFC83D;
+  --rays: rgba(236, 118, 34, 0.74);
+
+  /* type */
+  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --size-body: 14px;
+  --size-label: 11px;
+  --size-heading: 21px;
+
+  /* shape */
+  --radius-panel: 12px;
+  --radius-button: 9px;
+  --radius-label: 8px;
+  --radius-pill: 999px;
+  --outline: 1.5px solid var(--ink);
+  --shadow-panel: 5px 5px 0 var(--ink);
+  --shadow-button: 3px 3px 0 var(--ink);
+  --shadow-label: 4px 4px 0 var(--ink);
+  --target-min: 44px;
+
+  /* depth */
+  --perspective: 1100px;
+  --horizon: 30%;
+  --ground-tilt: 64deg;
+  --pointer-tilt-max: 7deg;
+  --column-turn: 5deg;
+
+  /* motion */
+  --rays-turn: 140s;
+  --sun-swell: 6s;
+  --water-lap: 9s;
+  --waiting-pulse: 1.8s;
+  --waiting-ripple: 3.6s;
+  --waiting-hover: 2.2s;
+  --running-hop: 1.1s;
+  --seed-bob: 4.4s;
+  --lantern-sway: 3.4s;
+  --panel-rise: 0.8s;
+  --ease-rise: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
