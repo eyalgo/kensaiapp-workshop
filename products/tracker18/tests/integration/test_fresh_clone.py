@@ -624,3 +624,51 @@ def test_a_page_that_never_answers_does_not_hold_the_run_past_its_deadline(
         running.wait()
     assert any("page" in finding for finding in findings)
     assert elapsed < deadline_seconds + 1
+
+
+def _clone_of(tmp_path: Path, source: Path) -> Path:
+    """The clone `_clone` makes of the stand-in repository's tracker directory, in a scratch of the
+    case's own."""
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    return _clone(source / STAND_IN_TRACKER, scratch, CLONE_DIRECTORY)
+
+
+def _repository_state(source: Path) -> list[str]:
+    """What a run could change in the repository: its status, its index entries and its refs."""
+    return [
+        subprocess.run(
+            ["git", "-C", str(source), *arguments], capture_output=True, text=True, check=True
+        ).stdout
+        for arguments in (["status", "--porcelain"], ["ls-files", "--stage"], ["show-ref"])
+    ]
+
+
+def test_an_ignored_file_on_disk_is_absent_from_the_clone(tmp_path: Path) -> None:
+    source = _stand_in_repository(tmp_path, {"main.py": "kept", ".gitignore": "data/\n"})
+    saved = source / STAND_IN_TRACKER / "data" / "saved.json"
+    saved.parent.mkdir()
+    saved.write_text("{}", encoding="utf-8")
+
+    clone = _clone_of(tmp_path, source)
+
+    assert (clone / STAND_IN_TRACKER / "main.py").read_text(encoding="utf-8") == "kept"
+    assert not (clone / STAND_IN_TRACKER / "data").exists()
+
+
+def test_a_clone_changes_nothing_in_the_repository_that_holds_the_product(tmp_path: Path) -> None:
+    source = _stand_in_repository(
+        tmp_path, {"main.py": "committed", "gone.py": "gone", ".gitignore": "data/\n"}
+    )
+    tracker = source / STAND_IN_TRACKER
+    (tracker / "main.py").write_text("edited on disk", encoding="utf-8")
+    (tracker / "gone.py").unlink()
+    (tracker / "data").mkdir()
+    (tracker / "data" / "saved.json").write_text("{}", encoding="utf-8")
+    before = _repository_state(source)
+
+    _clone_of(tmp_path, source)
+
+    assert " M products/tracker18/main.py" in before[0]
+    assert " D products/tracker18/gone.py" in before[0]
+    assert _repository_state(source) == before
