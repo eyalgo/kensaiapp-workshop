@@ -5,7 +5,7 @@
 Two timing tests in `products/tracker18/tests/integration/test_timed_run.py`,
 `test_timed_run_exercises_and_reports_task_volume` (L86) and
 `test_timed_run_reports_name_save_and_landing_at_exact_volume` (L799), fail when the machine is
-heavily loaded, and pass again when it is not. The carry's red run failed them at a load average of
+heavily loaded, and pass again when it is not (they no longer fail since the measurement seams landed; see the timing-under-load divergence line below). The carry's red run failed them at a load average of
 23.72 and its closing run failed a pair at 12 to 19, while each repeat passed. So any station whose
 bar asks for the whole suite to pass can fail for a reason that is not its own. The same file stands
 a rejected measurement in through `monkeypatch.setattr(harness, …)` at four sites (L3360, L3743,
@@ -39,9 +39,11 @@ entry *The timed-run test's patched measurements* (`Owner: none`), its developer
 ## Stations — dynamic checklist
 
 - [x] measurement-seams — `main` in `tests/timed_run.py` takes its measurements as collaborators handed in; `grep -nE "monkeypatch.setattr\(harness" tests/integration/test_timed_run.py` prints nothing (it prints four sites today), the tests that used them pass hand-written fakes to `main` instead, and `python3 tests/timed_run.py` from the product root and `uv run --locked pytest tests/` still exit 0
-- [ ] timing-under-load — `test_timed_run_exercises_and_reports_task_volume` and `test_timed_run_reports_name_save_and_landing_at_exact_volume` either leave the layers-1-to-4 run for a gate of their own or stay in it, the Tech Lead's call, and the choice stands in the change's design; with busy processes holding the load average above 12 (read by `os.getloadavg()` before the run), `uv run --locked pytest tests/` exits 0 across three runs in a row, where those two cases fail under that load today, and the one-second limit and what the timed run measures are unchanged
+- [ ] timing-under-load — with busy processes holding the load average above 12 (read by `os.getloadavg()` before each run), `uv run --locked pytest tests/` exits 0 across three runs in a row with both timing cases still collected, `python3 tests/timed_run.py` exits 0, and neither `tests/timed_run.py` nor `tests/integration/test_timed_run.py` has changed since `dab409a`
 
 The re-cut keeps the proposal's two stations and their order, and sharpens both bars. Order stands as a real dependency, since the timing fix is built on `main`'s reshaped entry. *measurement-seams*: its reached-when named a command that exits 0 today, which checks nothing alone, so the four-site grep and the whole-suite exit are the bar and the command stays as a guard. *timing-under-load*: "made and recorded" described an act, so the bar is a loaded-machine run that fails today and passes after, the load read from the machine; the Tech Lead's call stays open between the two readings, as the seed's fence says. No SDD slice covers harness work, so no whole-slice rule or split item applies.
+
+*timing-under-load*, re-aimed 2026-11-19 by the PM's refine of `tracker18 · tobiishi · 2026-11-19_timing-under-load`: the two cases no longer fail under load since *measurement-seams* landed (that unit's halt report: six loaded runs at `dab409a`, loads 13 to 111, all passing; the refine's own three runs at loads 21 to 30 passed too). So the bar drops the design choice and the failing-base check, which no run can now meet, and keeps the loaded-suite run as the proof.
 
 ## Relation to existing work
 
