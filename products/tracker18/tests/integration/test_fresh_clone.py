@@ -1,4 +1,4 @@
-"""Integration test of the README's fresh-copy commands, typed in a fresh clone of the repository.
+"""Integration test of the README's fresh-copy commands, typed in a clone of the product's files.
 
 Checks SRS FR-4 (the written setup instructions take a reader from a fresh copy to the tracker in
 their browser) and C-7 (the tracker needs nothing a reader has not been told to install). Each
@@ -44,6 +44,15 @@ READY_PREFIX, READY_SUFFIX = READY_LINE.format(port=main.ADDRESS[1], location="{
     "{location}"
 )
 PRODUCT_DATA_END = ("products", "tracker18", "data")
+PRODUCT_IN_CLONE = Path(*PRODUCT_DATA_END[:-1])
+BUILT_DIRECTORY = "built"
+GIT_QUIETLY = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false"]
+BUILT_IDENTITY = [
+    "-c",
+    "user.name=fresh-clone-test",
+    "-c",
+    "user.email=fresh-clone-test@example.invalid",
+]
 FIRST_RUN_SENTENCE = "There are no projects yet."
 CREATE_FORM = 'action="/projects"'
 PROJECT_LINK = re.compile(r'href="/projects/\d+"')
@@ -173,23 +182,32 @@ class FreshCloneRun:
     group: int | None
 
 
-def _git_output(*arguments: str) -> str:
-    return subprocess.run(
-        ["git", *arguments], capture_output=True, text=True, check=True
-    ).stdout.strip()
-
-
 def _clone(source: Path, scratch: Path, clone_name: str) -> Path:
-    """A clone of the repository that holds `source`, at the commit `source` is on.
+    """A clone of a repository built in the scratch from the product's files as they stand on disk.
 
-    The clone comes from the repository on disk, so nothing is fetched, and it is checked out at
-    the commit read now, so a commit no branch holds is still reached.
+    `source` is the product directory. The files the repository that holds it lists are copied to
+    `products/tracker18/` of a folder of the run's own, so an edit is copied as it is on disk and a
+    file ignored by Git is never copied. That folder is made a Git repository, and its clone is
+    returned. Nothing is written into the repository that holds the product.
     """
-    toplevel = _git_output("-C", str(source), "rev-parse", "--show-toplevel")
-    commit = _git_output("-C", str(source), "rev-parse", "HEAD")
+    listing = subprocess.run(
+        ["git", "-C", str(source), "ls-files", "-z"], capture_output=True, check=True
+    ).stdout.decode()
+    built = scratch / BUILT_DIRECTORY
+    for name in filter(None, listing.split("\0")):
+        # A deletion that is not staged leaves the file in the index, so the listing alone would
+        # copy a file the disk no longer holds.
+        if not ((source / name).is_symlink() or (source / name).is_file()):
+            continue
+        target = built / PRODUCT_IN_CLONE / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / name, target, follow_symlinks=False)
+    subprocess.run([*GIT_QUIETLY, "init", "--quiet", str(built)], check=True)
+    subprocess.run([*GIT_QUIETLY, "-C", str(built), "add", "--force", "--all"], check=True)
+    commit = [*GIT_QUIETLY, *BUILT_IDENTITY, "-C", str(built), "commit", "--quiet", "-m", "built"]
+    subprocess.run(commit, check=True)
     clone = scratch / clone_name
-    subprocess.run(["git", "clone", "--quiet", "--no-checkout", toplevel, str(clone)], check=True)
-    subprocess.run(["git", "-C", str(clone), "checkout", "--quiet", commit], check=True)
+    subprocess.run([*GIT_QUIETLY, "clone", "--quiet", str(built), str(clone)], check=True)
     return clone
 
 
@@ -429,7 +447,7 @@ README_DEADLINE_SECONDS = 600
 STAND_IN_DEADLINE_SECONDS = 4
 STAND_IN_COMMANDS = [f"cd {CLONED_PRODUCT}", START_LINE]
 CLONE_DIRECTORY = "kensaiapp-workshop"
-GIT_QUIETLY = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false"]
+STAND_IN_TRACKER = PRODUCT_IN_CLONE
 STAND_IN_IDENTITY = ["-c", "user.name=stand-in", "-c", "user.email=stand-in@example.invalid"]
 _STAND_IN_HEAD = (
     "import time\nfrom pathlib import Path\n"
@@ -449,12 +467,20 @@ def _data_state(directory: Path) -> dict[str, bytes] | None:
     }
 
 
-def _stand_in_source(tmp_path: Path, program: str) -> Path:
-    """A Git repository whose tracker directory holds a stand-in `main.py`, committed."""
+def _stand_in_repository(
+    tmp_path: Path, files: dict[str, str], outside: dict[str, str] | None = None
+) -> Path:
+    """A committed Git repository: `files` in its tracker directory, `outside` beside the product.
+
+    Both name their files by path relative to where they go: the tracker directory for `files`, the
+    repository's top level for `outside`. The repository is returned by its top level.
+    """
     source = tmp_path / "source"
-    tracker = source / "products" / "tracker18"
-    tracker.mkdir(parents=True)
-    (tracker / "main.py").write_text(_STAND_IN_HEAD + program, encoding="utf-8")
+    placed = {STAND_IN_TRACKER / name: text for name, text in files.items()}
+    placed |= {Path(name): text for name, text in (outside or {}).items()}
+    for path, text in placed.items():
+        (source / path).parent.mkdir(parents=True, exist_ok=True)
+        (source / path).write_text(text, encoding="utf-8")
     subprocess.run([*GIT_QUIETLY, "init", "--quiet", str(source)], check=True)
     subprocess.run([*GIT_QUIETLY, "-C", str(source), "add", "."], check=True)
     commit = [*GIT_QUIETLY, *STAND_IN_IDENTITY, "-C", str(source), "commit", "--quiet", "-m", "x"]
@@ -462,10 +488,15 @@ def _stand_in_source(tmp_path: Path, program: str) -> Path:
     return source
 
 
+def _stand_in_source(tmp_path: Path, program: str) -> Path:
+    """A Git repository whose tracker directory holds a stand-in `main.py`, committed."""
+    return _stand_in_repository(tmp_path, {"main.py": _STAND_IN_HEAD + program})
+
+
 def _stand_in_run(tmp_path: Path, program: str) -> FreshCloneRun:
     return run_fresh_clone(
         STAND_IN_COMMANDS,
-        source=_stand_in_source(tmp_path, program),
+        source=_stand_in_source(tmp_path, program) / STAND_IN_TRACKER,
         clone_name=CLONE_DIRECTORY,
         port=_free_port(),
         deadline_seconds=STAND_IN_DEADLINE_SECONDS,
@@ -583,6 +614,24 @@ def test_a_run_whose_clone_fails_leaves_no_scratch_behind(
     assert list(scratches.iterdir()) == []
 
 
+def test_a_run_that_built_and_cloned_leaves_nothing_it_made_behind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _stand_in_source(tmp_path, "print(LINE, flush=True)\n") / STAND_IN_TRACKER
+    scratches = _scratches_in(tmp_path, monkeypatch)
+
+    run = run_fresh_clone(
+        STAND_IN_COMMANDS,
+        source=source,
+        clone_name=CLONE_DIRECTORY,
+        port=_free_port(),
+        deadline_seconds=STAND_IN_DEADLINE_SECONDS,
+    )
+
+    assert any("not still running" in finding for finding in run.findings)
+    assert list(scratches.iterdir()) == []
+
+
 def test_a_page_that_never_answers_does_not_hold_the_run_past_its_deadline(
     tmp_path: Path,
 ) -> None:
@@ -610,3 +659,97 @@ def test_a_page_that_never_answers_does_not_hold_the_run_past_its_deadline(
         running.wait()
     assert any("page" in finding for finding in findings)
     assert elapsed < deadline_seconds + 1
+
+
+def _clone_of(tmp_path: Path, source: Path) -> Path:
+    """The clone `_clone` makes of the stand-in repository's tracker directory, in a scratch of the
+    case's own."""
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    return _clone(source / STAND_IN_TRACKER, scratch, CLONE_DIRECTORY)
+
+
+def _repository_state(source: Path) -> list[str]:
+    """What a run could change in the repository: its status, its index entries and its refs."""
+    return [
+        subprocess.run(
+            ["git", "-C", str(source), *arguments], capture_output=True, text=True, check=True
+        ).stdout
+        for arguments in (["status", "--porcelain"], ["ls-files", "--stage"], ["show-ref"])
+    ]
+
+
+def test_an_ignored_file_on_disk_is_absent_from_the_clone(tmp_path: Path) -> None:
+    source = _stand_in_repository(tmp_path, {"main.py": "kept", ".gitignore": "data/\n"})
+    saved = source / STAND_IN_TRACKER / "data" / "saved.json"
+    saved.parent.mkdir()
+    saved.write_text("{}", encoding="utf-8")
+
+    clone = _clone_of(tmp_path, source)
+
+    assert (clone / STAND_IN_TRACKER / "main.py").read_text(encoding="utf-8") == "kept"
+    assert not (clone / STAND_IN_TRACKER / "data").exists()
+
+
+def test_a_clone_changes_nothing_in_the_repository_that_holds_the_product(tmp_path: Path) -> None:
+    source = _stand_in_repository(
+        tmp_path, {"main.py": "committed", "gone.py": "gone", ".gitignore": "data/\n"}
+    )
+    tracker = source / STAND_IN_TRACKER
+    (tracker / "main.py").write_text("edited on disk", encoding="utf-8")
+    (tracker / "gone.py").unlink()
+    (tracker / "data").mkdir()
+    (tracker / "data" / "saved.json").write_text("{}", encoding="utf-8")
+    before = _repository_state(source)
+
+    _clone_of(tmp_path, source)
+
+    assert " M products/tracker18/main.py" in before[0]
+    assert " D products/tracker18/gone.py" in before[0]
+    assert _repository_state(source) == before
+
+
+@pytest.mark.parametrize(
+    "staged",
+    [None, "edited on disk", "staged, then edited again"],
+    ids=["not staged", "staged, not committed", "staged, then edited again on disk"],
+)
+def test_a_tracked_file_edited_on_disk_is_in_the_clone_as_it_is_on_disk(
+    tmp_path: Path, staged: str | None
+) -> None:
+    source = _stand_in_repository(tmp_path, {"main.py": "committed"})
+    edited = source / STAND_IN_TRACKER / "main.py"
+    if staged is not None:
+        edited.write_text(staged, encoding="utf-8")
+        subprocess.run([*GIT_QUIETLY, "-C", str(source), "add", "."], check=True)
+    edited.write_text("edited on disk", encoding="utf-8")
+
+    clone = _clone_of(tmp_path, source)
+
+    assert (clone / STAND_IN_TRACKER / "main.py").read_text(encoding="utf-8") == "edited on disk"
+
+
+@pytest.mark.parametrize("staged", [False, True], ids=["not staged", "staged"])
+def test_a_tracked_file_deleted_on_disk_is_absent_from_the_clone(
+    tmp_path: Path, staged: bool
+) -> None:
+    source = _stand_in_repository(tmp_path, {"main.py": "kept", "gone.py": "gone"})
+    (source / STAND_IN_TRACKER / "gone.py").unlink()
+    if staged:
+        gone = str(STAND_IN_TRACKER / "gone.py")
+        remove = [*GIT_QUIETLY, "-C", str(source), "rm", "--quiet", "--cached", "--", gone]
+        subprocess.run(remove, check=True)
+
+    clone = _clone_of(tmp_path, source)
+
+    assert (clone / STAND_IN_TRACKER / "main.py").is_file()
+    assert not (clone / STAND_IN_TRACKER / "gone.py").exists()
+
+
+def test_the_clone_holds_only_the_product_and_its_own_git_folder(tmp_path: Path) -> None:
+    source = _stand_in_repository(tmp_path, {"main.py": "kept"}, outside={"outside.txt": "outside"})
+
+    clone = _clone_of(tmp_path, source)
+
+    assert sorted(path.name for path in clone.iterdir()) == [".git", "products"]
+    assert [path.name for path in (clone / "products").iterdir()] == ["tracker18"]
