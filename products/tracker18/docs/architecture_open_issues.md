@@ -46,4 +46,26 @@ None.
 - **If a document has to be written:** none — the change is to § 10's rows, or to what the suite holds.
 - **Answer:** point the records. The owner, 2026-11-19: "point the records." The three QC-62 rows name a gate that really runs `ruff format --check .`, `ruff check .` and the `mypy` line; the suite gains no test for them. Which gate that is stays this record's to say when it folds the item.
 
+### 3.2 § 9 says the Behave README scenarios still clone the commit, and they no longer do
+- **Raised by:** PM — 2026-11-19
+- **Which record:** NFDR § 9, the bullet *The Behave README scenarios' copy is held to the same rule*
+- **Tracked by:** `tracker18 · nemawashi · 2026-11-19_behave-readme-scenarios-build-their-own-copy`
+- **What it blocks:** nothing is built on it; the record is false as it stands. A reader of § 9 is
+  told the scenarios check the last commit's README, when they check the edit in hand.
+- **Where it shows:** the bullet's sentences "**The scenario still clones the commit.**
+  `clone_repository` reads `git rev-parse --show-toplevel` and `git rev-parse HEAD`, clones that
+  repository and checks that commit out, so a scenario checks the last commit's README, not the edit
+  in hand." (`docs/nfdr.md:578-581`), and the bullet's own "When that change lands, this bullet drops
+  this sentence." `.behave/features/readme_copy.py` now builds the copy from the index's listing less
+  the listed files missing on disk, makes it a repository in the scratch folder and clones that:
+  `grep -n "rev-parse" .behave/features/readme_copy.py` prints nothing, and from `.behave`,
+  `uv run --locked behave` passes 11 features and 17 scenarios, among them
+  `the_readme_copy_is_built_from_the_files_on_disk.feature` and the tracker17 scenario. The
+  bullet's last sentences, that no commit-time check catches a read here because
+  `check_test_isolation.py` does not match `readme_copy.py`, still hold. The module docstring now
+  says a scenario never runs in, writes to or changes the checkout; building the copy reads the
+  checkout's index and files, which the bullet's rule asks for.
+- **If a document has to be written:** none — the bullet drops the sentences above, as it says it will.
+- **Answer:**
+
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
