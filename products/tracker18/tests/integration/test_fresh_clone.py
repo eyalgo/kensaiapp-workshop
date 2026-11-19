@@ -429,6 +429,7 @@ README_DEADLINE_SECONDS = 600
 STAND_IN_DEADLINE_SECONDS = 4
 STAND_IN_COMMANDS = [f"cd {CLONED_PRODUCT}", START_LINE]
 CLONE_DIRECTORY = "kensaiapp-workshop"
+STAND_IN_TRACKER = Path(*PRODUCT_DATA_END[:-1])
 GIT_QUIETLY = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false"]
 STAND_IN_IDENTITY = ["-c", "user.name=stand-in", "-c", "user.email=stand-in@example.invalid"]
 _STAND_IN_HEAD = (
@@ -449,12 +450,20 @@ def _data_state(directory: Path) -> dict[str, bytes] | None:
     }
 
 
-def _stand_in_source(tmp_path: Path, program: str) -> Path:
-    """A Git repository whose tracker directory holds a stand-in `main.py`, committed."""
+def _stand_in_repository(
+    tmp_path: Path, files: dict[str, str], outside: dict[str, str] | None = None
+) -> Path:
+    """A committed Git repository: `files` in its tracker directory, `outside` beside the product.
+
+    Both name their files by path relative to where they go: the tracker directory for `files`, the
+    repository's top level for `outside`. The repository is returned by its top level.
+    """
     source = tmp_path / "source"
-    tracker = source / "products" / "tracker18"
-    tracker.mkdir(parents=True)
-    (tracker / "main.py").write_text(_STAND_IN_HEAD + program, encoding="utf-8")
+    placed = {STAND_IN_TRACKER / name: text for name, text in files.items()}
+    placed |= {Path(name): text for name, text in (outside or {}).items()}
+    for path, text in placed.items():
+        (source / path).parent.mkdir(parents=True, exist_ok=True)
+        (source / path).write_text(text, encoding="utf-8")
     subprocess.run([*GIT_QUIETLY, "init", "--quiet", str(source)], check=True)
     subprocess.run([*GIT_QUIETLY, "-C", str(source), "add", "."], check=True)
     commit = [*GIT_QUIETLY, *STAND_IN_IDENTITY, "-C", str(source), "commit", "--quiet", "-m", "x"]
@@ -462,10 +471,15 @@ def _stand_in_source(tmp_path: Path, program: str) -> Path:
     return source
 
 
+def _stand_in_source(tmp_path: Path, program: str) -> Path:
+    """A Git repository whose tracker directory holds a stand-in `main.py`, committed."""
+    return _stand_in_repository(tmp_path, {"main.py": _STAND_IN_HEAD + program})
+
+
 def _stand_in_run(tmp_path: Path, program: str) -> FreshCloneRun:
     return run_fresh_clone(
         STAND_IN_COMMANDS,
-        source=_stand_in_source(tmp_path, program),
+        source=_stand_in_source(tmp_path, program) / STAND_IN_TRACKER,
         clone_name=CLONE_DIRECTORY,
         port=_free_port(),
         deadline_seconds=STAND_IN_DEADLINE_SECONDS,
