@@ -3,16 +3,16 @@
 The README is read from the tracker's folder, the one these scenarios sit in. Its command blocks are
 the fenced blocks it holds. The copy is built from the files on disk: every file the repository that
 holds the tracker's folder lists, each at its own path, except a listed file the disk no longer
-holds. They are copied into a
-Git repository of their own in a scratch folder, and the copy is a `git clone` of that repository.
-So an edit not yet saved to history is what a scenario types, a scenario fetches nothing over the
-network, and it never runs in, writes to or changes the checkout it was started from, its saved data
-included.
+holds. They are copied into a Git repository of their own in a scratch folder, and the copy is a
+`git clone` of that repository. So an edit not yet saved to history is what a scenario types, a
+scenario fetches nothing over the network, and it never runs in, writes to or changes the checkout
+it was started from, its saved data included.
 
-Each block is typed in a terminal of its own: one shell, run in the directory the README says to type
-it in, with nothing to read on standard input and an empty home directory of the scenario's own. Its
-`python3` is the interpreter Behave runs on, Python 3.11 or later, outside any virtual environment.
-The terminal is stopped as a reader stops it, with Ctrl-C sent to everything running in it.
+Each block is typed in a terminal of its own: one shell, run in the directory the README says to
+type it in, with nothing to read on standard input and an empty home directory of the scenario's
+own. Its `python3` is the interpreter Behave runs on, Python 3.11 or later, outside any virtual
+environment. The terminal is stopped as a reader stops it, with Ctrl-C sent to everything running
+in it.
 
 Python's standard library only.
 """
@@ -119,7 +119,8 @@ def section_commands(heading: str) -> list[str]:
 
 
 def last_section_commands() -> tuple[str, list[str]]:
-    """The heading of the README's last level-two section, and that section's first command block."""
+    """The heading of the README's last level-two section, and that section's first command
+    block."""
     sections = _sections(readme_text())
     assert sections, "The README has no level-two section."
     heading, lines = sections[-1]
@@ -223,7 +224,8 @@ def clone_as_the_readme_says(scratch: Scratch, first_command: str) -> Path:
     test into the directory that command would make, in the scratch folder."""
     words = first_command.split()
     assert len(words) == 3 and tuple(words[:2]) == CLONE_COMMAND, (
-        f"The README's first command for a fresh copy is not `git clone <address>`: {first_command!r}"
+        "The README's first command for a fresh copy is not `git clone <address>`: "
+        f"{first_command!r}"
     )
     return clone_repository(scratch, _directory_a_clone_makes(words[2]))
 

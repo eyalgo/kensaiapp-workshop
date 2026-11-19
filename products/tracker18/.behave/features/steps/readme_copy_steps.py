@@ -46,9 +46,7 @@ def _tracker(context: Context) -> Path:
     return _throwaway(context) / TRACKER_IN_REPOSITORY
 
 
-@given(
-    "a throwaway repository that holds a tracker folder, a file at its top and a saved README"
-)
+@given("a throwaway repository that holds a tracker folder, a file at its top and a saved README")
 def a_throwaway_repository(context: Context) -> None:
     scratch: Scratch = new_scratch()
     context.add_cleanup(scratch.remove)
@@ -85,8 +83,18 @@ def a_file_never_staged(context: Context) -> None:
     (_tracker(context) / NEVER_STAGED_FILE).write_text("never staged\n", encoding="utf-8")
 
 
+def _every_file(repository: Path) -> dict[str, bytes]:
+    """Every file under `repository`, its Git folder included, by path, with its bytes."""
+    return {
+        str(path.relative_to(repository)): path.read_bytes()
+        for path in sorted(repository.rglob("*"))
+        if path.is_file() and not path.is_symlink()
+    }
+
+
 @when("a copy of the throwaway repository is built for the README scenarios")
 def a_copy_is_built(context: Context) -> None:
+    context.throwaway_before = _every_file(_throwaway(context))
     context.copy = readme_copy.clone_repository(context.scratch, COPY_NAME)
 
 
@@ -115,3 +123,37 @@ def the_copy_is_the_whole_repository(context: Context) -> None:
 def the_copy_lacks_the_unstaged_file(context: Context) -> None:
     unstaged = Path(context.copy) / TRACKER_IN_REPOSITORY / NEVER_STAGED_FILE
     assert not unstaged.exists(), f"The copy holds {unstaged}, a file never staged."
+
+
+@then(
+    "the copy is cloned from a folder of its own inside the scenario's scratch folder, not from "
+    "the repository it was built from"
+)
+def the_copy_is_cloned_from_a_folder_of_its_own(context: Context) -> None:
+    scratch: Scratch = context.scratch
+    copy = Path(context.copy).resolve()
+    assert copy.is_relative_to(scratch.root), f"The copy is at {copy}, outside {scratch.root}."
+    done = subprocess.run(
+        ["git", "-C", str(copy), "config", "--get", "remote.origin.url"],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    origin = Path(done.stdout.strip()).resolve()
+    assert origin.is_dir() and origin.is_relative_to(scratch.root), (
+        f"The copy was cloned from {done.stdout.strip()!r}, not a folder inside {scratch.root}."
+    )
+    assert origin != _throwaway(context).resolve(), (
+        f"The copy was cloned from the repository it was built from, {origin}."
+    )
+
+
+@then("the repository the copy was built from holds exactly what it held before")
+def the_repository_is_as_it_was(context: Context) -> None:
+    before: dict[str, bytes] = context.throwaway_before
+    after = _every_file(_throwaway(context))
+    changed = sorted(
+        name for name in before.keys() | after.keys() if before.get(name) != after.get(name)
+    )
+    assert not changed, f"Building the copy changed these files of the repository: {changed}"

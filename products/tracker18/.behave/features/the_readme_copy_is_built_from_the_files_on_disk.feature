@@ -27,3 +27,8 @@ Feature: The copy the README scenarios type in is built from the files on disk
     When a copy of the throwaway repository is built for the README scenarios
     Then the copy holds the file at the repository's top and the tracker folder's other files
     And the copy holds no file that was never staged
+
+  Scenario: The copy is made in the scratch folder, and the repository it was built from is left as it was
+    When a copy of the throwaway repository is built for the README scenarios
+    Then the copy is cloned from a folder of its own inside the scenario's scratch folder, not from the repository it was built from
+    And the repository the copy was built from holds exactly what it held before
