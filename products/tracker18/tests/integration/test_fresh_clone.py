@@ -76,7 +76,10 @@ def clone_block(readme: str) -> list[str] | None:
 
 
 def clone_directory(clone_command: str) -> str:
-    """The directory `git clone` makes for the command's address: its last path segment, less `.git`."""
+    """The directory `git clone` makes for the command's address.
+
+    Its last path segment, less `.git`.
+    """
     return clone_command.split()[-1].rstrip("/").rsplit("/", 1)[-1].removesuffix(".git")
 
 
@@ -107,7 +110,10 @@ def part_three_findings(readme: str) -> list[str]:
 
 
 def address_finding(port: int) -> str | None:
-    """A finding when anything answers at the loopback address: only a refused connection is free."""
+    """A finding when anything answers at the loopback address.
+
+    Only a refused connection is free.
+    """
     address = f"http://127.0.0.1:{port}"
     try:
         socket.create_connection(("127.0.0.1", port), timeout=2).close()
@@ -260,7 +266,10 @@ def _await_tracker(
     deadline: float,
     deadline_seconds: float,
 ) -> list[str]:
-    """Await the first line, then the first-run page, until the deadline; the findings if either fails."""
+    """Await the first line, then the first-run page, until the deadline.
+
+    It returns the findings if either fails.
+    """
     try:
         line = lines.get(timeout=max(deadline - time.monotonic(), 0))
     except queue.Empty:
