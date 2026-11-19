@@ -614,6 +614,24 @@ def test_a_run_whose_clone_fails_leaves_no_scratch_behind(
     assert list(scratches.iterdir()) == []
 
 
+def test_a_run_that_built_and_cloned_leaves_nothing_it_made_behind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _stand_in_source(tmp_path, "print(LINE, flush=True)\n") / STAND_IN_TRACKER
+    scratches = _scratches_in(tmp_path, monkeypatch)
+
+    run = run_fresh_clone(
+        STAND_IN_COMMANDS,
+        source=source,
+        clone_name=CLONE_DIRECTORY,
+        port=_free_port(),
+        deadline_seconds=STAND_IN_DEADLINE_SECONDS,
+    )
+
+    assert any("not still running" in finding for finding in run.findings)
+    assert list(scratches.iterdir()) == []
+
+
 def test_a_page_that_never_answers_does_not_hold_the_run_past_its_deadline(
     tmp_path: Path,
 ) -> None:
@@ -691,14 +709,20 @@ def test_a_clone_changes_nothing_in_the_repository_that_holds_the_product(tmp_pa
     assert _repository_state(source) == before
 
 
-@pytest.mark.parametrize("staged", [False, True], ids=["not staged", "staged, not committed"])
+@pytest.mark.parametrize(
+    "staged",
+    [None, "edited on disk", "staged, then edited again"],
+    ids=["not staged", "staged, not committed", "staged, then edited again on disk"],
+)
 def test_a_tracked_file_edited_on_disk_is_in_the_clone_as_it_is_on_disk(
-    tmp_path: Path, staged: bool
+    tmp_path: Path, staged: str | None
 ) -> None:
     source = _stand_in_repository(tmp_path, {"main.py": "committed"})
-    (source / STAND_IN_TRACKER / "main.py").write_text("edited on disk", encoding="utf-8")
-    if staged:
+    edited = source / STAND_IN_TRACKER / "main.py"
+    if staged is not None:
+        edited.write_text(staged, encoding="utf-8")
         subprocess.run([*GIT_QUIETLY, "-C", str(source), "add", "."], check=True)
+    edited.write_text("edited on disk", encoding="utf-8")
 
     clone = _clone_of(tmp_path, source)
 
