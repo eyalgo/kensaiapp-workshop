@@ -672,3 +672,43 @@ def test_a_clone_changes_nothing_in_the_repository_that_holds_the_product(tmp_pa
     assert " M products/tracker18/main.py" in before[0]
     assert " D products/tracker18/gone.py" in before[0]
     assert _repository_state(source) == before
+
+
+@pytest.mark.parametrize("staged", [False, True], ids=["not staged", "staged, not committed"])
+def test_a_tracked_file_edited_on_disk_is_in_the_clone_as_it_is_on_disk(
+    tmp_path: Path, staged: bool
+) -> None:
+    source = _stand_in_repository(tmp_path, {"main.py": "committed"})
+    (source / STAND_IN_TRACKER / "main.py").write_text("edited on disk", encoding="utf-8")
+    if staged:
+        subprocess.run([*GIT_QUIETLY, "-C", str(source), "add", "."], check=True)
+
+    clone = _clone_of(tmp_path, source)
+
+    assert (clone / STAND_IN_TRACKER / "main.py").read_text(encoding="utf-8") == "edited on disk"
+
+
+@pytest.mark.parametrize("staged", [False, True], ids=["not staged", "staged"])
+def test_a_tracked_file_deleted_on_disk_is_absent_from_the_clone(
+    tmp_path: Path, staged: bool
+) -> None:
+    source = _stand_in_repository(tmp_path, {"main.py": "kept", "gone.py": "gone"})
+    (source / STAND_IN_TRACKER / "gone.py").unlink()
+    if staged:
+        gone = str(STAND_IN_TRACKER / "gone.py")
+        remove = [*GIT_QUIETLY, "-C", str(source), "rm", "--quiet", "--cached", "--", gone]
+        subprocess.run(remove, check=True)
+
+    clone = _clone_of(tmp_path, source)
+
+    assert (clone / STAND_IN_TRACKER / "main.py").is_file()
+    assert not (clone / STAND_IN_TRACKER / "gone.py").exists()
+
+
+def test_the_clone_holds_only_the_product_and_its_own_git_folder(tmp_path: Path) -> None:
+    source = _stand_in_repository(tmp_path, {"main.py": "kept"}, outside={"outside.txt": "outside"})
+
+    clone = _clone_of(tmp_path, source)
+
+    assert sorted(path.name for path in clone.iterdir()) == [".git", "products"]
+    assert [path.name for path in (clone / "products").iterdir()] == ["tracker18"]
