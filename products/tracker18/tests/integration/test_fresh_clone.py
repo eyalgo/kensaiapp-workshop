@@ -44,6 +44,15 @@ READY_PREFIX, READY_SUFFIX = READY_LINE.format(port=main.ADDRESS[1], location="{
     "{location}"
 )
 PRODUCT_DATA_END = ("products", "tracker18", "data")
+PRODUCT_IN_CLONE = Path(*PRODUCT_DATA_END[:-1])
+BUILT_DIRECTORY = "built"
+GIT_QUIETLY = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false"]
+BUILT_IDENTITY = [
+    "-c",
+    "user.name=fresh-clone-test",
+    "-c",
+    "user.email=fresh-clone-test@example.invalid",
+]
 FIRST_RUN_SENTENCE = "There are no projects yet."
 CREATE_FORM = 'action="/projects"'
 PROJECT_LINK = re.compile(r'href="/projects/\d+"')
@@ -173,23 +182,30 @@ class FreshCloneRun:
     group: int | None
 
 
-def _git_output(*arguments: str) -> str:
-    return subprocess.run(
-        ["git", *arguments], capture_output=True, text=True, check=True
-    ).stdout.strip()
-
-
 def _clone(source: Path, scratch: Path, clone_name: str) -> Path:
-    """A clone of the repository that holds `source`, at the commit `source` is on.
+    """A clone of a repository built in the scratch from the product's files as they stand on disk.
 
-    The clone comes from the repository on disk, so nothing is fetched, and it is checked out at
-    the commit read now, so a commit no branch holds is still reached.
+    `source` is the product directory. The files the repository that holds it lists are copied to
+    `products/tracker18/` of a folder of the run's own, so an edit is copied as it is on disk and a
+    file ignored by Git is never copied. That folder is made a Git repository, and its clone is
+    returned. Nothing is written into the repository that holds the product.
     """
-    toplevel = _git_output("-C", str(source), "rev-parse", "--show-toplevel")
-    commit = _git_output("-C", str(source), "rev-parse", "HEAD")
+    listing = subprocess.run(
+        ["git", "-C", str(source), "ls-files", "-z"], capture_output=True, check=True
+    ).stdout.decode()
+    built = scratch / BUILT_DIRECTORY
+    for name in filter(None, listing.split("\0")):
+        if not ((source / name).is_symlink() or (source / name).is_file()):
+            continue  # a deletion that is not staged leaves the file in the index
+        target = built / PRODUCT_IN_CLONE / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / name, target, follow_symlinks=False)
+    subprocess.run([*GIT_QUIETLY, "init", "--quiet", str(built)], check=True)
+    subprocess.run([*GIT_QUIETLY, "-C", str(built), "add", "--force", "--all"], check=True)
+    commit = [*GIT_QUIETLY, *BUILT_IDENTITY, "-C", str(built), "commit", "--quiet", "-m", "built"]
+    subprocess.run(commit, check=True)
     clone = scratch / clone_name
-    subprocess.run(["git", "clone", "--quiet", "--no-checkout", toplevel, str(clone)], check=True)
-    subprocess.run(["git", "-C", str(clone), "checkout", "--quiet", commit], check=True)
+    subprocess.run([*GIT_QUIETLY, "clone", "--quiet", str(built), str(clone)], check=True)
     return clone
 
 
@@ -429,8 +445,7 @@ README_DEADLINE_SECONDS = 600
 STAND_IN_DEADLINE_SECONDS = 4
 STAND_IN_COMMANDS = [f"cd {CLONED_PRODUCT}", START_LINE]
 CLONE_DIRECTORY = "kensaiapp-workshop"
-STAND_IN_TRACKER = Path(*PRODUCT_DATA_END[:-1])
-GIT_QUIETLY = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false"]
+STAND_IN_TRACKER = PRODUCT_IN_CLONE
 STAND_IN_IDENTITY = ["-c", "user.name=stand-in", "-c", "user.email=stand-in@example.invalid"]
 _STAND_IN_HEAD = (
     "import time\nfrom pathlib import Path\n"
