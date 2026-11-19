@@ -20,3 +20,6 @@ What must not be weakened: the product keeps its place at `products/tracker18/` 
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station's reached-when changes what the enforcement command (the fresh-clone test) reports: it now judges the tree on disk, so a dirty tree gets a different verdict than before, and it gains new cases. That is an `nfdr` change whose check decides pass or fail on a different basis. It is full because the request leaves the copying mechanism (how files are enumerated, how the ignore rule is applied) to the design, which clause 2 allows only where every place changed is a test; but clause 6 applies NFDR § 9, and the copying touches the stand-in repository helpers the other cases share, so the lane checks catch what a short path would not.
+
+**Sealed:** 2026-11-19 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
