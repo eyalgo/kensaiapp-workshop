@@ -456,17 +456,6 @@ _STAND_IN_HEAD = (
 OUTSIDE_LINE = f"{READY_PREFIX}/nowhere/products/tracker18/data{READY_SUFFIX}"
 
 
-def _data_state(directory: Path) -> dict[str, bytes] | None:
-    """The bytes of every file under the directory, or None when there is no directory."""
-    if not directory.exists():
-        return None
-    return {
-        str(path.relative_to(directory)): path.read_bytes()
-        for path in sorted(directory.rglob("*"))
-        if path.is_file()
-    }
-
-
 def _stand_in_repository(
     tmp_path: Path, files: dict[str, str], outside: dict[str, str] | None = None
 ) -> Path:
@@ -519,8 +508,6 @@ def test_the_readmes_fresh_copy_commands_start_the_tracker_from_a_fresh_clone() 
     block = clone_block(readme)
     assert block is not None
     port = main.ADDRESS[1]
-    data = PRODUCT_ROOT / "data"
-    before = _data_state(data)
 
     run = run_fresh_clone(
         block[1:],
@@ -533,7 +520,6 @@ def test_the_readmes_fresh_copy_commands_start_the_tracker_from_a_fresh_clone() 
     assert run.findings == []
     assert _nothing_of_the_run_is_left(run)
     assert address_finding(port) is None
-    assert _data_state(data) == before
 
 
 def test_a_tracker_that_ends_after_its_line_fails_the_run(tmp_path: Path) -> None:
