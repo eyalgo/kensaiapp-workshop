@@ -18,3 +18,6 @@ What must not be weakened: the first-line check, the first-run-page check and th
 **Behaviour:** changing
 **Lane:** small
 **Classified because:** the station's reached-when changes what the enforcement command (the fresh-clone test) reports: it stops asserting that `data/` is unchanged, so a rule leaves the check (NFDR `nfdr` category note: a check that gains or loses a rule is a new observable). Small because all six clauses hold: the request gives the exact lines to remove and the greps that show it (1, 2); every place it changes is a test (2); each premise holds on `main`, the three `_data_state` lines at 459, 523 and 536 and the four named tests were read there (3); it builds nothing new (4); it removes a test's read and touches no saved data, its format, timing or credentials (5); NFDR § 9, the one entry governing the file, is carried above (6).
+
+**Sealed:** 2026-11-19 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
