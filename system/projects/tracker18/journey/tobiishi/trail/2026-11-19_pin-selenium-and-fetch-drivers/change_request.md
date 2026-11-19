@@ -15,3 +15,6 @@ Sizing: one capability, setting up the end-to-end suite's dependency and drivers
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station's reached-when adds a new dependency pin and a new command with observable output (`fetch_drivers.py`'s per-browser lines and exit code), which is tooling for the suite (`nfdr`) and a new observable (`changing`); it is full because it adds a new script in an area with no code yet (small-lane clause 4) and leaves the pinned version to be chosen against the lock (clause 2).
+
+**Sealed:** 2026-11-19 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI

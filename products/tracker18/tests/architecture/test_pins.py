@@ -60,17 +60,55 @@ def locked_pairs(lock: dict) -> set[tuple[str, str | None]]:
     }
 
 
-DEV_GROUP_TOOLS = ["mypy", "pytest", "ruff"]
+DEV_GROUP_TOOLS = ["mypy", "pytest", "ruff", "selenium"]
 
 
-def test_the_dev_group_names_exactly_mypy_pytest_and_ruff() -> None:
-    """The dev group holds the three checking tools and nothing else, each pinned with `==`: no
-    browser-driving library, Playwright or Selenium among them. It reads names, not versions, so
-    a later pin move does not have to edit it."""
+def test_the_dev_group_names_exactly_mypy_pytest_ruff_and_selenium() -> None:
+    """The dev group holds the three checking tools and the browser-driving library, and nothing
+    else, each pinned with `==`: a fifth entry, a Playwright pin among them, fails it. It reads
+    names, not versions, so a later pin move does not have to edit it."""
     group = manifest().get("dependency-groups", {}).get("dev", [])
     assert [entry for entry in group if not EXACT.fullmatch(entry)] == []
     names = sorted(normalized(entry.split("==", 1)[0].partition("[")[0]) for entry in group)
     assert names == DEV_GROUP_TOOLS
+
+
+def declared_outside_the_dev_group(document: dict) -> list[str]:
+    """Every requirement the manifest declares that is not an entry of its `dev` group."""
+    remaining = declared_dependencies(document)
+    for entry in document.get("dependency-groups", {}).get("dev", []):
+        if isinstance(entry, str):
+            remaining.remove(entry)
+    return remaining
+
+
+def test_only_the_dev_group_declares_a_dependency() -> None:
+    """The dev group is the manifest's only declaration of a dependency, so no tool or library
+    is named in `[project]`, an extra, another group or `[build-system]` as well."""
+    assert declared_outside_the_dev_group(manifest()) == []
+    planted = {
+        "project": {"dependencies": ["selenium==4.53.0"]},
+        "dependency-groups": {"dev": ["selenium==4.53.0", "pytest==9.1.1"]},
+    }
+    assert declared_outside_the_dev_group(planted) == ["selenium==4.53.0"]
+
+
+PLANTED_ELSEWHERE = [
+    pytest.param(
+        {"project": {"optional-dependencies": {"e2e": ["selenium==4.53.0"]}}}, id="an-extra"
+    ),
+    pytest.param({"dependency-groups": {"lint": ["selenium==4.53.0"]}}, id="another-group"),
+    pytest.param({"build-system": {"requires": ["selenium==4.53.0"]}}, id="build-system-requires"),
+]
+
+
+@pytest.mark.parametrize("planted", PLANTED_ELSEWHERE)
+def test_a_dependency_declared_beside_the_dev_group_is_named(planted: dict) -> None:
+    """An extra, a second group and the build requirements are declarations too, so a library
+    named in any of them as well as in the dev group is found."""
+    groups = {**planted.get("dependency-groups", {}), "dev": ["selenium==4.53.0", "pytest==9.1.1"]}
+    document = {**planted, "dependency-groups": groups}
+    assert declared_outside_the_dev_group(document) == ["selenium==4.53.0"]
 
 
 BEHAVE_FOLDER = ".behave"
