@@ -37,7 +37,9 @@ Needs the slabs and `motion.js` of `tracker18 · nemawashi · 2026-11-17_draw-th
 and the four-browser suite of `tracker18 · nemawashi · 2026-11-17_run-the-suite-in-four-browsers-offline`.
 It is the slice that tests whether input reaches the live page through a view transition, which the SDD's
 § 7 names as what `slab-travel` validates in `first-board`. `tracker18 · nemawashi ·
-2026-11-18_steady-the-timed-run-tests` reshapes the harness's entry that the "covers a move" bar calls.
+2026-11-18_steady-the-timed-run-tests`, retired 2026-11-19, reshaped the harness's entry that the "covers
+a move" bar calls: `main` now takes each measurement as a handed-in input that defaults to the real one,
+so `python3 tests/timed_run.py` runs as written.
 
 ## Out (later / elsewhere)
 

@@ -32,8 +32,9 @@ are on disk. Drawn by the four-document pass, not from a slice: no SDD slice sta
 
 ## Relation to existing work
 
-`tracker18 · nemawashi · 2026-11-18_steady-the-timed-run-tests` also touches the tests layer but a
-different file, `tests/integration/test_timed_run.py`; the two do not overlap.
+`tracker18 · nemawashi · 2026-11-18_steady-the-timed-run-tests`, retired 2026-11-19, worked on the tests
+layer too but in different files, `tests/timed_run.py` and `tests/integration/test_timed_run.py`; the two
+did not overlap.
 
 ## Out (later / elsewhere)
 
