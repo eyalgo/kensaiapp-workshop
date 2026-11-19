@@ -233,6 +233,40 @@ PLANTED_USES = [
         "import fetch_drivers\n",
         id="import-in-a-behave-step-module",
     ),
+    pytest.param(
+        "tests/unit/test_x.py", '__import__("tests.e2e.fetch_drivers")\n', id="dunder-import"
+    ),
+    pytest.param(
+        "tests/unit/test_x.py",
+        "import importlib.machinery\n"
+        'importlib.machinery.SourceFileLoader("m", "tests/e2e/fetch_drivers.py")\n',
+        id="file-loader",
+    ),
+    pytest.param(
+        "tests/unit/test_x.py",
+        'import runpy\nrunpy.run_module("tests.e2e.fetch_drivers")\n',
+        id="runpy-run-module",
+    ),
+    pytest.param(
+        "tests/unit/test_x.py",
+        'import os\nos.execv("/usr/bin/python3", ["python3", "tests/e2e/fetch_drivers.py"])\n',
+        id="os-exec",
+    ),
+    pytest.param(
+        "tests/unit/test_x.py",
+        'import subprocess as sp\nsp.run(["python", "tests/e2e/fetch_drivers.py"])\n',
+        id="subprocess-under-another-name",
+    ),
+    pytest.param(
+        "tests/unit/test_x.py",
+        'from subprocess import run\nrun(["python", "tests/e2e/fetch_drivers.py"])\n',
+        id="subprocess-function-imported-by-name",
+    ),
+    pytest.param(
+        "tests/unit/test_x.py",
+        'from os import system\nsystem("python tests/e2e/fetch_drivers.py")\n',
+        id="os-system-imported-by-name",
+    ),
 ]
 
 
@@ -256,6 +290,21 @@ def test_a_string_naming_the_driver_fetch_outside_a_call_is_no_use(tmp_path: Pat
         'EXPECTED = "uv run python tests/e2e/fetch_drivers.py"\n'
         'assert "fetch_drivers" in EXPECTED\n'
         'print("tests/e2e/fetch_drivers.py")\n',
+    )
+    assert driver_fetch_users(tmp_path) == []
+
+
+def test_a_call_of_a_name_that_is_no_loader_is_no_use(tmp_path: Path) -> None:
+    """A function of the test's own, or one imported from elsewhere, is no loader, whatever it is
+    called and whatever string it is handed."""
+    plant(
+        tmp_path,
+        "tests/integration/test_readme.py",
+        "from tests.helpers import run\n"
+        "def system(line):\n"
+        "    return line\n"
+        'run("tests/e2e/fetch_drivers.py")\n'
+        'system("python tests/e2e/fetch_drivers.py")\n',
     )
     assert driver_fetch_users(tmp_path) == []
 

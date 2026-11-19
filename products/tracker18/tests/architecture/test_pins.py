@@ -93,6 +93,24 @@ def test_only_the_dev_group_declares_a_dependency() -> None:
     assert declared_outside_the_dev_group(planted) == ["selenium==4.53.0"]
 
 
+PLANTED_ELSEWHERE = [
+    pytest.param(
+        {"project": {"optional-dependencies": {"e2e": ["selenium==4.53.0"]}}}, id="an-extra"
+    ),
+    pytest.param({"dependency-groups": {"lint": ["selenium==4.53.0"]}}, id="another-group"),
+    pytest.param({"build-system": {"requires": ["selenium==4.53.0"]}}, id="build-system-requires"),
+]
+
+
+@pytest.mark.parametrize("planted", PLANTED_ELSEWHERE)
+def test_a_dependency_declared_beside_the_dev_group_is_named(planted: dict) -> None:
+    """An extra, a second group and the build requirements are declarations too, so a library
+    named in any of them as well as in the dev group is found."""
+    groups = {**planted.get("dependency-groups", {}), "dev": ["selenium==4.53.0", "pytest==9.1.1"]}
+    document = {**planted, "dependency-groups": groups}
+    assert declared_outside_the_dev_group(document) == ["selenium==4.53.0"]
+
+
 BEHAVE_FOLDER = ".behave"
 MANIFEST_UNREADABLE = "manifest missing or not readable TOML"
 NOTHING_DECLARED = "manifest declares no dependency"
