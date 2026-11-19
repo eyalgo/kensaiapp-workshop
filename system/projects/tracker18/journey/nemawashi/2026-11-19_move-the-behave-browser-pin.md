@@ -32,10 +32,12 @@ this cut re-read the pin, not the build or the vendor's feed. No live seed or st
 
 ## Stations — dynamic checklist
 
-- [ ] measure-now — what Chromium the pin installs today, which Playwright releases ship a newer one, and what the vendor feed says of the build; settles whether moving is possible and whether the owner's exception is wanted instead
-- [ ] move-the-pin — `playwright` in `.behave/pyproject.toml` set to the chosen `==` version, `uv lock --project .behave`, `uv lock --check --project .behave`, `uv audit --locked --project .behave`, `tests/architecture/test_pins.py`, and the scenarios under `.behave/features/` still pass
+- [ ] measure-now — a dated note in the project's `docs/` names the Chromium build `playwright==1.65.1` installs, the lowest Playwright release whose Chromium carries the 2026-11-11 and 2026-11-17 fixes (or says none does), and the vendor-feed lines it rests on; where none does, the owner is asked for the exception and the seed stops here
+- [ ] move-the-pin — `playwright` in `.behave/pyproject.toml` is `==` that release (no longer `1.65.1`) with `.behave/uv.lock` relocked, and `uv lock --check --project .behave`, `uv audit --locked --project .behave`, `tests/architecture/test_pins.py` and the scenarios under `.behave/features/` all pass
 
 ## Relation to existing work
+
+Re-cut by the PM on 2026-11-19, two stations kept. `measure-now`'s bar was an activity and is now a dated note a fresh session can open, with the no-release case named so the exception path has a stopping place (defect 1, defect 6). `move-the-pin`'s bar now requires the pin to differ from `1.65.1`, so it fails today; the `uv` commands, `test_pins.py` and the scenarios pass before the work and are guards beside that check (defect 1).
 
 Needs nothing in the pool. It touches `.behave/` only, which no candidate edits; the four-browser seed
 `tracker18 · nemawashi · 2026-11-17_run-the-suite-in-four-browsers-offline` pins Selenium in the product root's
