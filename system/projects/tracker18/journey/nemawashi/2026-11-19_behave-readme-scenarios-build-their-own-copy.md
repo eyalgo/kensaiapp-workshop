@@ -36,7 +36,9 @@ Named as owed by `tracker18 · nemawashi · 2026-11-18_fresh-clone-test-builds-i
 
 ## Stations — dynamic checklist
 
-- [ ] build-the-copy-from-disk — `clone_repository` builds the repository from the files on disk, every file of the repository at its own path, and clones it into the directory the README's `git clone` names; an uncommitted README edit is what the scenarios type, and a file deleted and not staged is absent from the copy; `grep -n "rev-parse" products/tracker18/.behave/features/readme_copy.py` prints nothing and the module docstring names no commit; `uv run --locked behave` from `products/tracker18/.behave` exits 0
+- [ ] build-the-copy-from-disk — `clone_repository` builds the repository from the index's listing less the listed files missing on disk, every file of the repository that holds the tracker at its own path, and clones it into the directory the README's `git clone` names; a Behave check made to fail today shows an uncommitted README edit is what the scenarios type and an unstaged deletion is absent from the copy; `grep -n "rev-parse" products/tracker18/.behave/features/readme_copy.py` prints nothing and the module docstring names no commit; `uv run --locked behave` from `products/tracker18/.behave` exits 0, the tracker17 scenario included
+
+Route re-cut by the PM, 2026-11-19: one station kept as the cutter proposed it, since the work is one change to one file; its bar now names the index-less-missing-files construction and a check that fails today for the uncommitted edit and the unstaged deletion, because the proposal's bar left both unproven by anything a fresh session could run.
 
 ## Relation to existing work
 
