@@ -12,6 +12,6 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 
 ## Current change — PM view
 
-**Status:** Dropped
+**Status:** Open
 
-`2026-11-19_timing-under-load`, opened from the station `2026-11-19_timing-under-load` (item 2 of the seed `2026-11-18_steady-the-timed-run-tests`): the two timing tests in `products/tracker18/tests/integration/test_timed_run.py` made to hold under a loaded machine, either by moving them to a gate of their own or by keeping them in the suite and making them steady, the Tech Lead's call, written in the design. It is `nfdr` / `changing`. The scope boundary is the one-second limit and what the timed run measures unchanged, no assertion loosened, tracker17's copy untouched, and the harness's measurement seams left as the closed station landed them. It sits inside the product's FDR and the SDD; the docs are all present (SDD, FDR, ADR, NFDR).
+`2026-11-19_behave-browser-build-note`, opened from the station `2026-11-19_measure-now` (item 1 of the seed `2026-11-19_move-the-behave-browser-pin`): one dated note in the project's `docs/` that names the Chromium build `playwright==1.65.1` installs and the lowest Playwright release whose Chromium carries the 2026-11-11 and 2026-11-17 Critical fixes, read from the vendor's feed, or says none does and asks the owner for the QC-40 dated exception. It is `nfdr` / `preserving`. The scope boundary is that the note is the only file added: the pin, `.behave/uv.lock`, the scenarios and every product file stay byte-identical, no browser is installed into the product's main checkout, and the exception is the owner's call, never taken here. Moving the pin is the next station's. It sits inside the product's NFDR (QC-40); the docs are all present (SDD, FDR, ADR, NFDR).
