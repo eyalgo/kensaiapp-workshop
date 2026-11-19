@@ -1,15 +1,18 @@
 """A copy of the repository, and the README's commands typed in it the way a reader types them.
 
 The README is read from the tracker's folder, the one these scenarios sit in. Its command blocks are
-the fenced blocks it holds. The copy is a `git clone` of the repository that holds the tracker's
-folder, at the commit that folder's checkout is on, made in a scratch folder of its own, so a scenario
-fetches nothing over the network and never runs in, reads from or writes to the checkout it was
-started from, its saved data included.
+the fenced blocks it holds. The copy is built from the files on disk: every file the repository that
+holds the tracker's folder lists, each at its own path, except a listed file the disk no longer
+holds. They are copied into a Git repository of their own in a scratch folder, and the copy is a
+`git clone` of that repository. So an edit not yet saved to history is what a scenario types, a
+scenario fetches nothing over the network, and it never runs in, writes to or changes the checkout
+it was started from, its saved data included.
 
-Each block is typed in a terminal of its own: one shell, run in the directory the README says to type
-it in, with nothing to read on standard input and an empty home directory of the scenario's own. Its
-`python3` is the interpreter Behave runs on, Python 3.11 or later, outside any virtual environment.
-The terminal is stopped as a reader stops it, with Ctrl-C sent to everything running in it.
+Each block is typed in a terminal of its own: one shell, run in the directory the README says to
+type it in, with nothing to read on standard input and an empty home directory of the scenario's
+own. Its `python3` is the interpreter Behave runs on, Python 3.11 or later, outside any virtual
+environment. The terminal is stopped as a reader stops it, with Ctrl-C sent to everything running
+in it.
 
 Python's standard library only.
 """
@@ -36,6 +39,21 @@ SECTION_MARK = "## "
 CLONE_COMMAND = ("git", "clone")
 GIT_SUFFIX = ".git"
 COPY_NAME = "copy"
+BUILT_NAME = "built"
+GIT_ENTRY = ".git"
+# The copy's own Git runs with no hooks, no signing and no background upkeep. Upkeep after the one
+# commit packs the loose objects while the clone reads them, which fails the clone now and then.
+GIT_QUIETLY = (
+    "-c",
+    "core.hooksPath=/dev/null",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "gc.auto=0",
+    "-c",
+    "maintenance.auto=false",
+)
+BUILT_IDENTITY = ("-c", "user.name=readme-copy", "-c", "user.email=readme-copy@example.invalid")
 HOME_NAME = "home"
 BIN_NAME = "bin"
 # Variables that name the scenario run's own environment, which a reader's terminal does not carry.
@@ -101,7 +119,8 @@ def section_commands(heading: str) -> list[str]:
 
 
 def last_section_commands() -> tuple[str, list[str]]:
-    """The heading of the README's last level-two section, and that section's first command block."""
+    """The heading of the README's last level-two section, and that section's first command
+    block."""
     sections = _sections(readme_text())
     assert sections, "The README has no level-two section."
     heading, lines = sections[-1]
@@ -110,7 +129,8 @@ def last_section_commands() -> tuple[str, list[str]]:
     return heading, blocks[0]
 
 
-def _git(*arguments: str) -> str:
+def _git_output(*arguments: str) -> str:
+    """What `git <arguments>` wrote, untrimmed; the scenario fails when git does."""
     done = subprocess.run(
         ["git", *arguments],
         stdin=subprocess.DEVNULL,
@@ -120,7 +140,11 @@ def _git(*arguments: str) -> str:
         check=False,
     )
     assert done.returncode == 0, f"git {' '.join(arguments)} failed: {done.stdout}"
-    return done.stdout.strip()
+    return done.stdout
+
+
+def _git(*arguments: str) -> str:
+    return _git_output(*arguments).strip()
 
 
 def _directory_a_clone_makes(address: str) -> str:
@@ -155,14 +179,43 @@ def new_scratch() -> Scratch:
     return Scratch(root=root, home=home, bin=bin_folder)
 
 
+def _repository_root(folder: Path) -> Path:
+    """The top of the Git repository that holds `folder`: the nearest one above it with `.git`."""
+    for candidate in (folder, *folder.parents):
+        if (candidate / GIT_ENTRY).exists():
+            return candidate
+    raise AssertionError(f"{folder} is not inside a Git repository.")
+
+
+def _files_on_disk(repository: Path) -> list[str]:
+    """The paths the repository's index lists, less each one the disk no longer holds. A deletion
+    that is not staged leaves the file in the index, so the listing alone would name it."""
+    listing = _git_output("-C", str(repository), "ls-files", "-z")
+    return [
+        name
+        for name in filter(None, listing.split("\0"))
+        if (repository / name).is_symlink() or (repository / name).is_file()
+    ]
+
+
 def clone_repository(scratch: Scratch, name: str) -> Path:
-    """A `git clone` of the repository that holds the tracker's folder, at the commit its checkout
-    is on, made at `name` inside the scratch folder. Nothing is fetched over the network."""
-    repository = _git("-C", str(TRACKER_FOLDER), "rev-parse", "--show-toplevel")
-    commit = _git("-C", str(TRACKER_FOLDER), "rev-parse", "HEAD")
+    """A `git clone` of the whole repository that holds the tracker's folder, built from its files
+    as they stand on disk and made at `name` inside the scratch folder. Each file the index lists
+    and the disk holds is copied to its own path in a Git repository of its own, which is cloned.
+    So an edit not yet saved to history is in the copy, a file deleted from disk is not, and a file
+    never staged is not copied. Nothing is fetched over the network, and nothing is written to the
+    repository that holds the tracker."""
+    repository = _repository_root(TRACKER_FOLDER)
+    built = scratch.root / BUILT_NAME
+    for path in _files_on_disk(repository):
+        target = built / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(repository / path, target, follow_symlinks=False)
+    _git(*GIT_QUIETLY, "init", "--quiet", str(built))
+    _git(*GIT_QUIETLY, "-C", str(built), "add", "--force", "--all")
+    _git(*GIT_QUIETLY, *BUILT_IDENTITY, "-C", str(built), "commit", "--quiet", "-m", "built")
     copy = scratch.root / name
-    _git("clone", "--quiet", "--no-checkout", repository, str(copy))
-    _git("-C", str(copy), "checkout", "--quiet", commit)
+    _git(*GIT_QUIETLY, "clone", "--quiet", str(built), str(copy))
     return copy
 
 
@@ -171,7 +224,8 @@ def clone_as_the_readme_says(scratch: Scratch, first_command: str) -> Path:
     test into the directory that command would make, in the scratch folder."""
     words = first_command.split()
     assert len(words) == 3 and tuple(words[:2]) == CLONE_COMMAND, (
-        f"The README's first command for a fresh copy is not `git clone <address>`: {first_command!r}"
+        "The README's first command for a fresh copy is not `git clone <address>`: "
+        f"{first_command!r}"
     )
     return clone_repository(scratch, _directory_a_clone_makes(words[2]))
 

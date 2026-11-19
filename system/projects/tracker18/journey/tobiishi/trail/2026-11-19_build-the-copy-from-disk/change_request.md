@@ -26,3 +26,6 @@ What must not be weakened: the copy is still made in the scenario's scratch fold
 **Behaviour:** changing
 **Lane:** small
 **Classified because:** the station's reached-when changes what the enforcement command (`uv run --locked behave`) reports: it gains a check, and the scenarios stop reading history (NFDR `nfdr` category note: a check that gains a rule is a new observable). Small because all six clauses hold: the request gives the construction, the two cases and the greps (1); every place it changes is a test helper or a Behave check, so the check's mechanism is the developer's to settle (2); each premise holds on `main`, the `rev-parse` reads at lines 161 and 162, the two docstrings, and `_clone` at lines 191-214 were read there (3); a Behave check is a test file and builds nothing new (4); it touches no saved data, its format, timing or credentials (5); NFDR § 9, the one entry governing `readme_copy.py`, is carried above: copy from disk, listed-but-missing files skipped, whole repository, never-staged not copied, no network (6).
+
+**Sealed:** 2026-11-19 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
