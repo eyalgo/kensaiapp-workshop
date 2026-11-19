@@ -2,11 +2,12 @@
 
 The README is read from the tracker's folder, the one these scenarios sit in. Its command blocks are
 the fenced blocks it holds. The copy is built from the files on disk: every file the repository that
-holds the tracker's folder lists, each at its own path, except a listed file the disk no longer holds.
-They are copied into a Git repository of their own in a scratch folder, and the copy is a `git clone`
-of that repository, so an edit not yet saved to history is what a scenario types, a scenario fetches
-nothing over the network and never runs in, writes to or changes the checkout it was started from, its
-saved data included.
+holds the tracker's folder lists, each at its own path, except a listed file the disk no longer
+holds. They are copied into a
+Git repository of their own in a scratch folder, and the copy is a `git clone` of that repository.
+So an edit not yet saved to history is what a scenario types, a scenario fetches nothing over the
+network, and it never runs in, writes to or changes the checkout it was started from, its saved data
+included.
 
 Each block is typed in a terminal of its own: one shell, run in the directory the README says to type
 it in, with nothing to read on standard input and an empty home directory of the scenario's own. Its
@@ -40,7 +41,7 @@ GIT_SUFFIX = ".git"
 COPY_NAME = "copy"
 BUILT_NAME = "built"
 GIT_ENTRY = ".git"
-# A copy's own Git runs with no hooks, no signing and a name of its own, whatever the reader's config.
+# The copy's own Git runs with no hooks, no signing and a name of its own, whatever the config.
 GIT_QUIETLY = ("-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false")
 BUILT_IDENTITY = ("-c", "user.name=readme-copy", "-c", "user.email=readme-copy@example.invalid")
 HOME_NAME = "home"
@@ -168,7 +169,7 @@ def new_scratch() -> Scratch:
 
 
 def _repository_root(folder: Path) -> Path:
-    """The top of the Git repository that holds `folder`: the nearest folder above it with a `.git`."""
+    """The top of the Git repository that holds `folder`: the nearest one above it with `.git`."""
     for candidate in (folder, *folder.parents):
         if (candidate / GIT_ENTRY).exists():
             return candidate
@@ -188,10 +189,10 @@ def _files_on_disk(repository: Path) -> list[str]:
 
 def clone_repository(scratch: Scratch, name: str) -> Path:
     """A `git clone` of the whole repository that holds the tracker's folder, built from its files
-    as they stand on disk and made at `name` inside the scratch folder. Each file the index lists and
-    the disk holds is copied to its own path in a Git repository of its own, which is cloned, so an
-    edit not yet saved to history is in the copy, a file deleted from disk is not, and a file never
-    staged is not copied. Nothing is fetched over the network, and nothing is written to the
+    as they stand on disk and made at `name` inside the scratch folder. Each file the index lists
+    and the disk holds is copied to its own path in a Git repository of its own, which is cloned.
+    So an edit not yet saved to history is in the copy, a file deleted from disk is not, and a file
+    never staged is not copied. Nothing is fetched over the network, and nothing is written to the
     repository that holds the tracker."""
     repository = _repository_root(TRACKER_FOLDER)
     built = scratch.root / BUILT_NAME

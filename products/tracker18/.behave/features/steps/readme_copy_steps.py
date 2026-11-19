@@ -1,5 +1,5 @@
-"""Steps that prove how the README scenarios build their copy of the repository (the copy is built from
-the files on disk, not cloned from the last commit).
+"""Steps that prove how the README scenarios build their copy of the repository: from the files on
+disk, not by cloning the last commit.
 
 The scenarios build a throwaway repository of their own in a scratch folder and point `readme_copy`
 at it, so none of them reads from or writes to the checkout they were started from."""
