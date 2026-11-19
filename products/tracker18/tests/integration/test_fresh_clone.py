@@ -195,8 +195,10 @@ def _clone(source: Path, scratch: Path, clone_name: str) -> Path:
     ).stdout.decode()
     built = scratch / BUILT_DIRECTORY
     for name in filter(None, listing.split("\0")):
+        # A deletion that is not staged leaves the file in the index, so the listing alone would
+        # copy a file the disk no longer holds.
         if not ((source / name).is_symlink() or (source / name).is_file()):
-            continue  # a deletion that is not staged leaves the file in the index
+            continue
         target = built / PRODUCT_IN_CLONE / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source / name, target, follow_symlinks=False)
