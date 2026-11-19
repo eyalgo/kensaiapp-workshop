@@ -66,6 +66,6 @@ None.
   says a scenario never runs in, writes to or changes the checkout; building the copy reads the
   checkout's index and files, which the bullet's rule asks for.
 - **If a document has to be written:** none — the bullet drops the sentences above, as it says it will.
-- **Answer:**
+- **Answer:** drop them, and put the rule in the present tense. The bullet drops the four sentences from "**The scenario still clones the commit.**" to "When that change lands, this bullet drops this sentence.", the one naming who changes `readme_copy.py` among them, because it named the owner of a change that has now landed. "So the copy is to be built from the files on disk" becomes "So the copy is built from the files on disk". The rest stays: the one difference from the fresh-clone test's copy, the scenario failing with no `git` or no repository, the commit-time check that does not match `readme_copy.py`, and no § 10 row. The Review Notes and the header lines that record the old read stay as history. Checked against `.behave/features/readme_copy.py` on 2026-11-19: no `rev-parse` and no `HEAD` read; `clone_repository` copies `git ls-files` less the files missing on disk into a repository of its own and clones that. Reasoning in `docs/trail/architecture/self_answer-19.md`.
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
