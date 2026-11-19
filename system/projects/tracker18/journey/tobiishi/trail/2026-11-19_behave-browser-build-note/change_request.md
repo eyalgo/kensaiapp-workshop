@@ -24,3 +24,6 @@ What must not be weakened: the pin, the lock file and the scenarios stay exactly
 **Classified because:** the station's reached-when adds a dated measurement note to the project's docs, driven by NFDR QC-40, and leaves the pin, the lock file and every product file byte-identical; no behaviour the suite pins, public name, or enforcement-command report changes.
 
 ---
+
+**Sealed:** 2026-11-19 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
