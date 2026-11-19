@@ -41,8 +41,18 @@ GIT_SUFFIX = ".git"
 COPY_NAME = "copy"
 BUILT_NAME = "built"
 GIT_ENTRY = ".git"
-# The copy's own Git runs with no hooks, no signing and a name of its own, whatever the config.
-GIT_QUIETLY = ("-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false")
+# The copy's own Git runs with no hooks, no signing and no background upkeep. Upkeep after the one
+# commit packs the loose objects while the clone reads them, which fails the clone now and then.
+GIT_QUIETLY = (
+    "-c",
+    "core.hooksPath=/dev/null",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "gc.auto=0",
+    "-c",
+    "maintenance.auto=false",
+)
 BUILT_IDENTITY = ("-c", "user.name=readme-copy", "-c", "user.email=readme-copy@example.invalid")
 HOME_NAME = "home"
 BIN_NAME = "bin"
