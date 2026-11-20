@@ -63,7 +63,40 @@ None.
   record of how the inputs stood is history and stays.
 - **If overridden:** § 1's bullet is rewritten to what the override says. Nothing in SDD § 2 to § 12
   depends on the bullet's wording.
+- **Confirm or override:** confirm. The redrafted bullet stands as written. Each thing it cites was read
+  on 2026-11-20 and says what the bullet says it says. PRD § Success Metrics, the supported-browsers
+  paragraph, has every automated check pass in each of the three supported browsers at the release
+  current on the day. PRD § UX Notes, *Where people use it*, names Chrome, Firefox and Safari, with
+  Safari where the machine is a Mac. PRD § Out of Scope carries an *Edge* entry. SRS NFR-13 names the
+  same three with the same Mac clause, and NFR-11 and NFR-16 count the browsers NFR-13 names. SRS
+  RN-22 records the narrowing and says Edge is not among them. `ls products/tracker18/docs/*_open_issues.md`
+  lists `fdr_open_issues.md` and this file only, so the pointer the old bullet carried led nowhere.
+  The lead words "in three browsers" stand, with the Mac clause beside them, as the PRD's own version
+  line puts it. Reasoning: `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1.
+
+### 2.2 § 11 R-5 and RN-12 still count four browser legs, and the design has three
+- **Raised by:** CPO — a `companion-self-answer` run, 2026-11-20
+- **Seat:** cto
+- **Drafted into the SDD:** nothing yet; this run may not edit the SDD. The draft the fold writes: § 11
+  R-5's *shows up as* clause reads "the Safari leg failing where the other two pass", and RN-12's last
+  sentence reads "standard in all three browsers", or says in its own words that its count is the
+  record of version 1, as RN-4 says of its own.
+- **Rationale:** Version 4 narrowed the browsers to three (RN-23), and version 5 caught § 1 up (RN-26).
+  Two counts did not move. `SDD.md` line 1354, § 11 R-5, says "the Safari leg failing where the other
+  three pass"; with Chrome, Firefox and Safari there are two other legs. `SDD.md` line 1571, RN-12,
+  says the font check and the outbound check are "standard in all four browsers". Both read
+  2026-11-20. RN-4 and RN-21 carry the old count too, and each says it is the record of an earlier
+  version, so they stand; RN-12 says no such thing, and R-5 is a live risk. § 11 and the review notes
+  are the CTO's by § *Who decides what*, so the item carries that seat. The change is a count catching
+  up, and no design moves.
+- **If overridden:** R-5 keeps naming a fourth leg a reader cannot find, and RN-12 keeps a count the
+  rest of the document contradicts. Nothing else in the document depends on either sentence.
 - **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+> **No producing run wrote this item.** A `companion-self-answer` run raised it on 2026-11-20 while
+> answering item 2.1 in the CPO's seat, having read the SDD whole: two browser counts in the CTO's
+> parts, § 11 R-5 and RN-12, still say four where the design has had three since version 4. The SDD
+> itself was not edited.
 
 ## 3. Cut calls to confirm — where the slicing could reasonably have gone another way
 
