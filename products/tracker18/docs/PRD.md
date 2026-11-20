@@ -2,7 +2,7 @@
 
 **Status:** Settled
 **Owner:** CPO
-**Version:** 3 — the breathing border is on overdue tasks: it starts on the day a task becomes overdue, stops when the task is done or cancelled, and holds still, with the word "Overdue" on the card, while motion is paused or reduced. At 2: the pause control covers every motion that runs past five seconds, the focused text field's beam included; the theme follows the machine's setting until the operator picks one; tracker18 opens at a browser address of its own; the automated checks run in all four supported browsers, and the network-off run also checks the fonts and that nothing loads from outside the machine; where the design system shows a move or a screen tracker17 does not have, tracker18 leaves it out. At 1: tracker17's task tracker kept whole, with a new surface built on the tracker18 design system, a control that pauses motion, and the fonts shipped with the product.
+**Version:** 4 — tracker18 supports three browsers, Chrome, Firefox and, where the machine is a Mac, Safari, and no longer supports Edge; every automated check passes in each of the three. At 3: the breathing border is on overdue tasks: it starts on the day a task becomes overdue, stops when the task is done or cancelled, and holds still, with the word "Overdue" on the card, while motion is paused or reduced. At 2: the pause control covers every motion that runs past five seconds, the focused text field's beam included; the theme follows the machine's setting until the operator picks one; tracker18 opens at a browser address of its own; the automated checks run in all four supported browsers, and the network-off run also checks the fonts and that nothing loads from outside the machine; where the design system shows a move or a screen tracker17 does not have, tracker18 leaves it out. At 1: tracker17's task tracker kept whole, with a new surface built on the tracker18 design system, a control that pauses motion, and the fonts shipped with the product.
 
 This document says what tracker18 is, who it is for, and what counts as done. Paths in it are
 written from the instance root.
@@ -85,10 +85,11 @@ Four bars, the three tracker17 carries and one for the look.
 product is called done, and again on every later release.
 *(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.7)*
 
-Wherever a bar runs an automated check, that check passes in each of the four supported browsers
+Wherever a bar runs an automated check, that check passes in each of the three supported browsers
 (UX Notes), at the release of each that is current on the day the bar is checked. Where a bar is
-the owner's own pass/fail call, the owner may make it in any one of the four.
-*(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.6)*
+the owner's own pass/fail call, the owner may make it in any one of the three.
+*(added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.6; changed
+from four to three — confirmed: `products/tracker18/docs/trail/prd/cycle-4.md` § 4.1)*
 
 - **Works** (Key Use Cases 3–5): the owner runs Key Use Cases 3, 4 and 5 in the browser with no error
   and no wrong result. A right result is the one tracker17's rules give. The full automated suite
@@ -191,9 +192,10 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
   calendar dates in the machine's local day, and every action usable from the keyboard.
   *(confirmed: `products/tracker18/docs/trail/prd/cycle-1.md` § 1.4, § 1.5 and § 1.9)*
 - **Where people use it.** In a desktop browser on the machine it runs on. tracker18 supports the
-  current release of Chrome, Edge, Firefox and Safari on a desktop computer. Safari runs only on a
-  Mac, so Safari is supported where the machine is a Mac.
-  *(the browser list is added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.6)*
+  current release of Chrome, Firefox and Safari on a desktop computer. Safari runs only on a Mac, so
+  Safari is supported where the machine is a Mac.
+  *(the browser list is added — not in the input; confirmed: `products/tracker18/docs/trail/prd/cycle-2.md` § 2.6;
+  Edge removed from it — confirmed: `products/tracker18/docs/trail/prd/cycle-4.md` § 4.1)*
 - **What must stay effortless.** Moving a task to its next status, seeing which tasks are overdue,
   and narrowing a list to what matters now stay effortless, as tracker17 requires. The surface may
   make each of them more visible, and must never make one of them take longer.
@@ -253,6 +255,11 @@ tracker18 adds no feature to those. It adds the following to the product's surfa
 - **tracker17's visual choices.** The tracker18 design system carries none of them, and tracker18
   takes none.
 - **A phone or touch layout.** As with tracker17, there is no commitment to one.
+- **Edge.** tracker18 does not support Edge, and no automated check runs in it. The owner chose to drop
+  Edge if it could not be set up for the automated checks without trouble on an Apple-silicon Mac,
+  and it could not. *(confirmed: `products/tracker18/docs/trail/prd/cycle-4.md` § 4.1; verified:
+  `products/tracker18/docs/adr/0008-drive-chrome-and-firefox-from-published-images-and-safari-on-the-mac-and-drop-edge.md`,
+  its Decision, the Edge item)*
 
 ## Assumptions
 
