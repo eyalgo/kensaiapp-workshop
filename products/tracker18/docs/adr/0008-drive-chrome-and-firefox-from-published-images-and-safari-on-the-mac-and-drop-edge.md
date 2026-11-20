@@ -1,6 +1,6 @@
 # ADR-0008: Drive Chrome and Firefox from images built on the machine, and Safari on the Mac, and drop Edge
 
-**Status:** Proposed — supersedes ADR-0005
+**Status:** Accepted — supersedes ADR-0005
 **Date:** 2026-11-20
 
 ## Context
@@ -33,6 +33,14 @@ moved to 160.0.1 on 2026-11-17. The image project's two stable builds before tha
 and 2026-11-01, about three weeks apart. So how the images are named and kept current decides whether
 NFR-11 can be met at all. The owner's answer settles that: the images are built on the machine
 (`products/tracker18/docs/trail/architecture/cycle-13.md` § 1.1).
+
+A browser started from an image still has to be started through the machine's container runtime, and
+the gate tool runs the suite with an empty home. Measured on 2026-11-20 on the owner's Mac: with an
+empty home, Podman's own client found no machine, and Docker's client reached the runtime only through
+the system socket `/var/run/docker.sock`, which that Mac links to the Podman machine's socket under the
+home folder. With the real home, Docker's chosen context pointed at a runtime that was not running. The
+owner answered how the layer reaches the runtime: option (b), a socket outside the home
+(`products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2).
 
 ## Decision
 
@@ -68,12 +76,15 @@ Python bindings. `selenium` stays pinned in `pyproject.toml`'s `dev` group and l
 - **The tracker is reached at its own address.** A browser in a container opens the tracker at
   `127.0.0.1` and the tracker's port, as an operator's browser does. Nothing in the harness changes the
   tracker's listener or its `Host` check to make it reachable from a container (QC-86).
+- **The runtime is reached through one socket, never through the home.** The harness reaches the
+  container runtime only through the Docker-compatible socket that `DOCKER_HOST` names, or, when
+  `DOCKER_HOST` is not set, `/var/run/docker.sock`. It names no path under the home and reads no
+  runtime client's settings, Docker's contexts and Podman's machine connections included, so the gate
+  tool's empty home needs no change. A machine whose runtime offers no such socket makes one, and the
+  instructions say how. A leg that finds no socket, is refused, or gets no answer fails, naming
+  `DOCKER_HOST` and that step. How the harness speaks to the socket is `development-design`'s.
 - **Linux.** The Chrome and Firefox legs run wherever a container runtime runs Linux images for amd64
   or arm64. There is no Safari leg on Linux.
-
-One point stays open, waiting on the owner (`products/tracker18/docs/architecture_open_issues.md`
-§ 1.2): how the layer reaches the container runtime under the house testing rule and the gate tool's
-empty home. This record stays Proposed until it is answered.
 
 ## Alternatives ruled out
 
@@ -114,6 +125,20 @@ empty home. This record stays Proposed until it is answered.
   an SRS change. C-8 never asked for it: C-8 fixes declared dependencies, and the browsers are not
   declared dependencies (`products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1,
   check 2).
+- **Carry the runtime client's settings across the empty home** (the companion's option (a)). It
+  would reach the runtime the way the operator's own client does, as the driver cache was carried
+  across. It lost to the owner's answer (`products/tracker18/docs/trail/architecture/cycle-14.md`
+  § 1.2). Two costs stood against it: it needs two changes to shared core, the exception and the empty
+  home, where the socket needs one; and on the owner's Mac, Docker's chosen context pointed at a
+  runtime that was not running, so the carried settings would have failed on the machine the gate runs
+  on. Docker's settings file also holds registry credentials beside its context
+  (`products/tracker18/docs/trail/architecture/self_answer-24.md` § 1.2, point 3).
+- **Have the operator start the two browser containers by hand before the suite** (the companion's
+  option (c)). No test would start a process or read the runtime. It lost to the owner's answer. Its
+  cost was that the gate's `Test command:` could not run layer 5 unattended, so a change's seal would
+  not check the browsers. It also needs the house rule widened, because the tests would open WebDriver
+  at containers the machine supplies (`products/tracker18/docs/trail/architecture/self_answer-23.md`
+  § 1.2, point 3).
 - **Run Chromium's image in place of Chrome's** (`selenium/standalone-chromium`). It is published for
   both architectures. It lost because Chromium is not the released Chrome that SRS NFR-11 requires
   (SRS RN-12).
@@ -156,22 +181,30 @@ Harder:
   signature fails to verify stops the build, so nothing unsigned goes into an image. A rebuild while a
   run is under way leaves that run on the old image.
 - **The supported browsers drop to three.** The SRS at version 4, the SDD at version 4 and the FDR at
-  version 3 state the three browsers and the built images. The PRD and the UXD still name Edge, and
-  their narrowing is raised on their own companions, as the ruling says.
+  version 3 state the three browsers and the built images. The PRD at version 4, the UXD at version 3
+  and the finish line say the same.
 - **A way across is needed inside the container.** The browser must open `127.0.0.1` at the tracker's
   port, and the tracker listens on the machine's loopback. Measured on 2026-11-20, neither of
   Selenium's images carries `socat`, `nc` or Python. How the harness carries the forward, and whether
   the image build adds what it needs, is a design for `development-design`, under QC-86.
-- **The house testing rule does not yet cover this.** Its end-to-end exception covers a browser
-  installed on the machine and that browser's driver folder
-  (`<CORE>/doctrine/engineering/testing_doctrine.md` § *A test reads nothing of the machine it runs
-  on*). A test that starts a browser from an image goes through the machine's container runtime, which
-  that exception does not name. The gate tool's empty home makes it worse. Measured on 2026-11-20:
-  with an empty home, Podman's own client found no machine, and Docker's client reached the runtime
-  only through the system socket `/var/run/docker.sock`. With the real home, Docker's chosen context
-  pointed at a runtime that was not running. What answers it is the companion's § 1.2. The image build
-  is not part of that question: it runs at setup, outside the suite, with the operator's own runtime
-  client and home.
+- **The house testing rule has to widen, and that change is shared core's.** Its end-to-end
+  exception covers a browser installed on the machine and that browser's driver folder
+  (`<CORE>/doctrine/engineering/testing_doctrine.md` version 2.12.0, § *A test reads nothing of the
+  machine it runs on*). The owner's answer widens it to a released browser a test starts from an image
+  through the machine's container runtime, at the socket above. That change is raised against shared
+  core, not made by this product, and until the pinned core carries it the Chrome and Firefox legs rest
+  on the owner's answer, not on the rule's text. Its wording has a trap: on the owner's Mac
+  `/var/run/docker.sock` links to a socket under the home folder, so the exception has to cover a
+  socket the test names outside the home, not a socket that lies outside it
+  (`products/tracker18/docs/trail/architecture/self_answer-24.md` § 1.2, point 5). The gate tool's
+  empty home needs no change: it sets `HOME` and drops the `XDG_*` folders, and passes `DOCKER_HOST`
+  through as it stands (`<CORE>/tools/empty_home.py` version 1.2.0, `changes`).
+- **Some machines must make a socket.** Linux with rootless Podman keeps its socket under
+  `XDG_RUNTIME_DIR`, which the empty home drops, so the operator sets `DOCKER_HOST` there. A gate that
+  runs the suite inside a container or a macOS guest has no runtime socket by default, so its Chrome
+  and Firefox legs fail. That does not reach tracker18 today, because its gates run on the owner's Mac
+  (NFDR § 8). The image build is not part of any of this: it runs at setup, outside the suite, with the
+  operator's own runtime client and home.
 - **Safari is unchanged.** Its driver may allow one session at a time and may ask for the
   administrator password (SDD § 11 R-5). Its leg still drives a browser installed on the machine,
   which the exception covers.
@@ -198,8 +231,13 @@ acceptance of an Edge leg on amd64 machines only. Each is a new record.
   build for amd64 and arm64. Selenium's images are one candidate. As read on 2026-11-20 their newest
   stable tags carried Grid 4.52.0, and Docker Hub's manifest lists named amd64 and arm64.
 - **The machine's container runtime**: that it builds and runs Linux images for the machine's own
-  architecture, and that a container can reach the machine's loopback through the runtime's name for
-  the host. On a Mac, both rest on the runtime's own Linux machine and its network forwarding.
+  architecture, that a container can reach the machine's loopback through the runtime's name for the
+  host, and that it answers the Docker Engine API at a socket outside the home. On a Mac, all three
+  rest on the runtime's own Linux machine, its network forwarding, and the system socket it links. On
+  the owner's Mac on 2026-11-20, an empty-home request to `/var/run/docker.sock` was answered by Podman
+  Engine 6.1.3, linux/arm64 (`products/tracker18/docs/trail/architecture/self_answer-24.md`
+  § *Sources re-read*). If a runtime stops offering that API at a socket, the Chrome and Firefox legs
+  stop running there.
 - **Apple's `safaridriver`**, as ADR-0005 states it: `safaridriver --enable` turns it on, and the
   record does not settle whether it allows one session at a time.
 
@@ -219,13 +257,19 @@ come back by a new record.
   § 5.3 and § 7 C-2, C-7 and C-8. `products/tracker18/docs/SDD.md`, Settled at version 4: § 4 RT-4,
   RT-5 and TS-1, § 9 TO-3 and TO-8, § 11 R-4, R-5 and R-10, and SDD RN-4 and RN-23.
   `products/tracker18/docs/fdr.md`, Settled at version 3: R-202, R-203 and PD-9. All three were
-  written from this answer before this record took it, and they agree with it.
+  written from this answer before this record took it, and they agree with it. They were written
+  before the owner answered how the layer reaches the runtime: the SDD's Open Questions still say that
+  question waits on the owner, and the FDR's instructions name no step for making a socket. Folding the
+  answer into them is the CTO's and the Principal PM's.
+- `products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2: the owner's answer, option (b), on
+  how the layer reaches the container runtime. Its reasoning, drafted in the owner's seat and taken by
+  the owner, is `products/tracker18/docs/trail/architecture/self_answer-24.md` § 1.2.
 - ADR-0005, which this supersedes. Its traces stand for what carries over.
 - tracker17's QC-30 and QC-31, carried (`products/tracker17/docs/nfdr.md`; SDD § 4 RT-5, SEC-2): the
   loopback listener and the `Host` check that the way across must leave as they are.
 - `<CORE>/doctrine/engineering/testing_doctrine.md` version 2.12.0, § *A test reads nothing of the
   machine it runs on*, its end-to-end exception; and `<CORE>/tools/empty_home.py` version 1.2.0,
-  `toolchain_dirs`.
+  `toolchain_dirs` and `changes`.
 - The measurements of 2026-11-20, stated under *Context*, *Alternatives ruled out* and
   *Consequences*: this record's own, of the images, Edge and the container's reach, and those in
   `products/tracker18/docs/trail/architecture/self_answer-22.md` § *Sources re-read*, of the vendors'
@@ -236,4 +280,5 @@ come back by a new record.
 
 ## Binds
 
-QC-39, QC-40, QC-74, QC-76, QC-79, QC-80, QC-82, QC-84, QC-86, QC-87, and the § 9 test strategy.
+QC-39, QC-40, QC-74, QC-76, QC-79, QC-80, QC-82, QC-84, QC-86, QC-87, QC-88, and the § 9 test
+strategy.
