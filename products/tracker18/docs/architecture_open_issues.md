@@ -50,7 +50,23 @@
   - **(c) Images tracker18 builds itself.** The product builds its own image from each vendor's
     current Linux package at setup, so the browser is current on the day it is built. Its cost:
     tracker18 then owns a container build, and setup needs the network and minutes of building.
-- **Answer:** <the owner fills this in>
+- **Answer:** (c), with the base pinned. A setup command, run with the network on, builds the Chrome
+  and Firefox images on the machine. Each build starts from a base image named by an exact tag
+  committed in the repository, which C-8 fixes and a change moves. It installs the vendor's current
+  Linux release of the browser from the vendor's signed package repository, with the driver of the
+  same release: Chrome for Testing's chromedriver, and the geckodriver release that supports that
+  Firefox. A build that cannot pair the browser with a matching driver fails and leaves the previous
+  image in place. A run never builds or pulls (QC-76), and a leg whose image is not built fails,
+  naming the build command. The browser is current on the day its image was built: the run names
+  the release each leg drove (QC-82), QC-40's review compares it with the vendor's current release,
+  and the operator re-runs the build to catch up. The browser and its driver stay outside C-8 on
+  NFR-11's own demand for the current release, as the installed browsers did under ADR-0005, so
+  no SRS change is owed. (a) and (b) both leave the Chrome and Firefox legs unable to meet NFR-11
+  for as long as the image project trails. Measured on 2026-11-20, it trails both vendors: its
+  newest stable build, of 2026-11-01, carries Chrome 157 and Firefox 159.0.1, while Chrome Stable
+  has been 158.0.8127.36 and Firefox 160.0.1 since 2026-11-17. This item's text counts two Chrome
+  moves and none for Firefox, so the fold corrects ADR-0008's Consequences and QC-40 with these
+  figures. Reasoning: `products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1.
 
 ### 1.2 How does the end-to-end layer reach the container runtime under the house testing rule and the gate's empty home?
 - **Lands in:** both — ADR-0008 (its Consequences and Dependence), and `nfdr.md` § 9's second
