@@ -1,9 +1,9 @@
 # SDD — tracker18
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CTO — writes every part; the CPO and the CDO decide the parts the lane table names, through `SDD_open_issues.md` items carrying their `Seat:`
-**Version:** 5 — the fourth companion's item 5.1, raised by the PM from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-4.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-4.md` § 5.1). The end-to-end layer reaches the container runtime through one socket and never through the home: the Docker-compatible socket `DOCKER_HOST` names, or else `/var/run/docker.sock`, as the owner answered on 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2) and as ADR-0008 and NFDR QC-88 carry it. § 4 TS-1 states the rule. § 4 RT-4 names the socket as part of the suite's prerequisite and binds the build command to the same socket. § 6 `first-board`'s artifact line names the instructions' step for making a socket, § 9 TO-3 and § 11 R-6 follow, and § 11 gains R-11 for the pinned testing rule that does not yet cover the design. The Open Question on the runtime is closed, and RN-25 says why. The companion's item 2.1 stays open for the CPO: § 1's browser bullet is redrafted against the PRD and the SRS at version 4 and awaits that seat's confirmation (RN-26). So this document is Draft while the companion is on disk (RN-27). At 4: the one item the third companion carried, raised by the Principal Architect from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-3.md` § 5.1). The end-to-end design follows the owner's ruling of 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1) and the architecture companion's § 1.1 answer (`products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1). The supported browsers are Chrome, Firefox and, on a Mac, Safari, and Edge is in no leg and no list. Chrome and Firefox run in containers, from images built on the machine at setup by one command run with the network on. Each build starts from a base image fixed by an exact tag committed in the repository, and installs the vendor's current Linux release of the browser with the driver of the same release (§ 4 RT-4). A run never builds or pulls, and a leg whose image is not built fails naming the build command (§ 4 TS-1). The driver fetch, the driver cache under the home folder, the driver manager's offline switch and the vendors' Linux install pages leave the design, and the Linux bound becomes any container runtime that runs amd64 or arm64 Linux images. § 1, § 2's forces, § 4 MO-5, § 6's command, artifact and *Moves toward* lines, § 9 TO-3 and TO-8, § 11 R-1, R-4, R-6 and R-10 and the Open Questions follow. A new Open Question carries the one point still the owner's, how a test reaches the container runtime. RN-4 and RN-21 take the change, and RN-23 says why. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-24). At 3: the one item the second companion carried, decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1). § 4 RT-3 is restated under its own ID, so its two pointers land in this document: RT-4 for the Linux systems the end-to-end suite runs on, and § 11 R-10 for the Linux risk. RT-4 states the bound: the suite runs on Linux where the browser vendors publish Chrome, Edge and Firefox, and the bound moves on the vendors' schedule, not on a pin. As read on 2026-11-17, that is 64-bit x86 Linux on Ubuntu 18.04 or later, Debian 10 or later, openSUSE 15.5 or later, or Fedora Linux 39 or later. No arm64 Linux is in it, because Microsoft publishes no Edge for Linux arm64. § 6 `first-board`'s artifact line cites this document's RT-3 and RT-4, § 9 TO-3 names the bound's new source, and § 11 gains R-10. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-21, RN-22). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/sdd/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-1.md`). The project card's `Languages:` line takes `Python, JavaScript`, and § 3's units table stands (§ 1.1). The end-to-end layer drives the four released browsers through WebDriver with Selenium (§ 2.1). The harness sets the driver manager's offline mode for its own process, and the driver cache is the machine's, not the copy's. The travel is a cross-document view transition, Firefox shows a fade in its place, and a second press starts the next travel from the landing lane (§ 2.2); `DESIGN.md` at version 4 now states that too. Every behaviour bar and the three arrive-in-steps rules are confirmed (§ 2.3), and the three cut calls keep the cut as drawn (§§ 3.1 to 3.3). One item that round raised in the CTO's seat, § 2.4, is decided here (§ 4 MO-3, MO-4; RN-18). The page being left names the departing slab, or the theme segment, by a mark the script sets at the form's submission, not by focus, because Safari does not focus a button on a click. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-20). At 1: first authoring, from PRD version 3, SRS version 3 and UXD version 2. It keeps tracker17's design whole, as SRS C-5 prefers, and puts a surface layer on it: the design system's tokens and styles in CSS, long motion and moves in CSS, the travel between lanes as a cross-document view transition, and one small script for pointer-driven motion, the entrance's skip and the burst. It cuts the work into eight slices, the first of which proves the surface layer and the four-browser suite on a board of slabs.
-**Inputs read:** PRD Settled (version 4) · SRS Settled (version 4) · UXD Settled (version 3) · SDD open issues (answered round, no Status line; its § 5.1 answered, its § 2.1 unanswered) · SDD trail self-answer report 4 (no Status line) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · project card no Status line (its `Languages:` line reads `Python, JavaScript`) · ADR-0008 Accepted (supersedes ADR-0005; its Decision names the built images and the one socket) · ADR index no Status line (ADR-0001 to ADR-0004 and ADR-0006 to ADR-0008 Accepted, ADR-0005 Superseded) · NFDR Settled (version 18; its header, § 9 and QC-88) · architecture trail cycle 14 § 1.2 (an answered round, no Status line; the owner's answer) · FDR open issues no Status line (its § 3.1 unanswered) · `<CORE>/doctrine/engineering/testing_doctrine.md` version 2.12.0 and `<CORE>/tools/empty_home.py` version 1.2.0 (no Status line; their version lines alone) · the product docs' listing, `tests/e2e/`'s listing and `docs/findings/`' listing, read 2026-11-20 (why, RN-2)
+**Version:** 6 — the fifth companion's two items folded in (`products/tracker18/docs/trail/sdd/cycle-5.md`). Item 2.1 is the CPO's. A `companion-self-answer` run confirmed § 1's browser bullet in that seat, as version 5 redrafted it against the PRD and the SRS at version 4 (the reasoning is in `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1). The bullet's awaiting-the-CPO marker is gone, and RN-26 records the confirmation. Item 2.2 is the CTO's, raised with an empty slot, and this run decides it in that seat. § 11 R-5 now says the Safari leg fails where the other two pass, and RN-12 now says the font check and the outbound check are standard in all three browsers. § 11 R-2 carried the same stale count, which the item did not name, and it now says the Firefox leg joins the two that check the travel (RN-28). No design moves. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-29). At 5: the fourth companion's item 5.1, raised by the PM from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-4.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-4.md` § 5.1). The end-to-end layer reaches the container runtime through one socket and never through the home: the Docker-compatible socket `DOCKER_HOST` names, or else `/var/run/docker.sock`, as the owner answered on 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2) and as ADR-0008 and NFDR QC-88 carry it. § 4 TS-1 states the rule. § 4 RT-4 names the socket as part of the suite's prerequisite and binds the build command to the same socket. § 6 `first-board`'s artifact line names the instructions' step for making a socket, § 9 TO-3 and § 11 R-6 follow, and § 11 gains R-11 for the pinned testing rule that does not yet cover the design. The Open Question on the runtime is closed, and RN-25 says why. The companion's item 2.1 stays open for the CPO: § 1's browser bullet is redrafted against the PRD and the SRS at version 4 and awaits that seat's confirmation (RN-26). So this document is Draft while the companion is on disk (RN-27). At 4: the one item the third companion carried, raised by the Principal Architect from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-3.md` § 5.1). The end-to-end design follows the owner's ruling of 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1) and the architecture companion's § 1.1 answer (`products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1). The supported browsers are Chrome, Firefox and, on a Mac, Safari, and Edge is in no leg and no list. Chrome and Firefox run in containers, from images built on the machine at setup by one command run with the network on. Each build starts from a base image fixed by an exact tag committed in the repository, and installs the vendor's current Linux release of the browser with the driver of the same release (§ 4 RT-4). A run never builds or pulls, and a leg whose image is not built fails naming the build command (§ 4 TS-1). The driver fetch, the driver cache under the home folder, the driver manager's offline switch and the vendors' Linux install pages leave the design, and the Linux bound becomes any container runtime that runs amd64 or arm64 Linux images. § 1, § 2's forces, § 4 MO-5, § 6's command, artifact and *Moves toward* lines, § 9 TO-3 and TO-8, § 11 R-1, R-4, R-6 and R-10 and the Open Questions follow. A new Open Question carries the one point still the owner's, how a test reaches the container runtime. RN-4 and RN-21 take the change, and RN-23 says why. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-24). At 3: the one item the second companion carried, decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1). § 4 RT-3 is restated under its own ID, so its two pointers land in this document: RT-4 for the Linux systems the end-to-end suite runs on, and § 11 R-10 for the Linux risk. RT-4 states the bound: the suite runs on Linux where the browser vendors publish Chrome, Edge and Firefox, and the bound moves on the vendors' schedule, not on a pin. As read on 2026-11-17, that is 64-bit x86 Linux on Ubuntu 18.04 or later, Debian 10 or later, openSUSE 15.5 or later, or Fedora Linux 39 or later. No arm64 Linux is in it, because Microsoft publishes no Edge for Linux arm64. § 6 `first-board`'s artifact line cites this document's RT-3 and RT-4, § 9 TO-3 names the bound's new source, and § 11 gains R-10. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-21, RN-22). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/sdd/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-1.md`). The project card's `Languages:` line takes `Python, JavaScript`, and § 3's units table stands (§ 1.1). The end-to-end layer drives the four released browsers through WebDriver with Selenium (§ 2.1). The harness sets the driver manager's offline mode for its own process, and the driver cache is the machine's, not the copy's. The travel is a cross-document view transition, Firefox shows a fade in its place, and a second press starts the next travel from the landing lane (§ 2.2); `DESIGN.md` at version 4 now states that too. Every behaviour bar and the three arrive-in-steps rules are confirmed (§ 2.3), and the three cut calls keep the cut as drawn (§§ 3.1 to 3.3). One item that round raised in the CTO's seat, § 2.4, is decided here (§ 4 MO-3, MO-4; RN-18). The page being left names the departing slab, or the theme segment, by a mark the script sets at the form's submission, not by focus, because Safari does not focus a button on a click. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-20). At 1: first authoring, from PRD version 3, SRS version 3 and UXD version 2. It keeps tracker17's design whole, as SRS C-5 prefers, and puts a surface layer on it: the design system's tokens and styles in CSS, long motion and moves in CSS, the travel between lanes as a cross-document view transition, and one small script for pointer-driven motion, the entrance's skip and the burst. It cuts the work into eight slices, the first of which proves the surface layer and the four-browser suite on a board of slabs.
+**Inputs read:** PRD Settled (version 4) · SRS Settled (version 4) · UXD Settled (version 3) · SDD open issues (answered round, no Status line; its § 2.1 answered in the CPO's seat, its § 2.2 unanswered and carrying `Seat: cto`) · SDD trail self-answer report 5 (no Status line) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · project card no Status line (its `Languages:` line reads `Python, JavaScript`) · ADR index no Status line (ADR-0001 to ADR-0004 and ADR-0006 to ADR-0008 Accepted, ADR-0005 Superseded; each record's header) · NFDR Settled (version 18; its header and its headings) · the product docs' listing and `trail/sdd/`'s listing, read 2026-11-20 (why, RN-2)
 
 > The SDD is the technical **how**, and it ends in a **cut**. It states the architecture the rest of
 > the system builds against — derived from the PRD (the *what and why*), the SRS (the system-level
@@ -54,10 +54,11 @@ downstream after the owner's answer of 2026-11-20 on how the end-to-end layer re
 runtime, and the same kind of run decided it in the CTO's seat. Its reasoning is in
 `products/tracker18/docs/trail/sdd/self_answer-4.md` § 5.1. A statement marked
 *(decided by the CTO; why, RN-n)* is a call inside the CTO's own part that the inputs leave open,
-and the named Review Note says why it reads as it does. A statement marked *(awaiting the CPO:
-`products/tracker18/docs/SDD_open_issues.md` § 2.1)* is the CTO's draft of a part the CPO decides,
-and it is not settled until that seat answers. One such statement stands, in § 1. So the companion,
-`SDD_open_issues.md`, is on disk beside this document, and this document is Draft (RN-27). Its
+and the named Review Note says why it reads as it does. A statement marked *(confirmed:
+`products/tracker18/docs/trail/sdd/cycle-5.md` § 2.1)* is the CTO's draft of a part the CPO decides,
+which a `companion-self-answer` run confirmed in the CPO's seat in that item of that file. Its
+reasoning is in `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1. No statement awaits a
+seat, so no companion is on disk beside this document, and this document is Settled (RN-29). Its
 absence is the done signal, as it was at versions 2, 3 and 4 (RN-20, RN-22, RN-24).
 
 ## Who decides what
@@ -150,7 +151,7 @@ Five things were fixed before any choice below was made, and each bounds the des
   release of Chrome, Firefox and Safari, with Safari where the machine is a Mac (PRD § Success
   Metrics, the supported-browsers paragraph; SRS NFR-11, NFR-13, NFR-16). The PRD at version 4 and
   the SRS at version 4 name those three, and Edge is in neither (PRD § Out of Scope, Edge; SRS
-  RN-22). *(awaiting the CPO: `products/tracker18/docs/SDD_open_issues.md` § 2.1; why, RN-26)*
+  RN-22). *(confirmed: `products/tracker18/docs/trail/sdd/cycle-5.md` § 2.1; why, RN-26)*
 - **The design system sets the look and the motion, and the instance's limits hold over it.** Where
   the design system shows a move or a screen tracker17 does not have, tracker18 leaves it out (SRS
   C-9, FR-46). Every limit in `system/experience/visual_restrictions.md` and
@@ -1335,7 +1336,7 @@ one of its seeds without one.
 - **R-2: Firefox ships cross-document view transitions with timing or capture rules that differ
   from Chrome's and Safari's.** — *shows up as* `slab-travel`'s travel tests failing in a new
   Firefox release that drew nothing before. — *response* nothing in the design moves; the Firefox
-  leg joins the three that check the travel, and a difference in how it draws is a `DESIGN` item.
+  leg joins the two that check the travel, and a difference in how it draws is a `DESIGN` item.
 - **R-3: A board of 1,000 slabs on the 3D stage misses the one-second bar in one browser.** Each
   slab carries its own 3D transform and thickness shadows. — *shows up as* `first-board`'s 1,000-task
   load test exceeding 1 second in any browser. — *response* the slab's thickness and depth are drawn
@@ -1351,7 +1352,7 @@ one of its seeds without one.
   driver could not be read on 2026-11-17, and Selenium's confirms the enable step and nothing more
   (§ 4 RT-4). Safari does not focus a button on a click, which is why the departing mark is set at
   the press and not read from focus (§ 4 MO-4; RN-18). It draws `backdrop-filter` and
-  `preserve-3d` with its own rules. — *shows up as* the Safari leg failing where the other three pass, on a test that
+  `preserve-3d` with its own rules. — *shows up as* the Safari leg failing where the other two pass, on a test that
   passes by hand in Safari. — *response* the harness runs Safari's leg alone and in order, and a
   drawing difference falls under SRS NFR-16: the reduced-motion form of that move in Safari, as an
   item on `DESIGN`'s companion.
@@ -1478,7 +1479,15 @@ this section's.
   versions 4, 4 and 3, because the companion's item 2.1 says § 1's bullet lags them. It did not open
   Docker's or Podman's documentation: TS-1's reading of them is the answering run's, of 2026-11-20,
   cited as such. It did not open DESIGN, CONTENT, the two limit files, the design system or
-  tracker17's documents: no answer touched what this document derived from them. *(re: the header,
+  tracker17's documents: no answer touched what this document derived from them. Version 6 opened
+  the fifth companion and its self-answer report 5, to read the round's two items. It opened the ADR
+  index with each record's header, and the NFDR's header and headings, because the skill's list
+  names them, and the listing of `trail/sdd/`, for the cycle number. It opened the PRD, the SRS and the
+  UXD whole, at versions 4, 4 and 3, as the skill's list requires. It did not open the architecture
+  trail, the FDR companion, the two shared-core files, `tests/e2e/` or `docs/findings/`: no item of
+  this round touched what version 5 derived from them. It did not open DESIGN, CONTENT, the two
+  limit files, the design system or tracker17's documents: no item touched what this document
+  derived from them. *(re: the header,
   § 2, § 3, § 4)*
 - **RN-3:** *(CTO)* *(changed)* tracker18 runs one script in every page, where tracker17's SDD § 4
   EX-2 and § 9 TO-2 ran none — *because* three things the UXD and the design language require cannot
@@ -1568,8 +1577,8 @@ this section's.
   one end-to-end routine in every browser — *because* the SRS's second open question asks the UXD to
   name the screens and the tests to enumerate them, and UXD § 6 names them. The font check reads
   the browser's font set and each element's computed stack, and the outbound check reads the
-  browser's resource timing entries, because both are standard in all four browsers where a
-  browser-specific inspection is not. *(re: § 4 TS-7; source: SRS § Open Questions, AC-11, AC-23,
+  browser's resource timing entries, because both are standard in all three browsers where a
+  browser-specific inspection is not. The count read four until version 6 (RN-28). *(re: § 4 TS-7; source: SRS § Open Questions, AC-11, AC-23,
   AC-28; UXD § 6)*
 - **RN-13:** *(CTO)* *(added)* § 4's experience conditions and every behaviour bar in § 6 are the
   CTO's draft of the CDO's clauses — *because* the UXD describes each screen finished and says
@@ -1752,11 +1761,15 @@ this section's.
   Notes, "Where people use it"; § Out of Scope, "Edge"). And `PRD_open_issues.md` is folded and
   gone, so the bullet's pointer led nowhere: `ls products/tracker18/docs/*_open_issues.md` listed
   `fdr_open_issues.md` and `SDD_open_issues.md` only, read 2026-11-20. § 1 is the CPO's by § *Who
-  decides what*, so the redraft is this seat's best-effort text, and it awaits that seat's
-  confirmation on `products/tracker18/docs/SDD_open_issues.md` § 2.1. A `companion-self-answer` run
-  raised that item on 2026-11-20 (`products/tracker18/docs/trail/sdd/self_answer-4.md` § Raised on
-  this document). Nothing in § 2 to § 12 depends on the bullet's wording. RN-23's dated record of
-  how the inputs stood is history and stays. *(re: § 1; source: PRD § Success Metrics, the
+  decides what*, so the redraft was this seat's best-effort text, and at version 5 it awaited that
+  seat's confirmation on the companion's item 2.1. A `companion-self-answer` run raised that item on
+  2026-11-20 (`products/tracker18/docs/trail/sdd/self_answer-4.md` § Raised on this document). The
+  same kind of run confirmed the bullet in the CPO's seat on the same day, as written, having read
+  each thing it cites (`products/tracker18/docs/trail/sdd/cycle-5.md` § 2.1; the reasoning is in
+  `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1). Version 6 folds the confirmation: the
+  bullet's words are unchanged, and its awaiting-the-CPO marker is replaced by the confirmed marker.
+  Nothing in § 2 to § 12 depends on the bullet's wording. RN-23's dated record of how the inputs
+  stood is history and stays. *(re: § 1; source: PRD § Success Metrics, the
   supported-browsers paragraph; SRS NFR-11, NFR-13, NFR-16, RN-22)*
 - **RN-27:** *(CTO)* *(added)* Version 5 folds the fourth companion's answered item and keeps the
   companion on disk with one item, so this document is Draft — *because* item 5.1 was answered and
@@ -1764,7 +1777,42 @@ this section's.
   answers. The answered companion is kept whole at `products/tracker18/docs/trail/sdd/cycle-4.md`.
   The PM opened that companion in a `shukuba-refine` run of 2026-11-20, not a run of this skill,
   and this run rewrites it to the companion template with item 2.1 alone. Settled returns when that
-  item is answered and the companion is removed. *(re: the header)*
+  item is answered and the companion is removed, and version 6 is that return (RN-28, RN-29).
+  *(re: the header)*
+- **RN-28:** *(CTO)* *(changed)* Three browser counts move to three browsers — *because* version 4
+  narrowed the browsers to three (RN-23) and these counts did not move with it. § 11 R-5 now says
+  the Safari leg fails where the other two pass. § 11 R-2 now says the Firefox leg joins the two
+  that check the travel. RN-12 now says the font check and the outbound check are standard in all
+  three browsers. A `companion-self-answer` run found two of them on 2026-11-20 while answering item
+  2.1 in the CPO's seat. It measured them with
+  `grep -n -E 'all four|other three' products/tracker18/docs/SDD.md`, which printed R-5's line and
+  RN-12's. It raised them as the fifth companion's item 2.2 in the CTO's seat, with an empty slot
+  (`products/tracker18/docs/trail/sdd/cycle-5.md` § 2.2;
+  `products/tracker18/docs/trail/sdd/self_answer-5.md` § Raised on this document). This run decides
+  the item as the seat it names. § 11 and the review notes are the CTO's by § *Who decides what*, the
+  change is a count catching up with a call the owner already made, and no design moves. The third
+  count, R-2's, the item did not name, and its search did not reach: R-2 said the Firefox leg "joins
+  the three that check the travel". Those three were Chrome, Edge and Safari, the browsers other than
+  Firefox that draw a view transition, and they are now Chrome and Safari, as § 11 R-1 already says.
+  This run found it while reading § 11 for the item, and fixes it in the same place. The standing
+  rule is that a small defect found while walking is fixed where it stands
+  (`<CORE>/doctrine/governance/found_while_walking.md` § The rule, clause 1). RN-12 keeps a live
+  count rather than marking it the record of version 1. Its reason, that both checks use interfaces
+  every supported browser carries, holds for three browsers as it did for four. RN-4 and RN-21 keep
+  their counts of four, because each says in its own words that it records an earlier version. Every
+  other present-tense browser count in this document already read three, checked 2026-11-20 with
+  `grep -n -E '\bfour\b|other three|all three' products/tracker18/docs/SDD.md`. *(re: § 11 R-2,
+  R-5; RN-12; source: `products/tracker18/docs/trail/sdd/cycle-5.md` § 2.2;
+  `products/tracker18/docs/trail/sdd/self_answer-5.md` § Raised on this document)*
+- **RN-29:** *(CTO)* *(added)* Version 6 folds the fifth companion, cycle-5, and removes it, and
+  this document returns to Settled — *because* nothing in it is left for the owner. Its item 2.1 was
+  answered in the CPO's seat (RN-26), its item 2.2 was decided in the CTO's seat (RN-28), and
+  nothing else was raised. The answered
+  companion is kept whole at `products/tracker18/docs/trail/sdd/cycle-5.md`, as intake read it, so
+  item 2.2's slot there is still at its placeholder. The decision on that item is RN-28's, as
+  version 2 decided cycle-1 § 2.4 in RN-18 rather than in a slot. The PM opened the fourth
+  companion in a `shukuba-refine` run (RN-27), and the fifth is version 5's rewrite of it, so the
+  two cycles share one origin. *(re: the header; RN-27)*
 
 ---
 
