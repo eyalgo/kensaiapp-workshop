@@ -2,6 +2,7 @@
 
 **Status:** Proposed. The owner has not ratified this document as a whole.
 **Written:** 2026-11-19, from a design session between the owner and Claude.
+**Changed:** 2026-11-20, for the owner's ruling that the app reaches KensaiApp through an MCP server.
 **Read by:** the project-setup interview, and the writers of the two documents that follow it.
 
 This brief is source material for a new project in this instance: the KensaiApp management app.
@@ -17,7 +18,8 @@ states no colour, no typeface and no shape.
 
 Every claim in this brief is one of three kinds.
 
-- **The owner's words.** A quoted line is the owner's, from the session of 2026-11-19. It is decided.
+- **The owner's words.** A quoted line is the owner's, from the session of 2026-11-19 unless the
+  line gives another date. It is decided.
 - **A fact.** It names the file where it was checked, and the date.
 - **Proposed.** The session suggested it, and no owner ruling stands behind it yet. Each one is
   marked *proposed*.
@@ -140,12 +142,16 @@ the first: a Rust core, a web surface, and a Tauri shell around both. Tauri is a
 a web surface in a native window with a Rust back end.
 
 One thing follows from that choice. KensaiApp's reader of the journey is a Python program,
-`<CORE>/tools/journey_status.py`. A Rust core cannot import it. So the app must run it as a
-separate program and read its result as data.
+`<CORE>/tools/journey_status.py`. A Rust core cannot import it. So the app needs another way to
+read the journey and to start a move.
 
-*Proposed*: the app treats the shared core as an outside interface. It reads the journey through
-that one program and starts moves through the launchers under `<CORE>/launchers/`. It holds no
-second copy of the journey's rules.
+The owner ruled on that way on 2026-11-20. The owner's words: "I liked the MCP idea." And: "the MCP
+will replace needs 2-4." MCP is the Model Context Protocol. An MCP server offers named tools that
+another program can call.
+
+So the app must reach KensaiApp only through KensaiApp's MCP server. It must not run the journey's
+reader or a launcher by itself, and it holds no second copy of the journey's rules. The server does
+not exist yet. The section *What the app needs from the shared core* says what it must give.
 
 ## Only the PRD and the finish line are written first
 
@@ -176,7 +182,7 @@ records. *Proposed*, as where each decision in this brief belongs:
 | The plain words on the surface | PRD, then FDR |
 | Rust core, web surface, Tauri shell | ADR |
 | The app never writes in a journey folder, and sends intents | ADR |
-| The journey is read by running the shared core's reader | ADR |
+| The app reaches KensaiApp only through its MCP server | ADR |
 | How soon a change on disk appears | NFDR |
 | Motion can be paused, and reduced motion is honoured | NFDR |
 | The app runs on the owner's machine with no account and no database | NFDR |
@@ -194,19 +200,10 @@ that leaves for later:
 ## What the app needs from the shared core
 
 The shared core is the set of tools and rules every KensaiApp instance reads. This instance reads
-it from KensaiApp's development instance (`kensaiapp.md` § *What this is about*). *Proposed*: the
-app needs four things there, and each is work for that instance, not for this project. The owner
-raised the fourth.
+it from KensaiApp's development instance (`kensaiapp.md` § *What this is about*). The app needs two
+things there. Each is work for that instance, not for this project.
 
-1. **The journey as data, with names.** On 2026-11-19 the session ran `scan()` in
-   `<CORE>/tools/journey_status.py`. It returned counts: how many stations a seed has, how many
-   entries a trail holds. The project view needs the items themselves: each station on a seed's
-   list, each trail entry by name, the open station's reached-when, and each item's path.
-2. **A way to follow a running change.** The project view shows which step a change is on. The app
-   needs a stated way to read that while the chain runs.
-3. **A stated surface for the launchers.** The app depends on what each launcher takes and on what
-   each stop is called. A change to either breaks the app, so both need a test that goes red first.
-4. **A chain that walks the foundation step alone, from the inputs this project has.** The owner's
+1. **A chain that walks the foundation step alone, from the inputs this project has.** The owner's
    words: "There is one more gap in the core. We may need to bring back `product-foundation`, which
    runs on FDR and Architecture." The owner added: "I meant that the gap is that we'll need to
    bring that chain back." A chain is a program that walks a fixed list of documents in order.
@@ -229,6 +226,19 @@ raised the fourth.
    So the owner's plan stops after the finish line until this gap is closed. *Proposed*, and
    confirmed by the owner on 2026-11-19 with "exactly": with no design document to derive from, the
    Principal Architect role proposes the architecture decisions and the owner confirms them.
+2. **An MCP server for KensaiApp.** Before the ruling of 2026-11-20, this section listed three
+   separate needs. They were the journey as data with names, a way to follow a running change, and
+   a stated surface for the launchers. The owner's words replace all three with the server: "the
+   MCP will replace needs 2-4." The development instance records the proposal for the server in
+   its `docs/findings/2026-11-20_task-master-drives-its-tasks-through-an-mcp-server-and-kensaiapp-has-none.md`.
+   What the three needs asked for is now what the server must give the app.
+   - **The journey with names, not counts.** On 2026-11-19 the session ran `scan()` in
+     `<CORE>/tools/journey_status.py`. It returned counts: how many stations a seed has, how many
+     entries a trail holds. The project view needs each station on a seed's list, each trail entry
+     by name, the open station's reached-when, and each item's path.
+   - **The step a running change is on.** The project view shows it while the chain runs.
+   - **Every journey move, as a tool the app can call.** *Proposed*: a tool that asks for a move
+     hands it to the skill or the launcher that owns it, and returns at once.
 
 ## The view must hold for small and large projects
 
