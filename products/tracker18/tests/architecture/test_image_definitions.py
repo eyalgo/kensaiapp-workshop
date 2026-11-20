@@ -1,5 +1,5 @@
-"""Layer-6 checks on the product's image build definitions: the forbidden steps, the base tags and the
-image-name line.
+"""Layer-6 checks on the product's image build definitions: the forbidden steps, the base tags
+and the image-name line.
 
 Checks SRS NFR-11 (the end-to-end run needs a browser driver for each of the four browsers),
 acceptance criterion AC-2 (the suite's end-to-end layer), constraint C-8 and constraint C-2. NFDR
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -104,7 +105,7 @@ def definitions(root: Path = PRODUCT_ROOT) -> list[Path]:
 
 
 def heredoc_terminators(text: str) -> list[tuple[str, bool]]:
-    """Each heredoc word an instruction line opens, with whether leading tabs may precede its end."""
+    """Each heredoc word an instruction line opens, and whether tabs may precede its end."""
     return [
         (quoted_double or quoted_single or bare, dash == "-")
         for dash, quoted_double, quoted_single, bare in HEREDOC_MARK.findall(text)
@@ -338,7 +339,8 @@ PLANTED_FORBIDDEN_STEPS = [
         id="trusted-alone",
     ),
     pytest.param(
-        'RUN echo "deb [arch=arm64 trusted=yes] https://dl.google.com/linux/chrome/deb/ stable main"'
+        'RUN echo "deb [arch=arm64 trusted=yes] https://dl.google.com/linux/chrome/deb/ '
+        'stable main"'
         " > /etc/apt/sources.list.d/c.list\n",
         id="trusted-among-options",
     ),
@@ -387,7 +389,10 @@ def test_a_forbidden_flag_on_a_comment_line_is_no_finding(tmp_path: Path) -> Non
 def test_a_forbidden_flag_on_a_comment_line_inside_a_continuation_is_dropped(
     tmp_path: Path,
 ) -> None:
-    source = "FROM debian:13.7\nRUN apt-get update && \\\n    # --insecure\n    apt-get install -y curl\n"
+    source = (
+        "FROM debian:13.7\nRUN apt-get update && \\\n"
+        "    # --insecure\n    apt-get install -y curl\n"
+    )
     assert forbidden_steps(planted(tmp_path, source)) == []
 
 
@@ -481,7 +486,9 @@ PLANTED_BAD_IMAGE_NAMES = [
     pytest.param("# tracker18-image: tracker18-chrome\nFROM debian:13.7\n", id="no-tag"),
     pytest.param("FROM debian:13.7\n", id="no-name-line"),
     pytest.param(
-        "# tracker18-image: tracker18-a:e2e\n# tracker18-image: tracker18-b:e2e\nFROM debian:13.7\n",
+        "# tracker18-image: tracker18-a:e2e\n"
+        "# tracker18-image: tracker18-b:e2e\n"
+        "FROM debian:13.7\n",
         id="two-name-lines",
     ),
 ]
@@ -500,7 +507,9 @@ def test_a_planted_good_image_name_passes(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("check", [forbidden_steps, refused_from_lines, image_name_findings])
-def test_a_tree_with_no_definition_fails_each_check(tmp_path: Path, check) -> None:  # type: ignore[no-untyped-def]
+def test_a_tree_with_no_definition_fails_each_check(
+    tmp_path: Path, check: Callable[[Path], list[str]]
+) -> None:
     plant(tmp_path, "images/notes.txt", "no definition here\n")
     with pytest.raises(NoDefinition):
         check(tmp_path)
