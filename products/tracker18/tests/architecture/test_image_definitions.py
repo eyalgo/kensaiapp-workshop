@@ -320,7 +320,16 @@ def test_the_finder_reads_each_definition_name_form(tmp_path: Path) -> None:
 
 def test_the_finder_skips_the_folders_it_is_told_to_skip(tmp_path: Path) -> None:
     plant(tmp_path, "images/Dockerfile", "FROM debian:13.7\n")
-    for skipped in (".venv", ".behave/.venv", ".git", "tests/__pycache__"):
+    skipped_folders = (
+        ".venv",
+        ".behave/.venv",
+        ".git",
+        "tests/__pycache__",
+        "tests/.mypy_cache",
+        "tests/.ruff_cache",
+        "tests/.pytest_cache",
+    )
+    for skipped in skipped_folders:
         plant(tmp_path, f"{skipped}/Dockerfile", "FROM debian:latest\n")
     assert [path.as_posix() for path in definitions(tmp_path)] == ["images/Dockerfile"]
 
@@ -350,6 +359,17 @@ PLANTED_FORBIDDEN_STEPS = [
     ),
     pytest.param("RUN curl -k https://example.invalid/x\n", id="curl-k"),
     pytest.param("RUN curl -fsSLk https://example.invalid/x\n", id="curl-cluster-with-k"),
+    pytest.param(
+        "RUN curl -fsSL \\\n    -k https://example.invalid/x\n", id="curl-k-on-a-continuation-line"
+    ),
+    pytest.param(
+        'RUN curl -fsSL "https://example.invalid/x?a=1&b=2" -k -o /x\n',
+        id="curl-k-after-an-ampersand-in-its-url",
+    ),
+    pytest.param(
+        "RUN <<EOF\ncurl -fsSL \\\n  -k https://example.invalid/x\nEOF\n",
+        id="curl-k-on-a-continued-line-of-a-heredoc-body",
+    ),
     pytest.param(
         "RUN apt-get install --allow-unauthenticated chromium\n", id="example-allow-unauthenticated"
     ),
@@ -418,6 +438,12 @@ def test_a_k_option_on_another_command_is_no_curl_k(tmp_path: Path) -> None:
     assert forbidden_steps(planted(tmp_path, source)) == []
 
 
+def test_a_k_option_on_the_next_line_of_a_heredoc_body_is_no_curl_k(tmp_path: Path) -> None:
+    """A line of a heredoc body is a command of its own, so `-k` there is not curl's."""
+    source = "FROM debian:13.7\nRUN <<EOF\ncurl -fsSL https://example.invalid/x\ntar -xzk\nEOF\n"
+    assert forbidden_steps(planted(tmp_path, source)) == []
+
+
 def test_a_long_option_holding_k_is_no_curl_k(tmp_path: Path) -> None:
     source = "FROM debian:13.7\nRUN curl --keepalive-time 5 https://example.invalid/x\n"
     assert forbidden_steps(planted(tmp_path, source)) == []
@@ -440,7 +466,10 @@ PLANTED_REFUSED_FROM_LINES = [
     pytest.param("FROM ${BASE}\n", id="braced-argument"),
     pytest.param("ARG BASE=debian:13.7-slim\nFROM ${BASE}\n", id="argument-with-a-default"),
     pytest.param("FROM $BASE\n", id="bare-argument"),
+    pytest.param("FROM debian:${TAG}\n", id="argument-in-the-tag"),
+    pytest.param("FROM ${REGISTRY}/debian:13.7\n", id="argument-before-a-written-tag"),
     pytest.param("FROM debian@sha256:" + "a" * 64 + "\n", id="digest-with-no-tag"),
+    pytest.param("FROM debian:latest@sha256:" + "a" * 64 + "\n", id="moving-tag-with-a-digest"),
     pytest.param("FROM localhost:5000/debian\n", id="port-colon-is-no-tag"),
     pytest.param("from debian:latest\n", id="lower-case-keyword"),
     pytest.param("FROM debian:testing\n", id="added-testing"),
@@ -454,10 +483,10 @@ PLANTED_REFUSED_FROM_LINES = [
 
 @pytest.mark.parametrize("source", PLANTED_REFUSED_FROM_LINES)
 def test_a_planted_refused_from_line_is_found(tmp_path: Path, source: str) -> None:
-    """Each finding names the definition and the line."""
+    """Each finding names the definition and the line; the refused `FROM` is each source's last."""
     findings = refused_from_lines(planted(tmp_path, source))
     assert len(findings) == 1
-    assert findings[0].startswith("images/x/Dockerfile:")
+    assert findings[0].startswith(f"images/x/Dockerfile:{source.count(chr(10))}:")
 
 
 PLANTED_UNREFUSED_FROM_LINES = [
@@ -491,6 +520,16 @@ PLANTED_BAD_IMAGE_NAMES = [
         "FROM debian:13.7\n",
         id="two-name-lines",
     ),
+    pytest.param(
+        "#tracker18-image: tracker18-chrome:e2e\nFROM debian:13.7\n", id="no-space-after-the-hash"
+    ),
+    pytest.param(
+        "#  tracker18-image: tracker18-chrome:e2e\nFROM debian:13.7\n",
+        id="two-spaces-after-the-hash",
+    ),
+    pytest.param(
+        "  # tracker18-image: tracker18-chrome:e2e\nFROM debian:13.7\n", id="indented-name-line"
+    ),
 ]
 
 
@@ -501,8 +540,18 @@ def test_a_planted_bad_image_name_is_found(tmp_path: Path, source: str) -> None:
     assert all(finding.startswith("images/x/Dockerfile:") for finding in findings)
 
 
-def test_a_planted_good_image_name_passes(tmp_path: Path) -> None:
-    source = "# tracker18-image: tracker18-chrome:e2e\nFROM debian:13.7\n"
+@pytest.mark.parametrize(
+    "line",
+    [
+        pytest.param("# tracker18-image: tracker18-chrome:e2e", id="one-space"),
+        pytest.param("# tracker18-image:tracker18-chrome:e2e", id="no-space-after-the-colon"),
+        pytest.param("# tracker18-image:   tracker18-chrome:e2e  ", id="spaces-around-the-name"),
+    ],
+)
+def test_a_planted_good_image_name_passes(tmp_path: Path, line: str) -> None:
+    """The line starts `# tracker18-image:`, as the build command reads it, with any spacing after
+    the colon."""
+    source = f"{line}\nFROM debian:13.7\n"
     assert image_name_findings(planted(tmp_path, source)) == []
 
 
