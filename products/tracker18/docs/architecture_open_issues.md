@@ -20,7 +20,71 @@
 
 ## 1. Open issues — questions with no answer yet
 
-None.
+### 1.1 How are the Chrome and Firefox images named, and how do they stay current?
+- **Lands in:** both — `adr/0008-drive-chrome-and-firefox-from-published-images-and-safari-on-the-mac-and-drop-edge.md`
+  (its Decision and Consequences), and `nfdr.md` B-4, QC-39 and QC-40
+- **Why it matters:** Your ruling puts Chrome and Firefox in Selenium's published images. Two
+  requirements now pull against each other, and the records can't pick between them for you:
+  - SRS NFR-11 asks for the browser release current on the day the suite runs.
+  - SRS C-8 asks for every declared dependency to be fixed at an exact version.
+
+  The images lag. Measured on 2026-11-20: the newest stable Chrome image was built on 2026-11-01 and
+  carries Chrome 157.0.8103.38, Chrome's first 157 Stable build. Chrome Stable has moved twice
+  since: on 2026-11-09, with a fix for a flaw exploited in the wild, and on 2026-11-11. QC-40's review
+  already says a run on a browser that isn't the current release does not meet NFR-11. So today, a
+  run on the newest image fails that review for Chrome, and it will again between each of the image
+  project's builds.
+
+  Three ways to answer, each defensible:
+  - **(a) A moving tag, outside C-8.** The harness names each image by its moving stable tag, and a
+    setup step pulls it with the network on. The image is the operator's toolchain, as the installed
+    browsers were under ADR-0005, so C-8 doesn't reach it. A run made while the image trails the
+    vendor fails QC-40's review, as it does now. This changes no upstream document, and it is the
+    closest to what the records already say. Its cost: the Chrome leg will often not meet NFR-11 for
+    days at a time, through no fault of the change.
+  - **(b) A dated tag pinned in the repository.** Each image is named by a dated tag such as
+    `157.0-20261101` and moved by a change, the way the Behave Playwright pin moves. It is held to
+    QC-39 and QC-40 with their dated-exception path. NFR-11 then reads as "the newest release the
+    image project has built", which is an SRS change and goes to the CTO on the SRS's companion. Its
+    cost: someone moves the pin, and C-8 is met.
+  - **(c) Images tracker18 builds itself.** The product builds its own image from each vendor's
+    current Linux package at setup, so the browser is current on the day it is built. Its cost:
+    tracker18 then owns a container build, and setup needs the network and minutes of building.
+- **Answer:** <the owner fills this in>
+
+### 1.2 How does the end-to-end layer reach the container runtime under the house testing rule and the gate's empty home?
+- **Lands in:** both — ADR-0008 (its Consequences and Dependence), and `nfdr.md` § 9's second
+  layer-5 bullet. Each option below also changes shared core, which these records only name.
+- **Why it matters:** The house rule says a test reads nothing of the machine it runs on. Its one
+  end-to-end exception, your call of 2026-11-17, covers a browser installed on the machine and its
+  driver folder (`testing_doctrine.md` § *A test reads nothing of the machine it runs on*). Safari's
+  leg still fits it. Chrome's and Firefox's don't: a test that starts a browser from an image goes
+  through the machine's container runtime, which the exception doesn't name.
+
+  The gate tool runs the suite with an empty home. Measured on 2026-11-20 on your Mac:
+  - With an empty home, Podman's own client found no machine at all.
+  - With an empty home, Docker's client reached the runtime only through the system socket
+    `/var/run/docker.sock`, which this Mac happens to link to the Podman machine.
+  - With the real home, Docker's chosen context pointed at a runtime that wasn't running, so it
+    failed.
+
+  So whether the Chrome and Firefox legs can run at the gate depends on how each machine happens to
+  be set up. Three ways to answer:
+  - **(a) As you answered for the driver cache.** Shared core widens the end-to-end exception to a
+    browser a test starts from an image through the machine's container runtime. The empty home
+    carries the runtime client's settings across, Docker's contexts and Podman's machine connection,
+    as it carries Selenium's driver cache. This needs two changes to shared core, raised there.
+  - **(b) A socket outside the home.** The harness talks to the runtime only through the
+    Docker-compatible socket that `DOCKER_HOST` names, or else `/var/run/docker.sock`. Neither lives
+    under the home, so the empty home needs no change. The exception is still widened, which is one
+    change to shared core. Its cost: a machine whose runtime offers no such socket has to make one,
+    and the README says how.
+  - **(c) The operator starts the browsers.** A setup step, run by hand, starts the two browser
+    containers before the suite. The harness only opens WebDriver at their addresses, so no test
+    starts a process or reads the runtime. Its cost: the gate's `Test command:` can't run layer 5
+    unless something starts the containers first, so a change's seal would not check the browsers
+    unattended.
+- **Answer:** <the owner fills this in>
 
 ## 2. Choices to confirm — the Principal Architect drafted a best-effort answer; confirm or override
 
@@ -28,29 +92,4 @@ None.
 
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
-### 3.1 The end-to-end browsers come from an image, not from the machine's own installs
-- **Raised by:** the owner — 2026-11-20
-- **Which record:** ADR-0005 (its Decision, its Alternatives ruled out and its Consequences), and every
-  NFDR entry and § 9 bullet that rests on the machine's installed browsers, their driver cache and
-  `tests/e2e/fetch_drivers.py`
-- **Tracked by:** the active seed `2026-11-17_run-the-suite-in-four-browsers-offline`, whose walk is
-  stopped at the owner's act ADR-0005 makes: installing Edge and Firefox on the Mac
-- **What it blocks:** the four-browser harness station. ADR-0005 makes whoever runs the end-to-end
-  suite install Chrome, Edge and Firefox on their own machine and fetch three drivers. The owner's
-  words: "a stranger should not be forced to install browsers."
-- **Where it shows:** ADR-0005 § Decision, "drives the machine's own installed release of each of the
-  four browsers"; § Consequences, "Harder: the owner installs four browsers, Edge among them on a
-  Mac". § Alternatives ruled out names no image among the six it weighed.
-- **If a document has to be written:** none. The change is to ADR-0005 and the records under it. If
-  Edge is dropped, the PRD's browser list (`docs/prd.md`, § UX Notes, *Where people use it*) and the
-  SRS requirement behind it narrow too, raised on their own companions.
-- **Answer:** the owner, 2026-11-20: "raise it as my ruling. If edge is too complicated to set-up,
-  then we won't use it." The ruling:
-  1. Chrome, Edge and Firefox for the end-to-end layer come from a container image that carries the
-     released browsers and their drivers. Nobody who runs the suite installs a browser for it.
-  2. Safari stays the Mac's own Safari. It ships with macOS, so nothing is installed, and no image
-     can carry it.
-  3. Edge is kept only if its image sets up without trouble on the machines the suite runs on,
-     Apple-silicon Macs included, where Microsoft publishes no arm64 Linux Edge. If it doesn't, Edge
-     is dropped from the suite and from the supported browsers. Whether it does is this record's
-     call to measure and state.
+None.

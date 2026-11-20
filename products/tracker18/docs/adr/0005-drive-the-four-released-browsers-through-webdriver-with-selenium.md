@@ -1,6 +1,6 @@
 # ADR-0005: Drive the four released browsers through WebDriver with Selenium, fetching their drivers once per machine and never during a run
 
-**Status:** Accepted
+**Status:** Superseded by ADR-0008
 **Date:** 2026-11-17
 
 ## Context
