@@ -2,8 +2,8 @@
 
 **Status:** Settled
 **Owner:** CTO
-**Version:** 3 — the owner's answer folded in (`products/tracker18/docs/trail/srs/cycle-2.md` § 2.1): the page shown when the saved data cannot be read carries neither the pause control nor the theme control and no motion that runs past five seconds, reads and applies no saved display choice, and follows the machine's light or dark and reduced-motion settings (FR-48, FR-52, FR-57, FR-59, FR-63, NFR-15, § 5.1, AC-25, RN-7); AC-7 checks it on every kind of break. At 2: the owner's nine answers folded in (`products/tracker18/docs/trail/srs/cycle-1.md`): the cross-reference rule in § 3.1 stops at IDs and section numbers; a page opens with the saved display choices already in effect, and another browser's open page sees a change on its next load (FR-63, FR-64, AC-35); a machine with no light or dark setting shows Day (FR-58); characters the shipped fonts do not carry may fall back (FR-62); a hand-made limit check whose result depends on how the browser draws the page runs in all four browsers (§ 8, AC-32); the end-to-end run names each browser's release (NFR-11); inputs are counted by pointer and by keyboard (FR-56). At 1: first authoring, from PRD v3. It carries tracker17's requirements by pinned reference and adds the requirements of tracker18's new surface: the design surface, the pause control, the breathing border, reduced motion, the two themes and the shipped fonts.
-**Inputs read:** PRD Settled (v3) · PRD trail cycles 1–3 and self-answer reports 1–2 (answered rounds, no Status line) · SRS trail cycles 1–2 and self-answer reports 1–2 (answered rounds, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · UXD Draft (version 1; a sibling, read for collisions, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · tracker17 PRD Settled (v9; pinned by the PRD) · tracker17 SRS Settled (v8; no companion) · visual restrictions Settled (v2) · voice restrictions Settled (v2) · tracker18 design system no Status line (reference material)
+**Version:** 4 — the owner's answer folded in (`products/tracker18/docs/trail/srs/cycle-3.md` § 3.1): the supported browsers are Chrome, Firefox and, on a Mac, Safari, on the owner's ruling of 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1) and the measurement ADR-0008 records, and Edge is dropped (NFR-13). NFR-11, § 8's three rules, AC-2, AC-32 and RN-11 count the browsers NFR-13 names rather than four. Nobody installs a browser on the machine for the end-to-end layer, and C-8 does not fix the browsers or their drivers (§ 5.3). The setup instructions say how to bring the browsers up to their current release (FR-44). The first Open Question is removed, and RN-22 records the narrowing. At 3: the owner's answer folded in (`products/tracker18/docs/trail/srs/cycle-2.md` § 2.1): the page shown when the saved data cannot be read carries neither the pause control nor the theme control and no motion that runs past five seconds, reads and applies no saved display choice, and follows the machine's light or dark and reduced-motion settings (FR-48, FR-52, FR-57, FR-59, FR-63, NFR-15, § 5.1, AC-25, RN-7); AC-7 checks it on every kind of break. At 2: the owner's nine answers folded in (`products/tracker18/docs/trail/srs/cycle-1.md`): the cross-reference rule in § 3.1 stops at IDs and section numbers; a page opens with the saved display choices already in effect, and another browser's open page sees a change on its next load (FR-63, FR-64, AC-35); a machine with no light or dark setting shows Day (FR-58); characters the shipped fonts do not carry may fall back (FR-62); a hand-made limit check whose result depends on how the browser draws the page runs in all four browsers (§ 8, AC-32); the end-to-end run names each browser's release (NFR-11); inputs are counted by pointer and by keyboard (FR-56). At 1: first authoring, from PRD v3. It carries tracker17's requirements by pinned reference and adds the requirements of tracker18's new surface: the design surface, the pause control, the breathing border, reduced motion, the two themes and the shipped fonts.
+**Inputs read:** PRD Settled (v3; its companion holds one unanswered item raised from downstream, § 4.1, the same browser narrowing this revision folds from the owner's ruling) · PRD trail cycles 1–3 and self-answer reports 1–2 (answered rounds, no Status line) · SRS trail cycles 1–3 and self-answer reports 1–3 (answered rounds, no Status line) · architecture trail cycle 12 (an answered round, no Status line; the owner's ruling) · ADR-0008 Proposed (read for the measurement the owner's answer rests on) · finish line no Status line (`finish_line_template.md` carries none) · UXD Settled (version 2; a sibling, read for collisions, not a source) · SDD Settled (version 4; downstream, read for where the how lives, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · tracker17 PRD Settled (v9; pinned by the PRD) · tracker17 SRS Settled (v8; no companion) · visual restrictions Settled (v2) · voice restrictions Settled (v2)
 
 > The SRS is the technical source of truth: the system-level **what**, derived from the PRD and
 > read cold by the Principal PM (Delivery Plan / FDR) and the Principal Architect (ADR / NFDR).
@@ -31,10 +31,11 @@ put the two documents side by side and see that the same ID means the same requi
 **How to read the markers.** A requirement marked *(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md`
 § 2.n)* is a call the PRD does not make. The CTO drafted it, and the owner confirmed it in that item of
 that file, sometimes with an addition the requirement now carries. A requirement marked *(changed by
-the owner's answer: … § 2.n)* is one whose drafted or settled meaning the owner's answer changed. The
+the owner's answer: … § n.n)* is one whose drafted or settled meaning the owner's answer changed. The
 reasoning behind each answer is in the self-answer report of the same number, under the same item:
-`products/tracker18/docs/trail/srs/self_answer-1.md` for `cycle-1.md`, and
-`products/tracker18/docs/trail/srs/self_answer-2.md` for `cycle-2.md`.
+`products/tracker18/docs/trail/srs/self_answer-1.md` for `cycle-1.md`,
+`products/tracker18/docs/trail/srs/self_answer-2.md` for `cycle-2.md`, and
+`products/tracker18/docs/trail/srs/self_answer-3.md` for `cycle-3.md`.
 
 ---
 
@@ -130,12 +131,15 @@ lists, the project summary and refusals (FR-31 to FR-39), and the length of type
   - that the display choices DR-7 describes are kept in the saved data, so setting the saved data
     aside also resets them
   - which browsers the end-to-end tests run in, what each needs on the machine, and that the Safari
-    leg runs only where the machine is a Mac
+    leg runs only where the machine is a Mac, and how to bring those browsers up to their current
+    release before a run
   - that the full automated suite, once set up, runs with the machine's network turned off
 
   *(traces to: PRD § Scope (In), "say where the saved data is kept and how to set it aside"; § Data &
   Privacy, Deletion; § Success Metrics, Works)* *(the display-choice line confirmed:
-  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)*
+  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.2)* *(changed by the owner's answer:
+  `products/tracker18/docs/trail/srs/cycle-3.md` § 3.1, which adds bringing the browsers current;
+  why, RN-22)*
 
 ### 3.4 The design surface
 
@@ -324,12 +328,14 @@ NFR-10 is carried: the code and tests are plain enough for the owner, reading co
   *(traces to: PRD § Success Metrics, Simple to read; § Key Use Cases 2)*
 - **NFR-11:** *(restated)* The automated test suite has three layers: unit, integration and
   end-to-end. The end-to-end layer drives the tracker through the browser interface the operator
-  uses. It runs in each of the four browsers NFR-13 names, using the released browser itself at the
+  uses. It runs in each of the browsers NFR-13 names, using the released browser itself at the
   release current on the day it runs. Each end-to-end run names the release of each browser it
   drove. The Safari leg runs where the machine is a Mac. The whole suite passes again with the
   machine's network turned off. *(traces to: PRD § Core Features, Tested throughout; § Success
-  Metrics, Works, and its four-browser paragraph)* *(the released browser itself, and the named
-  release, confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.6)*
+  Metrics, Works, and its supported-browsers paragraph)* *(the released browser itself, and the named
+  release, confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.6)* *(changed by the
+  owner's answer: `products/tracker18/docs/trail/srs/cycle-3.md` § 3.1, which drops Edge from the
+  browsers it runs in; why, RN-22)*
 
 ### 4.7 Usability & Accessibility
 
@@ -338,10 +344,12 @@ alone, and dates show as calendar dates in the machine's local day. FR-48 and FR
 and theme controls to what works from the keyboard.
 
 - **NFR-13:** *(restated)* The interface is in English and is built for a desktop browser. The
-  supported browsers are the current release of Chrome, Edge, Firefox and Safari on a desktop
-  computer, where "current" means current on the day a check runs. Safari is supported where the
-  machine is a Mac. A phone layout is not a requirement. *(traces to: PRD § UX Notes, "Where people use
-  it"; § Success Metrics, the four-browser paragraph)*
+  supported browsers are the current release of Chrome, Firefox and Safari on a desktop computer,
+  where "current" means current on the day a check runs. Safari is supported where the machine is a
+  Mac. A phone layout is not a requirement. *(traces to: PRD § UX Notes, "Where people use it", as the
+  owner's ruling of 2026-11-20 narrows it, `products/tracker18/docs/trail/architecture/cycle-12.md`
+  § 3.1; § Success Metrics, the supported-browsers paragraph)* *(changed by the owner's answer:
+  `products/tracker18/docs/trail/srs/cycle-3.md` § 3.1, which drops Edge; why, RN-22)*
 - **NFR-15:** Every limit in `system/experience/visual_restrictions.md` and
   `system/experience/voice_restrictions.md` passes its own check on every screen. The checks run in
   both themes, and with the machine's reduced-motion setting off and on. On the page shown when the
@@ -353,7 +361,7 @@ and theme controls to what works from the keyboard.
   confirmed: `products/tracker18/docs/trail/srs/cycle-2.md` § 2.1)*
 - **NFR-16:** In each supported browser every function works and every automated check passes. Where
   a browser cannot draw a motion the surface uses, that browser may show the change of state as
-  reduced motion would (FR-54). *(traces to: PRD § Success Metrics, the four-browser paragraph; § UX
+  reduced motion would (FR-54). *(traces to: PRD § Success Metrics, the supported-browsers paragraph; § UX
   Notes, "Under reduced motion, every function still works")* *(confirmed:
   `products/tracker18/docs/trail/srs/cycle-1.md` § 2.7)*
 
@@ -379,8 +387,14 @@ and theme controls to what works from the keyboard.
   the machine's clock and disk, as tracker17's SRS § 5.3 states. The fonts are part of the copy
   (FR-60), so no font service is reached at run time or at setup.
 - **At setup:** a fresh copy may fetch its declared dependencies from public sources that need no
-  account, key or sign-up, as tracker17's SRS § 5.3 states. The four browsers the end-to-end layer
-  drives are installed on the machine; FR-44 has the instructions say what each needs.
+  account, key or sign-up, as tracker17's SRS § 5.3 states. Nobody installs a browser on the machine
+  for the end-to-end layer. A setup step, run with the network on, fetches the current Chrome and
+  Firefox releases and their drivers from the vendors' public sources, which need no account, key or
+  sign-up (C-2). Safari is the Mac's own. The browsers and their drivers are not declared
+  dependencies, so C-8 does not fix them: NFR-11 asks for the current release. FR-44 has the
+  instructions say what each browser needs and how to bring it current. How the browsers are fetched
+  and run is the SDD's (§ 4 RT-4). *(changed by the owner's answer:
+  `products/tracker18/docs/trail/srs/cycle-3.md` § 3.1; why, RN-22)*
 
 ## 6. Data Requirements
 
@@ -426,19 +440,21 @@ minutes, and fixes its declared dependencies to exact versions.
 Each criterion names how it is verified. Owner checks are the PRD's own pass/fail calls, and no
 automated test replaces them. Three rules govern where each criterion runs, the carried ones included:
 
-- A criterion verified by an automated test that drives the browser passes in each of the four
-  browsers NFR-13 names, with Safari where the machine is a Mac. A test that drives no browser runs
-  once.
-- An owner run-through or an owner pass/fail call may be made in any one of the four browsers.
+- A criterion verified by an automated test that drives the browser passes in each of the browsers
+  NFR-13 names, with Safari where the machine is a Mac. A test that drives no browser runs once.
+- An owner run-through or an owner pass/fail call may be made in any one of the browsers NFR-13
+  names.
 - A limit check no machine can decide, made by the owner's inspection, is made in any one browser
   only when its result cannot differ between browsers, such as whether a label describes its
   control. Every other inspected check depends on how the browser draws the page and is made in each
-  of the four browsers, with Safari where the machine is a Mac. Examples are whether zoomed content is
-  hidden or crowded, whether focus stays visible and unhidden beside a tilted or deep element, and
-  whether text over glass or glow keeps its contrast.
+  of the browsers NFR-13 names, with Safari where the machine is a Mac. Examples are whether zoomed
+  content is hidden or crowded, whether focus stays visible and unhidden beside a tilted or deep
+  element, and whether text over glass or glow keeps its contrast.
 
-*(traces to: PRD § Success Metrics, the four-browser paragraph)* *(the inspected limit checks
-confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.5)*
+*(traces to: PRD § Success Metrics, the supported-browsers paragraph)* *(the inspected limit checks
+confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.5)* *(changed by the owner's answer:
+`products/tracker18/docs/trail/srs/cycle-3.md` § 3.1, which drops Edge from the browsers the three
+rules name; why, RN-22)*
 
 ### 8.1 Restated from tracker17's SRS v8
 
@@ -446,10 +462,11 @@ confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.5)*
   error and no wrong result. A right result is the one tracker17's rules give. Verified by an owner
   run-through. *(covers: FR-10 to FR-39, FR-46, NFR-12)*
 - **AC-2:** **Works, in the suite.** The full automated suite passes, with unit, integration and
-  end-to-end layers all present. The end-to-end layer passes in each of the four browsers NFR-11
-  names, and each run's result names the release of each browser it drove. The same suite then
-  passes again with the machine's network turned off. Verified by running the suite as FR-4
-  instructs, once with the network on and once with it off. *(covers: NFR-11, NFR-13, NFR-16, C-6)*
+  end-to-end layers all present. The end-to-end layer passes in each of the browsers NFR-11 names,
+  and each run's result names the release of each browser it drove. The same suite then passes
+  again with the machine's network turned off. Verified by running the suite as FR-4 instructs, once
+  with the network on and once with it off. *(covers: NFR-11, NFR-13, NFR-16, C-6)* *(changed by the
+  owner's answer: `products/tracker18/docs/trail/srs/cycle-3.md` § 3.1, which drops Edge; why, RN-22)*
 - **AC-5:** **The trace.** At check time, the owner picks any one Core Feature the operator uses,
   tracker17's or one tracker18 adds. They reach tracker18's code that builds it and the tests that
   check it from tracker18's product definition documents, by following what the documents and the
@@ -516,8 +533,9 @@ confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.5)*
   themes, with the reduced-motion setting off and on. Verified by automated tests wherever a machine
   can decide the check, and by the owner's inspection for the rest. An inspected check whose result
   cannot differ between browsers is made in any one browser. Every other inspected check is made in
-  each of the four, as § 8's third rule says. *(covers: NFR-15, FR-47, FR-54, FR-55)* *(confirmed:
-  `products/tracker18/docs/trail/srs/cycle-1.md` § 2.5)*
+  each of the browsers NFR-13 names, as § 8's third rule says. *(covers: NFR-15, FR-47, FR-54,
+  FR-55)* *(confirmed: `products/tracker18/docs/trail/srs/cycle-1.md` § 2.5)* *(changed by the
+  owner's answer: `products/tracker18/docs/trail/srs/cycle-3.md` § 3.1, which drops Edge; why, RN-22)*
 - **AC-33:** **Shows the design.** The owner uses tracker18 and judges that it shows what Claude
   design can do, with depth, 3D, motion and effects as the design system describes them. Verified by
   the owner's pass/fail call. *(covers: FR-45, FR-57)*
@@ -626,11 +644,12 @@ them, with AC-1, AC-2, AC-5, AC-11 and AC-17 as restated here.
   uses only characters the families carry follows from that answer: AC-23 checks that text, so it
   must not fall back. *(re: FR-62, AC-23)*
 - **RN-11:** *(added)* § 8's three rules say where each criterion runs. *Because* PRD § Success
-  Metrics says an automated check passes in each of the four browsers, and an owner's call may be
-  made in any one. A unit test drives no browser, so it runs once. The PRD does not say where a limit
-  check runs when no machine can decide it, such as parts of a WCAG audit. The owner answered: in any
-  one browser only when its result cannot differ between browsers, and in each of the four when it
-  depends on how the browser draws the page (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.5).
+  Metrics says an automated check passes in each supported browser, and an owner's call may be made
+  in any one of them. A unit test drives no browser, so it runs once. The PRD does not say where a
+  limit check runs when no machine can decide it, such as parts of a WCAG audit. The owner answered:
+  in any one browser only when its result cannot differ between browsers, and in each of the browsers
+  NFR-13 names when it depends on how the browser draws the page
+  (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.5). Which browsers those are is RN-22's.
   *(re: § 8, AC-32)*
 - **RN-12:** *(added)* NFR-11 has the end-to-end layer drive the released browsers, not engine builds
   that stand in for them. *Because* the PRD says each check passes "at the release of each that is
@@ -695,14 +714,33 @@ them, with AC-1, AC-2, AC-5, AC-11 and AC-17 as restated here.
   - PRD § Risks are carried where they bear: readability by carried NFR-10 and AC-4, behaviour drift
     by AC-1, AC-2 and the carried AC-12 to AC-14, contrast by RN-17, zoom by RN-16, stutter by RN-14,
     and the single judge by AC-4, AC-5 and AC-33 staying the owner's calls.
+- **RN-22:** *(changed)* NFR-13's supported browsers are Chrome, Firefox and, on a Mac, Safari, and
+  Edge is not among them. PRD § UX Notes, *Where people use it*, names Edge as well. *Because* the
+  owner ruled on 2026-11-20 that the end-to-end layer's Chrome, Edge and Firefox come from a
+  container image rather than the machine's own installs, that Safari stays the Mac's own, and that
+  Edge is dropped from the suite and from the supported browsers if its image does not set up
+  without trouble on Apple-silicon Macs
+  (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1). It does not. As read on
+  2026-11-20, Edge's image is published for amd64 Linux only, and Microsoft publishes no Edge for
+  arm64 Linux; on an Apple-silicon Mac, under emulation, Edge opened a WebDriver session only in a
+  single-process mode Chromium does not support for use
+  (`products/tracker18/docs/adr/0008-drive-chrome-and-firefox-from-published-images-and-safari-on-the-mac-and-drop-edge.md`,
+  *Alternatives ruled out*). The owner answered that the SRS narrows on that ruling, without waiting
+  for the PRD's own wording to change (`products/tracker18/docs/trail/srs/cycle-3.md` § 3.1). The
+  count follows into NFR-11, § 8's three rules, AC-2, AC-32 and RN-11, which name the browsers NFR-13
+  names. NFR-11's reading of "current" stays as the owner confirmed it
+  (`products/tracker18/docs/trail/srs/cycle-1.md` § 2.6): a run on a browser older than the vendor's
+  current release does not meet NFR-11, and its release line shows it. Since nobody installs a
+  browser for the end-to-end layer, § 5.3 says the browsers and their drivers are fetched at setup and
+  are not declared dependencies under C-8, and FR-44 has the instructions say how to bring them
+  current. Edge returns only through a new change that starts at the PRD.
+  *(re: NFR-11, NFR-13, NFR-16, FR-44, § 5.3, § 8, AC-2, AC-32, RN-11; PRD source: § UX Notes, "Where
+  people use it"; § Success Metrics, the supported-browsers paragraph)*
 
 ---
 
 ## Open Questions
 
-- [OPEN: How the end-to-end layer drives the released Firefox and Safari, and Edge on a Mac. NFR-11
-  requires the released browsers, and the common test tools drive engine builds for two of them. The
-  SDD settles it.]
 - [OPEN: Which screens "every screen" ranges over. FR-45, FR-48, FR-57, FR-62, NFR-15 and AC-23 to
   AC-32 each check every screen, including failure-state pages. FR-48 and FR-57 range over every one
   but the page shown when the saved data cannot be read (FR-63). The UXD names the screens, and the
