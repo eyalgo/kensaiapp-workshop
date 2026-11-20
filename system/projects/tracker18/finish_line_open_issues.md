@@ -53,4 +53,4 @@ None.
 - **If overridden:** The paragraph keeps Edge, and a bar stays that no suite in the design can pass,
   so the finish line could not be reached as written. The terminus itself does not move either way.
   Only the list of browsers its checks run in changes.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm — reasoning in `system/projects/tracker18/trail/finish_line/self_answer-1.md` § 2.1.
