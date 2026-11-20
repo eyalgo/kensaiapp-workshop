@@ -240,7 +240,7 @@ def image_names(root: Path) -> dict[str, list[str]]:
 
 def image_name_findings(root: Path = PRODUCT_ROOT) -> list[str]:
     """One finding for each definition with no image-name line, two, or a name that is no
-    tracker18 image name: a tag, `tracker18` in the repository part and no `/` (CP-492)."""
+    tracker18 image name: a tag, `tracker18` in the repository part and no `/`."""
     findings: list[str] = []
     for path, names in image_names(root).items():
         if len(names) != 1:
