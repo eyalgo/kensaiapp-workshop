@@ -2,8 +2,8 @@
 
 **Status:** Settled
 **Owner:** CDO
-**Version:** 2 — the owner's six answers folded in (`products/tracker18/docs/trail/uxd/cycle-1.md`): the carry of tracker17's UXD is pinned at version 12, and a later version reaches tracker18 only when this document says so; the Design Read and the dials are confirmed; the board is confirmed, and its keyboard and reading order is the board's sort across all four lanes (UX-S4, UX-F5, UX-I6); the six towers are confirmed, three of them take no state colour, and their heights scale to the largest count (UX-F6, UX-S5); the unreadable-data page carries no display controls, and a drifting background there holds still (UX-F11, UX-S9); the display controls come last in the page's own order and are never fixed over content or a focused control, at any zoom (UX-I14). At 1: first authoring, from PRD version 3. It carries tracker17's experience by pinned reference to tracker17's UXD at version 12, and states what tracker18's surface changes and adds: the board of lanes, the motion, the pause control, the two themes and the accessibility bar that motion and depth bring.
-**Inputs read:** PRD Settled (version 3) · PRD trail cycles 1–3 (answered rounds, no Status line) · UXD trail cycle 1 and self-answer report 1 (answered round, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · SRS Settled (version 3) (a sibling; read for collisions, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · visual_restrictions Settled (version 2) · voice_restrictions Settled (version 2) · tracker17 PRD Settled (version 9; pinned by the PRD) · tracker17 UXD Settled (version 12) · tracker18 design system no Status line (reference material)
+**Version:** 3 — tracker18 supports three browsers, Chrome, Firefox and, on a Mac, Safari, and no longer supports Edge (UX-U1, UX-I13, § 9, § 10, RN-11, RN-15), from PRD version 4 and the owner's answer (`products/tracker18/docs/trail/uxd/cycle-2.md` § 3.1). At 2: the owner's six answers folded in (`products/tracker18/docs/trail/uxd/cycle-1.md`): the carry of tracker17's UXD is pinned at version 12, and a later version reaches tracker18 only when this document says so; the Design Read and the dials are confirmed; the board is confirmed, and its keyboard and reading order is the board's sort across all four lanes (UX-S4, UX-F5, UX-I6); the six towers are confirmed, three of them take no state colour, and their heights scale to the largest count (UX-F6, UX-S5); the unreadable-data page carries no display controls, and a drifting background there holds still (UX-F11, UX-S9); the display controls come last in the page's own order and are never fixed over content or a focused control, at any zoom (UX-I14). At 1: first authoring, from PRD version 3. It carries tracker17's experience by pinned reference to tracker17's UXD at version 12, and states what tracker18's surface changes and adds: the board of lanes, the motion, the pause control, the two themes and the accessibility bar that motion and depth bring.
+**Inputs read:** PRD Settled (version 4) · PRD trail cycles 1–4 (answered rounds, no Status line) · UXD trail cycles 1–2 and self-answer reports 1–2 (answered rounds, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · SRS Settled (version 4) (a sibling; read for collisions, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · visual_restrictions Settled (version 2) · voice_restrictions Settled (version 2) · tracker17 PRD Settled (version 9; pinned by the PRD) · tracker17 UXD Settled (version 12) · tracker18 design system no Status line (reference material)
 
 > The UXD is the experience source of truth: the experience-level **what**, derived from the
 > settled PRD, authored concurrent with the SRS, and consumed cold by the SDD (so
@@ -101,8 +101,9 @@ tracker17 action as fast, as readable and as reachable as it was?
 ## 3. Users & Contexts
 
 - **UX-U1** — **The operator.** One person, at a desktop browser on the machine tracker18 runs on,
-  with a keyboard and a pointer. The browser is the current release of Chrome, Edge, Firefox or
-  Safari, with Safari only on a Mac. English only. They track a small team's work, and they are the
+  with a keyboard and a pointer. The browser is the current release of Chrome, Firefox or Safari,
+  with Safari only on a Mac. Edge is not supported. *(confirmed: `products/tracker18/docs/trail/uxd/cycle-2.md`
+  § 3.1; why, RN-15)* English only. They track a small team's work, and they are the
   only person who touches the interface. They use it in sittings, as tracker17's operator does.
   Their machine may be set to light or dark, and may ask for reduced motion. tracker18 reads both
   settings and changes neither. No assistive technology is named by the PRD; the bar the interface
@@ -411,7 +412,7 @@ UX-I7 filter and sort choices in the address.
   slabs keep their thickness and their depth, and the stage keeps its resting tilt. Every long motion
   is still as UX-I12 describes it. Every function works as it does with motion on. A browser that
   cannot draw one of the moves shows that change as reduced motion does. *(why, RN-11)* *(→ PRD § UX
-  Notes, "Under reduced motion, every function still works"; § Success Metrics, the four-browser
+  Notes, "Under reduced motion, every function still works"; § Success Metrics, the three-browser
   paragraph; `system/experience/visual_restrictions.md`, `reduced-motion-honoured`)*
 - **UX-I14** — **The display controls are always there, and add nothing to the effortless paths.**
   The pause control and the theme control sit together on every page but UX-S9. They are in view
@@ -516,7 +517,7 @@ visible, UX-A3 errors in text, and UX-A6 the target-size floor.
   - **Text at rest is readable.** Text sits on slabs, glass or flat surfaces, never on the stage's
     floor. Text at rest is never tilted or blurred past readable, and the ambient ground never sits
     behind a form or a long list. *(why, RN-14)*
-  - **Built for a desktop browser window**, in all four supported browsers. No phone layout is
+  - **Built for a desktop browser window**, in all three supported browsers. No phone layout is
     designed. Every page reflows at 400% zoom as UX-A7 states.
   - **The board carries every attribute on the slab, at rest** (UX-S4, UX-I1).
   - **The board's layout keeps its reading order.** However the lanes are laid out, the page's own
@@ -555,6 +556,8 @@ What the PRD places out of scope, and therefore has no screen, control or state 
   (PRD § Core Features, "Two themes": "Once the operator picks, their pick holds").
 - **Loading fonts or anything else from the network** (PRD § Out of Scope).
 - **A phone or touch layout** (PRD § Out of Scope).
+- **Edge.** No browser-specific behaviour, fallback or check is designed for it (PRD § Out of
+  Scope, "Edge").
 
 What this UXD itself does not design:
 
@@ -598,7 +601,7 @@ pins (§ 0). Carried entries trace as tracker17's UXD § 11 traces them.
 | UX-I10 | § Core Features, "The tracker18 design surface", "A control that pauses motion"; § UX Notes, "Every state is also a word" |
 | UX-I11 | § UX Notes, "Motion never holds the operator back" |
 | UX-I12 | § Core Features, "A control that pauses motion" |
-| UX-I13 | § UX Notes, "Under reduced motion, every function still works"; § Success Metrics, the four-browser paragraph |
+| UX-I13 | § UX Notes, "Under reduced motion, every function still works"; § Success Metrics, the three-browser paragraph |
 | UX-I14 | § Core Features, "A control that pauses motion", "Two themes"; § UX Notes, "What must stay effortless" |
 | UX-I15 | § Core Features, "A control that pauses motion"; § UX Notes, "What must stay effortless" |
 | UX-A1, UX-A2, UX-A3, UX-A6 | § UX Notes, first item and "The screen holds up when enlarged"; tracker17's UXD § 11, the same IDs |
@@ -700,9 +703,9 @@ pins (§ 0). Carried entries trace as tracker17's UXD § 11 traces them.
   under the pause, which no one asked for. *(re: UX-I10; PRD source: § Core Features, "A control
   that pauses motion")*
 - **RN-11:** *(added)* A browser that cannot draw a move shows it as reduced motion does —
-  *because* every automated check must pass in all four browsers (PRD § Success Metrics). Reduced
-  motion is already a full design in which every function works. *(re: UX-I13; PRD source: § Success
-  Metrics, the four-browser paragraph; § UX Notes, "Under reduced motion, every function still
+  *because* every automated check must pass in all three supported browsers (PRD § Success Metrics).
+  Reduced motion is already a full design in which every function works. *(re: UX-I13; PRD source:
+  § Success Metrics, the three-browser paragraph; § UX Notes, "Under reduced motion, every function still
   works")*
 - **RN-12:** *(changed)* tracker17's UX-A7 exempted the task tables from reflow, and tracker18 exempts
   nothing — *because* the board is not a data table. Its lanes can stack at a narrow width without
@@ -717,6 +720,15 @@ pins (§ 0). Carried entries trace as tracker17's UXD § 11 traces them.
   transition ends. The design system's own rules say the
   same: text never rests beyond its resting tilt, and the ambient ground is for sparse screens. *(re:
   § 9; PRD source: § Goals, "It holds the instance's limits")*
+- **RN-15:** The supported browsers are the current release of Chrome, Firefox and, on a Mac,
+  Safari, and Edge is not supported — *because* the owner chose to drop Edge if it could not be set up
+  for the automated checks without trouble on an Apple-silicon Mac, and it could not
+  (`products/tracker18/docs/trail/uxd/cycle-2.md` § 3.1; verified:
+  `products/tracker18/docs/adr/0008-drive-chrome-and-firefox-from-published-images-and-safari-on-the-mac-and-drop-edge.md`).
+  The PRD makes the same change at version 4. Nothing in the experience depended on Edge, so no flow,
+  screen or pattern changes beyond the list itself. *(re: UX-U1, UX-I13, § 9, § 10, RN-11; PRD source:
+  § UX Notes, "Where people use it"; § Success Metrics, the three-browser paragraph; § Out of Scope,
+  "Edge")*
 
 ---
 
