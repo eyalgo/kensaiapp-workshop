@@ -96,7 +96,7 @@ def plant(root: Path, relative: str, source: str) -> None:
     target.write_text(source, encoding="utf-8")
 
 
-def test_no_module_but_one_under_the_end_to_end_folder_imports_selenium() -> None:
+def test_no_module_but_one_under_the_end_to_end_folder_imports_selenium():
     """The real tree: no module outside `tests/e2e/` imports `selenium`."""
     assert selenium_importers(PRODUCT_ROOT) == []
 
@@ -120,8 +120,8 @@ PLANTED_SELENIUM_IMPORTS = [
 
 @pytest.mark.parametrize(("relative", "source"), PLANTED_SELENIUM_IMPORTS)
 def test_a_planted_selenium_import_outside_the_end_to_end_folder_is_found(
-    tmp_path: Path, relative: str, source: str
-) -> None:
+    tmp_path, relative, source
+):
     """Each planted import is found once, and the finding names the planting module."""
     plant(tmp_path, "domain/clean.py", "x = 1\n")
     plant(tmp_path, relative, source)
@@ -130,18 +130,18 @@ def test_a_planted_selenium_import_outside_the_end_to_end_folder_is_found(
     assert findings[0].startswith(f"{relative}:")
 
 
-def test_a_selenium_import_under_the_end_to_end_folder_is_allowed(tmp_path: Path) -> None:
+def test_a_selenium_import_under_the_end_to_end_folder_is_allowed(tmp_path):
     plant(tmp_path, "domain/clean.py", "x = 1\n")
     plant(tmp_path, "tests/e2e/harness.py", "import selenium\n")
     assert selenium_importers(tmp_path) == []
 
 
-def test_a_module_that_only_names_selenium_in_a_string_is_no_importer(tmp_path: Path) -> None:
+def test_a_module_that_only_names_selenium_in_a_string_is_no_importer(tmp_path):
     plant(tmp_path, "domain/clean.py", 'NAME = "selenium"\nimport seleniumx\n')
     assert selenium_importers(tmp_path) == []
 
 
-def test_the_virtual_environments_and_compiled_folders_are_not_read(tmp_path: Path) -> None:
+def test_the_virtual_environments_and_compiled_folders_are_not_read(tmp_path):
     plant(tmp_path, "domain/clean.py", "x = 1\n")
     plant(tmp_path, ".venv/lib/site.py", "import selenium\n")
     plant(tmp_path, ".behave/.venv/lib/site.py", "import selenium\n")
@@ -149,13 +149,13 @@ def test_the_virtual_environments_and_compiled_folders_are_not_read(tmp_path: Pa
     assert selenium_importers(tmp_path) == []
 
 
-def test_a_module_that_cannot_be_parsed_is_a_finding(tmp_path: Path) -> None:
+def test_a_module_that_cannot_be_parsed_is_a_finding(tmp_path):
     """A module the walk cannot read is reported, never skipped as if it held no import."""
     plant(tmp_path, "domain/broken.py", "def (:\n")
     assert selenium_importers(tmp_path) == ["domain/broken.py: module cannot be parsed"]
 
 
-def test_the_walk_fails_when_it_reads_no_module(tmp_path: Path) -> None:
+def test_the_walk_fails_when_it_reads_no_module(tmp_path):
     plant(tmp_path, ".venv/lib/site.py", "import selenium\n")
     with pytest.raises(NothingToWalk):
         selenium_importers(tmp_path)

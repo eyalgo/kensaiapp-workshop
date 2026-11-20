@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,10 +36,16 @@ FORBIDDEN_SUBSTRINGS = (
 )
 TRUSTED_OPTION = re.compile(r"\[[^\]]*\btrusted=yes\b[^\]]*\]", re.IGNORECASE)
 TRUSTED_FIELD = re.compile(r"\btrusted:\s*yes\b", re.IGNORECASE)
-CURL_INVOCATION = re.compile(r"\bcurl\b([^&|;\n]*)")
+# An invocation ends at `&&`, `||`, `;`, `|` or the end of a heredoc line, never at a lone `&`,
+# which a quoted URL's query string holds; `forbidden_reasons` joins continued lines first.
+CURL_INVOCATION = re.compile(r"\bcurl\b((?:[^&|;\n]|&(?!&))*)")
+LINE_CONTINUATION = re.compile(r"\\[ \t]*\n")
 SHORT_OPTION_CLUSTER = re.compile(r"-[A-Za-z]+")
 HEREDOC_MARK = re.compile(r"<<(-?)\s*(?:\"(\w+)\"|'(\w+)'|(\w+))")
-IMAGE_NAME_LINE = re.compile(r"^#\s*tracker18-image:\s*(.*?)\s*$")
+# The build command counts the lines that start with exactly this marker, so a line spaced any
+# other way before the colon is no name line here either.
+IMAGE_NAME_MARKER = "# tracker18-image:"
+IMAGE_NAME_LINE = re.compile(rf"^{re.escape(IMAGE_NAME_MARKER)}\s*(.*?)\s*$")
 IMAGE_NAME = re.compile(r"^[^/:\s]*tracker18[^/:\s]*:[^/:\s]+$")
 REFUSED_TAGS = frozenset(
     {
@@ -173,7 +178,7 @@ def forbidden_reasons(text: str) -> list[str]:
         reasons.append("trusted=yes in an option list")
     if TRUSTED_FIELD.search(text):
         reasons.append("Trusted: yes")
-    for invocation in CURL_INVOCATION.findall(text):
+    for invocation in CURL_INVOCATION.findall(LINE_CONTINUATION.sub(" ", text)):
         if any(
             SHORT_OPTION_CLUSTER.fullmatch(token) and "k" in token for token in invocation.split()
         ):
@@ -273,25 +278,25 @@ def planted(tmp_path: Path, source: str) -> Path:
     return tmp_path
 
 
-def test_no_committed_definition_holds_a_forbidden_step() -> None:
+def test_no_committed_definition_holds_a_forbidden_step():
     assert forbidden_steps(PRODUCT_ROOT) == []
 
 
-def test_no_committed_from_line_is_refused() -> None:
+def test_no_committed_from_line_is_refused():
     assert refused_from_lines(PRODUCT_ROOT) == []
 
 
-def test_exactly_two_definitions_are_committed() -> None:
+def test_exactly_two_definitions_are_committed():
     assert [path.as_posix() for path in definitions(PRODUCT_ROOT)] == THE_TWO_DEFINITIONS
 
 
-def test_each_definition_holds_exactly_one_image_name_line() -> None:
+def test_each_definition_holds_exactly_one_image_name_line():
     names = image_names(PRODUCT_ROOT)
     assert all(len(found) == 1 for found in names.values())
     assert len({found[0] for found in names.values()}) == len(names)
 
 
-def test_each_image_name_has_a_tag_a_tracker18_repository_part_and_no_slash() -> None:
+def test_each_image_name_has_a_tag_a_tracker18_repository_part_and_no_slash():
     assert image_name_findings(PRODUCT_ROOT) == []
     for found in image_names(PRODUCT_ROOT).values():
         repository, _, tag = found[0].partition(":")
@@ -300,7 +305,7 @@ def test_each_image_name_has_a_tag_a_tracker18_repository_part_and_no_slash() ->
         assert tag
 
 
-def test_the_finder_reads_each_definition_name_form(tmp_path: Path) -> None:
+def test_the_finder_reads_each_definition_name_form(tmp_path):
     forms = [
         "Dockerfile",
         "Containerfile",
@@ -318,7 +323,7 @@ def test_the_finder_reads_each_definition_name_form(tmp_path: Path) -> None:
     )
 
 
-def test_the_finder_skips_the_folders_it_is_told_to_skip(tmp_path: Path) -> None:
+def test_the_finder_skips_the_folders_it_is_told_to_skip(tmp_path):
     plant(tmp_path, "images/Dockerfile", "FROM debian:13.7\n")
     skipped_folders = (
         ".venv",
@@ -394,21 +399,19 @@ PLANTED_FORBIDDEN_STEPS = [
 
 
 @pytest.mark.parametrize("step", PLANTED_FORBIDDEN_STEPS)
-def test_a_planted_forbidden_flag_is_found(tmp_path: Path, step: str) -> None:
+def test_a_planted_forbidden_flag_is_found(tmp_path, step):
     """Each finding names the definition and the line of the step."""
     findings = forbidden_steps(planted(tmp_path, f"FROM debian:13.7\n{step}"))
     assert findings
     assert all(finding.startswith("images/x/Dockerfile:2:") for finding in findings)
 
 
-def test_a_forbidden_flag_on_a_comment_line_is_no_finding(tmp_path: Path) -> None:
+def test_a_forbidden_flag_on_a_comment_line_is_no_finding(tmp_path):
     source = "FROM debian:13.7\n# never use --insecure here\nRUN true\n"
     assert forbidden_steps(planted(tmp_path, source)) == []
 
 
-def test_a_forbidden_flag_on_a_comment_line_inside_a_continuation_is_dropped(
-    tmp_path: Path,
-) -> None:
+def test_a_forbidden_flag_on_a_comment_line_inside_a_continuation_is_dropped(tmp_path):
     source = (
         "FROM debian:13.7\nRUN apt-get update && \\\n"
         "    # --insecure\n    apt-get install -y curl\n"
@@ -416,40 +419,38 @@ def test_a_forbidden_flag_on_a_comment_line_inside_a_continuation_is_dropped(
     assert forbidden_steps(planted(tmp_path, source)) == []
 
 
-def test_a_forbidden_flag_on_a_comment_line_inside_a_heredoc_body_is_a_finding(
-    tmp_path: Path,
-) -> None:
+def test_a_forbidden_flag_on_a_comment_line_inside_a_heredoc_body_is_a_finding(tmp_path):
     source = "FROM debian:13.7\nRUN <<EOF\n# --insecure\ntrue\nEOF\n"
     assert forbidden_steps(planted(tmp_path, source)) == ["images/x/Dockerfile:2: --insecure"]
 
 
-def test_a_heredoc_body_closed_by_a_tab_indented_word_ends_at_that_line(tmp_path: Path) -> None:
+def test_a_heredoc_body_closed_by_a_tab_indented_word_ends_at_that_line(tmp_path):
     source = "FROM debian:13.7\nRUN <<-EOF\n\ttrue\n\tEOF\nRUN apt-get update --nogpgcheck\n"
     assert forbidden_steps(planted(tmp_path, source)) == ["images/x/Dockerfile:5: --nogpgcheck"]
 
 
-def test_a_curl_without_k_in_its_short_options_passes(tmp_path: Path) -> None:
+def test_a_curl_without_k_in_its_short_options_passes(tmp_path):
     source = "FROM debian:13.7\nRUN curl -fsSL https://example.invalid/x\n"
     assert forbidden_steps(planted(tmp_path, source)) == []
 
 
-def test_a_k_option_on_another_command_is_no_curl_k(tmp_path: Path) -> None:
+def test_a_k_option_on_another_command_is_no_curl_k(tmp_path):
     source = "FROM debian:13.7\nRUN curl -fsSL https://example.invalid/x && tar -xzk\n"
     assert forbidden_steps(planted(tmp_path, source)) == []
 
 
-def test_a_k_option_on_the_next_line_of_a_heredoc_body_is_no_curl_k(tmp_path: Path) -> None:
+def test_a_k_option_on_the_next_line_of_a_heredoc_body_is_no_curl_k(tmp_path):
     """A line of a heredoc body is a command of its own, so `-k` there is not curl's."""
     source = "FROM debian:13.7\nRUN <<EOF\ncurl -fsSL https://example.invalid/x\ntar -xzk\nEOF\n"
     assert forbidden_steps(planted(tmp_path, source)) == []
 
 
-def test_a_long_option_holding_k_is_no_curl_k(tmp_path: Path) -> None:
+def test_a_long_option_holding_k_is_no_curl_k(tmp_path):
     source = "FROM debian:13.7\nRUN curl --keepalive-time 5 https://example.invalid/x\n"
     assert forbidden_steps(planted(tmp_path, source)) == []
 
 
-def test_a_clean_planted_definition_passes_every_check(tmp_path: Path) -> None:
+def test_a_clean_planted_definition_passes_every_check(tmp_path):
     root = planted(tmp_path, CLEAN_DEFINITION)
     assert forbidden_steps(root) == []
     assert refused_from_lines(root) == []
@@ -482,7 +483,7 @@ PLANTED_REFUSED_FROM_LINES = [
 
 
 @pytest.mark.parametrize("source", PLANTED_REFUSED_FROM_LINES)
-def test_a_planted_refused_from_line_is_found(tmp_path: Path, source: str) -> None:
+def test_a_planted_refused_from_line_is_found(tmp_path, source):
     """Each finding names the definition and the line; the refused `FROM` is each source's last."""
     findings = refused_from_lines(planted(tmp_path, source))
     assert len(findings) == 1
@@ -505,7 +506,7 @@ PLANTED_UNREFUSED_FROM_LINES = [
 
 
 @pytest.mark.parametrize("source", PLANTED_UNREFUSED_FROM_LINES)
-def test_a_planted_unrefused_from_line_passes(tmp_path: Path, source: str) -> None:
+def test_a_planted_unrefused_from_line_passes(tmp_path, source):
     assert refused_from_lines(planted(tmp_path, source)) == []
 
 
@@ -534,7 +535,7 @@ PLANTED_BAD_IMAGE_NAMES = [
 
 
 @pytest.mark.parametrize("source", PLANTED_BAD_IMAGE_NAMES)
-def test_a_planted_bad_image_name_is_found(tmp_path: Path, source: str) -> None:
+def test_a_planted_bad_image_name_is_found(tmp_path, source):
     findings = image_name_findings(planted(tmp_path, source))
     assert findings
     assert all(finding.startswith("images/x/Dockerfile:") for finding in findings)
@@ -548,7 +549,7 @@ def test_a_planted_bad_image_name_is_found(tmp_path: Path, source: str) -> None:
         pytest.param("# tracker18-image:   tracker18-chrome:e2e  ", id="spaces-around-the-name"),
     ],
 )
-def test_a_planted_good_image_name_passes(tmp_path: Path, line: str) -> None:
+def test_a_planted_good_image_name_passes(tmp_path, line):
     """The line starts `# tracker18-image:`, as the build command reads it, with any spacing after
     the colon."""
     source = f"{line}\nFROM debian:13.7\n"
@@ -556,9 +557,7 @@ def test_a_planted_good_image_name_passes(tmp_path: Path, line: str) -> None:
 
 
 @pytest.mark.parametrize("check", [forbidden_steps, refused_from_lines, image_name_findings])
-def test_a_tree_with_no_definition_fails_each_check(
-    tmp_path: Path, check: Callable[[Path], list[str]]
-) -> None:
+def test_a_tree_with_no_definition_fails_each_check(tmp_path, check):
     plant(tmp_path, "images/notes.txt", "no definition here\n")
     with pytest.raises(NoDefinition):
         check(tmp_path)
