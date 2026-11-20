@@ -2,8 +2,8 @@
 
 **Status:** Settled
 **Owner:** CTO — writes every part; the CPO and the CDO decide the parts the lane table names, through `SDD_open_issues.md` items carrying their `Seat:`
-**Version:** 3 — the one item the second companion carried, decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1). § 4 RT-3 is restated under its own ID, so its two pointers land in this document: RT-4 for the Linux systems the end-to-end suite runs on, and § 11 R-10 for the Linux risk. RT-4 states the bound: the suite runs on Linux where the browser vendors publish Chrome, Edge and Firefox, and the bound moves on the vendors' schedule, not on a pin. As read on 2026-11-17, that is 64-bit x86 Linux on Ubuntu 18.04 or later, Debian 10 or later, openSUSE 15.5 or later, or Fedora Linux 39 or later. No arm64 Linux is in it, because Microsoft publishes no Edge for Linux arm64. § 6 `first-board`'s artifact line cites this document's RT-3 and RT-4, § 9 TO-3 names the bound's new source, and § 11 gains R-10. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-21, RN-22). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/sdd/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-1.md`). The project card's `Languages:` line takes `Python, JavaScript`, and § 3's units table stands (§ 1.1). The end-to-end layer drives the four released browsers through WebDriver with Selenium (§ 2.1). The harness sets the driver manager's offline mode for its own process, and the driver cache is the machine's, not the copy's. The travel is a cross-document view transition, Firefox shows a fade in its place, and a second press starts the next travel from the landing lane (§ 2.2); `DESIGN.md` at version 4 now states that too. Every behaviour bar and the three arrive-in-steps rules are confirmed (§ 2.3), and the three cut calls keep the cut as drawn (§§ 3.1 to 3.3). One item that round raised in the CTO's seat, § 2.4, is decided here (§ 4 MO-3, MO-4; RN-18). The page being left names the departing slab, or the theme segment, by a mark the script sets at the form's submission, not by focus, because Safari does not focus a button on a click. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-20). At 1: first authoring, from PRD version 3, SRS version 3 and UXD version 2. It keeps tracker17's design whole, as SRS C-5 prefers, and puts a surface layer on it: the design system's tokens and styles in CSS, long motion and moves in CSS, the travel between lanes as a cross-document view transition, and one small script for pointer-driven motion, the entrance's skip and the burst. It cuts the work into eight slices, the first of which proves the surface layer and the four-browser suite on a board of slabs.
-**Inputs read:** PRD Settled (version 3) · SRS Settled (version 3) · UXD Settled (version 2) · SDD open issues (answered round, no Status line) · SDD trail self-answer report 2 (no Status line) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · project card no Status line (its `Languages:` line still read `<blank>`) · no `products/tracker18/docs/adr/` and no `products/tracker18/docs/nfdr.md` on disk when read · tracker17 SDD Settled (version 23) (§ 4 RT-3, RT-4 and § 11 R-9 alone, the conditions the answer restates and the risk it models; why, RN-2) · FDR open issues no Status line (a sibling's companion; its § 2.4 heading alone, to confirm the pointer RN-21 cites leads somewhere; why, RN-2) · the four vendor pages § 4 RT-4 names (public web pages, no Status line, read 2026-11-17; why, RN-2)
+**Version:** 4 — the one item the third companion carried, raised by the Principal Architect from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-3.md` § 5.1). The end-to-end design follows the owner's ruling of 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1) and the architecture companion's § 1.1 answer (`products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1). The supported browsers are Chrome, Firefox and, on a Mac, Safari, and Edge is in no leg and no list. Chrome and Firefox run in containers, from images built on the machine at setup by one command run with the network on. Each build starts from a base image fixed by an exact tag committed in the repository, and installs the vendor's current Linux release of the browser with the driver of the same release (§ 4 RT-4). A run never builds or pulls, and a leg whose image is not built fails naming the build command (§ 4 TS-1). The driver fetch, the driver cache under the home folder, the driver manager's offline switch and the vendors' Linux install pages leave the design, and the Linux bound becomes any container runtime that runs amd64 or arm64 Linux images. § 1, § 2's forces, § 4 MO-5, § 6's command, artifact and *Moves toward* lines, § 9 TO-3 and TO-8, § 11 R-1, R-4, R-6 and R-10 and the Open Questions follow. A new Open Question carries the one point still the owner's, how a test reaches the container runtime. RN-4 and RN-21 take the change, and RN-23 says why. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-24). At 3: the one item the second companion carried, decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1). § 4 RT-3 is restated under its own ID, so its two pointers land in this document: RT-4 for the Linux systems the end-to-end suite runs on, and § 11 R-10 for the Linux risk. RT-4 states the bound: the suite runs on Linux where the browser vendors publish Chrome, Edge and Firefox, and the bound moves on the vendors' schedule, not on a pin. As read on 2026-11-17, that is 64-bit x86 Linux on Ubuntu 18.04 or later, Debian 10 or later, openSUSE 15.5 or later, or Fedora Linux 39 or later. No arm64 Linux is in it, because Microsoft publishes no Edge for Linux arm64. § 6 `first-board`'s artifact line cites this document's RT-3 and RT-4, § 9 TO-3 names the bound's new source, and § 11 gains R-10. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-21, RN-22). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/sdd/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-1.md`). The project card's `Languages:` line takes `Python, JavaScript`, and § 3's units table stands (§ 1.1). The end-to-end layer drives the four released browsers through WebDriver with Selenium (§ 2.1). The harness sets the driver manager's offline mode for its own process, and the driver cache is the machine's, not the copy's. The travel is a cross-document view transition, Firefox shows a fade in its place, and a second press starts the next travel from the landing lane (§ 2.2); `DESIGN.md` at version 4 now states that too. Every behaviour bar and the three arrive-in-steps rules are confirmed (§ 2.3), and the three cut calls keep the cut as drawn (§§ 3.1 to 3.3). One item that round raised in the CTO's seat, § 2.4, is decided here (§ 4 MO-3, MO-4; RN-18). The page being left names the departing slab, or the theme segment, by a mark the script sets at the form's submission, not by focus, because Safari does not focus a button on a click. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-20). At 1: first authoring, from PRD version 3, SRS version 3 and UXD version 2. It keeps tracker17's design whole, as SRS C-5 prefers, and puts a surface layer on it: the design system's tokens and styles in CSS, long motion and moves in CSS, the travel between lanes as a cross-document view transition, and one small script for pointer-driven motion, the entrance's skip and the burst. It cuts the work into eight slices, the first of which proves the surface layer and the four-browser suite on a board of slabs.
+**Inputs read:** PRD Settled (version 3) · SRS Settled (version 3) · UXD Settled (version 2) · SDD open issues (answered round, no Status line) · SDD trail self-answer report 3 (no Status line) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · project card no Status line (its `Languages:` line reads `Python, JavaScript`) · ADR-0008 Proposed (supersedes ADR-0005; its Decision still names Selenium's published images) · ADR index no Status line (ADR-0001 to ADR-0007 Accepted, ADR-0005 Superseded) · NFDR Draft (version 16; its header and QC-86 alone) · architecture open issues no Status line (its § 1.1 answered, its § 1.2 open) · architecture trail cycle 12 § 3.1 and self-answer report 22 (answered round, no Status line) · PRD, SRS, UXD and FDR open issues no Status line (each carrying the Principal Architect's Edge item, unanswered) · tracker18 `pyproject.toml` no Status line (its `dev` group pins `selenium==4.53.0`) · the product tree's listing, read 2026-11-20 (why, RN-2)
 
 > The SDD is the technical **how**, and it ends in a **cut**. It states the architecture the rest of
 > the system builds against — derived from the PRD (the *what and why*), the SRS (the system-level
@@ -45,11 +45,14 @@ addition the statement now carries. The reasoning behind each answer is in
 *(decided: `products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1)* is a call the inputs do not make
 and no draft preceded. A `companion-self-answer` run, a skill that answers a companion's items in the
 seat each item names, made it in the CTO's seat in that item of that file. Its reasoning is in
-`products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1. A statement marked
+`products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1. A statement marked *(decided:
+`products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1)* is a correction the Principal Architect raised
+from downstream after the owner's ruling of 2026-11-20, and the same kind of run decided it in the
+CTO's seat. Its reasoning is in `products/tracker18/docs/trail/sdd/self_answer-3.md` § 5.1. A statement marked
 *(decided by the CTO; why, RN-n)* is a call inside the CTO's own part that the inputs leave open,
 and the named Review Note says why it reads as it does. Nothing in this document awaits the owner:
 the companion, `SDD_open_issues.md`, is removed, and its absence beside this document is the done
-signal (RN-20, RN-22).
+signal (RN-20, RN-22, RN-24).
 
 ## Who decides what
 
@@ -136,10 +139,12 @@ Five things were fixed before any choice below was made, and each bounds the des
   has to read. PRD § Risks names the surface's code as the first thing that could fail this bar.
 - **Setup is at most three commands and ten minutes**, with no account, key or sign-up, and the
   tracker needs no network at any point (SRS C-2, C-7, FR-60).
-- **One operator, one machine, nothing leaves it**, in four browsers. There is no hosting, no login
+- **One operator, one machine, nothing leaves it**, in three browsers. There is no hosting, no login
   and no outside service (SRS C-1, NFR-5, NFR-7). Every automated check passes in the current
-  release of Chrome, Edge, Firefox and Safari, with Safari where the machine is a Mac (SRS NFR-11,
-  NFR-13, NFR-16).
+  release of Chrome, Firefox and Safari, with Safari where the machine is a Mac. SRS NFR-11, NFR-13
+  and NFR-16 still name four, and this line reads the set as the owner's ruling of 2026-11-20
+  narrowed it (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1). The PRD's own line
+  narrows on its companion (`products/tracker18/docs/PRD_open_issues.md` § 4.1; why, RN-23).
 - **The design system sets the look and the motion, and the instance's limits hold over it.** Where
   the design system shows a move or a screen tracker17 does not have, tracker18 leaves it out (SRS
   C-9, FR-46). Every limit in `system/experience/visual_restrictions.md` and
@@ -167,14 +172,14 @@ its whole state in its markup, so the script adds nothing a person needs to read
    product needs, and tracker17's shape already keeps the rules in a part no page imports.
 2. **What the system talks to.** The browser, the machine's disk and the machine's clock, as in
    tracker17 (SRS § 5), plus two settings of the machine read through the browser: light or dark,
-   and reduced motion (SRS § 5.1). The one edge that moved is the browser: four of them now, and
+   and reduced motion (SRS § 5.1). The one edge that moved is the browser: three of them now, and
    what each can draw differs (SRS NFR-16). That edge is where this design insulates.
 3. **Judgment against plumbing.** The rules are a real body of judgment, and tracker17 already
    guards them in a core with no input or output. The surface is almost all presentation. The one
    rule set tracker18 adds is small: the two display choices and when a saved one is broken (SRS
    DR-7, DR-8). No new core is needed, and the small rule set joins the existing one.
 4. **What must be replaceable.** Tests replace the clock and the saved-data part, as in tracker17
-   (SRS AC-26, AC-9). The browser driver must drive four released browsers through one contract,
+   (SRS AC-26, AC-9). The browser driver must drive three released browsers through one contract,
    exercised on every run (SRS NFR-11). The way a move is drawn must have a fallback a browser that
    cannot draw it takes (SRS NFR-16), and Firefox exercises that fallback today (§ 4 MO-5).
 5. **What the numbers force at run time.** One operator, one process, at most 1,000 tasks on one
@@ -182,8 +187,8 @@ its whole state in its markup, so the script adds nothing a person needs to read
    board of up to 1,000 slabs on a 3D stage within the one-second bar, is answered by the design
    language's floor-and-angle stage (DESIGN § Elevation & Depth) and checked by `first-board`'s bar.
 6. **What a first slice could prove.** A board of slabs on the stage, built on carried code, in the
-   shipped fonts, driven in four browsers, exercises the surface layer, the asset serving, the fonts
-   and the four-browser suite at once. That is `first-board` in § 6.
+   shipped fonts, driven in three browsers, exercises the surface layer, the asset serving, the fonts
+   and the three-browser suite at once. That is `first-board` in § 6.
 7. **What being wrong costs.** Stated per row below and in the closing paragraph.
 
 | Shape | Right when | Wrong when | Taken? |
@@ -195,10 +200,10 @@ its whole state in its markup, so the script adds nothing a person needs to read
 | **Partial-page updates**: the page fetches a fragment and swaps it in place after each action | Some actions should not reload the page, and a server-rendered fragment is cheaper than a whole page. | A page appears whole or not at all, and pages do not update themselves (UXD UX-I8, UX-I9). The browser's back, forward and reload must work on every page (UXD § 4). | no — § 1 and force 1: the UXD rules it out, and it adds the interface the shape above adds |
 
 **Where this product falls.** tracker18 has finished rules, a surface where every change arrives,
-and one edge that moved: four browsers whose drawing differs. The shape taken keeps the core and the
+and one edge that moved: three browsers whose drawing differs. The shape taken keeps the core and the
 pages as they are, puts everything that can change in one part, and insulates against the one edge
 that moved: every move has a form a browser that cannot draw it takes, and one driver contract
-reaches all four browsers.
+reaches all three browsers.
 
 **What undoing it would take.** Removing the surface layer is cheap: it is one directory and the
 page builders in `web`, and no rule depends on it. Dropping the script costs the pointer-driven
@@ -299,47 +304,47 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   no message for one. *(serves SRS FR-4, FR-44)* *(decided:
   `products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1; why, RN-21)*
 - **RT-4** *(restated)*: **Only the tests have dependencies, and each is fixed to an exact
-  version.** As tracker17's RT-4, with the browser-driving library changed: the suite's `dev` group in
-  `pyproject.toml` pins pytest, ruff, mypy and `selenium`, and `uv.lock` locks them. The end-to-end
-  layer drives the four released browsers through WebDriver, which each browser's own driver speaks
-  (TS-1). Setting up the suite is the one step that needs a network connection, once: `uv sync
-  --locked` fetches the test dependencies, and `uv run python tests/e2e/fetch_drivers.py` fetches
-  the driver for each of Chrome, Edge and Firefox that is installed on the machine, through the
-  driver manager the library bundles, into its cache. The cache is the machine's, under
-  `~/.cache/selenium`, not the copy's: a second fresh copy on the same machine needs no fetch, a
-  fresh machine does, and the instructions' test section says so. Safari's driver ships with macOS
-  and is fetched by nothing; the instructions say to run `safaridriver --enable` once on a Mac. That
-  command asks for no account, key or sign-up (SRS C-2). That it asks for the machine's
-  administrator password rests on the record: Apple's page on the driver could not be read on
-  2026-11-17, and Selenium's says nothing of it (§ 11 R-5; Open Questions). Every end-to-end run
-  sets the driver manager to work offline for the test process itself, through the manager's own
-  `SE_OFFLINE` environment variable, which no browser option sets. So a run never fetches during a
-  test, with the network on or off, and a driver missing from the cache fails the leg with the fetch
-  command named. The four browsers are the machine's own installed releases, and the instructions'
-  test section says so, with Edge named as a browser the owner installs on a Mac (SRS FR-44). On
-  Linux the end-to-end suite runs where the browser vendors publish Chrome, Edge and Firefox for
-  Linux. That bound moves on the vendors' schedule, not on a pin in tracker18. That is where this
-  restatement departs from tracker17's RT-4, whose bound was its pinned library's list and moved
-  only with the pin. The source moved because SRS NFR-11 asks for the release of each browser
-  current on the day the suite runs. As read on 2026-11-17, the set is 64-bit x86 Linux on Ubuntu
-  18.04 or later, Debian 10 or later, openSUSE 15.5 or later, or Fedora Linux 39 or later. Chrome's
-  and Edge's own requirement pages both give those four families
-  (`https://support.google.com/chrome/a/answer/7100626`;
-  `https://learn.microsoft.com/en-us/deployedge/microsoft-edge-supported-operating-systems`).
-  Firefox names libraries, not systems, and each system on the list meets them
-  (`https://www.firefox.com/en-US/firefox/system-requirements/`). Selenium's driver manager runs on
-  Linux x64 and arm64, but Microsoft publishes no Edge for Linux arm64
-  (`https://www.selenium.dev/documentation/selenium_manager/`). So on arm64 Linux the Edge leg fails
-  for a missing browser (TS-1), and the suite does not run. The instructions' test section carries
-  the rule, the list with the date it was read, and the three vendors' pages. They say the browsers
-  install through the system's package manager, which asks for administrator rights, and that the
-  tracker and `uv run pytest tests/` need none of that. The browsers are the operator's installs and
-  not declared dependencies, so SRS C-8 does not reach them, as it did not reach the system
-  libraries in tracker17's RT-4. Everything in this condition is the suite's, so SRS C-7's bound on
-  the tracker's setup is untouched.
-  *(serves SRS C-8, NFR-11, NFR-13, FR-44)* *(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md`
+  version.** As tracker17's RT-4, with the browser-driving library and the browsers changed. The
+  suite's `dev` group in `pyproject.toml` pins pytest, ruff, mypy and `selenium`, and `uv.lock`
+  locks them. The end-to-end layer drives three released browsers through WebDriver, which each
+  browser's own driver speaks (TS-1). **Chrome and Firefox run in containers**, from images built on
+  the machine at setup. One command, run with the network on, builds both. Each build starts from a
+  base image named by an exact tag committed in the repository, which SRS C-8 fixes and a change
+  moves. It installs the vendor's current Linux release of the browser from the vendor's signed
+  package repository, with the driver of the same release: Chrome for Testing's chromedriver for
+  Chrome, and the geckodriver release that supports that Firefox. A build that cannot pair the
+  browser with a matching driver fails and leaves the previous image in place. Which base image,
+  Selenium's own at a dated tag or a plain Linux image, is `development-design`'s choice. A run
+  never builds or pulls. A leg whose image is not built fails, naming the build command. The browser
+  is current on the day its image was built, not on every later day: the run's release line (TS-1)
+  names what each leg drove, and the operator re-runs the build to catch up. So SRS NFR-11 is met as
+  it reads, by an operator who rebuilds before the run. The browsers and their drivers stay outside
+  SRS C-8, as the operator's installs did under this condition's earlier form. The driver fetch,
+  `tests/e2e/fetch_drivers.py`, the driver cache under the home folder, the driver manager's offline
+  switch and the vendors' Linux install pages leave the design. **Safari is the Mac's own**, driven
+  through `safaridriver`, which ships with macOS and is fetched by nothing; the instructions say to
+  run `safaridriver --enable` once on a Mac. That command asks for no account, key or sign-up (SRS
+  C-2). That it asks for the machine's administrator password rests on the record: Apple's page on
+  the driver could not be read on 2026-11-17, and Selenium's says nothing of it (§ 11 R-5; Open
+  Questions). **The suite's one prerequisite beyond uv is a container runtime** that runs Linux
+  images for the machine's own architecture and asks for no account (SRS C-2). It is the operator's
+  install and not a declared dependency, so SRS C-8 does not reach it, as it did not reach the
+  browsers before. The instructions' test section names the runtime, the build command, that the
+  command is run again to bring a browser up to its vendor's current release, and that the
+  end-to-end run names the release each leg drove (SRS FR-44). They name no driver fetch, no driver
+  cache and no Edge. **On Linux the Chrome and Firefox legs run wherever such a runtime runs amd64
+  or arm64 Linux images.** There is no Safari leg on Linux. The dated list of four Linux families
+  and the vendors' pages are gone from this condition, and arm64 Linux joins the bound, because Edge
+  was what kept it out. Both vendors' Linux package repositories serve amd64 and arm64, as the
+  answering run recorded on 2026-11-20 (`products/tracker18/docs/trail/sdd/self_answer-3.md`
+  § Sources re-read): Chrome 158.0.8127.36-1 on both, Firefox 160.0.1 on both, a chromedriver for
+  `linux64` and `linux-arm64` at 158.0.8127.36, and geckodriver 0.37.1 for `linux64` and
+  `linux-aarch64`. Everything in this condition is the suite's, so SRS C-7's bound on the tracker's
+  setup is untouched; the minutes a build takes are the suite's setup, not the tracker's.
+  *(serves SRS C-2, C-8, NFR-11, NFR-13, FR-44)* *(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md`
   § 2.1; why, RN-4; the Linux bound decided: `products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1;
-  why, RN-21)*
+  why, RN-21; the images and the browser set decided: `products/tracker18/docs/trail/sdd/cycle-3.md`
+  § 5.1; why, RN-23)*
 - **RT-5** *(restated)*: **The tracker listens on one loopback address and on no other.** The
   address is `127.0.0.1:8018`, fixed in one constant, `ADDRESS` in `main.py`. It differs from
   tracker17's `127.0.0.1:8017`, so both run at once (SRS FR-42). `main` passes it to `web`, so a test
@@ -431,7 +436,7 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   move.** The landing page marks the slab the last action moved, and `tracker18.css` fades that slab
   in over `dur-fast` from its first frame, so a browser that ignores `@view-transition` shows the
   slab appearing in its new lane with a short fade, as UXD UX-I13 asks (SRS NFR-16). Firefox is that
-  browser today: cross-document view transitions are drawn by Chrome and Edge from release 126 and
+  browser today: cross-document view transitions are drawn by Chrome from release 126 and
   Safari from 18.2, and not by Firefox, which draws same-document transitions from release 144
   (`https://developer.chrome.com/docs/web-platform/view-transitions/cross-document`, read
   2026-11-17). When Firefox draws them, it draws the travel with no change here. The theme change
@@ -506,16 +511,22 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
 ### Tests and the trace — CTO
 
 - **TS-1** *(restated)*: **Every slice is built test-first and leaves all three layers passing, in
-  four browsers.** Unit tests cover `domain` with no file and no clock. Integration tests cover
-  `persistence` against real files, and `web` with `application` in one process with no socket.
-  End-to-end tests, under `tests/e2e/`, drive each of the four released browsers through WebDriver
-  against a tracker started by `main` on a location and a port of the test's own. `uv run pytest
-  tests/e2e/` runs every test once per browser installed of Chrome, Edge and Firefox, and once in
-  Safari where the machine is a Mac; a browser of the four that is not installed fails its leg
-  rather than skipping it, because the bar needs all four (SRS NFR-11). The run prints one line per
-  browser naming the release it drove, read from the driver's reported browser version (SRS NFR-11).
-  The whole suite passes again with the machine's network turned off. *(serves SRS C-6, NFR-11,
-  NFR-13, NFR-16)*
+  every supported browser.** Unit tests cover `domain` with no file and no clock. Integration tests
+  cover `persistence` against real files, and `web` with `application` in one process with no
+  socket. End-to-end tests, under `tests/e2e/`, drive each of the three released browsers through
+  WebDriver against a tracker started by `main` on a location and a port of the test's own. `uv run
+  pytest tests/e2e/` runs every test once in Chrome, once in Firefox, and once in Safari where the
+  machine is a Mac. A leg whose browser cannot start fails and does not skip, because the bar needs
+  every supported browser (SRS NFR-11): no container runtime, an image not built, or Safari's driver
+  not turned on each fails its leg, naming the step that is missing. The run prints one line per
+  browser naming the release it drove, read from the driver's reported browser version (SRS
+  NFR-11). The whole suite passes again with the machine's network turned off, because the built
+  images are already in the runtime's store (RT-4). A browser in a container opens the tracker at
+  `127.0.0.1` and its port, as an operator's browser does, and the harness changes neither the
+  tracker's listener nor its `Host` check to make it reachable (RT-5; SEC-2, carried; NFDR QC-86).
+  How the harness carries the way across is the change design's. *(serves SRS C-6, NFR-11, NFR-13,
+  NFR-16)* *(the three legs decided: `products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1; why,
+  RN-23)*
 - **TS-3** *(restated)*: **Each Core Feature has one entry point in the code, named in the table
   below.** As tracker17's TS-3, for the eleven features tracker18 carries. For the four surface
   features PRD § Core Features adds, the entry point is the file the table names, whose opening
@@ -714,9 +725,9 @@ kept as drawn *(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md` §§ 3
 RN-14)*.
 
 Every suite command is typed from the product root through `uv run`, after the `uv sync --locked`
-and the driver fetch the setup instructions give for the test dependencies (§ 4 RT-4). "Both suites
+and the image build the setup instructions give for the test dependencies (§ 4 RT-4). "Both suites
 pass" means `uv run pytest tests/` exits 0 and `uv run pytest tests/e2e/` exits 0, the second in
-each of the four browsers (§ 4 TS-1), and both again with the machine's network turned off. Every
+every supported browser (§ 4 TS-1), and both again with the machine's network turned off. Every
 end-to-end check in a bar runs in both themes and with reduced motion off and on, as § 4 TS-7 says,
 once the slice that delivers the theme control has landed; before it, in the theme the machine's
 setting gives.
@@ -768,7 +779,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
   - *Command.* `python3 main.py` prints `http://127.0.0.1:8018` as the address to open and the
     saved-data location, and serves until stopped. With tracker17 started first, tracker18 starts;
     with tracker18 started first, tracker17 starts; and each tracker's saved file is unchanged by
-    the other's run (SRS AC-22). Both suites pass, in all four browsers, and they hold at least one
+    the other's run (SRS AC-22). Both suites pass, in every supported browser, and they hold at least one
     unit, one integration and one end-to-end test, including: the tests SRS AC-9, AC-10 and AC-18
     describe, and AC-6 for a project and a task; one test per kind of break SRS DR-6 names, each
     asserting the saved data's bytes are unchanged and the page shows no display control (AC-7, its
@@ -784,17 +795,18 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
   - *Artifact.* `products/tracker18/README.md` holds the setup instructions with every section UXD
     UX-S1 lists and the way to run the suite (SRS FR-4, FR-44): the prerequisites, Python 3.11 or
     later on macOS or Linux as tracker17's SDD § 4 RT-1 and this document's § 4 RT-3 give them, with
-    the tracker checked on macOS only and Windows not supported, and for the suite only: uv, the
-    four browsers with Edge as one the owner installs, `safaridriver --enable` on a Mac, the Linux
-    systems the suite runs on with the rule they come from, the date they were read and the three
-    vendors' pages (§ 4 RT-4), and a network connection needed once; the two commands that start the
+    the tracker checked on macOS only and Windows not supported, and for the suite only: uv, a
+    container runtime that runs Linux images for the machine's own architecture, `safaridriver
+    --enable` on a Mac, that the Chrome and Firefox legs run on Linux wherever such a runtime runs
+    amd64 or arm64 Linux images (§ 4 RT-4), and a network connection needed once; the two commands that start the
     tracker; what the start
     prints, with `http://127.0.0.1:8018`; where the saved data is kept and that it also keeps the
     theme and the pause setting; starting again; setting the data aside; running the suite with
-    `uv sync --locked`, `uv run python tests/e2e/fetch_drivers.py`, `uv run pytest tests/` and
-    `uv run pytest tests/e2e/`, that the suite runs again with the network off, and that the driver
-    cache is the machine's, under `~/.cache/selenium`, so a second copy on the same machine fetches
-    nothing and a fresh machine fetches once (§ 4 RT-4); and, last and marked optional, running
+    `uv sync --locked`, the one command that builds the Chrome and Firefox images, `uv run pytest
+    tests/` and `uv run pytest tests/e2e/`, that the build command is run again to bring a browser up
+    to its vendor's current release, that the run names the release each leg drove, and that the
+    suite runs again with the network off (§ 4 RT-4), with no driver fetch, no driver cache and no
+    Edge named anywhere in it; and, last and marked optional, running
     tracker17 beside it. `pyproject.toml` declares `requires-python =
     ">=3.11"` and pins `selenium` in its `dev` group, and `uv.lock` locks it. `main.py` holds
     `ADDRESS = ("127.0.0.1", 8018)`. `domain/`, `application/`, `persistence/` and `web/` exist with
@@ -802,8 +814,9 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     `web/surface/motion.js` and `web/surface/fonts/` exist, and each family's directory under
     `fonts/` holds its font files, its copyright notice and `OFL.txt` (SRS AC-24).
     `web/surface/fonts/README.md` and the opening comment of `tracker18.css` name what § 4 TS-3
-    asks. `tests/e2e/fetch_drivers.py` exists, and the end-to-end harness sets `SE_OFFLINE` for
-    its own process (§ 4 RT-4). The project card's `Languages:` line reads `Python, JavaScript`
+    asks. The build definition for each of the two browser images is committed in the repository,
+    its base image named by an exact tag (§ 4 RT-4); where it lives is the change design's.
+    `tests/e2e/` holds no driver fetch. The project card's `Languages:` line reads `Python, JavaScript`
     (§ 3, the units).
 - **Rests on:** § 2; § 3, all six parts and all eight seams; § 4, every condition but MO-4, MO-5
   and DC-2 to DC-3, which `slab-travel`, `long-motion-and-pause` and `two-themes` first exercise.
@@ -818,7 +831,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
   UX-F11, UX-S1 to UX-S4, UX-S6, UX-S8 to UX-S10, UX-I1, UX-I6, UX-I8, UX-I10, UX-I11, UX-I13,
   UX-I15, UX-A4, UX-A7, UX-A8, UX-A12, UX-A13.
 - **Moves toward:** the finish line's second bar, Simple to set up, in full. The first step of its
-  first bar, Works: the suite in all four browsers, the network-off run and its two checks. The
+  first bar, Works: the suite in every supported browser, the network-off run and its two checks. The
   first step of its fourth bar, Shows the design: the stage, the slabs, the depth and the fonts.
   The first step of its third bar, Simple to read, for every carried feature's code and the
   surface's.
@@ -831,7 +844,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
   `comments-and-name`. Deleting a task or a project and renaming a project — `delete-and-rename`.
 - **Why here in the order:** first. It is the smallest slice that exercises the surface layer end
   to end on real content: tokens, the stage, slabs, fonts served from the tracker, the script's
-  pointer motion and skip, and the four-browser suite with its network-off checks. Every one of
+  pointer motion and skip, and the three-browser suite with its network-off checks. Every one of
   those is new, and every one is where this design could be wrong: a browser one driver cannot
   reach, a font that falls back, a 3D board that misses the one-second bar. A failure here costs one
   page's worth of surface and no rule. It also puts the whole Simple-to-set-up bar in front of the
@@ -848,7 +861,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
 - **Reached when:**
   - *Behaviour.* Every slab and the task page offer exactly the moves tracker17's rules allow from
     the task's status, as buttons shown at rest, and a `done` or `cancelled` slab offers none and
-    never "Reopen" (UXD UX-I1, UX-F4). A press saves the move. In Chrome, Edge and Safari the slab
+    never "Reopen" (UXD UX-I1, UX-F4). A press saves the move. In Chrome and Safari the slab
     flies from its old lane to its new one, rising toward the reader at mid-flight with a trail,
     and settles at its new depth; the two lanes' counts roll to their new values as it lands; the
     confirmation line and the new status word are on the page from its first frame (UX-F4, UX-I10).
@@ -864,9 +877,9 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     status word (UX-I3). Under reduced motion the slab appears in its new lane with a fade, and the
     pop and the burst do not play (UX-I13). A task moved to `done` or `cancelled` loses its "Overdue"
     and its alarm border.
-  - *Command.* Both suites pass, in all four browsers, including a test for every allowed move,
+  - *Command.* Both suites pass, in every supported browser, including a test for every allowed move,
     every refused move and a move to the status a task already has (SRS FR-18), the overtaken move
-    (NFR-3), and AC-26's `done` and `cancelled` cases. In Chrome, Edge and Safari an end-to-end test
+    (NFR-3), and AC-26's `done` and `cancelled` cases. In Chrome and Safari an end-to-end test
     presses a move, and during the travel presses a second move on the same slab, and finds the
     second move saved (AC-29). In every browser an end-to-end test finds the status word, the
     confirmation line and "Done." on the landing page's first frame and still there after one
@@ -925,7 +938,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     saved data has no pause control, and nothing on it is still moving after five seconds, even when
     a pause was saved before the data broke (UX-F11, UX-S9). A save that fails leaves the label as
     it was and shows UX-I5's message.
-  - *Command.* Both suites pass, in all four browsers, including: AC-25 in full, with each long
+  - *Command.* Both suites pass, in every supported browser, including: AC-25 in full, with each long
     motion's element found with no running animation five seconds after the page opened while
     paused, and a travel found playing while paused; AC-26's paused and reduced-motion cases; AC-7's
     DR-8 half for a broken motion setting, with the page showing no pause control and nothing moving
@@ -982,7 +995,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     unreadable-data page shows the theme the machine's setting gives, with no theme control, even
     when a pick was saved (UX-S9). A save that fails leaves the theme as it was and shows UX-I5's
     message.
-  - *Command.* Both suites pass, in all four browsers, including: AC-31 in full, with the first
+  - *Command.* Both suites pass, in every supported browser, including: AC-31 in full, with the first
     frame's theme read before any script runs; AC-7's DR-8 half for a broken theme pick, with a pick
     opposite to the machine's setting saved before the break and the page showing the machine's
     theme; AC-35 for the theme pick; and § 4 TS-7's checks on every screen in both themes. An
@@ -1030,7 +1043,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     every project, each slab naming its project as a link, with no add-task form, and its two
     empty states (UX-S7). Narrowing a board takes no more inputs than in tracker17, by pointer and
     by keyboard (SRS FR-56).
-  - *Command.* Both suites pass, in all four browsers, including: AC-14 for each filter field, the
+  - *Command.* Both suites pass, in every supported browser, including: AC-14 for each filter field, the
     AND combination, both sort directions and the undated-last rule; AC-13's filter case; AC-30's
     keyboard count for narrowing a board; the exit move under a status filter (AC-29); and § 4
     TS-7's checks on the Tasks view under a filter and on All tasks. `python3 tests/timed_run.py`
@@ -1068,7 +1081,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     plate is hidden from assistive technology and the numbers and words are the content (UX-A13).
     With no tasks, every tower is a thin tile and the page invites a first task, with no ambient
     ground (UX-S5; DESIGN § Layout). The Tasks and Summary links switch the two views (UXD § 4).
-  - *Command.* Both suites pass, in all four browsers, including AC-13's summary case, AC-14's
+  - *Command.* Both suites pass, in every supported browser, including AC-13's summary case, AC-14's
     summary rows, a test that each linked tower opens the board narrowed to exactly its value, and
     AC-25's check that the plate is still while paused. An integration test finds each tower's
     height class equal to its count's whole percent of the largest count. `python3
@@ -1099,7 +1112,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     face (UX-F7, UX-S6). A comment with no name set is refused with the reason beside the field.
     Changing the name leaves every earlier comment as written. The page opens with the new comment
     in view after a save (UX-I4).
-  - *Command.* Both suites pass, in all four browsers, including AC-6 for a comment, AC-12's
+  - *Command.* Both suites pass, in every supported browser, including AC-6 for a comment, AC-12's
     comment refusals, AC-20's comment half, and § 4 TS-7's checks on the task page with comments.
     `python3 tests/timed_run.py` exits 0 and covers a comment at SRS NFR-1's 20 per task.
   - *Artifact.* `domain/comments.py` and `domain/operator_name.py` exist.
@@ -1127,7 +1140,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     shows the confirmation in place, and confirming lands on the project's Tasks view with the
     slab gone and the line naming it (UX-F9). The address of a deleted task or project shows the
     not-found page (UX-S10).
-  - *Command.* Both suites pass, in all four browsers, including AC-12's deletion refusals, the
+  - *Command.* Both suites pass, in every supported browser, including AC-12's deletion refusals, the
     deleted-target refusals of SRS NFR-3, a test that a deleted identity is never reused (DR-2),
     and the history tests tracker17's SDD § 4 RT-11 names for both deletions.
   - *Artifact.* No new feature module; the actions live in `domain/projects.py` and
@@ -1230,14 +1243,19 @@ one of its seeds without one.
   the page load in the browser's storage, and animates it on the landing page, which is browser
   state tracker17's RT-7 forbids and a second place that knows where a slab is.
 - **TO-3: The end-to-end layer drives released browsers through WebDriver, with Selenium's Python
-  bindings, where tracker17 drove a fetched Chromium through Playwright.** The design gives up one
-  library that fetches its own browsers, and gains four browsers the owner installs, three drivers
-  fetched once per machine at setup, `safaridriver --enable` on a Mac, and a suite that runs four
-  times. On Linux it also gives up a bound that moved only with a pin: the suite runs where the
-  vendors publish the three browsers, and that set moves on their schedule (§ 4 RT-4). — *buys*
-  SRS NFR-11: the released browsers themselves, Firefox and Safari included, which Playwright does
-  not drive in their branded form, and one driver contract for all four. — *undoing it costs* the
-  end-to-end harness and `fetch_drivers.py`, and the loss of the Firefox and Safari legs, which the
+  bindings: Chrome and Firefox from images built on the machine at setup, and Safari on the Mac,
+  where tracker17 drove a fetched Chromium through Playwright.** The design gives up one library
+  that fetches its own browsers, and gives up Edge's leg and the operator's browser installs. It
+  gains a container runtime to install, a build of minutes at setup and after each vendor release,
+  `safaridriver --enable` on a Mac, and a suite that runs three times (§ 4 RT-4). On Linux it gives
+  up a bound that moved only with a pin: the Chrome and Firefox legs run wherever a container
+  runtime runs amd64 or arm64 Linux images. — *buys* SRS NFR-11: the released browsers themselves,
+  Firefox and Safari included, which Playwright does not drive in their branded form, current on the
+  day the image was built, with one driver contract for all three; and the owner's ruling that
+  nobody who runs the suite installs a browser for it. — *undoing it costs* the end-to-end harness
+  and the image build. Going back to installed browsers brings back the installs the owner ruled
+  out. Bringing Edge back needs an Edge image that sets up on Apple-silicon Macs, or the owner's
+  acceptance of an Edge leg on amd64 machines only. Dropping the Firefox or Safari leg is what the
   SRS does not allow.
 - **TO-4: The display choices are two fields of the one saved state, not a setting in each
   browser.** The design gives up a choice that survives setting the saved data aside, and one that
@@ -1260,18 +1278,19 @@ one of its seeds without one.
   files are the ones the licence travels with, not a compressed conversion. — *buys* no question of
   a modified version under the Open Font License, and nothing to rebuild when a font updates. —
   *undoing it costs* a conversion step and a reading of the licence's reserved-name clause.
-- **TO-8: Every end-to-end test runs in four browsers.** The design gives up a short end-to-end
-  run: the layer takes about four times tracker17's. — *buys* the PRD's four-browser promise checked
-  on every run rather than on the day of the finish line. — *undoing it costs* nothing in the code: a
-  browser selection flag in the harness, which the bar then no longer meets.
+- **TO-8: Every end-to-end test runs in three browsers.** The design gives up a short end-to-end
+  run: the layer takes about three times tracker17's. — *buys* the PRD's every-browser promise, as
+  the owner's ruling of 2026-11-20 narrowed the set, checked on every run rather than on the day of
+  the finish line. — *undoing it costs* nothing in the code: a browser selection flag in the harness,
+  which the bar then no longer meets.
 
 ## 11. Technical risks
 
-- **R-1: A press during a travel does not reach the live page in one of the three browsers that
+- **R-1: A press during a travel does not reach the live page in one of the two supported browsers that
   draw view transitions.** The evidence that `pointer-events: none` on `::view-transition` lets
   clicks through is from same-document transitions (`https://www.bram.us/2025/01/29/view-transitions-page-interactivity/`,
   read 2026-11-17), and the same source says the animated snapshots themselves never take a hit.
-  — *shows up as* `slab-travel`'s second-press test failing in Chrome, Edge or Safari. — *response*
+  — *shows up as* `slab-travel`'s second-press test failing in Chrome or Safari. — *response*
   the script skips the running transition at the first input (§ 4 MO-3, MO-4), so the live page is
   all that is there to press; the test then checks the skip, and the travel is cut short at a press
   as `effects-never-block` allows.
@@ -1284,11 +1303,11 @@ one of its seeds without one.
   load test exceeding 1 second in any browser. — *response* the slab's thickness and depth are drawn
   flat as shadows past a count the test finds, which is a change to DESIGN § Elevation & Depth and
   so a CDO item on `DESIGN`'s companion, recorded here under § 10 before the bar moves.
-- **R-4: A browser updates itself and its cached driver no longer matches.** The four browsers
-  update on their own schedules, and the driver manager works offline during a run (§ 4 RT-4). —
-  *shows up as* one browser's leg failing to start with a version message. — *response* the
-  instructions say to run `uv run python tests/e2e/fetch_drivers.py` again with the network on; the
-  harness's failure message names that command.
+- **R-4: An image trails the vendor's current release.** A browser is current on the day its image
+  was built, and the vendors release on their own schedules (§ 4 RT-4). — *shows up as* the run's
+  release line naming a release behind the vendor's current one, which NFDR QC-40's review reads as
+  not meeting SRS NFR-11. — *response* the instructions say to run the build command again with the
+  network on, and the harness's release line is what makes the gap visible.
 - **R-5: Safari's driver refuses or behaves differently.** Safari needs `safaridriver --enable`
   once, and as far as the record says allows one WebDriver session at a time: Apple's page on its
   driver could not be read on 2026-11-17, and Selenium's confirms the enable step and nothing more
@@ -1298,9 +1317,11 @@ one of its seeds without one.
   passes by hand in Safari. — *response* the harness runs Safari's leg alone and in order, and a
   drawing difference falls under SRS NFR-16: the reduced-motion form of that move in Safari, as an
   item on `DESIGN`'s companion.
-- **R-6: Edge is not installed on the owner's Mac on the day of the check.** — *shows up as* the
-  Edge leg failing for a missing browser. — *response* the instructions name Edge as a browser the
-  owner installs, and the leg fails rather than skips (§ 4 TS-1), so the gap is visible.
+- **R-6: No container runtime, or an image not built, on the machine on the day of the check.** —
+  *shows up as* the Chrome or Firefox leg failing before any test runs. — *response* the leg fails
+  rather than skips (§ 4 TS-1), naming the install step or the build command, so the gap is visible;
+  the instructions name the runtime as the suite's prerequisite and the build as its setup (§ 4
+  RT-4).
 - **R-7: A check no machine can decide is read differently by the owner in two browsers.**
   Contrast over a moving effect at every moment, and focus beside a tilted slab at 400% zoom, are
   AC-32's inspected checks. — *shows up as* the owner failing one browser's inspection. — *response*
@@ -1316,18 +1337,18 @@ one of its seeds without one.
   compares the two files byte for byte, and a change reaches the product only through `DESIGN`.
 - **R-10: Linux is named as supported, and the end-to-end suite has not passed there.** The owner's
   machine is macOS (tracker17's SDD § 11 R-9), and no run in the finish line's check uses Linux. No
-  run of tracker18 on Linux has happened, because tracker18 has no code yet: `products/tracker18/`
-  held `docs/` and nothing else when this revision was written, on 2026-11-17. tracker17's one Linux
-  run found a missing library for the browser build its pinned library fetched, and not a defect of
-  the tracker (tracker17's SDD § 11 R-9). tracker18 fetches no browser build, so that finding does
-  not carry, and the browsers it drives are the operator's installs (§ 4 RT-4). — *shows up as*
-  `uv run pytest tests/e2e/` failing on a Linux § 4 RT-4 lists, with Chrome, Edge and Firefox
-  installed; or any other setup or suite failure on Linux. — *response* § 4 RT-3 has the setup
-  instructions say the tracker has been checked on macOS only, and RT-4 has them give the rule, the
-  dated list and the vendors' pages. One green run of `uv run pytest tests/e2e/` on a listed Linux
-  with the three browsers installed would settle what remains, and no slice requires that run. A
-  vendor's list that moves is a change to the instructions, not to this design. A Linux failure that
-  needs code of its own is a re-cut under § 10.
+  run of tracker18 on Linux has happened. When this revision was written, on 2026-11-20,
+  `products/tracker18/` held tracker17's code copied in, and `tests/e2e/` held a driver fetch and no
+  test. tracker17's one Linux run found a missing library for the browser build its pinned library
+  fetched, and not a defect of the tracker (tracker17's SDD § 11 R-9). tracker18 fetches no browser
+  build, so that finding does not carry: its Chrome and Firefox come from images built on the
+  machine, and a Linux machine needs a container runtime that runs amd64 or arm64 Linux images
+  (§ 4 RT-4). — *shows up as* `uv run pytest tests/e2e/` failing on a Linux machine with such a
+  runtime and both images built; or any other setup or suite failure on Linux. — *response* § 4 RT-3
+  has the setup instructions say the tracker has been checked on macOS only, and RT-4 has them name
+  the runtime the suite needs. One green run of `uv run pytest tests/e2e/` on such a Linux machine
+  would settle what remains, and no slice requires that run. A Linux failure that needs code of its
+  own is a re-cut under § 10.
 
 ## 12. What this design is not
 
@@ -1384,7 +1405,15 @@ this section's.
   item RN-21 points at exists. And it opened the four vendor pages § 4 RT-4 names, to check the
   answer's reading against the pages on the same day; each read as the answer says. It did not open
   DESIGN, CONTENT, the two limit files or the design system: no answer touched what this document
-  derived from them. *(re: the header, § 2, § 3, § 4)*
+  derived from them. Version 4 opened the records the answer to cycle-3 § 5.1 rests on, to check it
+  against them on the same day: ADR-0008 and the ADR index; the architecture companion, its trail
+  cycle 12 § 3.1 and its self-answer report 22; the NFDR's header and QC-86; the PRD, SRS, UXD and
+  FDR companions, for the Edge items the Principal Architect raised there; tracker18's
+  `pyproject.toml`; and the product tree's listing, for § 11 R-10. It did not open the vendors'
+  repositories or Docker Hub: the figures RT-4 carries are the answering run's readings of
+  2026-11-20, cited as such. It did not open DESIGN, CONTENT, the two limit files, the design system
+  or tracker17's documents: no answer touched what this document derived from them. *(re: the header,
+  § 2, § 3, § 4)*
 - **RN-3:** *(CTO)* *(changed)* tracker18 runs one script in every page, where tracker17's SDD § 4
   EX-2 and § 9 TO-2 ran none — *because* three things the UXD and the design language require cannot
   be drawn by CSS: the floor and a slab turning toward the pointer and the sheen following it (UXD
@@ -1410,7 +1439,10 @@ this section's.
   through a browser option; the driver cache is the machine's, `~/.cache/selenium`, so a fresh copy
   on the same machine fetches nothing and a fresh machine fetches once; and the administrator-password
   and one-session claims about Safari's driver rest on the record, because Apple's page could not be
-  read, which § 11 R-5 and the Open Questions carry. *(re: § 4 RT-4, TS-1; § 6 `first-board`; § 9
+  read, which § 11 R-5 and the Open Questions carry. Version 4 moves Chrome and Firefox into images
+  built on the machine at setup and drops Edge, on the owner's ruling (RN-23). The driver manager,
+  its offline switch and the cache under the home folder leave the design with that change, and the
+  rest of this note stands as the record of versions 1 to 3. *(re: § 4 RT-4, TS-1; § 6 `first-board`; § 9
   TO-3; § 11 R-5; source: SRS NFR-11, § Open Questions)*
 - **RN-5:** *(CTO)* *(added)* tracker18's address is `127.0.0.1:8018` — *because* SRS FR-42 asks for
   an address of its own and leaves the number to this document (SRS RN-3). The port one above
@@ -1561,30 +1593,81 @@ this section's.
   the dated list, and § 11 gains R-10. `first-board`'s artifact line cites this document's RT-3 and
   RT-4, and § 9 TO-3 names the bound's new source. The FDR's side, a rule in the shape of
   tracker17's R-120, is raised on `products/tracker18/docs/fdr_open_issues.md` § 2.4 and is the
-  Principal PM's. *(re: § 4 RT-3, RT-4; § 6 `first-board`, the artifact half; § 9 TO-3; § 11 R-10;
+  Principal PM's. Version 4 replaces the vendors' Linux lists with the container-runtime bound, because
+  the browsers no longer install on the machine (RN-23). RT-3's sentence that the suite runs on fewer
+  Linux systems than the tracker stands, and RT-4 still says which. *(re: § 4 RT-3, RT-4; § 6 `first-board`, the artifact half; § 9 TO-3; § 11 R-10;
   source: `products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1, and
   `products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1)*
-- **RN-22:** *(CTO)* *(added)* This revision folds the second companion, cycle-2, and removes it,
+- **RN-22:** *(CTO)* *(added)* Version 3 folds the second companion, cycle-2, and removes it,
   and the document stays Settled — *because* the one item it carried was decided in the CTO's seat
   (RN-21) and nothing else was raised. The answered companion is kept whole at
   `products/tracker18/docs/trail/sdd/cycle-2.md`. RN-20's first words now read "Version 2", because
   a second removal made "this revision" ambiguous there; nothing else in it moved. *(re: the header;
   RN-20)*
+- **RN-23:** *(CTO)* *(changed)* The end-to-end layer drives three browsers, Chrome and Firefox
+  from images built on the machine at setup and Safari on the Mac, where versions 1 to 3 drove the
+  machine's installed Chrome, Edge, Firefox and Safari — *because* the owner ruled on 2026-11-20
+  that a stranger should not be forced to install browsers
+  (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1). The ruling has three parts: the
+  browsers come from a container image, Safari stays the Mac's own, and Edge is dropped if its image
+  does not set up without trouble on Apple-silicon Macs. The Principal Architect measured that it
+  does not, in ADR-0008, and raised the correction on this document's companion from downstream
+  (`products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1). A `companion-self-answer` run decided it
+  in the CTO's seat, and this run folds the decision as written
+  (`products/tracker18/docs/trail/sdd/self_answer-3.md` § 5.1). The images are built, not pulled,
+  because Selenium's published images trail both vendors. That is the owner's-seat answer to the
+  architecture companion's § 1.1 (`products/tracker18/docs/trail/architecture/self_answer-22.md`
+  § 1.1), and it is what lets SRS NFR-11 stand as it reads. What moved: § 4 RT-4 and TS-1 state the
+  design. § 2's forces, § 4 MO-5, § 6's command and artifact lines, § 9 TO-3 and TO-8, § 11 R-1, R-4,
+  R-6 and R-10 and the first three Open Questions follow. A new Open Question carries the one point
+  still the owner's, how a test reaches the container runtime (the architecture companion's § 1.2),
+  which this design does not pick. Three things this fold records as they stood on 2026-11-20. First,
+  ADR-0008 is Proposed, and its Decision still says Chrome and Firefox run from Selenium's published
+  images; the built-image design reaches it when the architecture fold of § 1.1 lands. Where this
+  document and that record disagree today, this document follows the answer the record will carry.
+  Second, the SRS, at version 3, still names four browsers in NFR-11, NFR-13 and § 8, and narrows on
+  its own companion (`products/tracker18/docs/SRS_open_issues.md` § 3.1). Where this document cites
+  those requirements for the browser set, it says the set is as the owner's ruling narrowed it.
+  Third, `tests/e2e/fetch_drivers.py` was on disk, with no test beside it. Its removal is the
+  delivery tier's, through a change, and not this document's. Two kinds of line this fold narrows
+  are not the CTO's. § 1's browser line and § 6's *Moves toward* lines are the CPO's, and
+  `slab-travel`'s behaviour lines that named Edge are the CDO's. They narrow on the owner's ruling,
+  which outranks every seat, and not on this seat's call. The PRD and the UXD they restate narrow on
+  their own companions (`products/tracker18/docs/PRD_open_issues.md` § 4.1;
+  `products/tracker18/docs/UXD_open_issues.md` § 3.1). The FDR's side is raised on
+  `products/tracker18/docs/fdr_open_issues.md` § 3.1 and is the Principal PM's. *(re: § 1; § 2; § 4
+  RT-4, TS-1, MO-5; § 6, every command line, `first-board`'s artifact half, `slab-travel`; § 9 TO-3,
+  TO-8; § 11 R-1, R-4, R-6, R-10; Open Questions; source: `products/tracker18/docs/trail/sdd/cycle-3.md`
+  § 5.1; `products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1;
+  `products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1; ADR-0008)*
+- **RN-24:** *(CTO)* *(added)* This revision folds the third companion, cycle-3, and removes it,
+  and the document stays Settled — *because* the one item it carried was decided in the CTO's seat
+  (RN-23) and nothing else was raised. The answered companion is kept whole at
+  `products/tracker18/docs/trail/sdd/cycle-3.md`. RN-22's first words now read "Version 3", as
+  RN-20's read "Version 2", because a third removal made "this revision" ambiguous there; nothing
+  else in it moved. *(re: the header; RN-22)*
 
 ---
 
 ## Open Questions
 
 - [OPEN: Whether `pointer-events: none` on `::view-transition` lets a press reach the live landing
-  page during a cross-document travel in Chrome, Edge and Safari, as it does for a same-document
+  page during a cross-document travel in Chrome and Safari, as it does for a same-document
   transition. `slab-travel`'s second-press test settles it, and § 11 R-1 names the response if not.]
 - [OPEN: Whether a board of 1,000 slabs, each with its own 3D transform and thickness, meets the
-  one-second bar in all four browsers. `first-board`'s load test settles it, and § 11 R-3 names what
+  one-second bar in every supported browser. `first-board`'s load test settles it, and § 11 R-3 names what
   moves if not.]
-- [OPEN: Which release of Selenium's Python bindings `pyproject.toml` pins, and which releases of the
-  four browsers the first suite run drives. Both are read on the day `first-board` is built, and the
-  run names them (§ 4 TS-1).]
+- [OPEN: Which releases of the three browsers the first suite run drives. They are read on the day
+  `first-board`'s images are built, and the run names them (§ 4 TS-1). The Selenium half of this
+  question is closed: `pyproject.toml` pinned `selenium==4.53.0` when this revision was written, on
+  2026-11-20.]
 - [OPEN: Whether `safaridriver --enable` asks for the machine's administrator password, and whether
   Safari allows one WebDriver session at a time. Both claims rest on the record, because Apple's
   page on the driver could not be read on 2026-11-17. `first-board`'s Safari leg settles both, and
   § 4 RT-4 and § 11 R-5 hold either way.]
+- [OPEN: How a test reaches the container runtime under the house testing rule, which lets a test
+  read nothing of the machine it runs on, and under the gate tool's empty home. The question waits on
+  the owner at `products/tracker18/docs/architecture_open_issues.md` § 1.2, which offers three ways:
+  the runtime client's settings carried across the empty home, a socket the test names outside the
+  home, or the operator starting the browsers by hand before the suite. This design picks none of
+  them until the owner answers, and § 4 TS-1 binds whichever is picked to the tracker's own address.]
