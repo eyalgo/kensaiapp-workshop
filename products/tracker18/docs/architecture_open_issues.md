@@ -20,57 +20,10 @@
 
 ## 1. Open issues — questions with no answer yet
 
-### 1.1 How are the Chrome and Firefox images named, and how do they stay current?
-- **Lands in:** both — `adr/0008-drive-chrome-and-firefox-from-published-images-and-safari-on-the-mac-and-drop-edge.md`
-  (its Decision and Consequences), and `nfdr.md` B-4, QC-39 and QC-40
-- **Why it matters:** Your ruling puts Chrome and Firefox in Selenium's published images. Two
-  requirements now pull against each other, and the records can't pick between them for you:
-  - SRS NFR-11 asks for the browser release current on the day the suite runs.
-  - SRS C-8 asks for every declared dependency to be fixed at an exact version.
-
-  The images lag. Measured on 2026-11-20: the newest stable Chrome image was built on 2026-11-01 and
-  carries Chrome 157.0.8103.38, Chrome's first 157 Stable build. Chrome Stable has moved twice
-  since: on 2026-11-09, with a fix for a flaw exploited in the wild, and on 2026-11-11. QC-40's review
-  already says a run on a browser that isn't the current release does not meet NFR-11. So today, a
-  run on the newest image fails that review for Chrome, and it will again between each of the image
-  project's builds.
-
-  Three ways to answer, each defensible:
-  - **(a) A moving tag, outside C-8.** The harness names each image by its moving stable tag, and a
-    setup step pulls it with the network on. The image is the operator's toolchain, as the installed
-    browsers were under ADR-0005, so C-8 doesn't reach it. A run made while the image trails the
-    vendor fails QC-40's review, as it does now. This changes no upstream document, and it is the
-    closest to what the records already say. Its cost: the Chrome leg will often not meet NFR-11 for
-    days at a time, through no fault of the change.
-  - **(b) A dated tag pinned in the repository.** Each image is named by a dated tag such as
-    `157.0-20261101` and moved by a change, the way the Behave Playwright pin moves. It is held to
-    QC-39 and QC-40 with their dated-exception path. NFR-11 then reads as "the newest release the
-    image project has built", which is an SRS change and goes to the CTO on the SRS's companion. Its
-    cost: someone moves the pin, and C-8 is met.
-  - **(c) Images tracker18 builds itself.** The product builds its own image from each vendor's
-    current Linux package at setup, so the browser is current on the day it is built. Its cost:
-    tracker18 then owns a container build, and setup needs the network and minutes of building.
-- **Answer:** (c), with the base pinned. A setup command, run with the network on, builds the Chrome
-  and Firefox images on the machine. Each build starts from a base image named by an exact tag
-  committed in the repository, which C-8 fixes and a change moves. It installs the vendor's current
-  Linux release of the browser from the vendor's signed package repository, with the driver of the
-  same release: Chrome for Testing's chromedriver, and the geckodriver release that supports that
-  Firefox. A build that cannot pair the browser with a matching driver fails and leaves the previous
-  image in place. A run never builds or pulls (QC-76), and a leg whose image is not built fails,
-  naming the build command. The browser is current on the day its image was built: the run names
-  the release each leg drove (QC-82), QC-40's review compares it with the vendor's current release,
-  and the operator re-runs the build to catch up. The browser and its driver stay outside C-8 on
-  NFR-11's own demand for the current release, as the installed browsers did under ADR-0005, so
-  no SRS change is owed. (a) and (b) both leave the Chrome and Firefox legs unable to meet NFR-11
-  for as long as the image project trails. Measured on 2026-11-20, it trails both vendors: its
-  newest stable build, of 2026-11-01, carries Chrome 157 and Firefox 159.0.1, while Chrome Stable
-  has been 158.0.8127.36 and Firefox 160.0.1 since 2026-11-17. This item's text counts two Chrome
-  moves and none for Firefox, so the fold corrects ADR-0008's Consequences and QC-40 with these
-  figures. Reasoning: `products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1.
-
 ### 1.2 How does the end-to-end layer reach the container runtime under the house testing rule and the gate's empty home?
-- **Lands in:** both — ADR-0008 (its Consequences and Dependence), and `nfdr.md` § 9's second
-  layer-5 bullet. Each option below also changes shared core, which these records only name.
+- **Lands in:** both — `adr/0008-drive-chrome-and-firefox-from-published-images-and-safari-on-the-mac-and-drop-edge.md`
+  (its Consequences and Dependence), and `nfdr.md` § 9's second layer-5 bullet. Each option below
+  also changes shared core, which these records only name.
 - **Why it matters:** The house rule says a test reads nothing of the machine it runs on. Its one
   end-to-end exception, your call of 2026-11-17, covers a browser installed on the machine and its
   driver folder (`testing_doctrine.md` § *A test reads nothing of the machine it runs on*). Safari's
