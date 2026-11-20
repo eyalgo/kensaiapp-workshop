@@ -42,10 +42,12 @@ gave this answer in the project-setup interview on 2026-11-17
      both themes, Night and Day. They run with the machine's reduced-motion setting off, and again with
      it on.
 
-**Where each bar is checked.** Every automated check in these bars passes in each of the four supported
-browsers: Chrome, Edge, Firefox and Safari, at the release of each that is current on the day of the
-check. The owner may make each of their own pass/fail calls in any one of the four
-(`products/tracker18/docs/PRD.md` § Success Metrics, and § UX Notes, *Where people use it*).
+**Where each bar is checked.** Every automated check in these bars passes in each of the three supported
+browsers: Chrome, Firefox and, where the machine is a Mac, Safari, at the release of each that is
+current on the day of the check. The owner may make each of their own pass/fail calls in any one of the
+supported browsers the machine has (`products/tracker18/docs/PRD.md` § Success Metrics, and § UX Notes,
+*Where people use it*). Edge was one of the four until the PRD dropped it
+(`system/projects/tracker18/trail/finish_line/cycle-2.md` § 2.1).
 
 **What this finish line does not require.** It does not require tracker18 to be published, or to be
 tried by an outside reader (`system/projects/tracker18/trail/finish_line/cycle-1.md` § 1.1). tracker18 is
