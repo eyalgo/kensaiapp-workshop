@@ -6,7 +6,7 @@ The carried tracker moves a task through its workflow with tracker17's plain but
 strip for cancelling (`web/pages.py`, `confirm_strip`). It has no slab, no travel and no burst:
 `grep -rn "view-transition" products/tracker18/web` finds nothing. After this seed, every slab and the task
 page offer exactly the moves tracker17's rules allow, and a press sends the slab flying to its new lane
-(Chrome, Edge, Safari: a cross-document view transition; Firefox: a short fade), the two lanes' counts roll,
+(Chrome, Safari: a cross-document view transition; Firefox: a short fade), the two lanes' counts roll,
 a move to `done` bursts and says "Done.", a second press mid-flight is saved, and a move the workflow does
 not allow is refused with its reason. It completes Key Use Case 3, the move the design is named for.
 
@@ -24,11 +24,13 @@ NFR-3, AC-28, AC-29. NFDR QC-83, QC-84. `products/tracker18/docs/DESIGN.md` § M
 Divergence from the slice: its *Artifact* line says `domain/workflow.py` exists. It does already, carried from
 tracker17 (`ls products/tracker18/domain/workflow.py`), so that part is met and this seed does not write it.
 
+Divergence from the proposal (PM, shukuba-refine of `tracker18 · tobiishi · 2026-11-19_pin-selenium-and-fetch-drivers`, 2026-11-20): Edge leaves the list of browsers that draw the travel, and `second-press` runs its QC-84 test in every supported browser rather than four, because the SRS at version 4 and ADR-0008 drop Edge (SRS NFR-13; SDD v4 § 4, which names Chrome and Safari as the browsers that draw cross-document view transitions).
+
 ## Stations — dynamic checklist
 
 - [ ] move-buttons-on-the-slab — slab and task page offer the allowed moves as buttons at rest, none on `done` or `cancelled`, never "Reopen"; a cancel shows the in-place confirmation; a refused move shows its reason beside the status word
 - [ ] travel-and-counts — `@view-transition`, the travel's and the counts' names and keyframes, `pointer-events: none` on the overlay; `motion.js` sets the departing mark at the form's submission; status word and confirmation line on the landing page's first frame; the landing slab marked; Firefox fade and reduced-motion fade
-- [ ] second-press — a press on a travelling slab acts on the saved status and the slab travels on from its landing place; the one test that relies on the script parsing (QC-84) runs in all four browsers
+- [ ] second-press — a press on a travelling slab acts on the saved status and the slab travels on from its landing place; the one test that relies on the script parsing (QC-84) runs in every supported browser
 - [ ] burst-and-done — the burst on one canvas, the pop, the border turning go, "Done." in the display face; a task moved to `done` or `cancelled` loses "Overdue" and its alarm border; `python3 tests/timed_run.py` exits 0 and covers a move
 
 ## Relation to existing work

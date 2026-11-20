@@ -23,12 +23,14 @@ FR-53, DR-7, DR-8, AC-7, AC-25, AC-26, AC-35. NFDR QC-83, QC-85. Design source:
 `system/projects/tracker18/material/tracker18-design-system/`. A recommendation of the PM's `shukuba-refine` of
 `tracker18 · tobiishi · 2026-11-18_write-setup-instructions` asked for this seed to carry its README lines.
 
+Divergence from the proposal (PM, shukuba-refine of `tracker18 · tobiishi · 2026-11-19_pin-selenium-and-fetch-drivers`, 2026-11-20): `checks-and-readme` runs AC-25 and AC-26 in every supported browser rather than four, because the SRS at version 4 drops Edge (NFR-13, AC-2).
+
 ## Stations — dynamic checklist
 
 - [ ] saved-motion-setting — `domain/display.py` with the motion setting and its refusal; the pause action through `application` into the saved file and onto the root element (`data-motion`); a broken motion setting shows the unreadable-data page (AC-7, DR-8)
 - [ ] long-motions-and-stills — the five long motions of DESIGN § Motion's table on the elements the first-board seeds build, each stilled under both § 4 MO-1 selectors; the tower plate's turn is not here
 - [ ] the-control — in the header on every page but UX-S9, last in the Tab order, three labels (playing, paused, reduced by the machine), the new name read without focus leaving it, a failed save leaves the label as it was
-- [ ] checks-and-readme — AC-25 and AC-26 in four browsers, AC-35 across two browsers, § 4 TS-7's checks with motion paused; the README says the saved data also keeps the pause setting and setting it aside resets it (FR-44); `tests/integration/test_start.py`'s README test drops "pause" from `NOT_YET_HELD_SUBJECTS`
+- [ ] checks-and-readme — AC-25 and AC-26 in every supported browser, AC-35 across two browsers, § 4 TS-7's checks with motion paused; the README says the saved data also keeps the pause setting and setting it aside resets it (FR-44); `tests/integration/test_start.py`'s README test drops "pause" from `NOT_YET_HELD_SUBJECTS`
 
 ## Relation to existing work
 

@@ -1,14 +1,15 @@
-# 根回し Nemawashi seed — run the end-to-end suite in the four browsers, with the network off
+# 根回し Nemawashi seed — run the end-to-end suite in the supported browsers, with the network off
 
 ## What it is
 
 The SDD names a browser one driver cannot reach as a place the design could be wrong (`first-board`
-"Why here in the order"; § 11 R-4 for a driver that stops matching its browser). Today `products/tracker18/tests/e2e/` holds only `.gitkeep`
-(checked 2026-11-17: `ls products/tracker18/tests/e2e`). After this seed, `uv run pytest tests/e2e/` drives
-the carried tracker in Chrome, Edge, Firefox and Safari through Selenium, prints one line per browser naming
-its release, passes with the machine's network off, and fails plainly when a browser is missing. It is
-the suite layer of the finish line's first bar, Works, and it lands before any surface is built so a browser
-that cannot be reached costs one seed, not four.
+"Why here in the order"; § 11 R-4 for a driver that stops matching its browser). On 2026-11-20 `products/tracker18/tests/e2e/`
+holds only `fetch_drivers.py`, which ADR-0008 leaves with no job (checked: `ls products/tracker18/tests/e2e`). After this seed,
+`uv run pytest tests/e2e/` drives the carried tracker through Selenium in the three supported browsers: Chrome and
+Firefox from images built on the machine by one setup command, and Safari on a Mac through `safaridriver`.
+It prints one line per browser naming its release, passes with the machine's network off, and fails plainly
+when a browser cannot start. It is the suite layer of the finish line's first bar, Works, and it lands before
+any surface is built so a browser that cannot be reached costs one seed, not three.
 
 Serves the Way `design-to-the-edge`: the showcase has to be shown in every released browser, and this is
 where that is first proved; also `show-it-real`, since a stranger can rerun it.
@@ -21,24 +22,29 @@ Divergence from the proposal (PM, stations-from-seed, 2026-11-19): `SE_OFFLINE` 
 
 Divergence from the proposal (PM, stations-from-seed, 2026-11-19, folding the blind review): `drivers-and-pins` names the three fetched browsers, since Safari's driver is fetched by nothing; `four-browser-harness` names the NFDR QC-82 and QC-76 checks that make a missing browser and `SE_OFFLINE` checkable on a machine where every browser is installed; `network-off-run` names its one new check, the request-recording test, and a loopback-only run a fresh session can make, because the bare network-off run was checkable only by the owner. The review's open readings (§ 6) are left to the owner.
 
+Divergence from the route (PM, shukuba-refine of `tracker18 · tobiishi · 2026-11-19_pin-selenium-and-fetch-drivers`, 2026-11-20): the product's documents moved under the route after the owner's ruling of 2026-11-20. Edge is dropped, Chrome and Firefox run from images built on the machine, Safari stays the Mac's own, and the driver fetch, the driver cache and `SE_OFFLINE` leave the design (ADR-0008, Accepted; SDD v4 § 4 RT-4, TS-1, § 6 `first-board`; NFDR v18 QC-76, QC-82, QC-86 to QC-88; FDR v3 R-11, R-136 to R-142, R-200 to R-203). A new station, `browser-images`, comes before the harness. It lands the two image builds and their build command, and it removes the driver fetch that `drivers-and-pins` built, because the SDD's artifact line now says `tests/e2e/` holds no driver fetch and the harness's legs cannot start before an image exists. `four-browser-harness` becomes `browser-harness`, with three legs, the runtime reached through one socket (QC-88), the tracker reached at its own address (QC-86), and no `SE_OFFLINE`. `carried-e2e-through-browsers` runs in every supported browser. `setup-text` takes the README lines FDR v3 now states, in place of the fetch, the cache and the Linux list. The ticked `drivers-and-pins` line stays as it was walked.
+
 ## Source
 
-Cut from `products/tracker18/docs/SDD.md` § 6 slice `first-board` (*Command*: "Both suites pass, in all four
-browsers"; "The run prints one line per browser naming its release"; "`SE_OFFLINE`"; *Artifact*:
-`tests/e2e/fetch_drivers.py`), § 4 RT-4 and TS-1, § 11 R-4, and
-`products/tracker18/docs/adr/0005-drive-the-four-released-browsers-through-webdriver-with-selenium.md`.
-NFDR § 2 (the pinned test set), QC-76, QC-82, QC-39; SRS AC-2, AC-9, AC-10, AC-18, AC-11 (the
-request-address check). Existing e2e layout to copy from: `products/tracker17/tests/e2e/`.
+Cut from `products/tracker18/docs/SDD.md` § 6 slice `first-board` (*Command*: "Both suites pass, in every
+supported browser"; "The run prints one line per browser naming its release"; *Artifact*: the build
+definition for each of the two browser images, "`tests/e2e/` holds no driver fetch"), § 4 RT-4 and TS-1,
+§ 11 R-4, and
+`products/tracker18/docs/adr/0008-drive-chrome-and-firefox-from-published-images-and-safari-on-the-mac-and-drop-edge.md`
+(Accepted, superseding ADR-0005).
+NFDR § 2 (the pinned test set), QC-76, QC-82, QC-86, QC-87, QC-88, QC-39; SRS AC-2, AC-9, AC-10, AC-18, AC-11 (the
+request-address check); FDR R-11, R-138 to R-140, R-142, R-200, R-202, R-203. Existing e2e layout to copy from: `products/tracker17/tests/e2e/`.
 
 ## Stations — dynamic checklist
 
 **Route:** cut 2026-11-19 — review folded 9c14a1bb0c579bc3 — 8a4fb8a1d4b6cb1d
 
 - [x] drivers-and-pins — `selenium` pinned in the `dev` group and locked (`uv lock --check` exits 0, the lock names it); `uv run python tests/e2e/fetch_drivers.py` exits 0 on a machine with the four browsers and leaves a driver for each of Chrome, Edge and Firefox that is installed under the machine's driver cache (Safari's ships with macOS and is fetched by nothing, SDD § 4 RT-4), a second run fetching nothing
-- [ ] four-browser-harness — one e2e fixture that sets `SE_OFFLINE` for its own process, starts the tracker and drives each of the four browsers; a missing browser fails its leg with a plain message and never skips it, shown by the walk of `tests/e2e/` that fails a `skip`, `skipif` or `xfail` keyed to a browser (Safari off a Mac excepted) and by a `pytester` test of the harness that fails when a run's summary lacks a release line for a browser it drove (NFDR QC-82); one release line per browser; a walk that fails when the harness module that creates drivers does not set `SE_OFFLINE` before its first driver, and on an import of `fetch_drivers.py` from any test (QC-76); the project card's **Test command** (`system/projects/tracker18/project.md`) again ends with `&& uv run --locked --project products/tracker18 pytest products/tracker18/tests/e2e/`, and the whole command exits 0 with a test collected in `tests/e2e/`
-- [ ] carried-e2e-through-browsers — tracker17's e2e tests that apply (first project, tasks, start command, unreadable data) run in all four browsers and pass
+- [ ] browser-images — the build definition for the Chrome image and for the Firefox image is committed in the product, each starting from a base image named by an exact tag, and installing the vendor's current Linux release from its signed repository with the matching driver (SDD § 4 RT-4, § 6 `first-board` *Artifact*; ADR-0008); one build command, run with the network on, exits 0 and leaves both images in the store of the runtime answering at `/var/run/docker.sock`; a layer-6 test fails on a build step that turns a signature or certificate check off and when it finds no build definition (NFDR QC-87); `tests/e2e/fetch_drivers.py` and `tests/architecture/test_driver_fetch.py` are gone, so `ls products/tracker18/tests/e2e` lists no driver fetch; `selenium` stays pinned and `uv lock --check` exits 0
+- [ ] browser-harness — one e2e fixture that starts the tracker and drives Chrome and Firefox each from its built image, and Safari on a Mac through `safaridriver` at a path the harness names, with every page opened at `127.0.0.1` and the tracker's port and no listener or `Host` check handed to `main` or `web` (NFDR QC-86); the runtime reached only through the socket `DOCKER_HOST` names, else `/var/run/docker.sock`, with no path under the home and no runtime client's settings (QC-88); a leg whose browser cannot start (no runtime socket, an image not built, Safari's driver not turned on) fails naming the missing step and never skips, shown by the walk of `tests/e2e/` that fails a `skip`, `skipif` or `xfail` keyed to a browser (Safari off a Mac excepted) and by a `pytester` test of the harness that fails when a run's summary lacks a release line for a browser it drove (QC-82); one release line per browser; the QC-76 walk, which fails when the module that starts a browser container names no refusal to pull, on any call that builds an image, when the Safari driver gets no driver path, and on an import of `fetch_drivers.py`; the project card's **Test command** (`system/projects/tracker18/project.md`) again ends with `&& uv run --locked --project products/tracker18 pytest products/tracker18/tests/e2e/`, and the whole command exits 0 with a test collected in `tests/e2e/`
+- [ ] carried-e2e-through-browsers — tracker17's e2e tests that apply (first project, tasks, start command, unreadable data) run in every supported browser and pass
 - [ ] network-off-run — a test that records every request each page makes and fails on one to an address other than the tracker's (SRS AC-11), absent today; and the whole suite exits 0 in a run that denies the process all outbound network but loopback (SRS AC-2 asks the owner's run with the machine's network off too)
-- [ ] setup-text — README gains the browser prerequisites and what the tests need in each browser (UXD UX-S1), `safaridriver --enable`, the Linux systems the end-to-end suite runs on with their source and date, `uv run python tests/e2e/fetch_drivers.py`, `uv run pytest tests/e2e/`, the network-off run and the driver cache under `~/.cache/selenium` (SDD § 6 `first-board` *Artifact*; SRS FR-44, its second and third bullets; FDR R-11's driver half, R-136, R-138 to R-142, R-200, R-201); the README's other parts stay as they are, and `tests/integration/test_start.py`'s check that the README says nothing of drivers, end-to-end tests, themes or the pause keeps only its themes-and-pause half
+- [ ] setup-text — README gains the suite's prerequisites and what the tests need in each browser (UXD UX-S1): the three browsers and that nobody installs Chrome or Firefox, a container runtime that runs Linux images for the machine's own architecture and asks for no account, and how a machine whose runtime offers no socket at `DOCKER_HOST` or `/var/run/docker.sock` makes one (ADR-0008; NFDR QC-88); `safaridriver --enable` and that the Safari leg runs only on a Mac; that the Chrome and Firefox legs run wherever the runtime runs amd64 or arm64 Linux images; the one image build command, run with the network on, and running it again to catch up with a vendor's release; `uv run pytest tests/e2e/`, that each run names the release each leg drove, and the network-off run; with no driver fetch, no driver cache and no Edge named anywhere (SDD § 6 `first-board` *Artifact*; SRS FR-44; FDR R-11, R-138 to R-140, R-142, R-200, R-202, R-203); the README's other parts stay as they are, and `tests/integration/test_start.py`'s check that the README says nothing of drivers, end-to-end tests, themes or the pause keeps only its themes-and-pause half
 
 ## Relation to existing work
 
