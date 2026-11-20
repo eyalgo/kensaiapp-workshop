@@ -50,4 +50,4 @@
 - **If overridden:** nothing behavioural moves. RN-18's bullet goes back to its version 3 wording
   and keeps pointing at a companion that no longer exists. PD-9's trace goes back to NFR-13 alone.
   The Inputs read line still names what version 4 read, because it records this run.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm — reasoning in `products/tracker18/docs/trail/fdr/self_answer-4.md` § 2.1.
