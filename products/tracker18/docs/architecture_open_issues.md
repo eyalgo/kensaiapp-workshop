@@ -53,7 +53,7 @@
     starts a process or reads the runtime. Its cost: the gate's `Test command:` can't run layer 5
     unless something starts the containers first, so a change's seal would not check the browsers
     unattended.
-- **Answer:** <the owner fills this in>
+- **Answer:** (b). The owner, 2026-11-20: "answer: (b)". The harness reaches the runtime only through the Docker-compatible socket `DOCKER_HOST` names, or else `/var/run/docker.sock`; the empty home is unchanged, and the end-to-end exception in shared core's testing rule is widened to a browser a test starts from an image through that socket. A machine with no such socket makes one, and the README says how.
 
 ## 2. Choices to confirm — the Principal Architect drafted a best-effort answer; confirm or override
 
