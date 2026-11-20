@@ -110,6 +110,9 @@ PLANTED_SELENIUM_IMPORTS = [
     ),
     pytest.param("tests/unit/test_x.py", "import selenium.webdriver\n", id="import-dotted"),
     pytest.param(
+        "tests/unit/test_x.py", "from selenium import webdriver\n", id="from-import-submodule"
+    ),
+    pytest.param(
         ".behave/features/steps/steps.py", "import selenium\n", id="import-in-a-behave-step"
     ),
 ]
@@ -144,6 +147,12 @@ def test_the_virtual_environments_and_compiled_folders_are_not_read(tmp_path: Pa
     plant(tmp_path, ".behave/.venv/lib/site.py", "import selenium\n")
     plant(tmp_path, "domain/__pycache__/cached.py", "import selenium\n")
     assert selenium_importers(tmp_path) == []
+
+
+def test_a_module_that_cannot_be_parsed_is_a_finding(tmp_path: Path) -> None:
+    """A module the walk cannot read is reported, never skipped as if it held no import."""
+    plant(tmp_path, "domain/broken.py", "def (:\n")
+    assert selenium_importers(tmp_path) == ["domain/broken.py: module cannot be parsed"]
 
 
 def test_the_walk_fails_when_it_reads_no_module(tmp_path: Path) -> None:
