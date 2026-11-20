@@ -1,9 +1,9 @@
 # FDR — tracker18
 
-**Status:** Settled
+**Status:** Draft
 **Owner:** Principal PM
-**Version:** 3 — the owner's answer to the second companion folded in (`products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1, with the reasoning in `products/tracker18/docs/trail/fdr/self_answer-2.md` § 3.1). The end-to-end tests run in three browsers: Chrome and Firefox from images a setup command builds on the machine, and Safari on a Mac. Edge is not supported, and nobody installs a browser or fetches a driver to run the suite. R-11, R-138 and R-200 are restated, R-202 and R-203 added, R-136, R-141 and R-201 withdrawn, and PD-8, PD-9 and PD-12 restated (RN-18). The SRS and the SDD, each at version 4, state the same change. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-19). At 2: the owner's answers to the first companion folded in (`products/tracker18/docs/trail/fdr/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/fdr/self_answer-1.md`). Carrying tracker17's FDR by reference is confirmed (§ 2.1). PD-20 is confirmed, and now says it does not cover starting tracker17 as a separate program beside tracker18 (§ 2.2). PD-8 is confirmed (§ 2.3), and then restated for the SDD at version 3, whose § 4 RT-3 and RT-4 now say where on Linux the end-to-end suite runs: R-200 has the instructions name those Linux systems, and R-201 says what installing the browsers on Linux asks for (§ 2.4; RN-16). Nothing is left for the owner, so the companion is removed and this document is Settled (RN-17). At 1: tracker18 keeps every rule, product decision, exclusion and example of tracker17's FDR at its version 8, under the same IDs, except the few restated or not carried below. It adds the behaviour of the new surface: running beside tracker17, the design surface, the pause control, the breathing border on overdue tasks, reduced motion, the two themes, the shipped fonts, and the page for unreadable saved data.
-**Inputs read:** PRD Settled (version 3; its companion holds one unanswered item raised from downstream, § 4.1, the same browser narrowing this revision folds, RN-18) · SRS Settled (version 4; what changed since version 3 re-read: § 3.3 FR-44, § 4.6 NFR-11, § 4.7 NFR-13, § 5.3, § 8 and its RN-22) · SDD Settled (version 4; what changed since version 3 re-read: § 4 RT-4, TS-1, MO-5, § 9 TO-3, TO-8, § 11 R-1, R-4, R-6, R-10, the Open Questions, and its RN-23 and RN-24) · FDR open issues (answered round, no Status line) · FDR trail cycle 1 and self-answer reports 1 and 2 (no Status line) · architecture trail cycle 12 § 3.1 (the owner's ruling, no Status line) · ADR-0008 Proposed (supersedes ADR-0005; read for the measurement the ruling rests on, not a source) · architecture open issues no Status line (its § 1.1 answered, its § 1.2 open, RN-14) · finish line no Status line (`finish_line_template.md` carries none; its *Where each bar is checked* still names four browsers, RN-18) · tracker17 FDR Settled (version 8; carried by reference, RN-1; its Examples re-read for the rules this revision restates or withdraws) · UXD Settled (version 2; a sibling, read for collisions, not a source; its companion holds § 3.1, the same narrowing, unanswered) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · not re-read, because no answer touched what this document takes from them: tracker17's SDD, CONTENT and DESIGN
+**Version:** 4 — the owner's answer to the third companion folded in (`products/tracker18/docs/trail/fdr/cycle-3.md` § 3.1, with the reasoning in `products/tracker18/docs/trail/fdr/self_answer-3.md` § 3.1). The container runtime the end-to-end tests need also answers at the socket they reach: the one `DOCKER_HOST` names, or else the system's default socket. For a machine whose runtime offers no socket there, the instructions say how to make one. R-138, R-200 and PD-8 are restated, R-204 is added, RN-14 follows, and RN-20 gives the reason. RN-18 and the Inputs read line are brought up to date with the PRD at version 4, the SDD at version 6 and the finish line's second round, and PD-9 also traces to the PRD's new Edge line, as the companion's § 2.1 drafts. That draft waits for the owner, so this document is Draft (RN-20). At 3: the owner's answer to the second companion folded in (`products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1, with the reasoning in `products/tracker18/docs/trail/fdr/self_answer-2.md` § 3.1). The end-to-end tests run in three browsers: Chrome and Firefox from images a setup command builds on the machine, and Safari on a Mac. Edge is not supported, and nobody installs a browser or fetches a driver to run the suite. R-11, R-138 and R-200 are restated, R-202 and R-203 added, R-136, R-141 and R-201 withdrawn, and PD-8, PD-9 and PD-12 restated (RN-18). The SRS and the SDD, each at version 4, state the same change. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-19). At 2: the owner's answers to the first companion folded in (`products/tracker18/docs/trail/fdr/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/fdr/self_answer-1.md`). Carrying tracker17's FDR by reference is confirmed (§ 2.1). PD-20 is confirmed, and now says it does not cover starting tracker17 as a separate program beside tracker18 (§ 2.2). PD-8 is confirmed (§ 2.3), and then restated for the SDD at version 3, whose § 4 RT-3 and RT-4 now say where on Linux the end-to-end suite runs: R-200 has the instructions name those Linux systems, and R-201 says what installing the browsers on Linux asks for (§ 2.4; RN-16). Nothing is left for the owner, so the companion is removed and this document is Settled (RN-17). At 1: tracker18 keeps every rule, product decision, exclusion and example of tracker17's FDR at its version 8, under the same IDs, except the few restated or not carried below. It adds the behaviour of the new surface: running beside tracker17, the design surface, the pause control, the breathing border on overdue tasks, reduced motion, the two themes, the shipped fonts, and the page for unreadable saved data.
+**Inputs read:** PRD Settled (version 4; what changed since version 3 re-read: § Success Metrics, the supported-browsers paragraph, § UX Notes *Where people use it*, and § Out of Scope *Edge*; no companion) · SRS Settled (version 4; no commit to it since version 3 of this document read it; § 3.3 FR-44 and § 7 C-2 re-read) · SDD Settled (version 6; what changed since version 4 re-read: § 1's browser bullet, § 4 RT-4, TS-1, § 9 TO-3, § 11 R-2, R-5, R-6, R-11, the Open Questions, and its RN-25 to RN-29; no companion) · FDR open issues (answered round, no Status line; its § 3.1 answered, its § 2.1 unanswered) · FDR trail cycles 1 and 2 and self-answer reports 1 to 3 (no Status line) · architecture trail cycle 14 § 1.2 (the owner's answer, no Status line) · ADR-0008 Accepted (supersedes ADR-0005; its Decision and Consequences read for the socket, not a source) · NFDR Settled (version 18; QC-88 read for the socket, not a source) · finish line no Status line (`finish_line_template.md` carries none; its second round, which drops Edge, read) · UXD Settled (version 3; a sibling, read for collisions, not a source; what changed since version 2 is its Edge lines, which collide with no rule here) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · the card's `Source material:` entries present, with no commit to any of them since version 3 of this document · not re-read, because no answer touched what this document takes from them: tracker17's FDR (Settled, version 8; carried by reference, RN-1), SDD, CONTENT and DESIGN, and the tracker18 design system
 
 > The FDR (Functional Design Requirements) is tracker18's **behavioural contract**: what the product
 > does, and the product decisions every change after it is built against. It is written from the PRD
@@ -105,9 +105,23 @@ means two things (RN-5).
   Chrome, Firefox and, on a Mac, Safari. They say that Chrome and Firefox run from images the setup
   command builds on the machine, so nobody installs either browser, and that Safari is the Mac's own.
   They name the one thing the suite needs beyond what setting up the tracker needs. That is a
-  container runtime that runs Linux images for the machine's own architecture and asks for no
-  account, key or sign-up. *(traces to: SRS § 3.3 FR-44; § 7 C-2; SDD § 4 RT-4)* *(changed by the
-  owner's answer: `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1; why, RN-18)*
+  container runtime that runs Linux images for the machine's own architecture, asks for no account,
+  key or sign-up, and answers at the socket the tests reach. That socket is the one the
+  `DOCKER_HOST` setting names or, when `DOCKER_HOST` is not set, the system's default socket, and
+  the instructions name it. *(traces to: SRS § 3.3 FR-44; § 7 C-2; SDD § 4 RT-4, TS-1)* *(changed by
+  the owner's answer: `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1, and again by
+  `products/tracker18/docs/trail/fdr/cycle-3.md` § 3.1; why, RN-18, RN-20)*
+- **R-204:** For a machine whose container runtime offers no socket where the tests look, the
+  instructions give the step that makes one, in a form that works for any such machine. The
+  operator turns on the runtime's own socket and sets `DOCKER_HOST` to that socket's full path, in
+  the shell that runs both the command R-202 names and the end-to-end run, because the build reaches
+  the runtime the same way the run does. The step names Linux with rootless Podman as one such
+  machine: its socket sits under `XDG_RUNTIME_DIR`, not where the tests look, so the operator sets
+  `DOCKER_HOST`. The step asks for no account, key or sign-up. It never sends the operator to a
+  Docker context or a Podman machine connection, because the tests read neither. The instructions
+  also say that an end-to-end run that reaches no socket fails, naming `DOCKER_HOST` and this step.
+  *(traces to: SDD § 4 RT-4, TS-1; § 11 R-6; SRS § 3.3 FR-44; § 7 C-2)* *(added by the owner's
+  answer: `products/tracker18/docs/trail/fdr/cycle-3.md` § 3.1; why, RN-20)*
 - **R-139:** The instructions say that the Safari leg of the end-to-end tests runs only where the
   machine is a Mac. *(traces to: SRS § 3.3 FR-44)*
 - **R-140:** For a Mac, the instructions give the one-time command that turns on Safari's driver.
@@ -118,10 +132,11 @@ means two things (RN-5).
 - **R-142:** The instructions say that the full automated test suite, once set up, runs with the
   machine's network turned off. *(traces to: SRS § 3.3 FR-44)*
 - **R-200:** *(restated)* For Linux, the instructions say that the Chrome and Firefox legs of the
-  end-to-end tests run wherever the container runtime runs Linux images for 64-bit x86 (amd64) or
-  64-bit Arm (arm64), and that there is no Safari leg. They give no dated list of Linux systems and
-  no vendor's page. *(traces to: SDD § 4 RT-3, RT-4; SRS § 3.3 FR-44)* *(changed by the owner's
-  answer: `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1; why, RN-16, RN-18)*
+  end-to-end tests run wherever the container runtime R-138 names runs Linux images for 64-bit x86
+  (amd64) or 64-bit Arm (arm64), and that there is no Safari leg. They give no dated list of Linux
+  systems and no vendor's page. *(traces to: SDD § 4 RT-3, RT-4; SRS § 3.3 FR-44)* *(changed by the
+  owner's answer: `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1, and again by
+  `products/tracker18/docs/trail/fdr/cycle-3.md` § 3.1; why, RN-16, RN-18, RN-20)*
 - **R-201:** *(withdrawn)* No browser installs through the package manager, and the SDD at version 4
   says nothing about administrator rights. This ID states nothing and is not reused. *(withdrawn by
   the owner's answer: `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1; why, RN-18)*
@@ -308,16 +323,17 @@ means two things (RN-5).
 - **PD-8:** *(restated)* The supported operating systems are macOS and Linux. Windows is not
   supported, and nothing is built or tested for it. The tracker has been checked on macOS only, and
   runs on any Linux with Python 3.11 or later. On Linux the end-to-end tests' Chrome and Firefox
-  legs run where R-200 says. On a Linux with no such container runtime, the tracker and the tests
-  that drive no browser still run. The end-to-end tests' Safari leg runs only on a Mac. *(traces to:
+  legs run where R-200 says. On a Linux with no container runtime of the kind R-138 names, socket
+  included, the tracker and the tests that drive no browser still run. The end-to-end tests' Safari leg runs only on a Mac. *(traces to:
   SDD § 4 RT-3, RT-4, TS-1; SRS § 4.6 NFR-11)* *(confirmed: `products/tracker18/docs/trail/fdr/cycle-1.md`
   § 2.3; the Linux bound from SDD version 3, as § 2.4 of that file asks; changed by the owner's
-  answer: `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1; why, RN-4, RN-16, RN-18)*
+  answer: `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1, and again by `products/tracker18/docs/trail/fdr/cycle-3.md` § 3.1; why, RN-4,
+  RN-16, RN-18, RN-20)*
 - **PD-9:** *(restated)* The supported browsers are the current release of Chrome, Firefox and Safari
   on a desktop computer, where "current" means current on the day a check runs. Safari is supported
   where the machine is a Mac. Edge is not supported. The interface is in English and is built for a
-  desktop browser. *(traces to: SRS § 4.7 NFR-13)* *(changed by the owner's answer:
-  `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1; why, RN-18)*
+  desktop browser. *(traces to: SRS § 4.7 NFR-13; PRD § Out of Scope, "Edge")* *(changed by the
+  owner's answer: `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1; why, RN-18; the PRD trace, RN-20)*
 - **PD-12:** *(restated)* The product is built test-first, and its automated suite has three layers:
   unit, integration and end-to-end. The end-to-end layer drives the tracker through the browser
   interface in each of the three supported browsers, using the released browser itself. Each
@@ -406,9 +422,10 @@ means two things (RN-5).
 | The operator picks a theme, and the save fails | The theme stays as it was, and the page says the action failed. | R-18, R-107 |
 | The operator types an emoji in a task title | The emoji may be drawn in one of the machine's fonts. Every other character of the title is drawn in a shipped family. | R-181, R-183 |
 | A project summary counts 7 open tasks | The number 7 is written on the page beside its drawn tower. | R-151 |
-| The operator opens the instructions' test section to run the suite on Linux | It names the container runtime the suite needs. It says the Chrome and Firefox legs run wherever that runtime runs amd64 or arm64 Linux images, and that there is no Safari leg. It names no browser to install and no driver to fetch. | R-200, R-138, R-11 |
+| The operator opens the instructions' test section to run the suite on Linux | It names the container runtime the suite needs and the socket the tests reach it at. It says the Chrome and Firefox legs run wherever that runtime runs amd64 or arm64 Linux images, and that there is no Safari leg. It names no browser to install and no driver to fetch. | R-200, R-138, R-11 |
 | The machine runs Linux on arm64, with a container runtime that runs arm64 Linux images, and both images built | The Chrome and Firefox legs run. There is no Safari leg. | R-200, PD-8 |
 | The Chrome image was built before Chrome's latest release, and the suite runs | The run names the older Chrome release it drove. After the build command runs again with the network on, the next run names the current release. | R-203, PD-12, PD-9 |
+| The machine runs Linux with rootless Podman, and `DOCKER_HOST` is not set | Until the operator acts, the Chrome and Firefox legs fail, naming `DOCKER_HOST` and the instructions' step for making a socket. The step has the operator turn on Podman's own socket and set `DOCKER_HOST` to its full path, in the shell that runs both the build command and the end-to-end run. | R-204, R-138 |
 
 ---
 
@@ -504,11 +521,16 @@ means two things (RN-5).
   pages are UXD § 6's (SDD § 4 TS-7). The SRS at version 4 removes the first of them. The SDD's four
   Open Questions are facts the first build reads: a press during a travel, the 1,000-slab load time,
   the browser releases the first run drives, and Safari's driver. Each has a stated response that
-  leaves R-166 and R-170 standing (SDD § 11 R-1, R-3, R-5). At its version 4 the SDD words the third as the releases read on the day the images are built, and adds a fifth:
-  how a test reaches the container runtime. It waits on the owner at
-  `products/tracker18/docs/architecture_open_issues.md` § 1.2, and moves no rule here. If its answer
-  adds a step to the instructions, that step reaches this document as a new item
-  (`products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1). *(re: R-166, R-170, R-202)*
+  leaves R-166 and R-170 standing (SDD § 11 R-1, R-3, R-5). At its version 4 the SDD worded the
+  third as the releases read on the day the images are built, and added a fifth: how a test reaches
+  the container runtime. The owner has answered it: the tests reach the runtime only through the
+  socket `DOCKER_HOST` names, or else the system's default socket
+  (`products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2). The architecture companion that
+  held the question is gone, and the SDD at version 5 removes it (its RN-25). The answer adds a step
+  to the instructions, which reached this document as a new item, as
+  `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1 foresaw. R-138 and R-204 state it
+  (`products/tracker18/docs/trail/fdr/cycle-3.md` § 3.1; RN-20). *(re: R-138, R-166, R-170, R-202,
+  R-204)*
 - **RN-15:** Reverse-walk drop-lines. These upstream items land as no rule here, each for the stated
   reason:
   - SRS § 4.1 NFR-1, the one-second bar, and the SDD's 1,000-slab question are quality bars, which
@@ -576,12 +598,15 @@ means two things (RN-5).
   - *R-11's wording.* The answer said "No driver is fetched". R-11 says instead that no step fetches
     a browser driver on its own. *Because* each image build installs its browser's driver (SDD § 4
     RT-4), so the shorter wording would be false of the build.
-  - *Two inputs still name Edge.* The PRD's § UX Notes and § Success Metrics narrow on its own
-    companion, `products/tracker18/docs/PRD_open_issues.md` § 4.1, which is unanswered. The finish
-    line's *Where each bar is checked* names Chrome, Edge, Firefox and Safari, and no companion item
-    named it before this run. Neither holds this fold back. The owner answered that the ruling
-    outranks every definition document, as SRS RN-22 and SDD RN-23 record. No rule here traces to
-    either line.
+  - *Two inputs named Edge at version 3.* The PRD's § UX Notes and § Success Metrics narrowed on its
+    own companion, `products/tracker18/docs/PRD_open_issues.md` § 4.1, then unanswered. The finish
+    line's *Where each bar is checked* named Chrome, Edge, Firefox and Safari, and no companion item
+    named it before that run. Neither held the fold back. The owner answered that the ruling
+    outranks every definition document, as SRS RN-22 and SDD RN-23 record. No rule here traced to
+    either line. Both inputs have since dropped Edge: the PRD at version 4 (§ Out of Scope, "Edge";
+    `products/tracker18/docs/trail/prd/cycle-4.md` § 4.1), and the finish line in its second round
+    (`system/projects/tracker18/trail/finish_line/cycle-2.md` § 2.1). Version 4 of this document
+    restates this bullet as the record of version 3 (RN-20).
   *(re: R-11, R-136, R-138, R-141, R-200 to R-203, PD-8, PD-9, PD-12, Examples, RN-3, RN-4, RN-14,
   RN-16; source: SRS § 3.3 FR-44, § 4.7 NFR-13, § 5.3; SDD § 4 RT-4, TS-1; `products/tracker18/docs/trail/fdr/cycle-2.md` § 3.1)*
 - **RN-19:** *(added)* Version 3 removes the second companion, and Status stays Settled. *Because*
@@ -590,3 +615,35 @@ means two things (RN-5).
   this document is the done signal. RN-16 and RN-17 now say "Version 2" where they said "this
   revision", because a third version made those words point at the wrong one. Nothing else in either
   note moved. *(re: the header; RN-16, RN-17)*
+- **RN-20:** *(added)* Version 4 folds the owner's answer to the third companion's § 3.1, and
+  returns this document to Draft. *Because* the owner answered on 2026-11-20 that the end-to-end
+  tests reach the container runtime only through the socket `DOCKER_HOST` names, or else the
+  system's default socket, and that a machine with no such socket makes one and the instructions say
+  how (`products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2, option (b)). The SDD at
+  version 5 states the design (§ 4 RT-4, TS-1; § 11 R-6; its RN-25), and its RT-4 says the step's
+  wording is this document's. ADR-0008 § Decision and NFDR QC-88 carry the same answer. The owner's
+  answer to § 3.1 had this document fold it (`products/tracker18/docs/trail/fdr/cycle-3.md` § 3.1, with the
+  reasoning in `products/tracker18/docs/trail/fdr/self_answer-3.md` § 3.1).
+  - *What moved.* R-138 is restated, so the runtime it names also answers at the socket the tests
+    reach. R-204 is added: the instructions' step for a machine with no socket there. R-200 and PD-8
+    now name the container runtime R-138 names, so their runtime is the one that answers at that
+    socket, as the answer's item 3 says. RN-14 follows, as its item 4 says. One Examples row now
+    names the socket, and one row is added for rootless Podman. R-11, R-142 and R-202 stand: making
+    a socket needs no network, and the build and the run already share one runtime (SDD § 4 RT-4).
+  - *The traces.* The answer traced the new rule to SDD § 4 RT-4 and § 6 `first-board` *Artifact*,
+    ADR-0008 § Decision, NFDR QC-88 and the owner's answer. R-138 and R-204 trace to SDD § 4 RT-4,
+    TS-1 and § 11 R-6, and to SRS § 3.3 FR-44 and § 7 C-2, and name the owner's answer in their
+    change tags. They cite no ADR, no NFDR entry and no slice. The first two are not documents a rule
+    here cites, and the SDD's slices are the route, which this document does not read. Every fact
+    the § 6 line, ADR-0008 and QC-88 give for the step is also in SDD § 4 RT-4, TS-1 or § 11 R-6.
+  - *The default socket.* R-138 names the system's default socket and not its path. The path is SDD
+    § 4 RT-4's, as RN-9 keeps a design value in its own document.
+  - *The records.* The companion's § 2.1, raised by a `companion-self-answer` run on 2026-11-20,
+    found RN-18 and the Inputs read line describing the PRD at version 3, the SDD at version 4 and
+    an architecture item since answered. This version drafts what that item asks. RN-18's bullet on
+    Edge is restated as a record of version 3, and the Inputs read line names what this run read.
+    PD-9 also gains a trace to the PRD's § Out of Scope "Edge" line, new at the PRD's version 4,
+    which says what PD-9 already says. No rule moves. The draft waits for the owner, so the companion
+    stays on disk and Status is Draft.
+  *(re: R-138, R-200, R-204, PD-8, PD-9, Examples, RN-14, RN-18, the header; source: SDD § 4 RT-4,
+  TS-1; § 11 R-6; SRS § 3.3 FR-44; § 7 C-2; PRD § Out of Scope, "Edge"; `products/tracker18/docs/trail/fdr/cycle-3.md` § 3.1)*
