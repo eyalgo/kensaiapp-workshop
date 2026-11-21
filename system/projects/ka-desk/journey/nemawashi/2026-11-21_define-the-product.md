@@ -35,7 +35,7 @@ single active 宿場 Shukuba, and when its reached-when is met the Shukuba file 
 
 ## Stations (dynamic checklist — grow it as the work reveals them)
 
-- [ ] 1. **product-prd** — author ka-desk's PRD, the product source of truth: what it is, who
+- [x] 1. **product-prd** — author ka-desk's PRD, the product source of truth: what it is, who
   it is for, the problem it removes, what success looks like, what is out of scope. Lands at
   `<product>/docs/PRD.md` (CPO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-prd ka-desk`.
