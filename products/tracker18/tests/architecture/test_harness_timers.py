@@ -20,21 +20,42 @@ TESTS_DIRECTORY = Path(__file__).resolve().parent.parent
 HARNESS = TESTS_DIRECTORY / "timed_run.py"
 
 _HARNESS_NAME = "tests.timed_run"
+_PACKAGE, _HARNESS_STEM = _HARNESS_NAME.split(".")
 _ENTRY_FUNCTION = "main"
 _TIMED_PREFIXES = ("measure_", "timed_")
 _TIMER = "timer"
+_CONFTEST = "conftest.py"
+_THE_MODULE = "<harness module>"
 _NO_MODULE_FINDING = "read no module: the folder holds no Python file"
 _NO_HARNESS_CALL_FINDING = "found no harness call: no module of the folder calls the harness"
 
+_FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
+_Scope = tuple[_FunctionNode, ...]
+
 
 class _Module:
-    """One walked module: its path under the folder, its tree and the names it binds."""
+    """One walked module: its path under the folder, its tree and what its names are bound to.
+
+    A name is bound to the harness module (`_THE_MODULE`) or to one function of it, by that
+    function's name. Binding is by name and ignores flow order, so a name bound to the harness
+    anywhere in a module stays bound everywhere in it. That errs toward failing a call.
+    """
 
     def __init__(self, relative: str, tree: ast.Module) -> None:
         self.relative = relative
+        self.directory = tuple(relative.split("/")[:-1])
         self.tree = tree
-        self.harness_names: set[str] = set()
+        self.names: dict[str, str] = {}
         self.plain_import = False
+        self.importlib_names: set[str] = set()
+        self.import_module_names: set[str] = set()
+        self.pytest_names: set[str] = set()
+        self.fixture_names: set[str] = set()
+        self.assignments: list[tuple[str, ast.expr, _Scope]] = []
+        self.calls: list[tuple[ast.Call, _Scope]] = []
+        self.fixtures: list[tuple[str, _FunctionNode, _Scope]] = []
+        self.fixture_definitions: set[str] = set()
+        self.fixture_bindings: dict[str, str] = {}
 
 
 def _harness_functions(harness: Path) -> dict[str, int | None]:
@@ -52,22 +73,131 @@ def _is_covered(name: str) -> bool:
     return name == _ENTRY_FUNCTION or name.startswith(_TIMED_PREFIXES)
 
 
-def _read_module(folder: Path, path: Path) -> _Module:
+def _read_module(folder: Path, path: Path, functions: dict[str, int | None]) -> _Module:
     module = _Module(path.relative_to(folder).as_posix(), ast.parse(path.read_text("utf-8")))
     for node in ast.walk(module.tree):
         if isinstance(node, ast.Import):
             _bind_import(module, node)
+        elif isinstance(node, ast.ImportFrom):
+            _bind_import_from(module, node, functions)
+    _collect_scopes(module)
     return module
 
 
 def _bind_import(module: _Module, node: ast.Import) -> None:
     for alias in node.names:
-        if alias.name != _HARNESS_NAME:
+        bound = alias.asname or alias.name
+        if alias.name == _HARNESS_NAME:
+            if alias.asname:
+                module.names[alias.asname] = _THE_MODULE
+            else:
+                module.plain_import = True
+        elif alias.name == "importlib":
+            module.importlib_names.add(bound)
+        elif alias.name == "pytest":
+            module.pytest_names.add(bound)
+
+
+def _bind_import_from(
+    module: _Module, node: ast.ImportFrom, functions: dict[str, int | None]
+) -> None:
+    source = _imported_from(module, node)
+    for alias in node.names:
+        bound = alias.asname or alias.name
+        if source == _PACKAGE and alias.name == _HARNESS_STEM:
+            module.names[bound] = _THE_MODULE
+        elif source == _HARNESS_NAME and alias.name == "*":
+            module.names.update({name: name for name in functions})
+        elif source == _HARNESS_NAME and alias.name in functions:
+            module.names[bound] = alias.name
+        elif source == "importlib" and alias.name == "import_module":
+            module.import_module_names.add(bound)
+        elif source == "pytest" and alias.name == "fixture":
+            module.fixture_names.add(bound)
+
+
+def _imported_from(module: _Module, node: ast.ImportFrom) -> str:
+    """The dotted module a `from` import reads, a relative one with the folder as the package."""
+    if node.level == 0:
+        return node.module or ""
+    package = (_PACKAGE, *module.directory)
+    kept = package[: max(len(package) - (node.level - 1), 0)]
+    return ".".join((*kept, *([node.module] if node.module else [])))
+
+
+def _scoped_nodes(tree: ast.Module) -> list[tuple[ast.AST, _Scope]]:
+    """Every node of the tree with the functions that enclose it, outermost first."""
+    nodes: list[tuple[ast.AST, _Scope]] = []
+    pending: list[tuple[ast.AST, _Scope]] = [(tree, ())]
+    while pending:
+        node, scope = pending.pop()
+        nodes.append((node, scope))
+        inner = (*scope, node) if isinstance(node, _FunctionNode) else scope
+        pending.extend((child, inner) for child in reversed(list(ast.iter_child_nodes(node))))
+    return nodes
+
+
+def _collect_scopes(module: _Module) -> None:
+    for node, scope in _scoped_nodes(module.tree):
+        if isinstance(node, ast.Assign):
+            targets = [target.id for target in node.targets if isinstance(target, ast.Name)]
+            module.assignments.extend((name, node.value, scope) for name in targets)
+        elif isinstance(node, ast.AnnAssign):
+            if isinstance(node.target, ast.Name) and node.value is not None:
+                module.assignments.append((node.target.id, node.value, scope))
+        elif isinstance(node, _FunctionNode):
+            _collect_fixture(module, node, scope)
+        elif isinstance(node, ast.Call):
+            module.calls.append((node, scope))
+
+
+def _collect_fixture(module: _Module, function: _FunctionNode, scope: _Scope) -> None:
+    for decorator in function.decorator_list:
+        called = decorator.func if isinstance(decorator, ast.Call) else decorator
+        if _is_fixture_decorator(called, module):
+            name = _decorator_name(decorator) or function.name
+            module.fixtures.append((name, function, scope))
+            module.fixture_definitions.add(name)
+
+
+def _is_fixture_decorator(decorator: ast.expr, module: _Module) -> bool:
+    if isinstance(decorator, ast.Attribute):
+        owner = decorator.value
+        return decorator.attr == "fixture" and _is_name_in(owner, module.pytest_names)
+    return _is_name_in(decorator, module.fixture_names)
+
+
+def _is_name_in(expression: ast.expr, names: set[str]) -> bool:
+    return isinstance(expression, ast.Name) and expression.id in names
+
+
+def _decorator_name(decorator: ast.expr) -> str | None:
+    """The constant `name=` a fixture decorator gives, if it gives one."""
+    if not isinstance(decorator, ast.Call):
+        return None
+    for keyword in decorator.keywords:
+        if keyword.arg == "name" and isinstance(keyword.value, ast.Constant):
+            return str(keyword.value.value)
+    return None
+
+
+def _returned_values(function: _FunctionNode) -> list[ast.expr]:
+    """What a function returns or yields, leaving out the functions nested inside it."""
+    values: list[ast.expr] = []
+    pending: list[ast.AST] = list(function.body)
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (_FunctionNode, ast.Lambda)):
             continue
-        if alias.asname:
-            module.harness_names.add(alias.asname)
-        else:
-            module.plain_import = True
+        if isinstance(node, (ast.Return, ast.Yield)) and node.value is not None:
+            values.append(node.value)
+        pending.extend(ast.iter_child_nodes(node))
+    return values
+
+
+def _parameter_names(function: _FunctionNode) -> set[str]:
+    arguments = function.args
+    return {a.arg for a in (*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs)}
 
 
 def _dotted(expression: ast.expr) -> str | None:
@@ -79,20 +209,103 @@ def _dotted(expression: ast.expr) -> str | None:
     return None
 
 
-def _denotes_harness(expression: ast.expr, module: _Module) -> bool:
-    if isinstance(expression, ast.Name):
-        return expression.id in module.harness_names
-    return module.plain_import and _dotted(expression) == _HARNESS_NAME
+class _Walk:
+    """The modules of one folder and the harness functions, with the binding of every name."""
+
+    def __init__(self, functions: dict[str, int | None], modules: list[_Module]) -> None:
+        self.functions = functions
+        self.modules = modules
+        self._conftests = [m for m in modules if m.relative.rsplit("/", 1)[-1] == _CONFTEST]
+
+    def bind_until_stable(self) -> None:
+        """Grow the bindings across every module until a pass adds none, since fixtures chain."""
+        previous = -1
+        while previous != self._bound_count():
+            previous = self._bound_count()
+            for module in self.modules:
+                self._bind_assignments(module)
+                self._bind_fixtures(module)
+
+    def harness_calls(self) -> list[tuple[_Module, ast.Call, str]]:
+        found: list[tuple[_Module, ast.Call, str]] = []
+        for module in self.modules:
+            for call, scope in module.calls:
+                function = self._binding(call.func, module, scope)
+                if function in self.functions:
+                    found.append((module, call, str(function)))
+        return found
+
+    def _bound_count(self) -> int:
+        return sum(len(m.names) + len(m.fixture_bindings) for m in self.modules)
+
+    def _bind_assignments(self, module: _Module) -> None:
+        for name, value, scope in module.assignments:
+            bound = None if name in module.names else self._binding(value, module, scope)
+            if bound is not None:
+                module.names[name] = bound
+
+    def _bind_fixtures(self, module: _Module) -> None:
+        for name, function, scope in module.fixtures:
+            if name in module.fixture_bindings:
+                continue
+            for value in _returned_values(function):
+                bound = self._binding(value, module, (*scope, function))
+                if bound is not None:
+                    module.fixture_bindings[name] = bound
+                    break
+
+    def _binding(self, expression: ast.expr, module: _Module, scope: _Scope) -> str | None:
+        if isinstance(expression, ast.Name):
+            return self._name_binding(expression.id, module, scope)
+        if isinstance(expression, ast.Attribute):
+            return self._attribute_binding(expression, module, scope)
+        if isinstance(expression, ast.Call):
+            return self._call_binding(expression, module, scope)
+        return None
+
+    def _name_binding(self, name: str, module: _Module, scope: _Scope) -> str | None:
+        for function in reversed(scope):
+            if name in _parameter_names(function):
+                bound = self._fixture_binding(name, module)
+                if bound is not None:
+                    return bound
+        return module.names.get(name)
+
+    def _fixture_binding(self, name: str, module: _Module) -> str | None:
+        """What the nearest fixture of this name binds: the module's own, then each conftest above."""
+        above = [c for c in self._conftests if module.directory[: len(c.directory)] == c.directory]
+        for source in (module, *sorted(above, key=lambda c: len(c.directory), reverse=True)):
+            if name in source.fixture_definitions:
+                return source.fixture_bindings.get(name)
+        return None
+
+    def _attribute_binding(self, node: ast.Attribute, module: _Module, scope: _Scope) -> str | None:
+        if module.plain_import and _dotted(node) == _HARNESS_NAME:
+            return _THE_MODULE
+        owner = self._binding(node.value, module, scope)
+        return node.attr if owner == _THE_MODULE and node.attr in self.functions else None
+
+    def _call_binding(self, call: ast.Call, module: _Module, scope: _Scope) -> str | None:
+        if _imports_the_harness(call, module):
+            return _THE_MODULE
+        target = call.func
+        if not (isinstance(target, ast.Name) and target.id == "getattr" and len(call.args) == 2):
+            return None
+        owner, name = call.args
+        if not (isinstance(name, ast.Constant) and name.value in self.functions):
+            return None
+        return str(name.value) if self._binding(owner, module, scope) == _THE_MODULE else None
 
 
-def _harness_function(
-    call: ast.Call, module: _Module, functions: dict[str, int | None]
-) -> str | None:
-    """The harness function this call makes, or None when it is no call of the harness."""
+def _imports_the_harness(call: ast.Call, module: _Module) -> bool:
+    """Whether the call is `import_module` of the harness's name, as `importlib` spells it."""
+    first = call.args[0] if call.args else None
+    if not (isinstance(first, ast.Constant) and first.value == _HARNESS_NAME):
+        return False
     target = call.func
-    if isinstance(target, ast.Attribute) and target.attr in functions:
-        return target.attr if _denotes_harness(target.value, module) else None
-    return None
+    if isinstance(target, ast.Attribute):
+        return target.attr == "import_module" and _is_name_in(target.value, module.importlib_names)
+    return _is_name_in(target, module.import_module_names)
 
 
 def _known_places(arguments: list[ast.expr]) -> tuple[int, bool]:
@@ -135,26 +348,21 @@ def timerless_harness_calls(folder: Path, harness: Path) -> list[str]:
     """
     functions = _harness_functions(harness)
     paths = [path for path in folder.rglob("*.py") if path.resolve() != harness.resolve()]
-    modules = sorted((_read_module(folder, path) for path in paths), key=lambda m: m.relative)
+    modules = [_read_module(folder, path, functions) for path in paths]
     if not modules:
         return [_NO_MODULE_FINDING]
-    found = 0
-    findings: list[tuple[str, int, int, str]] = []
-    for module in modules:
-        for node in ast.walk(module.tree):
-            if not isinstance(node, ast.Call):
-                continue
-            function = _harness_function(node, module, functions)
-            if function is None:
-                continue
-            found += 1
-            if not _hands_in_timer(node, functions[function]):
-                findings.append((module.relative, node.lineno, node.col_offset, function))
-    if not found:
+    walk = _Walk(functions, sorted(modules, key=lambda module: module.relative))
+    walk.bind_until_stable()
+    calls = walk.harness_calls()
+    if not calls:
         return [_NO_HARNESS_CALL_FINDING]
+    findings = sorted(
+        (module.relative, call.lineno, call.col_offset, function)
+        for module, call, function in calls
+        if not _hands_in_timer(call, functions[function])
+    )
     return [
-        f"{relative}:{line}: {function} called with no timer"
-        for relative, line, _, function in sorted(findings)
+        f"{path}:{line}: {function} called with no timer" for path, line, _, function in findings
     ]
 
 
@@ -498,3 +706,44 @@ def test_a_fixture_defined_in_another_module_is_not_visible_here(tmp_path: Path)
         },
     )
     assert found == []
+
+
+def test_import_module_is_read_under_each_spelling_an_import_gives_it(tmp_path: Path) -> None:
+    found = _read(
+        tmp_path,
+        {
+            "test_a.py": _lines(
+                "import importlib as il",
+                "import pytest",
+                "@pytest.fixture",
+                "def runner():",
+                '    return il.import_module("tests.timed_run")',
+                "def test_it(runner):",
+                "    runner.main(tmp_path)",
+            ),
+            "test_b.py": _lines(
+                "from importlib import import_module as load",
+                "from pytest import fixture as pick",
+                "@pick",
+                "def runner():",
+                '    return load("tests.timed_run")',
+                "def test_it(runner):",
+                "    runner.main(tmp_path)",
+            ),
+        },
+    )
+    assert found == [
+        "test_a.py:7: main called with no timer",
+        "test_b.py:7: main called with no timer",
+    ]
+
+
+def test_a_fixture_name_binds_only_inside_a_function_that_takes_it(tmp_path: Path) -> None:
+    source = _lines(
+        *_FIXTURE_OF_THE_HARNESS,
+        "def test_with(runner):",
+        "    runner.main(tmp_path, ticks)",
+        "def test_without():",
+        "    runner.main(tmp_path)",
+    )
+    assert _read(tmp_path, {"test_planted.py": source}) == []
