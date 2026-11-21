@@ -1,7 +1,5 @@
 # Finish line open issues — ka-desk
 
-> **Round 0.** Written by `project-setup` from the owner's interview, before any draft existed. Every answer below is the owner's own, except any marked as the session's suggestion, which the owner accepted or edited.
-
 > Companion to `finish_line.md`. The CPO declared the finish line non-interactively; this file holds what it
 > could not settle from the inputs (the settled PRD and the project card).
 > **Answer inline** — fill each **Answer** / **Confirm-or-override** slot — **commit this file**,
@@ -19,11 +17,73 @@
 
 ## 1. Open issues — questions about the terminus with no answer yet
 
-### 1.1 When is it finished — what has to be true for you to say "done"?
-- **Why it matters:** The terminus itself — the condition under which the product is done
-- **Answer:** it is never finished. See in dev projects' cards how most project are defined as "never ending". 
-My idea: We will buil a bigger app for kensaiapp. The journey part is only the first one. But unlike other products, or how kensaiapp can build a product. We are not defining everything up front. This is why this project is not `full`. The way we will work is setting FDR and ADR/NFDR with the CPO and CTO. Then either work with seeds or ad-hoc-plan. 
-
-So, I will know when it is finished when I rarely need to use the terminal.
+None. Your answer in the project-setup interview settled the terminus: ka-desk is done when you rarely
+need a terminal to run KensaiApp (`trail/finish_line/cycle-1.md` § 1.1). What is left is how that is
+checked, and each piece is drafted below for you to confirm.
 
 ## 2. Choices to confirm — the CPO drafted a best-effort answer; confirm or override
+
+### 2.1 Done reaches past the PRD as it stands today
+- **Drafted into the finish line:** meeting the PRD at version 2 is a step toward done, not done. The
+  finish line is checked against the PRD as it stands on the day of the check, and the PRD widens as
+  each new part of the bigger app is added.
+- **Rationale:** the PRD covers one project's journey and leaves out creating instances and projects, a
+  whole-instance view and a way in for an existing app (`products/ka-desk/docs/PRD.md` § Out of Scope).
+  While those are left out, you still need a terminal for them, so "rarely" cannot hold on the PRD as it
+  stands. Your answer also says the journey is only the first part, and that the product is not defined
+  up front (`trail/finish_line/cycle-1.md` § 1.1).
+- **If overridden:** if done is meeting today's PRD, the terminus narrows to the journey screen. "Rarely
+  need a terminal" would then be read for journey work only, and item 2.4 changes to match.
+- **Confirm or override:**
+
+### 2.2 "Rarely" means at most four times in four weeks
+- **Drafted into the finish line:** for four weeks in a row of ordinary work on your active projects, you
+  note each time you need a terminal to run KensaiApp, and what for. The bar passes at no more than four
+  such times in the four weeks, which is about once a week.
+- **Rationale:** "rarely" needs a number, or two readers will judge the same four weeks differently. The
+  four-week window and the noting come from the PRD's own bar, *Used instead of the panel and terminal*
+  (`products/ka-desk/docs/PRD.md` § Success Metrics). That bar notes every time you leave ka-desk, so a
+  missed bar says what was missing. Once a week is the CPO's call, not yours yet.
+- **If overridden:** only the number or the window changes, or the bar becomes your own judgement of the
+  notes. The terminus stays the same.
+- **Confirm or override:**
+
+### 2.3 The PRD's bars must also hold over the same four weeks
+- **Drafted into the finish line:** done also needs every bar in the PRD's § Success Metrics to pass, as
+  the PRD stands on the day the four weeks start.
+- **Rationale:** a ka-desk you use instead of the terminal could still bury what waits on you, show a move
+  as done before the disk does, or not match the approved look. Your answer in the PRD's interview named
+  those bars as how you know it works (`products/ka-desk/docs/trail/prd/cycle-1.md` § 1.6), so the draft
+  keeps them in done.
+- **If overridden:** done is the terminal bar alone, and the PRD's bars stay a measure of each release
+  rather than a part of done.
+- **Confirm or override:**
+
+### 2.4 What counts as needing a terminal
+- **Drafted into the finish line:** it counts when you type a command or open a coding-agent session to do
+  KensaiApp's own work on a project: starting a launcher or a skill, making a journey move, reading where a
+  journey stands, or committing an answered open-issues file. Three things do not count: the one command
+  that starts ka-desk, work on KensaiApp's own shared rules and tools, and work on a product's own code you
+  do by hand.
+- **Rationale:** the PRD starts ka-desk with one command from a terminal
+  (`products/ka-desk/docs/PRD.md` § UX Notes, *The path end to end*), so counting it would fail the bar
+  every day. Building KensaiApp itself is not running it. Committing an answered open-issues file counts
+  because today it is done in a terminal, and the PRD shows that file's path rather than taking the
+  answers (§ Core Features, *What waits on the owner*). So the bar can pass only once a later part of
+  ka-desk covers it.
+- **If overridden:** the list of what counts changes, and with it how much ka-desk must grow before the
+  bar can pass. If committing answers does not count, the bar is closer than this draft makes it.
+- **Confirm or override:**
+
+### 2.5 "It is never finished" read as a terminus that can be reached
+- **Drafted into the finish line:** the bigger app has no fixed list of parts, and parts are added one at a
+  time. The terminus is a condition, not a list, so it can be reached. After that, a re-check of the bars is
+  upkeep, and a new part you want is a PRD revision that reopens the finish line only if it changes the
+  terminus.
+- **Rationale:** your answer says both "it is never finished" and when you will know it is finished
+  (`trail/finish_line/cycle-1.md` § 1.1). Reading the first as "never fully specified" lets both stand. A
+  finish line that could never be reached would leave the project with no terminus at all.
+- **If overridden:** if you mean the project never closes, the finish line becomes a standing bar that is
+  checked and kept rather than reached. The terminus sentence would then say so, and the upkeep sentence
+  goes.
+- **Confirm or override:**
