@@ -747,3 +747,27 @@ def test_a_fixture_name_binds_only_inside_a_function_that_takes_it(tmp_path: Pat
         "    runner.main(tmp_path)",
     )
     assert _read(tmp_path, {"test_planted.py": source}) == []
+
+
+_FORBIDDEN_IMPORTS = {"time", "datetime", "subprocess", "multiprocessing", "threading", "socket"}
+
+
+def _imported_names(source: Path) -> set[str]:
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            names.add(node.module or "")
+    return names
+
+
+def test_no_test_in_the_suite_calls_the_harness_with_no_timer() -> None:
+    """QC-48: an empty list also shows the walk found harness calls on the tree."""
+    assert timerless_harness_calls(TESTS_DIRECTORY, HARNESS) == []
+
+
+def test_the_walk_imports_nothing_that_reads_a_clock_or_starts_a_process() -> None:
+    imported = _imported_names(Path(__file__))
+    assert {name.split(".")[0] for name in imported} & _FORBIDDEN_IMPORTS == set()
+    assert _HARNESS_NAME not in imported
