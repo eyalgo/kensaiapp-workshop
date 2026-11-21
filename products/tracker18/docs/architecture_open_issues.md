@@ -1,8 +1,11 @@
 # Architecture open issues — tracker18
 
 > Companion to `adr/` and `nfdr.md`. The Principal Architect authored both records
-> non-interactively; this file holds what the run could not settle from its inputs — the SRS, the SDD
-> and the FDR.
+> non-interactively; this file holds what the run could not settle from its inputs — the FDR, the
+> PRD, the project's finish line and the documents the project card's `Source material:` line names,
+> and the SRS and the SDD where the product has them. A decision none of those inputs states, which
+> the run wrote into the decisions document, `architecture_decisions.md`, is still a choice to confirm
+> here.
 > **Answer inline** — fill each **Answer** / **Confirm-or-override** slot — **commit this file**, then
 > re-run `product-architecture`. It folds your answers into the records and drops the resolved items.
 > When nothing is left open, `product-architecture` **deletes this file**: no file = the records are
@@ -24,28 +27,46 @@ None.
 
 ## 2. Choices to confirm — the Principal Architect drafted a best-effort answer; confirm or override
 
-None.
+Both items come from your answer to the last round's item 3.1
+(`products/tracker18/docs/trail/architecture/cycle-15.md` § 3.1): "no test in the suite asserts a
+speed". That item named only QC-48's timed run. Your words reach further, and each item below asks
+whether they reach one more thing.
+
+### 2.1 The 1,000-slab board's 1-second load test leaves the suite too
+- **Lands in:** `nfdr.md` QC-80, § 5's opening and § 10's QC-80 row
+- **Drafted into the records:** yes. QC-80's measurement is now gated like QC-48's: once, at
+  `development-implementation`, on the owner's machine, and in no gate the project card's
+  `Test command:` runs. The test stays, and only where it runs moves. How the card's end-to-end run
+  leaves that test out is `development-design`'s. Written into QC-80, § 5's opening paragraph and
+  § 10's QC-80 row (RN-28).
+- **Rationale:** QC-80 is a speed bar: a board of 1,000 slabs loads within 1 second in each browser.
+  § 10 gated it at the suite. Your reason for (a) was that a loaded machine fails a finished change
+  with nothing wrong in its code, and QC-80's two container legs run on that same machine. Nothing
+  has halted on it yet, because `tests/e2e/` holds no test and the card leaves that folder out. It
+  would halt the first seal on a busy machine once that folder joins the card. SDD § 6 S-1 names the
+  test as part of `first-board`'s bar, and a slice meets its bar at implementation, so the draft
+  keeps the SDD whole.
+- **If overridden:** QC-80 goes back to being gated at the suite, § 10's row reads `suite` again,
+  and § 5's opening speaks of QC-48 alone. No record moves either way.
+- **Confirm or override:**
+
+### 2.2 The fresh-clone test's wait bounds are not speed bars, and your answer does not reach them
+- **Lands in:** `nfdr.md` QC-48, its last sentence, and § 9's fresh-clone bullet, which is unchanged
+- **Drafted into the records:** yes. QC-48 says that a bound on how long a test waits for something
+  to happen, such as a tracker's first line or a page's answer, is not a speed bar, and that QC-48
+  does not reach it (RN-28).
+- **Rationale:** the item's evidence names failures in the fresh-clone tests too, on the same
+  loaded machine, and your answer says nothing of them. `tests/integration/test_fresh_clone.py`
+  bounds its waits: a stand-in tracker's first line within 4 seconds, the README run's within 600, a
+  stop within 10, and one test's whole run within 19. Each limits how long the test waits before it
+  reports a failure. None is a bar on how fast the tracker answers, and no entry in these records
+  sets one. That test verifies no QC (NFDR RN-14). Whether a bound is too tight for a loaded machine
+  is the delivery tier's to fix in the test.
+- **If overridden:** if you mean that no test in the suite may fail on any time bound, QC-48's last
+  sentence is reversed, and § 9's fresh-clone bullet says the test's bounds leave the suite or are
+  raised past what load can reach. What the test does then is the delivery tier's. No record moves.
+- **Confirm or override:**
 
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
-### 3.1 The suite runs QC-48's timed run, which § 10 gates once, at implementation
-- **Raised by:** the owner — 2026-11-21
-- **Which record:** NFDR § 10's QC-48 row and § 5, against `tests/integration/test_timed_run.py`
-- **Tracked by:** the open station of `2026-11-17_run-the-suite-in-four-browsers-offline`, whose change
-  `2026-11-20_browser-images` halted at the seal three times on this
-- **What it blocks:** every seal on a machine that is not idle. § 10 gates QC-48 at
-  "`development-implementation`, on the owner's machine", once. But the test file in the suite calls
-  the timed run's `main` and asserts that no action came in "at or over 1 s", so the speed
-  measurement runs at every gate the card's `Test command:` runs, the seal included. Under machine
-  load an action is slower, the measurement fails, and a finished change halts with nothing wrong in
-  its code.
-- **Where it shows:** `docs/nfdr.md:770`; `tests/integration/test_timed_run.py`, the tests that call
-  `harness.main(tmp_path)` and assert `"over" not in report`, with `LIMIT = 1.0`; three seal halts of
-  `2026-11-20_browser-images` on 2026-11-20: 6, 1 and 4 failures, all in that file or the fresh-clone
-  tests, with the load average between 40 and 115 and the suite taking 41 to 42 minutes against 8
-  on a quiet machine.
-- **If a document has to be written:** none.
-- **Answer:** (a). The owner, 2026-11-21: "a". The timed run leaves the suite and runs where § 10
-  says, once, at implementation on the owner's machine. The suite keeps tests of the harness's own
-  logic (its verdict, its report, its refusals) that do not depend on how fast the machine is that
-  day, and no test in the suite asserts a speed. How the records say it is this record's to write.
+None.
