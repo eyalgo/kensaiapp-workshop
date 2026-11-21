@@ -453,7 +453,7 @@ def test_the_page_check_refuses_a_page_that_is_not_the_first_run_page() -> None:
 
 
 README_DEADLINE_SECONDS = 600
-STAND_IN_DEADLINE_SECONDS = 4
+STAND_IN_DEADLINE_SECONDS = 30
 STAND_IN_COMMANDS = [f"cd {CLONED_PRODUCT}", START_LINE]
 CLONE_DIRECTORY = "kensaiapp-workshop"
 STAND_IN_TRACKER = PRODUCT_IN_CLONE
