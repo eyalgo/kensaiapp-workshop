@@ -453,7 +453,7 @@ def test_the_page_check_refuses_a_page_that_is_not_the_first_run_page() -> None:
 
 
 README_DEADLINE_SECONDS = 600
-STAND_IN_DEADLINE_SECONDS = 4
+STAND_IN_DEADLINE_SECONDS = 30
 STAND_IN_COMMANDS = [f"cd {CLONED_PRODUCT}", START_LINE]
 CLONE_DIRECTORY = "kensaiapp-workshop"
 STAND_IN_TRACKER = PRODUCT_IN_CLONE
@@ -543,6 +543,13 @@ def test_a_run_that_prints_nothing_fails_at_its_deadline(tmp_path: Path) -> None
     elapsed = time.monotonic() - started
     assert any("printed no first line" in finding for finding in run.findings)
     assert elapsed < STAND_IN_DEADLINE_SECONDS + STOP_BOUND_SECONDS + 5
+    assert _nothing_of_the_run_is_left(run)
+
+
+def test_a_first_line_printed_after_ten_seconds_is_inside_the_deadline(tmp_path: Path) -> None:
+    run = _stand_in_run(tmp_path, "time.sleep(10)\nprint(LINE, flush=True)\ntime.sleep(60)\n")
+    assert not any("printed no first line" in finding for finding in run.findings)
+    assert any("page" in finding for finding in run.findings)
     assert _nothing_of_the_run_is_left(run)
 
 

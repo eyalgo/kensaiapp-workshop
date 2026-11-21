@@ -87,7 +87,7 @@ def test_timed_run_exercises_and_reports_task_volume(
     harness: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """QC-48: 1,000 tasks of 20 comments are seeded; add and landing are timed apart."""
-    status = harness.main(tmp_path)
+    status = harness.main(tmp_path, _run_readings())
 
     report = capsys.readouterr().out
     assert status == 0
@@ -218,7 +218,7 @@ def test_timed_run_reports_edit_and_landing_at_exact_volume(
     harness: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """QC-48: the edit and its landing are reported apart, at 1,000 tasks of 20 comments."""
-    status = harness.main(tmp_path)
+    status = harness.main(tmp_path, _run_readings())
 
     report = capsys.readouterr().out
     assert status == 0
@@ -499,7 +499,7 @@ def test_timed_run_reports_label_add_and_remove_at_volume(
 ) -> None:
     """QC-48: both label actions run at 1,000 tasks of 20 comments, each reported in three
     lines."""
-    status = harness.main(tmp_path)
+    status = harness.main(tmp_path, _run_readings())
 
     report = capsys.readouterr().out
     assert status == 0
@@ -800,7 +800,7 @@ def test_timed_run_reports_name_save_and_landing_at_exact_volume(
     harness: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """QC-48: the name save and its landing are two rows, at 1,000 tasks of 20 comments."""
-    status = harness.main(tmp_path)
+    status = harness.main(tmp_path, _run_readings())
 
     report = capsys.readouterr().out
     assert status == 0

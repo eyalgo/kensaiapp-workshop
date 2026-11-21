@@ -56,3 +56,6 @@ timed-run tests are red only on a loaded machine; they are not reliably red toda
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station's reached-when 2 adds a layer-6 check that fails on a call of the harness with no timer, so what the suite reports changes (a new check). Every place the change touches is a test, which an NFDR row drives (QC-48, RN-28), so it is `nfdr`. Full lane, because small-lane clause 5 fails: the whole change is about timing — the timers the tests hand in and a wait deadline.
+
+**Sealed:** 2026-11-21 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
