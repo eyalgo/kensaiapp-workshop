@@ -266,15 +266,24 @@ class _Walk:
     def _name_binding(self, name: str, module: _Module, scope: _Scope) -> str | None:
         for function in reversed(scope):
             if name in _parameter_names(function):
-                bound = self._fixture_binding(name, module)
+                bound = self._fixture_binding(name, module, function)
                 if bound is not None:
                     return bound
         return module.names.get(name)
 
-    def _fixture_binding(self, name: str, module: _Module) -> str | None:
-        """What the nearest fixture of this name binds: the module's own, then each conftest above."""
+    def _fixture_binding(
+        self, name: str, module: _Module, requested_by: _FunctionNode
+    ) -> str | None:
+        """What the nearest fixture of this name binds: the module's own, then each conftest above.
+
+        A fixture that takes a parameter of its own name is handed the fixture it overrides, as
+        pytest hands it, so the search for that parameter starts above the module defining it.
+        """
         above = [c for c in self._conftests if module.directory[: len(c.directory)] == c.directory]
-        for source in (module, *sorted(above, key=lambda c: len(c.directory), reverse=True)):
+        sources = [module, *sorted(above, key=lambda c: len(c.directory), reverse=True)]
+        if any(f is requested_by and defined == name for defined, f, _ in module.fixtures):
+            sources = [source for source in sources if source is not module]
+        for source in sources:
             if name in source.fixture_definitions:
                 return source.fixture_bindings.get(name)
         return None
