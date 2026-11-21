@@ -35,7 +35,7 @@ single active 宿場 Shukuba, and when its reached-when is met the Shukuba file 
 
 ## Stations (dynamic checklist — grow it as the work reveals them)
 
-- [ ] 1. **product-prd** — author ka-desk's PRD, the product source of truth: what it is, who
+- [x] 1. **product-prd** — author ka-desk's PRD, the product source of truth: what it is, who
   it is for, the problem it removes, what success looks like, what is out of scope. Lands at
   `<product>/docs/PRD.md` (CPO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-prd ka-desk`.
@@ -46,7 +46,7 @@ single active 宿場 Shukuba, and when its reached-when is met the Shukuba file 
   > That does not belong in the PRD's companion file and it is not carried by this seed. Seed it
   > as **its own file** in this seedbed, so it survives the round that found it.
 
-- [ ] 2. **project-finish-line** — declare ka-desk's finish line, the terminus: the condition under
+- [x] 2. **project-finish-line** — declare ka-desk's finish line, the terminus: the condition under
   which this product is done or shipped. Fills `system/projects/ka-desk/finish_line.md` (CPO).
   Declared off the back of the settled PRD. Run it through
   `<CORE>/launchers/skill/launcher.sh project-finish-line ka-desk`.
