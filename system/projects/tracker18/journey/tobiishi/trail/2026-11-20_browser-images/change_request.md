@@ -17,3 +17,6 @@ Sizing: one capability, setting up the two browser images and the proof that the
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station's reached-when adds a new build command, new image definitions and a new check whose pass or fail is what QC-87 enforces, which is tooling for the suite (`nfdr`) and a new observable (`changing`); it is full because the base image is left to the design (small-lane clause 2) and it adds new files in an area with no such code yet (clause 4).
+
+**Sealed:** 2026-11-21 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
