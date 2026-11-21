@@ -13,6 +13,8 @@ browser (SRS NFR-1, § 11 R-3).
 Serves the Way `design-to-the-edge`. Moves the finish line's fourth bar, Shows the design (the stage, the
 slabs, the depth), and the first bar's Key Use Case 3 up to the move, which is the slab-travel slice.
 
+Divergence from the proposal (PM, shukuba-refine of `tracker18 · tobiishi · 2026-11-20_browser-images`, 2026-11-21): `speed-bar` now says both measurements run by hand at implementation and that the card's end-to-end run leaves the 1,000-slab test out, in the change that writes it, because the NFDR at version 20 keeps both speed bars out of every gate the card runs (QC-48, QC-80).
+
 ## Source
 
 Cut from `products/tracker18/docs/SDD.md` § 6 slice `first-board` (*Behaviour*: the lanes, slabs, Tab
@@ -28,7 +30,7 @@ tracker17's by `tracker18 · nemawashi · 2026-11-17_carry-tracker17-and-run-it-
 - [ ] board-markup — lanes and slabs from the tracker's own tasks, in the board's sort, each slab carrying its fields at rest
 - [ ] stage-and-slabs-style — the stage, depth and thickness by priority, focus rising flat to the reader, narrow layout and 400% zoom
 - [ ] motion-script — `motion.js`: pointer turn and tip within DESIGN's angles, the entrance and its skip at the first input, reduced motion off every pointer-driven effect
-- [ ] speed-bar — `python3 tests/timed_run.py` exits 0; the 1,000-task e2e test in each browser finds load within one second
+- [ ] speed-bar — `python3 tests/timed_run.py` exits 0; the 1,000-task e2e test in each browser finds load within one second, both run by hand at `development-implementation` on the owner's machine, and the project card's end-to-end run does not collect that test, left out in the change that writes it (NFDR QC-48, QC-80)
 - [ ] screens-checked — § 4 TS-7's four checks on the Tasks view; the slab offers no move button yet
 
 ## Relation to existing work
