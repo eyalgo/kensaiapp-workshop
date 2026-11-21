@@ -2,8 +2,8 @@
 
 **Status:** Settled
 **Owner:** CTO — writes every part; the CPO and the CDO decide the parts the lane table names, through `SDD_open_issues.md` items carrying their `Seat:`
-**Version:** 6 — the fifth companion's two items folded in (`products/tracker18/docs/trail/sdd/cycle-5.md`). Item 2.1 is the CPO's. A `companion-self-answer` run confirmed § 1's browser bullet in that seat, as version 5 redrafted it against the PRD and the SRS at version 4 (the reasoning is in `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1). The bullet's awaiting-the-CPO marker is gone, and RN-26 records the confirmation. Item 2.2 is the CTO's, raised with an empty slot, and this run decides it in that seat. § 11 R-5 now says the Safari leg fails where the other two pass, and RN-12 now says the font check and the outbound check are standard in all three browsers. § 11 R-2 carried the same stale count, which the item did not name, and it now says the Firefox leg joins the two that check the travel (RN-28). No design moves. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-29). At 5: the fourth companion's item 5.1, raised by the PM from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-4.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-4.md` § 5.1). The end-to-end layer reaches the container runtime through one socket and never through the home: the Docker-compatible socket `DOCKER_HOST` names, or else `/var/run/docker.sock`, as the owner answered on 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2) and as ADR-0008 and NFDR QC-88 carry it. § 4 TS-1 states the rule. § 4 RT-4 names the socket as part of the suite's prerequisite and binds the build command to the same socket. § 6 `first-board`'s artifact line names the instructions' step for making a socket, § 9 TO-3 and § 11 R-6 follow, and § 11 gains R-11 for the pinned testing rule that does not yet cover the design. The Open Question on the runtime is closed, and RN-25 says why. The companion's item 2.1 stays open for the CPO: § 1's browser bullet is redrafted against the PRD and the SRS at version 4 and awaits that seat's confirmation (RN-26). So this document is Draft while the companion is on disk (RN-27). At 4: the one item the third companion carried, raised by the Principal Architect from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-3.md` § 5.1). The end-to-end design follows the owner's ruling of 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1) and the architecture companion's § 1.1 answer (`products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1). The supported browsers are Chrome, Firefox and, on a Mac, Safari, and Edge is in no leg and no list. Chrome and Firefox run in containers, from images built on the machine at setup by one command run with the network on. Each build starts from a base image fixed by an exact tag committed in the repository, and installs the vendor's current Linux release of the browser with the driver of the same release (§ 4 RT-4). A run never builds or pulls, and a leg whose image is not built fails naming the build command (§ 4 TS-1). The driver fetch, the driver cache under the home folder, the driver manager's offline switch and the vendors' Linux install pages leave the design, and the Linux bound becomes any container runtime that runs amd64 or arm64 Linux images. § 1, § 2's forces, § 4 MO-5, § 6's command, artifact and *Moves toward* lines, § 9 TO-3 and TO-8, § 11 R-1, R-4, R-6 and R-10 and the Open Questions follow. A new Open Question carries the one point still the owner's, how a test reaches the container runtime. RN-4 and RN-21 take the change, and RN-23 says why. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-24). At 3: the one item the second companion carried, decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1). § 4 RT-3 is restated under its own ID, so its two pointers land in this document: RT-4 for the Linux systems the end-to-end suite runs on, and § 11 R-10 for the Linux risk. RT-4 states the bound: the suite runs on Linux where the browser vendors publish Chrome, Edge and Firefox, and the bound moves on the vendors' schedule, not on a pin. As read on 2026-11-17, that is 64-bit x86 Linux on Ubuntu 18.04 or later, Debian 10 or later, openSUSE 15.5 or later, or Fedora Linux 39 or later. No arm64 Linux is in it, because Microsoft publishes no Edge for Linux arm64. § 6 `first-board`'s artifact line cites this document's RT-3 and RT-4, § 9 TO-3 names the bound's new source, and § 11 gains R-10. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-21, RN-22). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/sdd/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-1.md`). The project card's `Languages:` line takes `Python, JavaScript`, and § 3's units table stands (§ 1.1). The end-to-end layer drives the four released browsers through WebDriver with Selenium (§ 2.1). The harness sets the driver manager's offline mode for its own process, and the driver cache is the machine's, not the copy's. The travel is a cross-document view transition, Firefox shows a fade in its place, and a second press starts the next travel from the landing lane (§ 2.2); `DESIGN.md` at version 4 now states that too. Every behaviour bar and the three arrive-in-steps rules are confirmed (§ 2.3), and the three cut calls keep the cut as drawn (§§ 3.1 to 3.3). One item that round raised in the CTO's seat, § 2.4, is decided here (§ 4 MO-3, MO-4; RN-18). The page being left names the departing slab, or the theme segment, by a mark the script sets at the form's submission, not by focus, because Safari does not focus a button on a click. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-20). At 1: first authoring, from PRD version 3, SRS version 3 and UXD version 2. It keeps tracker17's design whole, as SRS C-5 prefers, and puts a surface layer on it: the design system's tokens and styles in CSS, long motion and moves in CSS, the travel between lanes as a cross-document view transition, and one small script for pointer-driven motion, the entrance's skip and the burst. It cuts the work into eight slices, the first of which proves the surface layer and the four-browser suite on a board of slabs.
-**Inputs read:** PRD Settled (version 4) · SRS Settled (version 4) · UXD Settled (version 3) · SDD open issues (answered round, no Status line; its § 2.1 answered in the CPO's seat, its § 2.2 unanswered and carrying `Seat: cto`) · SDD trail self-answer report 5 (no Status line) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · project card no Status line (its `Languages:` line reads `Python, JavaScript`) · ADR index no Status line (ADR-0001 to ADR-0004 and ADR-0006 to ADR-0008 Accepted, ADR-0005 Superseded; each record's header) · NFDR Settled (version 18; its header and its headings) · the product docs' listing and `trail/sdd/`'s listing, read 2026-11-20 (why, RN-2)
+**Version:** 7 — the sixth companion's one item folded in (`products/tracker18/docs/trail/sdd/cycle-6.md` § 5.1). The PM raised it from downstream on 2026-11-21, after the change that built the two browser images landed, and a `companion-self-answer` run decided it in the CTO's seat (the reasoning is in `products/tracker18/docs/trail/sdd/self_answer-6.md` § 5.1). § 3's units paragraph now places `images/`: it sits at the product root outside both units, as `.behave/` does, and takes no unit row. It holds the two image build definitions and the one bash command that builds them, setup tooling for the end-to-end suite and no part of the tracker. The same paragraph now says the project card's `Languages:` line reads `Python, JavaScript, Shell`, with `Shell` for `images/build.sh`, which the shell packet governs and no unit row carries. § 6 `first-board`'s artifact line follows § 3 on both points, and RN-6 takes the addition. No design moves. RN-30 says why. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-31). At 6: the fifth companion's two items folded in (`products/tracker18/docs/trail/sdd/cycle-5.md`). Item 2.1 is the CPO's. A `companion-self-answer` run confirmed § 1's browser bullet in that seat, as version 5 redrafted it against the PRD and the SRS at version 4 (the reasoning is in `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1). The bullet's awaiting-the-CPO marker is gone, and RN-26 records the confirmation. Item 2.2 is the CTO's, raised with an empty slot, and this run decides it in that seat. § 11 R-5 now says the Safari leg fails where the other two pass, and RN-12 now says the font check and the outbound check are standard in all three browsers. § 11 R-2 carried the same stale count, which the item did not name, and it now says the Firefox leg joins the two that check the travel (RN-28). No design moves. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-29). At 5: the fourth companion's item 5.1, raised by the PM from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-4.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-4.md` § 5.1). The end-to-end layer reaches the container runtime through one socket and never through the home: the Docker-compatible socket `DOCKER_HOST` names, or else `/var/run/docker.sock`, as the owner answered on 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2) and as ADR-0008 and NFDR QC-88 carry it. § 4 TS-1 states the rule. § 4 RT-4 names the socket as part of the suite's prerequisite and binds the build command to the same socket. § 6 `first-board`'s artifact line names the instructions' step for making a socket, § 9 TO-3 and § 11 R-6 follow, and § 11 gains R-11 for the pinned testing rule that does not yet cover the design. The Open Question on the runtime is closed, and RN-25 says why. The companion's item 2.1 stays open for the CPO: § 1's browser bullet is redrafted against the PRD and the SRS at version 4 and awaits that seat's confirmation (RN-26). So this document is Draft while the companion is on disk (RN-27). At 4: the one item the third companion carried, raised by the Principal Architect from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-3.md` § 5.1). The end-to-end design follows the owner's ruling of 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1) and the architecture companion's § 1.1 answer (`products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1). The supported browsers are Chrome, Firefox and, on a Mac, Safari, and Edge is in no leg and no list. Chrome and Firefox run in containers, from images built on the machine at setup by one command run with the network on. Each build starts from a base image fixed by an exact tag committed in the repository, and installs the vendor's current Linux release of the browser with the driver of the same release (§ 4 RT-4). A run never builds or pulls, and a leg whose image is not built fails naming the build command (§ 4 TS-1). The driver fetch, the driver cache under the home folder, the driver manager's offline switch and the vendors' Linux install pages leave the design, and the Linux bound becomes any container runtime that runs amd64 or arm64 Linux images. § 1, § 2's forces, § 4 MO-5, § 6's command, artifact and *Moves toward* lines, § 9 TO-3 and TO-8, § 11 R-1, R-4, R-6 and R-10 and the Open Questions follow. A new Open Question carries the one point still the owner's, how a test reaches the container runtime. RN-4 and RN-21 take the change, and RN-23 says why. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-24). At 3: the one item the second companion carried, decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1). § 4 RT-3 is restated under its own ID, so its two pointers land in this document: RT-4 for the Linux systems the end-to-end suite runs on, and § 11 R-10 for the Linux risk. RT-4 states the bound: the suite runs on Linux where the browser vendors publish Chrome, Edge and Firefox, and the bound moves on the vendors' schedule, not on a pin. As read on 2026-11-17, that is 64-bit x86 Linux on Ubuntu 18.04 or later, Debian 10 or later, openSUSE 15.5 or later, or Fedora Linux 39 or later. No arm64 Linux is in it, because Microsoft publishes no Edge for Linux arm64. § 6 `first-board`'s artifact line cites this document's RT-3 and RT-4, § 9 TO-3 names the bound's new source, and § 11 gains R-10. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-21, RN-22). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/sdd/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-1.md`). The project card's `Languages:` line takes `Python, JavaScript`, and § 3's units table stands (§ 1.1). The end-to-end layer drives the four released browsers through WebDriver with Selenium (§ 2.1). The harness sets the driver manager's offline mode for its own process, and the driver cache is the machine's, not the copy's. The travel is a cross-document view transition, Firefox shows a fade in its place, and a second press starts the next travel from the landing lane (§ 2.2); `DESIGN.md` at version 4 now states that too. Every behaviour bar and the three arrive-in-steps rules are confirmed (§ 2.3), and the three cut calls keep the cut as drawn (§§ 3.1 to 3.3). One item that round raised in the CTO's seat, § 2.4, is decided here (§ 4 MO-3, MO-4; RN-18). The page being left names the departing slab, or the theme segment, by a mark the script sets at the form's submission, not by focus, because Safari does not focus a button on a click. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-20). At 1: first authoring, from PRD version 3, SRS version 3 and UXD version 2. It keeps tracker17's design whole, as SRS C-5 prefers, and puts a surface layer on it: the design system's tokens and styles in CSS, long motion and moves in CSS, the travel between lanes as a cross-document view transition, and one small script for pointer-driven motion, the entrance's skip and the burst. It cuts the work into eight slices, the first of which proves the surface layer and the four-browser suite on a board of slabs.
+**Inputs read:** PRD Settled (version 4) · SRS Settled (version 4) · UXD Settled (version 3) · SDD open issues (answered round, no Status line; its one item, § 5.1, answered in the CTO's seat) · SDD trail self-answer report 6 (no Status line) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · project card no Status line (its `Languages:` line reads `Python, JavaScript`) · ADR index no Status line (ADR-0001 to ADR-0004 and ADR-0006 to ADR-0008 Accepted, ADR-0005 Superseded; each record's header) · NFDR Settled (version 20; its header and QC-1) · architecture open issues (an open round, no Status line; its § 3.1 unanswered, the sibling item on the same folder) · the product docs' listing, the product tree's listing, `images/`'s listing, `.behave/`'s listing and `trail/sdd/`'s listing, read 2026-11-21 (why, RN-2)
 
 > The SDD is the technical **how**, and it ends in a **cut**. It states the architecture the rest of
 > the system builds against — derived from the PRD (the *what and why*), the SRS (the system-level
@@ -57,9 +57,13 @@ runtime, and the same kind of run decided it in the CTO's seat. Its reasoning is
 and the named Review Note says why it reads as it does. A statement marked *(confirmed:
 `products/tracker18/docs/trail/sdd/cycle-5.md` § 2.1)* is the CTO's draft of a part the CPO decides,
 which a `companion-self-answer` run confirmed in the CPO's seat in that item of that file. Its
-reasoning is in `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1. No statement awaits a
-seat, so no companion is on disk beside this document, and this document is Settled (RN-29). Its
-absence is the done signal, as it was at versions 2, 3 and 4 (RN-20, RN-22, RN-24).
+reasoning is in `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1. A statement marked
+*(decided: `products/tracker18/docs/trail/sdd/cycle-6.md` § 5.1)* is a correction the PM raised from
+downstream on 2026-11-21, after the change that built the two browser images landed, and the same
+kind of run decided it in the CTO's seat. Its reasoning is in
+`products/tracker18/docs/trail/sdd/self_answer-6.md` § 5.1. No statement awaits a seat, so no
+companion is on disk beside this document, and this document is Settled (RN-31). Its absence is the
+done signal, as it was at versions 2, 3, 4 and 6 (RN-20, RN-22, RN-24, RN-29).
 
 ## Who decides what
 
@@ -246,11 +250,27 @@ product root itself, a Python package as tracker17's is. Its frame places `main.
 error derives from. The second unit, `web/surface`, is a directory of files the browser reads and
 Python never imports: CSS, one JavaScript file, and font files. The JavaScript packet governs the
 script, so the row names JavaScript. It takes `directory` for its Kind because nothing is built from
-it: the browser reads the files as they stand. The project card's `Languages:` line must read
-`Python, JavaScript` for the units table and the card to agree, and the owner set that value
-*(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md` § 1.1; why, RN-6)*. The card still read
-`<blank>` when this revision was written, on 2026-11-17. The answer names a `product-card` run to
-write it, and this document does not edit the card.
+it: the browser reads the files as they stand.
+
+Two folders sit at the product root outside both units, and neither takes a unit row. `.behave/` is
+the Behave scenario folder, which NFDR QC-1 already places there. `images/` holds the build
+definition for each of the two browser images, `images/chrome/Dockerfile` and
+`images/firefox/Dockerfile`, and the one bash command that builds them, `images/build.sh` (§ 4
+RT-4). Both are setup tooling for the end-to-end suite and no part of the tracker. The root unit's
+frame does not place `images/`. The frame is the Python packet's layout for a package root, and a
+folder of two image build definitions and one shell command is not in that layout. No part lives in
+`images/`, so the units table keeps its two rows. `images/` holds no Python module, so the root
+listing test that checks the parts passes with it there *(decided:
+`products/tracker18/docs/trail/sdd/cycle-6.md` § 5.1; why, RN-30)*.
+
+Every language a unit row names must be on the project card's `Languages:` line, and the card may
+name a language no unit row carries. The card reads `Python, JavaScript, Shell`. `Python` and
+`JavaScript` are the two units' languages, and the owner set them *(confirmed:
+`products/tracker18/docs/trail/sdd/cycle-1.md` § 1.1; why, RN-6)*. `Shell` is for `images/build.sh`,
+which the shell packet governs and which no unit row carries *(decided:
+`products/tracker18/docs/trail/sdd/cycle-6.md` § 5.1; why, RN-30)*. The card read
+`Python, JavaScript` when this revision was written, on 2026-11-21. A `product-card` run writes the
+card, as it did for the first two languages, and this document does not edit it.
 
 **The seams.** Each names what crosses and which side owns the contract.
 
@@ -852,10 +872,10 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     `web/surface/motion.js` and `web/surface/fonts/` exist, and each family's directory under
     `fonts/` holds its font files, its copyright notice and `OFL.txt` (SRS AC-24).
     `web/surface/fonts/README.md` and the opening comment of `tracker18.css` name what § 4 TS-3
-    asks. The build definition for each of the two browser images is committed in the repository,
-    its base image named by an exact tag (§ 4 RT-4); where it lives is the change design's.
-    `tests/e2e/` holds no driver fetch. The project card's `Languages:` line reads `Python, JavaScript`
-    (§ 3, the units).
+    asks. The build definition for each of the two browser images is committed in the repository
+    under `images/`, its base image named by an exact tag, with the one command that builds both
+    beside them (§ 4 RT-4; § 3, the units). `tests/e2e/` holds no driver fetch. The project card's
+    `Languages:` line reads `Python, JavaScript, Shell` (§ 3, the units).
 - **Rests on:** § 2; § 3, all six parts and all eight seams; § 4, every condition but MO-4, MO-5
   and DC-2 to DC-3, which `slab-travel`, `long-motion-and-pause` and `two-themes` first exercise.
   No earlier slice.
@@ -1487,6 +1507,19 @@ this section's.
   trail, the FDR companion, the two shared-core files, `tests/e2e/` or `docs/findings/`: no item of
   this round touched what version 5 derived from them. It did not open DESIGN, CONTENT, the two
   limit files, the design system or tracker17's documents: no item touched what this document
+  derived from them. Version 7 opened the sixth companion and its self-answer report 6, to read the
+  round's one item. It opened the records the answer rests on, to check it against them on the same
+  day: the product tree's listing, with `images/`'s and `.behave/`'s; the NFDR's header and QC-1; the
+  architecture companion's § 3.1, the sibling item on the same folder; the project card; the root
+  listing test, `tests/architecture/test_shapes.py`; and the Python skeleton tree's listing under
+  `<CORE>/templates/skeleton-templates/python/`. In
+  `<CORE>/doctrine/engineering/languages/README.md` it opened the registry's `Shell` row, § The
+  resolution chain and § Conflict and polyglot, with the shell packet's listing beside it. It opened
+  the ADR index with each record's header, because the skill's list names them, and the listing of
+  `trail/sdd/`, for the cycle number. It opened the PRD whole at version 4. It opened the SRS at
+  version 4 and the UXD at version 3 for their headers and headings, and SRS § 7 for C-5, because
+  the item touches § 3 alone and no requirement moved. It did not open DESIGN, CONTENT, the two
+  limit files, the design system or tracker17's documents: no item touched what this document
   derived from them. *(re: the header,
   § 2, § 3, § 4)*
 - **RN-3:** *(CTO)* *(changed)* tracker18 runs one script in every page, where tracker17's SDD § 4
@@ -1531,7 +1564,9 @@ this section's.
   has one, JavaScript, which governs `motion.js`. The owner answered `Python, JavaScript`
   (`products/tracker18/docs/trail/sdd/cycle-1.md` § 1.1). The card still read `<blank>` on 2026-11-17,
   when this revision was written; the answer names a `product-card` run to write it, and this
-  document does not edit the card. *(re: § 3, the units; § 6 `first-board`, the artifact half)*
+  document does not edit the card. Version 7 adds `Shell` to the line, for `images/build.sh`, which
+  no unit row carries; the two languages this note settles stand (RN-30). *(re: § 3, the units; § 6
+  `first-board`, the artifact half)*
 - **RN-7:** *(CTO)* *(added)* No style attribute is written into a page: a slab's lane is an
   attribute selector and a tower's height is one class per whole percent — *because* a policy that
   allows inline styles loosens § 4 SEC-3 for every page to serve one screen, and the number under
@@ -1813,6 +1848,47 @@ this section's.
   version 2 decided cycle-1 § 2.4 in RN-18 rather than in a slot. The PM opened the fourth
   companion in a `shukuba-refine` run (RN-27), and the fifth is version 5's rewrite of it, so the
   two cycles share one origin. *(re: the header; RN-27)*
+- **RN-30:** *(CTO)* *(changed)* § 3's units paragraph places `images/` at the product root outside
+  both units, with no unit row, and says the project card's `Languages:` line reads
+  `Python, JavaScript, Shell` — *because* the product root held a folder § 3 did not place, with a
+  file no declared language governs. `images/` holds `build.sh`, `chrome/Dockerfile` and
+  `firefox/Dockerfile`, and nothing else (`find products/tracker18/images -type f`, run 2026-11-21).
+  They are what § 4 RT-4 and § 6 `first-board`'s artifact line ask for, so the folder is there by
+  design. The PM raised the gap from downstream in a `shukuba-refine` run of 2026-11-21
+  (`products/tracker18/docs/trail/sdd/cycle-6.md` § 5.1). A `companion-self-answer` run decided it
+  in the CTO's seat, the seat the item names and § *Who decides what* gives § 3 to; its reasoning is
+  `products/tracker18/docs/trail/sdd/self_answer-6.md` § 5.1. This run checked each thing the answer
+  rests on and folds it. Outside both units, because the root unit's frame is the Python packet's
+  layout for a package root, and that layout holds no folder of image build definitions. The Python
+  skeleton tree holds `main.py`, `errors.py`, `pyproject.toml`, `tests/`, a `README.md` and a
+  `.gitignore` (`<CORE>/templates/skeleton-templates/python/`, listed 2026-11-21). NFDR QC-1 already
+  places `.behave/` the same way. The architecture companion's § 3.1 drafts QC-1 to say the same of
+  `images/`, so the two records will agree once that item is folded. No unit row, because the units
+  table is one row per distinct `Lives in` value and no part lives in `images/`. A seventh part for
+  the image build would move QC-1's six parts, ADR-0002 and the root listing test, and nothing asked
+  for that. That test reads the Python parts (`tests/architecture/test_shapes.py`,
+  `test_the_top_level_parts_are_the_five_the_sdd_names`), and `images/` holds no Python module, so it
+  passes with the folder there. `Shell` on the card, because the language registry governs `.sh`
+  files through the shell packet, and a polyglot product applies each declared packet by the
+  extensions of the files a task touches. Under `Python, JavaScript` alone, a `.sh` file is governed
+  by no declared packet (`<CORE>/doctrine/engineering/languages/README.md` § The language registry,
+  § Conflict and polyglot). The template's rule runs one way: a language a unit row names must be on
+  the card, and the card may name a language no unit row carries
+  (`<CORE>/templates/product-templates/sdd_template.md` § 3, the units). § 6 `first-board`'s
+  artifact line restated § 3's card fact and left the images' home to the change design, so it now
+  follows § 3 on both. RN-6's two languages stand, and RN-6 says so. The card read
+  `Python, JavaScript` when this revision was written, on 2026-11-21. A `product-card` run writes
+  the card, and this document does not. This run added no check to the card's `Test command:`, such
+  as a shell parse of `images/build.sh`: the suite that gates the product is pytest, and the card's
+  command is the card's. *(re: § 3, the units; § 6 `first-board`, the artifact half; RN-6; source:
+  `products/tracker18/docs/trail/sdd/cycle-6.md` § 5.1;
+  `products/tracker18/docs/trail/sdd/self_answer-6.md` § 5.1)*
+- **RN-31:** *(CTO)* *(added)* Version 7 folds the sixth companion, cycle-6, and removes it, and
+  this document stays Settled — *because* nothing in it is left for the owner. Its one item, 5.1,
+  was decided in the CTO's seat (RN-30), and nothing else was raised. The PM opened the sixth
+  companion in a `shukuba-refine` run of 2026-11-21, not a run of this skill, as it opened the
+  fourth (RN-27). The answered companion is kept whole at
+  `products/tracker18/docs/trail/sdd/cycle-6.md`. *(re: the header; RN-29)*
 
 ---
 
