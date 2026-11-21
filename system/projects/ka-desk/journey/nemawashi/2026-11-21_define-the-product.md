@@ -46,7 +46,7 @@ single active 宿場 Shukuba, and when its reached-when is met the Shukuba file 
   > That does not belong in the PRD's companion file and it is not carried by this seed. Seed it
   > as **its own file** in this seedbed, so it survives the round that found it.
 
-- [ ] 2. **project-finish-line** — declare ka-desk's finish line, the terminus: the condition under
+- [x] 2. **project-finish-line** — declare ka-desk's finish line, the terminus: the condition under
   which this product is done or shipped. Fills `system/projects/ka-desk/finish_line.md` (CPO).
   Declared off the back of the settled PRD. Run it through
   `<CORE>/launchers/skill/launcher.sh project-finish-line ka-desk`.
