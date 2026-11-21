@@ -48,6 +48,6 @@
   `tests/integration/test_fresh_clone.py` "owed now", is history and is not part of this item. The
   constant now reads 30.
 - **If a document has to be written:** none. The fold is `product-architecture`'s.
-- **Answer:** <the owner fills this in>
+- **Answer:** Confirmed, with one addition. Both halves of the clause are false on the tree: `tests/architecture/test_harness_timers.py` is the walk, and none of the four tests calls the harness with no timer. The fold replaces the clause's last two sentences with the draft, "The walk is `tests/architecture/test_harness_timers.py`, and no test the suite runs calls the harness with no timer.", and drops the line numbers with them. The addition settles the question the draft left to the fold: § 10's QC-48 row does not name the module. No § 10 row names a test module, and QC-1's row does not name `tests/architecture/test_image_definitions.py`, which QC-1's own clause names. RN-28's "the four tests still run it" and RN-31's "No such module exists yet" were true when they were written, so they stay as history and need no correction mark. No record moves. The reasoning is `products/tracker18/docs/trail/architecture/self_answer-30.md` § 3.1.
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
