@@ -1,7 +1,5 @@
 # PRD open issues — ka-desk
 
-> **Round 0.** Written by `project-setup` from the owner's interview, before any draft existed. Every answer below is the owner's own, except any marked as the session's suggestion, which the owner accepted or edited.
-
 > Companion to `PRD.md`. The CPO authored the PRD non-interactively; this file holds
 > what it could not settle from the inputs. **Answer inline** — fill each **Answer** /
 > **Confirm-or-override** slot — **commit this file**, then re-run `product-prd`. It folds
@@ -24,54 +22,138 @@
 
 ## 1. Open issues — product-defining questions with no answer yet
 
-### 1.1 In a sentence or two, what is it?
-- **Why it matters:** PRD: Blurb, Purpose
-- **Reasoning / what would settle it:** Asked of the owner in the project-setup interview; answered there.
-- **Answer:** ka-desk is the app an owner runs KensaiApp from. It opens on one project and shows, as the journey stands on disk and without a reload, what waits on the owner, what is running, where the project stands and what comes next. It lets the owner make every journey move from that screen. It is the first part of a bigger app for KensaiApp; the journey is where it starts. *(the session's suggestion, edited by the owner)*
-
-### 1.2 Who is it for?
-- **Why it matters:** PRD: Target Users
-- **Reasoning / what would settle it:** Asked of the owner in the project-setup interview; answered there.
-- **Answer:** The owner of one or more KensaiApp instances. Someone who spends most of their time inside one project, makes new projects less often and new instances even less, and moves between several projects (tracker18, ka-reader, kasanari, the projects in the development instance). *(the session's suggestion, accepted by the owner as shown)*
-
-### 1.3 What's painful for them today that this removes?
-- **Why it matters:** PRD: Problem Statement, Why This
-- **Reasoning / what would settle it:** Asked of the owner in the project-setup interview; answered there.
-- **Answer:** Today I use `kensaiapp-panel` and terminal for actions. 
-ka-desk will help me manage the journeys more easly.
-
-### 1.4 What are the 3–5 main things they'll do with it?
-- **Why it matters:** PRD: Key Use Cases, Core Features
-- **Reasoning / what would settle it:** Asked of the owner in the project-setup interview; answered there.
-- **Answer:** 1. See what waits on them (a step that stopped with a question, or a choice only they make) and answer it. 2. Watch the change in flight and the step it is on, as it runs. 3. See where the project stands: the finish line, the open station and the seed being worked, with its stations. 4. Make any journey move from the screen: pick a seed, open a station, start or stop a walk, and see which role ran it. 5. Switch between projects across their instances. *(the session's suggestion, accepted by the owner as shown)*
-
-### 1.5 What is it deliberately *not*?
-- **Why it matters:** PRD: Out of Scope
-- **Reasoning / what would settle it:** Asked of the owner in the project-setup interview; answered there.
-- **Answer:** Not a visual editor for the steps, because programs decide which step runs next. Not a document reader: it shows a file's path. It has no database and no user accounts, and it never writes inside a journey folder itself. The first cut does not create instances or projects, has no whole-instance view, has no door for bringing in an existing app, and serves one user. *(the session's suggestion, accepted by the owner as shown)*
-
-### 1.6 How will you know it's working?
-- **Why it matters:** PRD: Goals, Success Metrics
-- **Reasoning / what would settle it:** Asked of the owner in the project-setup interview; answered there.
-- **Answer:** I run my projects from ka-desk instead of the panel and the terminal. A change on disk shows up on the screen within a couple of seconds without a reload, and what waits on me is the first thing I see. Every journey move I make there is done by the role that owns it, and the screen says which role that was. It stays readable for a small project like tracker18 and for the largest one in the development instance (28 seeds waiting, 79 stations in the trail). *(the session's suggestion, accepted by the owner as shown)*
-
-### 1.7 Does it handle people's personal data?
-- **Why it matters:** PRD: Data & Privacy
-- **Reasoning / what would settle it:** Asked of the owner in the project-setup interview; answered there.
-- **Answer:** No *(the session's suggestion, accepted by the owner as shown)*
-
-### 1.8 Does it rely on other services — a login, payments, an API?
-- **Why it matters:** PRD: Dependencies / Integrations
-- **Reasoning / what would settle it:** Asked of the owner in the project-setup interview; answered there.
-- **Answer:** Yes. The kensaiapp-journey server, and only that, for reading the journey, following a running change and asking for every journey move. Google Fonts for the two typefaces, with fallback fonts when there's no network. *(the session's suggestion, edited by the owner)*
-
-### 1.9 Where will people use it?
-- **Why it matters:** PRD: UX Notes
-- **Reasoning / what would settle it:** Asked of the owner in the project-setup interview; answered there.
-- **Answer:** Desktop / terminal *(the session's suggestion, accepted by the owner as shown)*
+None. Every question your interview answers left open has a drafted answer below.
 
 ## 2. Choices to confirm — the CPO drafted a best-effort answer; confirm or override
 
+### 2.1 The order things stand in on the project view
+- **Drafted into the PRD:** Core Features, *The project view*: what waits on you, then what is
+  running, then where the project stands, then the seeds not yet picked, then the trail.
+- **Rationale:** You confirmed that what waits comes first (your interview, 1.6). The rest of the
+  order is the brief's proposal, and no ruling of yours stands behind it yet. It matches the three
+  reference screens.
+- **Confirm or override:**
+
+### 2.2 What counts as "waiting on you"
+- **Drafted into the PRD:** Core Features, *What waits on the owner*: a step that stopped with a
+  question; a move that ended in a choice only you make, such as the answer to a finished seed; and
+  a definition document of the project whose open questions wait for your answers, like this file.
+- **Rationale:** You named the first two (your interview, 1.4). I added the third, because a file
+  like this one waits on you exactly as a stopped step does, and today nothing shows it to you.
+- **Confirm or override:**
+
+### 2.3 You answer a waiting question in the app itself
+- **Drafted into the PRD:** Core Features, *Answering in the app*: you read the question and write
+  the answer on the screen, and the answer reaches the step that asked.
+- **Rationale:** You said "see what waits on them … and answer it" (your interview, 1.4), and the
+  waiting reference screen has an "Answer" button. But ka-desk is not a document reader and never
+  writes inside a journey folder (1.5). So the answer has to travel through the journey server to
+  the role that asked, never be written by ka-desk into a file. The other reading is that ka-desk
+  only shows the question and where to answer it; I think that falls short of what you asked for.
+  For a definition document like this one, "answering in the app" means ka-desk would carry your
+  answer to it the same way.
+- **Confirm or override:**
+
+### 2.4 "Within a couple of seconds" means 2 seconds
+- **Drafted into the PRD:** Success Metrics, *Live*: a change on disk appears within 2 seconds, with
+  no reload, every time it is checked.
+- **Rationale:** You said "within a couple of seconds" (1.6); a bar needs a number. 2 is the brief's
+  proposal and the plainest reading of your words. The panel today takes up to 15 seconds.
+- **Confirm or override:**
+
+### 2.5 When the bars are read, and the two bars I added
+- **Drafted into the PRD:** Success Metrics: every bar is read at the first release and again four
+  weeks after it. *Used instead of the panel and terminal* is met when, for those four weeks, you
+  make every journey move on your active projects from ka-desk and open neither the panel nor a
+  terminal for a journey. *Never ahead of the disk*: zero cases of the screen showing a move as done
+  before the journey on disk shows it.
+- **Rationale:** Your goal "I run my projects from ka-desk" has no date, so it could never fail
+  (1.6). Four weeks is long enough to cover several walks on more than one project. The second bar
+  follows from the journey server: it reports that it started a run, not that the move landed.
+- **Confirm or override:**
+
+### 2.6 The limits on motion
+- **Drafted into the PRD:** UX Notes, *Motion is part of the product*: a change of state is shown as
+  a movement, never a silent redraw; the most prominent moving thing is what waits on you; the pause
+  control and the operating system's reduced-motion setting stop all of it.
+- **Rationale:** The approved look carries the pause control and "motion points at what waits"
+  (its rules 4 and 5). "Never a silent redraw" is only the brief's proposal.
+- **Confirm or override:**
+
+### 2.7 What the screen shows when things go wrong
+- **Drafted into the PRD:** UX Notes, *The states the owner lands in*: after a move is asked for, the
+  screen says it was started and by which role, and shows it done only when the disk shows it; a
+  refused move is shown plainly with its reason; when the journey server cannot be reached, the last
+  reading stays visible and marked as old, and no move is offered; a walk that reads as running but
+  may have stopped is not shown as surely running; a project with no journey says so.
+- **Rationale:** No input covers these states, and the screen must land somewhere in each. Each one
+  follows from how the journey server answers: it starts runs without waiting for them, and reads a
+  walk's state without checking that the run is alive.
+- **Confirm or override:**
+
+### 2.8 Where it runs, how it starts, and who it is offered to
+- **Drafted into the PRD:** Scope (In) and Out of Scope: it runs on your own computer, in a window
+  of its own, for you alone; it starts with one command; it is run from this workshop's code and is
+  not published as a package or sold. Assumptions: it adds no running cost of its own and earns
+  nothing.
+- **Rationale:** You said "Desktop" (1.9) and chose the Rust-core-and-desktop-shell shape in the
+  brief. The brief leaves open whether the first release has its own window or runs in a browser
+  tab; I drafted its own window because that is the shape you chose. "One command" is the brief's
+  proposal, taken from LoopForge. The rest is my reading of a workshop product made for its owner.
+- **Confirm or override:**
+
+### 2.9 What it remembers on your computer, and copying a path
+- **Drafted into the PRD:** Core Features and Data & Privacy: ka-desk keeps the list of your
+  instances and the project last open, on your computer, and opens there next time. Where it shows a
+  file's path, you can copy it.
+- **Rationale:** To switch between instances (1.4) it has to know where they are, and nothing names
+  them for it. This is one local setting, not a database (1.5). Copying the path is the least that
+  makes "it shows a file's path" useful.
+- **Confirm or override:**
+
+### 2.10 A move is offered only when the journey can take it
+- **Drafted into the PRD:** Core Features, *Every journey move from the screen*: a move is offered
+  only when the journey's state allows it; for example, no "pick a seed" while a seed is picked.
+- **Rationale:** You asked for every move (1.4). Offering one the journey cannot take would only
+  produce a refusal.
+- **Confirm or override:**
+
+### 2.11 Two exclusions I drew: no notifications, no use away from your computer
+- **Drafted into the PRD:** Out of Scope: no notifications outside ka-desk's own window; no phone and
+  no remote access.
+- **Rationale:** No input mentions either. ka-desk puts what waits on you first only while you are
+  looking at it, so a notification is the natural next ask. I left it out to keep the first version
+  to one screen.
+- **Confirm or override:**
+
+### 2.12 Everything can be done with the keyboard
+- **Drafted into the PRD:** UX Notes, *Readable for everyone*: every move and every answer can be
+  made with the keyboard alone.
+- **Rationale:** The approved look covers colour and contrast but says nothing on the keyboard. An
+  app you run all day should not need the mouse for its main actions.
+- **Confirm or override:**
+
+### 2.13 The journey server exists now; the brief says it does not
+- **Drafted into the PRD:** Dependencies: the journey server exists, and gives part of what the
+  screen needs (the picked seed and its stations, the trail, the open stations, the steps a walk is
+  waiting on, and the seed, station and change moves).
+- **Rationale:** The brief (§ *The app is a Rust core with a web surface in a Tauri shell*) says the
+  server "does not exist yet". It now does, in the shared core's `tools/kensaiapp_journey/`. I
+  checked its own description of its tools. The PRD states it as it stands today.
+- **Confirm or override:**
+
 ## 3. Directives — an external action the owner confirms as a gate
+
+### 3.1 The journey server gives the rest of what ka-desk needs
+- **Asked for:** By the brief, § *What the app needs from the shared core*, need 2, which lists what
+  the server must give the app. Checked against the server as it stands: it does not yet give the
+  seeds not yet picked, the finish line, what waits on you (a stopped step's question, a choice
+  only you make), a way to start or stop a walk, or a way to carry an answer to the step that asked.
+- **Who performs it:** You, in KensaiApp's development instance, where the shared core is built.
+  This project cannot change the server.
+- **What it gates:** Those parts of the project view, and the moves to start or stop a walk and to
+  answer, before the first release can meet the PRD. The rest of the screen does not wait on it.
+- **Confirm or override:**
+- **Performed?** not yet
 
 ## 4. Raised from downstream — an item from a seat that did not write the PRD
