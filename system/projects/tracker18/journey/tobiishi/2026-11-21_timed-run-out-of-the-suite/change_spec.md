@@ -47,6 +47,8 @@
 Every path below is relative to the product root, the directory `project.md` `Product path:` names,
 unless it says otherwise. "The harness" is `tests/timed_run.py`.
 
+**Review folded:** 83472b238ab09181
+
 ---
 
 ## Change Summary
@@ -75,7 +77,7 @@ The by-hand timed run, its 1-second bar and every other wait bound stay as they 
 - **CP-510:** Each of the four keeps every assertion it makes on the base: the run's exit status is
   `0`, each report line it names is present, the fixture it saved holds the counts and values it
   checks, and the report holds neither `over` nor `refused`. None of those assertions is dropped or
-  loosened. None is added that compares a duration with a bar. No other test in the file changes.
+  loosened. No other test in the file changes.
 
 ### The layer-6 walk (NFDR QC-48)
 
@@ -83,21 +85,34 @@ The by-hand timed run, its 1-second bar and every other wait bound stay as they 
   *verified by* names (§ 5), and § 10's row "no test in the suite times the tracker with the
   machine's clock" — `pytest tests/` · layer 6, gated at the suite. It reads every Python module under
   `tests/`, at any depth, except the harness itself, and fails on every **harness call that hands in
-  no timer** (CP-512, CP-513). Its failure names, for each such call, the module's path under
-  `tests/` and the call's line number.
-- **CP-512 — which calls are harness calls.** A harness call is a call that reaches the harness's
-  `main`, or a function of the harness whose name begins `measure_` or `timed_`, through any name a
-  walked module reaches the harness by in its own text: the module bound to a fixture parameter or a
-  variable, an import of the harness module, or an import of one of its functions. The members of that
-  domain are not fixed here; the walk must cover every way a module's text can name the harness or
-  one of those functions. A call of a function of the same name that belongs to another module — the
-  tracker's own `main` in `main.py` — is not a harness call and never fails the walk. The set of
-  harness functions is the harness's own, so a function the harness gains later under one of those
-  names is in it without the walk being edited.
-- **CP-513 — what handing in a timer is.** A harness call hands in a timer when it passes an
-  argument named `timer`, or passes an argument in the place the called function's own signature
-  gives its `timer` parameter. A call whose timer could come only through `*` or `**` unpacking hands
-  in none. The walk judges whether a timer is handed in, never what the handed-in timer is.
+  no timer** (CP-512, CP-513). Its failure names, for each such call, the module's path relative to
+  the folder the walk reads, and the call's line number. On the product's tree that folder is
+  `tests/`, so the path is the module's path under `tests/`. For a folder a CP-516 test hands it, the
+  path is the module's path under that folder.
+- **CP-512 — which calls are harness calls.** A harness call is a call whose function name is
+  written in the call's own text, as `main` or as a name beginning `measure_` or `timed_`, and is
+  reached through a name that the text of the modules the walk reads binds to the harness module or
+  to one of those functions of it. A name is so bound in exactly three ways, each written in a walked
+  module: by an import of the harness module or of one of its functions, under its own name or another,
+  with the module's name written out; by an assignment from a name already so bound; or by a pytest
+  fixture, defined in a walked module, that returns the harness module or one of those functions,
+  reached as a test's parameter. That is the whole domain, and its boundary is the walked modules'
+  text. Which syntax the walk reads for each of the three ways is `development-design`'s, and every
+  way passes CP-516's planted case for it. Two kinds of call fall outside the domain and never fail
+  the walk: a call whose function name is built at run time rather than written in the call (Out of
+  Scope), and a call of a function of the same name that belongs to another module — the tracker's own
+  `main` in `main.py`. The set of harness functions is the harness's own, so a function the harness
+  gains later under one of those names is in it without the walk being edited.
+- **CP-513 — what handing in a timer is.** A harness call hands in a timer when the call's own text
+  shows one, in any of four forms: an argument named `timer`; an argument in the place the called
+  function's own signature gives its `timer` parameter; the key `"timer"`, written as a string, in a
+  dict display the call unpacks with `**`; or an item of a list or tuple display the call unpacks with
+  `*` that lands in the timer's place. An argument's place is counted from the call's first argument,
+  each item of a `*` display taking one place; once a `*` argument that is not a display stands in the
+  call, no later argument has a known place. A `*` or `**` argument that is not a display — a name, a
+  call or any other expression — shows no timer, so a call whose timer could come only through such an
+  argument hands in none. The walk judges whether a timer is handed in, never what the handed-in timer
+  is.
 - **CP-514:** The walk fails when it reads no module, and fails when the modules it reads hold no
   harness call at all. (The first is NFDR § 9's rule that every layer-6 walk fails when what it
   reads holds nothing.)
@@ -108,7 +123,14 @@ The by-hand timed run, its 1-second bar and every other wait bound stay as they 
   - a module that calls the harness's `main` with no timer, one that calls a `measure_` function with
     no timer, and one that calls a `timed_` function with no timer each fail the walk, and the
     failure names that module and that line;
-  - a module whose harness calls all hand in a timer, by name or in the timer's place, passes;
+  - a module whose harness calls all hand in a timer, by name, in the timer's place, by the key
+    `"timer"` in a `**` dict display, and as an item of a `*` list display in the timer's place,
+    passes;
+  - a module that calls the harness's `main` with a mapping unpacked by name as its only possible
+    timer fails;
+  - for each of CP-512's three ways of binding a name — an import of the harness module under another
+    name, an import of one of its functions, and a fixture defined in the folder that returns the
+    harness module — a call through that name with no timer fails;
   - a folder whose modules hold a call of the tracker's own `main` with no argument, beside harness
     calls that all hand in a timer, passes;
   - an empty folder fails, and so does a folder whose modules hold no harness call (CP-514).
@@ -136,10 +158,24 @@ The by-hand timed run, its 1-second bar and every other wait bound stay as they 
 ### What stays as it is
 
 - **CP-521:** The change does not edit the harness. It keeps its 1-second bar, its measurements and
-  their defaults, and `python3 tests/timed_run.py`, run from the product root, exits 0, as on the
-  base.
+  their defaults. `python3 tests/timed_run.py`, run from the product root at
+  `development-implementation` on the owner's machine, exits 0, as it did at the base. That run is
+  the one that counts, because NFDR QC-48's *verified by* and § 10's response-time row gate the
+  measurement there and in no gate the card's `Test command:` runs. A run elsewhere, or under another
+  load, neither meets nor breaks this rule.
 - **CP-522:** The project card's `Test command:` is not edited, and it exits 0 on the tree this
   change leaves.
+- **CP-523 — no test asserts a speed.** On the tree this change leaves, no test the suite runs
+  asserts a speed: none calls the harness's `main`, or one of its `measure_` or `timed_` functions,
+  with the machine's clock as its timer, and none fails because an action of the tracker took longer
+  than a bar (NFDR QC-48). Every test this change adds or changes — the four CP-509 names, the walk
+  CP-511 holds and the tests CP-516 adds — compares no duration with a bar. At the base, the four
+  CP-509 names are the only tests that run the harness's real measurement (Verified Claims), and the
+  walk holds the harness half from this change on. That no other test fails on a duration is
+  QC-48's review at `development-design`, which NFDR § 10's closing paragraph names, because a
+  scanner cannot tell a bar on the tracker's speed from a bound on a wait. A bound on how long a test
+  waits for something to happen is not a speed bar (QC-48's last sentence), so CP-519's deadline and
+  CP-520's bounds are not speed assertions.
 
 ---
 
@@ -151,12 +187,17 @@ The by-hand timed run, its 1-second bar and every other wait bound stay as they 
 | CP-509, CP-510: the four tests run on a machine with a load average of 100 | each passes, as on a quiet machine: exit status `0`, its report lines present, no `over`, no `refused` |
 | CP-510: `test_timed_run_reports_label_add_and_remove_at_volume` after the change | still asserts both label fixtures at 1,000 tasks of 20 comments, both length lines, and no `over` or `refused` in the report |
 | CP-511, CP-515: `pytest tests/architecture/` on the tree the change leaves | the walk passes |
-| CP-511, CP-516: a planted module, line 2 `harness.main(tmp_path)` | the walk fails, naming that module and line 2 |
+| CP-511, CP-516: a planted module `test_planted.py`, line 2 `harness.main(tmp_path)`, in a folder the test hands the walk | the walk fails, naming `test_planted.py` by its path under that folder, and line 2 |
 | CP-512, CP-516: a planted module, `from tests.timed_run import measure_task_volume` then `measure_task_volume(site, saved_data)` | the walk fails on that call |
 | CP-512, CP-516: a planted module, `harness.timed_creates(site=s, to_time=[])` | the walk fails on that call |
 | CP-513, CP-516: `harness.main(tmp_path, ticks)`; `harness.measure_task_edit(site, data, ticks)`; `harness.measure_comment_add(site=s, saved_data=d, timer=ticks)` | each hands in a timer; none fails the walk |
 | CP-513: `harness.main(tmp_path, timer, **handed_in)` (line 5968 on the base) | hands in a timer in the timer's place; does not fail |
-| CP-513: `harness.main(tmp_path, **{"timer": ticks})` | the timer comes only through `**` unpacking; fails the walk |
+| CP-513, CP-516: `harness.main(tmp_path, **{"timer": ticks})` | the key `"timer"` is written in the dict display; hands in a timer; does not fail |
+| CP-513, CP-516: `harness.main(tmp_path, *[ticks])` | the display's one item lands in `main`'s second place, the timer's; does not fail |
+| CP-513, CP-516: `harness.main(tmp_path, **handed_in)` | a mapping unpacked by name shows no timer, and nothing else hands one in; fails the walk |
+| CP-512, CP-516: a planted module, `import tests.timed_run as h`, then `h.main(tmp_path)` | the walk fails on that call |
+| CP-512, CP-516: a planted folder whose fixture returns the harness module, and a test taking that fixture as `runner` that calls `runner.measure_task_volume(site, saved_data)` | the walk fails on that call |
+| CP-512: `getattr(harness, f"measure_label_{action}")(site, saved_data)` | the function name is built at run time; outside the walk's domain; does not fail it (Out of Scope) |
 | CP-512, CP-516: a planted folder holding `main.main()` of the tracker's `main.py` beside `harness.main(tmp_path, ticks)` | `main.main()` is not a harness call; the walk passes |
 | CP-514, CP-516: the walk handed an empty folder | fails |
 | CP-514, CP-516: the walk handed a folder of modules with no harness call | fails |
@@ -165,8 +206,9 @@ The by-hand timed run, its 1-second bar and every other wait bound stay as they 
 | CP-519: `test_a_run_that_prints_nothing_fails_at_its_deadline` after the change | its finding is "printed no first line" and the run ends in under 45 seconds |
 | CP-519: a stand-in that prints its first line 10 seconds after it starts | inside the 30-second deadline, so the run does not fail for want of a first line (it failed at 4) |
 | CP-520: `README_DEADLINE_SECONDS`, `STOP_BOUND_SECONDS`, `PAGE_RETRY_SECONDS`, `REQUEST_TIMEOUT_SECONDS` after the change | 600, 10, 0.1 and 2, as on the base |
-| CP-521: `python3 tests/timed_run.py` from the product root after the change | exits 0; the harness file is byte for byte the base's |
+| CP-521: `python3 tests/timed_run.py` from the product root, at `development-implementation` on the owner's machine | exits 0; the harness file is byte for byte the base's |
 | CP-522: the card's `Test command:` after the change | the same line as on the base; exits 0 |
+| CP-523: the tests this change adds and changes, read for a comparison of a duration with a bar | none holds one; the walk passes on the tree, so no test calls the harness with no timer |
 
 ---
 
@@ -210,15 +252,17 @@ No rule pins output that renders a language-level fact, so there are no language
   back into the card's `Test command:` (`browser-harness`).
 - QC-80's load test and how the card's run leaves it out. NFDR QC-80 places that in the change that
   writes that test.
-- A harness call whose function is fetched by a name the module builds at run time, such as
-  `getattr(harness, f"measure_label_{action}")`. The walk cannot attribute it to the harness from the
-  module's text, and does not decide it. QC-48's obligation still binds it, and § 10's review at
-  `development-design` holds it.
+- A harness call whose function name is built at run time rather than written in the call, such as
+  `getattr(harness, f"measure_label_{action}")`. It is outside CP-512's domain, and the walk does not
+  decide it. CP-523 and QC-48's obligation still bind it, and § 10's review at `development-design`
+  holds it.
 - What a handed-in timer is. A test that hands in `time.perf_counter` by name passes the walk
-  (CP-513). QC-48's obligation still forbids it, and RN-28 leaves it to review because the walk is
-  narrow on purpose.
-- Any test outside `tests/integration/test_timed_run.py` that bounds a duration. A bound on a wait is
-  not a speed bar (QC-48's last sentence), and every such bound but CP-519's stays (CP-520).
+  (CP-513). CP-523 and QC-48's obligation still forbid it, and RN-28 leaves it to review because the
+  walk is narrow on purpose.
+- Editing a test outside `tests/integration/test_timed_run.py` and
+  `tests/integration/test_fresh_clone.py`, beyond adding the walk's module and CP-516's tests. A bound
+  on a wait in another module is not a speed bar (QC-48's last sentence), and stays (CP-520). Whether
+  some other test fails on a duration is held by CP-523 and QC-48's review, not by an edit here.
 - Editing any product document. QC-48's *verified by* and RN-28 both say every harness function
   defaults its timer to `time.perf_counter`, and the harness holds five that do and thirteen that
   require one (Verified Claims). Correcting that wording is the document owner's, not this change's.
@@ -234,15 +278,23 @@ No rule pins output that renders a language-level fact, so there are no language
   timer is a test that cannot run as intended, and a function the harness later gives a default
   would read the clock. Reason: the rule must not rest on a claim the tree contradicts, and covering
   the whole named set costs nothing on the tree as it stands.
-- **Gap 2 — a timer handed in through unpacking (b):** a call whose timer could come only through
-  `*` or `**` unpacking counts as handing in none (CP-513). Reason: the walk cannot see what an
-  unpacked mapping holds, and passing such a call would let a clock-reading call through unread. The
-  two unpacking calls the tree holds both pass the timer in its place, so none fails. This is
-  reversible: loosening it later breaks no test.
+- **Gap 2 — a timer handed in through unpacking (b):** a timer the call's own text shows counts,
+  including the key `"timer"` in a `**` dict display and an item of a `*` display in the timer's
+  place, and a `*` or `**` argument that is not a display shows none (CP-513). Reason: the request
+  fails only a call that hands in no timer, and a display written in the call shows its contents, so
+  failing it would fail a call the request does not ask to fail. What a name or a call unpacks is not
+  in the call's text, and passing such a call would let a clock-reading call through unread. The two
+  unpacking calls the tree holds both pass the timer in its place, so none fails. This is reversible:
+  loosening it later breaks no test.
 - **Gap 3 — what counts as a harness call (b):** the request names the harness's functions but not
-  how a module reaches them. CP-512 states the domain, every way a module's text names the harness,
-  and leaves the members to design. It rules out a same-named function of another module, because
-  the tracker's own `main` is also called `main`, and a walk failing on it would fail a correct test.
+  how a module reaches them. CP-512 closes the domain at the walked modules' text: a function name
+  written in the call, through a name bound by an import, an assignment or a fixture written in a
+  walked module, with CP-516 planting each of the three. It leaves the syntax for each way to design.
+  Reason: a boundary a reader can apply to one call lets a later session tell whether the walk should
+  have caught it, where "every way" did not. A name built at run time is outside, because the text
+  does not show which function it calls. It rules out a same-named function of another module,
+  because the tracker's own `main` is also called `main`, and a walk failing on it would fail a
+  correct test.
 - **Gap 4 — the walk fails when it finds no harness call (b):** CP-514's second half. Reason: a walk
   whose recognition of harness calls broke would otherwise pass on every tree. The tree holds 151
   harness-call lines, so the walk passes on it.
@@ -253,9 +305,10 @@ No rule pins output that renders a language-level fact, so there are no language
   name the requirements or acceptance criteria it checks, and the pointer test fails a module whose
   docstring names none. The request does not say so. CP-517 states it, with the identifiers QC-48
   traces to.
-- **Gap 7 — the walk's failure names each call (b):** CP-511 has the failure name each call's module
-  and line. Reason: a reader can then find the call that read the clock without running anything
-  else. It is additive and reversible.
+- **Gap 7 — the walk's failure names each call (b):** CP-511 has the failure name each call's module,
+  by its path under the folder the walk reads, and line. Reason: a reader can then find the call that
+  read the clock without running anything else, and the same words hold for the product's `tests/`
+  and for a folder a CP-516 test makes. It is additive and reversible.
 - **Gap 8 — the deadline's new value, 30 (b):** the request asks for a value above 4. The instance
   finding of 2026-11-21 measured the suite running about five times slower under the load that
   halted the seals (41 to 42 minutes against 8). Five times the old 4 seconds is 20, so 30 leaves
@@ -270,3 +323,18 @@ No rule pins output that renders a language-level fact, so there are no language
 - **Gap 10 — the walk itself reads no clock (b):** CP-518. Reason: the request says no test added
   asserts a speed. A walk that reads only files cannot, and that keeps the new test free of the load
   this change removes.
+- **Gap 11 — which run of the timed run counts (e):** the request says `python3 tests/timed_run.py`
+  still exits 0 and names no machine or step. CP-521 names the run at `development-implementation` on
+  the owner's machine. Reason: NFDR QC-48's *verified by* and § 10's response-time row gate the
+  measurement there, and its reading moves with the machine's load, so a rule that named no run
+  would be met and broken by the same tree.
+
+---
+
+## Review fold
+
+1. No test asserts a speed, for the suite and for every test the change adds — fixed: CP-523 added for the suite and for every test the change adds; CP-510's duration sentence moved into it; Out of Scope's lines on other tests and on a handed-in timer rewritten; Examples gain a CP-523 row
+2. The walk's failure names a path under `tests/` for a module that is not there — fixed: CP-511 names the module's path relative to the folder the walk reads; the CP-511, CP-516 Examples row; Locked Answers gap 7
+3. A timer handed in through a mapping the walk can read is still failed — fixed: CP-513 reads the key `"timer"` in a `**` dict display and a `*` display item in the timer's place as a timer; CP-516's planted cases; Examples rows for CP-513; Locked Answers gap 2
+4. "Every way a module's text can name the harness" has no measure — fixed: CP-512 closes the domain at the walked modules' text, three ways of binding, and puts a function name built at run time outside it; CP-516 plants each way; Examples rows for CP-512; Out of Scope's run-time-name line; Locked Answers gap 3
+5. The timed run's exit 0 names no machine and no step — fixed: CP-521 names the run at `development-implementation` on the owner's machine as the one that counts; the CP-521 Examples row; Locked Answers gap 11
