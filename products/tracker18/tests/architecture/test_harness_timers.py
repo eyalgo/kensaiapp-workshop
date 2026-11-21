@@ -321,3 +321,180 @@ def test_a_folder_whose_modules_hold_no_harness_call_fails(tmp_path: Path) -> No
     found = _read(tmp_path, {"test_other.py": _lines("import os", "os.getcwd()")})
     assert len(found) == 1
     assert _NO_HARNESS_CALL in found[0]
+
+
+_FIXTURE_OF_THE_HARNESS = (
+    "import importlib",
+    "import pytest",
+    "@pytest.fixture",
+    "def runner():",
+    '    return importlib.import_module("tests.timed_run")',
+)
+_FOUND_AT_LINE_TWO = ["test_planted.py:2: main called with no timer"]
+
+
+def test_an_import_of_the_harness_under_another_name_is_read(tmp_path: Path) -> None:
+    source = _lines("import tests.timed_run as h", "h.main(tmp_path)")
+    assert _read(tmp_path, {"test_planted.py": source}) == _FOUND_AT_LINE_TWO
+
+
+def test_a_plain_import_of_the_harness_is_read_by_its_full_name(tmp_path: Path) -> None:
+    source = _lines("import tests.timed_run", "tests.timed_run.main(tmp_path)")
+    assert _read(tmp_path, {"test_planted.py": source}) == _FOUND_AT_LINE_TWO
+
+
+def test_a_from_import_of_the_harness_module_is_read(tmp_path: Path) -> None:
+    found = _read(
+        tmp_path,
+        {
+            "test_a.py": _lines("from tests import timed_run", "timed_run.main(tmp_path)"),
+            "test_b.py": _lines("from tests import timed_run as t", "t.main(tmp_path)"),
+        },
+    )
+    assert found == [
+        "test_a.py:2: main called with no timer",
+        "test_b.py:2: main called with no timer",
+    ]
+
+
+def test_an_import_of_one_function_is_read_through_the_name_it_gives(tmp_path: Path) -> None:
+    source = _lines(
+        "from tests.timed_run import measure_task_volume",
+        "measure_task_volume(site, saved_data)",
+    )
+    found = _read(tmp_path, {"test_planted.py": source})
+    assert found == ["test_planted.py:2: measure_task_volume called with no timer"]
+
+
+def test_a_renamed_function_import_is_read_through_the_new_name(tmp_path: Path) -> None:
+    source = _lines("from tests.timed_run import main as go", "go(tmp_path)")
+    assert _read(tmp_path, {"test_planted.py": source}) == _FOUND_AT_LINE_TWO
+
+
+def test_a_star_import_binds_every_function_of_the_set(tmp_path: Path) -> None:
+    source = _lines("from tests.timed_run import *", "main(tmp_path)")
+    assert _read(tmp_path, {"test_planted.py": source}) == _FOUND_AT_LINE_TWO
+
+
+def test_a_relative_import_is_read_with_the_folder_as_the_tests_package(tmp_path: Path) -> None:
+    source = _lines("from ..timed_run import main", "main(tmp_path)")
+    found = _read(tmp_path, {"integration/test_planted.py": source})
+    assert found == ["integration/test_planted.py:2: main called with no timer"]
+
+
+def test_an_assignment_from_a_bound_name_is_read(tmp_path: Path) -> None:
+    source = _lines("import tests.timed_run as h", "run = h.main", "run(tmp_path)")
+    found = _read(tmp_path, {"test_planted.py": source})
+    assert found == ["test_planted.py:3: main called with no timer"]
+
+
+def test_a_fixture_that_returns_the_harness_module_is_read(tmp_path: Path) -> None:
+    source = _lines(
+        *_FIXTURE_OF_THE_HARNESS,
+        "def test_it(runner):",
+        "    runner.measure_task_volume(site, saved_data)",
+    )
+    found = _read(tmp_path, {"test_planted.py": source})
+    assert found == ["test_planted.py:7: measure_task_volume called with no timer"]
+
+
+def test_a_yield_fixture_binds_like_a_return_fixture(tmp_path: Path) -> None:
+    source = _lines(
+        "import importlib",
+        "import pytest",
+        "@pytest.fixture",
+        "def runner():",
+        '    yield importlib.import_module("tests.timed_run")',
+        "def test_it(runner):",
+        "    runner.main(tmp_path)",
+    )
+    found = _read(tmp_path, {"test_planted.py": source})
+    assert found == ["test_planted.py:7: main called with no timer"]
+
+
+def test_a_fixture_renamed_by_its_decorator_binds_under_that_name(tmp_path: Path) -> None:
+    source = _lines(
+        "import importlib",
+        "import pytest",
+        '@pytest.fixture(name="runner")',
+        "def build():",
+        '    return importlib.import_module("tests.timed_run")',
+        "def test_it(runner):",
+        "    runner.main(tmp_path)",
+    )
+    found = _read(tmp_path, {"test_planted.py": source})
+    assert found == ["test_planted.py:7: main called with no timer"]
+
+
+def test_fixtures_chain_across_modules(tmp_path: Path) -> None:
+    found = _read(
+        tmp_path,
+        {
+            "a_test.py": _lines("def test_it(runner):", "    runner.main(tmp_path)"),
+            "conftest.py": _lines(
+                "import importlib",
+                "import pytest",
+                "@pytest.fixture",
+                "def runner(base):",
+                "    return base",
+                "@pytest.fixture",
+                "def base():",
+                '    return importlib.import_module("tests.timed_run")',
+            ),
+            "sub/conftest.py": _lines(
+                "import pytest",
+                "@pytest.fixture",
+                "def deep(runner):",
+                "    return runner",
+            ),
+            "sub/test_x.py": _lines("def test_it(deep):", "    deep.main(tmp_path)"),
+        },
+    )
+    assert found == [
+        "a_test.py:2: main called with no timer",
+        "sub/test_x.py:2: main called with no timer",
+    ]
+
+
+def test_a_conftest_fixture_is_visible_to_a_module_in_a_subfolder(tmp_path: Path) -> None:
+    found = _read(
+        tmp_path,
+        {
+            "conftest.py": _lines(*_FIXTURE_OF_THE_HARNESS),
+            "sub/test_x.py": _lines("def test_it(runner):", "    runner.main(tmp_path)"),
+        },
+    )
+    assert found == ["sub/test_x.py:2: main called with no timer"]
+
+
+def test_a_getattr_with_a_constant_name_is_a_harness_call(tmp_path: Path) -> None:
+    source = _lines("import tests.timed_run as h", 'getattr(h, "main")(tmp_path)')
+    assert _read(tmp_path, {"test_planted.py": source}) == _FOUND_AT_LINE_TWO
+
+
+def test_a_function_name_built_at_run_time_is_outside_the_domain(tmp_path: Path) -> None:
+    found = _read(
+        tmp_path,
+        _called(
+            'getattr(harness, f"measure_label_{action}")(site, saved_data)',
+            "harness.main(tmp_path, ticks)",
+        ),
+    )
+    assert found == []
+
+
+def test_the_trackers_own_main_is_not_a_harness_call(tmp_path: Path) -> None:
+    source = _lines("import main", _IMPORT, "main.main()", "harness.main(tmp_path, ticks)")
+    assert _read(tmp_path, {"test_planted.py": source}) == []
+
+
+def test_a_fixture_defined_in_another_module_is_not_visible_here(tmp_path: Path) -> None:
+    found = _read(
+        tmp_path,
+        {
+            "other.py": _lines(*_FIXTURE_OF_THE_HARNESS),
+            "test_x.py": _lines("def test_it(runner):", "    runner.main(tmp_path)"),
+            "test_good.py": _lines(_IMPORT, "harness.main(tmp_path, ticks)"),
+        },
+    )
+    assert found == []
