@@ -10,6 +10,7 @@ Its finish line, `system/projects/tracker18/finish_line.md`, says what tracker18
 
 - **Python** holds the tracker itself: the rules, the actions, the saved data, the pages it builds for the browser, and the start. It sits at the top of this directory, as tracker17's code does. tracker18 copies tracker17's code and imports nothing from it.
 - **JavaScript** will hold one small script that every page runs, for the motion the new design adds. It isn't written yet.
+- **Shell** holds one bash command, `images/build.sh`, that builds the two browser images the end-to-end tests run Chrome and Firefox in. It is setup for the tests and no part of the tracker.
 
 Behave scenarios describe the tracker's behaviour through the browser.
 
