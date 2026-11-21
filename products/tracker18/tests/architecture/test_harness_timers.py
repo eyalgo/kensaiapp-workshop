@@ -2,25 +2,160 @@
 
 Checks SRS NFR-1 (an action stays fast with 1,000 tasks of 20 comments each, which the by-hand
 timed run measures and no test of the suite does) and acceptance criterion AC-15 (the response
-time). NFDR QC-48 is the clause: the harness in tests/timed_run.py defaults its timer to the machine's
-clock for `main` and for some of its `measure_` functions, so a test that calls one with no timer
-reads the clock and fails on a slow or loaded machine when nothing is wrong with the code. The walk
-reads every module under a folder as a syntax tree, finds each call of a function of the harness
-and fails on the ones that hand in no timer. It starts nothing and reads no clock, and the harness's
-own function set is read from its file, so a function the harness gains is covered without an edit
-here.
+time). NFDR QC-48 is the clause: the harness in tests/timed_run.py defaults its timer to the
+machine's clock for `main` and for some of its `measure_` functions, so a test that calls one with
+no timer reads the clock and fails on a slow or loaded machine when nothing is wrong with the code.
+The walk reads every module under a folder as a syntax tree, finds each call of a function of the
+harness and fails on the ones that hand in no timer. It starts nothing and reads no clock, and the
+harness's own function set is read from its file, so a function the harness gains is covered
+without an edit here.
 """
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 
 TESTS_DIRECTORY = Path(__file__).resolve().parent.parent
 HARNESS = TESTS_DIRECTORY / "timed_run.py"
 
+_HARNESS_NAME = "tests.timed_run"
+_ENTRY_FUNCTION = "main"
+_TIMED_PREFIXES = ("measure_", "timed_")
+_TIMER = "timer"
+_NO_MODULE_FINDING = "read no module: the folder holds no Python file"
+_NO_HARNESS_CALL_FINDING = "found no harness call: no module of the folder calls the harness"
+
+
+class _Module:
+    """One walked module: its path under the folder, its tree and the names it binds."""
+
+    def __init__(self, relative: str, tree: ast.Module) -> None:
+        self.relative = relative
+        self.tree = tree
+        self.harness_names: set[str] = set()
+        self.plain_import = False
+
+
+def _harness_functions(harness: Path) -> dict[str, int | None]:
+    """Each function of the harness the walk covers, with the place of its `timer`, if it has one."""
+    tree = ast.parse(harness.read_text(encoding="utf-8"))
+    functions: dict[str, int | None] = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and _is_covered(node.name):
+            places = [argument.arg for argument in (*node.args.posonlyargs, *node.args.args)]
+            functions[node.name] = places.index(_TIMER) if _TIMER in places else None
+    return functions
+
+
+def _is_covered(name: str) -> bool:
+    return name == _ENTRY_FUNCTION or name.startswith(_TIMED_PREFIXES)
+
+
+def _read_module(folder: Path, path: Path) -> _Module:
+    module = _Module(path.relative_to(folder).as_posix(), ast.parse(path.read_text("utf-8")))
+    for node in ast.walk(module.tree):
+        if isinstance(node, ast.Import):
+            _bind_import(module, node)
+    return module
+
+
+def _bind_import(module: _Module, node: ast.Import) -> None:
+    for alias in node.names:
+        if alias.name != _HARNESS_NAME:
+            continue
+        if alias.asname:
+            module.harness_names.add(alias.asname)
+        else:
+            module.plain_import = True
+
+
+def _dotted(expression: ast.expr) -> str | None:
+    if isinstance(expression, ast.Name):
+        return expression.id
+    if isinstance(expression, ast.Attribute):
+        owner = _dotted(expression.value)
+        return None if owner is None else f"{owner}.{expression.attr}"
+    return None
+
+
+def _denotes_harness(expression: ast.expr, module: _Module) -> bool:
+    if isinstance(expression, ast.Name):
+        return expression.id in module.harness_names
+    return module.plain_import and _dotted(expression) == _HARNESS_NAME
+
+
+def _harness_function(
+    call: ast.Call, module: _Module, functions: dict[str, int | None]
+) -> str | None:
+    """The harness function this call makes, or None when it is no call of the harness."""
+    target = call.func
+    if isinstance(target, ast.Attribute) and target.attr in functions:
+        return target.attr if _denotes_harness(target.value, module) else None
+    return None
+
+
+def _known_places(arguments: list[ast.expr]) -> tuple[int, bool]:
+    """How many places the arguments fill before one is unknown, and whether one is."""
+    count = 0
+    for argument in arguments:
+        if not isinstance(argument, ast.Starred):
+            count += 1
+        elif isinstance(argument.value, (ast.List, ast.Tuple)):
+            inside, unknown = _known_places(argument.value.elts)
+            count += inside
+            if unknown:
+                return count, True
+        else:
+            return count, True
+    return count, False
+
+
+def _unpacks_a_timer(keyword: ast.keyword) -> bool:
+    if keyword.arg is not None or not isinstance(keyword.value, ast.Dict):
+        return False
+    return any(isinstance(key, ast.Constant) and key.value == _TIMER for key in keyword.value.keys)
+
+
+def _hands_in_timer(call: ast.Call, timer_place: int | None) -> bool:
+    if any(keyword.arg == _TIMER or _unpacks_a_timer(keyword) for keyword in call.keywords):
+        return True
+    if timer_place is None:
+        return False
+    known, _ = _known_places(call.args)
+    return known > timer_place
+
 
 def timerless_harness_calls(folder: Path, harness: Path) -> list[str]:
-    raise NotImplementedError
+    """One line per call of a harness function under the folder that hands in no timer.
+
+    The file that is the harness is not read. When the folder holds no module, or its modules hold
+    no call of the harness, the one line returned says so, because a walk that found nothing to
+    judge has proved nothing.
+    """
+    functions = _harness_functions(harness)
+    paths = [path for path in folder.rglob("*.py") if path.resolve() != harness.resolve()]
+    modules = sorted((_read_module(folder, path) for path in paths), key=lambda m: m.relative)
+    if not modules:
+        return [_NO_MODULE_FINDING]
+    found = 0
+    findings: list[tuple[str, int, int, str]] = []
+    for module in modules:
+        for node in ast.walk(module.tree):
+            if not isinstance(node, ast.Call):
+                continue
+            function = _harness_function(node, module, functions)
+            if function is None:
+                continue
+            found += 1
+            if not _hands_in_timer(node, functions[function]):
+                findings.append((module.relative, node.lineno, node.col_offset, function))
+    if not found:
+        return [_NO_HARNESS_CALL_FINDING]
+    return [
+        f"{relative}:{line}: {function} called with no timer"
+        for relative, line, _, function in sorted(findings)
+    ]
 
 
 def _lines(*source: str) -> str:
@@ -93,6 +228,16 @@ def test_a_star_argument_that_is_not_a_display_makes_later_places_unknown(tmp_pa
 
 def test_an_empty_star_display_hands_in_no_timer(tmp_path: Path) -> None:
     found = _read(tmp_path, _called("harness.main(tmp_path, *[])"))
+    assert found == ["test_planted.py:2: main called with no timer"]
+
+
+def test_a_star_display_inside_a_star_display_counts_its_items(tmp_path: Path) -> None:
+    found = _read(tmp_path, _called("harness.main(tmp_path, *[*[ticks]])"))
+    assert found == []
+
+
+def test_an_unknown_inside_a_star_display_makes_later_places_unknown(tmp_path: Path) -> None:
+    found = _read(tmp_path, _called("harness.main(tmp_path, *[*args], ticks)"))
     assert found == ["test_planted.py:2: main called with no timer"]
 
 
