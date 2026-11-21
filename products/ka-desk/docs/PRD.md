@@ -1,8 +1,8 @@
 # PRD — ka-desk
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CPO
-**Version:** 1 — first statement of the product: a live project view of a KensaiApp journey that puts what waits on the owner first, and lets the owner make every journey move from it.
+**Version:** 2 — a waiting definition document counts as waiting on the owner; answers and moves are offered only while the journey can take them and are shown done only when the disk shows it; the failure, first-use and stopped-motion states are stated; the journey server's missing parts are a recorded gate.
 
 > The PRD is the product source of truth: the product-facing **what and why**, read cold
 > by the CTO, the CDO, Principal PM, and Principal Architect. It is updated in place with
@@ -19,7 +19,8 @@
 > and lives only in the companion as a choice to confirm.
 
 Two inputs stand behind this document. The owner's answers to the project-setup interview are kept
-in `trail/prd/cycle-1.md`. The brief and the approved look are in the instance's
+in `trail/prd/cycle-1.md`, and the answers to the first draft's questions in `trail/prd/cycle-2.md`.
+The brief and the approved look are in the instance's
 `docs/proposals/2026-11-19_kensaiapp-management-app/`: `brief.md`, and `material/` with the look's
 rules, its tokens and three reference screens of the project view. Below, "the brief" and "the
 approved look" name those two.
@@ -39,8 +40,8 @@ one screen*):
 A **journey move** is a step that changes a project's journey, such as picking a seed, opening a
 station, starting a walk or stopping one (the brief § *The app acts on the journey*). Something
 **waits on the owner** when a step stopped with a question only the owner can answer, or when a move
-ended in a choice only the owner makes (owner-confirmed: `trail/prd/cycle-1.md` § 1.4). What else
-counts is drafted under Core Features.
+ended in a choice only the owner makes (owner-confirmed: `trail/prd/cycle-1.md` § 1.4). The third
+thing that counts is under Core Features.
 
 ---
 
@@ -121,15 +122,22 @@ That costs them in two ways *(added — not in the input: the two ways)*:
 
 ## Success Metrics
 
-Each bar is read at the first release and again four weeks after it *(added — not in the input:
-when the bars are read)*.
+Each bar is read at the first release that meets this PRD and again four weeks after it. That
+release cannot come before the journey server gives what the gate under *Gates & External
+Dependencies* names, because until then some moves cannot be made from ka-desk at all
+(owner-confirmed: `trail/prd/cycle-2.md` § 2.5).
 
-- **Used instead of the panel and terminal.** For four weeks after the first release, the owner
+- **Used instead of the panel and terminal.** For the four weeks after that release, the owner
   makes every journey move on their active projects from ka-desk, and opens neither the panel nor a
-  terminal to watch a journey or make a move *(added — not in the input: the four-week bar)*.
-- **Live.** A change to a project's journey on disk appears on the screen within 2 seconds, with no
-  reload, every time it is checked (owner-confirmed: "within a couple of seconds",
-  `trail/prd/cycle-1.md` § 1.6; *(added — not in the input: 2 seconds as the number)*).
+  terminal to watch a journey or make a move. Each time the owner leaves ka-desk to make a journey
+  move or to see a journey, the move or the view is noted, so a missed bar says what was missing
+  (owner-confirmed: `trail/prd/cycle-2.md` § 2.5).
+- **Live.** A change to a project's journey appears on the screen within 2 seconds, with no reload,
+  every time it is checked. The 2 seconds run from the moment a journey file changes on disk to the
+  moment the screen shows the change, and the bar holds on the largest project (28 seeds not yet
+  picked, 79 stations in the trail) as well as on tracker18 (owner-confirmed: "within a couple of
+  seconds", `trail/prd/cycle-1.md` § 1.6; the number and where it is measured, `trail/prd/cycle-2.md`
+  § 2.4).
 - **What waits is first.** When anything waits on the owner, opening the project shows it as the
   most prominent thing on the screen, with no scrolling and no click, every time
   (owner-confirmed: `trail/prd/cycle-1.md` § 1.6).
@@ -137,7 +145,7 @@ when the bars are read)*.
   that owns it, and the screen names that role, for every move made (owner-confirmed:
   `trail/prd/cycle-1.md` § 1.6). ka-desk writes no file inside a journey folder, ever.
 - **Never ahead of the disk.** The screen never shows a move as done before the journey on disk
-  shows it done: zero cases *(added — not in the input)*.
+  shows it done: zero cases (owner-confirmed: `trail/prd/cycle-2.md` § 2.5).
 - **Readable at both sizes.** On tracker18, and on a project with 28 seeds not yet picked and 79
   stations in its trail, every seed and every trail entry can be found by name from the project view,
   and what waits on the owner stays first (owner-confirmed: `trail/prd/cycle-1.md` § 1.6; the sizes
@@ -170,35 +178,54 @@ when the bars are read)*.
 ## Core Features
 
 - **The project view** — one screen for one project. It shows, in this order of prominence
-  *(added — not in the input: the brief proposes this order and no owner ruling stands behind it)*:
+  (owner-confirmed: `trail/prd/cycle-2.md` § 2.1; the approved look's three reference screens):
   1. what waits on the owner;
   2. what is running now: the change in flight, and the step of its chain it is on;
   3. where the project stands: the finish line, the open station with its reached-when, and the
      seed being worked with its list of stations;
   4. what comes next: the seeds nobody has picked yet;
   5. what was walked: the trail, by name.
-- **What waits on the owner** covers three things *(added — not in the input: the third)*: a step
-  that stopped with a question; a move that ended in a choice only the owner makes, such as the
-  answer to a finished seed; and a definition document of the project whose open questions wait for
-  the owner's answers.
+
+  A part with nothing in it keeps its place and says so, as "Nothing waits on you" does. At the
+  largest size, the seeds not yet picked and the trail are shown in short form, with every entry
+  still reachable by name, so they never push the first three parts off the screen
+  (owner-confirmed: `trail/prd/cycle-2.md` § 2.1).
+- **What waits on the owner** covers three things: a step that stopped with a question; a move that
+  ended in a choice only the owner makes, such as the answer to a finished seed; and a definition
+  document of the project whose open questions wait for the owner's answers. The third counts only
+  while the document's open-questions file exists beside it and holds at least one item with no
+  answer yet. ka-desk shows which document it is, how many items wait and the file's path, and the
+  entry leaves the list when the file's items are answered or the file is gone (owner-confirmed:
+  `trail/prd/cycle-2.md` § 2.2).
 - **Answering in the app** — the owner reads a waiting question and writes the answer on the
-  screen, and the answer reaches the step that asked *(added — not in the input: how an answer is
-  given)*.
+  screen, and the answer travels through the journey server to the role that asked; ka-desk never
+  writes it into a file (owner-confirmed: `trail/prd/cycle-2.md` § 2.3). An answer is offered only
+  while the question still stands on disk. Once sent, the screen shows it as sent to the role that
+  asked, and shows it as taken only when the disk shows it taken. If the question was answered
+  somewhere else in the meantime, or the role refuses the answer, the screen says so and keeps what
+  the owner wrote, so nothing typed is lost. While the journey server cannot be reached, no answer
+  is offered (owner-confirmed: `trail/prd/cycle-2.md` § 2.3).
 - **Every journey move from the screen** — every move a project has, phrased as asking the role
-  that owns it ("Ask the PM to pick"), offered only when the journey's state allows it
-  (owner-confirmed: `trail/prd/cycle-1.md` § 1.4; the phrasing is the approved look's resting
-  screen; *(added — not in the input: offered only when the state allows it)*).
+  that owns it ("Ask the PM to pick") (owner-confirmed: `trail/prd/cycle-1.md` § 1.4; the phrasing
+  is the approved look's resting screen). A move is offered only when the journey server says the
+  journey can take it now. ka-desk does not work this out from the journey's files itself, because
+  it holds no second copy of the journey's rules (owner-confirmed: `trail/prd/cycle-2.md` § 2.10;
+  the brief § *The app is a Rust core with a web surface in a Tauri shell*).
 - **Which role ran it** — after every move, the screen names the role that carried it out
   (owner-confirmed: `trail/prd/cycle-1.md` § 1.6).
 - **Live** — the screen follows the journey on disk with no reload (owner-confirmed:
   `trail/prd/cycle-1.md` § 1.6).
 - **Project switcher** — a list of the owner's instances and their projects, to move between them
   (owner-confirmed: `trail/prd/cycle-1.md` § 1.4). The app remembers the owner's instances and the
-  project last open *(added — not in the input)*.
+  project last open. On first use the list is empty, and the owner adds an instance by choosing its
+  folder; adding one to the list is not creating an instance. An instance whose folder is gone, or
+  is not an instance, stays in the list marked as missing until the owner removes it. If the project
+  last open is gone, ka-desk opens on the list of projects instead (owner-confirmed:
+  `trail/prd/cycle-2.md` § 2.9).
 - **Paths, not documents** — where the screen points at a file (a halt report, a change request, a
   trail entry), it shows the file's path and lets the owner copy it; it does not display the
-  document (owner-confirmed: `trail/prd/cycle-1.md` § 1.5; *(added — not in the input: copying the
-  path)*).
+  document (owner-confirmed: `trail/prd/cycle-1.md` § 1.5; copying the path, `trail/prd/cycle-2.md`
+  § 2.9).
 - **Plain words** — the surface uses the six words above and never the journey model's Japanese
   names. A page that explains the model may still give them (the brief § *The words on the surface
   are plain English*, the owner's words).
@@ -214,16 +241,18 @@ when the bars are read)*.
   Under this project's definition there is no separate experience document: the approved look and
   its three reference screens are the experience's statement (the brief § *Only the PRD and the
   finish line are written first*, the owner's words "The design is the material").
-- **Motion is part of the product, not decoration**, and it is bounded *(added — not in the input:
-  the brief proposes these bounds and no owner ruling stands behind them)*:
+- **Motion is part of the product, not decoration**, and it is bounded (owner-confirmed:
+  `trail/prd/cycle-2.md` § 2.6; the approved look, `material/README.md` rules 4 and 5):
   - a change of state is shown as a movement, never a silent redraw;
   - the most prominent moving thing on the screen is what waits on the owner;
-  - the pause control and the reduced-motion setting stop all of it.
+  - the pause control and the reduced-motion setting stop all of it;
+  - when motion is stopped, by either, a change of state is still marked, without movement and with
+    its word beside it, so stopping motion never makes a change silent.
 - **The header always says where the owner is and the project's state in a few words**: the
   instance and project, and "1 waiting on you", "Walk running" or "Resting" (the approved look's
   three reference screens).
-- **The path end to end:** the owner starts the app with one command *(added — not in the input:
-  the brief proposes it)*. It opens on the project last open. What waits is seen first; the owner
+- **The path end to end:** the owner starts the app with one command, run from a terminal
+  (owner-confirmed: `trail/prd/cycle-2.md` § 2.8). It opens on the project last open. What waits is seen first; the owner
   answers or acts; the screen moves as the journey on disk moves. The owner switches project from
   the header.
 - **The states the owner lands in:**
@@ -234,23 +263,32 @@ when the bars are read)*.
   - *Resting, no seed picked* — "No seed is picked", with the move that picks one, and "No station
     is open" (the approved look, resting screen).
   - *A move was asked for* — the screen says the move was started and by which role, and shows it
-    done only when the journey on disk shows it *(added — not in the input)*.
+    done only when the journey on disk shows it. Until then the same move is not offered again, so
+    one press cannot start two runs, and the screen shows how long ago the move was asked for,
+    because the journey server does not follow the run and cannot report that it failed
+    (owner-confirmed: `trail/prd/cycle-2.md` § 2.7).
   - *A move was refused* — the screen says so plainly and gives the reason, and the journey is shown
-    unchanged *(added — not in the input)*.
+    unchanged (owner-confirmed: `trail/prd/cycle-2.md` § 2.7).
   - *The journey server cannot be reached* — the screen says so, keeps the last reading visible and
-    marked as old, and offers no move until the server answers again *(added — not in the input)*.
+    marked as old, and offers no move and no answer until the server answers again
+    (owner-confirmed: `trail/prd/cycle-2.md` §§ 2.3 and 2.7).
   - *A walk reads as running but nothing is running* — the screen does not keep claiming a run it
-    cannot confirm; it says the run may have stopped *(added — not in the input)*.
+    cannot confirm; it says the run may have stopped (owner-confirmed: `trail/prd/cycle-2.md` § 2.7).
   - *A project with no journey* — the screen says the project has no journey yet, rather than
-    showing an empty one *(added — not in the input)*.
+    showing an empty one (owner-confirmed: `trail/prd/cycle-2.md` § 2.7).
+  - *First use* — no instance is listed yet, and the screen offers to add one by choosing its folder
+    (owner-confirmed: `trail/prd/cycle-2.md` § 2.9).
+  - *An instance or project is gone* — the instance stays listed and marked as missing; a vanished
+    last project opens the list of projects instead (owner-confirmed: `trail/prd/cycle-2.md` § 2.9).
   - *No network* — the screen stays fully usable with fallback typefaces (owner-confirmed:
     `trail/prd/cycle-1.md` § 1.8).
 - **What must feel effortless:** seeing what waits, answering it, and making the next move, without
   leaving the screen.
 - **Readable for everyone who uses it:** a colour never carries a meaning alone, the word is always
   beside it, and text keeps a contrast of at least 4.5 to 1 (the approved look, `material/README.md`
-  § *Colour*). Every move and every answer can be made with the keyboard alone *(added — not in the
-  input)*.
+  § *Colour*). Every move and every answer can be made with the keyboard alone. Where the keyboard
+  is in focus is always visible, and its first stop is what waits on the owner, so the keyboard
+  follows the same order as the screen (owner-confirmed: `trail/prd/cycle-2.md` § 2.12).
 - **Language:** English only, in plain words (the brief § *The words on the surface are plain
   English*).
 
@@ -260,8 +298,9 @@ when the bars are read)*.
 - Every journey move a project has, asked for from the screen and carried out by the role that owns
   it (the brief § *The app acts on the journey as well as showing it*, the owner's word "all").
 - Switching between projects across the owner's instances.
-- Running on the owner's own computer, in a window of its own, for one owner *(added — not in the
-  input: a window of its own rather than a browser tab)*.
+- Running on the owner's own computer, in a window of its own rather than a browser tab, for one
+  owner (owner-confirmed: "Desktop", `trail/prd/cycle-1.md` § 1.9; a window of its own,
+  `trail/prd/cycle-2.md` § 2.8).
 
 ## Out of Scope
 
@@ -280,10 +319,14 @@ leaves the rest:
 - **No creating instances or projects, no whole-instance view, no door for bringing in an existing
   app, and one user only** (owner-confirmed: `trail/prd/cycle-1.md` § 1.5). In this version an
   instance is only a list to switch project from.
-- **No notifications outside its own window** *(added — not in the input)*.
-- **No use away from the owner's computer** — no phone, no remote access *(added — not in the input)*.
+- **No notifications outside its own window** — KensaiApp already sends the owner a message when a
+  launched run stops, so a run that stopped with a question already reaches them outside ka-desk
+  (owner-confirmed: `trail/prd/cycle-2.md` § 2.11; verified (external): the shared core's
+  `tools/watch_agent.py`, its module description).
+- **No use away from the owner's computer** — no phone, no remote access, because nothing about the
+  owner's projects leaves the computer (owner-confirmed: `trail/prd/cycle-2.md` § 2.11).
 - **Not published as a package and not sold** — it is run from this workshop's code by its owner
-  *(added — not in the input)*.
+  (owner-confirmed: `trail/prd/cycle-2.md` § 2.8).
 
 ## Assumptions
 
@@ -294,7 +337,7 @@ leaves the rest:
 - The instances the owner runs are on the same computer as ka-desk.
 - **What it costs:** ka-desk adds no running cost of its own. Each move it asks for is a run the
   owner would otherwise start from a terminal, at that run's own cost. It earns nothing: it is the
-  owner's own tool, not a product for sale *(added — not in the input)*.
+  owner's own tool, not a product for sale (owner-confirmed: `trail/prd/cycle-2.md` § 2.8).
 
 ## Dependencies / Integrations (Conceptual)
 
@@ -304,7 +347,8 @@ leaves the rest:
   each with its file's path; it reads the steps a change walk is waiting on; and it asks for the
   seed, station and change moves (verified (external): the shared core's
   `tools/kensaiapp_journey/server.py`, its module description) *(changed — the brief says the server
-  does not exist yet)*. What it does not yet give is under Risks.
+  does not exist yet; owner-confirmed: `trail/prd/cycle-2.md` § 2.13)*. What it does not yet give is
+  the gate under *Gates & External Dependencies*.
 - **A web font service** for the two typefaces, with fallback typefaces already on the computer when
   there is no network (owner-confirmed: `trail/prd/cycle-1.md` § 1.8).
 
@@ -314,17 +358,16 @@ leaves the rest:
   accounts and keeps nothing about the person who uses it.
 - It keeps, on the owner's computer, the list of the owner's instances and which project was open
   last, so it can open there next time. Deleting that is deleting one local setting
-  *(added — not in the input)*.
+  (owner-confirmed: `trail/prd/cycle-2.md` § 2.9).
 - Nothing about the owner's projects leaves the computer. The one thing it fetches from the network
   is the typefaces (owner-confirmed: `trail/prd/cycle-1.md` § 1.8).
 
 ## Risks
 
-- **The journey server does not yet give everything the screen needs.** It does not yet give the
-  seeds not yet picked, the finish line, what waits on the owner, a way to start or stop a walk, or
-  a way to carry an answer to the step that asked (verified (external): the shared core's
-  `tools/kensaiapp_journey/server.py`, its list of tools and their outputs). Until it does, those
-  parts of the screen and those moves cannot be offered.
+- **The journey server does not yet give everything the screen needs.** What it lacks is the gate
+  below (verified (external): the shared core's `tools/kensaiapp_journey/server.py`, its list of
+  tools and their outputs). Until it gives it, those parts of the screen and those moves cannot be
+  offered.
 - **A move that is started is not a move that is made.** The server reports that it started a run,
   not that the move landed (verified (external): the shared core's
   `tools/kensaiapp_journey/server.py`, its module description). If the screen blurred the two, the
@@ -341,3 +384,18 @@ leaves the rest:
 ## Open Questions
 
 None.
+
+## Gates & External Dependencies
+
+- **The journey server gives the rest of what ka-desk needs** — it gates the parts of the project
+  view and the moves listed here, and the first release that meets this PRD; it is reached when the
+  server gives all of them. Today the server does not give: the seeds not yet picked; the finish
+  line; what waits on the owner, meaning a stopped step's question, a choice only the owner makes,
+  and the definition documents whose open questions wait on the owner; a way to start or stop a
+  walk; a way to carry an answer to the step that asked; and whether each move can be taken now
+  (owner-confirmed: `trail/prd/cycle-2.md` § 3.1; verified (external): the shared core's
+  `tools/kensaiapp_journey/server.py`, its list of tools). Owner: the owner, in KensaiApp's
+  development instance, where the shared core is built; this project cannot change the server.
+  Contingency: until it lands, those parts and moves are not offered, and the rest of the screen
+  works without them. Non-blocking because it decides when the first release can meet the PRD, not
+  what the product is. Not yet performed.
