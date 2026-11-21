@@ -48,7 +48,15 @@ whether they reach one more thing.
   keeps the SDD whole.
 - **If overridden:** QC-80 goes back to being gated at the suite, § 10's row reads `suite` again,
   and § 5's opening speaks of QC-48 alone. No record moves either way.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. The answer's words reach QC-80: its test
+  fails when a page took longer than a bar, which is a test asserting a speed, and the reason given
+  for (a) holds for it more strongly, because its two container legs and its Safari leg all run on
+  the machine the seal loads. The addition is the order. The card's end-to-end run joins when
+  `tests/e2e/` first holds a test (§ 10's opening), and `first-board` writes the load test in that
+  same change. So the way the card's run leaves the load test out lands in the change that writes the
+  test, never after it, as QC-48's walk lands with the change that takes the measurement out of the
+  suite. QC-80's tail should say so, and `development-design`'s review of that change is where it is
+  checked. Reasoning: `products/tracker18/docs/trail/architecture/self_answer-27.md` § 2.1.
 
 ### 2.2 The fresh-clone test's wait bounds are not speed bars, and your answer does not reach them
 - **Lands in:** `nfdr.md` QC-48, its last sentence, and § 9's fresh-clone bullet, which is unchanged
@@ -65,7 +73,17 @@ whether they reach one more thing.
 - **If overridden:** if you mean that no test in the suite may fail on any time bound, QC-48's last
   sentence is reversed, and § 9's fresh-clone bullet says the test's bounds leave the suite or are
   raised past what load can reach. What the test does then is the delivery tier's. No record moves.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with one addition. A wait bound is not a speed bar, and the
+  owner's answer did not decide it: the owner's finding of the same day,
+  `docs/findings/2026-11-21_a-real-clock-test-in-the-gate-suite-halts-seals-under-machine-load.md`,
+  names "a speed bar or a fixed deadline" as two things, and says the fresh-clone check's 4-second
+  deadline "is not yet raised". The addition: the draft's "whether a bound is too tight for a loaded
+  machine" is not a maybe. The item's own evidence has fresh-clone tests among the failures at the
+  three seal halts, so a fresh-clone bound is already measured as too tight for the load the seal
+  runs under, and raising it in the test is owed now. RN-28 should say that, naming the 4-second
+  stand-in deadline the finding names, and add no constraint: no input states a rule for wait bounds, and the general rule is
+  the one that finding leaves to the owner of the machinery. QC-48's last sentence and § 9's bullet
+  stay as drafted. Reasoning: `products/tracker18/docs/trail/architecture/self_answer-27.md` § 2.2.
 
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
