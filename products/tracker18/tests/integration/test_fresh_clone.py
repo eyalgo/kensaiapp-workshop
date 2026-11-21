@@ -546,6 +546,13 @@ def test_a_run_that_prints_nothing_fails_at_its_deadline(tmp_path: Path) -> None
     assert _nothing_of_the_run_is_left(run)
 
 
+def test_a_first_line_printed_after_ten_seconds_is_inside_the_deadline(tmp_path: Path) -> None:
+    run = _stand_in_run(tmp_path, "time.sleep(10)\nprint(LINE, flush=True)\ntime.sleep(60)\n")
+    assert not any("printed no first line" in finding for finding in run.findings)
+    assert any("page" in finding for finding in run.findings)
+    assert _nothing_of_the_run_is_left(run)
+
+
 def test_a_run_that_answers_with_a_wrong_first_line_fails_the_run(tmp_path: Path) -> None:
     run = _stand_in_run(tmp_path, f"print({OUTSIDE_LINE!r}, flush=True)\ntime.sleep(60)\n")
     assert any(
