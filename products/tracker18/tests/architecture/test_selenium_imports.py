@@ -1,0 +1,161 @@
+"""Layer-6 walk that keeps Selenium inside the end-to-end folder: only `tests/e2e/` imports it.
+
+Checks SRS NFR-11 (the end-to-end run needs a browser driver for each of the four browsers),
+acceptance criterion AC-2 (the suite's end-to-end layer) and constraint C-8. NFDR QC-74 and QC-19
+are the rule: Selenium belongs to the end-to-end harness, so a module under `tests/e2e/` may import
+`selenium` and no other module may, in the product, `tests/` or `.behave/`. NFDR QC-76 holds the
+setup tooling apart from the suite. The walk reads the tree from disk, and each case plants a tree
+under a temporary directory to show the walk can fail, so a walk that read nothing, or read the
+wrong files, would not pass. It touches no network and starts no process.
+"""
+
+from __future__ import annotations
+
+import ast
+import os
+from pathlib import Path
+
+import pytest
+
+PRODUCT_ROOT = Path(__file__).resolve().parent.parent.parent
+END_TO_END_FOLDER = "tests/e2e"
+PYCACHE = "__pycache__"
+VIRTUAL_ENVIRONMENTS = (".venv", ".behave/.venv")
+SELENIUM = "selenium"
+CANNOT_BE_PARSED = "module cannot be parsed"
+
+
+class NothingToWalk(Exception):
+    """The walk read no module, so a pass would prove nothing."""
+
+
+def modules_under(root: Path, skipped: tuple[str, ...]) -> list[Path]:
+    """Every `.py` file under `root`, as paths relative to `root`.
+
+    `skipped` names folders by their path from `root`; `__pycache__` is skipped at any depth.
+    Read from disk, never from a list. A walk that finds no module raises `NothingToWalk`.
+    """
+    found: list[Path] = []
+    for directory, subdirectories, files in os.walk(root):
+        relative = Path(directory).relative_to(root)
+        subdirectories[:] = sorted(
+            name
+            for name in subdirectories
+            if name != PYCACHE and (relative / name).as_posix() not in skipped
+        )
+        found += [relative / name for name in sorted(files) if name.endswith(".py")]
+    if not found:
+        raise NothingToWalk(f"no module under {root}")
+    return found
+
+
+def parse(root: Path, relative: Path) -> ast.Module | None:
+    try:
+        return ast.parse((root / relative).read_text(encoding="utf-8"))
+    except (SyntaxError, UnicodeDecodeError):
+        return None
+
+
+def imports_selenium(node: ast.AST) -> bool:
+    if isinstance(node, ast.Import):
+        return any(alias.name.split(".")[0] == SELENIUM for alias in node.names)
+    if isinstance(node, ast.ImportFrom):
+        return node.level == 0 and (node.module or "").split(".")[0] == SELENIUM
+    return False
+
+
+def is_end_to_end(relative: Path) -> bool:
+    return relative.as_posix().startswith(f"{END_TO_END_FOLDER}/")
+
+
+def selenium_importers(root: Path) -> list[str]:
+    """One finding for each import of `selenium` in a module outside `tests/e2e/`.
+
+    Reads every module under the product root, `tests/` and `.behave/` included, and skips the
+    root `.venv/`, which holds Selenium's own modules once `uv sync` has run, and `.behave/.venv/`.
+    """
+    findings: list[str] = []
+    for relative in modules_under(root, VIRTUAL_ENVIRONMENTS):
+        if is_end_to_end(relative):
+            continue
+        tree = parse(root, relative)
+        if tree is None:
+            findings.append(f"{relative.as_posix()}: {CANNOT_BE_PARSED}")
+            continue
+        findings += [
+            f"{relative.as_posix()}:{node.lineno}: imports selenium"
+            for node in ast.walk(tree)
+            if imports_selenium(node)
+        ]
+    return findings
+
+
+def plant(root: Path, relative: str, source: str) -> None:
+    target = root / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(source, encoding="utf-8")
+
+
+def test_no_module_but_one_under_the_end_to_end_folder_imports_selenium():
+    """The real tree: no module outside `tests/e2e/` imports `selenium`."""
+    assert selenium_importers(PRODUCT_ROOT) == []
+
+
+PLANTED_SELENIUM_IMPORTS = [
+    pytest.param("domain/model.py", "import selenium\n", id="import-under-domain"),
+    pytest.param(
+        "tests/unit/test_x.py",
+        "from selenium.webdriver import Chrome\n",
+        id="from-import-under-unit-tests",
+    ),
+    pytest.param("tests/unit/test_x.py", "import selenium.webdriver\n", id="import-dotted"),
+    pytest.param(
+        "tests/unit/test_x.py", "from selenium import webdriver\n", id="from-import-submodule"
+    ),
+    pytest.param(
+        ".behave/features/steps/steps.py", "import selenium\n", id="import-in-a-behave-step"
+    ),
+]
+
+
+@pytest.mark.parametrize(("relative", "source"), PLANTED_SELENIUM_IMPORTS)
+def test_a_planted_selenium_import_outside_the_end_to_end_folder_is_found(
+    tmp_path, relative, source
+):
+    """Each planted import is found once, and the finding names the planting module."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, relative, source)
+    findings = selenium_importers(tmp_path)
+    assert len(findings) == 1
+    assert findings[0].startswith(f"{relative}:")
+
+
+def test_a_selenium_import_under_the_end_to_end_folder_is_allowed(tmp_path):
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/e2e/harness.py", "import selenium\n")
+    assert selenium_importers(tmp_path) == []
+
+
+def test_a_module_that_only_names_selenium_in_a_string_is_no_importer(tmp_path):
+    plant(tmp_path, "domain/clean.py", 'NAME = "selenium"\nimport seleniumx\n')
+    assert selenium_importers(tmp_path) == []
+
+
+def test_the_virtual_environments_and_compiled_folders_are_not_read(tmp_path):
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, ".venv/lib/site.py", "import selenium\n")
+    plant(tmp_path, ".behave/.venv/lib/site.py", "import selenium\n")
+    plant(tmp_path, "domain/__pycache__/cached.py", "import selenium\n")
+    assert selenium_importers(tmp_path) == []
+
+
+def test_a_module_that_cannot_be_parsed_is_a_finding(tmp_path):
+    """A module the walk cannot read is reported, never skipped as if it held no import."""
+    plant(tmp_path, "domain/broken.py", "def (:\n")
+    assert selenium_importers(tmp_path) == ["domain/broken.py: module cannot be parsed"]
+
+
+def test_the_walk_fails_when_it_reads_no_module(tmp_path):
+    plant(tmp_path, ".venv/lib/site.py", "import selenium\n")
+    with pytest.raises(NothingToWalk):
+        selenium_importers(tmp_path)
