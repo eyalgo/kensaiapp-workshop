@@ -46,6 +46,6 @@
   through the harness or fails". Whether the same sentence should then name the walk's own module is
   the fold's call.
 - **If a document has to be written:** none. The fold is `product-architecture`'s.
-- **Answer:** <the owner fills this in>
+- **Answer:** confirmed with addition. Fold the draft's correction of the reason, with two changes. First, drop the count: say that some of these functions default `timer` to `time.perf_counter` and the rest take it with no default, so a call that hands in no timer either reads the machine's clock through the harness or fails. "Five" goes false the next time a measurement is added, and QC-48 itself says a change that adds a listed action adds it to the run. The walk's rule, a call that hands in no timer, does not depend on which functions have a default, and the reason should not either. Second, RN-28's *What the files say* bullet makes the same false claim ("`main` and each of its measurements default their `timer` to `time.perf_counter`"). At version 19 the harness already had seventeen such functions and five defaults, so that reading was wrong when it was written. Leave RN-28 as history, and mark the bullet corrected, the way RN-28 already carries an *Amended at version 20* note. The walk, its four call sites and § 10's row stay as they are. The reasoning is `products/tracker18/docs/trail/architecture/self_answer-29.md` § 3.1.
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
