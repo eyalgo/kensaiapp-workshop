@@ -675,6 +675,53 @@ def test_a_conftest_fixture_is_visible_to_a_module_in_a_subfolder(tmp_path: Path
     assert found == ["sub/test_x.py:2: main called with no timer"]
 
 
+_OVERRIDE_THAT_REQUESTS_THE_ONE_ABOVE = (
+    "import pytest",
+    "@pytest.fixture",
+    "def runner(runner):",
+    "    return runner",
+)
+
+
+def test_a_fixture_that_overrides_one_above_and_requests_it_binds_like_it(
+    tmp_path: Path,
+) -> None:
+    found = _read(
+        tmp_path,
+        {
+            "conftest.py": _lines(*_FIXTURE_OF_THE_HARNESS),
+            "sub/conftest.py": _lines(*_OVERRIDE_THAT_REQUESTS_THE_ONE_ABOVE),
+            "sub/test_x.py": _lines("def test_it(runner):", "    runner.main(tmp_path)"),
+            "test_own.py": _lines(
+                *_OVERRIDE_THAT_REQUESTS_THE_ONE_ABOVE,
+                "def test_it(runner):",
+                "    runner.main(tmp_path)",
+            ),
+        },
+    )
+    assert found == [
+        "sub/test_x.py:2: main called with no timer",
+        "test_own.py:6: main called with no timer",
+    ]
+
+
+def test_a_fixture_that_overrides_one_above_without_requesting_it_hides_it(
+    tmp_path: Path,
+) -> None:
+    found = _read(
+        tmp_path,
+        {
+            "conftest.py": _lines(*_FIXTURE_OF_THE_HARNESS),
+            "sub/conftest.py": _lines(
+                "import pytest", "@pytest.fixture", "def runner():", "    return object()"
+            ),
+            "sub/test_x.py": _lines("def test_it(runner):", "    runner.main(tmp_path)"),
+            "test_good.py": _lines(_IMPORT, "harness.main(tmp_path, ticks)"),
+        },
+    )
+    assert found == []
+
+
 def test_a_getattr_with_a_constant_name_is_a_harness_call(tmp_path: Path) -> None:
     source = _lines("import tests.timed_run as h", 'getattr(h, "main")(tmp_path)')
     assert _read(tmp_path, {"test_planted.py": source}) == _FOUND_AT_LINE_TWO
@@ -693,6 +740,11 @@ def test_a_function_name_built_at_run_time_is_outside_the_domain(tmp_path: Path)
 
 def test_the_trackers_own_main_is_not_a_harness_call(tmp_path: Path) -> None:
     source = _lines("import main", _IMPORT, "main.main()", "harness.main(tmp_path, ticks)")
+    assert _read(tmp_path, {"test_planted.py": source}) == []
+
+
+def test_the_trackers_own_main_imported_by_name_is_not_a_harness_call(tmp_path: Path) -> None:
+    source = _lines("from main import main", _IMPORT, "main()", "harness.main(tmp_path, ticks)")
     assert _read(tmp_path, {"test_planted.py": source}) == []
 
 
@@ -758,7 +810,9 @@ def _imported_names(source: Path) -> set[str]:
         if isinstance(node, ast.Import):
             names.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom):
-            names.add(node.module or "")
+            module = node.module or ""
+            names.add(module)
+            names.update(f"{module}.{alias.name}" for alias in node.names)
     return names
 
 
