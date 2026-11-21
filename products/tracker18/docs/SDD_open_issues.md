@@ -46,7 +46,16 @@
 - **If a document has to be written:** none. The fold is `product-sdd`'s: § 3 places `images/` in
   the root unit's frame, or says where it sits outside both units, and says whether its bash command
   makes the card's `Languages:` line name `Shell`. Writing the card itself is `product-card`'s.
-- **Answer:** <the owner fills this in>
+- **Answer:** `images/` sits at the product root outside both units, as `.behave/` does: setup
+  tooling for the end-to-end suite, no part of the tracker, and no unit row. The root unit's frame
+  does not place it. The frame places what the Python packet's layout gives a package root,
+  `main.py`, `errors.py`, `pyproject.toml`, `uv.lock` and `tests/`, and a folder holding two image
+  build definitions and one bash command is not in that layout. It holds no Python module, so QC-1's
+  root listing test passes as it stands. No part lives in `images/`, so the units table keeps its two
+  rows. Yes, the bash command makes the card's `Languages:` line name `Shell`: § 3 should say the
+  line reads `Python, JavaScript, Shell`, with `Shell` for `images/build.sh`, which the shell packet
+  governs, and with no unit row for it, and that a `product-card` run writes the card, as it did for
+  the first two. The reasoning is in `products/tracker18/docs/trail/sdd/self_answer-6.md` § 5.1.
 
 **How it closes.** `product-sdd` folds it on its next run like every other item in this file, and
 the trail copy and the delete-when-empty behaviour are unchanged.
