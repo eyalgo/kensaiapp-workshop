@@ -31,3 +31,7 @@ Out of this change, each on its own station of the same seed: the carried end-to
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station adds test tooling and new checks — four layer-6 walks gain rules and the card's `Test command:` gains the end-to-end run, which changes what the enforcement command reports (change_classification.md § Category notes, `nfdr`); no product behaviour of the tracker moves. Full lane because it is a new module with error paths across three browsers and a container runtime, and the design of the fixture is left for the design to settle.
+
+**Sealed:** 2026-11-22 — sealed with deferrals; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
+Deferred: task 10 — the first page opens in Safari: the owner has not turned on Safari's remote automation, which is the owner's setting and not this run's to change — system/projects/tracker18/journey/tobiishi/2026-11-21_browser-harness/tl_instruction.md § Task 10

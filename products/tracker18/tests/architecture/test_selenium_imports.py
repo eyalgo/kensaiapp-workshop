@@ -1,6 +1,6 @@
 """Layer-6 walk that keeps Selenium inside the end-to-end folder: only `tests/e2e/` imports it.
 
-Checks SRS NFR-11 (the end-to-end run needs a browser driver for each of the four browsers),
+Checks SRS NFR-11 (a driver for each of the three browsers, Chrome, Firefox and Safari),
 acceptance criterion AC-2 (the suite's end-to-end layer) and constraint C-8. NFDR QC-74 and QC-19
 are the rule: Selenium belongs to the end-to-end harness, so a module under `tests/e2e/` may import
 `selenium` and no other module may, in the product, `tests/` or `.behave/`. NFDR QC-76 holds the
