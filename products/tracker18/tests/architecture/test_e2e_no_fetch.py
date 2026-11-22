@@ -13,11 +13,14 @@ walk can fail.
 
 from __future__ import annotations
 
+import ast
 import re
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+
+from tests.conftest import Module
 
 CREATE_PATH = "/containers/create"
 NOT_BUILT = "ImageNotBuilt"
@@ -34,16 +37,129 @@ TESTS_FOLDER = "tests"
 PYCACHE = "__pycache__"
 
 
-def findings(*arguments):
-    raise NotImplementedError
+# <walk>
+def _last_name(node: ast.AST) -> str:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return ""
 
 
-def fetcher_importers(*arguments):
-    raise NotImplementedError
+def _strings(tree: ast.AST) -> list[tuple[int, str]]:
+    return [
+        (node.lineno, node.value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    ]
 
 
-def driver_manager_findings(*arguments):
-    raise NotImplementedError
+def _calls(tree: ast.AST) -> list[ast.Call]:
+    return [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+
+
+def _raises_not_built(tree: ast.AST) -> bool:
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Raise) and node.exc is not None:
+            raised = node.exc.func if isinstance(node.exc, ast.Call) else node.exc
+            if _last_name(raised) == NOT_BUILT:
+                return True
+    return False
+
+
+def _names_a_driver_service(tree: ast.AST) -> bool:
+    return any(
+        _last_name(call.func) == SERVICE
+        and any(keyword.arg == "executable_path" for keyword in call.keywords)
+        for call in _calls(tree)
+    )
+
+
+def _safari_calls_without_a_service(tree: ast.AST) -> list[ast.Call]:
+    return [
+        call
+        for call in _calls(tree)
+        if _last_name(call.func) == SAFARI
+        and not any(keyword.arg == "service" for keyword in call.keywords)
+    ]
+
+
+def _names_the_build_script(call: ast.Call) -> bool:
+    return any(BUILD_SCRIPT in text for _, text in _strings(ast.Module(call.args, [])))
+
+
+def _imports_the_fetcher(node: ast.AST) -> bool:
+    if isinstance(node, ast.Import):
+        return any(FETCH_MODULE in alias.name.split(".") for alias in node.names)
+    if isinstance(node, ast.ImportFrom):
+        names = [alias.name for alias in node.names]
+        return FETCH_MODULE in (node.module or "").split(".") or FETCH_MODULE in names
+    return False
+
+
+def findings(modules: list[Module]) -> list[str]:
+    """One finding for each way a module under `tests/e2e/` builds, pulls or fetches."""
+    found: list[str] = []
+    for module in modules:
+        place = module.path.as_posix()
+        tree = module.tree
+        strings = _strings(tree)
+        if any(CREATE_PATH in text for _, text in strings) and not _raises_not_built(tree):
+            found.append(f"{place}: creates containers and never raises {NOT_BUILT}")
+        for line, text in strings:
+            if BUILD_PATH.search(text) or any(path in text for path in PULL_PATHS):
+                found.append(f"{place}:{line}: names the runtime's build or pull path")
+        found += [
+            f"{place}:{call.lineno}: starts the build script"
+            for call in _calls(tree)
+            if _last_name(call.func) in PROCESS_CALLS and _names_the_build_script(call)
+        ]
+        if not _names_a_driver_service(tree):
+            found += [
+                f"{place}:{call.lineno}: starts Safari with no driver path"
+                for call in _safari_calls_without_a_service(tree)
+            ]
+    return found
+
+
+def fetcher_importers(root: Path) -> list[str]:
+    """One finding for each import of the driver-fetching tooling in any module under `tests/`."""
+    found: list[str] = []
+    for path in sorted((root / TESTS_FOLDER).rglob("*.py")):
+        relative = path.relative_to(root)
+        if PYCACHE in relative.parts:
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        found += [
+            f"{relative.as_posix()}:{node.lineno}: imports {FETCH_MODULE}"
+            for node in ast.walk(tree)
+            if _imports_the_fetcher(node)
+        ]
+    return found
+
+
+def driver_manager_findings(modules: list[Module]) -> list[str]:
+    """One finding for a local Chrome or Firefox driver, or a Safari with no driver path."""
+    found: list[str] = []
+    for module in modules:
+        place = module.path.as_posix()
+        for call in _calls(module.tree):
+            func = call.func
+            is_local = (
+                isinstance(func, ast.Attribute)
+                and func.attr in LOCAL_DRIVERS
+                and _last_name(func.value) == "webdriver"
+            )
+            if is_local:
+                found.append(f"{place}:{call.lineno}: builds a local {func.attr} driver")
+        found += [
+            f"{place}:{call.lineno}: creates Safari with no driver path"
+            for call in _safari_calls_without_a_service(module.tree)
+        ]
+    return found
+
+
+# </walk>
 
 
 def planted(end_to_end_walk_of: Callable, root: Path, source: str) -> list[str]:
