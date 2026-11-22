@@ -21,6 +21,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 import pytest
+
 from tests.e2e.way_across import HOST_IN_CONTAINER, way_across
 
 LOOPBACK = "127.0.0.1"
@@ -64,7 +65,9 @@ def server() -> Iterator[RunningServer]:
     seen = Seen()
     handler = type("BoundRecorder", (Recorder,), {"seen": seen})
     listener = http.server.ThreadingHTTPServer((LOOPBACK, 0), handler)
-    thread = threading.Thread(target=listener.serve_forever, daemon=True)
+    thread = threading.Thread(
+        target=listener.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
+    )
     thread.start()
     try:
         yield RunningServer(listener.server_address[1], seen)
