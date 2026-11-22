@@ -96,23 +96,30 @@ def test_the_tracker_stops_when_the_block_ends(launches, tmp_path):
         get_root(port)
 
 
+def second_start(launches: Launches, location: Path) -> None:
+    with started(launches, location):
+        pytest.fail("the second start must not serve")
+
+
 def test_a_second_start_on_the_same_location_raises_carrying_the_childs_another_tracker_line(
     launches, tmp_path
 ):
     location = tmp_path / "data"
     with started(launches, location), pytest.raises(TrackerDidNotStart) as raised:
-        with started(launches, location):
-            pytest.fail("the second start must not serve")
+        second_start(launches, location)
     assert ANOTHER_TRACKER in str(raised.value)
     assert ANOTHER_TRACKER in raised.value.output
 
 
 def test_a_child_that_prints_no_ready_line_raises_carrying_what_it_wrote(launches, tmp_path):
-    def silent(*arguments: object, **options: object) -> subprocess.Popen[bytes]:
-        return launches([sys.executable, "-c", "print('not ready')"], **options)  # type: ignore[arg-type]
+    def silent(_arguments: object, **options: object) -> subprocess.Popen[bytes]:
+        return launches([sys.executable, "-c", "print('not ready')"], **options)
 
-    with pytest.raises(TrackerDidNotStart) as raised, running_tracker(
-        launch=silent, python=sys.executable, product_root=PRODUCT_ROOT, location=tmp_path
+    with (
+        pytest.raises(TrackerDidNotStart) as raised,
+        running_tracker(
+            launch=silent, python=sys.executable, product_root=PRODUCT_ROOT, location=tmp_path
+        ),
     ):
         pytest.fail("a tracker that is not ready must not serve")
     assert "not ready" in raised.value.output
