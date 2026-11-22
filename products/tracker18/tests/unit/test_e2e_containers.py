@@ -16,6 +16,7 @@ from collections.abc import Callable
 from unittest.mock import create_autospec
 
 import pytest
+
 from tests.e2e.containers import (
     IMAGE_NAME_MARKER,
     browser_container,
@@ -23,7 +24,6 @@ from tests.e2e.containers import (
     image_name,
     listed_forms,
 )
-
 from tests.e2e.failures import BrowserDidNotStart, ImageNotBuilt, NoImageName
 from tests.e2e.runtime import Answer, Engine
 
