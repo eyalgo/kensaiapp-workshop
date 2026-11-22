@@ -1,4 +1,5 @@
-"""Three duties for every test run: the launch condition, the collection rule and the source walk.
+"""Four duties for every test run: the launch condition, the collection rule, the source walk and
+the ``pytester`` plugin.
 
 The import path is not set here. pytest takes it from ``pyproject.toml``, which puts the product
 root on it, so a test imports its subject by module name from either place the suite starts. The
@@ -27,6 +28,10 @@ under ``.behave/`` and skips only ``.behave/.venv/`` and any ``__pycache__`` fol
 name, so a module in a folder there named ``tests`` is read. It fails when an entry by that name
 exists and it reads nothing, a link whose target is gone included, and reads nothing when the root
 holds no such entry.
+
+The ``pytester`` plugin is pytest's own, which it ships turned off. It is turned on here, because
+pytest refuses ``pytest_plugins`` in a conftest below this one, and the tests of the end-to-end
+harness run pytest inside the suite through its fixture.
 """
 
 from __future__ import annotations
@@ -39,6 +44,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+
+pytest_plugins = ("pytester",)
 
 TESTS_DIRECTORY = Path(__file__).resolve().parent
 END_TO_END_DIRECTORY = TESTS_DIRECTORY / "e2e"
