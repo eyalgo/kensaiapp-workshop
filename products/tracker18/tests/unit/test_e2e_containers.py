@@ -163,7 +163,9 @@ def test_the_create_request_publishes_the_driver_port_on_loopback_only():
     seen = []
     run_container(engine, seen.append)
     bindings = payload_of(engine, "/containers/create")["HostConfig"]["PortBindings"]
-    assert bindings == {f"{DRIVER_PORT}/tcp": [{"HostIp": "127.0.0.1", "HostPort": ""}]}
+    assert bindings == {
+        f"{DRIVER_PORT}/tcp": [{"HostIp": "127.0.0.1", "HostPort": str(DRIVER_PORT)}]
+    }
     (container,) = seen
     assert container.id == CONTAINER_ID
     assert container.driver_address == ("127.0.0.1", PUBLISHED_PORT)
