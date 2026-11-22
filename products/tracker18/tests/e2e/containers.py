@@ -12,8 +12,9 @@ search. The container is made from the image's ID, so the runtime has nothing to
 image matches, the leg fails with `ImageNotBuilt`: that raise is where it fails instead of
 fetching.
 
-The driver's port is published on the loopback only, and the container is removed, by force, the
-moment the create has answered and however the block ends.
+The driver's port is published on the loopback only, at the number the driver listens on, because a
+driver checks the port of each request's Host header against its own and answers no other. The
+container is removed, by force, the moment the create has answered and however the block ends.
 """
 
 from __future__ import annotations
@@ -104,7 +105,7 @@ def _create_request(image_id: str, command: list[str], driver_port: int) -> dict
         "Cmd": command,
         "ExposedPorts": {port: {}},
         "HostConfig": {
-            "PortBindings": {port: [{"HostIp": LOOPBACK, "HostPort": ""}]},
+            "PortBindings": {port: [{"HostIp": LOOPBACK, "HostPort": str(driver_port)}]},
             "ShmSize": SHARED_MEMORY_BYTES,
         },
     }
