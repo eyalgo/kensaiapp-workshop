@@ -12,10 +12,13 @@ temporary directory to show the walk can fail.
 
 from __future__ import annotations
 
+import ast
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+
+from tests.conftest import Module
 
 SKIPPING_NAMES = ("skip", "skipif", "xfail", "importorskip")
 SKIP_IF = "skipif"
@@ -23,8 +26,54 @@ SAFARI = "safari"
 MAC_NAMES = ("darwin", "mac")
 
 
-def findings(*arguments):
-    raise NotImplementedError
+# <walk>
+def _condition_text(call: ast.Call) -> str:
+    condition = call.args[0] if call.args else None
+    for keyword in call.keywords:
+        if keyword.arg == "condition":
+            condition = keyword.value
+    return ast.unparse(condition).lower() if condition is not None else ""
+
+
+def _skips_safari_off_macos(call: ast.Call) -> bool:
+    """True for a `skipif` whose condition names Safari and says the platform is not macOS."""
+    func = call.func
+    if not (isinstance(func, ast.Attribute) and func.attr == SKIP_IF):
+        return False
+    text = _condition_text(call)
+    says_not_mac = any(name in text for name in MAC_NAMES) and ("!=" in text or "not " in text)
+    return SAFARI in text and says_not_mac
+
+
+def _marks_of_a_parameter(call: ast.Call) -> bool:
+    func = call.func
+    named_param = isinstance(func, ast.Attribute) and func.attr == "param"
+    named_param = named_param or (isinstance(func, ast.Name) and func.id == "param")
+    return named_param and any(keyword.arg == "marks" for keyword in call.keywords)
+
+
+def findings(modules: list[Module]) -> list[str]:
+    """One finding for each skip, expected failure or marked parameter under `tests/e2e/`."""
+    found: list[str] = []
+    for module in modules:
+        place = module.path.as_posix()
+        allowed = {
+            id(node.func)
+            for node in ast.walk(module.tree)
+            if isinstance(node, ast.Call) and _skips_safari_off_macos(node)
+        }
+        for node in ast.walk(module.tree):
+            if isinstance(node, ast.Attribute) and node.attr in SKIPPING_NAMES:
+                if id(node) not in allowed:
+                    found.append(f"{place}:{node.lineno}: uses {node.attr}")
+            elif isinstance(node, ast.Name) and node.id in SKIPPING_NAMES:
+                found.append(f"{place}:{node.lineno}: uses {node.id}")
+            elif isinstance(node, ast.Call) and _marks_of_a_parameter(node):
+                found.append(f"{place}:{node.lineno}: marks a parameter")
+    return found
+
+
+# </walk>
 
 
 def planted(end_to_end_walk_of: Callable, root: Path, source: str) -> list[str]:
