@@ -11,10 +11,13 @@ the walk can fail, so a walk that read nothing would not pass.
 
 from __future__ import annotations
 
+import ast
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+
+from tests.conftest import Module
 
 LOOPBACK = "127.0.0.1"
 WEB_SCHEMES = ("http://", "https://")
@@ -23,8 +26,122 @@ MAIN_MODULE = "main"
 START = "start"
 
 
-def findings(modules):
-    raise NotImplementedError
+# <walk>
+def _address_host(text: str) -> str | None:
+    """The host a text names when it begins as a web address; None when it is not one."""
+    for scheme in WEB_SCHEMES:
+        if text.startswith(scheme):
+            rest = text[len(scheme) :]
+            return rest.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0].split(":", 1)[0]
+    return None
+
+
+def _literal_heads(tree: ast.Module) -> list[tuple[int, str]]:
+    """Each string literal, and the leading constant part of each f-string, with its line."""
+    heads: list[tuple[int, str]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            heads.append((node.lineno, node.value))
+        elif isinstance(node, ast.JoinedStr):
+            first = node.values[0] if node.values else None
+            if isinstance(first, ast.Constant) and isinstance(first.value, str):
+                heads.append((node.lineno, first.value))
+            else:
+                heads.append((node.lineno, ""))
+    return heads
+
+
+def _imports_web(node: ast.AST) -> bool:
+    if isinstance(node, ast.Import):
+        return any(alias.name.split(".")[0] == WEB_PART for alias in node.names)
+    if isinstance(node, ast.ImportFrom):
+        return node.level == 0 and (node.module or "").split(".")[0] == WEB_PART
+    return False
+
+
+def _main_names(tree: ast.Module) -> tuple[set[str], set[str]]:
+    """The names bound to the `main` module, and the names bound to its `start`."""
+    modules: set[str] = set()
+    starts: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules |= {a.asname or a.name for a in node.names if a.name == MAIN_MODULE}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == MAIN_MODULE:
+            starts |= {a.asname or a.name for a in node.names if a.name == START}
+    return modules, starts
+
+
+def _root_name(node: ast.AST) -> str | None:
+    while isinstance(node, ast.Attribute):
+        node = node.value
+    return node.id if isinstance(node, ast.Name) else None
+
+
+def _is_loopback_tuple(node: ast.AST) -> bool:
+    return (
+        isinstance(node, ast.Tuple)
+        and bool(node.elts)
+        and isinstance(node.elts[0], ast.Constant)
+        and node.elts[0].value == LOOPBACK
+    )
+
+
+def _assignment_targets(node: ast.AST) -> list[ast.expr]:
+    if isinstance(node, ast.Assign):
+        return list(node.targets)
+    if isinstance(node, (ast.AugAssign, ast.AnnAssign)):
+        return [node.target]
+    return []
+
+
+def _main_findings(tree: ast.Module) -> list[tuple[int, str]]:
+    modules, starts = _main_names(tree)
+    found: list[tuple[int, str]] = []
+    for node in ast.walk(tree):
+        for target in _assignment_targets(node):
+            if isinstance(target, ast.Attribute) and _root_name(target) in modules:
+                found.append((node.lineno, "assigns onto main"))
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if (
+            isinstance(func, ast.Name)
+            and func.id == "setattr"
+            and node.args
+            and _root_name(node.args[0]) in modules
+        ):
+            found.append((node.lineno, "calls setattr on main"))
+        starts_main = (
+            isinstance(func, ast.Attribute)
+            and func.attr == START
+            and _root_name(func.value) in modules
+        ) or (isinstance(func, ast.Name) and func.id in starts)
+        if starts_main and not (node.args and _is_loopback_tuple(node.args[0])):
+            found.append(
+                (node.lineno, f"starts main on an address that is not ({LOOPBACK!r}, ...)")
+            )
+    return found
+
+
+def findings(modules: list[Module]) -> list[str]:
+    """One finding for each way a module under `tests/e2e/` leaves the loopback or the harness."""
+    found: list[str] = []
+    for module in modules:
+        place = module.path.as_posix()
+        for line, text in _literal_heads(module.tree):
+            host = _address_host(text)
+            if host is not None and host != LOOPBACK:
+                found.append(f"{place}:{line}: names a web address with host {host!r}")
+        found += [
+            f"{place}:{node.lineno}: imports the web part"
+            for node in ast.walk(module.tree)
+            if _imports_web(node)
+        ]
+        found += [f"{place}:{line}: {why}" for line, why in _main_findings(module.tree)]
+    return found
+
+
+# </walk>
 
 
 def planted(end_to_end_walk_of: Callable, root: Path, source: str) -> list[str]:
