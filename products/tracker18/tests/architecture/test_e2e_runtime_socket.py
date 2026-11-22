@@ -68,6 +68,18 @@ def _string_findings(text: str) -> list[str]:
     return found
 
 
+def _assembled_unix_addresses(tree: ast.Module) -> list[int]:
+    """The line of each f-string that begins `unix://` and fills in what follows it."""
+    return [
+        node.lineno
+        for node in ast.walk(tree)
+        if isinstance(node, ast.JoinedStr)
+        and len(node.values) > 1
+        and isinstance(node.values[0], ast.Constant)
+        and node.values[0].value == UNIX_PREFIX
+    ]
+
+
 def findings(modules: list[Module]) -> list[str]:
     """One finding for each way a module under `tests/e2e/` leaves the one socket."""
     found: list[str] = []
@@ -75,6 +87,10 @@ def findings(modules: list[Module]) -> list[str]:
         place = module.path.as_posix()
         for line, text in _strings(module.tree):
             found += [f"{place}:{line}: {why}" for why in _string_findings(text)]
+        found += [
+            f"{place}:{line}: writes a {UNIX_PREFIX} address with its path filled in"
+            for line in _assembled_unix_addresses(module.tree)
+        ]
         found += [
             f"{place}:{line}: names {name}"
             for line, name in _names(module.tree)

@@ -5,7 +5,8 @@ seams, QC-82 has no leg skipped for what the machine lacks, QC-86 has a browser 
 at its own loopback address, and QC-88 has the run reach one container runtime through one socket.
 
 This module reads `DOCKER_HOST` and the platform, and nothing else does. It builds the runtime's
-adapter, the Selenium adapter with Selenium's own constructors, and the process-start call, and it
+adapter, the Selenium adapter with Selenium's own constructors, which it takes from that adapter so
+that no module but the adapter imports Selenium, and the process-start call, and it
 reads each leg's build definition when that leg starts. It holds the run's one tracker, and the
 `browser` fixture, which is session-scoped and takes one parameter for each leg. pytest finishes
 one parameter's instance before it sets up the next, so one browser runs at a time and Safari runs
@@ -25,10 +26,8 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from selenium.webdriver import Remote, Safari
-from selenium.webdriver.safari.service import Service
 
-from tests.e2e.drivers import Drivers
+from tests.e2e.drivers import Drivers, Remote, Safari, Service
 from tests.e2e.legs import (
     ContainerLeg,
     DrivenBrowser,

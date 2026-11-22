@@ -24,25 +24,58 @@ SKIPPING_NAMES = ("skip", "skipif", "xfail", "importorskip")
 SKIP_IF = "skipif"
 SAFARI = "safari"
 MAC_NAMES = ("darwin", "mac")
+NAMING_COMPARISONS = (ast.Eq, ast.Is, ast.In)
+NEGATING_COMPARISONS = (ast.NotEq, ast.IsNot, ast.NotIn)
 
 
 # <walk>
-def _condition_text(call: ast.Call) -> str:
+def _condition(call: ast.Call) -> ast.expr | None:
     condition = call.args[0] if call.args else None
     for keyword in call.keywords:
         if keyword.arg == "condition":
             condition = keyword.value
-    return ast.unparse(condition).lower() if condition is not None else ""
+    return condition
+
+
+def _text(node: ast.AST) -> str:
+    return ast.unparse(node).lower()
+
+
+def _names_safari(node: ast.expr) -> bool:
+    """True for a part of a condition that holds when the leg is Safari."""
+    if isinstance(node, ast.Compare):
+        naming = all(isinstance(op, NAMING_COMPARISONS) for op in node.ops)
+        return naming and SAFARI in _text(node)
+    return isinstance(node, (ast.Name, ast.Attribute)) and SAFARI in _text(node)
+
+
+def _says_not_macos(node: ast.expr) -> bool:
+    """True for a part of a condition that holds when the platform is not macOS."""
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+        return any(name in _text(node.operand) for name in MAC_NAMES)
+    if isinstance(node, ast.Compare):
+        negating = all(isinstance(op, NEGATING_COMPARISONS) for op in node.ops)
+        return negating and any(name in _text(node) for name in MAC_NAMES)
+    return False
 
 
 def _skips_safari_off_macos(call: ast.Call) -> bool:
-    """True for a `skipif` whose condition names Safari and says the platform is not macOS."""
+    """True for a `skipif` whose condition is Safari's leg and a platform that is not macOS.
+
+    The condition is read as a condition, not as the words it holds: it is a conjunction, one part
+    of it holds for Safari's leg and another holds off macOS, so it can skip nothing but Safari, and
+    Safari only where it cannot run.
+    """
     func = call.func
     if not (isinstance(func, ast.Attribute) and func.attr == SKIP_IF):
         return False
-    text = _condition_text(call)
-    says_not_mac = any(name in text for name in MAC_NAMES) and ("!=" in text or "not " in text)
-    return SAFARI in text and says_not_mac
+    condition = _condition(call)
+    if not (isinstance(condition, ast.BoolOp) and isinstance(condition.op, ast.And)):
+        return False
+    parts = condition.values
+    return any(_names_safari(part) for part in parts) and any(
+        _says_not_macos(part) for part in parts
+    )
 
 
 def _marks_of_a_parameter(call: ast.Call) -> bool:

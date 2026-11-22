@@ -8,8 +8,10 @@ and why a page is never fetched, parsed or drawn any other way than the browser'
 
 `Drivers` is the port and its adapter in one plain class. It is built at the composition root with
 Selenium's `Remote`, `Safari` and Safari `Service` constructors, and with the call that opens an
-address, so this module builds no Selenium object at import time and reads no setting. `Session`
-wraps one WebDriver session and exposes no Selenium type to the legs above it.
+address, so this module builds no Selenium object at import time and reads no setting. This module
+names those three constructors for the composition root to hand back in, so the root imports no
+Selenium of its own. `Session` wraps one WebDriver session and exposes no Selenium type to the legs
+above it.
 """
 
 from __future__ import annotations
@@ -21,7 +23,8 @@ from typing import Any
 from urllib.parse import urlunsplit
 
 from selenium.common.exceptions import WebDriverException
-from selenium.webdriver import ChromeOptions, FirefoxOptions
+from selenium.webdriver import ChromeOptions, FirefoxOptions, Remote, Safari
+from selenium.webdriver.safari.service import Service
 
 from tests.e2e.failures import (
     BrowserDidNotStart,
@@ -30,6 +33,17 @@ from tests.e2e.failures import (
 )
 from tests.e2e.pages import PROBE, PageReport
 from tests.e2e.way_across import HOST_IN_CONTAINER
+
+__all__ = [
+    "CHROME",
+    "FIREFOX",
+    "SAFARI_DRIVER",
+    "Drivers",
+    "Remote",
+    "Safari",
+    "Service",
+    "Session",
+]
 
 SAFARI_DRIVER = "/usr/bin/safaridriver"
 CHROME = "Chrome"

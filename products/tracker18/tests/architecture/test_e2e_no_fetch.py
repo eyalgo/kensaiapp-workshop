@@ -16,6 +16,7 @@ from __future__ import annotations
 import ast
 import re
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -75,11 +76,54 @@ def _names_a_driver_service(tree: ast.AST) -> bool:
     )
 
 
-def _safari_calls_without_a_service(tree: ast.AST) -> list[ast.Call]:
+@dataclass(frozen=True)
+class SafariConstructor:
+    """The names Selenium's `Safari` constructor is called under, across the harness.
+
+    The harness hands the constructor in, so it is called under the keyword it was handed as
+    (`safari=Safari`) and under the attribute that keyword's value is kept in (`self._safari`),
+    as well as under its own name.
+    """
+
+    names: frozenset[str]
+    attributes: frozenset[str]
+
+    def called_by(self, call: ast.Call) -> bool:
+        func = call.func
+        if isinstance(func, ast.Name):
+            return func.id in self.names
+        return isinstance(func, ast.Attribute) and func.attr in self.attributes
+
+
+def safari_constructor(modules: list[Module]) -> SafariConstructor:
+    """`Safari`, with every keyword it is handed under and every attribute that keyword is kept in."""
+    keywords = {
+        keyword.arg
+        for module in modules
+        for call in _calls(module.tree)
+        for keyword in call.keywords
+        if keyword.arg and isinstance(keyword.value, ast.Name) and keyword.value.id == SAFARI
+    }
+    attributes = {
+        target.attr
+        for module in modules
+        for node in ast.walk(module.tree)
+        if isinstance(node, ast.Assign)
+        and isinstance(node.value, ast.Name)
+        and node.value.id in keywords
+        for target in node.targets
+        if isinstance(target, ast.Attribute)
+    }
+    return SafariConstructor(frozenset({SAFARI, *keywords}), frozenset({SAFARI, *attributes}))
+
+
+def _safari_calls_without_a_service(
+    tree: ast.AST, constructor: SafariConstructor
+) -> list[ast.Call]:
     return [
         call
         for call in _calls(tree)
-        if _last_name(call.func) == SAFARI
+        if constructor.called_by(call)
         and not any(keyword.arg == "service" for keyword in call.keywords)
     ]
 
@@ -100,6 +144,7 @@ def _imports_the_fetcher(node: ast.AST) -> bool:
 def findings(modules: list[Module]) -> list[str]:
     """One finding for each way a module under `tests/e2e/` builds, pulls or fetches."""
     found: list[str] = []
+    constructor = safari_constructor(modules)
     for module in modules:
         place = module.path.as_posix()
         tree = module.tree
@@ -117,7 +162,7 @@ def findings(modules: list[Module]) -> list[str]:
         if not _names_a_driver_service(tree):
             found += [
                 f"{place}:{call.lineno}: starts Safari with no driver path"
-                for call in _safari_calls_without_a_service(tree)
+                for call in _safari_calls_without_a_service(tree, constructor)
             ]
     return found
 
@@ -141,6 +186,7 @@ def fetcher_importers(root: Path) -> list[str]:
 def driver_manager_findings(modules: list[Module]) -> list[str]:
     """One finding for a local Chrome or Firefox driver, or a Safari with no driver path."""
     found: list[str] = []
+    constructor = safari_constructor(modules)
     for module in modules:
         place = module.path.as_posix()
         for call in _calls(module.tree):
@@ -154,7 +200,7 @@ def driver_manager_findings(modules: list[Module]) -> list[str]:
                 found.append(f"{place}:{call.lineno}: builds a local {func.attr} driver")
         found += [
             f"{place}:{call.lineno}: creates Safari with no driver path"
-            for call in _safari_calls_without_a_service(module.tree)
+            for call in _safari_calls_without_a_service(module.tree, constructor)
         ]
     return found
 
