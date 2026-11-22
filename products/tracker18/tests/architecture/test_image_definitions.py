@@ -1,7 +1,7 @@
 """Layer-6 checks on the product's image build definitions: the forbidden steps, the base tags
 and the image-name line.
 
-Checks SRS NFR-11 (the end-to-end run needs a browser driver for each of the four browsers),
+Checks SRS NFR-11 (a driver for each of the three browsers, Chrome, Firefox and Safari),
 acceptance criterion AC-2 (the suite's end-to-end layer), constraint C-8 and constraint C-2. NFDR
 QC-87 is the first check: no step of a build definition turns a signature or certificate check
 off. QC-39 is the second: every `FROM` line names a base by a tag written in the file, and that
