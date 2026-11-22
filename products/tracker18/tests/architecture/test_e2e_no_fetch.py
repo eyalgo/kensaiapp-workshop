@@ -222,6 +222,36 @@ def test_a_planted_safari_call_with_a_driver_path_passes(
     assert planted(end_to_end_walk_of, tmp_path, source) == []
 
 
+SAFARI_DRIVER_PATH_ARGUMENT = "service=self._service(executable_path=SAFARI_DRIVER)"
+
+
+def plant_the_harness_without_safaris_driver_path(root: Path) -> None:
+    """Copy the harness's Selenium adapter and its composition root, with Safari's path dropped."""
+    harness = Path(__file__).resolve().parents[1] / "e2e"
+    target = root / "tests" / "e2e"
+    target.mkdir(parents=True)
+    adapter = (harness / "drivers.py").read_text(encoding="utf-8")
+    assert SAFARI_DRIVER_PATH_ARGUMENT in adapter
+    without_path = adapter.replace(SAFARI_DRIVER_PATH_ARGUMENT, "")
+    (target / "drivers.py").write_text(without_path, encoding="utf-8")
+    root_module = (harness / "conftest.py").read_text(encoding="utf-8")
+    (target / "conftest.py").write_text(root_module, encoding="utf-8")
+
+
+def test_the_harness_with_its_safari_driver_path_dropped_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    plant_the_harness_without_safaris_driver_path(tmp_path)
+    assert findings(end_to_end_walk_of(tmp_path).modules())
+
+
+def test_the_harness_with_its_safari_driver_path_dropped_fails_the_driver_manager_check(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    plant_the_harness_without_safaris_driver_path(tmp_path)
+    assert driver_manager_findings(end_to_end_walk_of(tmp_path).modules())
+
+
 def test_a_planted_import_of_fetch_drivers_fails(tmp_path: Path) -> None:
     target = tmp_path / "tests" / "unit" / "test_planted.py"
     target.parent.mkdir(parents=True)

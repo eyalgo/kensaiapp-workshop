@@ -139,6 +139,26 @@ def test_a_planted_skip_of_safari_off_macos_passes(
     assert planted(end_to_end_walk_of, tmp_path, source) == []
 
 
+@pytest.mark.parametrize(
+    "condition",
+    [
+        pytest.param(
+            'LEG != "Safari" and sys.platform == "darwin"', id="every-leg-but-safari-on-a-mac"
+        ),
+        pytest.param('LEG == "Safari" or sys.platform != "darwin"', id="every-leg-off-a-mac"),
+    ],
+)
+def test_a_planted_skip_that_is_not_safari_off_macos_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path, condition: str
+) -> None:
+    source = (
+        "import sys\nimport pytest\n\n"
+        f'@pytest.mark.skipif({condition}, reason="not wanted")\n'
+        "def test_x():\n    pass\n"
+    )
+    assert planted(end_to_end_walk_of, tmp_path, source)
+
+
 def test_a_planted_skip_naming_safari_but_no_platform_check_fails(
     end_to_end_walk_of: Callable, tmp_path: Path
 ) -> None:

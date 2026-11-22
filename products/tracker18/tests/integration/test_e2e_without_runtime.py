@@ -20,6 +20,8 @@ PRODUCT_ROOT = Path(__file__).resolve().parent.parent.parent
 END_TO_END_FOLDER = PRODUCT_ROOT / "tests" / "e2e"
 SELECTED_LEGS = "chrome or firefox"
 SETTING = "DOCKER_HOST"
+ERROR_HEADING = " ERROR at setup of "
+SUMMARY_HEADING = " short test summary info "
 
 
 @pytest.fixture
@@ -43,15 +45,25 @@ def run_the_legs(pytester: pytest.Pytester) -> pytest.RunResult:
     )
 
 
+def error_of_each_leg(output: str) -> dict[str, str]:
+    """The report of each leg's setup error, by the leg's id, read off the run's output."""
+    reports: dict[str, str] = {}
+    for section in output.split(ERROR_HEADING)[1:]:
+        heading, _, report = section.partition("\n")
+        leg = heading.partition("[")[2].partition("]")[0]
+        reports[leg] = report.split(SUMMARY_HEADING)[0]
+    return reports
+
+
 def test_chrome_and_firefox_each_fail_naming_docker_host_when_nothing_listens(
     pytester: pytest.Pytester, silent_socket: Path
 ) -> None:
     result = run_the_legs(pytester)
-    output = result.stdout.str()
-    assert output.count(f"no container runtime answered at {silent_socket}") >= 2
-    assert output.count(SETTING) >= 2
-    assert "test_the_first_page_opens[chrome]" in output
-    assert "test_the_first_page_opens[firefox]" in output
+    reports = error_of_each_leg(result.stdout.str())
+    assert sorted(reports) == ["chrome", "firefox"]
+    for report in reports.values():
+        assert SETTING in report
+        assert str(silent_socket) in report
 
 
 def test_neither_leg_is_skipped_when_nothing_listens(

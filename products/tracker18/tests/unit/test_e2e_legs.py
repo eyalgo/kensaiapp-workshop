@@ -13,19 +13,12 @@ the container and the way across close however the body ends.
 from __future__ import annotations
 
 import json
-from contextlib import nullcontext
+from collections.abc import Iterator
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from unittest.mock import create_autospec
 
 import pytest
-from tests.e2e.legs import (
-    CHROME,
-    FIREFOX,
-    SAFARI,
-    drive_in_container,
-    drive_safari,
-    legs_for,
-)
 
 from tests.e2e.containers import IMAGE_NAME_MARKER
 from tests.e2e.drivers import Drivers, Session
@@ -34,6 +27,14 @@ from tests.e2e.failures import (
     ImageNotBuilt,
     NoRuntime,
     UnreadableDockerHost,
+)
+from tests.e2e.legs import (
+    CHROME,
+    FIREFOX,
+    SAFARI,
+    drive_in_container,
+    drive_safari,
+    legs_for,
 )
 from tests.e2e.pages import PageReport
 from tests.e2e.releases import ReleaseLines
@@ -231,6 +232,51 @@ def test_a_failing_body_still_closes_the_session_and_removes_the_container() -> 
         raise RuntimeError("the body failed")
     session.close.assert_called_once_with()
     assert deleted(engine)
+
+
+def test_a_container_leg_starts_in_its_steps_order_and_closes_in_the_reverse() -> None:
+    steps: list[str] = []
+    engine = engine_with()
+    answering = engine.request.side_effect
+
+    def request(method: str, path: str, payload: object | None = None) -> Answer:
+        steps.append(f"{method} {path}")
+        return answering(method, path, payload)
+
+    engine.request.side_effect = request
+    engine.ping.side_effect = lambda: steps.append("ping")
+
+    @contextmanager
+    def proxy(tracker_port: int) -> Iterator[int]:
+        steps.append("way across opened")
+        yield PROXY_PORT
+        steps.append("way across closed")
+
+    opened = create_autospec(way_across)
+    opened.side_effect = proxy
+    session = session_of()
+    session.close.side_effect = lambda: steps.append("session closed")
+    drivers = drivers_starting(session)
+    drivers.remote.side_effect = lambda **options: steps.append("remote") or session
+    releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
+    releases.record.side_effect = lambda browser, version: steps.append("release recorded")
+
+    with driven(engine=engine, drivers=drivers, releases=releases, opened=opened):
+        steps.append("body")
+    assert steps == [
+        "ping",
+        "GET /images/json",
+        "way across opened",
+        "POST /containers/create",
+        f"POST /containers/{CONTAINER_ID}/start",
+        f"GET /containers/{CONTAINER_ID}/json",
+        "remote",
+        "release recorded",
+        "body",
+        "session closed",
+        f"DELETE /containers/{CONTAINER_ID}?force=true",
+        "way across closed",
+    ]
 
 
 def test_the_session_closes_when_the_body_ends_normally() -> None:

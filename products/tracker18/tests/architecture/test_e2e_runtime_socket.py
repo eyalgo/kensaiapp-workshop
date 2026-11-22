@@ -111,6 +111,7 @@ PLANTED_FORMS = [
     pytest.param('SOCKET = "/tmp/other.sock"\n', id="another-socket"),
     pytest.param('SOCKET = "unix:///tmp/x.sock"\n', id="unix-address"),
     pytest.param('ADDRESS = "unix:///var/run/docker.sock"\n', id="unix-address-of-the-default"),
+    pytest.param('path = "/x"\nADDRESS = f"unix://{path}"\n', id="unix-address-as-an-f-string"),
     pytest.param('import os\nos.environ.get("DOCKER_CONTEXT")\n', id="docker-context"),
     pytest.param('import os\nos.environ.get("DOCKER_CONFIG")\n', id="docker-config"),
     pytest.param('import os\nos.environ.get("CONTAINER_HOST")\n', id="container-host"),
