@@ -18,6 +18,7 @@ import json
 import socket
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from tests.e2e.failures import NoRuntime, UnreadableDockerHost
 
@@ -48,7 +49,7 @@ class Answer:
     status: int
     body: bytes
 
-    def json(self) -> object:
+    def json(self) -> Any:
         return json.loads(self.body)
 
 
