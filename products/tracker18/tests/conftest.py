@@ -1,5 +1,5 @@
-"""Four duties for every test run: the launch condition, the collection rule, the source walk and
-the ``pytester`` plugin.
+"""Five duties for every test run: the launch condition, the collection rule, the source walk, the
+end-to-end walk and the ``pytester`` plugin.
 
 The import path is not set here. pytest takes it from ``pyproject.toml``, which puts the product
 root on it, so a test imports its subject by module name from either place the suite starts. The
@@ -28,6 +28,12 @@ under ``.behave/`` and skips only ``.behave/.venv/`` and any ``__pycache__`` fol
 name, so a module in a folder there named ``tests`` is read. It fails when an entry by that name
 exists and it reads nothing, a link whose target is gone included, and reads nothing when the root
 holds no such entry.
+
+The end-to-end walk is the ``end_to_end_walk_of`` fixture: it reads every module under the root's
+``tests/e2e/`` as a syntax tree, skips any ``__pycache__`` folder by exact name, and fails when it
+reads none, a missing folder included. The four layer-6 walks over the end-to-end harness share it
+(docs/nfdr.md § 9), and each takes a root so a planted case reads a copy in its own temporary
+folder.
 
 The ``pytester`` plugin is pytest's own, which it ships turned off. It is turned on here, because
 pytest refuses ``pytest_plugins`` in a conftest below this one, and the tests of the end-to-end
@@ -166,6 +172,9 @@ class SourceWalk:
             yield Module(relative, part, ast.parse(path.read_text(encoding="utf-8")))
 
 
+_END_TO_END_FOLDER = Path("tests") / "e2e"
+_END_TO_END_PART = "e2e"
+
 _BEHAVE_FOLDER = ".behave"
 _BEHAVE_ENVIRONMENT = ".venv"
 
@@ -208,6 +217,40 @@ def walk_of() -> Callable[[Path | None], SourceWalk]:
 
     def build(root: Path | None = None) -> SourceWalk:
         return SourceWalk(root or TESTS_DIRECTORY.parent)
+
+    return build
+
+
+class EndToEndWalk:
+    """Every Python module under a root's ``tests/e2e/``, except the compiled-file folders.
+
+    ``root`` is a product root. A module's path runs from that root, and its part is ``e2e``. The
+    walk fails when the folder holds no module, or does not exist, so a wrong root cannot pass.
+    """
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+
+    def modules(self) -> list[Module]:
+        found = list(self._all())
+        assert found, f"no module to walk in {_END_TO_END_FOLDER} under {self.root}"
+        return found
+
+    def _all(self) -> Iterator[Module]:
+        folder = self.root / _END_TO_END_FOLDER
+        for path in sorted(folder.rglob("*.py")):
+            if _SKIPPED_AT_ANY_DEPTH in path.relative_to(folder).parts:
+                continue
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            yield Module(path.relative_to(self.root), _END_TO_END_PART, tree)
+
+
+@pytest.fixture
+def end_to_end_walk_of() -> Callable[[Path | None], EndToEndWalk]:
+    """Build an end-to-end walk over a root; with none given, over the product itself."""
+
+    def build(root: Path | None = None) -> EndToEndWalk:
+        return EndToEndWalk(root or TESTS_DIRECTORY.parent)
 
     return build
 
