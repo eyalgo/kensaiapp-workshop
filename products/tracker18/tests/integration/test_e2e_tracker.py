@@ -18,10 +18,10 @@ import sys
 from pathlib import Path
 
 import pytest
-from tests.e2e.tracker import running_tracker
 
 import main
 from tests.e2e.failures import TrackerDidNotStart
+from tests.e2e.tracker import running_tracker
 
 PRODUCT_ROOT = Path(main.__file__).resolve().parent
 OPERATORS_PORT = 8018

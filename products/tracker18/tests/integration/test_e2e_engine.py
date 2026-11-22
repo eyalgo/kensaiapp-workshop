@@ -25,9 +25,9 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
-from tests.e2e.runtime import Answer, Engine
 
 from tests.e2e.failures import NoRuntime
+from tests.e2e.runtime import Answer, Engine
 
 SHORT_BOUND_SECONDS = 0.3
 SERVE_POLL_SECONDS = 0.05
