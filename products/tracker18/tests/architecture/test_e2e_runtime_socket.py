@@ -12,10 +12,13 @@ plants a copy under a temporary directory to show the walk can fail.
 
 from __future__ import annotations
 
+import ast
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+
+from tests.conftest import Module
 
 DEFAULT_SOCKET = "/var/run/docker.sock"
 SOCKET_SUFFIX = ".sock"
@@ -26,12 +29,71 @@ PODMAN = "podman"
 DOCKER = "docker"
 
 
-def findings(*arguments):
-    raise NotImplementedError
+# <walk>
+def _strings(tree: ast.Module) -> list[tuple[int, str]]:
+    return [
+        (node.lineno, node.value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    ]
 
 
-def docker_start_findings(*arguments):
-    raise NotImplementedError
+def _names(tree: ast.Module) -> list[tuple[int, str]]:
+    names: list[tuple[int, str]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            names.append((node.lineno, node.id))
+        elif isinstance(node, ast.Attribute):
+            names.append((node.lineno, node.attr))
+    return names
+
+
+def _first_word(text: str) -> str:
+    words = text.split(None, 1)
+    return words[0] if words else ""
+
+
+def _string_findings(text: str) -> list[str]:
+    found: list[str] = []
+    if text.endswith(SOCKET_SUFFIX) and text != DEFAULT_SOCKET:
+        found.append(f"names the socket {text!r}, which is not the default {DEFAULT_SOCKET}")
+    if text.startswith(UNIX_PREFIX) and text != UNIX_PREFIX:
+        found.append(f"writes the address {text!r}")
+    if text in CLIENT_SETTINGS_NAMES:
+        found.append(f"names the setting {text}")
+    if any(piece in CLIENT_FILE_NAMES for piece in text.split("/")):
+        found.append(f"names a runtime client's file in {text!r}")
+    if _first_word(text) == PODMAN:
+        found.append("starts podman")
+    return found
+
+
+def findings(modules: list[Module]) -> list[str]:
+    """One finding for each way a module under `tests/e2e/` leaves the one socket."""
+    found: list[str] = []
+    for module in modules:
+        place = module.path.as_posix()
+        for line, text in _strings(module.tree):
+            found += [f"{place}:{line}: {why}" for why in _string_findings(text)]
+        found += [
+            f"{place}:{line}: names {name}"
+            for line, name in _names(module.tree)
+            if name in CLIENT_SETTINGS_NAMES
+        ]
+    return found
+
+
+def docker_start_findings(modules: list[Module]) -> list[str]:
+    """One finding for each string whose first word is `docker`: a start of the docker client."""
+    return [
+        f"{module.path.as_posix()}:{line}: starts docker"
+        for module in modules
+        for line, text in _strings(module.tree)
+        if _first_word(text) == DOCKER
+    ]
+
+
+# </walk>
 
 
 def planted(end_to_end_walk_of: Callable, root: Path, source: str) -> list[str]:
