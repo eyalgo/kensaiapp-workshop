@@ -12,9 +12,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from tests.e2e.runtime import DEFAULT_SOCKET, socket_path
 
 from tests.e2e.failures import UnreadableDockerHost
+from tests.e2e.runtime import DEFAULT_SOCKET, socket_path
 
 PODMAN_SOCKET = "/run/user/1000/podman/podman.sock"
 
