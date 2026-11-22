@@ -45,7 +45,17 @@ sentences still say the folder holds no test or that the card leaves its run out
   page there; whether a leg catches a `motion.js` parse error is still not measured, because no test
   yet relies on the script.
 - **If a document has to be written:** none. The fold is `product-architecture`'s.
-- **Answer:**
+- **Answer:** Confirmed with addition. Replace the sentence with the draft, and add three things.
+  (1) Say what was measured: on 2026-11-22, on the owner's Mac, the card's whole `Test command:` run
+  through the gate tool's empty home passed the Chrome and Firefox legs of
+  `test_the_first_page_opens`, so those two legs do run green there. Write it as a dated
+  measurement, as § 9 already writes the 2026-11-20 socket reading, and cite no change folder.
+  (2) Safari's leg under the gate is still not measured, because its session did not start
+  (remote automation is off). (3) The reason a parse error is not yet measured is stronger than
+  the draft says: `web/surface/` holds no `motion.js` yet, and QC-84's departing-mark test, the one
+  test this bullet says would catch it, is not written yet. The smoke test opens the first page and
+  reads the release, and relies on no script. The reasoning is
+  `products/tracker18/docs/trail/architecture/self_answer-31.md` § 3.1 (stand-in answer, not the owner's)
 
 ### 3.2 § 9's *Layer 5 reads the machine in two ways* bullet says no gated run has been measured
 - **Raised by:** PM — 2026-11-22
@@ -60,7 +70,15 @@ sentences still say the folder holds no test or that the card leaves its run out
   turned on. The draft for the fold: name that run as the first measurement under the gate, Safari's
   leg still waiting on its setting.
 - **If a document has to be written:** none.
-- **Answer:**
+- **Answer:** Confirmed with addition. Replace the sentence with the draft, and write the
+  measurement whole: on 2026-11-22, on the owner's Mac, the card's whole `Test command:` run through
+  the gate tool ran the end-to-end layer; the Chrome and Firefox legs passed and printed
+  `Chrome release: 158.0.8127.36` and `Firefox release: 160.0.1`; Safari's leg failed and did not
+  skip, because Safari's remote automation is not turned on, so the run exited 1 on that leg alone.
+  Cite no change folder. Do not say which socket answered: the run did not record whether
+  `DOCKER_HOST` was set, so the sentence before it, the 2026-11-20 reading of
+  `/var/run/docker.sock`, stays as it stands, and so does the Linux sentence after it. The reasoning
+  is `products/tracker18/docs/trail/architecture/self_answer-31.md` § 3.2 (stand-in answer, not the owner's)
 
 ### 3.3 § 10's opening says the card leaves the `pytest tests/e2e/` run out
 - **Raised by:** PM — 2026-11-22
@@ -74,7 +92,15 @@ sentences still say the folder holds no test or that the card leaves its run out
   a row whose command is `pytest tests/e2e/`." The draft for the fold: the card runs `pytest tests/e2e/`
   now, and a row whose command is `pytest tests/e2e/` is gated only as far as its layer-5 test exists.
 - **If a document has to be written:** none.
-- **Answer:**
+- **Answer:** Confirmed with addition. Replace the two sentences with the draft, and drop the old
+  reason (a run that collects nothing fails every seal), which no longer applies. Add two things.
+  (1) QC-80's row is the one `pytest tests/e2e/` row the card's run must not gate: its timing test
+  is kept out of that run (QC-80), and its row's *Gated at* already says
+  `development-implementation`. Say so in the opening, so the draft's general rule does not read as
+  covering it. (2) "In each of the end-to-end layer's browsers" means each browser the machine can
+  drive: Chrome and Firefox wherever a container runtime answers, and Safari on a Mac only, as
+  QC-82's walk already allows. The reasoning is
+  `products/tracker18/docs/trail/architecture/self_answer-31.md` § 3.3 (stand-in answer, not the owner's)
 
 ### 3.4 QC-80's *verified by* says the change that writes the timing test is the first to put a test in `tests/e2e/`
 - **Raised by:** PM — 2026-11-22
@@ -88,6 +114,9 @@ sentences still say the folder holds no test or that the card leaves its run out
   the fold: the exclusion lands in the change that writes the timing test, because the card's
   end-to-end run, already in the card, would otherwise run the measurement at that change's seal.
 - **If a document has to be written:** none.
-- **Answer:**
+- **Answer:** Confirmed. Replace the clause with the draft, and drop the pointer to § 10's opening,
+  which item 3.3 rewrites. The rule, its "never after it" and its check at `development-design`'s
+  review of that change stay as they stand. The reasoning is
+  `products/tracker18/docs/trail/architecture/self_answer-31.md` § 3.4 (stand-in answer, not the owner's)
 
 **How it closes.** `product-architecture` folds them on its next run like any other item here.
