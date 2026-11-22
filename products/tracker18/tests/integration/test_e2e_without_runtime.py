@@ -59,6 +59,6 @@ def test_neither_leg_is_skipped_when_nothing_listens(
 ) -> None:
     result = run_the_legs(pytester)
     outcomes = result.parseoutcomes()
-    assert outcomes.get("error") == 2
+    assert outcomes.get("errors") == 2
     assert "skipped" not in outcomes
     assert "passed" not in outcomes
