@@ -43,7 +43,7 @@ class _Proxy(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
 
     def __init__(self, tracker_port: int) -> None:
-        self.origin = f"http://{LOOPBACK}:{tracker_port}".encode("ascii")
+        self.origin = f"http://127.0.0.1:{tracker_port}".encode("ascii")
         self.tracker_address = (LOOPBACK, tracker_port)
         self.open_sockets: set[socket.socket] = set()
         self.guard = threading.Lock()

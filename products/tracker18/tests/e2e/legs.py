@@ -94,7 +94,7 @@ class DrivenBrowser:
 
     def open(self, path: str) -> None:
         """Open the run's tracker at the path, at its own loopback address."""
-        self._opened = f"http://{LOOPBACK}:{self._tracker_port}{path}"
+        self._opened = f"http://127.0.0.1:{self._tracker_port}{path}"
         self._session.open(self._opened)
 
     def page_opened(self) -> bool:
