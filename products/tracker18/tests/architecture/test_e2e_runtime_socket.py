@@ -1,0 +1,99 @@
+"""Layer-6 walk that holds the end-to-end harness to one container runtime socket.
+
+Checks SRS NFR-11 (the end-to-end run drives each of the three browsers) and acceptance criterion
+AC-2 (the suite's end-to-end layer). NFDR QC-88 is the rule: the run reaches the container runtime
+through the socket `DOCKER_HOST` names or the default one, and never through the home folder or a
+runtime client's own settings. So no module under `tests/e2e/` names a socket path other than the
+default, writes a `unix://` address with anything after it, names a runtime client's context,
+configuration or settings file, or starts `podman`; and a separate check keeps it from starting
+`docker`. The walk reads every module as a syntax tree through the shared reader, and each case
+plants a copy under a temporary directory to show the walk can fail.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+DEFAULT_SOCKET = "/var/run/docker.sock"
+SOCKET_SUFFIX = ".sock"
+UNIX_PREFIX = "unix://"
+CLIENT_SETTINGS_NAMES = ("DOCKER_CONTEXT", "DOCKER_CONFIG", "CONTAINER_HOST")
+CLIENT_FILE_NAMES = (".docker", "config.json", "containers.conf")
+PODMAN = "podman"
+DOCKER = "docker"
+
+
+def findings(*arguments):
+    raise NotImplementedError
+
+
+def docker_start_findings(*arguments):
+    raise NotImplementedError
+
+
+def planted(end_to_end_walk_of: Callable, root: Path, source: str) -> list[str]:
+    target = root / "tests" / "e2e" / "planted.py"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(source, encoding="utf-8")
+    return findings(end_to_end_walk_of(root).modules())
+
+
+def test_the_harness_as_it_stands_passes(end_to_end_walk_of: Callable) -> None:
+    assert findings(end_to_end_walk_of().modules()) == []
+
+
+PLANTED_FORMS = [
+    pytest.param('SOCKET = "/tmp/other.sock"\n', id="another-socket"),
+    pytest.param('SOCKET = "unix:///tmp/x.sock"\n', id="unix-address"),
+    pytest.param('ADDRESS = "unix:///var/run/docker.sock"\n', id="unix-address-of-the-default"),
+    pytest.param('import os\nos.environ.get("DOCKER_CONTEXT")\n', id="docker-context"),
+    pytest.param('import os\nos.environ.get("DOCKER_CONFIG")\n', id="docker-config"),
+    pytest.param('import os\nos.environ.get("CONTAINER_HOST")\n', id="container-host"),
+    pytest.param("DOCKER_CONTEXT = 1\n", id="a-name-docker-context"),
+    pytest.param('FOLDER = ".docker"\n', id="the-docker-folder"),
+    pytest.param('FILE = "config.json"\n', id="the-config-file"),
+    pytest.param('FILE = "containers.conf"\n', id="the-containers-file"),
+    pytest.param('FILE = "/somewhere/.docker/config.json"\n', id="a-path-through-the-folder"),
+    pytest.param('COMMAND = ["podman", "ps"]\n', id="a-start-of-podman"),
+    pytest.param('COMMAND = "podman ps"\n', id="a-command-line-of-podman"),
+]
+
+
+@pytest.mark.parametrize("source", PLANTED_FORMS)
+def test_each_of_these_planted_forms_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path, source: str
+) -> None:
+    assert planted(end_to_end_walk_of, tmp_path, source)
+
+
+def test_a_planted_default_socket_passes(end_to_end_walk_of: Callable, tmp_path: Path) -> None:
+    source = 'DEFAULT = "/var/run/docker.sock"\nPREFIX = "unix://"\nNAME = "DOCKER_HOST"\n'
+    assert planted(end_to_end_walk_of, tmp_path, source) == []
+
+
+def test_a_message_that_only_names_the_form_passes(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = 'MESSAGE = "Set it with or without unix:// before it."\n'
+    assert planted(end_to_end_walk_of, tmp_path, source) == []
+
+
+def test_the_harness_starts_no_docker_client(end_to_end_walk_of: Callable) -> None:
+    assert docker_start_findings(end_to_end_walk_of().modules()) == []
+
+
+def test_a_planted_start_of_docker_fails_in_its_own_test_function(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = 'COMMAND = ["docker", "ps"]\n'
+    assert planted(end_to_end_walk_of, tmp_path, source) == []
+    assert docker_start_findings(end_to_end_walk_of(tmp_path).modules())
+
+
+def test_a_folder_with_no_module_fails(end_to_end_walk_of: Callable, tmp_path: Path) -> None:
+    (tmp_path / "tests" / "e2e").mkdir(parents=True)
+    with pytest.raises(AssertionError):
+        findings(end_to_end_walk_of(tmp_path).modules())
