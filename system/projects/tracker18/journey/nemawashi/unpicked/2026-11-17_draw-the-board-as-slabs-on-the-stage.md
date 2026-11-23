@@ -15,6 +15,8 @@ slabs, the depth), and the first bar's Key Use Case 3 up to the move, which is t
 
 Divergence from the proposal (PM, shukuba-refine of `tracker18 · tobiishi · 2026-11-20_browser-images`, 2026-11-21): `speed-bar` now says both measurements run by hand at implementation and that the card's end-to-end run leaves the 1,000-slab test out, in the change that writes it, because the NFDR at version 20 keeps both speed bars out of every gate the card runs (QC-48, QC-80).
 
+Divergence from the route (PM, shukuba-refine of `tracker18 · tobiishi · 2026-11-23_carried-e2e-through-browsers`, 2026-11-23): `board-markup` now names the task link's words for its place on the board, which CONTENT states and the product does not yet use, and the carried end-to-end test that checks the old words. That change handed both on to the slice that builds the board, and no line on this seed carried them.
+
 ## Source
 
 Cut from `products/tracker18/docs/SDD.md` § 6 slice `first-board` (*Behaviour*: the lanes, slabs, Tab
@@ -27,7 +29,7 @@ tracker17's by `tracker18 · nemawashi · 2026-11-17_carry-tracker17-and-run-it-
 
 ## Stations — dynamic checklist
 
-- [ ] board-markup — lanes and slabs from the tracker's own tasks, in the board's sort, each slab carrying its fields at rest
+- [ ] board-markup — lanes and slabs from the tracker's own tasks, in the board's sort, each slab carrying its fields at rest; each task's link named `{title}, number {position} on the board` (`products/tracker18/docs/CONTENT.md` the row *A task's place on the board*, and § *Accessibility of text*), in place of tracker17's `, number {position} on the task list` (`products/tracker18/web/pages.py` line 1215), with the carried end-to-end test `test_browser_task_markup_title_is_literal_on_task_and_project` (`products/tracker18/tests/e2e/test_tasks.py` line 105), which expects the old ending, changed to the new one and its other checks kept
 - [ ] stage-and-slabs-style — the stage, depth and thickness by priority, focus rising flat to the reader, narrow layout and 400% zoom
 - [ ] motion-script — `motion.js`: pointer turn and tip within DESIGN's angles, the entrance and its skip at the first input, reduced motion off every pointer-driven effect
 - [ ] speed-bar — `python3 tests/timed_run.py` exits 0; the 1,000-task e2e test in each browser finds load within one second, both run by hand at `development-implementation` on the owner's machine, and the project card's end-to-end run does not collect that test, left out in the change that writes it (NFDR QC-48, QC-80)
