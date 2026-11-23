@@ -2,8 +2,8 @@
 
 **Status:** Settled
 **Owner:** CDO
-**Version:** 3 — tracker18 supports three browsers, Chrome, Firefox and, on a Mac, Safari, and no longer supports Edge (UX-U1, UX-I13, § 9, § 10, RN-11, RN-15), from PRD version 4 and the owner's answer (`products/tracker18/docs/trail/uxd/cycle-2.md` § 3.1). At 2: the owner's six answers folded in (`products/tracker18/docs/trail/uxd/cycle-1.md`): the carry of tracker17's UXD is pinned at version 12, and a later version reaches tracker18 only when this document says so; the Design Read and the dials are confirmed; the board is confirmed, and its keyboard and reading order is the board's sort across all four lanes (UX-S4, UX-F5, UX-I6); the six towers are confirmed, three of them take no state colour, and their heights scale to the largest count (UX-F6, UX-S5); the unreadable-data page carries no display controls, and a drifting background there holds still (UX-F11, UX-S9); the display controls come last in the page's own order and are never fixed over content or a focused control, at any zoom (UX-I14). At 1: first authoring, from PRD version 3. It carries tracker17's experience by pinned reference to tracker17's UXD at version 12, and states what tracker18's surface changes and adds: the board of lanes, the motion, the pause control, the two themes and the accessibility bar that motion and depth bring.
-**Inputs read:** PRD Settled (version 4) · PRD trail cycles 1–4 (answered rounds, no Status line) · UXD trail cycles 1–2 and self-answer reports 1–2 (answered rounds, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · SRS Settled (version 4) (a sibling; read for collisions, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · visual_restrictions Settled (version 2) · voice_restrictions Settled (version 2) · tracker17 PRD Settled (version 9; pinned by the PRD) · tracker17 UXD Settled (version 12) · tracker18 design system no Status line (reference material)
+**Version:** 4 — the lines the end-to-end run prints to the person who runs it become a state, UX-S12, with three forms: a browser that cannot start, the run's own tracker that cannot start, and the line naming the release each started browser ran. It is a state and not a screen, and § 10 says so (UX-S12, § 10, § 11, RN-16), from a stand-in's answer, not the owner's (`products/tracker18/docs/trail/uxd/cycle-3.md` § 2.1). PRD version 5 folded in: the automated checks run in Chrome, Firefox and headless WebKit, and none in the released Safari, so RN-11 takes the PRD's new reason for UX-I13's rule, and UX-S1's prerequisites name what the tests need for each browser they drive (UX-S1, RN-11, RN-17). At 3: tracker18 supports three browsers, Chrome, Firefox and, on a Mac, Safari, and no longer supports Edge (UX-U1, UX-I13, § 9, § 10, RN-11, RN-15), from PRD version 4 and the owner's answer (`products/tracker18/docs/trail/uxd/cycle-2.md` § 3.1). At 2: the owner's six answers folded in (`products/tracker18/docs/trail/uxd/cycle-1.md`): the carry of tracker17's UXD is pinned at version 12, and a later version reaches tracker18 only when this document says so; the Design Read and the dials are confirmed; the board is confirmed, and its keyboard and reading order is the board's sort across all four lanes (UX-S4, UX-F5, UX-I6); the six towers are confirmed, three of them take no state colour, and their heights scale to the largest count (UX-F6, UX-S5); the unreadable-data page carries no display controls, and a drifting background there holds still (UX-F11, UX-S9); the display controls come last in the page's own order and are never fixed over content or a focused control, at any zoom (UX-I14). At 1: first authoring, from PRD version 3. It carries tracker17's experience by pinned reference to tracker17's UXD at version 12, and states what tracker18's surface changes and adds: the board of lanes, the motion, the pause control, the two themes and the accessibility bar that motion and depth bring.
+**Inputs read:** PRD Settled (version 5) · PRD trail cycles 1–5 (answered rounds, no Status line) · UXD trail cycles 1–3 and self-answer reports 1–3 (answered rounds, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · SRS Settled (version 5) (a sibling; read for collisions, not a source) · CONTENT Settled (version 3) (downstream; read for the item it raised, not a source) · tracker18 doctrine no Status line (stamped, unfilled) · visual_restrictions Settled (version 2) · voice_restrictions Settled (version 2) · tracker17 PRD Settled (version 9; pinned by the PRD) · tracker17 UXD Settled (version 12) · tracker18 design system no Status line (reference material)
 
 > The UXD is the experience source of truth: the experience-level **what**, derived from the
 > settled PRD, authored concurrent with the SRS, and consumed cold by the SDD (so
@@ -22,8 +22,9 @@ section). Paths are written from the instance root.
 
 **How to read the markers.** An entry marked *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md`
 § 2.n)* states a call the PRD does not make. The CDO drafted it, and the owner confirmed it in the
-answered round kept at that path. The Review Note named beside a marker says why this document reads
-as it does.
+answered round kept at that path. An entry marked *(stand-in answer, not the owner's: <path> § 2.n)*
+states a call a stand-in answered in the owner's seat, in the round kept at that path. The owner has
+not confirmed it. The Review Note named beside a marker says why this document reads as it does.
 
 ---
 
@@ -72,7 +73,7 @@ document says so. *(confirmed: `products/tracker18/docs/trail/uxd/cycle-1.md` §
 | § 10 Out of Scope, § 11 Traceability | — | — | both | — |
 | UXD Review Notes | — | — | — | tracker17's notes stay tracker17's; carried entries cite them |
 
-New entries this document adds: UX-F12, UX-F13, UX-S11, UX-I10 to UX-I15, and UX-A8 to UX-A13.
+New entries this document adds: UX-F12, UX-F13, UX-S11, UX-S12, UX-I10 to UX-I15, and UX-A8 to UX-A13.
 
 ## 1. Design Read
 
@@ -316,12 +317,13 @@ as in tracker17 (§ 10).
 ## 6. Screen Inventory & States
 
 "Loading" on every page is the same state, and UX-I8 owns it. Every page also carries the two display
-controls (UX-S11), except UX-S9. Each cell below says where tracker18 departs from or adds to
+controls (UX-S11), except UX-S9. UX-S12 is not a page of the tracker: it is the lines a test run
+prints, so it carries neither. Each cell below says where tracker18 departs from or adds to
 tracker17's row of the same ID (`products/tracker17/docs/UXD.md` § 6, at version 12).
 
 | ID | Screen | Empty | Loading | Error | Success |
 |---|---|---|---|---|---|
-| UX-S1 | **Setup instructions** *(restated)* — the written document a reader arrives at. Its sections, in order: what tracker18 is and why it exists: tracker17's task tracker with a new surface, built to show what Claude design can do (PRD § Purpose) · prerequisites, including the one-time network connection setup needs and what the tests need in each browser · the commands that take a fresh copy to the tracker in the browser · what the start prints, and the address to open · where the saved data is kept, and that it also keeps the theme and the pause setting · starting the tracker again · setting the saved data aside to start fresh, which also resets the theme and the pause · running tracker17 beside it, at its own address, to compare the two. | n/a — a written document has no empty state. | n/a — a static document. | n/a in the document itself, as tracker17's UX-S1. | The reader can follow it top to bottom with no section skipped. The one optional section, running tracker17 beside it, is last and says it is optional. |
+| UX-S1 | **Setup instructions** *(restated)* — the written document a reader arrives at. Its sections, in order: what tracker18 is and why it exists: tracker17's task tracker with a new surface, built to show what Claude design can do (PRD § Purpose) · prerequisites, including the one-time network connection setup needs and what the tests need for each browser they drive: Chrome, Firefox and headless WebKit (RN-17) · the commands that take a fresh copy to the tracker in the browser · what the start prints, and the address to open · where the saved data is kept, and that it also keeps the theme and the pause setting · starting the tracker again · setting the saved data aside to start fresh, which also resets the theme and the pause · running tracker17 beside it, at its own address, to compare the two. | n/a — a written document has no empty state. | n/a — a static document. | n/a in the document itself, as tracker17's UX-S1. | The reader can follow it top to bottom with no section skipped. The one optional section, running tracker17 beside it, is last and says it is optional. |
 | UX-S2 | **Start command** *(carried with additions)* | As tracker17. | As tracker17. | As tracker17. A tracker17 that is already running is not an error, because tracker18's address and saved data are its own. | tracker18's own address, and its saved data's location. |
 | UX-S3 | **Projects** (home) *(carried with additions)* | As tracker17: no projects, an invitation to a first one, and the create form in view. | UX-I8. The page's entrance ends at the first input (UX-I11). | As tracker17. | As tracker17. |
 | UX-S4 | **Project — Tasks** *(carried with additions)* — the board (§ 4) in place of tracker17's list. Each slab carries what tracker17's row carries: the title as a link to the task, the status word, the priority word, the assignee or "unassigned", the labels, the due date with "Overdue" beside it when it applies, and every move allowed from the status. A slab's thickness shows its priority, and a closed slab sits lower and fainter, each beside its word (UX-A4). The keyboard and assistive technology take the slabs in the board's sort across all four lanes, as tracker17's list orders the same tasks, and the lanes add no Tab stop (UX-I6). A focused slab rises toward the reader and turns flat to them (UX-A8). | Two states, as tracker17. **No tasks yet:** in place of the board, the page says the project has no tasks and invites a first one, with the add-task form in view. **No match:** in place of the board, the page says the filter matched nothing, names the filter as the reason, and shows Clear. Within a board that has tasks, an **empty lane** says in words that it has none, or that the status filter hides it (UX-F5). | UX-I8. The board's entrance ends at the first input, and as a whole within five seconds (UX-I10, UX-I11). | As tracker17. A refusal that tracker17 places beside a row's status sits beside the slab's status word. A refusal that tracker17 places above the results sits above the board. A refused or failed move does not travel (UX-F4). | The board as filtered and sorted, with the match count and each lane's count. After a move, the slab travels (UX-F4). After any action, UX-I4's confirmation line. |
@@ -332,6 +334,7 @@ tracker17's row of the same ID (`products/tracker17/docs/UXD.md` § 6, at versio
 | UX-S9 | **Saved data can't be read** *(carried with additions)* — replaces every page. It carries no motion that runs past five seconds, and neither display control (UX-F11). Its theme follows the machine's light or dark setting. A drifting background, if `DESIGN.md` puts one here, holds still (UX-F11). | As tracker17. | UX-I8. | As tracker17: the page is itself the error state. | As tracker17. |
 | UX-S10 | **Not found** *(carried)* | As tracker17. | UX-I8. | As tracker17. | As tracker17. |
 | UX-S11 | **Display controls** *(new)* — the pause control and the theme control, together, on every page but UX-S9 (UX-I14). Each says in words what is in effect now: motion playing or paused; the theme shown, and whether it follows the machine or was picked. | n/a — there is always a motion setting and a theme in effect. | Both choices are in effect from the page's first frame. No long motion plays while paused, and no other theme shows before a picked one (UX-I14). | A save that fails shows UX-I5's message, and the choice stays as it was. | The new choice is in effect on the page, and the control says so in words. |
+| UX-S12 | **The end-to-end run's lines** *(new)* — the lines the end-to-end test run prints to the person who runs it, most often the reader (UX-U2) checking the Works bar. It is a state, not a screen of the tracker (§ 10). It has three forms: a browser that cannot start · the run's own tracker that cannot start · the release line of each browser that started. It covers those lines only, never the words the container runtime, the browser, the test framework or the tracker print around them. What the tests need before the run is UX-S1's prerequisites. *(stand-in answer, not the owner's: `products/tracker18/docs/trail/uxd/cycle-3.md` § 2.1; why, RN-16)* | A browser that did not start gets no release line. Its failure line stands in its place. | n/a — these are lines a finished run or a failed start prints, not a view that loads. | Two forms, each naming what failed and the one step that clears it. **A browser that cannot start:** one line per browser, so a run where several fail prints one for each. **The run's own tracker that cannot start:** one line, met at the same moment as a browser's, before any test can run. | One release line per browser that started, naming the release the run drove, and never saying that release is current. A run on an image built before a vendor's newer release names the older release, which is how the reader learns to rebuild. WebKit's line names its build and the library that drove it, because headless WebKit stands in for the released Safari (PRD § Success Metrics). |
 
 ## 7. Interaction Patterns
 
@@ -563,7 +566,9 @@ What this UXD itself does not design:
 
 - **Key Use Case 2, reading the code and following one feature to its code and tests.** It happens in
   the code and the documents, not in the tracker's interface. The same holds for the tests
-  themselves (PRD § Core Features, "Tested throughout"), which no screen shows.
+  themselves (PRD § Core Features, "Tested throughout"), which no screen shows. The lines the
+  end-to-end run prints to the person who runs it are a state, UX-S12, and not a screen of the
+  tracker, so this stays true.
 - **Undo, app-specific keyboard shortcuts, and filter or sort choices remembered between sittings**,
   as tracker17's § 10 says.
 - **Sound.** The PRD names depth, 3D, motion and effects, and no sound (PRD § Goals).
@@ -585,7 +590,7 @@ pins (§ 0). Carried entries trace as tracker17's UXD § 11 traces them.
 | UX-F11 | § UX Notes, first item; § Core Features, "A control that pauses motion", "Two themes"; § Data & Privacy |
 | UX-F12 | § Core Features, "A control that pauses motion"; § Data & Privacy |
 | UX-F13 | § Core Features, "Two themes"; § Data & Privacy |
-| UX-S1 | § Purpose; § Scope (In); § Data & Privacy |
+| UX-S1 | § Purpose; § Scope (In); § Data & Privacy; § Success Metrics, the three-browser paragraph |
 | UX-S2 | § Key Use Cases 1; § Data & Privacy |
 | UX-S3, UX-S8, UX-S10 | § UX Notes, first item; tracker17's UXD § 11, the same IDs |
 | UX-S4, UX-S7 | § Key Use Cases 3, 4; § UX Notes, "What must stay effortless", "Every state is also a word"; § Core Features, "The tracker18 design surface" |
@@ -593,6 +598,7 @@ pins (§ 0). Carried entries trace as tracker17's UXD § 11 traces them.
 | UX-S6 | § Key Use Cases 3, 5; § Core Features, "A control that pauses motion" |
 | UX-S9 | § UX Notes, first item; § Data & Privacy |
 | UX-S11 | § Core Features, "A control that pauses motion", "Two themes" |
+| UX-S12 | § Success Metrics, Works, and the three-browser paragraph; § Core Features, "Tested throughout" |
 | UX-I1 | § UX Notes, "The design source and tracker17's rules", "What must stay effortless" |
 | UX-I2 to UX-I5, UX-I7 | § UX Notes, first item; tracker17's UXD § 11, the same IDs |
 | UX-I6 | § UX Notes, first item, "every action usable from the keyboard"; § UX Notes, "What must stay effortless"; tracker17's UXD § 11, the same ID |
@@ -703,10 +709,13 @@ pins (§ 0). Carried entries trace as tracker17's UXD § 11 traces them.
   under the pause, which no one asked for. *(re: UX-I10; PRD source: § Core Features, "A control
   that pauses motion")*
 - **RN-11:** *(added)* A browser that cannot draw a move shows it as reduced motion does —
-  *because* every automated check must pass in all three supported browsers (PRD § Success Metrics).
-  Reduced motion is already a full design in which every function works. *(re: UX-I13; PRD source:
-  § Success Metrics, the three-browser paragraph; § UX Notes, "Under reduced motion, every function still
-  works")*
+  *because* the automated checks run in Chrome, Firefox and headless WebKit, and none runs in the
+  released Safari (PRD § Success Metrics, the three-browser paragraph; § Out of Scope, "Automated
+  checks in the released Safari"). Safari stays a supported browser on a Mac, and the owner's own
+  pass/fail calls may be made in it. So a move the released Safari cannot draw is one no automated
+  check would catch, and reduced motion is already a full design in which every function works.
+  *(re: UX-I13; PRD source: § Success Metrics, the three-browser paragraph; § Out of Scope, "Automated
+  checks in the released Safari"; § UX Notes, "Under reduced motion, every function still works")*
 - **RN-12:** *(changed)* tracker17's UX-A7 exempted the task tables from reflow, and tracker18 exempts
   nothing — *because* the board is not a data table. Its lanes can stack at a narrow width without
   losing their meaning, so the exemption the criterion gives data tables does not reach it. The PRD
@@ -729,6 +738,31 @@ pins (§ 0). Carried entries trace as tracker17's UXD § 11 traces them.
   screen or pattern changes beyond the list itself. *(re: UX-U1, UX-I13, § 9, § 10, RN-11; PRD source:
   § UX Notes, "Where people use it"; § Success Metrics, the three-browser paragraph; § Out of Scope,
   "Edge")*
+- **RN-16:** *(added)* The lines the end-to-end run prints to the person who runs it are a state,
+  UX-S12, with three forms: a browser that cannot start, the run's own tracker that cannot start, and
+  the release line of each browser that started — *because* the Works bar has the owner run the full
+  automated suite and read whether it passed in each browser (PRD § Success Metrics, Works, and the
+  three-browser paragraph), and these lines are how they read it. They are words the product says to
+  a person at a moment when they are stuck and have one step to take, which is a failure state with
+  recovery. So each failure line names what failed and the one step that clears it. The release line
+  says what the run drove and never that it is current, because a run on an older image names the
+  older release, and that is how the reader learns to rebuild. WebKit's line names its build and the
+  library that drove it, because headless WebKit stands in for the released Safari (PRD § Success
+  Metrics). The state traces to the Works bar and to § Core Features, "Tested throughout", not to
+  Key Use Case 1 or UX-F1, which end at the tracker open in the browser and do not run the suite. It
+  is a state and not a screen, so § 10's line that no screen shows the tests stays true. It covers
+  those lines only, not the words the container runtime, the browser, the test framework or the
+  tracker print around them. A stand-in answered this in the owner's seat, and the owner has not
+  confirmed it (`products/tracker18/docs/trail/uxd/cycle-3.md` § 2.1). *(re: UX-S12, § 10, § 11; PRD
+  source: § Success Metrics, Works, and the three-browser paragraph; § Core Features, "Tested
+  throughout")*
+- **RN-17:** UX-S1's prerequisites say what the tests need for each browser they drive, and those
+  are Chrome, Firefox and headless WebKit — *because* PRD version 5 runs the automated checks in
+  headless WebKit in place of the released Safari (PRD § Success Metrics, the three-browser paragraph;
+  § Out of Scope, "Automated checks in the released Safari"). The supported browsers do not change
+  (UX-U1, RN-15), so no flow, screen or pattern beyond UX-S1's prerequisites and RN-11's reason
+  changes. *(re: UX-S1, RN-11; PRD source: § Success Metrics, the three-browser paragraph; § Out of
+  Scope, "Automated checks in the released Safari")*
 
 ---
 
