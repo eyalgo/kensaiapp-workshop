@@ -13,6 +13,12 @@ setting, file or package metadata itself: the composition root hands it the libr
 the existence check, the library's release and whether `PLAYWRIGHT_BROWSERS_PATH` holds a value.
 This module names `sync_playwright` and the library's distribution name for the root to hand back
 in, so the root imports no Playwright of its own.
+
+A step builds its locator afresh on every call, so no element outlives a step. The in-page reads
+run the scripts the port's module holds, wrapped as a regular function so each script's
+`arguments` reaches the element and the handed value. The page's waits are bound by
+`WAIT_BOUND_SECONDS`, and the library's timeout is a `WaitedPastBound`. The page's loads are
+recorded from the library's events, because the build's timing entries carry no response status.
 """
 
 from __future__ import annotations
@@ -22,11 +28,34 @@ from pathlib import Path
 from typing import Any
 
 from playwright.sync_api import Error as PlaywrightError
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from playwright.sync_api import sync_playwright
 
-from tests.e2e.failures import BrowserDidNotStart, WebKitNotInstalled
-from tests.e2e.pages import PROBE, BrowserSession, PageReport
+from tests.e2e.failures import (
+    BrowserDidNotStart,
+    NotOnPage,
+    WaitedPastBound,
+    WebKitNotInstalled,
+)
+from tests.e2e.pages import (
+    COMPUTED_STYLE_SCRIPT,
+    DESCRIPTION_SCRIPT,
+    FOCUSED_PROPERTY_SCRIPT,
+    IS_FOCUSED_SCRIPT,
+    MARK_SCRIPT,
+    NAMED_RESOURCES_SCRIPT,
+    PROBE,
+    PROPERTY_SCRIPT,
+    REPLACED_SCRIPT,
+    VISIBLE_SCRIPT,
+    BrowserSession,
+    PageLoads,
+    PageReport,
+    ReportedLoads,
+)
 from tests.e2e.releases import release_with_library
+from tests.e2e.targets import CSS, ROLE, Target
+from tests.e2e.waiting import WAIT_BOUND_SECONDS
 
 __all__ = [
     "PLAYWRIGHT_DISTRIBUTION",
@@ -41,6 +70,16 @@ PLAYWRIGHT_DISTRIBUTION = "playwright"
 BUILD_FOLDER_PREFIX = "webkit-"
 LIBRARY_ERRORS = (PlaywrightError, OSError)
 PROBE_FUNCTION = f"() => {{ {PROBE} }}"
+MILLISECONDS = 1000
+_READ_TEXT = "(elements) => elements.map((element) => element.textContent)"
+_READ_RENDERED = "(elements) => elements.map((element) => element.innerText)"
+_ELEMENT_FUNCTION = "(element, value) => (function () {{ {script} }}).apply(null, [element, value])"
+_ELEMENTS_FUNCTION = (
+    "(elements, value) => elements.map((element) => "
+    "(function () {{ {script} }}).apply(null, [element, value]))"
+)
+_PAGE_FUNCTION = "(value) => (function () {{ {script} }}).apply(null, [value])"
+_READY_WORDS = "exactly one {target} to be ready for this step"
 
 
 def browser_folder(executable: Path) -> Path:
@@ -73,10 +112,18 @@ class WebKitSession(BrowserSession):
         self._page = page
         self._release = release
         self._closed = False
+        self._reported = ReportedLoads()
+        page.set_default_timeout(WAIT_BOUND_SECONDS * MILLISECONDS)
+        page.set_default_navigation_timeout(WAIT_BOUND_SECONDS * MILLISECONDS)
+        page.on("request", self._request_started)
+        page.on("response", self._response_arrived)
+        page.on("requestfailed", self._request_failed)
 
     def open(self, address: str) -> None:
         """Open the address in the page. A navigation failure propagates."""
-        self._page.goto(address)
+        self._within_bound(
+            lambda: self._page.goto(address), f"the page at {address} to load completely"
+        )
 
     def report(self) -> PageReport:
         """What the browser says about the document it holds now, read by the probe in the page.
@@ -89,6 +136,78 @@ class WebKitSession(BrowserSession):
         """The build's version with the library's release in brackets."""
         return self._release
 
+    def reload(self) -> None:
+        self._within_bound(self._page.reload, "this page to load completely again")
+
+    def address(self) -> str:
+        return str(self._page.url)
+
+    def title(self) -> str:
+        return str(self._page.title())
+
+    def content(self) -> str:
+        return str(self._page.content())
+
+    def count(self, target: Target) -> int:
+        return int(self._locator(target).count())
+
+    def texts(self, target: Target) -> list[str]:
+        return [str(text) for text in self._locator(target).evaluate_all(_READ_TEXT)]
+
+    def rendered_texts(self, target: Target) -> list[str]:
+        return [str(text) for text in self._locator(target).evaluate_all(_READ_RENDERED)]
+
+    def dom_properties(self, target: Target, name: str) -> list[object]:
+        function = _ELEMENTS_FUNCTION.format(script=PROPERTY_SCRIPT)
+        return list(self._locator(target).evaluate_all(function, name))
+
+    def value(self, target: Target) -> str:
+        return str(self._acting(target, lambda locator: locator.input_value()))
+
+    def dom_attribute(self, target: Target, name: str) -> str | None:
+        found = self._acting(target, lambda locator: locator.get_attribute(name))
+        return None if found is None else str(found)
+
+    def computed_style(self, target: Target, name: str) -> str:
+        return str(self._evaluated(target, COMPUTED_STYLE_SCRIPT, name))
+
+    def visible(self, target: Target) -> bool:
+        return bool(self._evaluated(target, VISIBLE_SCRIPT))
+
+    def focused(self, target: Target) -> bool:
+        return bool(self._evaluated(target, IS_FOCUSED_SCRIPT))
+
+    def description(self, target: Target) -> str:
+        return str(self._evaluated(target, DESCRIPTION_SCRIPT))
+
+    def focused_property(self, name: str) -> object:
+        return self._page.evaluate(_PAGE_FUNCTION.format(script=FOCUSED_PROPERTY_SCRIPT), name)
+
+    def loads(self) -> PageLoads:
+        function = _PAGE_FUNCTION.format(script=NAMED_RESOURCES_SCRIPT)
+        return self._reported.loads([str(address) for address in self._page.evaluate(function)])
+
+    def fill(self, target: Target, value: str) -> None:
+        self._acting(target, lambda locator: locator.fill(value))
+
+    def type_keys(self, target: Target, text: str) -> None:
+        self._acting(target, lambda locator: locator.press_sequentially(text))
+
+    def press(self, target: Target, key: str) -> None:
+        self._acting(target, lambda locator: locator.press(key))
+
+    def click(self, target: Target) -> None:
+        self._acting(target, lambda locator: locator.click())
+
+    def mark_document(self, mark: int) -> None:
+        self._page.evaluate(_PAGE_FUNCTION.format(script=MARK_SCRIPT), mark)
+
+    def document_replaced(self, mark: int) -> bool:
+        try:
+            return bool(self._page.evaluate(_PAGE_FUNCTION.format(script=REPLACED_SCRIPT), mark))
+        except PlaywrightError:
+            return False
+
     def close(self) -> None:
         """Close the browser, then stop the library, each best-effort and each only once."""
         if self._closed:
@@ -98,6 +217,51 @@ class WebKitSession(BrowserSession):
             _quietly(self._browser.close)
         finally:
             _quietly(self._library.stop)
+
+    def _request_started(self, request: Any) -> None:
+        if request.is_navigation_request() and request.frame == self._page.main_frame:
+            self._reported.navigation_started()
+
+    def _response_arrived(self, response: Any) -> None:
+        request = response.request
+        is_document = request.is_navigation_request() and request.frame == self._page.main_frame
+        self._reported.answered(response.url, response.status, is_document=is_document)
+
+    def _request_failed(self, request: Any) -> None:
+        self._reported.failed(request.url)
+
+    def _within_bound(self, action: Callable[[], object], expected: str) -> None:
+        try:
+            action()
+        except PlaywrightTimeout as error:
+            raise WaitedPastBound(expected, WAIT_BOUND_SECONDS) from error
+
+    def _locator(self, target: Target) -> Any:
+        """A locator for the target, built afresh from the page or from its scope's locator."""
+        context = self._page if target.scope is None else self._locator(target.scope)
+        if target.kind is CSS:
+            return context.locator(target.text)
+        if target.kind is ROLE:
+            return context.get_by_role(target.role, name=target.text, exact=False).filter(
+                visible=True
+            )
+        return context.get_by_label(target.text, exact=False).filter(visible=True)
+
+    def _acting(self, target: Target, act: Callable[[Any], Any]) -> Any:
+        """Act on the one match: `NotOnPage` unless exactly one, `WaitedPastBound` past the bound."""
+        locator = self._locator(target)
+        found = int(locator.count())
+        if found != 1:
+            raise NotOnPage(target.describe(), found)
+        try:
+            return act(locator)
+        except PlaywrightTimeout as error:
+            expected = _READY_WORDS.format(target=target.describe())
+            raise WaitedPastBound(expected, WAIT_BOUND_SECONDS) from error
+
+    def _evaluated(self, target: Target, script: str, *values: object) -> Any:
+        function = _ELEMENT_FUNCTION.format(script=script)
+        return self._acting(target, lambda locator: locator.evaluate(function, *values))
 
 
 class WebKit:
