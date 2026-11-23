@@ -548,7 +548,7 @@ def test_each_pass_through_forwards_its_arguments_to_the_session_and_returns_wha
     name: str, arguments: tuple[object, ...]
 ) -> None:
     session = port_mock()
-    answer = object()
+    answer = None if name in ("reload", "fill", "type_keys", "press") else object()
     getattr(session, name).return_value = answer
     assert getattr(browser_over(session), name)(*arguments) is answer
     getattr(session, name).assert_called_once_with(*arguments)
