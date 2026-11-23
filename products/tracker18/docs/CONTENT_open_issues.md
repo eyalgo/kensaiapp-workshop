@@ -54,6 +54,21 @@ None.
   scope reaches it, and so whether "killed" may stand there, is for the same fold.
 - **If a document has to be written:** none — the § Scope clause and the message pattern RN-17 names,
   written by the Content Manager through `product-content`.
-- **Answer:** <the owner fills this in>
+- **Answer:** Widen § Scope, and leave the line that kills a tracker outside it. `product-content` folds
+  three things. (1) § Scope gains one clause that governs only the three forms UX-S12 names: the message
+  of a browser that did not start, the message of the end-to-end run's own tracker not starting, and the
+  line that names the release each started browser ran. It never governs the words the container
+  runtime, the browser, the test framework or a tracker print around them, and it is the one named
+  exception to RN-25's test of who says the words. (2) Message patterns gains one pattern for those lines.
+  The speaker is the end-to-end run and not the tracker. A failure line says what did not start, the
+  cause the run established, and the one step that clears it, written as the reader types it. A release
+  line says what the run drove and never that it is current or latest, and WebKit's also names its build
+  and the library that drove it. A browser that did not start gets no release line, several that fail
+  get a line each, and no line says a browser was skipped, because the run errors instead. (3)
+  Traceability gains a UX-S12 row, and RN-17's "two lines" becomes the UXD's three forms. "Killed"
+  stands on the line the run prints when a tracker a test started does not stop. UX-S12's second form
+  is the run's own tracker, and that line is about a tracker one test started, so it is outside the
+  clause and no rule here governs it. The reasoning, and the cases the pattern does not cover, are in
+  `products/tracker18/docs/trail/content/self_answer-3.md` (stand-in answer, not the owner's)
 
 **How it closes.** `product-content` folds it on its next run exactly as it folds §§ 1–2.
