@@ -1,4 +1,4 @@
-"""The end-to-end harness's named failures: one for each way a leg or the run's tracker can fail.
+"""The end-to-end harness's named failures: one for each way a leg, a tracker or a step can fail.
 
 Serves SRS NFR-11 and acceptance criterion AC-2. NFDR QC-74 keeps the harness behind its own
 seams, QC-76 has a leg fail where it would otherwise build or pull an image, QC-82 has a leg that
@@ -9,7 +9,8 @@ leg's tests, never as a skip.
 
 Each failure composes its own message from the fields it is given. The words are the Content
 Editor's, taken as written, so a change of wording is a change to that text and to this module
-alone.
+alone. The failures of a test's own tracker and of a step do not derive from `LegDidNotStart`:
+no leg failed to start, and each is raised in the test it belongs to.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from pathlib import Path
 from errors import AppError
 
 LEG_START_PREFIX = "This browser didn't start, because"
+TRACKER_FIRST_LINE_HEAD = "A tracker this test started didn't print a whole first line."
 BROWSERS_PATH_SETTING = "PLAYWRIGHT_BROWSERS_PATH"
 WEBKIT_INSTALL = "uv run playwright install webkit"
 WEBKIT_INSTALL_WITH_DEPS = "uv run playwright install --with-deps webkit"
@@ -148,6 +150,81 @@ class TrackerDidNotStart(LegDidNotStart):
             super().__init__(f"{head} What it printed instead is after this line.\n{output}")
         else:
             super().__init__(f"{head} It printed nothing.")
+
+
+class TrackerWroteNoFirstLine(AppError):
+    """A test's own tracker ended, or wrote no whole first line within the bound."""
+
+    def __init__(self, output: str) -> None:
+        self.output = output
+        if output:
+            super().__init__(
+                f"{TRACKER_FIRST_LINE_HEAD} What it printed instead is after this line.\n{output}"
+            )
+        else:
+            super().__init__(f"{TRACKER_FIRST_LINE_HEAD} It printed nothing.")
+
+
+class NoPortForTracker(AppError):
+    """Every port the probe offered within its tries was the operator's or one already used."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The end-to-end run couldn't find a port for a tracker this test needed. Each port "
+            "the machine offered was 8018 or one the run had already used. No tracker was started."
+        )
+
+
+class TrackerDidNotStop(AppError):
+    """A test's own tracker was still running when the bound after its SIGINT passed."""
+
+    def __init__(self, address: str, seconds: float) -> None:
+        self.address = address
+        self.seconds = seconds
+        super().__init__(
+            f"A tracker this test started at {address} didn't stop when it was sent the signal "
+            f"Ctrl-C sends. It was still running {_seconds_words(seconds)} later, so the "
+            "end-to-end run killed it."
+        )
+
+
+class NotOnPage(AppError):
+    """A step that reads or acts on one element found none of what it looked for, or several."""
+
+    def __init__(self, target: str, count: int) -> None:
+        self.target = target
+        self.count = count
+        found = "none" if count == 0 else str(count)
+        super().__init__(f"This step needs exactly one {target}, and the page has {found}.")
+
+
+class WaitedPastBound(AppError):
+    """A wait whose condition did not hold within its bound."""
+
+    def __init__(self, expected: str, seconds: float) -> None:
+        self.expected = expected
+        self.seconds = seconds
+        super().__init__(
+            f"This step waited {_seconds_words(seconds)} for {expected}. "
+            "When the wait ended, that still wasn't true."
+        )
+
+
+class NotATrackerAddress(AppError):
+    """A test asked the browser to open an address that is not a running tracker's."""
+
+    def __init__(self, address: str) -> None:
+        self.address = address
+        super().__init__(
+            f"This test asked the browser to open {address}, which isn't the address of a "
+            "running tracker the end-to-end run started. The browser opened nothing."
+        )
+
+
+def _seconds_words(seconds: float) -> str:
+    """A bound as the harness prints it: whole numbers whole, and 1 as a second."""
+    number = str(int(seconds)) if float(seconds).is_integer() else str(seconds)
+    return "1 second" if number == "1" else f"{number} seconds"
 
 
 def driver_not_ready_reason(seconds: int) -> str:

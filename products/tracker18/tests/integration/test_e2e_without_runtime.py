@@ -6,7 +6,9 @@ AC-2 (the suite's end-to-end layer). NFDR QC-82 (no leg is skipped for what the 
 QC-88 (the run reaches one container runtime through one socket) are the rules: when nothing
 listens at the socket `DOCKER_HOST` names, the Chrome leg and the Firefox leg each end in an error
 that names `DOCKER_HOST` and that path, and neither ends as a skip. The run selects Chrome and
-Firefox only, so it needs no browser and no image.
+Firefox only, so it needs no browser and no image. A test that opens a page errors once in each
+selected leg, so the count the run reports is read from the run's own collection of the same
+folder and the same selection, and never fixed in this file.
 """
 
 from __future__ import annotations
@@ -32,7 +34,7 @@ def silent_socket(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return socket
 
 
-def run_the_legs(pytester: pytest.Pytester) -> pytest.RunResult:
+def run_the_legs(pytester: pytest.Pytester, *options: str) -> pytest.RunResult:
     return pytester.run(
         sys.executable,
         "-m",
@@ -42,7 +44,14 @@ def run_the_legs(pytester: pytest.Pytester) -> pytest.RunResult:
         SELECTED_LEGS,
         "-p",
         "no:cacheprovider",
+        *options,
     )
+
+
+def ids_collected(pytester: pytest.Pytester) -> int:
+    """How many test ids a collection of the folder lists under the same selection."""
+    listing = run_the_legs(pytester, "--collect-only", "-q").stdout.lines
+    return len([line for line in listing if "::" in line])
 
 
 def error_of_each_leg(output: str) -> dict[str, str]:
@@ -69,8 +78,10 @@ def test_chrome_and_firefox_each_fail_naming_docker_host_when_nothing_listens(
 def test_neither_leg_is_skipped_when_nothing_listens(
     pytester: pytest.Pytester, silent_socket: Path
 ) -> None:
+    expected = ids_collected(pytester)
     result = run_the_legs(pytester)
     outcomes = result.parseoutcomes()
-    assert outcomes.get("errors") == 2
+    assert expected > 0
+    assert outcomes.get("errors") == expected
     assert "skipped" not in outcomes
     assert "passed" not in outcomes

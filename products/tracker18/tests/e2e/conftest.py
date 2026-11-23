@@ -9,8 +9,10 @@ release, and nothing else does. It reads no operating system: the three legs run
 It builds the runtime's adapter, the Selenium adapter with Selenium's own constructor, and the
 WebKit adapter with Playwright's entry point and the existence check, each taken from its adapter so
 that no module but the adapters imports either library, and the process-start call, and it reads
-each container leg's build definition when that leg starts. It holds the run's one tracker, and the
-`browser` fixture, which is session-scoped and takes one parameter for each leg. pytest finishes
+each container leg's build definition when that leg starts. It holds the run's tracker
+(`runs_tracker`), the registry of the ports of the trackers the run started, the clock, a test's own
+trackers (`trackers`, `location` and `tracker`), and the `browser` fixture, which is
+session-scoped and takes one parameter for each leg. pytest finishes
 one parameter's instance before it sets up the next, so one browser runs at a time and WebKit runs
 alone. A leg that cannot start raises in that fixture's setup, so each of its tests errors with
 the message, and the next leg starts fresh. Nothing here catches an error into a skip.
@@ -46,7 +48,9 @@ from tests.e2e.releases import (  # noqa: F401
     release_lines,
 )
 from tests.e2e.runtime import Engine
-from tests.e2e.tracker import RunningTracker, running_tracker
+from tests.e2e.tracker import RunningTracker, StartedTracker, Trackers, running_tracker
+from tests.e2e.tracker_ports import TrackerPorts, loopback_port
+from tests.e2e.waiting import Clock
 from tests.e2e.way_across import way_across
 from tests.e2e.webkit import PLAYWRIGHT_DISTRIBUTION, WebKit, sync_playwright
 
@@ -56,7 +60,21 @@ BROWSERS_PATH_SETTING = "PLAYWRIGHT_BROWSERS_PATH"
 
 
 @pytest.fixture(scope="session")
-def tracker(tmp_path_factory: pytest.TempPathFactory) -> Iterator[RunningTracker]:
+def tracker_ports() -> TrackerPorts:
+    """The registry of the ports of the trackers the run started."""
+    return TrackerPorts()
+
+
+@pytest.fixture(scope="session")
+def clock() -> Clock:
+    """The real clock the bounded waits read."""
+    return Clock()
+
+
+@pytest.fixture(scope="session")
+def runs_tracker(
+    tmp_path_factory: pytest.TempPathFactory, tracker_ports: TrackerPorts
+) -> Iterator[RunningTracker]:
     """The run's own tracker, with its saved data in the run's temporary folder."""
     location = tmp_path_factory.mktemp("tracker") / "data"
     with running_tracker(
@@ -65,11 +83,48 @@ def tracker(tmp_path_factory: pytest.TempPathFactory) -> Iterator[RunningTracker
         product_root=PRODUCT_ROOT,
         location=location,
     ) as running:
-        yield running
+        tracker_ports.open(running.port)
+        try:
+            yield running
+        finally:
+            tracker_ports.close(running.port)
+
+
+@pytest.fixture
+def trackers(tracker_ports: TrackerPorts) -> Iterator[Trackers]:
+    """The starter of a test's own trackers; each one still running stops when the test ends."""
+    starter = Trackers(
+        launch=subprocess.Popen,
+        python=sys.executable,
+        product_root=PRODUCT_ROOT,
+        ports=tracker_ports,
+        probe_port=loopback_port,
+    )
+    try:
+        yield starter
+    finally:
+        starter.stop_all()
+
+
+@pytest.fixture
+def location(tmp_path: Path) -> Path:
+    """Where a test's own tracker keeps its saved data."""
+    return tmp_path / "data"
+
+
+@pytest.fixture
+def tracker(trackers: Trackers, location: Path) -> StartedTracker:
+    """A tracker of the test's own, started over its location."""
+    return trackers.start(location)
 
 
 @pytest.fixture(scope="session", params=LEGS, ids=lambda leg: leg.test_id)
-def browser(request: pytest.FixtureRequest, tracker: RunningTracker) -> Iterator[DrivenBrowser]:
+def browser(
+    request: pytest.FixtureRequest,
+    runs_tracker: RunningTracker,
+    tracker_ports: TrackerPorts,
+    clock: Clock,
+) -> Iterator[DrivenBrowser]:
     """The browser of one leg, started and ready to open the run's tracker."""
     leg: Leg = request.param
     releases = request.config.stash.setdefault(RELEASE_LINES_KEY, ReleaseLines())
@@ -84,7 +139,9 @@ def browser(request: pytest.FixtureRequest, tracker: RunningTracker) -> Iterator
             way_across=way_across,
             drivers=drivers,
             releases=releases,
-            tracker_port=tracker.port,
+            tracker_port=runs_tracker.port,
+            tracker_ports=tracker_ports,
+            clock=clock,
         )
     else:
         webkit = WebKit(
@@ -93,6 +150,12 @@ def browser(request: pytest.FixtureRequest, tracker: RunningTracker) -> Iterator
             library_release=importlib.metadata.version(PLAYWRIGHT_DISTRIBUTION),
             browsers_path_set=bool(os.environ.get(BROWSERS_PATH_SETTING)),
         )
-        starting = drive_webkit(webkit=webkit, releases=releases, tracker_port=tracker.port)
+        starting = drive_webkit(
+            webkit=webkit,
+            releases=releases,
+            tracker_port=runs_tracker.port,
+            tracker_ports=tracker_ports,
+            clock=clock,
+        )
     with starting as driven:
         yield driven

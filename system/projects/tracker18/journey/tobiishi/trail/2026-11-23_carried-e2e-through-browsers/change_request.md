@@ -22,3 +22,8 @@ Sizing: the acceptance boundary is the station's reached-when, "tracker17's e2e 
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station adds end-to-end tests and harness seam methods only, with the tracker's code untouched, which is test tooling (`nfdr`); and the card's `Test command:` gains new tests and new failure cases, so what the enforcement command reports changes (`changing`). It is `full` because the request leaves open which methods `DrivenBrowser` gains and how each leg's adapter provides them, how the carried tests get fresh and restarted trackers, and which tracker17 tests no longer apply. Those are decisions for the spec and the design, so the small lane's clause 2 does not hold.
+
+**Sealed:** 2026-11-23 — sealed with deferrals; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
+Deferred: task 13 — WebKit 27.2 delivers every mouse press about 1,200 pixels off its target, so the nine WebKit cases of the file fail at their first click — products/tracker18/docs/adr/0009-drive-chrome-and-firefox-from-images-and-headless-webkit-through-playwright-in-place-of-safari.md § Decision
+Deferred: task 14 — the same WebKit fault, at the first click of each of the five WebKit cases — products/tracker18/docs/adr/0009-drive-chrome-and-firefox-from-images-and-headless-webkit-through-playwright-in-place-of-safari.md § Decision

@@ -12,6 +12,13 @@ Selenium's `Remote` constructor and with the call that opens an address, so this
 Selenium object at import time and reads no setting. This module names that constructor for the
 composition root to hand back in, so the root imports no Selenium of its own. `Session` wraps one
 WebDriver session as a `BrowserSession` and exposes no Selenium type to the legs above it.
+
+A step resolves its target on every call and keeps no element across steps. An element that went
+stale is looked for again once, then counts as not found. Text is read from `textContent` and
+`innerText`, an attribute with `get_dom_attribute` as the markup wrote it, and the in-page reads
+through the scripts the port's module holds, so no read is written twice. Typing and keys use Element
+Send Keys, which focuses the element and sends each character as a key press. A page load and a
+script are bound by `WAIT_BOUND_SECONDS`, and a load past it is `WaitedPastBound`.
 """
 
 from __future__ import annotations
@@ -19,14 +26,44 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import Callable
-from typing import Any
+from typing import Any, TypeVar
 from urllib.parse import urlunsplit
 
-from selenium.common.exceptions import WebDriverException
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    StaleElementReferenceException,
+    TimeoutException,
+    WebDriverException,
+)
 from selenium.webdriver import ChromeOptions, FirefoxOptions, Remote
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 
-from tests.e2e.failures import BrowserDidNotStart, driver_not_ready_reason
-from tests.e2e.pages import PROBE, BrowserSession, PageReport
+from tests.e2e.failures import (
+    BrowserDidNotStart,
+    NotOnPage,
+    WaitedPastBound,
+    driver_not_ready_reason,
+)
+from tests.e2e.matching import name_matches
+from tests.e2e.pages import (
+    COMPUTED_STYLE_SCRIPT,
+    DESCRIPTION_SCRIPT,
+    FILL_SCRIPT,
+    FOCUSED_PROPERTY_SCRIPT,
+    IS_FOCUSED_SCRIPT,
+    LOADS_PROBE,
+    MARK_SCRIPT,
+    PROBE,
+    PROPERTY_SCRIPT,
+    REPLACED_SCRIPT,
+    VISIBLE_SCRIPT,
+    BrowserSession,
+    PageLoads,
+    PageReport,
+)
+from tests.e2e.targets import CSS, ROLE, Target
+from tests.e2e.waiting import WAIT_BOUND_SECONDS
 from tests.e2e.way_across import HOST_IN_CONTAINER
 
 __all__ = [
@@ -46,6 +83,8 @@ DRIVER_STATUS_TIMEOUT_SECONDS = 5.0
 SCHEME = "http"
 NO_LOOPBACK_BYPASS = "<-loopback>"
 FIREFOX_PROXY_TYPE_MANUAL = 1
+ENTER = "Enter"
+_Read = TypeVar("_Read")
 
 
 class Session(BrowserSession):
@@ -53,10 +92,12 @@ class Session(BrowserSession):
 
     def __init__(self, driver: Any) -> None:
         self._driver = driver
+        driver.set_page_load_timeout(WAIT_BOUND_SECONDS)
+        driver.set_script_timeout(WAIT_BOUND_SECONDS)
 
     def open(self, address: str) -> None:
         """Open the address in the session's browser."""
-        self._driver.get(address)
+        self._load(lambda: self._driver.get(address), f"the page at {address} to load completely")
 
     def report(self) -> PageReport:
         """What the browser says about the document it holds now."""
@@ -72,6 +113,140 @@ class Session(BrowserSession):
             self._driver.quit()
         except (WebDriverException, OSError):
             pass
+
+    def reload(self) -> None:
+        self._load(self._driver.refresh, "this page to load completely again")
+
+    def address(self) -> str:
+        return str(self._driver.current_url)
+
+    def title(self) -> str:
+        return str(self._driver.title)
+
+    def content(self) -> str:
+        return str(self._driver.page_source)
+
+    def count(self, target: Target) -> int:
+        return len(self._each(target, lambda element: element))
+
+    def texts(self, target: Target) -> list[str]:
+        return self._each(target, lambda element: str(element.get_property("textContent")))
+
+    def rendered_texts(self, target: Target) -> list[str]:
+        return self._each(target, lambda element: str(element.get_property("innerText")))
+
+    def dom_properties(self, target: Target, name: str) -> list[object]:
+        return self._each(
+            target, lambda element: self._driver.execute_script(PROPERTY_SCRIPT, element, name)
+        )
+
+    def value(self, target: Target) -> str:
+        return str(self._on_one(target, lambda element: element.get_property("value")))
+
+    def dom_attribute(self, target: Target, name: str) -> str | None:
+        return self._on_one(target, lambda element: element.get_dom_attribute(name))
+
+    def computed_style(self, target: Target, name: str) -> str:
+        return str(self._run_on_one(target, COMPUTED_STYLE_SCRIPT, name))
+
+    def visible(self, target: Target) -> bool:
+        return bool(self._run_on_one(target, VISIBLE_SCRIPT))
+
+    def focused(self, target: Target) -> bool:
+        return bool(self._run_on_one(target, IS_FOCUSED_SCRIPT))
+
+    def description(self, target: Target) -> str:
+        return str(self._run_on_one(target, DESCRIPTION_SCRIPT))
+
+    def focused_property(self, name: str) -> object:
+        return self._driver.execute_script(FOCUSED_PROPERTY_SCRIPT, name)
+
+    def loads(self) -> PageLoads:
+        return PageLoads.from_probe(self._driver.execute_script(LOADS_PROBE))
+
+    def fill(self, target: Target, value: str) -> None:
+        self._run_on_one(target, FILL_SCRIPT, value)
+
+    def type_keys(self, target: Target, text: str) -> None:
+        self._on_one(target, lambda element: element.send_keys(text))
+
+    def press(self, target: Target, key: str) -> None:
+        if key != ENTER and len(key) != 1:
+            raise ValueError(f"A step presses Enter or one character, not {key!r}.")
+        sent = Keys.ENTER if key == ENTER else key
+        self._on_one(target, lambda element: element.send_keys(sent))
+
+    def click(self, target: Target) -> None:
+        self._on_one(target, lambda element: element.click())
+
+    def mark_document(self, mark: int) -> None:
+        self._driver.execute_script(MARK_SCRIPT, mark)
+
+    def document_replaced(self, mark: int) -> bool:
+        try:
+            return bool(self._driver.execute_script(REPLACED_SCRIPT, mark))
+        except WebDriverException:
+            return False
+
+    def _load(self, load: Callable[[], object], expected: str) -> None:
+        try:
+            load()
+        except TimeoutException as error:
+            raise WaitedPastBound(expected, WAIT_BOUND_SECONDS) from error
+
+    def _elements(self, target: Target) -> list[Any]:
+        """The elements the target finds now, in document order, resolved afresh."""
+        if target.scope is None:
+            return self._found(self._driver, target)
+        return [
+            element
+            for scope in self._elements(target.scope)
+            for element in self._found(scope, target)
+        ]
+
+    def _found(self, context: Any, target: Target) -> list[Any]:
+        if target.kind is CSS:
+            return list(context.find_elements(By.CSS_SELECTOR, target.text))
+        candidates = context.find_elements(By.CSS_SELECTOR, ", ".join(target.candidates))
+        return [element for element in candidates if self._is_the_target(element, target)]
+
+    def _is_the_target(self, element: Any, target: Target) -> bool:
+        if not element.is_displayed():
+            return False
+        if target.kind is ROLE and element.aria_role != target.role:
+            return False
+        return name_matches(str(element.accessible_name), target.text)
+
+    def _each(self, target: Target, read: Callable[[Any], _Read]) -> list[_Read]:
+        """Read each match; a stale element is looked for again once, then counts as none."""
+        for _ in range(2):
+            try:
+                return [read(element) for element in self._elements(target)]
+            except StaleElementReferenceException:
+                continue
+        return []
+
+    def _on_one(self, target: Target, act: Callable[[Any], _Read]) -> _Read:
+        """Act on the one match; `NotOnPage` unless exactly one matches, even after a retry."""
+        found = 0
+        for _ in range(2):
+            try:
+                elements = self._elements(target)
+                found = len(elements)
+                if found != 1:
+                    break
+                return act(elements[0])
+            except StaleElementReferenceException:
+                found = 0
+            except NoSuchElementException:
+                found = 0
+                break
+        raise NotOnPage(target.describe(), found)
+
+    def _run_on_one(self, target: Target, script: str, *values: object) -> Any:
+        return self._on_one(
+            target, lambda element: self._driver.execute_script(script, element, *values)
+        )
 
 
 def _chrome_options(proxy_port: int) -> ChromeOptions:

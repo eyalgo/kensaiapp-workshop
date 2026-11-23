@@ -6,8 +6,9 @@ seams), QC-76 (a leg never builds or pulls an image) and QC-88 (the run reaches 
 runtime, through one socket) are the rules: every way a leg can fail to start is a named failure
 that says what it must, so a leg that cannot start errors with a message a reader can act on.
 
-Each test asserts the facts a message must name, never the rest of the sentence: the words are the
-Content Editor's.
+Each test of the first seven failures asserts the facts a message must name, never the rest of the
+sentence: the words are the Content Editor's. The tests of the six failures of a test's own tracker
+and of a step assert their words in full, because the Content Editor fixed every one of them.
 """
 
 from __future__ import annotations
@@ -22,9 +23,15 @@ from tests.e2e.failures import (
     ImageNotBuilt,
     LegDidNotStart,
     NoImageName,
+    NoPortForTracker,
     NoRuntime,
+    NotATrackerAddress,
+    NotOnPage,
     TrackerDidNotStart,
+    TrackerDidNotStop,
+    TrackerWroteNoFirstLine,
     UnreadableDockerHost,
+    WaitedPastBound,
     WebKitNotInstalled,
     driver_not_ready_reason,
     runtime_status_reason,
@@ -172,3 +179,100 @@ def test_the_runtime_status_reason_leaves_the_second_line_out_when_the_runtime_g
 def test_every_harness_failure_is_a_leg_failure_and_an_app_error(failure):
     assert isinstance(failure, LegDidNotStart)
     assert isinstance(failure, AppError)
+
+
+NEW_FAILURES = [
+    TrackerWroteNoFirstLine("o"),
+    NoPortForTracker(),
+    TrackerDidNotStop("http://127.0.0.1:52114", 10.0),
+    NotOnPage("element that the selector 'main b' finds", 0),
+    WaitedPastBound("the page to hold no element that the selector 'main b' finds", 15),
+    NotATrackerAddress("http://localhost:8018/"),
+]
+
+
+@pytest.mark.parametrize("failure", NEW_FAILURES, ids=lambda failure: type(failure).__name__)
+def test_each_new_failure_derives_from_app_error_and_not_from_leg_did_not_start(failure):
+    assert isinstance(failure, AppError)
+    assert not isinstance(failure, LegDidNotStart)
+
+
+def test_tracker_wrote_no_first_line_carries_what_the_tracker_wrote():
+    failure = TrackerWroteNoFirstLine("another tracker is already running\n")
+    assert str(failure) == (
+        "A tracker this test started didn't print a whole first line. "
+        "What it printed instead is after this line.\nanother tracker is already running\n"
+    )
+    assert failure.output == "another tracker is already running\n"
+
+
+def test_tracker_wrote_no_first_line_says_it_printed_nothing_when_it_wrote_nothing():
+    assert str(TrackerWroteNoFirstLine("")) == (
+        "A tracker this test started didn't print a whole first line. It printed nothing."
+    )
+
+
+def test_no_port_for_tracker_message_is_change_texts_words():
+    assert str(NoPortForTracker()) == (
+        "The end-to-end run couldn't find a port for a tracker this test needed. "
+        "Each port the machine offered was 8018 or one the run had already used. "
+        "No tracker was started."
+    )
+
+
+def test_tracker_did_not_stop_names_the_address_and_the_seconds():
+    failure = TrackerDidNotStop("http://127.0.0.1:52114", 10.0)
+    assert str(failure) == (
+        "A tracker this test started at http://127.0.0.1:52114 didn't stop when it was sent "
+        "the signal Ctrl-C sends. It was still running 10 seconds later, so the end-to-end "
+        "run killed it."
+    )
+    assert failure.address == "http://127.0.0.1:52114"
+    assert failure.seconds == 10.0
+
+
+@pytest.mark.parametrize(
+    ("seconds", "written"),
+    [(10.0, "10 seconds"), (1.0, "1 second"), (0.5, "0.5 seconds"), (15, "15 seconds")],
+)
+def test_a_number_of_seconds_is_written_whole_when_it_is_whole_and_one_second_is_singular(
+    seconds, written
+):
+    assert f"still running {written} later" in str(TrackerDidNotStop("http://127.0.0.1:1", seconds))
+    assert f"waited {written} for" in str(WaitedPastBound("a page", seconds))
+
+
+def test_not_on_page_says_none_was_found_for_a_count_of_zero_and_that_several_were_for_more():
+    target = "visible button whose name contains 'Create' in any letter case"
+    assert (
+        str(NotOnPage(target, 0)) == f"This step needs exactly one {target}, and the page has none."
+    )
+    assert str(NotOnPage(target, 2)) == f"This step needs exactly one {target}, and the page has 2."
+    assert NotOnPage(target, 2).count == 2
+    assert NotOnPage(target, 2).target == target
+
+
+@pytest.mark.parametrize(
+    "expected",
+    [
+        "a new page to replace this one and load completely",
+        "the page at http://127.0.0.1:52114/projects to load completely",
+    ],
+)
+def test_waited_past_bound_names_what_was_waited_for_and_the_seconds(expected):
+    failure = WaitedPastBound(expected, 15)
+    assert str(failure) == (
+        f"This step waited 15 seconds for {expected}. When the wait ended, that still wasn't true."
+    )
+    assert failure.expected == expected
+    assert failure.seconds == 15
+
+
+def test_not_a_tracker_address_names_the_address():
+    address = "http://localhost:8018/"
+    failure = NotATrackerAddress(address)
+    assert str(failure) == (
+        f"This test asked the browser to open {address}, which isn't the address of a running "
+        "tracker the end-to-end run started. The browser opened nothing."
+    )
+    assert failure.address == address

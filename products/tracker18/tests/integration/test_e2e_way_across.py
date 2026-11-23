@@ -18,10 +18,12 @@ import http.server
 import socket
 import threading
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 import pytest
 
+from tests.e2e.tracker_ports import TrackerPorts
 from tests.e2e.way_across import HOST_IN_CONTAINER, way_across
 
 LOOPBACK = "127.0.0.1"
@@ -60,8 +62,9 @@ class RunningServer:
     seen: Seen
 
 
-@pytest.fixture
-def server() -> Iterator[RunningServer]:
+@contextmanager
+def serving() -> Iterator[RunningServer]:
+    """A recording server on the loopback, stopped when the block ends."""
     seen = Seen()
     handler = type("BoundRecorder", (Recorder,), {"seen": seen})
     listener = http.server.ThreadingHTTPServer((LOOPBACK, 0), handler)
@@ -75,6 +78,26 @@ def server() -> Iterator[RunningServer]:
         listener.shutdown()
         listener.server_close()
         thread.join(timeout=CLIENT_TIMEOUT_SECONDS)
+
+
+@pytest.fixture
+def server() -> Iterator[RunningServer]:
+    with serving() as running:
+        yield running
+
+
+@pytest.fixture
+def second_server() -> Iterator[RunningServer]:
+    with serving() as running:
+        yield running
+
+
+def opened_at(*ports: int) -> TrackerPorts:
+    """A registry with the trackers at the ports given open in it."""
+    registry = TrackerPorts()
+    for port in ports:
+        registry.open(port)
+    return registry
 
 
 def exchange(proxy_port: int, lines: list[str]) -> tuple[str, bytes]:
@@ -94,7 +117,7 @@ def test_the_runtimes_name_for_the_host_is_the_one_podman_gives():
 
 
 def test_an_absolute_form_request_for_the_allowed_origin_reaches_the_server_in_origin_form(server):
-    with way_across(server.port) as proxy_port:
+    with way_across(opened_at(server.port)) as proxy_port:
         status, body = exchange(
             proxy_port,
             [
@@ -108,14 +131,14 @@ def test_an_absolute_form_request_for_the_allowed_origin_reaches_the_server_in_o
 
 
 def test_an_absolute_form_request_with_no_path_reaches_the_server_as_the_root(server):
-    with way_across(server.port) as proxy_port:
+    with way_across(opened_at(server.port)) as proxy_port:
         exchange(proxy_port, [f"GET http://{LOOPBACK}:{server.port} HTTP/1.1"])
     assert server.seen.request_lines == ["GET / HTTP/1.1"]
 
 
 def test_host_and_sec_fetch_site_reach_the_server_unchanged(server):
     host = f"Host: {LOOPBACK}:{server.port}"
-    with way_across(server.port) as proxy_port:
+    with way_across(opened_at(server.port)) as proxy_port:
         exchange(
             proxy_port,
             [
@@ -133,7 +156,7 @@ def test_host_and_sec_fetch_site_reach_the_server_unchanged(server):
 
 
 def test_a_connection_header_the_browser_wrote_is_replaced_by_close(server):
-    with way_across(server.port) as proxy_port:
+    with way_across(opened_at(server.port)) as proxy_port:
         exchange(
             proxy_port,
             [
@@ -153,21 +176,21 @@ def refused_with_no_body(status: str, body: bytes) -> bool:
 
 
 def test_a_request_for_another_port_is_refused_with_no_body_and_the_server_sees_nothing(server):
-    with way_across(server.port) as proxy_port:
+    with way_across(opened_at(server.port)) as proxy_port:
         status, body = exchange(proxy_port, [f"GET http://{LOOPBACK}:{server.port + 1}/ HTTP/1.1"])
     assert refused_with_no_body(status, body)
     assert server.seen.request_lines == []
 
 
 def test_a_request_for_another_host_is_refused_with_no_body_and_the_server_sees_nothing(server):
-    with way_across(server.port) as proxy_port:
+    with way_across(opened_at(server.port)) as proxy_port:
         status, body = exchange(proxy_port, [f"GET http://localhost:{server.port}/ HTTP/1.1"])
     assert refused_with_no_body(status, body)
     assert server.seen.request_lines == []
 
 
 def test_a_host_that_only_starts_like_the_allowed_origin_is_refused(server):
-    with way_across(server.port) as proxy_port:
+    with way_across(opened_at(server.port)) as proxy_port:
         status, body = exchange(
             proxy_port, [f"GET http://{LOOPBACK}:{server.port}@elsewhere.invalid/ HTTP/1.1"]
         )
@@ -176,14 +199,56 @@ def test_a_host_that_only_starts_like_the_allowed_origin_is_refused(server):
 
 
 def test_a_connect_request_is_refused_with_no_body(server):
-    with way_across(server.port) as proxy_port:
+    with way_across(opened_at(server.port)) as proxy_port:
         status, body = exchange(proxy_port, [f"CONNECT {LOOPBACK}:{server.port} HTTP/1.1"])
     assert refused_with_no_body(status, body)
     assert server.seen.request_lines == []
 
 
 def test_leaving_the_block_closes_the_listener(server):
-    with way_across(server.port) as proxy_port:
+    with way_across(opened_at(server.port)) as proxy_port:
         pass
     with pytest.raises(ConnectionRefusedError):
         socket.create_connection((LOOPBACK, proxy_port), timeout=CLIENT_TIMEOUT_SECONDS)
+
+
+def test_a_request_for_a_second_open_port_reaches_that_ports_server_with_the_host_the_browser_wrote(
+    server, second_server
+):
+    host = f"Host: {LOOPBACK}:{second_server.port}"
+    with way_across(opened_at(server.port, second_server.port)) as proxy_port:
+        status, body = exchange(
+            proxy_port, [f"GET http://{LOOPBACK}:{second_server.port}/other HTTP/1.1", host]
+        )
+    assert status == "HTTP/1.0 200 OK"
+    assert body == b"served"
+    assert second_server.seen.request_lines == ["GET /other HTTP/1.1"]
+    assert host in second_server.seen.headers[0]
+    assert server.seen.request_lines == []
+
+
+def test_a_request_for_a_port_closed_in_the_registry_is_refused_with_no_body_and_its_server_sees_nothing(
+    server, second_server
+):
+    registry = opened_at(server.port, second_server.port)
+    registry.close(second_server.port)
+    with way_across(registry) as proxy_port:
+        status, body = exchange(
+            proxy_port, [f"GET http://{LOOPBACK}:{second_server.port}/ HTTP/1.1"]
+        )
+    assert refused_with_no_body(status, body)
+    assert second_server.seen.request_lines == []
+
+
+def test_a_port_opened_after_the_proxy_started_is_forwarded_to(server, second_server):
+    registry = opened_at(server.port)
+    with way_across(registry) as proxy_port:
+        refused = exchange(proxy_port, [f"GET http://{LOOPBACK}:{second_server.port}/ HTTP/1.1"])
+        registry.open(second_server.port)
+        status, body = exchange(
+            proxy_port, [f"GET http://{LOOPBACK}:{second_server.port}/ HTTP/1.1"]
+        )
+    assert refused_with_no_body(*refused)
+    assert status == "HTTP/1.0 200 OK"
+    assert body == b"served"
+    assert second_server.seen.request_lines == ["GET / HTTP/1.1"]
