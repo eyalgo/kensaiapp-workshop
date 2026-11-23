@@ -109,10 +109,16 @@ def _target(call: ast.Call, tree: ast.AST) -> tuple[str, str]:
     if isinstance(call.func, ast.Name):
         return members.get(call.func.id, ("", ""))
     head, _, rest = _dotted(call.func).partition(".")
-    if head in modules and rest:
-        module, _, function = f"{modules[head]}.{rest}".rpartition(".")
-        return module, function
-    return "", ""
+    if not rest:
+        return "", ""
+    if head in modules:
+        bound = modules[head]
+    elif head in members:
+        bound = ".".join(members[head])
+    else:
+        return "", ""
+    module, _, function = f"{bound}.{rest}".rpartition(".")
+    return module, function
 
 
 def _assignments(tree: ast.AST) -> dict[str, list[ast.expr]]:
@@ -327,8 +333,8 @@ def test_a_planted_call_of_the_function_in_playwrights_main_module_fails(
 def test_a_planted_call_of_playwrights_main_reached_through_its_package_fails(
     end_to_end_walk_of: Callable, tmp_path: Path
 ) -> None:
-    """CP-774's third member is any call of that function, so the module named off its package,
-    `from playwright import __main__`, reaches it as surely as importing the module itself."""
+    """QC-76 fails on any call of the function `python -m playwright` runs, so the module named off
+    its package, `from playwright import __main__`, reaches it as surely as importing it does."""
     named = "from playwright import __main__\n__main__.main()\n"
     renamed = "from playwright import __main__ as entry\nentry.main(['install', 'webkit'])\n"
     for source in (named, renamed):
