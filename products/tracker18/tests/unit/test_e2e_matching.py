@@ -9,7 +9,10 @@ in every leg and is proved without one.
 from __future__ import annotations
 
 import pytest
+
 from tests.e2e.matching import contains_text, has_text, name_matches, normalized
+
+NO_BREAK_SPACE = chr(0xA0)
 
 
 @pytest.mark.parametrize(
@@ -19,7 +22,7 @@ from tests.e2e.matching import contains_text, has_text, name_matches, normalized
         ("Alpha  Beta", "Alpha Beta"),
         ("Alpha\tBeta\nGamma\r\n\r\nDelta", "Alpha Beta Gamma Delta"),
         ("\u200bAl\u200bpha\u200b", "Alpha"),
-        (" Alpha ", "Alpha"),
+        (f"{NO_BREAK_SPACE}Alpha{NO_BREAK_SPACE}", "Alpha"),
         ("", ""),
         ("   ", ""),
     ],
