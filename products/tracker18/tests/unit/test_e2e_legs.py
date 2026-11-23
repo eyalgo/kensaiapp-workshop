@@ -685,3 +685,89 @@ def test_expect_contains_text_expect_count_expect_value_expect_focused_expect_vi
     ):
         with pytest.raises(WaitedPastBound):
             expect(never_holding(failing))
+
+
+DESCRIBED = "element that the selector 'li' finds"
+NEW_PAGE_WORDS = "a new page to replace this one and load completely"
+
+# Each row is one wait and the `{expected}` the change text gives it, filled with the values the
+# test hands the step: a value is written in straight single quotes exactly as given, spaces at its
+# start and end included.
+WAIT_WORDS: list[tuple[str, Callable[[DrivenBrowser], object], str]] = [
+    (
+        "text",
+        lambda b: b.expect_text(TARGET, "  Alpha  "),
+        f"exactly one {DESCRIBED} to have the text '  Alpha  '",
+    ),
+    (
+        "contains_text",
+        lambda b: b.expect_contains_text(TARGET, "Alpha"),
+        f"exactly one {DESCRIBED} to have text that contains 'Alpha'",
+    ),
+    (
+        "no_text",
+        lambda b: b.expect_no_text(TARGET, "Alpha"),
+        f"exactly one {DESCRIBED} to have text that doesn't contain 'Alpha'",
+    ),
+    (
+        "count",
+        lambda b: b.expect_count(TARGET, 3),
+        f"the page to hold 3, counting each {DESCRIBED}",
+    ),
+    ("count_of_none", lambda b: b.expect_count(TARGET, 0), f"the page to hold no {DESCRIBED}"),
+    ("texts_of_none", lambda b: b.expect_texts(TARGET, []), f"the page to hold no {DESCRIBED}"),
+    (
+        "texts_of_one",
+        lambda b: b.expect_texts(TARGET, ["Alpha"]),
+        f"the page to hold 1, counting each {DESCRIBED}, with the text 'Alpha'",
+    ),
+    (
+        "texts_of_three",
+        lambda b: b.expect_texts(TARGET, ["Alpha", "alpha", "beta"]),
+        (
+            f"the page to hold 3, counting each {DESCRIBED}, with the texts 'Alpha', 'alpha', "
+            "'beta' in that order"
+        ),
+    ),
+    (
+        "value",
+        lambda b: b.expect_value(TARGET, "Alpha"),
+        f"exactly one {DESCRIBED} to hold the value 'Alpha'",
+    ),
+    ("no_value", lambda b: b.expect_value(TARGET, ""), f"exactly one {DESCRIBED} to hold no value"),
+    (
+        "focused",
+        lambda b: b.expect_focused(TARGET),
+        f"exactly one {DESCRIBED} to be the focused element",
+    ),
+    ("visible", lambda b: b.expect_visible(TARGET), f"exactly one {DESCRIBED} to be visible"),
+    (
+        "description",
+        lambda b: b.expect_description(TARGET, "why"),
+        f"exactly one {DESCRIBED} to have the accessible description 'why'",
+    ),
+    ("click_to_load", lambda b: b.click_to_load(TARGET), NEW_PAGE_WORDS),
+    ("press_to_load", lambda b: b.press_to_load(TARGET, "Enter"), NEW_PAGE_WORDS),
+]
+
+
+@pytest.mark.parametrize(
+    ("name", "wait", "expected"), WAIT_WORDS, ids=[name for name, _, _ in WAIT_WORDS]
+)
+def test_a_wait_that_never_holds_names_what_it_waited_for_in_the_change_texts_words(
+    name: str, wait: Callable[[DrivenBrowser], object], expected: str
+) -> None:
+    session = port_mock()
+    session.count.return_value = 2
+    session.texts.return_value = ["one", "two"]
+    session.value.return_value = "other"
+    session.focused.return_value = False
+    session.visible.return_value = False
+    session.description.return_value = "other"
+    session.document_replaced.return_value = False
+    with pytest.raises(WaitedPastBound) as raised:
+        wait(never_holding(session))
+    assert raised.value.expected == expected
+    assert str(raised.value) == (
+        f"This step waited 15 seconds for {expected}. When the wait ended, that still wasn't true."
+    )

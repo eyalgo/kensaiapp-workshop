@@ -280,9 +280,14 @@ def test_stop_all_stops_a_tracker_still_running_and_closes_its_port(trackers, po
         get_root(tracker.port)
 
 
-def test_stop_all_leaves_a_tracker_that_already_stopped_alone(trackers, ports, tmp_path):
+def test_stop_all_leaves_a_tracker_that_already_stopped_alone(launches, ports, tmp_path):
+    # A second stop of a tracker that ended by itself changes nothing anyone can see, so the
+    # tracker here is one that had to be killed: a second stop of it raises again, and only a
+    # `stop_all` that leaves it alone ends without raising.
+    trackers = trackers_over(running_program(launches, IGNORES_SIGINT), ports)
     tracker = trackers.start(tmp_path / "data")
-    tracker.stop()
+    with pytest.raises(TrackerDidNotStop):
+        tracker.stop()
     ports.open(tracker.port)
     trackers.stop_all()
     assert ports.is_open(tracker.port)

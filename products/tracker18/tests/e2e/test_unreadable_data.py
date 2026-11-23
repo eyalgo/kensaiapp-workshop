@@ -2,8 +2,8 @@
 process (layer 5).
 
 Checks SRS FR-1 (the start tells the operator where to open the tracker), FR-4 and AC-7
-(unreadable saved data is served as one plain page, left as it was) and NFR-5 (typed text is shown
-as text), and NFDR QC-36 and QC-55. The test drives the leg's browser through what the `browser`
+(unreadable saved data is served as one plain page, left as it was), and NFDR QC-36 (typed text is
+shown as text) and QC-55. The test drives the leg's browser through what the `browser`
 fixture hands it. The module names no browser library, image or runtime, and reads nothing of the
 machine it runs on, so it runs once in Chrome, Firefox and WebKit.
 """
@@ -27,7 +27,7 @@ STYLESHEET_ANSWERED = 200
 def test_the_browser_opens_the_unreadable_page_without_controls(
     trackers: Trackers, browser: DrivenBrowser, tmp_path: Path
 ) -> None:
-    """FR-1, FR-4, AC-7, NFR-5, QC-36, QC-55: the first console line, the exact heading and
+    """FR-1, FR-4, AC-7, QC-36, QC-55: the first console line, the exact heading and
     location (with `<`, `&` and `"` as text), no link, form or data control, and a stylesheet that
     loads. The document's own 503 is not a failed resource load."""
     location = tmp_path / HOSTILE_NAME
