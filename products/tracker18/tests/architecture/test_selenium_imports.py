@@ -159,3 +159,59 @@ def test_the_walk_fails_when_it_reads_no_module(tmp_path):
     plant(tmp_path, ".venv/lib/site.py", "import selenium\n")
     with pytest.raises(NothingToWalk):
         selenium_importers(tmp_path)
+
+
+def test_no_module_outside_the_end_to_end_folder_and_the_behave_folder_imports_playwright():
+    """The real tree: only `tests/e2e/` and `.behave/` import `playwright`."""
+    assert playwright_importers(PRODUCT_ROOT) == []
+
+
+def test_a_planted_import_playwright_under_domain_is_reported_with_its_line(tmp_path):
+    plant(tmp_path, "domain/model.py", "import playwright\n")
+    assert playwright_importers(tmp_path) == ["domain/model.py:1: imports playwright"]
+
+
+def test_a_planted_from_playwright_sync_api_import_under_unit_tests_is_reported(tmp_path):
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_x.py", "from playwright.sync_api import Page\n")
+    findings = playwright_importers(tmp_path)
+    assert len(findings) == 1
+    assert findings[0].startswith("tests/unit/test_x.py:")
+
+
+def test_a_planted_playwright_import_under_the_end_to_end_folder_is_not_a_finding(tmp_path):
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/e2e/webkit.py", "from playwright.sync_api import sync_playwright\n")
+    assert playwright_importers(tmp_path) == []
+
+
+def test_a_planted_playwright_import_under_a_behave_features_folder_is_not_a_finding(tmp_path):
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, ".behave/features/steps/steps.py", "import playwright\n")
+    assert playwright_importers(tmp_path) == []
+
+
+def test_a_planted_module_that_cannot_be_parsed_is_a_playwright_finding(tmp_path):
+    plant(tmp_path, "domain/broken.py", "def (:\n")
+    assert playwright_importers(tmp_path) == ["domain/broken.py: module cannot be parsed"]
+
+
+def test_the_playwright_walk_over_a_tree_with_no_module_fails(tmp_path):
+    with pytest.raises(NothingToWalk):
+        playwright_importers(tmp_path)
+
+
+def test_the_playwright_walk_skips_the_virtual_environments_and_compiled_folders(tmp_path):
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, ".venv/lib/site.py", "import playwright\n")
+    plant(tmp_path, ".behave/.venv/lib/site.py", "import playwright\n")
+    plant(tmp_path, "domain/__pycache__/cached.py", "import playwright\n")
+    assert playwright_importers(tmp_path) == []
+
+
+def test_each_library_is_allowed_only_where_its_own_rule_says(tmp_path):
+    """`selenium` is a finding under `.behave/`, where `playwright` is not, and the reverse holds
+    for neither: one walk, two rules."""
+    plant(tmp_path, ".behave/features/steps/steps.py", "import selenium\nimport playwright\n")
+    assert selenium_importers(tmp_path) == [".behave/features/steps/steps.py:1: imports selenium"]
+    assert playwright_importers(tmp_path) == []
