@@ -12,6 +12,8 @@ Content Editor's.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from errors import AppError
@@ -24,6 +26,7 @@ from tests.e2e.failures import (
     SafariDidNotStart,
     TrackerDidNotStart,
     UnreadableDockerHost,
+    WebKitNotInstalled,
     driver_not_ready_reason,
     runtime_status_reason,
 )
@@ -79,6 +82,56 @@ def test_a_safari_failure_always_names_safaridriver_enable_and_carries_the_error
     assert failure.error == error
 
 
+WEBKIT_INSTALL = "uv run playwright install webkit"
+WEBKIT_INSTALL_WITH_DEPS = "uv run playwright install --with-deps webkit"
+BROWSERS_PATH_SETTING = "PLAYWRIGHT_BROWSERS_PATH"
+
+
+@pytest.mark.parametrize("browsers_path_set", [True, False])
+def test_a_missing_webkit_build_names_both_setup_commands_and_the_folder_it_was_given(
+    browsers_path_set,
+):
+    message = str(WebKitNotInstalled(Path("/browsers"), browsers_path_set))
+    assert WEBKIT_INSTALL in message
+    assert WEBKIT_INSTALL_WITH_DEPS in message
+    assert str(Path("/browsers")) in message
+
+
+def test_a_missing_webkit_build_keeps_the_folder_and_the_flag_it_was_built_with():
+    failure = WebKitNotInstalled(Path("/browsers"), True)
+    assert failure.folder == Path("/browsers")
+    assert failure.browsers_path_set is True
+
+
+def test_a_missing_webkit_build_names_the_setting_as_what_chose_the_folder_when_it_was_set():
+    message = str(WebKitNotInstalled(Path("/browsers"), True))
+    assert BROWSERS_PATH_SETTING in message
+    assert "because PLAYWRIGHT_BROWSERS_PATH is set" in message
+
+
+def test_a_missing_webkit_build_says_the_folder_is_the_default_and_names_the_setting_that_chooses_another_when_unset():
+    unset = str(WebKitNotInstalled(Path("/browsers"), False))
+    named = str(WebKitNotInstalled(Path("/browsers"), True))
+    assert unset != named
+    assert BROWSERS_PATH_SETTING in unset
+    assert "default folder" in unset
+    assert "empty or not set" in unset
+    assert "default folder" not in named
+
+
+def test_a_missing_webkit_build_never_branches_on_the_operating_system():
+    """Both messages name the Linux form as the Linux one, so neither is chosen by the machine."""
+    for browsers_path_set in (True, False):
+        message = str(WebKitNotInstalled(Path("/browsers"), browsers_path_set))
+        assert "on Linux with " + WEBKIT_INSTALL_WITH_DEPS in message
+
+
+def test_a_webkit_failure_to_start_names_webkit_and_ends_with_the_error():
+    failure = BrowserDidNotStart("WebKit", "first line\nsecond line")
+    assert "WebKit" in str(failure)
+    assert str(failure).endswith("first line\nsecond line")
+
+
 def test_a_browser_failure_carries_the_error():
     failure = BrowserDidNotStart("Firefox", "the session was not created")
     assert "the session was not created" in str(failure)
@@ -120,6 +173,7 @@ def test_the_runtime_status_reason_leaves_the_second_line_out_when_the_runtime_g
         ImageNotBuilt("i"),
         NoImageName("d", 0, MARKER),
         SafariDidNotStart("e"),
+        WebKitNotInstalled(Path("/f"), True),
         BrowserDidNotStart("Chrome", "e"),
         TrackerDidNotStart("o"),
     ],
