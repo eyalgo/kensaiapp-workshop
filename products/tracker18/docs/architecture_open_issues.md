@@ -58,4 +58,17 @@ None.
   say where the number of launches is printed, if not on the release line, or the release line
   carries it, and then `CONTENT.md`'s *The release line* formula and examples gain a place for the
   count, which is the Content Manager's to write.
-- **Answer:** <the owner fills this in>
+- **Answer:** QC-82 stands, and `CONTENT.md` moves. The number of launches stays on the leg's
+  line, because a pass that needed a second launch is the run hiding a fault from the reader unless
+  that line says so, and the release line is the only line a passing leg prints. Moving the count to
+  a line of its own would break QC-82's one line per leg, and it would be a line no form of UX-S12
+  governs. The constraint set says what the line names and `CONTENT.md` writes its words (RN-36), so
+  the release line's formula and examples are owed a place for the count. That change is carried on
+  `products/tracker18/docs/CONTENT_open_issues.md` item 2.1, for the Content Manager. The fold makes
+  one clarification here and nothing else. QC-82 says which line is "the leg's line": a started
+  browser's release line, which prints the count every time, 1 included. For a browser whose start
+  press missed on every launch, the failure line names the number of launches it made, next to the
+  fault, the version and the library's release. A browser that failed before any press, with no
+  image or no build, prints no count. The *verified by* harness test reads the count from those two
+  lines only, and § 10's QC-82 row follows. No record moves. The reasoning is in
+  `products/tracker18/docs/trail/architecture/self_answer-35.md` § 3.1 (stand-in answer, not the owner's)
