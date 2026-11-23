@@ -6,11 +6,27 @@ and QC-86 (a browser opens the tracker at its own loopback address) are the rule
 when the document is at the address the leg opened, the status is a success or the browser reports
 none, and the body holds something. The verdict reads no title, string or element the tracker
 writes.
+
+The page's own loads are read the same way: as plain values a browser reported, with `None` where
+it reported no status, so no load is passed or failed by a guess. The port's new steps each raise
+`NotImplementedError` until an adapter implements them.
 """
 
 from __future__ import annotations
 
-from tests.e2e.pages import PROBE, PageReport, page_opened
+import pytest
+
+from tests.e2e.pages import (
+    LOADS_PROBE,
+    NAMED_RESOURCES_SCRIPT,
+    PROBE,
+    BrowserSession,
+    PageLoads,
+    PageReport,
+    ReportedLoads,
+    page_opened,
+)
+from tests.e2e.targets import css
 
 ADDRESS = "http://127.0.0.1:41234/"
 
@@ -58,3 +74,194 @@ def test_the_probe_is_one_returned_expression_that_names_the_three_facts():
     assert "document.documentURI" in PROBE
     assert "responseStatus" in PROBE
     assert "childNodes" in PROBE
+
+
+DOCUMENT = "http://127.0.0.1:41234/"
+STYLE = "http://127.0.0.1:41234/style.css"
+SCRIPT = "http://127.0.0.1:41234/app.js"
+IMAGE = "http://127.0.0.1:41234/logo.png"
+
+
+def test_page_loads_keep_statuses_as_reported_and_key_answers_by_full_address():
+    loads = PageLoads.from_reports(
+        document_status=200,
+        answers={STYLE: 200, IMAGE: 404},
+        reported_failed=[],
+        named=[STYLE, IMAGE],
+    )
+    assert loads.document_status == 200
+    assert loads.answers == {STYLE: 200, IMAGE: 404}
+    assert loads.failed == []
+
+
+def test_an_unreported_status_is_none_never_zero_and_never_a_pass():
+    loads = PageLoads.from_reports(
+        document_status=None, answers={STYLE: None}, reported_failed=[], named=[STYLE]
+    )
+    assert loads.document_status is None
+    assert loads.answers == {STYLE: None}
+    assert loads.answers[STYLE] != 0
+    assert loads.answers[STYLE] != 200
+
+
+def test_a_load_reported_failed_with_no_answer_is_failed():
+    loads = PageLoads.from_reports(
+        document_status=200, answers={}, reported_failed=[SCRIPT], named=[]
+    )
+    assert loads.failed == [SCRIPT]
+
+
+def test_a_load_reported_failed_that_was_also_answered_is_not_failed():
+    loads = PageLoads.from_reports(
+        document_status=200, answers={STYLE: 404}, reported_failed=[STYLE], named=[STYLE]
+    )
+    assert loads.failed == []
+
+
+def test_a_named_resource_with_no_load_reported_is_failed():
+    loads = PageLoads.from_reports(
+        document_status=200, answers={STYLE: 200}, reported_failed=[], named=[STYLE, IMAGE]
+    )
+    assert loads.failed == [IMAGE]
+
+
+def test_a_404_answer_and_the_documents_own_503_are_not_failed():
+    loads = PageLoads.from_reports(
+        document_status=503, answers={STYLE: 404}, reported_failed=[], named=[STYLE]
+    )
+    assert loads.failed == []
+    assert loads.document_status == 503
+
+
+def test_each_failure_is_listed_once_reported_failures_first_then_named_resources():
+    loads = PageLoads.from_reports(
+        document_status=200,
+        answers={STYLE: 200},
+        reported_failed=[SCRIPT, SCRIPT],
+        named=[IMAGE, SCRIPT, STYLE, IMAGE],
+    )
+    assert loads.failed == [SCRIPT, IMAGE]
+
+
+def test_page_loads_are_frozen():
+    loads = PageLoads.from_reports(document_status=200, answers={}, reported_failed=[], named=[])
+    with pytest.raises(AttributeError):
+        loads.document_status = 500  # type: ignore[misc]
+
+
+def test_from_probe_reads_the_three_lists_of_loads_probe_and_a_timing_entry_with_status_0_is_a_reported_failure():
+    missing = "http://127.0.0.1:41234/missing.css"
+    loads = PageLoads.from_probe(
+        [
+            [[DOCUMENT, 503]],
+            [[STYLE, 200], [SCRIPT, 0], [IMAGE, None]],
+            [STYLE, SCRIPT, IMAGE, missing],
+        ]
+    )
+    assert loads.document_status == 503
+    assert loads.answers == {STYLE: 200, IMAGE: None}
+    assert loads.failed == [SCRIPT, missing]
+
+
+def test_from_probe_gives_no_status_for_a_document_the_browser_reported_none_for():
+    assert PageLoads.from_probe([[[DOCUMENT, None]], [], []]).document_status is None
+    assert PageLoads.from_probe([[], [], []]).document_status is None
+
+
+def test_loads_probe_reads_the_browsers_own_timing_entries_and_the_names_in_the_document():
+    assert LOADS_PROBE.lstrip().startswith(("return", "const", "function", "var", "let"))
+    for part in ("'navigation'", "'resource'", "responseStatus", "link[href]", "script[src]"):
+        assert part in LOADS_PROBE
+    assert "img[src]" in LOADS_PROBE
+    assert "fetch(" not in LOADS_PROBE
+    assert "XMLHttpRequest" not in LOADS_PROBE
+
+
+def test_named_resources_script_is_the_names_alone():
+    for part in ("link[href]", "script[src]", "img[src]"):
+        assert part in NAMED_RESOURCES_SCRIPT
+    assert "performance" not in NAMED_RESOURCES_SCRIPT
+
+
+def test_reported_loads_keeps_only_the_loads_after_the_last_navigation_started():
+    reported = ReportedLoads()
+    reported.navigation_started()
+    reported.answered(DOCUMENT, 200, is_document=True)
+    reported.answered(STYLE, 200, is_document=False)
+    reported.failed(SCRIPT)
+    reported.navigation_started()
+    reported.answered(IMAGE, 200, is_document=False)
+    loads = reported.loads([])
+    assert loads.answers == {IMAGE: 200}
+    assert loads.failed == []
+    assert loads.document_status is None
+
+
+def test_reported_loads_takes_the_documents_status_from_the_answer_marked_as_the_documents_and_gives_none_before_any_answer():
+    reported = ReportedLoads()
+    reported.navigation_started()
+    assert reported.loads([]).document_status is None
+    reported.answered(STYLE, 200, is_document=False)
+    assert reported.loads([]).document_status is None
+    reported.answered(DOCUMENT, 503, is_document=True)
+    loads = reported.loads([STYLE])
+    assert loads.document_status == 503
+    assert loads.answers == {STYLE: 200}
+
+
+def test_reported_loads_reads_a_failed_request_that_was_also_answered_as_answered():
+    reported = ReportedLoads()
+    reported.navigation_started()
+    reported.answered(STYLE, 404, is_document=False)
+    reported.failed(STYLE)
+    assert reported.loads([STYLE]).failed == []
+
+
+def test_reported_loads_fails_a_named_resource_it_was_told_nothing_of():
+    reported = ReportedLoads()
+    reported.navigation_started()
+    reported.answered(DOCUMENT, 200, is_document=True)
+    assert reported.loads([STYLE]).failed == [STYLE]
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        lambda session: session.reload(),
+        lambda session: session.address(),
+        lambda session: session.title(),
+        lambda session: session.content(),
+        lambda session: session.count(css("li")),
+        lambda session: session.texts(css("li")),
+        lambda session: session.rendered_texts(css("li")),
+        lambda session: session.dom_properties(css("li"), "id"),
+        lambda session: session.value(css("input")),
+        lambda session: session.dom_attribute(css("input"), "maxlength"),
+        lambda session: session.computed_style(css("main"), "display"),
+        lambda session: session.visible(css("main")),
+        lambda session: session.focused(css("input")),
+        lambda session: session.description(css("input")),
+        lambda session: session.focused_property("tagName"),
+        lambda session: session.loads(),
+        lambda session: session.fill(css("input"), "Alpha"),
+        lambda session: session.type_keys(css("input"), "Alpha"),
+        lambda session: session.press(css("input"), "Enter"),
+        lambda session: session.click(css("button")),
+        lambda session: session.mark_document(1),
+        lambda session: session.document_replaced(1),
+    ],
+    ids=lambda step: "step",
+)
+def test_each_new_session_method_raises_not_implemented_on_the_port(step):
+    with pytest.raises(NotImplementedError):
+        step(BrowserSession())
+
+
+def test_the_port_names_every_new_method_once():
+    names = {
+        "reload", "address", "title", "content", "count", "texts", "rendered_texts",
+        "dom_properties", "value", "dom_attribute", "computed_style", "visible", "focused",
+        "description", "focused_property", "loads", "fill", "type_keys", "press", "click",
+        "mark_document", "document_replaced",
+    }  # fmt: skip
+    assert names <= set(dir(BrowserSession))
