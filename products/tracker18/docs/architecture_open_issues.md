@@ -53,7 +53,33 @@
   the fault on its own without a decision here.
 - **If a document has to be written:** none beyond the records. A change to the decision is
   `product-architecture`'s.
-- **Answer:** <the owner fills this in>
+- **Answer:** No decision in ADR-0009 moves: the library, the build fetched at setup and the pin
+  stand, and the fold records the fault as a constraint and a dependence, in four parts. (1) **The
+  pin stays at `playwright==1.65.2`.** It is the newest release (PyPI, read 2026-11-23), so no later
+  build exists to move to, and an earlier one is not measured to be free of the fault. ADR-0009
+  already lets a change move the pin, and the change that measures a release delivering the press
+  moves it. (2) **The WebKit leg presses through the pointer, as the other two legs click through
+  WebDriver.** No adapter puts a dispatched event, a key or a forced click in place of a press. SRS
+  § 8's first rule has a test that drives a browser pass in each of the three legs, and the same
+  test has to check the same act in each. A dispatched click skips hit-testing, which is where a
+  page built of depth and 3D transforms is likeliest to differ between engines. It would also empty
+  the departing-mark test's reading of whether a button holds focus on a click (ADR-0009
+  § Consequences; SDD § Open Questions). The new constraint traces there, and to QC-74's one port. It
+  is verified by a layer-6 walk of `tests/e2e/`. (3) **QC-82 counts a browser whose pointer press
+  does not reach the page as a browser that has not started.** When the harness starts a leg, it
+  presses one button on a bare page through the port, in every leg, so no leg is singled out. When
+  the press misses, the leg fails and does not skip. The failure names the fault, the build's version
+  and the library's release, once, in place of every clicking case failing at its first click. The
+  harness may launch the build again before it fails the leg. The number of launches has a fixed
+  limit, the run's line for the leg prints it, and no test is ever run again. The change design sets
+  the limit and measures whether a fresh launch clears the fault. While the fault is present on
+  every launch, the WebKit leg fails, and that failure is correct, because SRS AC-2 needs the leg to
+  pass. (4) **The Playwright dependence gains one fact.** The leg rests on the bundled build
+  delivering a pointer press to the page in a headless window. On 2026-11-23 that was measured false
+  on some runs: WebKit 27.2 on macOS 26.6.2, with `screenX` and `screenY` at `-10000`. ADR-0009 is
+  Accepted, so the fact is stated in the NFDR, in QC-82's trace and § 9's layer-5 notes. The next
+  record that supersedes ADR-0009 also states it. The reasoning is in
+  `products/tracker18/docs/trail/architecture/self_answer-34.md` § 3.1 (stand-in answer, not the owner's)
 
 ### 3.2 ADR-0009 says every end-to-end test runs once in each leg, and a test that opens no page runs once
 - **Raised by:** PM — 2026-11-23
@@ -69,4 +95,16 @@
   Chrome, once in Firefox and once in WebKit; a test that opens no page runs once". The SDD's TS-1
   states the same sentence and is raised on its own companion.
 - **If a document has to be written:** none.
-- **Answer:** <the owner fills this in>
+- **Answer:** The draft's distinction is right. It is put in the SRS's words, and it does not go
+  into ADR-0009's line 37. That record is Accepted and is never rewritten. Its sentence was true on
+  the morning it was accepted, before the two tests that drive no browser were added that evening.
+  A new record that only corrects a count fails the significance test, because no decision moves.
+  So the fold puts the corrected count in the NFDR: in § 9's layer-5 notes, beside QC-82. In SRS
+  § 8's own words, and as SDD version 9's § 4 TS-1 now puts it, the sentence is: "every test that
+  drives a browser runs once in Chrome, once in Firefox and once in WebKit, and a test that drives
+  no browser runs once." It names the harness's `browser` fixture as the mechanism, and it traces to
+  SRS § 8's first rule and SDD § 4 TS-1. ADR-0009's line stays as written, the record of what was
+  decided then, the way ADR-0009 itself treats ADR-0004's line on Edge. The next record that
+  supersedes ADR-0009 states the corrected sentence, beside the dependence § 3.1's answer names. The
+  reasoning is in `products/tracker18/docs/trail/architecture/self_answer-34.md` § 3.2 (stand-in
+  answer, not the owner's)
