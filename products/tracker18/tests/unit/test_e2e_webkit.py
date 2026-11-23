@@ -44,15 +44,23 @@ class FakePage:
 
 
 class FakeBrowser:
-    def __init__(self, calls: list[str], close_error: Exception | None = None) -> None:
+    def __init__(
+        self,
+        calls: list[str],
+        close_error: Exception | None = None,
+        new_page_error: Exception | None = None,
+    ) -> None:
         self._calls = calls
         self._close_error = close_error
+        self._new_page_error = new_page_error
         self.page = FakePage(calls)
         self.version = BUILD_VERSION
         self.closed = 0
 
     def new_page(self) -> FakePage:
         self._calls.append("new_page")
+        if self._new_page_error is not None:
+            raise self._new_page_error
         return self.page
 
     def close(self) -> None:
@@ -110,10 +118,11 @@ class FakeEntryPoint:
         launch_error: Exception | None = None,
         start_error: Exception | None = None,
         close_error: Exception | None = None,
+        new_page_error: Exception | None = None,
     ) -> None:
         self.calls: list[str] = []
         self._start_error = start_error
-        self.browser = FakeBrowser(self.calls, close_error)
+        self.browser = FakeBrowser(self.calls, close_error, new_page_error)
         self.webkit_type = FakeWebKitType(self.calls, self.browser, executable, launch_error)
         self.library = FakeLibrary(self.calls, self.webkit_type)
 
@@ -197,6 +206,7 @@ def test_close_closes_the_browser_and_stops_the_library():
     session.close()
     assert entry.browser.closed == 1
     assert entry.library.stopped == 1
+    assert entry.calls[-2:] == ["browser.close", "stop"]
 
 
 def test_a_browser_close_that_raises_still_stops_the_library_and_raises_nothing():
@@ -256,6 +266,19 @@ def test_a_launch_that_raises_becomes_a_browser_did_not_start_naming_webkit_and_
     assert "WebKit" in str(raised.value)
     assert str(raised.value).endswith(str(error))
     assert raised.value.__cause__ is error
+    assert entry.library.stopped == 1
+
+
+def test_a_page_that_does_not_open_after_the_launch_closes_the_browser_and_stops_the_library():
+    """A start that fails once the build is up leaves no browser and no library running."""
+    error = OSError("no page")
+    entry = FakeEntryPoint(new_page_error=error)
+    adapter, _ = webkit_with(entry)
+    with pytest.raises(BrowserDidNotStart) as raised:
+        adapter.start()
+    assert "WebKit" in str(raised.value)
+    assert raised.value.__cause__ is error
+    assert entry.browser.closed == 1
     assert entry.library.stopped == 1
 
 

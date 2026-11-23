@@ -324,6 +324,17 @@ def test_a_planted_call_of_the_function_in_playwrights_main_module_fails(
         assert install_findings(end_to_end_walk_of, tmp_path, source), source
 
 
+def test_a_planted_call_of_playwrights_main_reached_through_its_package_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    """CP-774's third member is any call of that function, so the module named off its package,
+    `from playwright import __main__`, reaches it as surely as importing the module itself."""
+    named = "from playwright import __main__\n__main__.main()\n"
+    renamed = "from playwright import __main__ as entry\nentry.main(['install', 'webkit'])\n"
+    for source in (named, renamed):
+        assert install_findings(end_to_end_walk_of, tmp_path, source), source
+
+
 def test_a_planted_argument_list_bound_to_a_name_in_the_same_module_is_read_as_if_written_in_the_call(
     end_to_end_walk_of: Callable, tmp_path: Path
 ) -> None:

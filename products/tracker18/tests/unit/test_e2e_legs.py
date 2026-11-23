@@ -233,6 +233,16 @@ def test_a_failing_body_still_closes_the_webkit_session_once() -> None:
     session.close.assert_called_once_with()
 
 
+def test_a_body_that_ends_normally_closes_the_webkit_session_once() -> None:
+    session = session_of()
+    releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
+    with drive_webkit(
+        webkit=webkit_starting(session), releases=releases, tracker_port=TRACKER_PORT
+    ):
+        pass
+    session.close.assert_called_once_with()
+
+
 def test_the_webkit_leg_opens_the_trackers_loopback_address_through_its_session() -> None:
     session = session_of()
     releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
