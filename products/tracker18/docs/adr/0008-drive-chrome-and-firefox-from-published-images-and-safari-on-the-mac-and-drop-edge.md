@@ -1,6 +1,6 @@
 # ADR-0008: Drive Chrome and Firefox from images built on the machine, and Safari on the Mac, and drop Edge
 
-**Status:** Accepted — supersedes ADR-0005
+**Status:** Superseded by ADR-0009
 **Date:** 2026-11-20
 
 ## Context
