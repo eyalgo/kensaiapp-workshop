@@ -34,3 +34,28 @@ def test_no_collected_id_lies_under_the_end_to_end_folder(pytester: pytest.Pytes
     collected = [line for line in result.stdout.str().splitlines() if "::" in line]
     assert any(UNIT_PREFIX in line for line in collected)
     assert not [line for line in collected if END_TO_END_PREFIX in line]
+
+
+SMOKE_TEST = TESTS_FOLDER / "e2e" / "test_smoke.py"
+
+
+def test_collecting_the_smoke_test_lists_chrome_firefox_and_webkit_in_that_order_and_nothing_else(
+    pytester: pytest.Pytester,
+) -> None:
+    """The three legs are collected on every machine, with no operating-system check."""
+    result = pytester.run(
+        sys.executable,
+        "-m",
+        "pytest",
+        str(SMOKE_TEST),
+        "--collect-only",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+    )
+    collected = [line for line in result.stdout.str().splitlines() if "::" in line]
+    assert [line.partition("::")[2] for line in collected] == [
+        "test_the_first_page_opens[chrome]",
+        "test_the_first_page_opens[firefox]",
+        "test_the_first_page_opens[webkit]",
+    ]

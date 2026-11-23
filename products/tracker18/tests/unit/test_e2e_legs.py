@@ -27,19 +27,21 @@ from tests.e2e.failures import (
     ImageNotBuilt,
     NoRuntime,
     UnreadableDockerHost,
+    WebKitNotInstalled,
 )
 from tests.e2e.legs import (
     CHROME,
     FIREFOX,
-    SAFARI,
+    LEGS,
+    WEBKIT,
     drive_in_container,
-    drive_safari,
-    legs_for,
+    drive_webkit,
 )
 from tests.e2e.pages import PageReport
 from tests.e2e.releases import ReleaseLines
 from tests.e2e.runtime import Answer, Engine
 from tests.e2e.way_across import way_across
+from tests.e2e.webkit import WebKit
 
 IMAGE = "tracker18-chrome:e2e"
 IMAGE_ID = "sha256:0a1b2c"
@@ -79,7 +81,6 @@ def engine_with(images: list[dict[str, object]] | None = None) -> Engine:
 def drivers_starting(session: Session) -> Drivers:
     drivers = create_autospec(Drivers, spec_set=True, instance=True)
     drivers.remote.return_value = session
-    drivers.safari.return_value = session
     return drivers
 
 
@@ -124,13 +125,9 @@ def driven(
     )
 
 
-def test_legs_for_a_mac_are_chrome_firefox_and_safari_with_ids_naming_each() -> None:
-    assert [leg.test_id for leg in legs_for(on_mac=True)] == ["chrome", "firefox", "safari"]
-    assert legs_for(on_mac=True) == [CHROME, FIREFOX, SAFARI]
-
-
-def test_legs_for_a_machine_that_is_not_a_mac_leave_out_safari() -> None:
-    assert [leg.test_id for leg in legs_for(on_mac=False)] == ["chrome", "firefox"]
+def test_the_legs_are_chrome_firefox_and_webkit_with_ids_naming_each() -> None:
+    assert LEGS == [CHROME, FIREFOX, WEBKIT]
+    assert [leg.test_id for leg in LEGS] == ["chrome", "firefox", "webkit"]
 
 
 def test_each_container_leg_names_its_definition_and_driver_command() -> None:
@@ -198,14 +195,53 @@ def test_a_container_leg_hands_the_drivers_the_containers_driver_address_and_the
     )
 
 
-def test_safari_calls_the_safari_driver_and_never_the_engine_or_remote() -> None:
-    drivers = drivers_starting(session_of("18.1"))
+def webkit_starting(session: Session) -> WebKit:
+    webkit = create_autospec(WebKit, spec_set=True, instance=True)
+    webkit.start.return_value = session
+    return webkit
+
+
+def test_webkit_starts_through_its_adapter_and_never_the_engine_or_remote() -> None:
+    webkit = webkit_starting(session_of("27.2 (playwright 1.65.2)"))
     releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
-    with drive_safari(drivers=drivers, releases=releases, tracker_port=TRACKER_PORT):
+    with drive_webkit(webkit=webkit, releases=releases, tracker_port=TRACKER_PORT):
         pass
-    drivers.safari.assert_called_once_with()
-    drivers.remote.assert_not_called()
-    releases.record.assert_called_once_with("Safari", "18.1")
+    webkit.start.assert_called_once_with()
+    releases.record.assert_called_once_with("WebKit", "27.2 (playwright 1.65.2)")
+
+
+def test_a_webkit_leg_whose_start_raises_not_installed_propagates_and_records_nothing() -> None:
+    failure = WebKitNotInstalled(Path("/browsers"), True)
+    webkit = create_autospec(WebKit, spec_set=True, instance=True)
+    webkit.start.side_effect = failure
+    releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
+    starting = drive_webkit(webkit=webkit, releases=releases, tracker_port=TRACKER_PORT)
+    with pytest.raises(WebKitNotInstalled) as raised, starting:
+        pass
+    assert raised.value is failure
+    releases.record.assert_not_called()
+
+
+def test_a_failing_body_still_closes_the_webkit_session_once() -> None:
+    session = session_of()
+    releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
+    starting = drive_webkit(
+        webkit=webkit_starting(session), releases=releases, tracker_port=TRACKER_PORT
+    )
+    with pytest.raises(RuntimeError, match="the body failed"), starting:
+        raise RuntimeError("the body failed")
+    session.close.assert_called_once_with()
+
+
+def test_the_webkit_leg_opens_the_trackers_loopback_address_through_its_session() -> None:
+    session = session_of()
+    releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
+    starting = drive_webkit(
+        webkit=webkit_starting(session), releases=releases, tracker_port=TRACKER_PORT
+    )
+    with starting as browser:
+        browser.open("/")
+    session.open.assert_called_once_with(f"http://127.0.0.1:{TRACKER_PORT}/")
 
 
 def test_the_release_is_recorded_once_before_the_yield_and_not_at_all_when_the_start_fails() -> (
