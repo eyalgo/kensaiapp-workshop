@@ -9,8 +9,8 @@ omitted:
 
 **Status:** Settled
 **Owner:** Content Manager
-**Version:** 4 — one answered downstream item folded in: § Scope gains one clause for the lines the end-to-end run prints, and Message patterns gains one pattern for them (UX-S12, RN-18). At 3: one answered downstream item folded in, changing no rule (RN-17). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/content/cycle-1.md`): "Done." is shown only after a saved move to `done`; the pause control's words under reduced motion with a saved pause, the theme caption's second job as the group's description, and the limit on "all motion" wording are fixed; the second empty-lane form covers every filter that does not hide the lane; and the pause control's name carries its state, with the pressed state dropped from `DESIGN.md`. At 1: first authoring, from PRD version 3, UXD version 2, SRS version 3 and DESIGN version 2. It carries tracker17's verbal language at version 22 by pinned reference, and states what tracker18's surface changes and adds: the board, the display controls, the one celebration word, the words an empty lane says, and the vocabulary the new surface must keep out of strings.
-**Inputs read:** PRD Settled (version 5, status and version only) · UXD Settled (version 4) · SRS Settled (version 5, status and version only) · DESIGN Settled (version 4, status and version only) · tracker17 CONTENT Settled (version 22; pinned by this document) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled)
+**Version:** 5 — one answered downstream item folded in: the release line says how many times the run launched that browser, as a count in a plural form, outside WebKit's bracket and saying nothing about why (§ Scope, § Message patterns, Traceability, RN-19), from a stand-in's answer, not the owner's (`products/tracker18/docs/trail/content/cycle-4.md` § 2.1). At 4: one answered downstream item folded in: § Scope gains one clause for the lines the end-to-end run prints, and Message patterns gains one pattern for them (UX-S12, RN-18). At 3: one answered downstream item folded in, changing no rule (RN-17). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/content/cycle-1.md`): "Done." is shown only after a saved move to `done`; the pause control's words under reduced motion with a saved pause, the theme caption's second job as the group's description, and the limit on "all motion" wording are fixed; the second empty-lane form covers every filter that does not hide the lane; and the pause control's name carries its state, with the pressed state dropped from `DESIGN.md`. At 1: first authoring, from PRD version 3, UXD version 2, SRS version 3 and DESIGN version 2. It carries tracker17's verbal language at version 22 by pinned reference, and states what tracker18's surface changes and adds: the board, the display controls, the one celebration word, the words an empty lane says, and the vocabulary the new surface must keep out of strings.
+**Inputs read:** PRD Settled (version 5, status and version only) · UXD Settled (version 4) · SRS Settled (version 5, status and version only) · DESIGN Settled (version 4, status and version only) · NFDR Settled (version 27, the constraint on the release line's launch count only) · tracker17 CONTENT Settled (version 22; pinned by this document) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled)
 
 > The verbal language is the source of truth for everything this product says to a person. It is
 > the peer of `DESIGN.md`, not a part of it: a rule about how something **looks** belongs there,
@@ -28,7 +28,7 @@ governs no code comment and no test name. It governs no output of a script a dev
 measure the tracker, with one exception: the three forms of the end-to-end run's lines that the UXD
 names as UX-S12 (§ Message patterns, The end-to-end run's lines). Those are the message of a browser that
 did not start, the message of the end-to-end run's own tracker not starting, and the line that names the
-release each started browser ran. The clause governs those lines only. It never governs the words the
+release each started browser ran and how many times the run launched it. The clause governs those lines only. It never governs the words the
 container runtime, the browser, the test framework or a tracker print around them, and it is the one named
 exception to the test of who says the words (tracker17's RN-25). It governs no font notice and no font licence: those ship verbatim beside each
 font, and no rule here edits them. It governs every string in the product and none in a design-system
@@ -322,6 +322,10 @@ cause the run established, and the one step that clears it, with any command, se
 the reader types it. Where the run established no cause, the line says that and says where the message
 its start ended with is printed, and it invents no step, because a step for a cause nobody established
 would be a guess. A run where several browsers fail prints one line for each and never one line for all.
+Where the browser's pointer press missed the page on every launch the run made, that miss is the cause
+the run established, and the line names the number of launches as part of it, as a count in a plural
+form. A browser that failed before any launch, with no image or no build, made none, so its line names no
+count.
 **Examples:**
 - "WebKit didn't start, because the WebKit build this run needs isn't in {folder}."
 - "Chrome didn't start. The message its start ended with is printed after this line."
@@ -335,15 +339,21 @@ tracker one test started is another case and this pattern does not govern its li
 - "The end-to-end run's own tracker didn't print the line that says it's running. It printed nothing."
 
 **The release line.**
-**Formula:** one line for each browser that started, in the shape "{Browser} release: {version}". It says
-what the run drove and never says that the release is current, the latest or up to date, because a run on
-an image built before a vendor's newer release names the older one, and the line is how the reader learns
-to rebuild. WebKit's line also names its build and the library that drove it, in brackets after the
-version, because headless WebKit stands in for the released Safari. A browser that did not start gets no
-release line, and its failure line stands in its place.
+**Formula:** one line for each browser that started, in the shape "{Browser} release: {version}, {launches}",
+where {launches} is the number of times the run launched that browser, written as a count and its noun in
+a plural form the localization system handles. It says what the run drove and how many launches it took,
+and never says that the release is current, the latest or up to date, because a run on an image built
+before a vendor's newer release names the older one, and the line is how the reader learns to rebuild.
+WebKit's line also names its build and the library that drove it, in brackets after the version, because
+headless WebKit stands in for the released Safari. The count sits after the version, or after the bracket
+where there is one, and never inside it, so the bracket keeps only the build and the library. The line
+states the count every time, 1 included, and says only how many. It never says why a launch was repeated,
+and no word such as "retried", "again", "flaky" or "unreliable" is used, because the run knows how many
+times it launched and not what each launch did. A browser that did not start gets no release line, and its
+failure line stands in its place.
 **Examples:**
-- "Chrome release: {version}"
-- "WebKit release: {version} ({library} {library release})"
+- "Chrome release: {version}, 1 launch"
+- "WebKit release: {version} ({library} {library release}), 2 launches"
 
 **What the pattern never says.** No line says a browser was skipped, because the run stops with an error
 on a browser that cannot start and skips none. A run that prints nothing, and a started browser whose
@@ -422,7 +432,7 @@ tracker17's rules govern, and tracker18 ships in English only (PRD § UX Notes).
 | UX-S9 Saved data can't be read | Carried (Error) | No display words, because the page carries neither control. |
 | UX-S10 Not found | Carried (Error, an address with nothing at it) | |
 | UX-S11 Display controls | Message patterns, Display controls | All four states of each control. A display choice adds no completion line. |
-| UX-S12 The end-to-end run's lines | Scope (the one named exception), Message patterns (The end-to-end run's lines) | Three forms: a browser that did not start, the run's own tracker not starting, and the release line. Covers those lines only. A tracker a test started is outside it. |
+| UX-S12 The end-to-end run's lines | Scope (the one named exception), Message patterns (The end-to-end run's lines) | Three forms: a browser that did not start, the run's own tracker not starting, and the release line, which also says how many times the run launched that browser. Covers those lines only. A tracker a test started is outside it. |
 | UX-F1 From a fresh copy to the browser | Terminology, Voice | The setup instructions' words are per-change copy. |
 | UX-F4 Move a task to its next status | Voice (the celebration row), Tone (finishing a task), Completed | The burst's string is "Done.". The move buttons read the status words. |
 | UX-F5 Narrow and sort a board | Empty (the empty-lane forms) | |
@@ -573,3 +583,26 @@ tracker17's rules govern, and tracker18 ships in English only (PRD § UX Notes).
   form's existing line only to check that the form exists and that the "killed" line is of another kind. It
   did not read every string against the pattern, which is what a change that publishes text finds out, as
   RN-15 says of the rest. *(re: § Scope, § Message patterns; source: UXD UX-S12; tracker17's RN-25, RN-31.)*
+- **RN-19:** Version 5 gives the release line one more fact, the number of times the run launched that
+  browser, and moves nothing else. *Because* the constraint set (`nfdr.md` version 27, QC-82) lets the run
+  launch a browser again before it fails the leg, and has each leg's line print its number of launches. The
+  release line is the only line a passing leg prints, so the count has to be on it: a pass that took a second
+  launch would otherwise hide a fault from the reader. A second line would break "one line per leg" and sit
+  outside UX-S12's three forms, hence outside § Scope. Four calls sit inside it. The first is that the count
+  is stated every time, 1 included, as a count with its noun in a plural form the localization system
+  handles, so the line stays one complete string in one shape and no count is joined to a stem by code, and
+  that it sits outside WebKit's bracket, which names a build and a library and not a count. The second is
+  that a browser whose pointer press missed on every launch gets no release line and no new formula: it has
+  not started, and the number of launches it made is part of the cause the run established, so its failure
+  line names it under the formula as it stands. A browser that failed before any launch prints no count,
+  because it made none. The third is that the count says how many launches and nothing about why, and none
+  of "retried", "again", "flaky" or "unreliable" is used, because the run knows how many times it launched
+  and not what each launch did, and a word for why would be a claim it cannot keep. The fourth is that UXD
+  UX-S12 does not move: its release-line cell says what the line names and never says that nothing else may
+  appear on it, so the count adds a fact to a form the UXD already has and adds no state. The answer was a
+  stand-in's, not the owner's (`products/tracker18/docs/trail/content/cycle-4.md` § 2.1;
+  `products/tracker18/docs/trail/content/self_answer-4.md`), and it rests on QC-82, which is itself a
+  stand-in's answer (`nfdr.md` RN-36), so if either reverses, this change reverses with it. This run
+  read no string against the changed pattern, which is what a change that publishes text finds out, as RN-15
+  says of the rest. *(re: § Scope, § Message patterns, The end-to-end run's lines; source: UXD UX-S12;
+  `nfdr.md` QC-82, RN-36.)*
