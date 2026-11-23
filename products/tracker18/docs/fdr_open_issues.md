@@ -24,6 +24,45 @@
 
 ---
 
+## 2. Choices to confirm — the Principal PM drafted a best-effort answer; confirm or override
+
+### 2.1 Three more FDR passages the WebKit ruling made false, which item 3.1 does not list
+
+> **No producing run wrote this item.** A `companion-self-answer` run of 2026-11-23 raised it, on
+> its own judgment, while reading `fdr.md` whole to answer item 3.1. Item 3.1's slot already held
+> the owner's ruling, so the run left that item as it stands. Its *Where it shows* list names R-138,
+> R-139, R-140, R-200, PD-8, PD-12 and two example rows. The FDR states the old Safari set-up in
+> three more places, and this item names them so the same fold reaches them. The reasoning is in
+> `products/tracker18/docs/trail/fdr/self_answer-5.md`.
+
+- **Drafted into the FDR:** nothing yet. The FDR was not edited. The draft for the fold of item 3.1:
+  - **R-11** says that setup also fetches the WebKit build the pinned Playwright release bundles,
+    with the network on, and that moving that pin needs the network again. It no longer says that
+    setup fetches the test dependencies and builds the two images and nothing else. SDD § 4 RT-4 at
+    version 8 has the one-time `uv run playwright install webkit` step, and SRS § 5.3 at version 5
+    has the build fetched once, from a public source, so the network-off run finds it.
+  - **A Linux instruction for the WebKit leg's system libraries.** SDD § 4 RT-4 at version 8 has the
+    Linux instructions give `uv run playwright install --with-deps webkit`, and say that it runs the
+    distribution's package manager and asks for administrator rights, and that the tracker and
+    `uv run pytest tests/` need none of it. No FDR rule says this. R-201, now withdrawn, said that
+    no browser installs through the package manager. A restated R-200 or a new rule carries it, and
+    R-201 stays withdrawn.
+  - **RN-3 and RN-14.** RN-3 says that tracker18's tests drive "Safari on a Mac" (SDD § 4 RT-4).
+    RN-14 says that Selenium drives the released browsers and that the SDD's Open Questions include
+    "Safari's driver". At SDD version 8, RT-4 drives headless WebKit through Playwright, and the
+    Open Questions ask which WebKit build runs and whether it focuses a button on a click. The new
+    Review Note that records item 3.1's fold says this, and RN-3 and RN-14 point at it rather than
+    being rewritten.
+- **Rationale:** Each passage states a fact about the SDD or the set-up that was true at SDD version 7
+  and is false at version 8. The SDD and the SRS have both settled on the ruling (SDD version 8,
+  SRS version 5), which is the condition item 3.1 names for this fold. A reader of R-11 alone would
+  expect a network-off run to work with no WebKit fetch. A Linux reader would not expect a step
+  that asks for administrator rights.
+- **If overridden:** R-11 and RN-3 and RN-14 keep the old Safari set-up, the FDR then contradicts
+  SDD § 4 RT-4 and SRS § 5.3, and the README's test section, written from the FDR, names no WebKit
+  fetch and no administrator step on Linux. Nothing else moves.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 
 ### 3.1 The instructions and the end-to-end rules still name the released Safari and `safaridriver --enable`
