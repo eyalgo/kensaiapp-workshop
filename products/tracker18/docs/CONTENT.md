@@ -9,7 +9,7 @@ omitted:
 
 **Status:** Settled
 **Owner:** Content Manager
-**Version:** 2 — the owner's seven answers folded in (`products/tracker18/docs/trail/content/cycle-1.md`): "Done." is shown only after a saved move to `done`; the pause control's words under reduced motion with a saved pause, the theme caption's second job as the group's description, and the limit on "all motion" wording are fixed; the second empty-lane form covers every filter that does not hide the lane; and the pause control's name carries its state, with the pressed state dropped from `DESIGN.md`. At 1: first authoring, from PRD version 3, UXD version 2, SRS version 3 and DESIGN version 2. It carries tracker17's verbal language at version 22 by pinned reference, and states what tracker18's surface changes and adds: the board, the display controls, the one celebration word, the words an empty lane says, and the vocabulary the new surface must keep out of strings.
+**Version:** 3 — one answered downstream item folded in, changing no rule (RN-17). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/content/cycle-1.md`): "Done." is shown only after a saved move to `done`; the pause control's words under reduced motion with a saved pause, the theme caption's second job as the group's description, and the limit on "all motion" wording are fixed; the second empty-lane form covers every filter that does not hide the lane; and the pause control's name carries its state, with the pressed state dropped from `DESIGN.md`. At 1: first authoring, from PRD version 3, UXD version 2, SRS version 3 and DESIGN version 2. It carries tracker17's verbal language at version 22 by pinned reference, and states what tracker18's surface changes and adds: the board, the display controls, the one celebration word, the words an empty lane says, and the vocabulary the new surface must keep out of strings.
 **Inputs read:** PRD Settled (version 3) · UXD Settled (version 2) · SRS Settled (version 3) · DESIGN Settled (version 2) · tracker17 CONTENT Settled (version 22; pinned by this document) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled)
 
 > The verbal language is the source of truth for everything this product says to a person. It is
@@ -478,3 +478,19 @@ tracker17's rules govern, and tracker18 ships in English only (PRD § UX Notes).
   or "everything", because a move that ends within five seconds still plays while motion is paused.
   *(re: § Voice, § Grammar and mechanics, § Message patterns, § Accessibility of text; source:
   `products/tracker18/docs/trail/content/cycle-1.md` §§ 1.1 and 2.1 to 2.7.)*
+- **RN-17:** Version 3 folds one answered downstream item and changes no rule. The question was whether
+  this language governs the lines the end-to-end run prints to the person who runs it: the message of
+  a browser that cannot start, and the line that names each browser's release. § Scope stays as it
+  stands. *Because* its clause that the language governs no output of a script a developer runs to
+  check the tracker follows the UXD, and the UXD names no state for these lines. Its flow ends at the
+  browser and it puts the tests outside the interface. A proposal that the UXD name one state for those
+  two lines is open on the UXD's own companion. If the UXD adopts it, the next run of this skill widens
+  § Scope by one clause that governs only those two lines, not the words the runtime, the browser or the
+  tracker print after them, and adds one message pattern for them. If the UXD says the output is
+  deliberately outside the experience, § Scope says so in the same sentence. The question that rode
+  with it was answered the same way for either outcome: the banned table's "right" row bars "right" as a
+  word that locates a control, so the noun in "administrator rights", which locates nothing, is not
+  barred and the table needs no change. The answer given was a stand-in's, not the owner's
+  (`products/tracker18/docs/trail/content/cycle-2.md` § 3.1;
+  `products/tracker18/docs/trail/content/self_answer-2.md`). *(re: § Scope, § Grammar and mechanics;
+  source: tracker17's RN-25.)*
