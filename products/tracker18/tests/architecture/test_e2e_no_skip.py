@@ -161,15 +161,16 @@ def test_a_planted_param_with_a_skip_mark_fails(
     assert planted(end_to_end_walk_of, tmp_path, source)
 
 
-def test_a_planted_skip_of_safari_off_macos_passes(
+def test_a_planted_skipif_of_safari_off_macos_fails(
     end_to_end_walk_of: Callable, tmp_path: Path
 ) -> None:
+    """No skip is let through, the one that named a Mac only included."""
     source = (
         "import sys\nimport pytest\n\n"
         '@pytest.mark.skipif(LEG == "Safari" and sys.platform != "darwin", reason="a Mac only")\n'
         "def test_x():\n    pass\n"
     )
-    assert planted(end_to_end_walk_of, tmp_path, source) == []
+    assert planted(end_to_end_walk_of, tmp_path, source)
 
 
 @pytest.mark.parametrize(
@@ -181,9 +182,10 @@ def test_a_planted_skip_of_safari_off_macos_passes(
         pytest.param('LEG == "Safari" or sys.platform != "darwin"', id="every-leg-off-a-mac"),
     ],
 )
-def test_a_planted_skip_that_is_not_safari_off_macos_fails(
+def test_a_planted_skip_that_is_not_keyed_to_a_platform_fails(
     end_to_end_walk_of: Callable, tmp_path: Path, condition: str
 ) -> None:
+    """A skip is a finding whatever its condition names, a platform or a leg."""
     source = (
         "import sys\nimport pytest\n\n"
         f'@pytest.mark.skipif({condition}, reason="not wanted")\n'
@@ -195,6 +197,7 @@ def test_a_planted_skip_that_is_not_safari_off_macos_fails(
 def test_a_planted_skip_naming_safari_but_no_platform_check_fails(
     end_to_end_walk_of: Callable, tmp_path: Path
 ) -> None:
+    """A skip keyed to a leg alone is a finding, as every skip is."""
     source = (
         "import pytest\n\n"
         '@pytest.mark.skipif(LEG == "Safari", reason="not wanted")\n'
