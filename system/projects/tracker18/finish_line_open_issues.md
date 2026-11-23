@@ -60,4 +60,11 @@ None.
 - **If overridden:** The paragraph keeps the released Safari, and it then asks for a check the
   owner has ruled out, so this bar could not be met as written. The terminus itself does not move
   either way. Only where the checks run changes.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with one addition. The PRD has since settled at version 5, and
+  the paragraph follows its § Success Metrics. Keep the proposed text, and after its first sentence
+  add the PRD's own limit: "Headless WebKit stands in for the released Safari, so the automated
+  checks do not show what only the released Safari does." Attach no "current on the day" clause to
+  headless WebKit, since the PRD attaches none. Add `products/tracker18/docs/trail/prd/cycle-5.md`
+  § 4.1 to the paragraph's citations, beside the PRD's § Out of Scope entry *Automated checks in the
+  released Safari*. Reasoning: `system/projects/tracker18/trail/finish_line/self_answer-2.md`
+  (stand-in answer, not the owner's)
