@@ -10,6 +10,7 @@ the ones the Content Editor fixed, asserted whole.
 from __future__ import annotations
 
 import pytest
+
 from tests.e2e.targets import CSS, LABEL, ROLE, TargetKind, css, label, role
 
 
