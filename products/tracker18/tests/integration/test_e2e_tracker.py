@@ -22,6 +22,7 @@ import pytest
 import main
 from tests.e2e.failures import TrackerDidNotStart
 from tests.e2e.tracker import running_tracker
+from tests.e2e.tracker_ports import loopback_port
 
 PRODUCT_ROOT = Path(main.__file__).resolve().parent
 OPERATORS_PORT = 8018
@@ -123,3 +124,29 @@ def test_a_child_that_prints_no_ready_line_raises_carrying_what_it_wrote(launche
     ):
         pytest.fail("a tracker that is not ready must not serve")
     assert "not ready" in raised.value.output
+
+
+def test_the_child_listens_on_the_port_it_is_given(launches, tmp_path):
+    port = loopback_port()
+
+    def given_the_port(arguments: list[str], **options: object) -> subprocess.Popen[bytes]:
+        return launches([*arguments, str(port)], **options)
+
+    with running_tracker(
+        launch=given_the_port,
+        python=sys.executable,
+        product_root=PRODUCT_ROOT,
+        location=tmp_path / "data",
+    ) as tracker:
+        assert tracker.port == port
+        assert f"http://127.0.0.1:{port} " in tracker.ready_line
+        assert get_root(port) == 200
+
+
+def test_the_child_started_with_no_port_picks_one_of_its_own(launches, tmp_path):
+    with (
+        started(launches, tmp_path / "first") as first,
+        started(launches, tmp_path / "second") as second,
+    ):
+        assert first.port != second.port
+        assert OPERATORS_PORT not in (first.port, second.port)
