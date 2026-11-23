@@ -42,12 +42,18 @@ gave this answer in the project-setup interview on 2026-11-17
      both themes, Night and Day. They run with the machine's reduced-motion setting off, and again with
      it on.
 
-**Where each bar is checked.** Every automated check in these bars passes in each of the three supported
-browsers: Chrome, Firefox and, where the machine is a Mac, Safari, at the release of each that is
-current on the day of the check. The owner may make each of their own pass/fail calls in any one of the
-supported browsers the machine has (`products/tracker18/docs/PRD.md` § Success Metrics, and § UX Notes,
-*Where people use it*). Edge was one of the four until the PRD dropped it
-(`system/projects/tracker18/trail/finish_line/cycle-2.md` § 2.1).
+**Where each bar is checked.** Every automated check in these bars passes in the release of Chrome and of
+Firefox that is current on the day of the check, and in headless WebKit, Safari's engine, in place of
+the released Safari. Headless WebKit stands in for the released Safari, so the automated checks do not
+show what only the released Safari does. Safari stays a supported browser where the machine is a Mac,
+and the owner may make each of their own pass/fail calls in any one of the supported browsers the
+machine has, the released Safari included (`products/tracker18/docs/PRD.md` § Success Metrics, § UX
+Notes, *Where people use it*, and § Out of Scope, *Automated checks in the released Safari*). The owner
+ruled on 2026-11-23 that the checks use WebKit, because the released Safari stops whenever its window
+loses focus and so cannot run unattended (`products/tracker18/docs/trail/prd/cycle-5.md` § 4.1). This
+paragraph took that change from the PRD on a stand-in's answer, not the owner's
+(`system/projects/tracker18/trail/finish_line/cycle-3.md` § 2.1). Edge was one of four supported
+browsers until the PRD dropped it (`system/projects/tracker18/trail/finish_line/cycle-2.md` § 2.1).
 
 **What this finish line does not require.** It does not require tracker18 to be published, or to be
 tried by an outside reader (`system/projects/tracker18/trail/finish_line/cycle-1.md` § 1.1). tracker18 is
