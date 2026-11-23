@@ -13,6 +13,8 @@ The look changes; the page structure and the rules do not. The board's slabs and
 Serves the Way `design-to-the-edge`. Moves the finish line's fourth bar, Shows the design, its first step
 (tokens, fonts, the limits in `system/experience/` on every screen), and its first bar's network-off checks.
 
+Divergence from the proposal (PM, shukuba-refine of `tracker18 · tobiishi · 2026-11-22_carried-e2e-through-browsers`, 2026-11-23): `pages-in-the-system` now names the move off tracker17's `/style.css` and the carried unreadable-data test that checks it, and `states-and-conditions` takes an end-to-end test of the not-found page. That change handed both on with no owner: tracker17's not-found test was left out of the carry, and the one carried test that reads a stylesheet reads tracker17's. This seed draws both pages and moves the stylesheets, so the work lands here rather than with the controls.
+
 ## Source
 
 Cut from `products/tracker18/docs/SDD.md` § 6 slice `first-board` ("Every page's text is drawn in the three
@@ -25,9 +27,9 @@ form only), DC-1 (the no-pick rule), `products/tracker18/docs/DESIGN.md`, and AD
 ## Stations — dynamic checklist
 
 - [ ] surface-files — `tokens.css` copied from the design system, `fonts/` with each family's notice and `OFL.txt`, `tracker18.css` with its opening comment, `/surface/` served and confined (QC-65, QC-66, QC-75, QC-78)
-- [ ] pages-in-the-system — every page's markup in the vocabulary `SM-8` names and styled from tokens only, no inline style; page whole without script (QC-67, QC-69)
+- [ ] pages-in-the-system — every page's markup in the vocabulary `SM-8` names and styled from tokens only, no inline style; page whole without script (QC-67, QC-69); every page's stylesheet links name only `/surface/tokens.css` and `/surface/tracker18.css`, where today each links tracker17's `/style.css` (`web/pages.py` line 72; QC-69's first clause, FDR R-144), and the carried end-to-end test `tests/e2e/test_unreadable_data.py`, which checks that `/style.css` loaded, changes its stylesheet address and keeps its other checks
 - [ ] fonts-offline — network-off run finds every font face loaded, no fallback on text the tracker wrote (SRS AC-23)
-- [ ] states-and-conditions — not-found and unreadable-data pages over still lights, no header links on the second; machine theme followed; reduced motion; § 4 TS-7's four checks on each page
+- [ ] states-and-conditions — not-found and unreadable-data pages over still lights, no header links on the second; machine theme followed; reduced motion; § 4 TS-7's four checks on each page; an end-to-end test of the not-found page's 404 status and its links back, in every supported browser, which tracker18 has none of because tracker17's `test_an_address_with_no_project_shows_the_not_found_page` also asserts the page holds no control and FDR R-152, R-172 and R-175 put the pause and theme controls there, so it was not carried
 
 ## Relation to existing work
 
