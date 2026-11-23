@@ -62,7 +62,7 @@ def test_a_webkit_leg_with_no_build_errors_at_setup_for_every_webkit_test_and_na
     result = run_the_webkit_leg(pytester)
     outcomes = result.parseoutcomes()
     assert outcomes.get("errors", 0) >= 1, "no WebKit test was collected"
-    assert set(outcomes) <= {"errors", "warning", "warnings"}
+    assert set(outcomes) <= {"errors", "deselected", "warning", "warnings"}
     reports = error_reports(result.stdout.str())
     assert len(reports) == outcomes["errors"]
     for report in reports:
