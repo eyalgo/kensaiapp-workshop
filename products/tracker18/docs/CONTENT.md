@@ -9,8 +9,8 @@ omitted:
 
 **Status:** Settled
 **Owner:** Content Manager
-**Version:** 3 — one answered downstream item folded in, changing no rule (RN-17). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/content/cycle-1.md`): "Done." is shown only after a saved move to `done`; the pause control's words under reduced motion with a saved pause, the theme caption's second job as the group's description, and the limit on "all motion" wording are fixed; the second empty-lane form covers every filter that does not hide the lane; and the pause control's name carries its state, with the pressed state dropped from `DESIGN.md`. At 1: first authoring, from PRD version 3, UXD version 2, SRS version 3 and DESIGN version 2. It carries tracker17's verbal language at version 22 by pinned reference, and states what tracker18's surface changes and adds: the board, the display controls, the one celebration word, the words an empty lane says, and the vocabulary the new surface must keep out of strings.
-**Inputs read:** PRD Settled (version 3) · UXD Settled (version 2) · SRS Settled (version 3) · DESIGN Settled (version 2) · tracker17 CONTENT Settled (version 22; pinned by this document) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled)
+**Version:** 4 — one answered downstream item folded in: § Scope gains one clause for the lines the end-to-end run prints, and Message patterns gains one pattern for them (UX-S12, RN-18). At 3: one answered downstream item folded in, changing no rule (RN-17). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/content/cycle-1.md`): "Done." is shown only after a saved move to `done`; the pause control's words under reduced motion with a saved pause, the theme caption's second job as the group's description, and the limit on "all motion" wording are fixed; the second empty-lane form covers every filter that does not hide the lane; and the pause control's name carries its state, with the pressed state dropped from `DESIGN.md`. At 1: first authoring, from PRD version 3, UXD version 2, SRS version 3 and DESIGN version 2. It carries tracker17's verbal language at version 22 by pinned reference, and states what tracker18's surface changes and adds: the board, the display controls, the one celebration word, the words an empty lane says, and the vocabulary the new surface must keep out of strings.
+**Inputs read:** PRD Settled (version 5, status and version only) · UXD Settled (version 4) · SRS Settled (version 5, status and version only) · DESIGN Settled (version 4, status and version only) · tracker17 CONTENT Settled (version 22; pinned by this document) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled)
 
 > The verbal language is the source of truth for everything this product says to a person. It is
 > the peer of `DESIGN.md`, not a part of it: a rule about how something **looks** belongs there,
@@ -25,7 +25,12 @@ omitted:
 **Scope.** This language governs every word tracker18 says to a person: the pages in the browser, the
 text the tracker prints in the terminal it was started from, and the written setup instructions. It
 governs no code comment and no test name. It governs no output of a script a developer runs to check or
-measure the tracker. It governs no font notice and no font licence: those ship verbatim beside each
+measure the tracker, with one exception: the three forms of the end-to-end run's lines that the UXD
+names as UX-S12 (§ Message patterns, The end-to-end run's lines). Those are the message of a browser that
+did not start, the message of the end-to-end run's own tracker not starting, and the line that names the
+release each started browser ran. The clause governs those lines only. It never governs the words the
+container runtime, the browser, the test framework or a tracker print around them, and it is the one named
+exception to the test of who says the words (tracker17's RN-25). It governs no font notice and no font licence: those ship verbatim beside each
 font, and no rule here edits them. It governs every string in the product and none in a design-system
 preview. The design system's previews carry sample words for layout, such as "Reopen" or "Start", and
 no string in a copied preview ships as it came. Each is replaced by a string written to this document.
@@ -56,7 +61,7 @@ change to tracker17's CONTENT.md reaches tracker18 only when this document says 
 | Tone | Carried with additions |
 | Grammar and mechanics | Carried with additions |
 | Terminology | Carried with additions. Three rows are restated (§ Terminology) |
-| Message patterns | Carried with additions. Error, Empty and Completed gain forms. Display controls is a new pattern. Needs confirming and Loading are carried. Partial and Recovered are omitted, as in tracker17 |
+| Message patterns | Carried with additions. Error, Empty and Completed gain forms. Display controls and The end-to-end run's lines are new patterns. Needs confirming and Loading are carried. Partial and Recovered are omitted, as in tracker17 |
 | Accessibility of text | Carried with additions. The row-position rule is restated |
 | Localization | Carried with additions |
 | Traceability | Restated |
@@ -197,7 +202,8 @@ tracker17's rows govern. These rows are added. A row marked as restated replaces
 
 The five standing states are error, empty, loading, partial and recovered, and the three tracker17 adds
 are a completed action, a step that needs confirming, and the tracker being ready. All are carried.
-Partial and Recovered stay omitted, with the reasons in the frontmatter. These forms are added.
+Partial and Recovered stay omitted, with the reasons in the frontmatter. These forms are added, and one
+new pattern follows Needs confirming.
 
 ### Error
 
@@ -300,6 +306,56 @@ everything would be false.
 Carried. It covers deleting a project, deleting a task and moving a task to `cancelled`. On a board
 the confirmation takes the move button's place on the task, and its words are the carried examples.
 
+### The end-to-end run's lines
+
+This pattern covers the three forms UXD UX-S12 names, and nothing around them. The reader is the person who
+runs the end-to-end tests, most often to check the Works bar. **The speaker is the end-to-end run, and
+not the tracker.** A subject is the browser by its name, or "the end-to-end run's own tracker". A bare
+"the tracker" is never the subject, because a test starts trackers of its own and the reader cannot tell
+which one a bare word means. The pattern never governs the words the container runtime, the browser, the
+test framework or a tracker print before or after these lines. It is a clause of § Scope and not a
+change to the voice: the sentences follow the grammar rules above and the carried ones.
+
+**A browser that did not start.**
+**Formula:** one line for each browser that did not start. It says which browser did not start, the
+cause the run established, and the one step that clears it, with any command, setting or path written as
+the reader types it. Where the run established no cause, the line says that and says where the message
+its start ended with is printed, and it invents no step, because a step for a cause nobody established
+would be a guess. A run where several browsers fail prints one line for each and never one line for all.
+**Examples:**
+- "WebKit didn't start, because the WebKit build this run needs isn't in {folder}."
+- "Chrome didn't start. The message its start ended with is printed after this line."
+
+**The end-to-end run's own tracker did not start.**
+**Formula:** one line. It says that the end-to-end run's own tracker did not print the line that says it
+is running, and then says what it printed instead or that it printed nothing. It names no step the run
+did not establish. This form is about the one tracker the run itself starts before any test can run. A
+tracker one test started is another case and this pattern does not govern its lines.
+**Example:**
+- "The end-to-end run's own tracker didn't print the line that says it's running. It printed nothing."
+
+**The release line.**
+**Formula:** one line for each browser that started, in the shape "{Browser} release: {version}". It says
+what the run drove and never says that the release is current, the latest or up to date, because a run on
+an image built before a vendor's newer release names the older one, and the line is how the reader learns
+to rebuild. WebKit's line also names its build and the library that drove it, in brackets after the
+version, because headless WebKit stands in for the released Safari. A browser that did not start gets no
+release line, and its failure line stands in its place.
+**Examples:**
+- "Chrome release: {version}"
+- "WebKit release: {version} ({library} {library release})"
+
+**What the pattern never says.** No line says a browser was skipped, because the run stops with an error
+on a browser that cannot start and skips none. A run that prints nothing, and a started browser whose
+driver reports no version, have no string, and the pattern covers neither.
+
+**What stays outside the pattern.** The failures of a test's own tracker or step are not these lines, and
+no rule here governs them: a tracker a test started that printed no whole first line, that found no port,
+or that did not stop; a step that found none of what it looked for or several; a wait that passed its
+bound; and an address that is not a running tracker's. The line that says the end-to-end run killed a
+tracker a test started and that did not stop is one of these. "Killed" stands there, and § Terminology's
+row for "killed", which is about a tracker the reader ended by force, is not touched by it.
+
 ## Accessibility of text
 
 tracker17's section governs, and it binds the text to this product's accessibility requirements (UXD
@@ -366,6 +422,7 @@ tracker17's rules govern, and tracker18 ships in English only (PRD § UX Notes).
 | UX-S9 Saved data can't be read | Carried (Error) | No display words, because the page carries neither control. |
 | UX-S10 Not found | Carried (Error, an address with nothing at it) | |
 | UX-S11 Display controls | Message patterns, Display controls | All four states of each control. A display choice adds no completion line. |
+| UX-S12 The end-to-end run's lines | Scope (the one named exception), Message patterns (The end-to-end run's lines) | Three forms: a browser that did not start, the run's own tracker not starting, and the release line. Covers those lines only. A tracker a test started is outside it. |
 | UX-F1 From a fresh copy to the browser | Terminology, Voice | The setup instructions' words are per-change copy. |
 | UX-F4 Move a task to its next status | Voice (the celebration row), Tone (finishing a task), Completed | The burst's string is "Done.". The move buttons read the status words. |
 | UX-F5 Narrow and sort a board | Empty (the empty-lane forms) | |
@@ -480,13 +537,14 @@ tracker17's rules govern, and tracker18 ships in English only (PRD § UX Notes).
   `products/tracker18/docs/trail/content/cycle-1.md` §§ 1.1 and 2.1 to 2.7.)*
 - **RN-17:** Version 3 folds one answered downstream item and changes no rule. The question was whether
   this language governs the lines the end-to-end run prints to the person who runs it: the message of
-  a browser that cannot start, and the line that names each browser's release. § Scope stays as it
-  stands. *Because* its clause that the language governs no output of a script a developer runs to
-  check the tracker follows the UXD, and the UXD names no state for these lines. Its flow ends at the
+  a browser that cannot start, and the line that names each browser's release. The UXD later named a third
+  form, the run's own tracker not starting, and RN-18 takes the three. § Scope stayed as it
+  stands. *Because* at version 3 its clause that the language governs no output of a script a developer runs to
+  check the tracker followed the UXD, and the UXD named no state for these lines. Its flow ends at the
   browser and it puts the tests outside the interface. A proposal that the UXD name one state for those
-  two lines is open on the UXD's own companion. If the UXD adopts it, the next run of this skill widens
-  § Scope by one clause that governs only those two lines, not the words the runtime, the browser or the
-  tracker print after them, and adds one message pattern for them. If the UXD says the output is
+  lines was open on the UXD's own companion. If the UXD adopted it, the next run of this skill was to widen
+  § Scope by one clause that governs only those lines, not the words the runtime, the browser or the
+  tracker print after them, and to add one message pattern for them. It did, at UXD version 4 (RN-18). If the UXD says the output is
   deliberately outside the experience, § Scope says so in the same sentence. The question that rode
   with it was answered the same way for either outcome: the banned table's "right" row bars "right" as a
   word that locates a control, so the noun in "administrator rights", which locates nothing, is not
@@ -494,3 +552,24 @@ tracker17's rules govern, and tracker18 ships in English only (PRD § UX Notes).
   (`products/tracker18/docs/trail/content/cycle-2.md` § 3.1;
   `products/tracker18/docs/trail/content/self_answer-2.md`). *(re: § Scope, § Grammar and mechanics;
   source: tracker17's RN-25.)*
+- **RN-18:** Version 4 widens § Scope by one clause and adds one message pattern, for the three forms of the
+  end-to-end run's lines that UXD version 4 names as UX-S12, and leaves the line that kills a test's tracker
+  outside both. *Because* RN-17 set the condition and the UXD met it: § Scope followed the UXD, and the UXD
+  now makes these lines a state the reader is told to read. The clause is the one named exception to
+  tracker17's RN-25, whose test is who says the words, and the pattern says the speaker is the end-to-end
+  run so that test still decides everything else. Three calls sit inside it. The first is that "the tracker"
+  is never the subject of these lines, because a test starts trackers of its own and a bare word would
+  point at the wrong one. The second is that a line whose cause the run did not establish says so and
+  points to the message printed after it, and names no step, because the answer asks for the step that
+  clears the cause and a cause nobody established has none, and a guessed step is a claim the run cannot
+  keep. The third is that "killed" stands on the line printed when a tracker a test started does not stop.
+  UX-S12's second form is the run's own tracker, which `failures.py` keeps apart from a tracker one test
+  starts, and a clause that reached the second would have made tracker17's "killed" row, which is about a
+  tracker the reader ended by force, false without anyone deciding it. If the UXD gains that form, the
+  clause widens by it then. The answer was a stand-in's, not the owner's
+  (`products/tracker18/docs/trail/content/cycle-3.md` § 3.1;
+  `products/tracker18/docs/trail/content/self_answer-3.md`), and UX-S12 is itself a stand-in's answer
+  (UXD RN-16), so if the owner reverses it, the clause and the pattern reverse with it. This run read each
+  form's existing line only to check that the form exists and that the "killed" line is of another kind. It
+  did not read every string against the pattern, which is what a change that publishes text finds out, as
+  RN-15 says of the rest. *(re: § Scope, § Message patterns; source: UXD UX-S12; tracker17's RN-25, RN-31.)*
