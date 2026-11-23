@@ -4,9 +4,9 @@ Checks SRS NFR-11 (the end-to-end run drives each of the three browsers) and acc
 AC-2 (the suite's end-to-end layer). NFDR QC-76 is the rule: a test fetches nothing, and an
 end-to-end run never builds or pulls an image. So the module that creates containers raises
 `ImageNotBuilt` where the image is missing, no module under `tests/e2e/` names the runtime's build
-or pull path or starts the build script, a `Safari` session starts from a driver path, and no
-module under `tests/` imports the setup tooling that fetches drivers. A separate check keeps the
-harness from starting a local Chrome or Firefox driver. The walk reads every module as a syntax
+or pull path or starts the build script, no call under `tests/e2e/` runs Playwright's install, and
+no module under `tests/` imports the setup tooling that fetches drivers. A separate check keeps
+the harness from starting a local Chrome or Firefox driver. The walk reads every module as a syntax
 tree through the shared reader, and each case plants a copy under a temporary directory to show the
 walk can fail.
 """
@@ -16,7 +16,6 @@ from __future__ import annotations
 import ast
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -31,8 +30,18 @@ BUILD_SCRIPT = "build.sh"
 PROCESS_CALLS = frozenset({"run", "Popen", "call", "check_call", "check_output", "system", "popen"})
 PROCESS_CALLS |= frozenset({"launch", "spawn", "execv", "execvp", "execl", "execlp"})
 FETCH_MODULE = "fetch_drivers"
-SAFARI = "Safari"
-SERVICE = "Service"
+PLAYWRIGHT = "playwright"
+PLAYWRIGHT_MAIN = "playwright.__main__"
+INSTALL_WORDS = ("install", "install-deps")
+SUBPROCESS_STARTERS = frozenset(
+    {"run", "call", "check_call", "check_output", "Popen", "getoutput", "getstatusoutput"}
+)
+OS_STARTERS = frozenset(
+    {"system", "popen"}
+    | {f"{family}{form}" for family in ("exec", "spawn") for form in ("l", "le", "lp", "lpe")}
+    | {f"{family}{form}" for family in ("exec", "spawn") for form in ("v", "ve", "vp", "vpe")}
+)
+PROCESS_STARTERS = {"subprocess": SUBPROCESS_STARTERS, "os": OS_STARTERS}
 LOCAL_DRIVERS = ("Chrome", "Firefox")
 TESTS_FOLDER = "tests"
 PYCACHE = "__pycache__"
@@ -68,64 +77,95 @@ def _raises_not_built(tree: ast.AST) -> bool:
     return False
 
 
-def _names_a_driver_service(tree: ast.AST) -> bool:
+def _bindings(tree: ast.AST) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
+    """What the module's imports bind: names to modules, and names to (module, member)."""
+    modules: dict[str, str] = {}
+    members: dict[str, tuple[str, str]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.asname:
+                    modules[alias.asname] = alias.name
+                else:
+                    modules[alias.name.split(".")[0]] = alias.name.split(".")[0]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            for alias in node.names:
+                members[alias.asname or alias.name] = (node.module, alias.name)
+    return modules, members
+
+
+def _dotted(node: ast.AST) -> str:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        head = _dotted(node.value)
+        return f"{head}.{node.attr}" if head else ""
+    return ""
+
+
+def _target(call: ast.Call, tree: ast.AST) -> tuple[str, str]:
+    """The (module, function) a call reaches through the module's own imports, or empty."""
+    modules, members = _bindings(tree)
+    if isinstance(call.func, ast.Name):
+        return members.get(call.func.id, ("", ""))
+    head, _, rest = _dotted(call.func).partition(".")
+    if not rest:
+        return "", ""
+    if head in modules:
+        bound = modules[head]
+    elif head in members:
+        bound = ".".join(members[head])
+    else:
+        return "", ""
+    module, _, function = f"{bound}.{rest}".rpartition(".")
+    return module, function
+
+
+def _assignments(tree: ast.AST) -> dict[str, list[ast.expr]]:
+    found: dict[str, list[ast.expr]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    found.setdefault(target.id, []).append(node.value)
+    return found
+
+
+def _words(node: ast.AST, assigned: dict[str, list[ast.expr]], seen: frozenset[str]) -> list[str]:
+    """The string items an argument holds, in order: a list or tuple flattened, a name followed."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return [node.value]
+    if isinstance(node, ast.List | ast.Tuple):
+        return [word for item in node.elts for word in _words(item, assigned, seen)]
+    if isinstance(node, ast.Name) and node.id not in seen:
+        return [
+            word
+            for value in assigned.get(node.id, [])
+            for word in _words(value, assigned, seen | {node.id})
+        ]
+    return []
+
+
+def _names_playwright_install(words: list[str]) -> bool:
+    if any(f"{PLAYWRIGHT} install" in word for word in words):
+        return True
     return any(
-        _last_name(call.func) == SERVICE
-        and any(keyword.arg == "executable_path" for keyword in call.keywords)
-        for call in _calls(tree)
+        word == PLAYWRIGHT and any(later in INSTALL_WORDS for later in words[index + 1 :])
+        for index, word in enumerate(words)
     )
 
 
-@dataclass(frozen=True)
-class SafariConstructor:
-    """The names Selenium's `Safari` constructor is called under, across the harness.
-
-    The harness hands the constructor in, so it is called under the keyword it was handed as
-    (`safari=Safari`) and under the attribute that keyword's value is kept in (`self._safari`),
-    as well as under its own name.
-    """
-
-    names: frozenset[str]
-    attributes: frozenset[str]
-
-    def called_by(self, call: ast.Call) -> bool:
-        func = call.func
-        if isinstance(func, ast.Name):
-            return func.id in self.names
-        return isinstance(func, ast.Attribute) and func.attr in self.attributes
-
-
-def safari_constructor(modules: list[Module]) -> SafariConstructor:
-    """`Safari`, with every keyword it is handed under and every attribute that keyword is kept in."""
-    keywords = {
-        keyword.arg
-        for module in modules
-        for call in _calls(module.tree)
-        for keyword in call.keywords
-        if keyword.arg and isinstance(keyword.value, ast.Name) and keyword.value.id == SAFARI
-    }
-    attributes = {
-        target.attr
-        for module in modules
-        for node in ast.walk(module.tree)
-        if isinstance(node, ast.Assign)
-        and isinstance(node.value, ast.Name)
-        and node.value.id in keywords
-        for target in node.targets
-        if isinstance(target, ast.Attribute)
-    }
-    return SafariConstructor(frozenset({SAFARI, *keywords}), frozenset({SAFARI, *attributes}))
-
-
-def _safari_calls_without_a_service(
-    tree: ast.AST, constructor: SafariConstructor
-) -> list[ast.Call]:
-    return [
-        call
-        for call in _calls(tree)
-        if constructor.called_by(call)
-        and not any(keyword.arg == "service" for keyword in call.keywords)
-    ]
+def _runs_playwrights_install(call: ast.Call, tree: ast.AST) -> bool:
+    """A process call with `playwright` then `install` in its arguments, or a call of the main."""
+    module, function = _target(call, tree)
+    if (module, function) == (PLAYWRIGHT_MAIN, "main"):
+        return True
+    if function not in PROCESS_STARTERS.get(module, frozenset()):
+        return False
+    assigned = _assignments(tree)
+    arguments = [*call.args, *(keyword.value for keyword in call.keywords if keyword.arg == "args")]
+    words = [word for argument in arguments for word in _words(argument, assigned, frozenset())]
+    return _names_playwright_install(words)
 
 
 def _names_the_build_script(call: ast.Call) -> bool:
@@ -144,7 +184,6 @@ def _imports_the_fetcher(node: ast.AST) -> bool:
 def findings(modules: list[Module]) -> list[str]:
     """One finding for each way a module under `tests/e2e/` builds, pulls or fetches."""
     found: list[str] = []
-    constructor = safari_constructor(modules)
     for module in modules:
         place = module.path.as_posix()
         tree = module.tree
@@ -159,11 +198,11 @@ def findings(modules: list[Module]) -> list[str]:
             for call in _calls(tree)
             if _last_name(call.func) in PROCESS_CALLS and _names_the_build_script(call)
         ]
-        if not _names_a_driver_service(tree):
-            found += [
-                f"{place}:{call.lineno}: starts Safari with no driver path"
-                for call in _safari_calls_without_a_service(tree, constructor)
-            ]
+        found += [
+            f"{place}:{call.lineno}: runs Playwright's install"
+            for call in _calls(tree)
+            if _runs_playwrights_install(call, tree)
+        ]
     return found
 
 
@@ -184,9 +223,8 @@ def fetcher_importers(root: Path) -> list[str]:
 
 
 def driver_manager_findings(modules: list[Module]) -> list[str]:
-    """One finding for a local Chrome or Firefox driver, or a Safari with no driver path."""
+    """One finding for a local Chrome or Firefox driver."""
     found: list[str] = []
-    constructor = safari_constructor(modules)
     for module in modules:
         place = module.path.as_posix()
         for call in _calls(module.tree):
@@ -198,10 +236,6 @@ def driver_manager_findings(modules: list[Module]) -> list[str]:
             )
             if is_local:
                 found.append(f"{place}:{call.lineno}: builds a local {func.attr} driver")
-        found += [
-            f"{place}:{call.lineno}: creates Safari with no driver path"
-            for call in _safari_calls_without_a_service(module.tree, constructor)
-        ]
     return found
 
 
@@ -255,47 +289,104 @@ def test_a_planted_process_call_naming_the_build_script_fails(
     assert planted(end_to_end_walk_of, tmp_path, source)
 
 
-def test_a_planted_safari_call_with_no_driver_path_fails(
-    end_to_end_walk_of: Callable, tmp_path: Path
-) -> None:
-    assert planted(end_to_end_walk_of, tmp_path, "driver = Safari()\n")
+PLAYWRIGHT_INSTALL_FINDING = "runs Playwright's install"
 
 
-def test_a_planted_safari_call_with_a_driver_path_passes(
+def install_findings(end_to_end_walk_of: Callable, root: Path, source: str) -> list[str]:
+    return [found for found in planted(end_to_end_walk_of, root, source) if "install" in found]
+
+
+def test_a_planted_process_call_with_an_argument_list_naming_playwright_then_install_fails(
     end_to_end_walk_of: Callable, tmp_path: Path
 ) -> None:
-    source = 'driver = Safari(service=Service(executable_path="/usr/bin/safaridriver"))\n'
+    source = 'import subprocess\nsubprocess.run(["uv", "run", "playwright", "install", "webkit"])\n'
+    assert install_findings(end_to_end_walk_of, tmp_path, source)
+
+
+def test_a_planted_process_call_with_an_argument_list_naming_playwright_then_install_deps_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = (
+        'import subprocess\nsubprocess.run(["uv", "run", "playwright", "install-deps", "webkit"])\n'
+    )
+    assert install_findings(end_to_end_walk_of, tmp_path, source)
+
+
+def test_a_planted_process_call_with_one_command_string_holding_playwright_install_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = 'import os\nos.system("uv run playwright install webkit")\n'
+    assert install_findings(end_to_end_walk_of, tmp_path, source)
+
+
+def test_a_planted_call_of_the_function_in_playwrights_main_module_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    named = "from playwright.__main__ import main\nmain()\n"
+    renamed = "from playwright.__main__ import main as run_it\nrun_it(['install'])\n"
+    module = "import playwright.__main__ as m\nm.main()\n"
+    dotted = "import playwright.__main__\nplaywright.__main__.main()\n"
+    for source in (named, renamed, module, dotted):
+        assert install_findings(end_to_end_walk_of, tmp_path, source), source
+
+
+def test_a_planted_call_of_playwrights_main_reached_through_its_package_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    """QC-76 fails on any call of the function `python -m playwright` runs, so the module named off
+    its package, `from playwright import __main__`, reaches it as surely as importing it does."""
+    named = "from playwright import __main__\n__main__.main()\n"
+    renamed = "from playwright import __main__ as entry\nentry.main(['install', 'webkit'])\n"
+    for source in (named, renamed):
+        assert install_findings(end_to_end_walk_of, tmp_path, source), source
+
+
+def test_a_planted_argument_list_bound_to_a_name_in_the_same_module_is_read_as_if_written_in_the_call(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = (
+        "import subprocess\n"
+        'COMMAND = ["playwright", "install", "webkit"]\n'
+        "subprocess.run(COMMAND)\n"
+        'subprocess.check_call(args=("playwright", "install-deps"))\n'
+    )
+    assert len(install_findings(end_to_end_walk_of, tmp_path, source)) == 2
+
+
+def test_a_process_call_imported_by_its_own_name_is_still_resolved(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = 'from subprocess import run as launch_it\nlaunch_it(["playwright", "install"])\n'
+    assert install_findings(end_to_end_walk_of, tmp_path, source)
+
+
+def test_a_module_that_only_names_the_install_command_in_a_string_no_call_runs_passes(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = (
+        'MESSAGE = "Install the build once with uv run playwright install webkit, then go on."\n'
+    )
     assert planted(end_to_end_walk_of, tmp_path, source) == []
 
 
-SAFARI_DRIVER_PATH_ARGUMENT = "service=self._service(executable_path=SAFARI_DRIVER)"
-
-
-def plant_the_harness_without_safaris_driver_path(root: Path) -> None:
-    """Copy the harness's Selenium adapter and its composition root, with Safari's path dropped."""
-    harness = Path(__file__).resolve().parents[1] / "e2e"
-    target = root / "tests" / "e2e"
-    target.mkdir(parents=True)
-    adapter = (harness / "drivers.py").read_text(encoding="utf-8")
-    assert SAFARI_DRIVER_PATH_ARGUMENT in adapter
-    without_path = adapter.replace(SAFARI_DRIVER_PATH_ARGUMENT, "")
-    (target / "drivers.py").write_text(without_path, encoding="utf-8")
-    root_module = (harness / "conftest.py").read_text(encoding="utf-8")
-    (target / "conftest.py").write_text(root_module, encoding="utf-8")
-
-
-def test_the_harness_with_its_safari_driver_path_dropped_fails(
+def test_a_call_whose_last_name_only_resembles_a_process_call_is_not_an_install_finding(
     end_to_end_walk_of: Callable, tmp_path: Path
 ) -> None:
-    plant_the_harness_without_safaris_driver_path(tmp_path)
-    assert findings(end_to_end_walk_of(tmp_path).modules())
+    source = 'driver.execute_script(["playwright", "install"])\n'
+    assert planted(end_to_end_walk_of, tmp_path, source) == []
 
 
-def test_the_harness_with_its_safari_driver_path_dropped_fails_the_driver_manager_check(
+def test_a_process_call_that_does_not_name_playwright_install_passes(
     end_to_end_walk_of: Callable, tmp_path: Path
 ) -> None:
-    plant_the_harness_without_safaris_driver_path(tmp_path)
-    assert driver_manager_findings(end_to_end_walk_of(tmp_path).modules())
+    source = 'import subprocess\nsubprocess.run(["uv", "run", "pytest"])\n'
+    assert planted(end_to_end_walk_of, tmp_path, source) == []
+
+
+def test_a_planted_safari_call_is_no_longer_a_finding(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    assert planted(end_to_end_walk_of, tmp_path, "driver = Safari()\n") == []
 
 
 def test_a_planted_import_of_fetch_drivers_fails(tmp_path: Path) -> None:
@@ -322,13 +413,6 @@ def test_a_planted_local_chrome_or_firefox_driver_fails_in_its_own_test_function
         source = f"from selenium import webdriver\ndriver = webdriver.{browser}()\n"
         assert planted(end_to_end_walk_of, tmp_path, source) == []
         assert driver_manager_findings(end_to_end_walk_of(tmp_path).modules())
-
-
-def test_a_planted_safari_with_no_driver_path_fails_the_driver_manager_check(
-    end_to_end_walk_of: Callable, tmp_path: Path
-) -> None:
-    planted(end_to_end_walk_of, tmp_path, "driver = Safari()\n")
-    assert driver_manager_findings(end_to_end_walk_of(tmp_path).modules())
 
 
 def test_a_folder_with_no_module_fails(end_to_end_walk_of: Callable, tmp_path: Path) -> None:

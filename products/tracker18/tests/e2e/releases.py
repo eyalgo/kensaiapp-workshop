@@ -3,7 +3,9 @@
 Serves SRS NFR-11 and acceptance criterion AC-2. NFDR QC-74 keeps the harness behind its own
 seams. A browser whose session started gets one line, `<Browser> release: <version>`, with the
 version the driver reported for the session, unchanged, whether its tests then passed or failed.
-A browser that did not start gets none. The lines follow the order the legs run in.
+WebKit's version reads `<version> (<library> <release>)`, the browser build's own version and the
+library that drove it, so `WebKit release: 27.2 (playwright 1.65.2)`. A browser that did not start
+gets none. The lines follow the order the legs run in.
 
 The module is a pytest plugin: it loads with `-p tests.e2e.releases`, and the end-to-end conftest
 binds its fixture and its hook in its own namespace. The one `ReleaseLines` of a run lives on that
@@ -14,9 +16,14 @@ from __future__ import annotations
 
 import pytest
 
-LEG_ORDER = ("Chrome", "Firefox", "Safari")
+LEG_ORDER = ("Chrome", "Firefox", "WebKit")
 LINE_SHAPE = "{browser} release: {version}"
 RELEASE_LINES_KEY: pytest.StashKey[ReleaseLines] = pytest.StashKey()
+
+
+def release_with_library(version: str, library: str, release: str) -> str:
+    """A browser's version with the library that drove it and that library's release in brackets."""
+    return f"{version} ({library} {release})"
 
 
 class ReleaseLines:

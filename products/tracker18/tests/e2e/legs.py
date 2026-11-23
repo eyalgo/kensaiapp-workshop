@@ -6,8 +6,9 @@ skipped for what the machine lacks, QC-86 has a browser open the tracker at its 
 address, and QC-88 has the run reach one container runtime through one socket.
 
 Chrome and Firefox each run in a container the harness starts from an image already built;
-Safari runs through the driver the machine ships and never touches the runtime, an image, a
-container or the way across. Every collaborator is handed in, so this module reads no setting and
+WebKit runs as a headless process the Playwright library starts from the build it already holds
+on the machine, on every machine alike, and never touches the runtime, an image, a container or
+the way across. Every collaborator is handed in, so this module reads no setting and
 builds nothing concrete: the composition root builds them. An unexpected error reaches the caller
 unchanged, so pytest prints it and nothing turns it into a skip.
 """
@@ -22,10 +23,12 @@ from pathlib import Path
 from tests.e2e.containers import browser_container, find_image, image_name
 from tests.e2e.drivers import CHROME as CHROME_BROWSER
 from tests.e2e.drivers import FIREFOX as FIREFOX_BROWSER
-from tests.e2e.drivers import Drivers, Session
-from tests.e2e.pages import page_opened
+from tests.e2e.drivers import Drivers
+from tests.e2e.pages import BrowserSession, page_opened
 from tests.e2e.releases import ReleaseLines
 from tests.e2e.runtime import Engine, socket_path
+from tests.e2e.webkit import WEBKIT as WEBKIT_BROWSER
+from tests.e2e.webkit import WebKit
 
 LOOPBACK = "127.0.0.1"
 CHROMEDRIVER_PORT = 9515
@@ -72,21 +75,14 @@ FIREFOX = ContainerLeg(
     ],
     GECKODRIVER_PORT,
 )
-SAFARI = Leg("Safari", "safari")
-
-
-def legs_for(on_mac: bool) -> list[Leg]:
-    """Chrome and Firefox, then Safari only on a Mac; Safari elsewhere is not collected."""
-    legs: list[Leg] = [CHROME, FIREFOX]
-    if on_mac:
-        legs.append(SAFARI)
-    return legs
+WEBKIT = Leg(WEBKIT_BROWSER, "webkit")
+LEGS: list[Leg] = [CHROME, FIREFOX, WEBKIT]
 
 
 class DrivenBrowser:
     """The one thing a test sees: a started browser, the page it opened, and its release."""
 
-    def __init__(self, session: Session, *, tracker_port: int, release: str) -> None:
+    def __init__(self, session: BrowserSession, *, tracker_port: int, release: str) -> None:
         self._session = session
         self._tracker_port = tracker_port
         self._opened: str | None = None
@@ -106,7 +102,7 @@ class DrivenBrowser:
 
 @contextmanager
 def _driving(
-    session: Session, releases: ReleaseLines, leg: Leg, tracker_port: int
+    session: BrowserSession, releases: ReleaseLines, leg: Leg, tracker_port: int
 ) -> Iterator[DrivenBrowser]:
     """Record the leg's release once its session is up, yield it, and close the session."""
     try:
@@ -156,10 +152,10 @@ def drive_in_container(
 
 
 @contextmanager
-def drive_safari(
-    *, drivers: Drivers, releases: ReleaseLines, tracker_port: int
+def drive_webkit(
+    *, webkit: WebKit, releases: ReleaseLines, tracker_port: int
 ) -> Iterator[DrivenBrowser]:
-    """Start Safari through the driver the machine ships; the runtime is never touched."""
-    session = drivers.safari()
-    with _driving(session, releases, SAFARI, tracker_port) as browser:
+    """Start WebKit through its adapter, once; the runtime and the drivers are never touched."""
+    session = webkit.start()
+    with _driving(session, releases, WEBKIT, tracker_port) as browser:
         yield browser

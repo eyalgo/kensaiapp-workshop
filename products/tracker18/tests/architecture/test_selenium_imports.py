@@ -1,12 +1,13 @@
-"""Layer-6 walk that keeps Selenium inside the end-to-end folder: only `tests/e2e/` imports it.
+"""Layer-6 walks that keep each browser-driving library where it belongs.
 
-Checks SRS NFR-11 (a driver for each of the three browsers, Chrome, Firefox and Safari),
+Checks SRS NFR-11 (a driver for each of the three browsers, Chrome, Firefox and WebKit),
 acceptance criterion AC-2 (the suite's end-to-end layer) and constraint C-8. NFDR QC-74 and QC-19
-are the rule: Selenium belongs to the end-to-end harness, so a module under `tests/e2e/` may import
-`selenium` and no other module may, in the product, `tests/` or `.behave/`. NFDR QC-76 holds the
-setup tooling apart from the suite. The walk reads the tree from disk, and each case plants a tree
-under a temporary directory to show the walk can fail, so a walk that read nothing, or read the
-wrong files, would not pass. It touches no network and starts no process.
+are the rule for `selenium`: it belongs to the end-to-end harness, so a module under `tests/e2e/`
+may import it and no other module may, in the product, `tests/` or `.behave/`. The rule for
+`playwright` is the same, with `.behave/` allowed as well. NFDR QC-76 holds the setup tooling
+apart from the suite. The walks read the tree from disk, and each case plants a tree under a
+temporary directory to show the walk can fail, so a walk that read nothing, or read the wrong
+files, would not pass. They touch no network and start no process.
 """
 
 from __future__ import annotations
@@ -22,6 +23,8 @@ END_TO_END_FOLDER = "tests/e2e"
 PYCACHE = "__pycache__"
 VIRTUAL_ENVIRONMENTS = (".venv", ".behave/.venv")
 SELENIUM = "selenium"
+PLAYWRIGHT = "playwright"
+BEHAVE_FOLDER = ".behave"
 CANNOT_BE_PARSED = "module cannot be parsed"
 
 
@@ -56,38 +59,49 @@ def parse(root: Path, relative: Path) -> ast.Module | None:
         return None
 
 
-def imports_selenium(node: ast.AST) -> bool:
+def imports_library(node: ast.AST, library: str) -> bool:
     if isinstance(node, ast.Import):
-        return any(alias.name.split(".")[0] == SELENIUM for alias in node.names)
+        return any(alias.name.split(".")[0] == library for alias in node.names)
     if isinstance(node, ast.ImportFrom):
-        return node.level == 0 and (node.module or "").split(".")[0] == SELENIUM
+        return node.level == 0 and (node.module or "").split(".")[0] == library
     return False
 
 
-def is_end_to_end(relative: Path) -> bool:
-    return relative.as_posix().startswith(f"{END_TO_END_FOLDER}/")
+def is_under(relative: Path, folders: tuple[str, ...]) -> bool:
+    return any(relative.as_posix().startswith(f"{folder}/") for folder in folders)
 
 
-def selenium_importers(root: Path) -> list[str]:
-    """One finding for each import of `selenium` in a module outside `tests/e2e/`.
+def library_importers(root: Path, library: str, allowed: tuple[str, ...]) -> list[str]:
+    """One finding for each import of `library` in a module outside the `allowed` folders.
 
     Reads every module under the product root, `tests/` and `.behave/` included, and skips the
-    root `.venv/`, which holds Selenium's own modules once `uv sync` has run, and `.behave/.venv/`.
+    root `.venv/`, which holds the library's own modules once `uv sync` has run, and
+    `.behave/.venv/`. A module that cannot be parsed is a finding, and a tree with no module fails.
     """
     findings: list[str] = []
     for relative in modules_under(root, VIRTUAL_ENVIRONMENTS):
-        if is_end_to_end(relative):
+        if is_under(relative, allowed):
             continue
         tree = parse(root, relative)
         if tree is None:
             findings.append(f"{relative.as_posix()}: {CANNOT_BE_PARSED}")
             continue
         findings += [
-            f"{relative.as_posix()}:{node.lineno}: imports selenium"
+            f"{relative.as_posix()}:{node.lineno}: imports {library}"
             for node in ast.walk(tree)
-            if imports_selenium(node)
+            if imports_library(node, library)
         ]
     return findings
+
+
+def selenium_importers(root: Path) -> list[str]:
+    """`selenium` is allowed in `tests/e2e/` alone."""
+    return library_importers(root, SELENIUM, (END_TO_END_FOLDER,))
+
+
+def playwright_importers(root: Path) -> list[str]:
+    """`playwright` is allowed in `tests/e2e/` and `.behave/`."""
+    return library_importers(root, PLAYWRIGHT, (END_TO_END_FOLDER, BEHAVE_FOLDER))
 
 
 def plant(root: Path, relative: str, source: str) -> None:
@@ -159,3 +173,59 @@ def test_the_walk_fails_when_it_reads_no_module(tmp_path):
     plant(tmp_path, ".venv/lib/site.py", "import selenium\n")
     with pytest.raises(NothingToWalk):
         selenium_importers(tmp_path)
+
+
+def test_no_module_outside_the_end_to_end_folder_and_the_behave_folder_imports_playwright():
+    """The real tree: only `tests/e2e/` and `.behave/` import `playwright`."""
+    assert playwright_importers(PRODUCT_ROOT) == []
+
+
+def test_a_planted_import_playwright_under_domain_is_reported_with_its_line(tmp_path):
+    plant(tmp_path, "domain/model.py", "import playwright\n")
+    assert playwright_importers(tmp_path) == ["domain/model.py:1: imports playwright"]
+
+
+def test_a_planted_from_playwright_sync_api_import_under_unit_tests_is_reported(tmp_path):
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_x.py", "from playwright.sync_api import Page\n")
+    findings = playwright_importers(tmp_path)
+    assert len(findings) == 1
+    assert findings[0].startswith("tests/unit/test_x.py:")
+
+
+def test_a_planted_playwright_import_under_the_end_to_end_folder_is_not_a_finding(tmp_path):
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/e2e/webkit.py", "from playwright.sync_api import sync_playwright\n")
+    assert playwright_importers(tmp_path) == []
+
+
+def test_a_planted_playwright_import_under_a_behave_features_folder_is_not_a_finding(tmp_path):
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, ".behave/features/steps/steps.py", "import playwright\n")
+    assert playwright_importers(tmp_path) == []
+
+
+def test_a_planted_module_that_cannot_be_parsed_is_a_playwright_finding(tmp_path):
+    plant(tmp_path, "domain/broken.py", "def (:\n")
+    assert playwright_importers(tmp_path) == ["domain/broken.py: module cannot be parsed"]
+
+
+def test_the_playwright_walk_over_a_tree_with_no_module_fails(tmp_path):
+    with pytest.raises(NothingToWalk):
+        playwright_importers(tmp_path)
+
+
+def test_the_playwright_walk_skips_the_virtual_environments_and_compiled_folders(tmp_path):
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, ".venv/lib/site.py", "import playwright\n")
+    plant(tmp_path, ".behave/.venv/lib/site.py", "import playwright\n")
+    plant(tmp_path, "domain/__pycache__/cached.py", "import playwright\n")
+    assert playwright_importers(tmp_path) == []
+
+
+def test_each_library_is_allowed_only_where_its_own_rule_says(tmp_path):
+    """`selenium` is a finding under `.behave/`, where `playwright` is not, and the reverse holds
+    for neither: one walk, two rules."""
+    plant(tmp_path, ".behave/features/steps/steps.py", "import selenium\nimport playwright\n")
+    assert selenium_importers(tmp_path) == [".behave/features/steps/steps.py:1: imports selenium"]
+    assert playwright_importers(tmp_path) == []

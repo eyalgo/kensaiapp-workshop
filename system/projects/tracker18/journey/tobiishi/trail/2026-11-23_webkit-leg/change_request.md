@@ -38,3 +38,7 @@ Sizing: the unit of acceptance is the third end-to-end leg, one system responsib
 > The chain finds the single active `journey/tobiishi/<key>/` and carries it. On the full lane: specs → spec-review → spec-fold → red-behaviour → design → plan (only when the design's `Needs a plan:` line reads `yes`) → content →
 > implementation → changelog → code-integrity → security → close → audit → seal. On the small lane (`**Lane:** small`): red-behaviour and content passed with no launch, then
 > implementation → changelog → code-integrity → security → close → seal. Either way the change is sealed to `journey/tobiishi/trail/` on merge.
+
+**Sealed:** 2026-11-23 — sealed with deferrals; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
+Deferred: task 11 — the end-to-end run shows three PASSED smoke lines only with the WebKit build installed on the machine, and this machine holds none (the owner runs uv run playwright install webkit once) — system/projects/tracker18/journey/tobiishi/2026-11-23_webkit-leg/tl_instruction.md § Task 11

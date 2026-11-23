@@ -60,17 +60,62 @@ def locked_pairs(lock: dict) -> set[tuple[str, str | None]]:
     }
 
 
-DEV_GROUP_TOOLS = ["mypy", "pytest", "ruff", "selenium"]
+DEV_GROUP_NAMES = ["mypy", "playwright", "pytest", "ruff", "selenium"]
 
 
-def test_the_dev_group_names_exactly_mypy_pytest_ruff_and_selenium() -> None:
-    """The dev group holds the three checking tools and the browser-driving library, and nothing
-    else, each pinned with `==`: a fifth entry, a Playwright pin among them, fails it. It reads
-    names, not versions, so a later pin move does not have to edit it."""
-    group = manifest().get("dependency-groups", {}).get("dev", [])
-    assert [entry for entry in group if not EXACT.fullmatch(entry)] == []
+def dev_group_findings(document: dict) -> list[str]:
+    """What is wrong with the manifest's `dev` group, as findings; none when the group is right.
+
+    The group must hold exactly the five names in `DEV_GROUP_NAMES`, each pinned with `==`. It reads
+    names, not versions, so a later pin move does not have to edit it.
+    """
+    group = document.get("dependency-groups", {}).get("dev", [])
+    findings = [f"not pinned exactly: {entry}" for entry in group if not EXACT.fullmatch(entry)]
     names = sorted(normalized(entry.split("==", 1)[0].partition("[")[0]) for entry in group)
-    assert names == DEV_GROUP_TOOLS
+    if names != DEV_GROUP_NAMES:
+        findings.append(f"the dev group names {names}, not {DEV_GROUP_NAMES}")
+    return findings
+
+
+def planted_dev_group(*entries: str) -> dict:
+    return {"dependency-groups": {"dev": list(entries)}}
+
+
+FIVE_PINS = (
+    "mypy==2.4.0",
+    "playwright==1.65.2",
+    "pytest==9.1.1",
+    "ruff==0.16.10",
+    "selenium==4.53.0",
+)
+
+
+def test_the_dev_group_names_the_three_checking_tools_and_the_two_browser_driving_libraries() -> (
+    None
+):
+    """The dev group holds the three checking tools, `mypy`, `pytest` and `ruff`, and the two
+    browser-driving libraries, `playwright` and `selenium`, and nothing else, each pinned with
+    `==`: a sixth entry fails it."""
+    assert dev_group_findings(manifest()) == []
+
+
+def test_a_sixth_dev_group_entry_fails_the_dev_group_check() -> None:
+    assert dev_group_findings(planted_dev_group(*FIVE_PINS, "requests==2.0.0")) != []
+
+
+def test_a_dev_group_without_playwright_fails_the_dev_group_check() -> None:
+    others = [entry for entry in FIVE_PINS if not entry.startswith("playwright")]
+    assert dev_group_findings(planted_dev_group(*others)) != []
+
+
+def test_a_dev_group_entry_not_pinned_with_double_equals_fails_the_dev_group_check() -> None:
+    loose = ["playwright>=1.65" if entry.startswith("playwright") else entry for entry in FIVE_PINS]
+    assert dev_group_findings(planted_dev_group(*loose)) != []
+
+
+def test_the_five_planted_pins_alone_pass_the_dev_group_check() -> None:
+    """The planted cases fail for their one flaw, not for the way they are built."""
+    assert dev_group_findings(planted_dev_group(*FIVE_PINS)) == []
 
 
 def declared_outside_the_dev_group(document: dict) -> list[str]:

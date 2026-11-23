@@ -2,16 +2,16 @@
 
 Serves SRS NFR-11 and acceptance criterion AC-2. NFDR QC-74 keeps the harness behind its own
 seams, so replacing Selenium touches this module and nothing above it, and QC-19 keeps Selenium
-out of every module but the end-to-end harness. QC-76 has Safari start from the driver the
-machine ships, so no driver is ever fetched. ADR-0008 records why the browsers run in containers
-and why a page is never fetched, parsed or drawn any other way than the browser's own.
+out of every module but the end-to-end harness. QC-76 has no driver ever fetched. ADR-0008
+records why Chrome and Firefox run in containers and why a page is never fetched, parsed or drawn
+any other way than the browser's own. WebKit is not driven here: its adapter is
+`tests/e2e/webkit.py`.
 
 `Drivers` is the port and its adapter in one plain class. It is built at the composition root with
-Selenium's `Remote`, `Safari` and Safari `Service` constructors, and with the call that opens an
-address, so this module builds no Selenium object at import time and reads no setting. This module
-names those three constructors for the composition root to hand back in, so the root imports no
-Selenium of its own. `Session` wraps one WebDriver session and exposes no Selenium type to the legs
-above it.
+Selenium's `Remote` constructor and with the call that opens an address, so this module builds no
+Selenium object at import time and reads no setting. This module names that constructor for the
+composition root to hand back in, so the root imports no Selenium of its own. `Session` wraps one
+WebDriver session as a `BrowserSession` and exposes no Selenium type to the legs above it.
 """
 
 from __future__ import annotations
@@ -23,29 +23,20 @@ from typing import Any
 from urllib.parse import urlunsplit
 
 from selenium.common.exceptions import WebDriverException
-from selenium.webdriver import ChromeOptions, FirefoxOptions, Remote, Safari
-from selenium.webdriver.safari.service import Service
+from selenium.webdriver import ChromeOptions, FirefoxOptions, Remote
 
-from tests.e2e.failures import (
-    BrowserDidNotStart,
-    SafariDidNotStart,
-    driver_not_ready_reason,
-)
-from tests.e2e.pages import PROBE, PageReport
+from tests.e2e.failures import BrowserDidNotStart, driver_not_ready_reason
+from tests.e2e.pages import PROBE, BrowserSession, PageReport
 from tests.e2e.way_across import HOST_IN_CONTAINER
 
 __all__ = [
     "CHROME",
     "FIREFOX",
-    "SAFARI_DRIVER",
     "Drivers",
     "Remote",
-    "Safari",
-    "Service",
     "Session",
 ]
 
-SAFARI_DRIVER = "/usr/bin/safaridriver"
 CHROME = "Chrome"
 FIREFOX = "Firefox"
 DRIVER_READY_WITHIN_SECONDS = 60
@@ -57,7 +48,7 @@ NO_LOOPBACK_BYPASS = "<-loopback>"
 FIREFOX_PROXY_TYPE_MANUAL = 1
 
 
-class Session:
+class Session(BrowserSession):
     """One WebDriver session, seen without any Selenium type."""
 
     def __init__(self, driver: Any) -> None:
@@ -108,19 +99,15 @@ def _driver_url(driver_address: tuple[str, int], path: str = "") -> str:
 
 
 class Drivers:
-    """The browsers the legs drive: Selenium's remote sessions and Safari's own driver."""
+    """The browsers the legs drive through Selenium: Chrome and Firefox, in their containers."""
 
     def __init__(
         self,
         *,
         remote: Callable[..., Any],
-        safari: Callable[..., Any],
-        service: Callable[..., Any],
         open_url: Callable[..., Any],
     ) -> None:
         self._remote = remote
-        self._safari = safari
-        self._service = service
         self._open_url = open_url
 
     def remote(self, *, browser: str, driver_address: tuple[str, int], proxy_port: int) -> Session:
@@ -135,14 +122,6 @@ class Drivers:
             driver = self._remote(command_executor=_driver_url(driver_address), options=options)
         except (WebDriverException, OSError) as error:
             raise BrowserDidNotStart(browser, error) from error
-        return Session(driver)
-
-    def safari(self) -> Session:
-        """A Safari session through the driver the machine ships; `SafariDidNotStart` otherwise."""
-        try:
-            driver = self._safari(service=self._service(executable_path=SAFARI_DRIVER))
-        except (WebDriverException, OSError) as error:
-            raise SafariDidNotStart(error) from error
         return Session(driver)
 
     def _wait_until_ready(self, browser: str, driver_address: tuple[str, int]) -> None:

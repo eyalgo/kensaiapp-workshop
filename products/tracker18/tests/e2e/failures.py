@@ -1,10 +1,11 @@
 """The end-to-end harness's named failures: one for each way a leg or the run's tracker can fail.
 
 Serves SRS NFR-11 and acceptance criterion AC-2. NFDR QC-74 keeps the harness behind its own
-seams, QC-76 has a leg fail where it would otherwise build or pull an image, and QC-88 has the run
-reach one container runtime through one socket. Every failure derives from the product's single
-base error, and pytest reports one raised in a fixture's setup as an error of each of that leg's
-tests, never as a skip.
+seams, QC-76 has a leg fail where it would otherwise build or pull an image, QC-82 has a leg that
+cannot start error instead of skip, which the missing WebKit build is the case of, and QC-88 has
+the run reach one container runtime through one socket. Every failure derives from the product's
+single base error, and pytest reports one raised in a fixture's setup as an error of each of that
+leg's tests, never as a skip.
 
 Each failure composes its own message from the fields it is given. The words are the Content
 Editor's, taken as written, so a change of wording is a change to that text and to this module
@@ -13,9 +14,14 @@ alone.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from errors import AppError
 
 LEG_START_PREFIX = "This browser didn't start, because"
+BROWSERS_PATH_SETTING = "PLAYWRIGHT_BROWSERS_PATH"
+WEBKIT_INSTALL = "uv run playwright install webkit"
+WEBKIT_INSTALL_WITH_DEPS = "uv run playwright install --with-deps webkit"
 
 
 class LegDidNotStart(AppError):
@@ -86,20 +92,42 @@ class NoImageName(LegDidNotStart):
         super().__init__(message)
 
 
-class SafariDidNotStart(LegDidNotStart):
-    """Safari's driver started no session, for any reason."""
+class WebKitNotInstalled(LegDidNotStart):
+    """The WebKit build this run needs is not in the folder Playwright looked in.
 
-    def __init__(self, error: object) -> None:
-        self.error = error
+    The message says what chose that folder, and never branches on the operating system.
+    """
+
+    def __init__(self, folder: Path, browsers_path_set: bool) -> None:
+        self.folder = folder
+        self.browsers_path_set = browsers_path_set
+        head = f"WebKit didn't start, because the WebKit build this run needs isn't in {folder}."
+        if browsers_path_set:
+            reason = f"Playwright looked there because {BROWSERS_PATH_SETTING} is set."
+            way_out = (
+                f"To use a folder that already holds the build, set {BROWSERS_PATH_SETTING} to "
+                "that folder instead."
+            )
+        else:
+            reason = (
+                f"Playwright looked there because {BROWSERS_PATH_SETTING} is empty or not set, so "
+                "it used its default folder for this machine."
+            )
+            way_out = (
+                f"To have the run look in another folder, set {BROWSERS_PATH_SETTING} to that "
+                "folder."
+            )
         super().__init__(
-            "Safari didn't start. The message its start ended with is printed after this line. "
-            "If Safari's driver isn't turned on, turn it on with safaridriver --enable, then "
-            f"start the end-to-end run again.\n{error}"
+            f"{head} {reason} Nothing was downloaded. Install the build once with "
+            f"{WEBKIT_INSTALL}, or on Linux with {WEBKIT_INSTALL_WITH_DEPS}. On Linux that form "
+            "also installs the system libraries the build needs, and asks for administrator "
+            "rights. Run it with the network on, from the shell you start the end-to-end run "
+            f"from, then start the end-to-end run again. {way_out}"
         )
 
 
 class BrowserDidNotStart(LegDidNotStart):
-    """Chrome or Firefox did not start, for a reason no other failure names."""
+    """Chrome, Firefox or WebKit did not start, for a reason no other failure names."""
 
     def __init__(self, browser: str, error: object) -> None:
         self.browser = browser
