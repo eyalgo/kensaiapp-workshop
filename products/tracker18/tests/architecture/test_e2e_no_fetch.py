@@ -255,6 +255,95 @@ def test_a_planted_process_call_naming_the_build_script_fails(
     assert planted(end_to_end_walk_of, tmp_path, source)
 
 
+PLAYWRIGHT_INSTALL_FINDING = "runs Playwright's install"
+
+
+def install_findings(end_to_end_walk_of: Callable, root: Path, source: str) -> list[str]:
+    return [found for found in planted(end_to_end_walk_of, root, source) if "install" in found]
+
+
+def test_a_planted_process_call_with_an_argument_list_naming_playwright_then_install_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = 'import subprocess\nsubprocess.run(["uv", "run", "playwright", "install", "webkit"])\n'
+    assert install_findings(end_to_end_walk_of, tmp_path, source)
+
+
+def test_a_planted_process_call_with_an_argument_list_naming_playwright_then_install_deps_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = (
+        'import subprocess\nsubprocess.run(["uv", "run", "playwright", "install-deps", "webkit"])\n'
+    )
+    assert install_findings(end_to_end_walk_of, tmp_path, source)
+
+
+def test_a_planted_process_call_with_one_command_string_holding_playwright_install_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = 'import os\nos.system("uv run playwright install webkit")\n'
+    assert install_findings(end_to_end_walk_of, tmp_path, source)
+
+
+def test_a_planted_call_of_the_function_in_playwrights_main_module_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    named = "from playwright.__main__ import main\nmain()\n"
+    renamed = "from playwright.__main__ import main as run_it\nrun_it(['install'])\n"
+    module = "import playwright.__main__ as m\nm.main()\n"
+    dotted = "import playwright.__main__\nplaywright.__main__.main()\n"
+    for source in (named, renamed, module, dotted):
+        assert install_findings(end_to_end_walk_of, tmp_path, source), source
+
+
+def test_a_planted_argument_list_bound_to_a_name_in_the_same_module_is_read_as_if_written_in_the_call(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = (
+        "import subprocess\n"
+        'COMMAND = ["playwright", "install", "webkit"]\n'
+        "subprocess.run(COMMAND)\n"
+        'subprocess.check_call(args=("playwright", "install-deps"))\n'
+    )
+    assert len(install_findings(end_to_end_walk_of, tmp_path, source)) == 2
+
+
+def test_a_process_call_imported_by_its_own_name_is_still_resolved(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = 'from subprocess import run as launch_it\nlaunch_it(["playwright", "install"])\n'
+    assert install_findings(end_to_end_walk_of, tmp_path, source)
+
+
+def test_a_module_that_only_names_the_install_command_in_a_string_no_call_runs_passes(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = (
+        'MESSAGE = "Install the build once with uv run playwright install webkit, then go on."\n'
+    )
+    assert planted(end_to_end_walk_of, tmp_path, source) == []
+
+
+def test_a_call_whose_last_name_only_resembles_a_process_call_is_not_an_install_finding(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = 'driver.execute_script(["playwright", "install"])\n'
+    assert planted(end_to_end_walk_of, tmp_path, source) == []
+
+
+def test_a_process_call_that_does_not_name_playwright_install_passes(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    source = 'import subprocess\nsubprocess.run(["uv", "run", "pytest"])\n'
+    assert planted(end_to_end_walk_of, tmp_path, source) == []
+
+
+def test_a_planted_safari_call_is_no_longer_a_finding(
+    end_to_end_walk_of: Callable, tmp_path: Path
+) -> None:
+    assert planted(end_to_end_walk_of, tmp_path, "driver = Safari()\n") == []
+
+
 def test_a_planted_safari_call_with_no_driver_path_fails(
     end_to_end_walk_of: Callable, tmp_path: Path
 ) -> None:
