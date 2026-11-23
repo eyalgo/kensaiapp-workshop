@@ -17,6 +17,7 @@ import pytest
 
 from tests.e2e.failures import BrowserDidNotStart, WebKitNotInstalled
 from tests.e2e.pages import PROBE, BrowserSession, PageReport
+from tests.e2e.waiting import WAIT_BOUND_SECONDS
 from tests.e2e.webkit import PLAYWRIGHT_DISTRIBUTION, WEBKIT, WebKit, WebKitSession
 
 LIBRARY_RELEASE = "1.65.2"
@@ -31,6 +32,18 @@ class FakePage:
         self.opened: list[str] = []
         self.scripts: list[str] = []
         self.response_status = response_status
+        self.subscriptions: list[str] = []
+        self.default_timeout: float | None = None
+        self.default_navigation_timeout: float | None = None
+
+    def on(self, event: str, handler: Any) -> None:
+        self.subscriptions.append(event)
+
+    def set_default_timeout(self, milliseconds: float) -> None:
+        self.default_timeout = milliseconds
+
+    def set_default_navigation_timeout(self, milliseconds: float) -> None:
+        self.default_navigation_timeout = milliseconds
 
     def goto(self, address: str) -> Any:
         self._calls.append("goto")
@@ -194,6 +207,20 @@ def test_report_runs_the_probe_in_the_page_and_never_reads_the_navigation_respon
     assert report == PageReport.from_probe(PROBE_VALUES)
     assert entry.browser.page.response_status == 404
     assert report.status == 200
+
+
+def test_a_session_sets_both_default_timeouts_to_the_wait_bound_in_milliseconds():
+    _, entry = started()
+    assert entry.browser.page.default_timeout == WAIT_BOUND_SECONDS * 1000
+    assert entry.browser.page.default_navigation_timeout == WAIT_BOUND_SECONDS * 1000
+
+
+def test_a_session_subscribes_to_request_response_and_requestfailed_once_when_it_is_made():
+    session, entry = started()
+    assert sorted(entry.browser.page.subscriptions) == ["request", "requestfailed", "response"]
+    session.open("http://127.0.0.1:1/")
+    session.report()
+    assert len(entry.browser.page.subscriptions) == 3
 
 
 def test_the_release_is_the_builds_version_with_the_library_release_in_brackets():
