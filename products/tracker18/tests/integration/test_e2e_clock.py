@@ -16,6 +16,6 @@ SHORT_PAUSE_SECONDS = 0.01
 
 def test_the_real_clock_has_moved_on_after_a_short_sleep():
     clock = Clock()
-    before = clock.now()
+    before = clock.reading()
     clock.sleep(SHORT_PAUSE_SECONDS)
-    assert clock.now() >= before + SHORT_PAUSE_SECONDS
+    assert clock.reading() >= before + SHORT_PAUSE_SECONDS

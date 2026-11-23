@@ -12,17 +12,17 @@ from __future__ import annotations
 from unittest.mock import create_autospec
 
 import pytest
-from tests.e2e.waiting import WAIT_BOUND_SECONDS, WAIT_POLL_SECONDS, Clock, wait_until
 
 from tests.e2e.failures import NotOnPage, WaitedPastBound
+from tests.e2e.waiting import WAIT_BOUND_SECONDS, WAIT_POLL_SECONDS, Clock, wait_until
 
 EXPECTED = "a new page to replace this one and load completely"
 
 
 def clock_reading(*times: float):
-    """A checked mock of the clock whose `now` answers each time given, in turn, then the last."""
+    """A checked mock of the clock whose `reading` answers each time given, in turn, then the last."""
     clock = create_autospec(Clock, spec_set=True, instance=True)
-    clock.now.side_effect = list(times) + [times[-1]] * 100
+    clock.reading.side_effect = list(times) + [times[-1]] * 100
     return clock
 
 
