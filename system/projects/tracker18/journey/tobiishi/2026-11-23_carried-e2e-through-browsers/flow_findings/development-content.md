@@ -1,0 +1,12 @@
+# Flow Findings — development-content  (audited 2026-11-23)
+
+Findings for this step's output only, produced by the `development-audit` skill.
+Change-local findings live here; skill-general findings are also raised as kaizen items.
+
+Checked: every string against tracker18's `CONTENT.md` banned and rejected words and the writing bar (no hit found in a fixed string); the design's `Publishes text:` line against the blocks (seven places, seven blocks, none extra); the no-port and kill strings against the design's `NoPortForTracker` and kill-past-bound text (they match).
+
+- **[non-blocking · change-local · lens 10 — whole strings]** The wait's message and the step-not-found messages are built at run time from nested parts (`{expected}` fills in `{target}`, and `{target}` nests its own scope). The first-line message is two lines joined at run time. Lens 10 asks for strings with no fragment a runtime joins. Where: `change_text.md` § *The message when a test waits past its bound*, § *The words that say what the step looked for*. The file records this itself under *Findings for the Content Manager*, so it is disclosed and not silent. The nesting has no fixed depth, so no set of whole strings could cover it. The direction is for the owner or Content Manager to rule on it, not for the Developer to.
+- **[non-blocking · change-local · lens 8 — handed-down constraint]** The string "exactly one {target} to be ready for this step" is "placed only where the build gives the bound's failure for such a wait". Whether a place exists is left to the Developer to decide at build time. Where: `change_text.md` § *What the step waited for*, and the matching bullet in *Wording decisions*. Direction: state the condition as a property the design owns, or have the design say whether that failure exists, so the Developer does not decide whether the string is used.
+- **[non-blocking · change-local · lens 10 — claims]** The stop message uses "killed". The standard's own note limits that term to the setup instructions, and the file asks the Content Manager whether a line the run prints may use it. Where: `change_text.md` § *The message when a test's own tracker does not stop*. The use is disclosed, with a reason, and is not a banned word. Open for the Content Manager's ruling.
+
+_No blocking findings: no banned word or rejected name appears in any fixed string, and no string claims a cause the spec or design does not establish._
