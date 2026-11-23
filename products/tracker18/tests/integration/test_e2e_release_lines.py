@@ -77,3 +77,26 @@ def test_a_second_in_process_run_starts_with_no_lines(pytester):
     )
     second = pytester.runpytest_inprocess(*PLUGIN_ARGUMENTS)
     assert not [line for line in lines_of(second) if " release: " in line]
+
+
+def test_a_run_of_all_three_legs_prints_a_line_for_each_and_the_webkit_line_names_its_playwright_release(
+    pytester,
+):
+    pytester.makepyfile(
+        """
+        from tests.e2e.releases import release_with_library
+
+        def test_drives_every_leg(release_lines):
+            release_lines.record("Chrome", "142.0.7444.59")
+            release_lines.record("Firefox", "144.0")
+            release_lines.record("WebKit", release_with_library("27.2", "playwright", "1.65.2"))
+        """
+    )
+    result = pytester.runpytest_inprocess(*PLUGIN_ARGUMENTS)
+    lines = lines_of(result)
+    assert [line for line in lines if " release: " in line] == [
+        "Chrome release: 142.0.7444.59",
+        "Firefox release: 144.0",
+        "WebKit release: 27.2 (playwright 1.65.2)",
+    ]
+    assert next(line for line in lines if line.startswith("WebKit")).endswith("(playwright 1.65.2)")
