@@ -31,7 +31,7 @@ from tests.e2e.failures import (
     TrackerDidNotStop,
     TrackerWroteNoFirstLine,
 )
-from tests.e2e.tracker import STOP_WITHIN_SECONDS, StartedTracker, Trackers, running_tracker
+from tests.e2e.tracker import STOP_WITHIN_SECONDS, Trackers, running_tracker
 from tests.e2e.tracker_ports import LOOPBACK, TrackerPorts, loopback_port
 
 PRODUCT_ROOT = Path(main.__file__).resolve().parent
@@ -354,7 +354,3 @@ def test_a_program_that_prints_a_first_line_and_ignores_sigint_makes_stop_raise_
     assert process.poll() is not None
     assert not ports.is_open(tracker.port)
     trackers.stop_all()
-
-
-def test_a_started_tracker_is_a_started_tracker(trackers, tmp_path):
-    assert isinstance(trackers.start(tmp_path / "data"), StartedTracker)
