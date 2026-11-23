@@ -4,7 +4,8 @@ Serves SRS NFR-11 and acceptance criterion AC-2. NFDR QC-74 keeps the harness be
 seams, so replacing Selenium touches this module and nothing above it, and QC-19 keeps Selenium
 out of every module but the end-to-end harness. QC-76 has no driver ever fetched. ADR-0008
 records why Chrome and Firefox run in containers and why a page is never fetched, parsed or drawn
-any other way than the browser's own. WebKit is not driven here: its adapter is `webkit.py`.
+any other way than the browser's own. WebKit is not driven here: its adapter is
+`tests/e2e/webkit.py`.
 
 `Drivers` is the port and its adapter in one plain class. It is built at the composition root with
 Selenium's `Remote` constructor and with the call that opens an address, so this module builds no
