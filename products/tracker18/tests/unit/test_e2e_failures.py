@@ -6,8 +6,9 @@ seams), QC-76 (a leg never builds or pulls an image) and QC-88 (the run reaches 
 runtime, through one socket) are the rules: every way a leg can fail to start is a named failure
 that says what it must, so a leg that cannot start errors with a message a reader can act on.
 
-Each test asserts the facts a message must name, never the rest of the sentence: the words are the
-Content Editor's.
+Each test of the first seven failures asserts the facts a message must name, never the rest of the
+sentence: the words are the Content Editor's. The tests of the six failures of a test's own tracker
+and of a step assert their words in full, because the Content Editor fixed every one of them.
 """
 
 from __future__ import annotations
