@@ -2,8 +2,8 @@
 
 **Status:** Settled
 **Owner:** CTO — writes every part; the CPO and the CDO decide the parts the lane table names, through `SDD_open_issues.md` items carrying their `Seat:`
-**Version:** 7 — the sixth companion's one item folded in (`products/tracker18/docs/trail/sdd/cycle-6.md` § 5.1). The PM raised it from downstream on 2026-11-21, after the change that built the two browser images landed, and a `companion-self-answer` run decided it in the CTO's seat (the reasoning is in `products/tracker18/docs/trail/sdd/self_answer-6.md` § 5.1). § 3's units paragraph now places `images/`: it sits at the product root outside both units, as `.behave/` does, and takes no unit row. It holds the two image build definitions and the one bash command that builds them, setup tooling for the end-to-end suite and no part of the tracker. The same paragraph now says the project card's `Languages:` line reads `Python, JavaScript, Shell`, with `Shell` for `images/build.sh`, which the shell packet governs and no unit row carries. § 6 `first-board`'s artifact line follows § 3 on both points, and RN-6 takes the addition. No design moves. RN-30 says why. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-31). At 6: the fifth companion's two items folded in (`products/tracker18/docs/trail/sdd/cycle-5.md`). Item 2.1 is the CPO's. A `companion-self-answer` run confirmed § 1's browser bullet in that seat, as version 5 redrafted it against the PRD and the SRS at version 4 (the reasoning is in `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1). The bullet's awaiting-the-CPO marker is gone, and RN-26 records the confirmation. Item 2.2 is the CTO's, raised with an empty slot, and this run decides it in that seat. § 11 R-5 now says the Safari leg fails where the other two pass, and RN-12 now says the font check and the outbound check are standard in all three browsers. § 11 R-2 carried the same stale count, which the item did not name, and it now says the Firefox leg joins the two that check the travel (RN-28). No design moves. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-29). At 5: the fourth companion's item 5.1, raised by the PM from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-4.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-4.md` § 5.1). The end-to-end layer reaches the container runtime through one socket and never through the home: the Docker-compatible socket `DOCKER_HOST` names, or else `/var/run/docker.sock`, as the owner answered on 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2) and as ADR-0008 and NFDR QC-88 carry it. § 4 TS-1 states the rule. § 4 RT-4 names the socket as part of the suite's prerequisite and binds the build command to the same socket. § 6 `first-board`'s artifact line names the instructions' step for making a socket, § 9 TO-3 and § 11 R-6 follow, and § 11 gains R-11 for the pinned testing rule that does not yet cover the design. The Open Question on the runtime is closed, and RN-25 says why. The companion's item 2.1 stays open for the CPO: § 1's browser bullet is redrafted against the PRD and the SRS at version 4 and awaits that seat's confirmation (RN-26). So this document is Draft while the companion is on disk (RN-27). At 4: the one item the third companion carried, raised by the Principal Architect from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-3.md` § 5.1). The end-to-end design follows the owner's ruling of 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1) and the architecture companion's § 1.1 answer (`products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1). The supported browsers are Chrome, Firefox and, on a Mac, Safari, and Edge is in no leg and no list. Chrome and Firefox run in containers, from images built on the machine at setup by one command run with the network on. Each build starts from a base image fixed by an exact tag committed in the repository, and installs the vendor's current Linux release of the browser with the driver of the same release (§ 4 RT-4). A run never builds or pulls, and a leg whose image is not built fails naming the build command (§ 4 TS-1). The driver fetch, the driver cache under the home folder, the driver manager's offline switch and the vendors' Linux install pages leave the design, and the Linux bound becomes any container runtime that runs amd64 or arm64 Linux images. § 1, § 2's forces, § 4 MO-5, § 6's command, artifact and *Moves toward* lines, § 9 TO-3 and TO-8, § 11 R-1, R-4, R-6 and R-10 and the Open Questions follow. A new Open Question carries the one point still the owner's, how a test reaches the container runtime. RN-4 and RN-21 take the change, and RN-23 says why. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-24). At 3: the one item the second companion carried, decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1). § 4 RT-3 is restated under its own ID, so its two pointers land in this document: RT-4 for the Linux systems the end-to-end suite runs on, and § 11 R-10 for the Linux risk. RT-4 states the bound: the suite runs on Linux where the browser vendors publish Chrome, Edge and Firefox, and the bound moves on the vendors' schedule, not on a pin. As read on 2026-11-17, that is 64-bit x86 Linux on Ubuntu 18.04 or later, Debian 10 or later, openSUSE 15.5 or later, or Fedora Linux 39 or later. No arm64 Linux is in it, because Microsoft publishes no Edge for Linux arm64. § 6 `first-board`'s artifact line cites this document's RT-3 and RT-4, § 9 TO-3 names the bound's new source, and § 11 gains R-10. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-21, RN-22). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/sdd/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-1.md`). The project card's `Languages:` line takes `Python, JavaScript`, and § 3's units table stands (§ 1.1). The end-to-end layer drives the four released browsers through WebDriver with Selenium (§ 2.1). The harness sets the driver manager's offline mode for its own process, and the driver cache is the machine's, not the copy's. The travel is a cross-document view transition, Firefox shows a fade in its place, and a second press starts the next travel from the landing lane (§ 2.2); `DESIGN.md` at version 4 now states that too. Every behaviour bar and the three arrive-in-steps rules are confirmed (§ 2.3), and the three cut calls keep the cut as drawn (§§ 3.1 to 3.3). One item that round raised in the CTO's seat, § 2.4, is decided here (§ 4 MO-3, MO-4; RN-18). The page being left names the departing slab, or the theme segment, by a mark the script sets at the form's submission, not by focus, because Safari does not focus a button on a click. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-20). At 1: first authoring, from PRD version 3, SRS version 3 and UXD version 2. It keeps tracker17's design whole, as SRS C-5 prefers, and puts a surface layer on it: the design system's tokens and styles in CSS, long motion and moves in CSS, the travel between lanes as a cross-document view transition, and one small script for pointer-driven motion, the entrance's skip and the burst. It cuts the work into eight slices, the first of which proves the surface layer and the four-browser suite on a board of slabs.
-**Inputs read:** PRD Settled (version 4) · SRS Settled (version 4) · UXD Settled (version 3) · SDD open issues (answered round, no Status line; its one item, § 5.1, answered in the CTO's seat) · SDD trail self-answer report 6 (no Status line) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · project card no Status line (its `Languages:` line reads `Python, JavaScript`) · ADR index no Status line (ADR-0001 to ADR-0004 and ADR-0006 to ADR-0008 Accepted, ADR-0005 Superseded; each record's header) · NFDR Settled (version 20; its header and QC-1) · architecture open issues (an open round, no Status line; its § 3.1 unanswered, the sibling item on the same folder) · the product docs' listing, the product tree's listing, `images/`'s listing, `.behave/`'s listing and `trail/sdd/`'s listing, read 2026-11-21 (why, RN-2)
+**Version:** 8 — the seventh companion's one item folded in (`products/tracker18/docs/trail/sdd/cycle-7.md` § 5.1). The PM raised it from downstream on 2026-11-23, and its answer slot holds the owner's ruling of that day, "Use WebKit.", as the PM recorded it. The end-to-end layer's third leg is headless WebKit, Safari's engine run with no window, in place of the released Safari, which stopped whenever its window lost focus and so could not run unattended. The leg runs through Playwright's Python bindings, from the WebKit build the pinned release bundles, fetched once at setup into the library's browser folder, and it runs on every machine the suite runs on. Chrome and Firefox stay as version 4 placed them, in images built on the machine, driven through Selenium. The two libraries sit behind one port of the harness. § 4 RT-4 and TS-1 state the design. § 1's browser bullet, § 2's forces, § 4 MO-5, § 6's preamble and every "Both suites pass" line follow. So do `first-board`'s command and artifact lines, `slab-travel`'s command line, § 9 TO-3 and the new TO-9, § 11 R-1, R-5, R-10 and the new R-12, § 12 and the Open Questions. § 10 opens with RC-1, because a slice's bar could not be met as written. RN-33 holds the reasoning, and RN-34 says why § 10 opens now. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-35). At 7: the sixth companion's one item folded in (`products/tracker18/docs/trail/sdd/cycle-6.md` § 5.1). The PM raised it from downstream on 2026-11-21, after the change that built the two browser images landed, and a `companion-self-answer` run decided it in the CTO's seat (the reasoning is in `products/tracker18/docs/trail/sdd/self_answer-6.md` § 5.1). § 3's units paragraph now places `images/`: it sits at the product root outside both units, as `.behave/` does, and takes no unit row. It holds the two image build definitions and the one bash command that builds them, setup tooling for the end-to-end suite and no part of the tracker. The same paragraph now says the project card's `Languages:` line reads `Python, JavaScript, Shell`, with `Shell` for `images/build.sh`, which the shell packet governs and no unit row carries. § 6 `first-board`'s artifact line follows § 3 on both points, and RN-6 takes the addition. No design moves. RN-30 says why. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-31). At 6: the fifth companion's two items folded in (`products/tracker18/docs/trail/sdd/cycle-5.md`). Item 2.1 is the CPO's. A `companion-self-answer` run confirmed § 1's browser bullet in that seat, as version 5 redrafted it against the PRD and the SRS at version 4 (the reasoning is in `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1). The bullet's awaiting-the-CPO marker is gone, and RN-26 records the confirmation. Item 2.2 is the CTO's, raised with an empty slot, and this run decides it in that seat. § 11 R-5 now says the Safari leg fails where the other two pass, and RN-12 now says the font check and the outbound check are standard in all three browsers. § 11 R-2 carried the same stale count, which the item did not name, and it now says the Firefox leg joins the two that check the travel (RN-28). No design moves. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-29). At 5: the fourth companion's item 5.1, raised by the PM from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-4.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-4.md` § 5.1). The end-to-end layer reaches the container runtime through one socket and never through the home: the Docker-compatible socket `DOCKER_HOST` names, or else `/var/run/docker.sock`, as the owner answered on 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2) and as ADR-0008 and NFDR QC-88 carry it. § 4 TS-1 states the rule. § 4 RT-4 names the socket as part of the suite's prerequisite and binds the build command to the same socket. § 6 `first-board`'s artifact line names the instructions' step for making a socket, § 9 TO-3 and § 11 R-6 follow, and § 11 gains R-11 for the pinned testing rule that does not yet cover the design. The Open Question on the runtime is closed, and RN-25 says why. The companion's item 2.1 stays open for the CPO: § 1's browser bullet is redrafted against the PRD and the SRS at version 4 and awaits that seat's confirmation (RN-26). So this document is Draft while the companion is on disk (RN-27). At 4: the one item the third companion carried, raised by the Principal Architect from downstream and decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-3.md` § 5.1). The end-to-end design follows the owner's ruling of 2026-11-20 (`products/tracker18/docs/trail/architecture/cycle-12.md` § 3.1) and the architecture companion's § 1.1 answer (`products/tracker18/docs/trail/architecture/self_answer-22.md` § 1.1). The supported browsers are Chrome, Firefox and, on a Mac, Safari, and Edge is in no leg and no list. Chrome and Firefox run in containers, from images built on the machine at setup by one command run with the network on. Each build starts from a base image fixed by an exact tag committed in the repository, and installs the vendor's current Linux release of the browser with the driver of the same release (§ 4 RT-4). A run never builds or pulls, and a leg whose image is not built fails naming the build command (§ 4 TS-1). The driver fetch, the driver cache under the home folder, the driver manager's offline switch and the vendors' Linux install pages leave the design, and the Linux bound becomes any container runtime that runs amd64 or arm64 Linux images. § 1, § 2's forces, § 4 MO-5, § 6's command, artifact and *Moves toward* lines, § 9 TO-3 and TO-8, § 11 R-1, R-4, R-6 and R-10 and the Open Questions follow. A new Open Question carries the one point still the owner's, how a test reaches the container runtime. RN-4 and RN-21 take the change, and RN-23 says why. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-24). At 3: the one item the second companion carried, decided in the CTO's seat, folded in (`products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-2.md` § 2.1). § 4 RT-3 is restated under its own ID, so its two pointers land in this document: RT-4 for the Linux systems the end-to-end suite runs on, and § 11 R-10 for the Linux risk. RT-4 states the bound: the suite runs on Linux where the browser vendors publish Chrome, Edge and Firefox, and the bound moves on the vendors' schedule, not on a pin. As read on 2026-11-17, that is 64-bit x86 Linux on Ubuntu 18.04 or later, Debian 10 or later, openSUSE 15.5 or later, or Fedora Linux 39 or later. No arm64 Linux is in it, because Microsoft publishes no Edge for Linux arm64. § 6 `first-board`'s artifact line cites this document's RT-3 and RT-4, § 9 TO-3 names the bound's new source, and § 11 gains R-10. Nothing is left for the owner, so the companion is removed and this document stays Settled (RN-21, RN-22). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/sdd/cycle-1.md`, with the reasoning in `products/tracker18/docs/trail/sdd/self_answer-1.md`). The project card's `Languages:` line takes `Python, JavaScript`, and § 3's units table stands (§ 1.1). The end-to-end layer drives the four released browsers through WebDriver with Selenium (§ 2.1). The harness sets the driver manager's offline mode for its own process, and the driver cache is the machine's, not the copy's. The travel is a cross-document view transition, Firefox shows a fade in its place, and a second press starts the next travel from the landing lane (§ 2.2); `DESIGN.md` at version 4 now states that too. Every behaviour bar and the three arrive-in-steps rules are confirmed (§ 2.3), and the three cut calls keep the cut as drawn (§§ 3.1 to 3.3). One item that round raised in the CTO's seat, § 2.4, is decided here (§ 4 MO-3, MO-4; RN-18). The page being left names the departing slab, or the theme segment, by a mark the script sets at the form's submission, not by focus, because Safari does not focus a button on a click. Nothing is left for the owner, so the companion is removed and this document is Settled (RN-20). At 1: first authoring, from PRD version 3, SRS version 3 and UXD version 2. It keeps tracker17's design whole, as SRS C-5 prefers, and puts a surface layer on it: the design system's tokens and styles in CSS, long motion and moves in CSS, the travel between lanes as a cross-document view transition, and one small script for pointer-driven motion, the entrance's skip and the burst. It cuts the work into eight slices, the first of which proves the surface layer and the four-browser suite on a board of slabs.
+**Inputs read:** PRD Settled (version 5) · SRS Settled (version 5) · UXD Settled (version 3) · SDD open issues (answered round, no Status line; its one item, § 5.1, holds the owner's ruling as the PM recorded it) · SDD trail self-answer report 7 (no Status line) · PRD trail cycle 5 (answered round, no Status line) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled) · writing_bar Settled (version 1.2.1) · project card no Status line (its `Languages:` line reads `Python, JavaScript, Shell`) · ADR index no Status line (ADR-0001 to ADR-0004 and ADR-0006 to ADR-0008 Accepted, ADR-0005 Superseded; ADR-0003, ADR-0005 and ADR-0008 read whole) · NFDR Settled (version 25; its header and its Safari lines) · architecture open issues and FDR open issues (open rounds, no Status line; each § 3.1 answered with the same ruling and not yet folded) · `tests/e2e/`'s listing and six of its modules, `pyproject.toml`, `images/`'s listing and `trail/sdd/`'s listing, read 2026-11-23 (why, RN-2)
 
 > The SDD is the technical **how**, and it ends in a **cut**. It states the architecture the rest of
 > the system builds against — derived from the PRD (the *what and why*), the SRS (the system-level
@@ -61,9 +61,13 @@ reasoning is in `products/tracker18/docs/trail/sdd/self_answer-5.md` § 2.1. A s
 *(decided: `products/tracker18/docs/trail/sdd/cycle-6.md` § 5.1)* is a correction the PM raised from
 downstream on 2026-11-21, after the change that built the two browser images landed, and the same
 kind of run decided it in the CTO's seat. Its reasoning is in
-`products/tracker18/docs/trail/sdd/self_answer-6.md` § 5.1. No statement awaits a seat, so no
-companion is on disk beside this document, and this document is Settled (RN-31). Its absence is the
-done signal, as it was at versions 2, 3, 4 and 6 (RN-20, RN-22, RN-24, RN-29).
+`products/tracker18/docs/trail/sdd/self_answer-6.md` § 5.1. A statement marked *(folded:
+`products/tracker18/docs/trail/sdd/cycle-7.md` § 5.1)* follows the owner's ruling of 2026-11-23,
+"Use WebKit.", which the PM raised from downstream and recorded in that item's answer slot, quoting
+the owner. The calls that ruling left to this document are marked *(decided by the CTO; why,
+RN-33)*. No statement awaits a seat, so no companion is on disk beside this document, and this
+document is Settled (RN-35). Its absence is the done signal, as it was at versions 2, 3, 4, 6 and 7
+(RN-20, RN-22, RN-24, RN-29, RN-31).
 
 ## Who decides what
 
@@ -151,11 +155,18 @@ Five things were fixed before any choice below was made, and each bounds the des
 - **Setup is at most three commands and ten minutes**, with no account, key or sign-up, and the
   tracker needs no network at any point (SRS C-2, C-7, FR-60).
 - **One operator, one machine, nothing leaves it**, in three browsers. There is no hosting, no login
-  and no outside service (SRS C-1, NFR-5, NFR-7). Every automated check passes in the current
-  release of Chrome, Firefox and Safari, with Safari where the machine is a Mac (PRD § Success
-  Metrics, the supported-browsers paragraph; SRS NFR-11, NFR-13, NFR-16). The PRD at version 4 and
-  the SRS at version 4 name those three, and Edge is in neither (PRD § Out of Scope, Edge; SRS
-  RN-22). *(confirmed: `products/tracker18/docs/trail/sdd/cycle-5.md` § 2.1; why, RN-26)*
+  and no outside service (SRS C-1, NFR-5, NFR-7). The supported browsers are the current release of
+  Chrome, Firefox and, where the machine is a Mac, Safari (PRD § UX Notes, "Where people use it";
+  SRS NFR-13). Edge is not among them (PRD § Out of Scope, Edge). Every automated check passes in
+  the current release of Chrome and of Firefox, and in headless WebKit, the engine Safari is built
+  on, run with no window, in place of the released Safari. No automated check runs in the released
+  Safari, so the automated checks do not show what only the released Safari does. The owner's own
+  pass/fail calls may still be made in it (PRD § Success Metrics, the paragraph on where an
+  automated check passes; § Out of Scope, "Automated checks in the released Safari"; SRS NFR-11,
+  NFR-16). The PRD at version 5 and the SRS at version 5 state that bar, on the owner's ruling of
+  2026-11-23. *(confirmed at version 6: `products/tracker18/docs/trail/sdd/cycle-5.md` § 2.1; why,
+  RN-26; the WebKit sentences folded: `products/tracker18/docs/trail/sdd/cycle-7.md` § 5.1; why,
+  RN-33)*
 - **The design system sets the look and the motion, and the instance's limits hold over it.** Where
   the design system shows a move or a screen tracker17 does not have, tracker18 leaves it out (SRS
   C-9, FR-46). Every limit in `system/experience/visual_restrictions.md` and
@@ -184,22 +195,25 @@ its whole state in its markup, so the script adds nothing a person needs to read
 2. **What the system talks to.** The browser, the machine's disk and the machine's clock, as in
    tracker17 (SRS § 5), plus two settings of the machine read through the browser: light or dark,
    and reduced motion (SRS § 5.1). The one edge that moved is the browser: three of them now, and
-   what each can draw differs (SRS NFR-16). That edge is where this design insulates.
+   what each can draw differs (SRS NFR-16). The suite reaches that edge through two libraries, one
+   for the two released browsers and one for headless WebKit (§ 4 RT-4). That edge is where this
+   design insulates.
 3. **Judgment against plumbing.** The rules are a real body of judgment, and tracker17 already
    guards them in a core with no input or output. The surface is almost all presentation. The one
    rule set tracker18 adds is small: the two display choices and when a saved one is broken (SRS
    DR-7, DR-8). No new core is needed, and the small rule set joins the existing one.
 4. **What must be replaceable.** Tests replace the clock and the saved-data part, as in tracker17
-   (SRS AC-26, AC-9). The browser driver must drive three released browsers through one contract,
-   exercised on every run (SRS NFR-11). The way a move is drawn must have a fallback a browser that
+   (SRS AC-26, AC-9). The end-to-end harness must drive two released browsers and one headless
+   engine build, through two driving libraries behind one port of the harness's own, exercised on
+   every run (SRS NFR-11; § 4 TS-1). The way a move is drawn must have a fallback a browser that
    cannot draw it takes (SRS NFR-16), and Firefox exercises that fallback today (§ 4 MO-5).
 5. **What the numbers force at run time.** One operator, one process, at most 1,000 tasks on one
    page (SRS NFR-1, NFR-7). Nothing argues for more than one process. The UXD's open question, a
    board of up to 1,000 slabs on a 3D stage within the one-second bar, is answered by the design
    language's floor-and-angle stage (DESIGN § Elevation & Depth) and checked by `first-board`'s bar.
 6. **What a first slice could prove.** A board of slabs on the stage, built on carried code, in the
-   shipped fonts, driven in three browsers, exercises the surface layer, the asset serving, the fonts
-   and the three-browser suite at once. That is `first-board` in § 6.
+   shipped fonts, driven in three legs, exercises the surface layer, the asset serving, the fonts
+   and the three-leg suite at once. That is `first-board` in § 6.
 7. **What being wrong costs.** Stated per row below and in the closing paragraph.
 
 | Shape | Right when | Wrong when | Taken? |
@@ -213,16 +227,16 @@ its whole state in its markup, so the script adds nothing a person needs to read
 **Where this product falls.** tracker18 has finished rules, a surface where every change arrives,
 and one edge that moved: three browsers whose drawing differs. The shape taken keeps the core and the
 pages as they are, puts everything that can change in one part, and insulates against the one edge
-that moved: every move has a form a browser that cannot draw it takes, and one driver contract
-reaches all three browsers.
+that moved. Every move has a form a browser that cannot draw it takes, and the harness reaches all
+three legs through one port of its own, whichever library stands behind each (§ 4 TS-1).
 
 **What undoing it would take.** Removing the surface layer is cheap: it is one directory and the
 page builders in `web`, and no rule depends on it. Dropping the script costs the pointer-driven
 motion, the entrance's skip, the burst and the departing mark, so the travel and the theme
 cross-fade take their MO-5 form in every browser; nothing else changes, because the pages are
 complete without it (§ 4 MO-3). Replacing the view transitions with script-driven travel is the one reversal with a
-cost, and § 9 TO-2 states it. Replacing the browser driver costs the end-to-end layer's harness and
-nothing above it (§ 9 TO-3).
+cost, and § 9 TO-2 states it. Replacing either browser-driving library costs that library's adapter in the end-to-end harness
+and nothing above it (§ 9 TO-3).
 
 ## 3. The parts, and the seams between them
 
@@ -331,11 +345,12 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   no message for one. *(serves SRS FR-4, FR-44)* *(decided:
   `products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1; why, RN-21)*
 - **RT-4** *(restated)*: **Only the tests have dependencies, and each is fixed to an exact
-  version.** As tracker17's RT-4, with the browser-driving library and the browsers changed. The
-  suite's `dev` group in `pyproject.toml` pins pytest, ruff, mypy and `selenium`, and `uv.lock`
-  locks them. The end-to-end layer drives three released browsers through WebDriver, which each
-  browser's own driver speaks (TS-1). **Chrome and Firefox run in containers**, from images built on
-  the machine at setup. One command, run with the network on, builds both. Each build starts from a
+  version.** As tracker17's RT-4, with the browser-driving libraries and the browsers changed. The
+  suite's `dev` group in `pyproject.toml` pins pytest, ruff, mypy, `selenium` and `playwright`, and
+  `uv.lock` locks them. The end-to-end layer has three legs (TS-1). Two drive released browsers
+  through WebDriver, which each browser's own driver speaks, with Selenium's Python bindings. The
+  third drives headless WebKit, with Playwright's Python bindings. **Chrome and Firefox run in
+  containers**, from images built on the machine at setup. One command, run with the network on, builds both. Each build starts from a
   base image named by an exact tag committed in the repository, which SRS C-8 fixes and a change
   moves. It installs the vendor's current Linux release of the browser from the vendor's signed
   package repository, with the driver of the same release: Chrome for Testing's chromedriver for
@@ -348,14 +363,50 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   it reads, by an operator who rebuilds before the run. The browsers and their drivers stay outside
   SRS C-8, as the operator's installs did under this condition's earlier form. The driver fetch,
   `tests/e2e/fetch_drivers.py`, the driver cache under the home folder, the driver manager's offline
-  switch and the vendors' Linux install pages leave the design. **Safari is the Mac's own**, driven
-  through `safaridriver`, which ships with macOS and is fetched by nothing; the instructions say to
-  run `safaridriver --enable` once on a Mac. That command asks for no account, key or sign-up (SRS
-  C-2). That it asks for the machine's administrator password rests on the record: Apple's page on
-  the driver could not be read on 2026-11-17, and Selenium's says nothing of it (§ 11 R-5; Open
-  Questions). **The suite's one prerequisite beyond uv is a container runtime** that runs Linux
-  images for the machine's own architecture, asks for no account (SRS C-2), and answers the Docker
-  Engine API at one socket. That socket is the one `DOCKER_HOST` names, or, when `DOCKER_HOST` is
+  switch and the vendors' Linux install pages leave the design. **The WebKit leg runs on the machine
+  itself, not in a container, from the WebKit build the pinned Playwright release bundles.**
+  Playwright builds its own WebKit from WebKit's main branch, with its own patches, and runs it with
+  no window. It does not drive the branded Safari, and nothing here does (SRS NFR-11;
+  `https://playwright.dev/python/docs/browsers`, read 2026-11-23). One setup command,
+  `uv run playwright install webkit`, run with the network on, fetches that build into Playwright's
+  browser folder under the home: `~/Library/Caches/ms-playwright` on macOS, `~/.cache/ms-playwright`
+  on Linux, or the folder `PLAYWRIGHT_BROWSERS_PATH` names (the same page, "Managing browser
+  binaries"). The folder is the machine's, not the copy's, as the driver cache was under this
+  condition's earlier form: a second copy on the same machine fetches nothing, and a fresh machine
+  fetches once. The pin fixes the build, because each Playwright release runs one set of browser
+  builds (the same page: "Each version of Playwright needs specific versions of browser binaries to
+  operate"). So SRS § 5.3's rule holds as it reads: the build arrives with a declared dependency,
+  and C-8 fixes it through `playwright`'s pin. NFR-11 asks for no particular WebKit release, so a
+  run never fetches, and the build moves only when a change moves the pin. A leg whose build is not
+  in the folder fails, naming the install command. Playwright's release notes name the WebKit each
+  release bundles, so the pin says which WebKit the suite drives before any run. The pin is chosen
+  at the first slice from the release current then. Playwright's Python package stood at 1.65.2,
+  released 2026-11-14, on its index as read 2026-11-23 (`https://pypi.org/project/playwright/`),
+  and the 1.65 release's notes list WebKit 27.2 (`https://github.com/microsoft/playwright/releases`,
+  v1.65.1, read the same day). On a Mac the leg runs the build Playwright's own page says to run
+  "for the closest-to-Safari experience" (the browsers page above). So the Mac, where the gate runs,
+  is where this leg stands in for Safari most closely. On Linux the build needs system libraries
+  the distribution does not ship by default, and the same one-time step fetches them. For Linux the
+  instructions give `uv run playwright install --with-deps webkit` in place of
+  `uv run playwright install webkit`. They say that the command runs the distribution's package
+  manager and asks for administrator rights, and that the tracker and `uv run pytest tests/` need
+  none of this, as tracker17's SDD § 4 RT-4 has them say of Chromium. Those libraries are the operating
+  system's, as Python is, and are not declared dependencies under C-8. The WebKit leg runs where the
+  pinned library does. For `playwright==1.65.2` that is macOS 14 or later, and Debian 12 or 13 or
+  Ubuntu 22.04, 24.04 or 26.04 on x86-64 or arm64 (`https://playwright.dev/python/docs/intro`,
+  "System requirements", read 2026-11-23). The list is the pin's and moves only when the pin does.
+  The gate tool's empty home already carries Playwright's browser folder across, by setting
+  `PLAYWRIGHT_BROWSERS_PATH` to where the folder resolves on the machine
+  (`<CORE>/tools/empty_home.py` version 1.2.0, `toolchain_dirs`). The shared testing rule already
+  reads that folder as toolchain, on a ground of its own apart from the end-to-end exception
+  (`<CORE>/doctrine/engineering/testing_doctrine.md` version 2.12.0, § *A test reads nothing of the
+  machine it runs on*, its last two paragraphs). So the WebKit leg asks nothing of shared core, and
+  § 11 R-11 stays about the two image-started legs alone. `safaridriver`, `safaridriver --enable`,
+  the released Safari and the two claims about its driver leave the design. **The suite's
+  prerequisites beyond uv are two.** The first is a container runtime that runs Linux images for the
+  machine's own architecture, asks for no account (SRS C-2), and answers the Docker Engine API at
+  one socket. The second, on Linux only, is the WebKit build's system libraries, which the install
+  command above fetches. That socket is the one `DOCKER_HOST` names, or, when `DOCKER_HOST` is
   not set, `/var/run/docker.sock`. That is the owner's answer of 2026-11-20
   (`products/tracker18/docs/trail/architecture/cycle-14.md` § 1.2), which ADR-0008 § Decision and
   NFDR QC-88 carry. A machine whose runtime offers no such socket makes one, and the instructions say
@@ -370,12 +421,15 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   `/var/run/docker.sock` answered (ADR-0008 § Context, read 2026-11-20). A run whose images are not
   in that store fails, naming the build command, as this condition already says. The runtime is the
   operator's install and not a declared dependency, so SRS C-8 does not reach it, as it did not
-  reach the browsers before. The instructions' test section names the runtime and its socket, the
-  build command, that the command is run again to bring a browser up to its vendor's current
-  release, that the end-to-end run names the release each leg drove (SRS FR-44), and how a machine
-  whose runtime offers no such socket makes one. They name no driver fetch, no driver cache and no
-  Edge. **On Linux the Chrome and Firefox legs run wherever such a runtime runs amd64
-  or arm64 Linux images.** There is no Safari leg on Linux. The dated list of four Linux families
+  reach the browsers before. The
+  instructions' test section names the runtime and its socket, the build command, and the WebKit
+  install command with its Linux form. It says that the build command is run again to bring a
+  browser up to its vendor's current release. It says that the end-to-end run names the release of
+  Chrome and of Firefox and the WebKit build each leg drove (SRS FR-44), and how a machine whose
+  runtime offers no such socket makes one. They name no driver fetch, no driver cache, no
+  `safaridriver` and no Edge. **On Linux the Chrome and Firefox legs run wherever such a runtime runs
+  amd64 or arm64 Linux images, and the WebKit leg runs where the pinned library does.** The WebKit
+  leg runs on every machine the suite runs on, a Mac or not (SRS NFR-11). The dated list of four Linux families
   and the vendors' pages are gone from this condition, and arm64 Linux joins the bound, because Edge
   was what kept it out. Both vendors' Linux package repositories serve amd64 and arm64, as the
   answering run recorded on 2026-11-20 (`products/tracker18/docs/trail/sdd/self_answer-3.md`
@@ -387,7 +441,9 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   § 2.1; why, RN-4; the Linux bound decided: `products/tracker18/docs/trail/sdd/cycle-2.md` § 2.1;
   why, RN-21; the images and the browser set decided: `products/tracker18/docs/trail/sdd/cycle-3.md`
   § 5.1; why, RN-23; the socket and the build command's reach decided:
-  `products/tracker18/docs/trail/sdd/cycle-4.md` § 5.1; why, RN-25)*
+  `products/tracker18/docs/trail/sdd/cycle-4.md` § 5.1; why, RN-25; the WebKit leg folded:
+  `products/tracker18/docs/trail/sdd/cycle-7.md` § 5.1, with the library, where the leg runs and how
+  its build is fetched decided by the CTO; why, RN-33)*
 - **RT-5** *(restated)*: **The tracker listens on one loopback address and on no other.** The
   address is `127.0.0.1:8018`, fixed in one constant, `ADDRESS` in `main.py`. It differs from
   tracker17's `127.0.0.1:8017`, so both run at once (SRS FR-42). `main` passes it to `web`, so a test
@@ -482,7 +538,10 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   browser today: cross-document view transitions are drawn by Chrome from release 126 and
   Safari from 18.2, and not by Firefox, which draws same-document transitions from release 144
   (`https://developer.chrome.com/docs/web-platform/view-transitions/cross-document`, read
-  2026-11-17). When Firefox draws them, it draws the travel with no change here. The theme change
+  2026-11-17). When Firefox draws them, it draws the travel with no change here. The WebKit leg is
+  expected to draw them, because Playwright builds its WebKit from WebKit's main branch (§ 4 RT-4),
+  which is past the WebKit Safari 18.2 shipped. `slab-travel`'s travel tests check it, and a WebKit
+  leg that draws none takes Firefox's path here, which § 11 R-5 names. The theme change
   takes the same form there: the page changes theme with no cross-fade, which is one change of
   brightness and no flash (UXD UX-A10). *(serves SRS NFR-16; UXD UX-I13)* *(confirmed:
   `products/tracker18/docs/trail/sdd/cycle-1.md` § 2.2; why, RN-8, RN-19)*
@@ -554,17 +613,26 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
 ### Tests and the trace — CTO
 
 - **TS-1** *(restated)*: **Every slice is built test-first and leaves all three layers passing, in
-  every supported browser.** Unit tests cover `domain` with no file and no clock. Integration tests
-  cover `persistence` against real files, and `web` with `application` in one process with no
-  socket. End-to-end tests, under `tests/e2e/`, drive each of the three released browsers through
-  WebDriver against a tracker started by `main` on a location and a port of the test's own. `uv run
-  pytest tests/e2e/` runs every test once in Chrome, once in Firefox, and once in Safari where the
-  machine is a Mac. A leg whose browser cannot start fails and does not skip, because the bar needs
-  every supported browser (SRS NFR-11): no container runtime, an image not built, or Safari's driver
-  not turned on each fails its leg, naming the step that is missing. The run prints one line per
-  browser naming the release it drove, read from the driver's reported browser version (SRS
-  NFR-11). The whole suite passes again with the machine's network turned off, because the built
-  images are already in the runtime's store (RT-4). A browser in a container opens the tracker at
+  all three legs.** Unit tests cover `domain` with no file and no clock. Integration tests cover
+  `persistence` against real files, and `web` with `application` in one process with no socket.
+  End-to-end tests, under `tests/e2e/`, drive three legs against a tracker started by `main` on a
+  location and a port of the test's own. The legs are the released Chrome and the released Firefox
+  through WebDriver, with Selenium, and headless WebKit through Playwright's own protocol (RT-4). `uv run
+  pytest tests/e2e/` runs every test once in Chrome, once in Firefox and once in WebKit, on every
+  machine the suite runs on; no leg is conditional on the machine being a Mac. A leg whose browser
+  cannot start fails and does not skip, because the bar needs all three legs (SRS NFR-11). No
+  container runtime, an image not built, or the WebKit build not in Playwright's browser folder each
+  fails its leg, naming the step that is missing. The run prints one line per leg naming what it
+  drove (SRS NFR-11). For Chrome and Firefox the line names the release, read from the driver's
+  reported browser version. For WebKit it names the version the build reports through the library
+  and the library's own pinned release, which together name the build. **The two libraries sit behind one
+  port of the harness's own.** A test sees a started browser, the page it opened and what the
+  browser says about it, and no Selenium or Playwright type. Each library has one adapter module,
+  and replacing either touches its adapter and nothing above it (NFDR QC-74). The WebKit leg starts
+  no container, reads no socket and needs no way across. The build is a process on the machine, and
+  it opens the tracker at `127.0.0.1` and its port as an operator's browser does. The whole suite
+  passes again with the machine's network turned off, because the built images are already in the
+  runtime's store and the WebKit build is already in its folder (RT-4). A browser in a container opens the tracker at
   `127.0.0.1` and its port, as an operator's browser does, and the harness changes neither the
   tracker's listener nor its `Host` check to make it reachable (RT-5; SEC-2, carried; NFDR QC-86).
   How the harness carries the way across is the change design's. **The harness reaches the
@@ -580,7 +648,9 @@ here as it bound tracker17's. The conditions below are restated or new *(why, RN
   instructions' step for making a socket. How the harness speaks to the socket is the change
   design's, as the way across to `127.0.0.1` is. *(serves SRS C-6, NFR-11, NFR-13, NFR-16)* *(the
   three legs decided: `products/tracker18/docs/trail/sdd/cycle-3.md` § 5.1; why, RN-23; the socket
-  decided: `products/tracker18/docs/trail/sdd/cycle-4.md` § 5.1; why, RN-25)*
+  decided: `products/tracker18/docs/trail/sdd/cycle-4.md` § 5.1; why, RN-25; the WebKit leg folded:
+  `products/tracker18/docs/trail/sdd/cycle-7.md` § 5.1; the one port and the release line decided by
+  the CTO; why, RN-33)*
 - **TS-3** *(restated)*: **Each Core Feature has one entry point in the code, named in the table
   below.** As tracker17's TS-3, for the eleven features tracker18 carries. For the four surface
   features PRD § Core Features adds, the entry point is the file the table names, whose opening
@@ -778,10 +848,12 @@ from the PRD and the finish line. The three cut boundaries the CPO could have dr
 kept as drawn *(confirmed: `products/tracker18/docs/trail/sdd/cycle-1.md` §§ 3.1 to 3.3; why,
 RN-14)*.
 
-Every suite command is typed from the product root through `uv run`, after the `uv sync --locked`
-and the image build the setup instructions give for the test dependencies (§ 4 RT-4). "Both suites
-pass" means `uv run pytest tests/` exits 0 and `uv run pytest tests/e2e/` exits 0, the second in
-every supported browser (§ 4 TS-1), and both again with the machine's network turned off. Every
+Every suite command is typed from the product root through `uv run`, after the `uv sync --locked`,
+the image build and the WebKit install the setup instructions give for the test dependencies (§ 4
+RT-4). "Both suites pass" means `uv run pytest tests/` exits 0 and `uv run pytest tests/e2e/` exits
+0, the second in all three legs § 4 TS-1 names, Chrome, Firefox and headless WebKit, and both again
+with the machine's network turned off. "In every browser" in a command line means in all three
+legs. Every
 end-to-end check in a bar runs in both themes and with reduced motion off and on, as § 4 TS-7 says,
 once the slice that delivers the theme control has landed; before it, in the theme the machine's
 setting gives.
@@ -833,12 +905,12 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
   - *Command.* `python3 main.py` prints `http://127.0.0.1:8018` as the address to open and the
     saved-data location, and serves until stopped. With tracker17 started first, tracker18 starts;
     with tracker18 started first, tracker17 starts; and each tracker's saved file is unchanged by
-    the other's run (SRS AC-22). Both suites pass, in every supported browser, and they hold at least one
+    the other's run (SRS AC-22). Both suites pass, in all three legs, and they hold at least one
     unit, one integration and one end-to-end test, including: the tests SRS AC-9, AC-10 and AC-18
     describe, and AC-6 for a project and a task; one test per kind of break SRS DR-6 names, each
     asserting the saved data's bytes are unchanged and the page shows no display control (AC-7, its
     DR-6 half); and § 4 TS-7's four checks on every screen this slice delivers. The run prints one
-    line per browser naming its release. In the network-off run, every resource each page fetched
+    line per leg naming what it drove (§ 4 TS-1). In the network-off run, every resource each page fetched
     is at the tracker's address (AC-11), and every font face reports loaded with no fallback face
     on any text the tracker wrote (AC-23). An end-to-end test seeds a project with 1,000 tasks, 20
     comments each, opens its Tasks view in each browser, and finds the page's load event within
@@ -851,22 +923,24 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     later on macOS or Linux as tracker17's SDD § 4 RT-1 and this document's § 4 RT-3 give them, with
     the tracker checked on macOS only and Windows not supported, and for the suite only: uv, a
     container runtime that runs Linux images for the machine's own architecture and answers at the
-    socket `DOCKER_HOST` names or else `/var/run/docker.sock`, `safaridriver
-    --enable` on a Mac, that the Chrome and Firefox legs run on Linux wherever such a runtime runs
+    socket `DOCKER_HOST` names or else `/var/run/docker.sock`, that the WebKit leg runs on macOS 14
+    or later and on the Linux systems the pinned library lists, with the system libraries its Linux
+    install form fetches, that the Chrome and Firefox legs run on Linux wherever such a runtime runs
     amd64 or arm64 Linux images (§ 4 RT-4), and a network connection needed once; the two commands that start the
     tracker; what the start
     prints, with `http://127.0.0.1:8018`; where the saved data is kept and that it also keeps the
     theme and the pause setting; starting again; setting the data aside; running the suite with
-    `uv sync --locked`, the one command that builds the Chrome and Firefox images, `uv run pytest
-    tests/` and `uv run pytest tests/e2e/`, that the build command is run again to bring a browser up
-    to its vendor's current release, that the run names the release each leg drove, and that the
-    suite runs again with the network off (§ 4 RT-4), and how a machine whose runtime offers no
+    `uv sync --locked`, the one command that builds the Chrome and Firefox images,
+    `uv run playwright install webkit` with its Linux form, `uv run pytest tests/` and
+    `uv run pytest tests/e2e/`, that the build command is run again to bring a browser up to its
+    vendor's current release, that the run names the release of Chrome and of Firefox and the WebKit
+    build each leg drove, and that the suite runs again with the network off (§ 4 RT-4), and how a machine whose runtime offers no
     such socket makes one, with the Linux case ADR-0008 § Consequences names, rootless Podman keeping
     its socket under `XDG_RUNTIME_DIR` so the operator sets `DOCKER_HOST` (§ 4 RT-4; the step's
-    wording is the FDR's), with no driver fetch, no driver cache and no
-    Edge named anywhere in it; and, last and marked optional, running
+    wording is the FDR's), with no driver fetch, no driver cache, no `safaridriver` and no Edge named
+    anywhere in it; and, last and marked optional, running
     tracker17 beside it. `pyproject.toml` declares `requires-python =
-    ">=3.11"` and pins `selenium` in its `dev` group, and `uv.lock` locks it. `main.py` holds
+    ">=3.11"` and pins `selenium` and `playwright` in its `dev` group, and `uv.lock` locks them. `main.py` holds
     `ADDRESS = ("127.0.0.1", 8018)`. `domain/`, `application/`, `persistence/` and `web/` exist with
     tracker17's modules carried, `web/surface/tokens.css`, `web/surface/tracker18.css`,
     `web/surface/motion.js` and `web/surface/fonts/` exist, and each family's directory under
@@ -889,7 +963,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
   UX-F11, UX-S1 to UX-S4, UX-S6, UX-S8 to UX-S10, UX-I1, UX-I6, UX-I8, UX-I10, UX-I11, UX-I13,
   UX-I15, UX-A4, UX-A7, UX-A8, UX-A12, UX-A13.
 - **Moves toward:** the finish line's second bar, Simple to set up, in full. The first step of its
-  first bar, Works: the suite in every supported browser, the network-off run and its two checks. The
+  first bar, Works: the suite in all three legs, the network-off run and its two checks. The
   first step of its fourth bar, Shows the design: the stage, the slabs, the depth and the fonts.
   The first step of its third bar, Simple to read, for every carried feature's code and the
   surface's.
@@ -902,9 +976,9 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
   `comments-and-name`. Deleting a task or a project and renaming a project — `delete-and-rename`.
 - **Why here in the order:** first. It is the smallest slice that exercises the surface layer end
   to end on real content: tokens, the stage, slabs, fonts served from the tracker, the script's
-  pointer motion and skip, and the three-browser suite with its network-off checks. Every one of
-  those is new, and every one is where this design could be wrong: a browser one driver cannot
-  reach, a font that falls back, a 3D board that misses the one-second bar. A failure here costs one
+  pointer motion and skip, and the three-leg suite with its network-off checks. Every one of
+  those is new, and every one is where this design could be wrong: a browser or an engine build one
+  library cannot reach, a font that falls back, a 3D board that misses the one-second bar. A failure here costs one
   page's worth of surface and no rule. It also puts the whole Simple-to-set-up bar in front of the
   owner before anything is built on a setup that might fail it. The carried code it brings is
   finished and costs the slice nothing to prove.
@@ -935,16 +1009,19 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     status word (UX-I3). Under reduced motion the slab appears in its new lane with a fade, and the
     pop and the burst do not play (UX-I13). A task moved to `done` or `cancelled` loses its "Overdue"
     and its alarm border.
-  - *Command.* Both suites pass, in every supported browser, including a test for every allowed move,
+  - *Command.* Both suites pass, in all three legs, including a test for every allowed move,
     every refused move and a move to the status a task already has (SRS FR-18), the overtaken move
-    (NFR-3), and AC-26's `done` and `cancelled` cases. In Chrome and Safari an end-to-end test
+    (NFR-3), and AC-26's `done` and `cancelled` cases. In Chrome and WebKit an end-to-end test
     presses a move, and during the travel presses a second move on the same slab, and finds the
-    second move saved (AC-29). In every browser an end-to-end test finds the status word, the
+    second move saved (AC-29); the test first finds that the leg drew the travel, and a WebKit leg
+    that drew none takes Firefox's path (§ 4 MO-5; § 11 R-5). In every browser an end-to-end test finds the status word, the
     confirmation line and "Done." on the landing page's first frame and still there after one
     second (AC-28). An integration test finds the moved slab marked on the landing page. In every
     browser an end-to-end test holds a move form's submission with a one-time listener, presses its
-    button by pointer, and finds the pressed slab the only element carrying the departing mark; in
-    Safari the same test finds the button unfocused at that moment (§ 4 MO-4). `python3
+    button by pointer, and finds the pressed slab the only element carrying the departing mark (§ 4
+    MO-4). The same test records whether the pressed button holds focus at that moment, in each leg,
+    and asserts nothing about it: the mark is set at the submission and not read from focus, so the
+    mechanism holds whichever way a browser answers (§ 4 MO-4; Open Questions). `python3
     tests/timed_run.py` exits 0 and covers a move.
   - *Artifact.* `domain/workflow.py` exists. `tracker18.css` holds the `@view-transition` rule, the
     travel's and the counts' transition names and keyframes, and `::view-transition { pointer-events:
@@ -996,7 +1073,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     saved data has no pause control, and nothing on it is still moving after five seconds, even when
     a pause was saved before the data broke (UX-F11, UX-S9). A save that fails leaves the label as
     it was and shows UX-I5's message.
-  - *Command.* Both suites pass, in every supported browser, including: AC-25 in full, with each long
+  - *Command.* Both suites pass, in all three legs, including: AC-25 in full, with each long
     motion's element found with no running animation five seconds after the page opened while
     paused, and a travel found playing while paused; AC-26's paused and reduced-motion cases; AC-7's
     DR-8 half for a broken motion setting, with the page showing no pause control and nothing moving
@@ -1053,7 +1130,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     unreadable-data page shows the theme the machine's setting gives, with no theme control, even
     when a pick was saved (UX-S9). A save that fails leaves the theme as it was and shows UX-I5's
     message.
-  - *Command.* Both suites pass, in every supported browser, including: AC-31 in full, with the first
+  - *Command.* Both suites pass, in all three legs, including: AC-31 in full, with the first
     frame's theme read before any script runs; AC-7's DR-8 half for a broken theme pick, with a pick
     opposite to the machine's setting saved before the break and the page showing the machine's
     theme; AC-35 for the theme pick; and § 4 TS-7's checks on every screen in both themes. An
@@ -1101,7 +1178,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     every project, each slab naming its project as a link, with no add-task form, and its two
     empty states (UX-S7). Narrowing a board takes no more inputs than in tracker17, by pointer and
     by keyboard (SRS FR-56).
-  - *Command.* Both suites pass, in every supported browser, including: AC-14 for each filter field, the
+  - *Command.* Both suites pass, in all three legs, including: AC-14 for each filter field, the
     AND combination, both sort directions and the undated-last rule; AC-13's filter case; AC-30's
     keyboard count for narrowing a board; the exit move under a status filter (AC-29); and § 4
     TS-7's checks on the Tasks view under a filter and on All tasks. `python3 tests/timed_run.py`
@@ -1139,7 +1216,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     plate is hidden from assistive technology and the numbers and words are the content (UX-A13).
     With no tasks, every tower is a thin tile and the page invites a first task, with no ambient
     ground (UX-S5; DESIGN § Layout). The Tasks and Summary links switch the two views (UXD § 4).
-  - *Command.* Both suites pass, in every supported browser, including AC-13's summary case, AC-14's
+  - *Command.* Both suites pass, in all three legs, including AC-13's summary case, AC-14's
     summary rows, a test that each linked tower opens the board narrowed to exactly its value, and
     AC-25's check that the plate is still while paused. An integration test finds each tower's
     height class equal to its count's whole percent of the largest count. `python3
@@ -1170,7 +1247,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     face (UX-F7, UX-S6). A comment with no name set is refused with the reason beside the field.
     Changing the name leaves every earlier comment as written. The page opens with the new comment
     in view after a save (UX-I4).
-  - *Command.* Both suites pass, in every supported browser, including AC-6 for a comment, AC-12's
+  - *Command.* Both suites pass, in all three legs, including AC-6 for a comment, AC-12's
     comment refusals, AC-20's comment half, and § 4 TS-7's checks on the task page with comments.
     `python3 tests/timed_run.py` exits 0 and covers a comment at SRS NFR-1's 20 per task.
   - *Artifact.* `domain/comments.py` and `domain/operator_name.py` exist.
@@ -1198,7 +1275,7 @@ tracker as it stands after each slice. *(confirmed: `products/tracker18/docs/tra
     shows the confirmation in place, and confirming lands on the project's Tasks view with the
     slab gone and the line naming it (UX-F9). The address of a deleted task or project shows the
     not-found page (UX-S10).
-  - *Command.* Both suites pass, in every supported browser, including AC-12's deletion refusals, the
+  - *Command.* Both suites pass, in all three legs, including AC-12's deletion refusals, the
     deleted-target refusals of SRS NFR-3, a test that a deleted identity is never reused (DR-2),
     and the history tests tracker17's SDD § 4 RT-11 names for both deletions.
   - *Artifact.* No new feature module; the actions live in `domain/projects.py` and
@@ -1300,22 +1377,29 @@ one of its seeds without one.
   here. — *undoing it costs* a script that measures the pressed slab, carries its position across
   the page load in the browser's storage, and animates it on the landing page, which is browser
   state tracker17's RT-7 forbids and a second place that knows where a slab is.
-- **TO-3: The end-to-end layer drives released browsers through WebDriver, with Selenium's Python
-  bindings: Chrome and Firefox from images built on the machine at setup, and Safari on the Mac,
-  where tracker17 drove a fetched Chromium through Playwright.** The design gives up one library
-  that fetches its own browsers, and gives up Edge's leg and the operator's browser installs. It
-  gains a container runtime to install, reached through one socket and never through the home
-  (§ 4 TS-1), a build of minutes at setup and after each vendor release, `safaridriver --enable` on
-  a Mac, and a suite that runs three times (§ 4 RT-4). On Linux it gives
-  up a bound that moved only with a pin: the Chrome and Firefox legs run wherever a container
-  runtime runs amd64 or arm64 Linux images. — *buys* SRS NFR-11: the released browsers themselves,
-  Firefox and Safari included, which Playwright does not drive in their branded form, current on the
-  day the image was built, with one driver contract for all three; and the owner's ruling that
-  nobody who runs the suite installs a browser for it. — *undoing it costs* the end-to-end harness
-  and the image build. Going back to installed browsers brings back the installs the owner ruled
+- **TO-3: The end-to-end layer drives the released Chrome and Firefox through WebDriver, with
+  Selenium's Python bindings, from images built on the machine at setup, and headless WebKit through
+  Playwright's Python bindings, from the build that library bundles, where tracker17 drove a fetched
+  Chromium through Playwright alone.** The design gives up one library: two libraries, two adapters
+  and two protocols sit behind the harness's one port, and the reader reads both. It gives up the
+  released Safari in the gate: no automated check shows what only the released Safari does, so a
+  Safari-only defect reaches the owner's own run-through first (§ 11 R-5). It gives up Edge's leg
+  and the operator's browser installs. It gains a container runtime to install, reached through one
+  socket and never through the home (§ 4 TS-1). It gains a build of minutes at setup and after each
+  vendor release, a WebKit build fetched once into the library's folder, and a suite that runs three
+  times (§ 4 RT-4). On Linux it gives up a bound that moved only with a pin for two legs and keeps
+  one for the third. The Chrome and Firefox legs run wherever a container runtime runs amd64 or
+  arm64 Linux images, and the WebKit leg where the pinned library runs. — *buys* SRS NFR-11 as the
+  owner's ruling of 2026-11-23 reads it: the released Chrome and Firefox themselves, current on the
+  day the image was built, and a third leg that runs unattended on every machine. The released
+  Safari stopped whenever its window lost focus. It also buys the owner's earlier ruling that nobody
+  who runs the suite installs a browser for it, and, on a Mac, the WebKit build Playwright's own
+  page says to run for "the closest-to-Safari experience". — *undoing it costs* the harness's two adapters and the image
+  build. Going back to installed browsers brings back the installs the owner ruled out. Going back to
+  the released Safari brings back a leg that cannot run unattended on a Mac, which the owner ruled
   out. Bringing Edge back needs an Edge image that sets up on Apple-silicon Macs, or the owner's
-  acceptance of an Edge leg on amd64 machines only. Dropping the Firefox or Safari leg is what the
-  SRS does not allow.
+  acceptance of an Edge leg on amd64 machines only. Dropping the Firefox or the WebKit leg is what
+  the SRS does not allow.
 - **TO-4: The display choices are two fields of the one saved state, not a setting in each
   browser.** The design gives up a choice that survives setting the saved data aside, and one that
   could differ per browser. — *buys* SRS DR-7 and the PRD's deletion rule by construction, the
@@ -1337,19 +1421,76 @@ one of its seeds without one.
   files are the ones the licence travels with, not a compressed conversion. — *buys* no question of
   a modified version under the Open Font License, and nothing to rebuild when a font updates. —
   *undoing it costs* a conversion step and a reading of the licence's reserved-name clause.
-- **TO-8: Every end-to-end test runs in three browsers.** The design gives up a short end-to-end
-  run: the layer takes about three times tracker17's. — *buys* the PRD's every-browser promise, as
-  the owner's ruling of 2026-11-20 narrowed the set, checked on every run rather than on the day of
-  the finish line. — *undoing it costs* nothing in the code: a browser selection flag in the harness,
-  which the bar then no longer meets.
+- **TO-8: Every end-to-end test runs in three legs.** The design gives up a short end-to-end
+  run: the layer takes about three times tracker17's. — *buys* the PRD's promise for every automated
+  check, as the owner's rulings of 2026-11-20 and 2026-11-23 shaped the set, checked on every run
+  rather than on the day of the finish line. — *undoing it costs* nothing in the code: a leg
+  selection flag in the harness, which the bar then no longer meets.
+- **TO-9: The WebKit leg runs on the machine from the library's own build, not in a third
+  container.** The design gives up one shape for the three legs: two start in containers through
+  the runtime's socket and the way across, and one starts as a process on the machine from a folder
+  under the home. — *buys* on a Mac, where the gate runs, the WebKit build Playwright's page says to
+  run for "the closest-to-Safari experience" (§ 4 RT-4). It buys no third image to build, no way
+  across for it and no server for the library inside a container, and a folder the gate tool's empty
+  home and the shared testing rule already carry. — *undoing it costs* a third image carrying the
+  library's Linux WebKit build and a server for it, a connection from the harness to that server,
+  and the Mac build's nearness to Safari. In a container on a Mac the build is the Linux one.
+
+## 10. Re-cut record
+
+A cut meets a reality that contradicts it, and the contradiction is recorded here before the cut is
+redrawn. Each entry names the seat whose ground moved, as § *Who decides what* says. Versions 4 and 5
+folded two upstream changes, the browsers moving into built images and Edge leaving, with no entry
+here. RN-23 and RN-25 hold those records, and this section opens with the first contradiction that
+met a slice's bar as written (RN-34).
+
+### RC-1 — 2026-11-23 — The third end-to-end leg: headless WebKit in place of the released Safari
+
+- **Prior assumption:** `first-board`'s command half, "Both suites pass, in every supported
+  browser", with the third leg the released Safari driven through `safaridriver` where the machine is
+  a Mac (§ 4 RT-4 and TS-1 at version 7). The ground that moved is the CTO's: the command half of a
+  *Reached when*, and the SRS, which changed upstream to version 5 on the same ruling. The PRD
+  changed to version 5 too, on the CPO's side.
+- **Observed reality:** on the owner's Mac the Safari leg passed only while Safari's window stayed in
+  front and nobody touched the machine: "whenever safari loses focus, the test stops". The owner
+  ruled on 2026-11-23, "Use WebKit.", choosing headless WebKit through a browser-engine library. Two
+  other ways were offered and not taken: keeping the released Safari outside the gate, and running
+  it in a separate session or virtual machine. The PM recorded the ruling in the companion's answer slot, quoting the owner
+  (`products/tracker18/docs/trail/sdd/cycle-7.md` § 5.1; the same words are in
+  `products/tracker18/docs/trail/prd/cycle-5.md` § 4.1). A bar under a gate has to be met unattended,
+  and this one could not be.
+- **Retained:** the Chrome and Firefox legs from images built on the machine, the socket and the way
+  across; every slice's *Delivers*; every behaviour bar; the order in § 7; § 2's shape and § 3's
+  seams. Safari stays a supported browser on a Mac, and the owner may make their own calls in it
+  (PRD § Success Metrics).
+- **Changed:** the third leg is headless WebKit through Playwright's Python bindings, from the build
+  the pinned release bundles, fetched once at setup and run on every machine the suite runs on (§ 4
+  RT-4, TS-1). § 1's browser bullet, § 2's forces, § 4 MO-5, § 6's preamble and every "Both suites
+  pass" line follow. So do `first-board`'s command and artifact lines, `slab-travel`'s command line,
+  § 9 TO-3 and TO-9, § 11 R-1, R-5, R-10 and R-12, § 12 and the Open Questions. RN-33 holds the
+  reasoning.
+- **Stopped:** driving the released Safari in the end-to-end layer; `safaridriver --enable` in the
+  setup instructions; the two claims about `safaridriver` the Open Questions carried.
+- **Still unresolved:** whether the WebKit build the suite drives on a Mac focuses a button on a
+  click as the released Safari does not, and whether it draws cross-document view transitions as
+  Safari does from 18.2. `slab-travel`'s tests settle both, and nothing in the design depends on the
+  first (Open Questions; § 11 R-5).
+
+This re-cut moves no shape and no seam, so it is not itself an ADR. It does reverse ADR-0008's
+Safari-on-the-Mac decision and the alternative ADR-0005 and ADR-0008 ruled out, and recording that
+is the Principal Architect's (§ 12). When this revision was written, on 2026-11-23, the owner's
+ruling stood unfolded on that seat's companion, `products/tracker18/docs/architecture_open_issues.md`
+§ 3.1, and on the Principal PM's, `products/tracker18/docs/fdr_open_issues.md` § 3.1, which waits on
+this fold for where the WebKit leg runs.
 
 ## 11. Technical risks
 
-- **R-1: A press during a travel does not reach the live page in one of the two supported browsers that
-  draw view transitions.** The evidence that `pointer-events: none` on `::view-transition` lets
+- **R-1: A press during a travel does not reach the live page in a browser that draws view
+  transitions.** The evidence that `pointer-events: none` on `::view-transition` lets
   clicks through is from same-document transitions (`https://www.bram.us/2025/01/29/view-transitions-page-interactivity/`,
   read 2026-11-17), and the same source says the animated snapshots themselves never take a hit.
-  — *shows up as* `slab-travel`'s second-press test failing in Chrome or Safari. — *response*
+  — *shows up as* `slab-travel`'s second-press test failing in Chrome or WebKit, or the owner's
+  second press in the released Safari not reaching the page. — *response*
   the script skips the running transition at the first input (§ 4 MO-3, MO-4), so the live page is
   all that is there to press; the test then checks the skip, and the travel is cut short at a press
   as `effects-never-block` allows.
@@ -1367,15 +1508,21 @@ one of its seeds without one.
   release line naming a release behind the vendor's current one, which NFDR QC-40's review reads as
   not meeting SRS NFR-11. — *response* the instructions say to run the build command again with the
   network on, and the harness's release line is what makes the gap visible.
-- **R-5: Safari's driver refuses or behaves differently.** Safari needs `safaridriver --enable`
-  once, and as far as the record says allows one WebDriver session at a time: Apple's page on its
-  driver could not be read on 2026-11-17, and Selenium's confirms the enable step and nothing more
-  (§ 4 RT-4). Safari does not focus a button on a click, which is why the departing mark is set at
-  the press and not read from focus (§ 4 MO-4; RN-18). It draws `backdrop-filter` and
-  `preserve-3d` with its own rules. — *shows up as* the Safari leg failing where the other two pass, on a test that
-  passes by hand in Safari. — *response* the harness runs Safari's leg alone and in order, and a
-  drawing difference falls under SRS NFR-16: the reduced-motion form of that move in Safari, as an
-  item on `DESIGN`'s companion.
+- **R-5: The WebKit build the suite drives differs from the released Safari.** Playwright builds
+  its WebKit from WebKit's main branch with its own patches and does not drive the branded Safari
+  (`https://playwright.dev/python/docs/browsers`, read 2026-11-23). So the gate shows what headless
+  WebKit does, and nothing only the released Safari does (PRD § Success Metrics). Two differences are
+  known to matter here. Safari does not focus a button on a click, which is why the departing mark
+  is set at the submission and not read from focus (§ 4 MO-4; RN-18). Whether the build shares that
+  is an Open Question, and nothing in the design depends on the answer. And Safari draws
+  `backdrop-filter` and `preserve-3d` with its own rules, which the build may or may not share.
+  — *shows up as* the owner's run-through or an inspected check in the released Safari failing where
+  all three legs pass. Or as the WebKit leg failing where Chrome and Firefox pass, on a test that
+  passes by hand in Safari. — *response* the owner may make every run-through and every inspected
+  check in the released Safari (SRS § 8, its second and third rules), which is the one check that
+  reaches it. A difference in how either draws falls under SRS NFR-16: the reduced-motion form of
+  that move, as an item on `DESIGN`'s companion. A WebKit leg that draws no cross-document view transition takes
+  Firefox's path (§ 4 MO-5), and `slab-travel`'s travel tests say so.
 - **R-6: No container runtime, no socket where the harness looks, or an image not built, on the
   machine on the day of the check.** The socket is the one `DOCKER_HOST` names or else
   `/var/run/docker.sock` (§ 4 TS-1). On Linux with rootless Podman the runtime's socket sits under
@@ -1407,8 +1554,11 @@ one of its seeds without one.
   fetched, and not a defect of the tracker (tracker17's SDD § 11 R-9). tracker18 fetches no browser
   build, so that finding does not carry: its Chrome and Firefox come from images built on the
   machine, and a Linux machine needs a container runtime that runs amd64 or arm64 Linux images
-  (§ 4 RT-4). — *shows up as* `uv run pytest tests/e2e/` failing on a Linux machine with such a
-  runtime and both images built; or any other setup or suite failure on Linux. — *response* § 4 RT-3
+  (§ 4 RT-4). On Linux the WebKit leg also needs the build's system libraries, which
+  `uv run playwright install --with-deps webkit` installs with administrator rights, and no run has
+  shown that step on Linux either (§ 4 RT-4). — *shows up as* `uv run pytest tests/e2e/` failing on a
+  Linux machine with such a runtime, both images built and the WebKit build installed; or any other
+  setup or suite failure on Linux. — *response* § 4 RT-3
   has the setup instructions say the tracker has been checked on macOS only, and RT-4 has them name
   the runtime the suite needs. One green run of `uv run pytest tests/e2e/` on such a Linux machine
   would settle what remains, and no slice requires that run. A Linux failure that needs code of its
@@ -1426,6 +1576,13 @@ one of its seeds without one.
   isolation check raising the harness's reach to the runtime as a read of the machine. —
   *response* the owner's answer, cited: § 4 TS-1 and NFDR QC-88 state the one reach the answer
   allows, and nothing in the design moves when the rule's text catches up.
+- **R-12: The WebKit build's folder is under the home, and a run that looks elsewhere fails every
+  WebKit test.** The install command and the run read the same setting, `PLAYWRIGHT_BROWSERS_PATH`,
+  and the gate tool's empty home sets it to where the folder resolves on the machine (§ 4 RT-4). A
+  shell that sets it to another folder for one of the two moves where that one looks. — *shows up
+  as* the WebKit leg failing and naming the install command on a machine where the install ran. —
+  *response* the leg's failure names the folder it looked in and the setting, so the gap is visible,
+  and the instructions say to run the install and the suite from the same shell.
 
 ## 12. What this design is not
 
@@ -1442,7 +1599,10 @@ Principal Architect records them, and this SDD references those records once the
 no individual change: that is the delivery-tier Architect's `change_design.md`, one change at a time
 against the system defined here. It makes no call on Behave: whether tracker18's behaviour is tested
 with Behave is the Principal Architect's, per the project card, and nothing here depends on the
-answer.
+answer. It supersedes no ADR. The owner's ruling of 2026-11-23 reverses ADR-0008's Safari-on-the-Mac
+decision and the alternative ADR-0005 and ADR-0008 ruled out (§ 10 RC-1). Whether that is a
+superseding ADR or another record is the Principal Architect's. Where this document and that record
+disagree today, this document follows the ruling.
 
 **What "surfaced" means, exactly:** the Principal Architect reads three surfaces of this document
 and no fourth — **§ 2's shape table** (each alternative's *right when / wrong when / taken?* row),
@@ -1520,8 +1680,30 @@ this section's.
   version 4 and the UXD at version 3 for their headers and headings, and SRS § 7 for C-5, because
   the item touches § 3 alone and no requirement moved. It did not open DESIGN, CONTENT, the two
   limit files, the design system or tracker17's documents: no item touched what this document
-  derived from them. *(re: the header,
-  § 2, § 3, § 4)*
+  derived from them. Version 8 opened the seventh companion and its self-answer report 7, to read
+  the round's one item, and the PRD's trail cycle 5, which carries the same ruling. It opened the PRD and the SRS whole, at version 5 each, because both folded the ruling before this document
+  did. It opened the UXD at version 3 for its header and every line that names a browser (UX-U1,
+  UX-I13, § 9, RN-11, RN-15), because the ruling could have moved an experience condition and did
+  not. It opened ADR-0003, ADR-0005 and ADR-0008 whole, with the ADR index, because the ruling
+  reverses two of them. It opened the NFDR's header and every line of it that names Safari, and the
+  architecture and FDR companions' § 3.1, the sibling items on the same ruling. It opened the end-to-end harness, because the WebKit
+  leg's seam is drawn against a harness that exists: the listing of `tests/e2e/` and six of its
+  modules, `conftest.py`, `drivers.py`, `legs.py`, `releases.py`, `failures.py` and
+  `test_smoke.py`, with `pyproject.toml` and `images/`'s listing. It opened
+  `<CORE>/tools/empty_home.py` version 1.2.0 and `<CORE>/doctrine/engineering/testing_doctrine.md`
+  version 2.12.0 § *A test reads nothing of the machine it runs on*, to check what the gate and the
+  rule already carry for Playwright's folder. It opened tracker17's SDD § 4 RT-4 and RN-80, with
+  `products/tracker17/README.md`'s test section and `products/tracker17/pyproject.toml`, for how
+  tracker17 fetched Playwright's build and worded its Linux step. It read five pages on 2026-11-23:
+  `https://pypi.org/project/playwright/`, `https://playwright.dev/python/docs/intro`,
+  `https://playwright.dev/python/docs/browsers`,
+  `https://playwright.dev/python/docs/api/class-browser` and
+  `https://github.com/microsoft/playwright/releases`, each cited where RT-4 and RN-33 use it. For the
+  WebKitGTK alternative RN-33 weighs, it read
+  `https://web-platform-tests.org/running-tests/webkitgtk_minibrowser.html` and the Ubuntu manual
+  page for `WebKitWebDriver`, through a web search of the same day. It did not open DESIGN, CONTENT,
+  the two limit files, the design system or the rest of tracker17's documents: no item touched what
+  this document derived from them. *(re: the header, § 2, § 3, § 4)*
 - **RN-3:** *(CTO)* *(changed)* tracker18 runs one script in every page, where tracker17's SDD § 4
   EX-2 and § 9 TO-2 ran none — *because* three things the UXD and the design language require cannot
   be drawn by CSS: the floor and a slab turning toward the pointer and the sheen following it (UXD
@@ -1550,8 +1732,10 @@ this section's.
   read, which § 11 R-5 and the Open Questions carry. Version 4 moves Chrome and Firefox into images
   built on the machine at setup and drops Edge, on the owner's ruling (RN-23). The driver manager,
   its offline switch and the cache under the home folder leave the design with that change, and the
-  rest of this note stands as the record of versions 1 to 3. *(re: § 4 RT-4, TS-1; § 6 `first-board`; § 9
-  TO-3; § 11 R-5; source: SRS NFR-11, § Open Questions)*
+  rest of this note stands as the record of versions 1 to 3. Version 8 keeps Selenium for the two
+  released browsers and adds Playwright for the third leg, headless WebKit, on the owner's ruling of
+  2026-11-23 (RN-33); the Safari sentences above are the record of versions 1 to 7. *(re: § 4 RT-4,
+  TS-1; § 6 `first-board`; § 9 TO-3; § 11 R-5; source: SRS NFR-11, § Open Questions)*
 - **RN-5:** *(CTO)* *(added)* tracker18's address is `127.0.0.1:8018` — *because* SRS FR-42 asks for
   an address of its own and leaves the number to this document (SRS RN-3). The port one above
   tracker17's reads as the next tracker and collides with nothing the instance runs. *(re: § 4 RT-5;
@@ -1889,22 +2073,125 @@ this section's.
   companion in a `shukuba-refine` run of 2026-11-21, not a run of this skill, as it opened the
   fourth (RN-27). The answered companion is kept whole at
   `products/tracker18/docs/trail/sdd/cycle-6.md`. *(re: the header; RN-29)*
+- **RN-33:** *(CTO)* *(changed)* The end-to-end layer's third leg is headless WebKit, through
+  Playwright's Python bindings, from the build the pinned release bundles, run on the machine itself
+  on every machine the suite runs on, where versions 4 to 7 drove the released Safari through
+  `safaridriver` on a Mac — *because* the owner ruled on 2026-11-23, "Use WebKit." On the owner's
+  Mac the Safari leg passed only while Safari's window stayed in front and nobody touched the
+  machine, so it could not run unattended. Of three ways offered, the owner chose headless WebKit
+  through a browser-engine library. The PM raised it from downstream in a `shukuba-refine` run of
+  that day and recorded the ruling in the item's answer slot, quoting the owner
+  (`products/tracker18/docs/trail/sdd/cycle-7.md` § 5.1). The ruling outranks every seat. The PRD
+  at version 5 and the SRS at version 5 folded it first, and this document reads the bar from them
+  (PRD § Success Metrics; § Out of Scope, "Automated checks in the released Safari"; SRS NFR-11,
+  NFR-16, § 5.3, RN-23). The automated checks run in the released Chrome and Firefox and in headless
+  WebKit, and no automated check runs in the released Safari. The WebKit leg runs on every machine
+  the suite runs on, each run names the WebKit build it drove, and no particular WebKit release is
+  required. Four calls the ruling left to this seat are decided here, inside § 4, § 9 and § 11, which
+  § *Who decides what* gives the CTO. None changes what the product promises or shows, so none is
+  routed to the owner. **The library is Playwright.** Three alternatives were weighed. WebKitGTK's
+  own WebDriver, `WebKitWebDriver`, through Selenium in a third container would keep one protocol
+  and one shape for all three legs. It lost on three counts. WebKitGTK has no headless mode of its
+  own and runs under a virtual display
+  (`https://web-platform-tests.org/running-tests/webkitgtk_minibrowser.html`, read 2026-11-23). It
+  is WebKit's GTK port and not the engine Safari runs. And the owner's ruling names a browser-engine
+  library's headless build. Playwright's WebKit in a third container would keep one shape. It lost
+  because on a Mac the build in the container is the Linux one, where Playwright's own page says to
+  run WebKit on a Mac "for the closest-to-Safari experience". It also needs a server for the library
+  inside the container and a connection to it (§ 9 TO-9). Playwright for all three legs would keep
+  one library. It lost because its Firefox is its own build and not the released Firefox SRS NFR-11
+  requires, and because it does not speak to the chromedriver and geckodriver the two images run
+  (RN-4). So two libraries sit behind one port of the harness, which NFDR QC-74 already requires of
+  it. The harness as built hides Selenium behind one adapter module and one session type, read
+  2026-11-23 in `tests/e2e/drivers.py`, and the WebKit leg takes a second adapter of the same shape. **Where the
+  leg runs** is the SRS's, not this seat's: on every machine (SRS RN-23), and this document only
+  drops the Mac condition `legs_for` in `tests/e2e/legs.py` carries today. **How the build is
+  fetched:** `uv run playwright install webkit` at setup, with the network on, into Playwright's
+  folder under the home. The folder is the machine's and not the copy's, as the owner ruled for the
+  driver cache in `products/tracker18/docs/trail/sdd/cycle-1.md` § 2.1, and as tracker17 fetched its
+  Chromium (tracker17's SDD § 4 RT-4). The pin fixes the build, which is how SRS § 5.3's "where the
+  build arrives with a declared dependency, C-8 fixes it" is met. The figures RT-4 carries, 1.65.2
+  on 2026-11-14 and WebKit 27.2 in the 1.65 notes, are this run's readings of 2026-11-23. The pin
+  itself is chosen at the slice. The gate needs no change for it: `<CORE>/tools/empty_home.py`
+  version 1.2.0 sets `PLAYWRIGHT_BROWSERS_PATH` to where the folder resolves. The shared testing
+  rule at version 2.12.0 already reads Playwright's folder as toolchain on a ground of its own, so
+  R-11 stays about the image-started legs. On Linux the build's system libraries are a prerequisite
+  the install command's `--with-deps` form fetches with administrator rights, as tracker17's
+  instructions say of Chromium. That is the one browser-related install the suite asks of a Linux
+  operator. R-10 carries it, because the owner's machine is a Mac and no run on Linux has happened.
+  **What the release line names** for the leg: the version the build reports through the library,
+  which Playwright's `browser.version` returns as a string
+  (`https://playwright.dev/python/docs/api/class-browser`, read 2026-11-23), and the library's pinned
+  release, in one line. Together they name the build where either alone does not. **How MO-4's
+  dependence on Safari's focus behaviour is checked now:** by nothing automated, and that is a
+  decision. The departing mark is set at the form's submission and never read from focus, so the
+  mechanism does not depend on whether a browser focuses a pressed button. Safari's behaviour is why
+  the mechanism exists, not something it needs shown (RN-18; ADR-0003 § Consequences, *Dependence*).
+  `slab-travel`'s departing-mark test keeps its assertion on the mark in every leg and records
+  whether the button held focus. So the answer for the WebKit build is read rather than guessed, and
+  the Open Questions carry it. The released Safari's own behaviour is reached by the owner's
+  calls and inspections in Safari, which SRS § 8's second and third rules allow, and by no gate.
+  Two of this document's parts that other seats decide moved, and each is settled by an input, not
+  by this seat. § 1's browser bullet and `first-board`'s *Moves toward* line are the CPO's, and they
+  restate PRD version 5 § Success Metrics. `slab-travel`'s behaviour line still reads "In Chrome and
+  Safari the slab flies", and it stands. It is the CDO's clause about what a person sees in a
+  supported browser, and the ruling moved where the automated checks run, not what Safari draws.
+  One sibling fact is recorded and not acted on: the UXD at version 3 cites the PRD's "three-browser
+  paragraph" in UX-I13's trace and RN-11, which PRD version 5 reworded. No UXD entry this document
+  derives from moves with it, and the UXD is the CDO's. What moved here: RT-4 and TS-1 state the
+  design. § 1, § 2's forces 2, 4 and 6 and its closing paragraphs, § 4 MO-5, § 6's preamble and
+  every "Both suites pass" line follow. So do `first-board`'s command and artifact lines,
+  `slab-travel`'s command line, § 9 TO-3, TO-8 and TO-9, § 11 R-1, R-5, R-10 and R-12, § 12 and the
+  Open Questions. § 10 opens with RC-1 (RN-34). Three things this fold records as they stood on
+  2026-11-23. `pyproject.toml`'s `dev` group pins `selenium==4.53.0` and no `playwright`.
+  `tests/e2e/` holds a Selenium adapter, a Safari leg through `/usr/bin/safaridriver`, a
+  `legs_for(on_mac)` that adds Safari on a Mac only, and a smoke test. The WebKit adapter and the
+  dropped Mac condition are the delivery tier's, through a change, and not this document's. And the
+  owner's ruling stood unfolded on the architecture companion and the FDR companion, each § 3.1, so
+  ADR-0008 still decides Safari on the Mac and the FDR's R-138 to R-140 still name `safaridriver`.
+  Where this document and those records disagree today, this document follows the ruling they will
+  carry. *(re: § 1; § 2; § 4 RT-4, TS-1, MO-5; § 6, the preamble, every command line,
+  `first-board`'s artifact half and *Moves toward*, `slab-travel`; § 9 TO-3, TO-8, TO-9; § 10 RC-1;
+  § 11 R-1, R-5, R-10, R-12; § 12; Open Questions; source:
+  `products/tracker18/docs/trail/sdd/cycle-7.md` § 5.1; PRD § Success Metrics, § Out of Scope; SRS
+  NFR-11, NFR-16, § 5.3, RN-23)*
+- **RN-34:** *(CTO)* *(added)* § 10 opens at version 8 with RC-1, where versions 4 and 5 folded
+  upstream changes without a re-cut record — *because* the template re-cuts when a slice's *Reached
+  when* cannot be met as written, or when the PRD, SRS or UXD changed upstream, and this is the
+  first fold whose trigger is the first kind. The PM found that `first-board`'s command half could
+  not be met unattended with the released Safari, and the owner ruled on it. Versions 4 and 5 moved
+  on upstream changes alone, the browsers into images and Edge out, and recorded them in RN-23 and
+  RN-25 with no entry here. That was a gap against the template's second trigger, and it is said
+  here rather than repaired: writing those two records now would date them to a day they were not
+  written. RC-1 names the CTO as the seat whose ground moved, because the command half of a bar and
+  the SRS are both this seat's; the PRD moved on the CPO's side, and RC-1 says so. *(re: § 10;
+  source: `<CORE>/templates/product-templates/sdd_template.md` § 10)*
+- **RN-35:** *(CTO)* *(added)* Version 8 folds the seventh companion, cycle-7, and removes it, and
+  this document stays Settled — *because* nothing in it is left for the owner. Its one item, 5.1,
+  holds the owner's own ruling, as the PM recorded it. The four calls the ruling left to this seat
+  are decided in RN-33, inside the parts § *Who decides what* gives the CTO. The PM opened the
+  seventh companion in a `shukuba-refine` run of 2026-11-23, not a run of this skill, as it opened
+  the fourth and the sixth (RN-27, RN-31). The answered companion is kept whole at
+  `products/tracker18/docs/trail/sdd/cycle-7.md`. *(re: the header; RN-31)*
 
 ---
 
 ## Open Questions
 
 - [OPEN: Whether `pointer-events: none` on `::view-transition` lets a press reach the live landing
-  page during a cross-document travel in Chrome and Safari, as it does for a same-document
-  transition. `slab-travel`'s second-press test settles it, and § 11 R-1 names the response if not.]
+  page during a cross-document travel in Chrome and WebKit, as it does for a same-document
+  transition, and in the released Safari where the owner uses it. `slab-travel`'s second-press test
+  settles it for the two legs, and § 11 R-1 names the response if not.]
 - [OPEN: Whether a board of 1,000 slabs, each with its own 3D transform and thickness, meets the
-  one-second bar in every supported browser. `first-board`'s load test settles it, and § 11 R-3 names what
+  one-second bar in all three legs. `first-board`'s load test settles it, and § 11 R-3 names what
   moves if not.]
-- [OPEN: Which releases of the three browsers the first suite run drives. They are read on the day
-  `first-board`'s images are built, and the run names them (§ 4 TS-1). The Selenium half of this
-  question is closed: `pyproject.toml` pinned `selenium==4.53.0` when this revision was written, on
-  2026-11-20.]
-- [OPEN: Whether `safaridriver --enable` asks for the machine's administrator password, and whether
-  Safari allows one WebDriver session at a time. Both claims rest on the record, because Apple's
-  page on the driver could not be read on 2026-11-17. `first-board`'s Safari leg settles both, and
-  § 4 RT-4 and § 11 R-5 hold either way.]
+- [OPEN: Which releases of Chrome and Firefox the first suite run drives, and which WebKit build.
+  The two releases are read on the day `first-board`'s images are built; the build is the one the
+  `playwright` pin names, chosen at the slice; and the run names all three (§ 4 TS-1). The Selenium
+  half of this question is closed: `pyproject.toml` pinned `selenium==4.53.0` when this revision was
+  written, and held no `playwright` pin on 2026-11-23.]
+- [OPEN: Whether the WebKit build the suite drives on a Mac focuses a button on a click, as the
+  released Safari does not, and whether it draws cross-document view transitions, as Safari does
+  from 18.2. `slab-travel`'s departing-mark test records the first and its travel tests settle the
+  second. Nothing in the design depends on the first (§ 4 MO-4), and § 4 MO-5 and § 11 R-5 hold
+  either way on the second.]
