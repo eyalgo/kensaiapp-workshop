@@ -153,10 +153,12 @@ Harder:
 - **Whether the WebKit build draws cross-document view transitions is open**, as Safari does from
   18.2. A leg that draws none takes Firefox's path (SDD § 4 MO-5; § 11 R-5). ADR-0004's line that a
   test settles it "in Chrome, Edge and Safari" is the record of what was decided then.
-- **The harness, as read on 2026-11-23, does not meet this record yet.** `pyproject.toml`'s `dev`
-  group pins `selenium==4.53.0` and no `playwright`. `tests/e2e/drivers.py` starts Safari through
-  `/usr/bin/safaridriver`, and `tests/e2e/legs.py` adds that leg on a Mac only (SDD RN-33). Adding
-  the WebKit adapter and removing the Safari leg is the delivery tier's work.
+- **The harness now meets this record.** As read on 2026-11-23, before the change that brought it
+  here, it did not: `pyproject.toml`'s `dev` group pinned `selenium==4.53.0` and no `playwright`,
+  `tests/e2e/drivers.py` started Safari through `/usr/bin/safaridriver`, and `tests/e2e/legs.py`
+  added that leg on a Mac only (SDD RN-33). Now the `dev` group pins `playwright==1.65.2`,
+  `tests/e2e/webkit.py` is the one module that imports it, and the third leg is headless WebKit on
+  every machine, with no Safari leg.
 
 Undoing it costs the second adapter and the WebKit setup step. Going back to the released Safari
 brings back a leg that cannot run unattended, which the owner ruled out. Moving WebKit into a third
