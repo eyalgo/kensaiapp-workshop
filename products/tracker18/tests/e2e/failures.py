@@ -3,9 +3,9 @@
 Serves SRS NFR-11 and acceptance criterion AC-2. NFDR QC-74 keeps the harness behind its own
 seams, QC-76 has a leg fail where it would otherwise build or pull an image, QC-82 has a leg that
 cannot start error instead of skip, which the missing WebKit build is the case of, and QC-88 has
-the run reach one container runtime through one socket. Every failure derives from the product's single
-base error, and pytest reports one raised in a fixture's setup as an error of each of that leg's
-tests, never as a skip.
+the run reach one container runtime through one socket. Every failure derives from the product's
+single base error, and pytest reports one raised in a fixture's setup as an error of each of that
+leg's tests, never as a skip.
 
 Each failure composes its own message from the fields it is given. The words are the Content
 Editor's, taken as written, so a change of wording is a change to that text and to this module
@@ -90,18 +90,6 @@ class NoImageName(LegDidNotStart):
                 f"line that starts '{marker}'. Keep one of those lines and remove the others."
             )
         super().__init__(message)
-
-
-class SafariDidNotStart(LegDidNotStart):
-    """Safari's driver started no session, for any reason."""
-
-    def __init__(self, error: object) -> None:
-        self.error = error
-        super().__init__(
-            "Safari didn't start. The message its start ended with is printed after this line. "
-            "If Safari's driver isn't turned on, turn it on with safaridriver --enable, then "
-            f"start the end-to-end run again.\n{error}"
-        )
 
 
 class WebKitNotInstalled(LegDidNotStart):

@@ -5,7 +5,7 @@ seams, so replacing Playwright touches this module and nothing above it, and QC-
 library out of every module but the end-to-end harness. QC-76 has a leg fail where it would
 otherwise fetch what it lacks, so this module never installs a build: a missing one is
 `WebKitNotInstalled`. QC-82 has that failure error instead of skip. ADR-0009 records why WebKit
-runs as a headless process on every machine, driven through Playwright, in place of Safari.
+runs as a headless process on every machine, driven through Playwright, and no leg uses Safari.
 
 `WebKit` starts the build the library bundles for this release, headless, and gives back a
 `WebKitSession`, which is a `BrowserSession` and exposes no Playwright type. The adapter reads no

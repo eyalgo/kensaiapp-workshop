@@ -23,7 +23,6 @@ from tests.e2e.failures import (
     LegDidNotStart,
     NoImageName,
     NoRuntime,
-    SafariDidNotStart,
     TrackerDidNotStart,
     UnreadableDockerHost,
     WebKitNotInstalled,
@@ -72,14 +71,6 @@ def test_no_image_name_names_the_definition(count):
 
 def test_no_image_name_tells_a_missing_name_from_a_repeated_one():
     assert str(NoImageName("d", 0, MARKER)) != str(NoImageName("d", 2, MARKER))
-
-
-@pytest.mark.parametrize("error", ["boom", "driver said no\nin two lines", ""])
-def test_a_safari_failure_always_names_safaridriver_enable_and_carries_the_error(error):
-    failure = SafariDidNotStart(error)
-    assert "safaridriver --enable" in str(failure)
-    assert str(failure).endswith(error)
-    assert failure.error == error
 
 
 WEBKIT_INSTALL = "uv run playwright install webkit"
@@ -172,7 +163,6 @@ def test_the_runtime_status_reason_leaves_the_second_line_out_when_the_runtime_g
         NoRuntime("/s", True),
         ImageNotBuilt("i"),
         NoImageName("d", 0, MARKER),
-        SafariDidNotStart("e"),
         WebKitNotInstalled(Path("/f"), True),
         BrowserDidNotStart("Chrome", "e"),
         TrackerDidNotStart("o"),
