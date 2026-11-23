@@ -12,8 +12,9 @@ the container and the way across close however the body ends.
 
 from __future__ import annotations
 
+import itertools
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from unittest.mock import create_autospec
@@ -26,7 +27,10 @@ from tests.e2e.failures import (
     BrowserDidNotStart,
     ImageNotBuilt,
     NoRuntime,
+    NotATrackerAddress,
+    NotOnPage,
     UnreadableDockerHost,
+    WaitedPastBound,
     WebKitNotInstalled,
 )
 from tests.e2e.legs import (
@@ -34,12 +38,16 @@ from tests.e2e.legs import (
     FIREFOX,
     LEGS,
     WEBKIT,
+    DrivenBrowser,
     drive_in_container,
     drive_webkit,
 )
-from tests.e2e.pages import PageReport
+from tests.e2e.pages import BrowserSession, PageReport
 from tests.e2e.releases import ReleaseLines
 from tests.e2e.runtime import Answer, Engine
+from tests.e2e.targets import css
+from tests.e2e.tracker_ports import TrackerPorts
+from tests.e2e.waiting import WAIT_BOUND_SECONDS, Clock
 from tests.e2e.way_across import way_across
 from tests.e2e.webkit import WebKit
 
@@ -49,6 +57,8 @@ CONTAINER_ID = "c0ffee"
 PUBLISHED_PORT = 49321
 PROXY_PORT = 43210
 TRACKER_PORT = 38080
+SECOND_PORT = 38081
+CLOSED_PORT = 38082
 RELEASE = "131.0.6778.85"
 DEFINITION_TEXT = f"{IMAGE_NAME_MARKER} {IMAGE}\nFROM debian\n"
 DOCKER_HOST = "/tmp/runtime.sock"
@@ -90,9 +100,32 @@ def session_of(release: str = RELEASE) -> Session:
     return session
 
 
+def registry_of(*open_ports: int) -> TrackerPorts:
+    """The real registry, with a tracker open at each port given."""
+    registry = TrackerPorts()
+    for port in open_ports:
+        registry.open(port)
+    return registry
+
+
+def clock_of() -> Clock:
+    """A checked mock of `Clock` whose reading never passes the bound."""
+    clock = create_autospec(Clock, spec_set=True, instance=True)
+    clock.reading.return_value = 0.0
+    return clock
+
+
+def clock_past_the_bound() -> Clock:
+    """A checked mock of `Clock` whose reading moves past the bound at its second answer."""
+    clock = create_autospec(Clock, spec_set=True, instance=True)
+    readings = itertools.count(0, WAIT_BOUND_SECONDS + 1)
+    clock.reading.side_effect = lambda: float(next(readings))
+    return clock
+
+
 def way_across_giving(port: int = PROXY_PORT):
     opened = create_autospec(way_across)
-    opened.side_effect = lambda tracker_port: nullcontext(port)
+    opened.side_effect = lambda ports: nullcontext(port)
     return opened
 
 
@@ -111,6 +144,8 @@ def driven(
     opened=None,
     docker_host: str | None = DOCKER_HOST,
     open_engine=None,
+    ports: TrackerPorts | None = None,
+    clock: Clock | None = None,
 ):
     engine = engine or engine_with()
     return drive_in_container(
@@ -122,6 +157,8 @@ def driven(
         drivers=drivers or drivers_starting(session_of()),
         releases=releases or create_autospec(ReleaseLines, spec_set=True, instance=True),
         tracker_port=TRACKER_PORT,
+        tracker_ports=ports or registry_of(TRACKER_PORT),
+        clock=clock or clock_of(),
     )
 
 
@@ -189,10 +226,19 @@ def test_a_container_leg_hands_the_drivers_the_containers_driver_address_and_the
     drivers = drivers_starting(session_of())
     with driven(drivers=drivers, opened=opened):
         pass
-    opened.assert_called_once_with(TRACKER_PORT)
+    opened.assert_called_once()
     drivers.remote.assert_called_once_with(
         browser="Chrome", driver_address=("127.0.0.1", PUBLISHED_PORT), proxy_port=PROXY_PORT
     )
+
+
+def hands() -> dict[str, object]:
+    """The port, the registry and the clock every `drive_webkit` call is handed."""
+    return {
+        "tracker_port": TRACKER_PORT,
+        "tracker_ports": registry_of(TRACKER_PORT),
+        "clock": clock_of(),
+    }
 
 
 def webkit_starting(session: Session) -> WebKit:
@@ -204,7 +250,7 @@ def webkit_starting(session: Session) -> WebKit:
 def test_webkit_starts_through_its_adapter_and_never_the_engine_or_remote() -> None:
     webkit = webkit_starting(session_of("27.2 (playwright 1.65.2)"))
     releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
-    with drive_webkit(webkit=webkit, releases=releases, tracker_port=TRACKER_PORT):
+    with drive_webkit(webkit=webkit, releases=releases, **hands()):
         pass
     webkit.start.assert_called_once_with()
     releases.record.assert_called_once_with("WebKit", "27.2 (playwright 1.65.2)")
@@ -215,7 +261,7 @@ def test_a_webkit_leg_whose_start_raises_not_installed_propagates_and_records_no
     webkit = create_autospec(WebKit, spec_set=True, instance=True)
     webkit.start.side_effect = failure
     releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
-    starting = drive_webkit(webkit=webkit, releases=releases, tracker_port=TRACKER_PORT)
+    starting = drive_webkit(webkit=webkit, releases=releases, **hands())
     with pytest.raises(WebKitNotInstalled) as raised, starting:
         pass
     assert raised.value is failure
@@ -225,9 +271,7 @@ def test_a_webkit_leg_whose_start_raises_not_installed_propagates_and_records_no
 def test_a_failing_body_still_closes_the_webkit_session_once() -> None:
     session = session_of()
     releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
-    starting = drive_webkit(
-        webkit=webkit_starting(session), releases=releases, tracker_port=TRACKER_PORT
-    )
+    starting = drive_webkit(webkit=webkit_starting(session), releases=releases, **hands())
     with pytest.raises(RuntimeError, match="the body failed"), starting:
         raise RuntimeError("the body failed")
     session.close.assert_called_once_with()
@@ -236,9 +280,7 @@ def test_a_failing_body_still_closes_the_webkit_session_once() -> None:
 def test_a_body_that_ends_normally_closes_the_webkit_session_once() -> None:
     session = session_of()
     releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
-    with drive_webkit(
-        webkit=webkit_starting(session), releases=releases, tracker_port=TRACKER_PORT
-    ):
+    with drive_webkit(webkit=webkit_starting(session), releases=releases, **hands()):
         pass
     session.close.assert_called_once_with()
 
@@ -246,9 +288,7 @@ def test_a_body_that_ends_normally_closes_the_webkit_session_once() -> None:
 def test_the_webkit_leg_opens_the_trackers_loopback_address_through_its_session() -> None:
     session = session_of()
     releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
-    starting = drive_webkit(
-        webkit=webkit_starting(session), releases=releases, tracker_port=TRACKER_PORT
-    )
+    starting = drive_webkit(webkit=webkit_starting(session), releases=releases, **hands())
     with starting as browser:
         browser.open("/")
     session.open.assert_called_once_with(f"http://127.0.0.1:{TRACKER_PORT}/")
@@ -293,7 +333,7 @@ def test_a_container_leg_starts_in_its_steps_order_and_closes_in_the_reverse() -
     engine.ping.side_effect = lambda: steps.append("ping")
 
     @contextmanager
-    def proxy(tracker_port: int) -> Iterator[int]:
+    def proxy(ports: TrackerPorts) -> Iterator[int]:
         steps.append("way across opened")
         yield PROXY_PORT
         steps.append("way across closed")
@@ -360,3 +400,288 @@ def test_page_opened_is_false_before_anything_is_opened() -> None:
     session.report.return_value = PageReport(f"http://127.0.0.1:{TRACKER_PORT}/", 200, True)
     with driven(drivers=drivers_starting(session)) as browser:
         assert browser.page_opened() is False
+
+
+def test_drive_in_container_hands_way_across_the_registry() -> None:
+    opened = way_across_giving()
+    ports = registry_of(TRACKER_PORT)
+    with driven(opened=opened, ports=ports):
+        pass
+    opened.assert_called_once_with(ports)
+
+
+def test_drive_webkit_and_drive_in_container_hand_the_driven_browser_the_registry_and_the_clock() -> (
+    None
+):
+    ports = registry_of(TRACKER_PORT, SECOND_PORT)
+    clock = clock_past_the_bound()
+    webkit_session = session_of()
+    webkit_session.count.return_value = 0
+    for starting in (
+        driven(drivers=drivers_starting(webkit_session), ports=ports, clock=clock),
+        drive_webkit(
+            webkit=webkit_starting(webkit_session),
+            releases=create_autospec(ReleaseLines, spec_set=True, instance=True),
+            tracker_port=TRACKER_PORT,
+            tracker_ports=ports,
+            clock=clock,
+        ),
+    ):
+        webkit_session.open.reset_mock()
+        with starting as browser:
+            browser.go(f"http://127.0.0.1:{SECOND_PORT}/")
+            with pytest.raises(WaitedPastBound):
+                browser.expect_count(css("li"), 1)
+        webkit_session.open.assert_called_once_with(f"http://127.0.0.1:{SECOND_PORT}/")
+
+
+def browser_over(
+    session: BrowserSession, *, ports: TrackerPorts | None = None, clock: Clock | None = None
+) -> DrivenBrowser:
+    """A driven browser over a checked mock of the port, with the tracker at the one port open."""
+    return DrivenBrowser(
+        session,
+        tracker_port=TRACKER_PORT,
+        tracker_ports=ports or registry_of(TRACKER_PORT, SECOND_PORT),
+        clock=clock or clock_of(),
+        release=RELEASE,
+    )
+
+
+def port_mock() -> BrowserSession:
+    return create_autospec(BrowserSession, spec_set=True, instance=True)
+
+
+TARGET = css("li")
+
+
+def test_go_opens_an_address_at_an_open_port() -> None:
+    session = port_mock()
+    browser_over(session).go(f"http://127.0.0.1:{SECOND_PORT}/projects/1?x=2")
+    session.open.assert_called_once_with(f"http://127.0.0.1:{SECOND_PORT}/projects/1?x=2")
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        f"http://127.0.0.1:{CLOSED_PORT}/",
+        f"http://example.invalid:{TRACKER_PORT}/",
+        f"http://localhost:{TRACKER_PORT}/",
+        f"https://127.0.0.1:{TRACKER_PORT}/",
+    ],
+)
+def test_go_raises_not_a_tracker_address_and_opens_nothing_for_a_closed_port_another_host_and_localhost(
+    address: str,
+) -> None:
+    session = port_mock()
+    with pytest.raises(NotATrackerAddress) as raised:
+        browser_over(session).go(address)
+    assert address in str(raised.value)
+    session.open.assert_not_called()
+
+
+ONE_ELEMENT_READS: list[tuple[str, Callable[[DrivenBrowser], object]]] = [
+    ("text", lambda b: b.text(TARGET)),
+    ("rendered_text", lambda b: b.rendered_text(TARGET)),
+    ("attribute", lambda b: b.attribute(TARGET, "href")),
+    ("property_of", lambda b: b.property_of(TARGET, "checked")),
+    ("is_focused", lambda b: b.is_focused(TARGET)),
+]
+
+
+@pytest.mark.parametrize(("name", "read"), ONE_ELEMENT_READS, ids=[n for n, _ in ONE_ELEMENT_READS])
+def test_each_one_element_read_raises_not_on_page_on_zero_matches_and_on_two(
+    name: str, read: Callable[[DrivenBrowser], object]
+) -> None:
+    for matches in (0, 2):
+        session = port_mock()
+        session.count.return_value = matches
+        with pytest.raises(NotOnPage) as raised:
+            read(browser_over(session))
+        assert TARGET.describe() in str(raised.value)
+
+
+def test_each_one_element_read_answers_what_the_one_match_holds() -> None:
+    session = port_mock()
+    session.count.return_value = 1
+    session.texts.return_value = ["text content"]
+    session.rendered_texts.return_value = ["rendered"]
+    session.dom_attribute.return_value = None
+    session.dom_properties.return_value = [True]
+    session.focused.return_value = True
+    browser = browser_over(session)
+    assert browser.text(TARGET) == "text content"
+    assert browser.rendered_text(TARGET) == "rendered"
+    assert browser.attribute(TARGET, "href") is None
+    assert browser.property_of(TARGET, "checked") is True
+    assert browser.is_focused(TARGET) is True
+    session.dom_attribute.assert_called_once_with(TARGET, "href")
+    session.dom_properties.assert_called_once_with(TARGET, "checked")
+
+
+def test_properties_of_answers_one_entry_for_each_match_with_no_count_of_one_asked() -> None:
+    session = port_mock()
+    session.dom_properties.return_value = ["a", "b"]
+    assert browser_over(session).properties_of(TARGET, "id") == ["a", "b"]
+    session.dom_properties.assert_called_once_with(TARGET, "id")
+
+
+PASS_THROUGHS: list[tuple[str, tuple[object, ...]]] = [
+    ("reload", ()),
+    ("address", ()),
+    ("title", ()),
+    ("content", ()),
+    ("count", (TARGET,)),
+    ("texts", (TARGET,)),
+    ("value", (TARGET,)),
+    ("computed_style", (TARGET, "color")),
+    ("focused_property", ("id",)),
+    ("loads", ()),
+    ("fill", (TARGET, "x")),
+    ("type_keys", (TARGET, "xy")),
+    ("press", (TARGET, "Enter")),
+]
+
+
+@pytest.mark.parametrize(("name", "arguments"), PASS_THROUGHS, ids=[n for n, _ in PASS_THROUGHS])
+def test_each_pass_through_forwards_its_arguments_to_the_session_and_returns_what_the_session_answered(
+    name: str, arguments: tuple[object, ...]
+) -> None:
+    session = port_mock()
+    answer = object()
+    getattr(session, name).return_value = answer
+    assert getattr(browser_over(session), name)(*arguments) is answer
+    getattr(session, name).assert_called_once_with(*arguments)
+
+
+def recording_session(steps: list[str], *, replaced_after: int = 1) -> BrowserSession:
+    """A session mock that records the order of the marking, the act and the replacement check."""
+    session = port_mock()
+    tries = itertools.count(1)
+    session.mark_document.side_effect = lambda mark: steps.append(f"mark {mark}")
+    session.click.side_effect = lambda target: steps.append("click")
+    session.press.side_effect = lambda target, key: steps.append(f"press {key}")
+    session.document_replaced.side_effect = lambda mark: (
+        steps.append(f"replaced? {mark}") or next(tries) >= replaced_after
+    )
+    return session
+
+
+def test_click_to_load_calls_mark_document_click_and_document_replaced_in_that_order_with_one_mark() -> (
+    None
+):
+    steps: list[str] = []
+    browser_over(recording_session(steps, replaced_after=2)).click_to_load(TARGET)
+    assert steps == ["mark 1", "click", "replaced? 1", "replaced? 1"]
+
+
+def test_press_to_load_does_the_same_with_press() -> None:
+    steps: list[str] = []
+    browser_over(recording_session(steps)).press_to_load(TARGET, "Enter")
+    assert steps == ["mark 1", "press Enter", "replaced? 1"]
+
+
+def test_two_loading_steps_use_two_different_marks() -> None:
+    steps: list[str] = []
+    browser = browser_over(recording_session(steps))
+    browser.click_to_load(TARGET)
+    browser.press_to_load(TARGET, "Enter")
+    assert steps == ["mark 1", "click", "replaced? 1", "mark 2", "press Enter", "replaced? 2"]
+
+
+def test_a_load_that_never_finishes_raises_waited_past_bound_naming_a_new_page() -> None:
+    session = recording_session([], replaced_after=10**6)
+    with pytest.raises(WaitedPastBound):
+        browser_over(session, clock=clock_past_the_bound()).click_to_load(TARGET)
+
+
+def holding(session: BrowserSession) -> DrivenBrowser:
+    return browser_over(session)
+
+
+def never_holding(session: BrowserSession) -> DrivenBrowser:
+    return browser_over(session, clock=clock_past_the_bound())
+
+
+def test_expect_text_passes_on_whitespace_around_the_text_and_fails_on_a_different_text() -> None:
+    session = port_mock()
+    session.count.return_value = 1
+    session.texts.return_value = ["  Set up CI  "]
+    holding(session).expect_text(TARGET, " Set up CI ")
+    with pytest.raises(WaitedPastBound):
+        never_holding(session).expect_text(TARGET, "Set up")
+
+
+def test_expect_text_waits_until_the_text_arrives() -> None:
+    session = port_mock()
+    session.count.return_value = 1
+    session.texts.side_effect = [["old"], ["old"], ["new"]]
+    clock = clock_of()
+    browser_over(session, clock=clock).expect_text(TARGET, "new")
+    assert clock.sleep.call_count == 2
+
+
+def test_expect_texts_fails_on_a_different_count() -> None:
+    session = port_mock()
+    session.texts.return_value = [" a ", "b"]
+    holding(session).expect_texts(TARGET, ["a", "b"])
+    for expected in (["a"], ["a", "b", "c"], ["a", "c"]):
+        with pytest.raises(WaitedPastBound):
+            never_holding(session).expect_texts(TARGET, expected)
+
+
+def test_expect_no_text_fails_while_the_text_is_there() -> None:
+    session = port_mock()
+    session.count.return_value = 1
+    session.texts.return_value = ["Some error here"]
+    holding(session).expect_no_text(TARGET, "other")
+    with pytest.raises(WaitedPastBound):
+        never_holding(session).expect_no_text(TARGET, "error")
+
+
+def test_an_expectation_waits_through_a_target_that_is_not_there_yet() -> None:
+    session = port_mock()
+    session.count.side_effect = [0, 1]
+    session.texts.return_value = ["Alpha"]
+    browser_over(session).expect_text(TARGET, "Alpha")
+
+
+def test_expect_contains_text_expect_count_expect_value_expect_focused_expect_visible_and_expect_description_each_pass_when_the_matcher_holds_and_raise_waited_past_bound_when_it_never_does() -> (
+    None
+):
+    def session_holding() -> BrowserSession:
+        session = port_mock()
+        session.count.return_value = 1
+        session.texts.return_value = ["Set CI set up"]
+        session.value.return_value = "abc"
+        session.focused.return_value = True
+        session.visible.return_value = True
+        session.description.return_value = "  why  "
+        return session
+
+    session = session_holding()
+    holding(session).expect_contains_text(TARGET, "CI set")
+    holding(session).expect_value(TARGET, "abc")
+    holding(session).expect_focused(TARGET)
+    holding(session).expect_visible(TARGET)
+    holding(session).expect_description(TARGET, "why")
+    session.count.return_value = 3
+    holding(session).expect_count(TARGET, 3)
+
+    failing = port_mock()
+    failing.count.return_value = 1
+    failing.texts.return_value = ["Set CI set up"]
+    failing.value.return_value = "abc"
+    failing.focused.return_value = False
+    failing.visible.return_value = False
+    failing.description.return_value = "why"
+    for expect in (
+        lambda b: b.expect_contains_text(TARGET, "other"),
+        lambda b: b.expect_count(TARGET, 2),
+        lambda b: b.expect_value(TARGET, "ab"),
+        lambda b: b.expect_focused(TARGET),
+        lambda b: b.expect_visible(TARGET),
+        lambda b: b.expect_description(TARGET, "wh"),
+    ):
+        with pytest.raises(WaitedPastBound):
+            expect(never_holding(failing))
