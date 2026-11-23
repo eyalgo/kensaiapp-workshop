@@ -39,6 +39,31 @@ class PageReport:
         return cls(str(address), int(str(status)), bool(has_content))
 
 
+class BrowserSession:
+    """The port a leg drives: one started browser, whichever library started it.
+
+    Both adapters keep this contract, and no library's type appears in it. `open` opens the
+    address, `report` says what the browser holds now, and `release` gives the browser's release
+    as the leg prints it. `close` is best-effort: a browser that is already gone is not an error.
+    """
+
+    def open(self, address: str) -> None:
+        """Open the address in the browser."""
+        raise NotImplementedError
+
+    def report(self) -> PageReport:
+        """What the browser says about the document it holds now."""
+        raise NotImplementedError
+
+    def release(self) -> str:
+        """The browser release, as the leg records it."""
+        raise NotImplementedError
+
+    def close(self) -> None:
+        """End the session. Best-effort: a browser that is already gone is not an error."""
+        raise NotImplementedError
+
+
 def page_opened(report: PageReport, address: str) -> bool:
     """True exactly when the report is of the address opened, a success, and a body with content."""
     return (
