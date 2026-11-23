@@ -1,6 +1,6 @@
 # 宿場 Shukuba — tracker17's browser tests run in Chrome, Firefox and headless WebKit, and pass
 
-*Item 5 on the active 根回し Nemawashi `tracker18 · nemawashi · 2026-11-17_run-the-suite-in-four-browsers-offline`. Slug: `carried-e2e-through-browsers`.*
+*Item 6 on the active 根回し Nemawashi `tracker18 · nemawashi · 2026-11-17_run-the-suite-in-four-browsers-offline`. Slug: `carried-e2e-through-browsers`.*
 
 ## What it is
 
