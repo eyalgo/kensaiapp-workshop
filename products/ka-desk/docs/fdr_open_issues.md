@@ -51,3 +51,17 @@ None.
   `docs/findings/2026-11-24_the-journey-server-does-not-give-what-ka-desk-needs.md`.
 - **If a document has to be written:** none. The change is to `fdr.md`, by `product-fdr`.
 - **Answer:** <the owner fills this in>
+
+### 3.2 What ka-desk does when its settings file is there but cannot be read
+- **Raised by:** Principal Architect, authoring the architecture records, through the owner's answer on
+  `architecture_open_issues.md` § 1.2 — 2026-11-25
+- **Tracked by:** none. No seed watches this item yet.
+- **What it blocks:** the NFDR's constraints QC-29 and QC-36, which cannot be finished until the FDR
+  says what the screen does.
+- **Where it shows:** `fdr.md` R-14 says a deleted settings file means first use. It says nothing of a
+  file that exists but is damaged, or is in a shape ka-desk does not know. The owner's direction on the
+  architecture companion is option C: start as on first use, leave the unreadable file untouched by
+  setting it aside, and say on the screen that the saved list could not be read and where the old file
+  is. So nothing the owner saved is overwritten, and the app still opens.
+- **If a document has to be written:** none. The change is to `fdr.md`, by `product-fdr`.
+- **Answer:** <the owner fills this in>
