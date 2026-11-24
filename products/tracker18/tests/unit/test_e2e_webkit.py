@@ -16,7 +16,14 @@ from typing import Any
 import pytest
 
 from tests.e2e.failures import BrowserDidNotStart, NotOnPage, WaitedPastBound, WebKitNotInstalled
-from tests.e2e.pages import FILL_SCRIPT, PROBE, BrowserSession, PageReport
+from tests.e2e.pages import (
+    BARE_PAGE_SCRIPT,
+    FILL_SCRIPT,
+    PROBE,
+    START_PRESS_SCRIPT,
+    BrowserSession,
+    PageReport,
+)
 from tests.e2e.targets import css
 from tests.e2e.waiting import WAIT_BOUND_SECONDS
 from tests.e2e.webkit import (
@@ -41,6 +48,7 @@ class FakeLocator:
         self.evaluate_error = evaluate_error
         self.calls: list[str] = []
         self.evaluated: list[tuple[str, tuple[Any, ...]]] = []
+        self.clicked_with: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
 
     def count(self) -> int:
         return self.matches
@@ -55,14 +63,16 @@ class FakeLocator:
     def fill(self, value: str) -> None:
         self.calls.append("fill")
 
-    def click(self) -> None:
+    def click(self, *arguments: Any, **options: Any) -> None:
         self.calls.append("click")
+        self.clicked_with.append((arguments, options))
 
 
 class FakePage:
     def __init__(self, calls: list[str], response_status: int = 404) -> None:
         self._calls = calls
         self.the_locator = FakeLocator()
+        self.answers: list[Any] = []
         self.selectors: list[str] = []
         self.opened: list[str] = []
         self.scripts: list[str] = []
@@ -85,9 +95,11 @@ class FakePage:
         self.opened.append(address)
         return type("Response", (), {"status": self.response_status})()
 
-    def evaluate(self, script: str) -> list[Any]:
+    def evaluate(self, script: str, *values: Any) -> Any:
         self._calls.append("evaluate")
         self.scripts.append(script)
+        if self.answers:
+            return self.answers.pop(0)
         return PROBE_VALUES
 
     def locator(self, selector: str) -> FakeLocator:
@@ -406,3 +418,30 @@ def test_a_fill_that_times_out_raises_waited_past_bound():
     entry.browser.page.the_locator.evaluate_error = PlaywrightTimeout("late")
     with pytest.raises(WaitedPastBound):
         session.fill(css("#due"), "x")
+
+
+def test_hold_bare_page_evaluates_the_bare_page_script_in_the_page():
+    session, entry = started()
+    session.hold_bare_page()
+    assert len(entry.browser.page.scripts) == 1
+    function = entry.browser.page.scripts[0]
+    assert BARE_PAGE_SCRIPT in function
+    assert function.startswith("(value) => (function () {")
+
+
+def test_start_press_reached_evaluates_the_press_script_and_answers_a_bool():
+    session, entry = started()
+    entry.browser.page.answers = [True, False]
+    answers = [session.start_press_reached(), session.start_press_reached()]
+    assert answers == [True, False]
+    assert all(isinstance(answer, bool) for answer in answers)
+    assert len(entry.browser.page.scripts) == 2
+    assert all(START_PRESS_SCRIPT in script for script in entry.browser.page.scripts)
+
+
+def test_click_calls_the_locators_click_with_no_arguments():
+    session, entry = started()
+    locator = entry.browser.page.the_locator
+    session.click(css("#go"))
+    assert locator.clicked_with == [((), {})]
+    assert locator.calls == ["click"]
