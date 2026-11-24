@@ -57,7 +57,7 @@ None.
   hold for an app built for one owner.
 - **If a document has to be written:** none. The PRD changes, by `product-prd`, and the FDR and the
   architecture records follow it.
-- **Answer:** <the owner fills this in>
+- **Answer:** B. ka-desk runs on macOS, Windows and, probably, Linux. The owner installs it the first time from a ready installer for their system, attached to the workshop's GitHub releases, and afterwards opens it from its icon, with no terminal. So ka-desk's installers are published; "not published as a package" no longer holds as written. (owner's answer)
 
 ### 4.2 An app opened from its icon has to find KensaiApp, and remember where it is
 - **Raised by:** Principal PM, walking the architecture records with the owner — 2026-11-25
@@ -69,7 +69,7 @@ None.
   the same two. A real app has to find KensaiApp's shared core itself, or ask the owner for it, and
   keep it between runs. That is a third stored thing the PRD does not allow today.
 - **If a document has to be written:** none. The PRD changes, by `product-prd`.
-- **Answer:** <the owner fills this in>
+- **Answer:** C. When the owner adds an instance, ka-desk learns where its KensaiApp core is from the instance itself: the core inside the instance, or the folder its `.env` names on the `CORE=` line. Nothing new is stored. Only when an instance's core cannot be found does ka-desk ask the owner to choose it. (owner's answer)
 
 ### 4.3 Installing and starting ka-desk ignores KensaiApp being missing
 - **Raised by:** Principal PM, walking the architecture records with the owner — 2026-11-25
@@ -83,4 +83,4 @@ None.
   when KensaiApp, or what it needs, is missing, and whether ka-desk only says so and how to get it,
   or helps install it.
 - **If a document has to be written:** none. The PRD changes, by `product-prd`.
-- **Answer:** <the owner fills this in>
+- **Answer:** C. Now: when KensaiApp, or anything it needs to run, is not on the computer, the first screen says so, names exactly what is missing, and points to how to get it; ka-desk installs nothing itself. Later: helping install KensaiApp is recorded as a later part of the bigger app. (owner's answer)
