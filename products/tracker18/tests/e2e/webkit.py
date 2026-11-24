@@ -38,6 +38,7 @@ from tests.e2e.failures import (
     WebKitNotInstalled,
 )
 from tests.e2e.pages import (
+    BARE_PAGE_SCRIPT,
     COMPUTED_STYLE_SCRIPT,
     DESCRIPTION_SCRIPT,
     FILL_SCRIPT,
@@ -48,6 +49,7 @@ from tests.e2e.pages import (
     PROBE,
     PROPERTY_SCRIPT,
     REPLACED_SCRIPT,
+    START_PRESS_SCRIPT,
     VISIBLE_SCRIPT,
     BrowserSession,
     PageLoads,
@@ -213,6 +215,12 @@ class WebKitSession(BrowserSession):
             return bool(self._page.evaluate(_PAGE_FUNCTION.format(script=REPLACED_SCRIPT), mark))
         except PlaywrightError:
             return False
+
+    def hold_bare_page(self) -> None:
+        self._page.evaluate(_PAGE_FUNCTION.format(script=BARE_PAGE_SCRIPT))
+
+    def start_press_reached(self) -> bool:
+        return bool(self._page.evaluate(_PAGE_FUNCTION.format(script=START_PRESS_SCRIPT)))
 
     def close(self) -> None:
         """Close the browser, then stop the library, each best-effort and each only once."""
