@@ -51,7 +51,20 @@ None.
 - **If overridden:** QC-82 and its review note keep their words, and the wording stays looser than
   § 9's measurement. The verbal language does not move either way, because `CONTENT.md` says "the
   button it was aimed at" on the answer to item 3.1 of its own companion.
-- **Confirm or override:** <the owner fills this in>
+- **Confirm or override:** confirm, with three additions. QC-82's sentence becomes "A browser whose
+  start press does not reach the button it was aimed at has not started either", in CONTENT's words
+  and the words `StartPressMissed` prints. (1) RN-36 is not rewritten. It is a Review Note and was
+  loose when written, so its bullet *Item 3.1, the missed presses* keeps its words and gains a
+  *Corrected at version 29* note pointing at the new Review Note, the form RN-28's *What the files
+  say* bullet already carries. The Version line's account of version 27 stays as history too.
+  (2) The same loose words sit in § 9's bullet heading, "The WebKit leg rests on its build
+  delivering a pointer press to the page in a headless window", and in QC-82's trace, which cites
+  that heading. In the measured fault the press was delivered to the page at the wrong point, so
+  the heading becomes "delivering a pointer press to the point it was aimed at in a headless
+  window", and QC-82's trace follows it. (3) Nothing else moves. QC-82's rule, its harness test,
+  § 10's QC-82 row and every record stay, and `_press_reaches` already checks the right thing. The
+  reasoning is `products/tracker18/docs/trail/architecture/self_answer-36.md` § 2.1.
+  (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
@@ -74,6 +87,35 @@ None.
 - **If a document has to be written:** none beyond the records. Either QC-64 says it does not reach
   the browser libraries and why, or the NFDR names where their stand-ins live and the layer whose
   run checks them against the real library.
-- **Answer:** <the owner fills this in>
+- **Answer:** Both halves, and the second governs. (1) QC-64 does not reach the browser libraries.
+  Its text covers the contracts `application/contracts.py` states, `save` and `now`, and its walk
+  reads only those. QC-64 should say so in one sentence, because this item shows a reader taking it
+  wider. (2) That leaves the stand-ins under the testing rule itself, and the NFDR should say how
+  they meet it, in a new entry. The pinned `testing_doctrine.md`, version 2.13.1, § *Below
+  end-to-end, a test's double is the language's checked library mock*, says a double at layers 1 to
+  4 is the checked mock, `create_autospec(<class>, spec_set=True, instance=True)` in Python. A
+  hand-written fake is allowed for a running process's handle, but it must then pass a layer-2
+  contract suite run against the real thing, and a layer-2 run may start no browser. So that
+  allowance cannot be met here. The entry says: the harness's unit tests stand in for a Selenium or
+  Playwright object only with a checked mock built from the pinned library's own class, and define
+  no class of their own in its place. The mock refuses a method or an argument the real class
+  lacks, and it follows the class each time the pin moves (QC-39). What the library does beyond
+  its interface is checked at layer 5, where every leg drives the real adapter. So the unit tests
+  of the two adapters, `tests/e2e/drivers.py` and `tests/e2e/webkit.py`, may import their own
+  library to build those mocks, and no other module outside `tests/e2e/` may. QC-74's text already
+  allows that: it forbids a library type only "above the harness", and an adapter's own tests are
+  not above it. The import walk, `tests/architecture/test_selenium_imports.py`, is stricter than
+  QC-74 and changes with this entry. Replacing a library still touches its adapter and that
+  adapter's tests, as it does today, when the stand-ins copy the library's methods by hand. The
+  entry's checks are that walk with its narrower allowance, and a layer-6 walk that fails on a class
+  in an adapter's unit tests that the adapter is handed in place of a library object. How that walk
+  tells such a class is `development-design`'s to decide, and until the walk exists it is a review
+  there. Measured 2026-11-24 with the product's own environment, `selenium==4.53.0` and
+  `playwright==1.65.2`: checked mocks built from `WebDriver`, `WebElement`, `Page`, `Locator`,
+  `Browser`, `BrowserType` and `Playwright` answer every method the stand-ins carry, refuse
+  `click(1)` and refuse a method `Page` lacks, and start no browser. The harness does not meet the
+  entry yet: `FakeDriver`, `FakeElement`, `FakePage` and the rest are the delivery tier's to
+  replace. The reasoning is `products/tracker18/docs/trail/architecture/self_answer-36.md` § 3.1.
+  (stand-in answer, not the owner's)
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
