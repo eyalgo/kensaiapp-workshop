@@ -9,8 +9,8 @@ omitted:
 
 **Status:** Settled
 **Owner:** Content Manager
-**Version:** 5 — one answered downstream item folded in: the release line says how many times the run launched that browser, as a count in a plural form, outside WebKit's bracket and saying nothing about why (§ Scope, § Message patterns, Traceability, RN-19), from a stand-in's answer, not the owner's (`products/tracker18/docs/trail/content/cycle-4.md` § 2.1). At 4: one answered downstream item folded in: § Scope gains one clause for the lines the end-to-end run prints, and Message patterns gains one pattern for them (UX-S12, RN-18). At 3: one answered downstream item folded in, changing no rule (RN-17). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/content/cycle-1.md`): "Done." is shown only after a saved move to `done`; the pause control's words under reduced motion with a saved pause, the theme caption's second job as the group's description, and the limit on "all motion" wording are fixed; the second empty-lane form covers every filter that does not hide the lane; and the pause control's name carries its state, with the pressed state dropped from `DESIGN.md`. At 1: first authoring, from PRD version 3, UXD version 2, SRS version 3 and DESIGN version 2. It carries tracker17's verbal language at version 22 by pinned reference, and states what tracker18's surface changes and adds: the board, the display controls, the one celebration word, the words an empty lane says, and the vocabulary the new surface must keep out of strings.
-**Inputs read:** PRD Settled (version 5, status and version only) · UXD Settled (version 4) · SRS Settled (version 5, status and version only) · DESIGN Settled (version 4, status and version only) · NFDR Settled (version 27, the constraint on the release line's launch count only) · tracker17 CONTENT Settled (version 22; pinned by this document) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled)
+**Version:** 6 — five answered downstream items folded in, all about the end-to-end run's lines: the failure line for a press that missed on every launch says the press missed the button and not the page, gives its one step in words with no command, names the release the run drove spelled as the release line spells it, and stays inside the three-sentence limit, and Terminology gains a row for "launch" (§ Message patterns, § Terminology, RN-20), from a stand-in's answers, not the owner's (`products/tracker18/docs/trail/content/cycle-5.md` §§ 3.1 to 3.5). At 5: one answered downstream item folded in: the release line says how many times the run launched that browser, as a count in a plural form, outside WebKit's bracket and saying nothing about why (§ Scope, § Message patterns, Traceability, RN-19), from a stand-in's answer, not the owner's (`products/tracker18/docs/trail/content/cycle-4.md` § 2.1). At 4: one answered downstream item folded in: § Scope gains one clause for the lines the end-to-end run prints, and Message patterns gains one pattern for them (UX-S12, RN-18). At 3: one answered downstream item folded in, changing no rule (RN-17). At 2: the owner's seven answers folded in (`products/tracker18/docs/trail/content/cycle-1.md`): "Done." is shown only after a saved move to `done`; the pause control's words under reduced motion with a saved pause, the theme caption's second job as the group's description, and the limit on "all motion" wording are fixed; the second empty-lane form covers every filter that does not hide the lane; and the pause control's name carries its state, with the pressed state dropped from `DESIGN.md`. At 1: first authoring, from PRD version 3, UXD version 2, SRS version 3 and DESIGN version 2. It carries tracker17's verbal language at version 22 by pinned reference, and states what tracker18's surface changes and adds: the board, the display controls, the one celebration word, the words an empty lane says, and the vocabulary the new surface must keep out of strings.
+**Inputs read:** PRD Settled (version 5, status and version only) · UXD Settled (version 4) · SRS Settled (version 5, status and version only) · DESIGN Settled (version 4, status and version only) · NFDR Settled (version 28, the constraint on the release line's launch count only) · tracker17 CONTENT Settled (version 22; pinned by this document) · finish line no Status line (`finish_line_template.md` carries none) · tracker18 doctrine no Status line (stamped, unfilled)
 
 > The verbal language is the source of truth for everything this product says to a person. It is
 > the peer of `DESIGN.md`, not a part of it: a rule about how something **looks** belongs there,
@@ -185,6 +185,7 @@ tracker17's rows govern. These rows are added. A row marked as restated replaces
 | Making the long motion hold still | pause, and "turn motion back on" | stop, freeze, disable, turn off, mute. | "Stop" is the word for ending the tracker in the setup instructions, so the two never share it. Motion is "playing" or "paused". |
 | The one word shown on a task that moved to `done` | "Done." | "Complete", "Finished", "Nice", "Woohoo". | A fixed string and not a term. It is not a second name for the status, which stays `done`. It is shown after a saved move to `done` only. |
 | Moving a task to its next status | the status word, on the button | Start, Finish, Complete, Close, Reopen. | The button reads the status it moves the task to, as tracker17's rule allows. "Start" is the design system's sample word, and it would be a second name for `in-progress`. Nothing offers "Reopen" (UXD UX-I1). |
+| One start of a browser by the end-to-end run, counted | "launch", as in "the run launched Chrome" and "2 launches". The count is a numeral, and its noun takes a plural form the localization system handles. | attempt, try, retry, run, start, session. "Attempt", "try" and "retry" say why a launch was repeated, and the release line says only how many (RN-19). "Run" already names the whole end-to-end run. "Start" names a browser's outcome after all its launches ("didn't start") and the reader's act ("start the end-to-end run"), so one word would name three things. "Session" names a mechanism. | The release line's count says how many and nothing about why. On a failure line the missed press is the cause the run established, and the line says so. tracker17's CONTENT.md, which this document carries, never uses "launch", so the row collides with no carried term. |
 
 **Banned in anything a person sees**, added to tracker17's table:
 
@@ -322,13 +323,42 @@ cause the run established, and the one step that clears it, with any command, se
 the reader types it. Where the run established no cause, the line says that and says where the message
 its start ended with is printed, and it invents no step, because a step for a cause nobody established
 would be a guess. A run where several browsers fail prints one line for each and never one line for all.
-Where the browser's pointer press missed the page on every launch the run made, that miss is the cause
-the run established, and the line names the number of launches as part of it, as a count in a plural
-form. A browser that failed before any launch, with no image or no build, made none, so its line names no
-count.
+Where the browser's first pointer press missed the button it was aimed at on every launch the run made,
+that miss is the cause the run established, and the line names the number of launches as part of it, as a
+count in a plural form. A browser that failed before any launch, with no image or no build, made none, so
+its line names no count.
+
+Four rules hold for the line about a press that missed on every launch.
+- **It says the press missed the button and nothing about where the press landed.** The run checks whether
+  the button on its bare page received the press, so "missed the page" would claim what the run did not
+  establish.
+- **Its one step is said in words, with no command.** The step is to start the end-to-end run again, and
+  the run cannot see how the reader started it, so the line says "Start the end-to-end run again the same
+  way you started this one." and invents no command. The clause "written as the reader types it" applies
+  where the run knows the text, such as WebKit's install command or the setting that chose a folder. Here
+  "again" names the reader's act and says nothing about why a launch was repeated, so the release line's
+  ban on that word does not reach it. The step never says the next run will pass. A step that needs another
+  command the run cannot know has no rule here until it occurs.
+- **It names the release the run drove, spelled as the release line spells it.** The release is one value,
+  so wherever a line in this pattern names a browser's release, it is spelled as the release line spells
+  it. For WebKit that is the version, then the library and its release in brackets, and the failure line
+  copies that spelling whole and never drops the bracket or moves it out. Where the driver reports no
+  release, the line names none and leaves no empty phrase. It never says the release is current. The
+  carried rule on parentheses does not reach the bracket, because the release line already gives the
+  release its bracket.
+- **The three-sentence limit reaches it.** The carried limit of at most three sentences of at most 20 words
+  each counts the sentences the run writes about a browser. The message a browser, runtime or framework
+  prints after the line stays outside it, as § Scope says. The launch count and the miss are one of the
+  three sentences or a clause inside one, and never a fourth. If three sentences cannot carry what the
+  reader must do, that is a finding back to this seat in the change's `change_text.md`, and no line is
+  left over the limit.
+
 **Examples:**
 - "WebKit didn't start, because the WebKit build this run needs isn't in {folder}."
 - "Chrome didn't start. The message its start ended with is printed after this line."
+- "WebKit didn't start, because on every launch its first pointer press missed the button it was aimed at.
+  The run made {launches}, and the release it drove is {release}. Start the end-to-end run again the same
+  way you started this one."
 
 **The end-to-end run's own tracker did not start.**
 **Formula:** one line. It says that the end-to-end run's own tracker did not print the line that says it
@@ -432,7 +462,7 @@ tracker17's rules govern, and tracker18 ships in English only (PRD § UX Notes).
 | UX-S9 Saved data can't be read | Carried (Error) | No display words, because the page carries neither control. |
 | UX-S10 Not found | Carried (Error, an address with nothing at it) | |
 | UX-S11 Display controls | Message patterns, Display controls | All four states of each control. A display choice adds no completion line. |
-| UX-S12 The end-to-end run's lines | Scope (the one named exception), Message patterns (The end-to-end run's lines) | Three forms: a browser that did not start, the run's own tracker not starting, and the release line, which also says how many times the run launched that browser. Covers those lines only. A tracker a test started is outside it. |
+| UX-S12 The end-to-end run's lines | Scope (the one named exception), Message patterns (The end-to-end run's lines) | Three forms: a browser that did not start, the run's own tracker not starting, and the release line, which also says how many times the run launched that browser. Covers those lines only. A tracker a test started is outside it. The failure line for a press that missed on every launch has its own rules (RN-20). |
 | UX-F1 From a fresh copy to the browser | Terminology, Voice | The setup instructions' words are per-change copy. |
 | UX-F4 Move a task to its next status | Voice (the celebration row), Tone (finishing a task), Completed | The burst's string is "Done.". The move buttons read the status words. |
 | UX-F5 Narrow and sort a board | Empty (the empty-lane forms) | |
@@ -606,3 +636,28 @@ tracker17's rules govern, and tracker18 ships in English only (PRD § UX Notes).
   read no string against the changed pattern, which is what a change that publishes text finds out, as RN-15
   says of the rest. *(re: § Scope, § Message patterns, The end-to-end run's lines; source: UXD UX-S12;
   `nfdr.md` QC-82, RN-36.)*
+- **RN-20:** Version 6 folds five answered downstream items about the failure line for a browser whose
+  pointer press missed on every launch, and changes no other rule. *Because* each is an answer to a case the
+  pattern left open, and the stand-in's answers are the authorization the stability rule allows for a
+  change. Five calls sit inside it. The first is that the line says the press missed the button and not the
+  page. The run's check is whether the button on its bare page received the press, and `nfdr.md` § 9
+  records that in the measured fault the press reached the page and landed off the button, so "missed the
+  page" claimed what the run did not establish and what § 9 says is false. The line's words become the
+  formula's, and a third example shows the line whole. The second is that the step is said in words with
+  no command: the run cannot see how the reader started it, a command it invented would be a guess about
+  the reader's machine, and the clause "written as the reader types it" stays for text the run knows. The
+  step promises nothing about the next run, and "again" here names the reader's act, which the release
+  line's ban on the word, about the count, does not reach. The third is that WebKit's bracketed release
+  stands inside a failure line, spelled as the release line spells it, so a reader never matches two
+  spellings of one value by eye. The answer rests on a fact the formula did not state, that the failure
+  line names the release the run drove, and the fold adds it because `nfdr.md` QC-82 requires it. Where
+  the driver reports none, the line names none. The fourth is a Terminology row for "launch", which the
+  product prints on every release line and in two failure lines and which had no row. The fifth is that
+  the three-sentence limit reaches these lines, counted on the sentences the run writes and not on the
+  message printed after them. A line already over three sentences, such as the WebKit build message, is a
+  finding for a change that publishes text, and this run edits no string. All five answers were a
+  stand-in's, not the owner's (`products/tracker18/docs/trail/content/cycle-5.md` §§ 3.1 to 3.5;
+  `products/tracker18/docs/trail/content/self_answer-5.md`), so if the owner reverses one, the rule folded
+  from it reverses with it. This run read no string against the changed pattern, which is what a change that
+  publishes text finds out, as RN-15 says of the rest. *(re: § Message patterns, The end-to-end run's
+  lines; § Terminology; source: UXD UX-S12; `nfdr.md` § 9, QC-82.)*
