@@ -29,6 +29,7 @@ REACH = "session_that(True)"
 BROWSERS_FOLDER = "/scratch/browsers"
 NOT_INSTALLED = f"WebKitNotInstalled(Path({BROWSERS_FOLDER!r}), False)"
 LIBRARY_ERROR = "BrowserDidNotStart('WebKit', 'the library said no')"
+A_COUNT = re.compile(r"\b\d+ launch(?:es)?\b")
 CONFTEST = """
 import itertools
 from pathlib import Path
@@ -141,6 +142,7 @@ def test_a_webkit_build_that_is_not_installed_fails_with_the_bases_words_and_no_
     for report in error_reports(result):
         assert base.splitlines()[0] in report
         assert "The run made" not in report
+        assert not A_COUNT.search(report)
     assert release_lines(result) == []
 
 
@@ -153,6 +155,8 @@ def test_a_library_error_on_the_first_launch_fails_with_the_bases_words_its_mess
         assert "WebKit didn't start." in report
         assert "the library said no" in report
         assert "The run made" not in report
+        assert not A_COUNT.search(report)
+    assert release_lines(result) == []
 
 
 def test_a_library_error_after_a_miss_fails_with_the_bases_words_its_message_and_the_count(

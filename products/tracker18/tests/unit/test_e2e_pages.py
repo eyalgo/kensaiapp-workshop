@@ -23,6 +23,8 @@ from tests.e2e.pages import (
     NAMED_RESOURCES_SCRIPT,
     PROBE,
     START_BUTTON,
+    START_BUTTON_ID,
+    START_PRESS_PROPERTY,
     START_PRESS_SCRIPT,
     BrowserSession,
     PageLoads,
@@ -280,6 +282,17 @@ def test_the_start_button_is_a_css_target():
 def test_the_bare_page_script_names_no_address_and_neither_clicks_nor_dispatches():
     for forbidden in ("http", "src", "href", ".click(", "dispatchEvent"):
         assert forbidden not in BARE_PAGE_SCRIPT
+
+
+def test_the_start_button_selects_the_button_the_bare_page_script_makes():
+    assert START_BUTTON.text == f"#{START_BUTTON_ID}"
+    assert f"'{START_BUTTON_ID}'" in BARE_PAGE_SCRIPT
+
+
+def test_the_bare_page_script_clears_the_press_and_counts_only_a_trusted_one_on_its_button():
+    assert f"window.{START_PRESS_PROPERTY} = false;" in BARE_PAGE_SCRIPT
+    assert "event.isTrusted && event.target === button" in BARE_PAGE_SCRIPT
+    assert f"window.{START_PRESS_PROPERTY} === true" in START_PRESS_SCRIPT
 
 
 def test_the_start_press_script_reads_a_strict_true():

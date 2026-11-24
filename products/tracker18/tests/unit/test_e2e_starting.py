@@ -130,6 +130,26 @@ def test_a_browser_not_starting_after_a_miss_is_wrapped_with_the_count_and_the_m
     first.close.assert_called_once_with()
 
 
+def test_a_failure_after_two_misses_carries_three_launches():
+    error = BrowserDidNotStart("WebKit", "no")
+    launch = launching(session_reaching(False), session_reaching(False), error)
+    with pytest.raises(LaunchFailedAfterMiss) as raised:
+        start_pressed(launch, browser="WebKit", clock=clock_past_the_bound())
+    assert raised.value.error is error
+    assert raised.value.launches == 3
+
+
+def test_a_wait_past_the_bound_from_hold_bare_page_is_no_miss_and_closes_the_session():
+    session = session_reaching(True)
+    error = WaitedPastBound("the bare page to be written", WAIT_BOUND_SECONDS)
+    session.hold_bare_page.side_effect = error
+    launch = launching(session, session_reaching(True))
+    with pytest.raises(WaitedPastBound) as raised:
+        start_pressed(launch, browser="WebKit", clock=clock_past_the_bound())
+    assert raised.value is error
+    session.close.assert_called_once_with()
+
+
 def test_an_error_from_hold_bare_page_closes_that_session_and_propagates_unchanged():
     session = session_reaching(True)
     error = RuntimeError("the page is gone")
