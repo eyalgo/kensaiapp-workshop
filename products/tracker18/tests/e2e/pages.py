@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from tests.e2e.targets import Target, css
 
@@ -30,6 +31,7 @@ PROBE = (
     "document.body !== null && document.body.childNodes.length > 0];"
 )
 OPENED_STATUSES = (200, 0)
+READING_LENGTH = 5
 MARK_PROPERTY = "__endToEndDocumentMark"
 START_PRESS_PROPERTY = "__endToEndStartPress"
 START_BUTTON_ID = "start-press"
@@ -108,10 +110,13 @@ return active === null ? null : active[arguments[0]];
 """
 COMPUTED_STYLE_SCRIPT = "return getComputedStyle(arguments[0]).getPropertyValue(arguments[1]);"
 PROPERTY_SCRIPT = "return arguments[0][arguments[1]];"
-MARK_SCRIPT = f"window.{MARK_PROPERTY} = arguments[0];"
-REPLACED_SCRIPT = (
-    f"return window.{MARK_PROPERTY} !== arguments[0] && document.readyState === 'complete';"
+_READING_VALUES = (
+    "[document.documentURI, performance.timeOrigin, document.readyState === 'complete', "
+    "((performance.getEntriesByType('navigation')[0] || {}).loadEventEnd || 0) > 0, "
+    f"window.{MARK_PROPERTY} === arguments[0]]"
 )
+MARK_SCRIPT = f"window.{MARK_PROPERTY} = arguments[0]; return {_READING_VALUES};"
+READING_SCRIPT = f"return {_READING_VALUES};"
 BARE_PAGE_SCRIPT = (
     "const button = document.createElement('button');"
     "button.type = 'button';"
@@ -140,6 +145,57 @@ class PageReport:
         """Read the three values `PROBE` returns, in the order it returns them."""
         address, status, has_content = values
         return cls(str(address), int(str(status)), bool(has_content))
+
+
+@dataclass(frozen=True)
+class DocumentReading:
+    """What a browser says about the document it holds, to tell the answer page from the others.
+
+    Plain values only, so no library type enters the port. `time_origin` is the document's own
+    `performance.timeOrigin`, the same value for the same document and another for any other.
+    """
+
+    address: str
+    time_origin: float
+    complete: bool
+    load_ended: bool
+    holds_mark: bool
+
+    @classmethod
+    def from_probe(cls, values: object) -> DocumentReading | None:
+        """Read the five values `MARK_SCRIPT` and `READING_SCRIPT` return, in that order.
+
+        `None` for an answer that is not five values, or whose time origin is not a number: an
+        answer that is not a reading is "not yet".
+        """
+        if not isinstance(values, list | tuple) or len(values) != READING_LENGTH:
+            return None
+        address, time_origin, complete, load_ended, holds_mark = values
+        if isinstance(time_origin, bool) or not isinstance(time_origin, int | float):
+            return None
+        return cls(
+            str(address), float(time_origin), bool(complete), bool(load_ended), bool(holds_mark)
+        )
+
+    def replaces(self, marked: DocumentReading) -> bool:
+        """True when this is the answer page for the marked document.
+
+        It is another document (another time origin), at the marked document's origin, finished
+        loading and without the mark.
+        """
+        return (
+            self.time_origin != marked.time_origin
+            and _origin(self.address) == _origin(marked.address)
+            and self.complete
+            and self.load_ended
+            and not self.holds_mark
+        )
+
+
+def _origin(address: str) -> tuple[str, str]:
+    """The scheme and network location: `about:blank` and an error page have their own."""
+    parts = urlsplit(address)
+    return (parts.scheme, parts.netloc)
 
 
 class BrowserSession:
@@ -252,13 +308,20 @@ class BrowserSession:
         raise NotImplementedError
 
     def mark_document(self, mark: int) -> None:
-        """Mark the document the page holds now, so a later document can be told from it."""
+        """Mark the document the page holds now, and keep its reading with that mark.
+
+        A library error propagates.
+        """
         raise NotImplementedError
 
     def document_replaced(self, mark: int) -> bool:
-        """True once the marked document is gone and its replacement has finished loading.
+        """True only once the browser holds a document that replaces the one marked with the mark.
 
-        False, never an error, while the old document is still there or being torn down.
+        That document is another one, by its time origin, at the marked document's origin, finished
+        loading and without the mark (`DocumentReading.replaces`). False, never an error, in five
+        cases: while the marked document is there in any state, torn down included; for a document
+        at another origin; for a document still loading; while the library reports an error; and
+        for a mark the session was not last handed.
         """
         raise NotImplementedError
 
