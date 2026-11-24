@@ -17,16 +17,19 @@ from __future__ import annotations
 import pytest
 
 from tests.e2e.pages import (
+    BARE_PAGE_SCRIPT,
     LOADS_PROBE,
     NAMED_RESOURCES_SCRIPT,
     PROBE,
+    START_BUTTON,
+    START_PRESS_SCRIPT,
     BrowserSession,
     PageLoads,
     PageReport,
     ReportedLoads,
     page_opened,
 )
-from tests.e2e.targets import css
+from tests.e2e.targets import CSS, css
 
 ADDRESS = "http://127.0.0.1:41234/"
 
@@ -249,6 +252,8 @@ def test_reported_loads_fails_a_named_resource_it_was_told_nothing_of():
         lambda session: session.click(css("button")),
         lambda session: session.mark_document(1),
         lambda session: session.document_replaced(1),
+        lambda session: session.hold_bare_page(),
+        lambda session: session.start_press_reached(),
     ],
     ids=lambda step: "step",
 )
@@ -262,6 +267,21 @@ def test_the_port_names_every_new_method_once():
         "reload", "address", "title", "content", "count", "texts", "rendered_texts",
         "dom_properties", "value", "dom_attribute", "computed_style", "visible", "focused",
         "description", "focused_property", "loads", "fill", "type_keys", "press", "click",
-        "mark_document", "document_replaced",
+        "mark_document", "document_replaced", "hold_bare_page", "start_press_reached",
     }  # fmt: skip
     assert names <= set(dir(BrowserSession))
+
+
+def test_the_start_button_is_a_css_target():
+    assert START_BUTTON.kind is CSS
+
+
+def test_the_bare_page_script_names_no_address_and_neither_clicks_nor_dispatches():
+    for forbidden in ("http", "src", "href", ".click(", "dispatchEvent"):
+        assert forbidden not in BARE_PAGE_SCRIPT
+
+
+def test_the_start_press_script_reads_a_strict_true():
+    assert START_PRESS_SCRIPT.rstrip().rstrip(";").endswith("=== true")
+    assert ".click(" not in START_PRESS_SCRIPT
+    assert "dispatchEvent" not in START_PRESS_SCRIPT
