@@ -1,0 +1,66 @@
+# Finding — the journey server does not give what ka-desk needs, 2026-11-24
+
+*Found by the Principal PM while authoring ka-desk's FDR (`products/ka-desk/docs/fdr.md`) and walking
+its open questions with the owner. ka-desk is the app an owner runs KensaiApp from, and it reaches
+KensaiApp only through KensaiApp's journey server (`products/ka-desk/docs/PRD.md` § Dependencies /
+Integrations). A finding is never the repair (`core/doctrine/governance/found_while_walking.md`).*
+
+## Where
+
+- `core/tools/kensaiapp_journey/server.py`, its module description and its list of tools, read
+  2026-11-24. It lists three reading tools (`read_journey`, `read_change_step`, `read_walk_states`),
+  twelve move tools, five launcher start tools, `stop_launcher` and `preview_launcher`.
+- `products/ka-desk/docs/PRD.md` § Gates & External Dependencies, which lists what the server did not
+  give on 2026-11-21.
+
+## What the server gives now that the PRD's gate says it does not
+
+1. **Starting and stopping a walk.** `start_walk` starts the walk launcher, and `stop_launcher` runs a
+   launcher's stop. Both landed on 2026-11-23 (`git log` of `core/tools/kensaiapp_journey/`, commit
+   `ad603f8ec` and the commits before it). The PRD's gate still lists "a way to start or stop a walk"
+   as missing.
+
+## What the server still does not give
+
+Each item names the ka-desk rule that waits on it. Until the server gives an item, that part of the
+screen is not offered (`fdr.md` R-21, R-68).
+
+1. **The seeds not yet picked.** `read_journey` returns the picked seed, its stations, the trail and
+   the open stations, and no unpicked seed. Waits: R-18.
+2. **The project's finish line.** No tool returns it. Waits: R-17.
+3. **A stopped step's question.** `read_change_step` returns the steps a change walk waits on and a
+   status, not the question the step asked. Waits: R-27, R-34.
+4. **A choice only the owner makes.** `read_walk_states` returns the rows of the latest refine
+   report's next-moves table as the report writes them. Nothing marks which of them wait on the owner.
+   Waits: R-27, R-33.
+5. **The definition documents whose open questions wait on the owner.** No tool reports an
+   open-questions file or how many of its items are unanswered. Waits: R-27 to R-30.
+6. **A way to carry an answer to the step that asked.** No tool takes an answer. Waits: R-34 to R-38.
+7. **Whether each move can be taken now.** No move tool says this before it is called.
+   `preview_launcher` runs a launcher's dry run, which answers it for the five launcher starts only.
+   Waits: R-41. Until it lands, ka-desk offers no move at all (`fdr.md` RN-9).
+8. **The list of an instance's projects.** Every tool takes a project name, and no tool lists them.
+   KensaiApp already lists them: `core/tools/journey_status.py` `scan()` keeps each folder under
+   `system/projects/` that holds a `journey/` folder. The owner ruled that the list comes through
+   the server (`products/ka-desk/docs/fdr_open_issues.md` § 2.6). Waits: R-6.
+9. **Whether a walk that reads as running still has a live launch.** `read_walk_states` reads the
+   state files and, in its reader's own words, "does not check"
+   (`core/tools/kensaiapp_journey/walk_states_reading.py:41`). KensaiApp already checks:
+   `core/tools/chain_board.py` lists such a walk as `gone`, by `walk_stop.launch_state`, and the
+   panel shows what that board prints. The owner ruled that ka-desk shows a dead walk the same way,
+   through the server (`products/ka-desk/docs/fdr_open_issues.md` § 2.4). Waits: R-52.
+
+## Not checked
+
+No tool was called. Every item above is read off the server's own description and its reading
+modules, not off a live call.
+
+## Not repaired here
+
+Two owners, and neither is this project.
+
+- **The server** is built in KensaiApp's development instance, where the shared core lives. This
+  project cannot change it (`products/ka-desk/docs/PRD.md` § Gates & External Dependencies). Items 1
+  to 9 are its work.
+- **The PRD's gate** is the CPO's. It is stale on starting and stopping a walk, and it lacks items 8
+  and 9. A revision of the PRD would bring it in line.
