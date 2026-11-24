@@ -54,7 +54,7 @@ you rarely need a terminal to run KensaiApp (`trail/finish_line/cycle-1.md` § 1
   number is what done turns on (`trail/finish_line/self_answer-1.md` § 2.2).
 - **If overridden:** only the number, the window or the unit of a time changes, or the bar becomes
   your own judgement of the notes. The terminus stays the same.
-- **Confirm or override:**
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.2 Whether all of the PRD's bars must hold for done
 *Re-opened from `trail/finish_line/cycle-2.md` § 2.3.*
@@ -80,7 +80,7 @@ you rarely need a terminal to run KensaiApp (`trail/finish_line/cycle-1.md` § 1
 - **If overridden:** keeping every bar makes done need no terminal at all for a journey, on top of
   "rarely" for everything else. Taking every bar out makes done the terminal bar alone, and the PRD's
   bars become a measure of each release rather than a part of done.
-- **Confirm or override:**
+- **Confirm or override:** confirm, the stand-in's version (owner's answer)
 
 ### 2.3 How "it is never finished" is read
 *Re-opened from `trail/finish_line/cycle-2.md` § 2.5.*
@@ -103,4 +103,4 @@ you rarely need a terminal to run KensaiApp (`trail/finish_line/cycle-1.md` § 1
 - **If overridden:** if you mean the project never closes, the finish line becomes a standing bar
   that is checked and kept rather than reached. The terminus sentence would then say so, and the
   upkeep part goes.
-- **Confirm or override:**
+- **Confirm or override:** override: the finish line is the PRD as it stands. ka-desk is done when every bar in the PRD's § Success Metrics passes. Each new part, such as a new screen, is added to the PRD first, and the finish line is then updated to match. "Rarely need a terminal" stays as the reason for ka-desk and the direction it grows in, not as the test for done. This replaces the four-week count (cycle-2 § 2.2 and this file's § 2.1), the partial bar set (cycle-2 § 2.3 and this file's § 2.2), the reading that done reaches past the PRD (cycle-2 § 2.1), and the list of what counts as a terminal (cycle-2 § 2.4). (owner's answer)
