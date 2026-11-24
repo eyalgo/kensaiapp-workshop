@@ -149,3 +149,86 @@ def test_a_folder_with_no_module_fails(end_to_end_walk_of: Callable, tmp_path: P
     (tmp_path / "tests" / "e2e").mkdir(parents=True)
     with pytest.raises(AssertionError):
         findings(end_to_end_walk_of(tmp_path).modules())
+
+
+@pytest.mark.parametrize("marker", ["flaky(reruns=2)", "repeat(3)"])
+@pytest.mark.parametrize("placement", ["test", "class", "module"])
+def test_a_planted_rerun_or_repeat_marker_fails_on_a_test_a_class_and_a_module(
+    end_to_end_walk_of: Callable, tmp_path: Path, marker: str, placement: str
+) -> None:
+    sources = {
+        "test": f"import pytest\n\n@pytest.mark.{marker}\ndef test_x():\n    pass\n",
+        "class": f"import pytest\n\n@pytest.mark.{marker}\nclass TestX:\n    pass\n",
+        "module": f"import pytest\n\npytestmark = pytest.mark.{marker}\n",
+    }
+    assert planted(end_to_end_walk_of, tmp_path, sources[placement])
+
+
+@pytest.mark.parametrize("plugin", ["pytest_rerunfailures", "pytest_repeat"])
+def test_a_planted_pytest_plugins_naming_a_rerun_or_repeat_plugin_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path, plugin: str
+) -> None:
+    assert planted(end_to_end_walk_of, tmp_path, f'pytest_plugins = ["{plugin}"]\n')
+
+
+@pytest.mark.parametrize(
+    "argument",
+    [
+        pytest.param('["-p", "rerunfailures"]', id="a-list"),
+        pytest.param('"-p repeat"', id="one-string-with-a-space"),
+        pytest.param('"-prerunfailures"', id="one-string-joined"),
+        pytest.param('run("-p", "pytest_repeat")', id="call-arguments"),
+        pytest.param('("-p", "pytest-rerunfailures")', id="a-tuple"),
+    ],
+)
+def test_a_planted_dash_p_argument_naming_either_plugin_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path, argument: str
+) -> None:
+    assert planted(end_to_end_walk_of, tmp_path, f"ARGUMENTS = {argument}\n")
+
+
+def test_a_planted_reruns_argument_fails(end_to_end_walk_of: Callable, tmp_path: Path) -> None:
+    assert planted(end_to_end_walk_of, tmp_path, 'ARGUMENT = "--reruns=2"\n')
+
+
+@pytest.mark.parametrize("arguments", ['["--count", "3"]', '"--count=3"'])
+def test_a_planted_count_argument_fails(
+    end_to_end_walk_of: Callable, tmp_path: Path, arguments: str
+) -> None:
+    assert planted(end_to_end_walk_of, tmp_path, f"ARGUMENTS = {arguments}\n")
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "pytest-rerunfailures",
+        "pytest_rerunfailures",
+        "rerunfailures",
+        "pytest-repeat",
+        "pytest_repeat",
+        "repeat",
+    ],
+)
+def test_a_plugin_is_named_by_its_distribution_import_or_entry_point_name(
+    end_to_end_walk_of: Callable, tmp_path: Path, name: str
+) -> None:
+    assert planted(end_to_end_walk_of, tmp_path, f'pytest_plugins = ["{name}"]\n')
+
+
+def test_itertools_repeat_is_no_finding(end_to_end_walk_of: Callable, tmp_path: Path) -> None:
+    source = "import itertools\n\nTHREE = list(itertools.repeat(1, 3))\n"
+    assert planted(end_to_end_walk_of, tmp_path, source) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param('pytest_plugins = ["tests.e2e.releases"]\n', id="a-harness-plugin"),
+        pytest.param('ARGUMENTS = ["-p", "no:cacheprovider"]\n', id="another-plugin-option"),
+        pytest.param('ARGUMENT = "-v"\n', id="verbose"),
+    ],
+)
+def test_an_unrelated_plugin_or_option_is_no_finding(
+    end_to_end_walk_of: Callable, tmp_path: Path, source: str
+) -> None:
+    assert planted(end_to_end_walk_of, tmp_path, source) == []
