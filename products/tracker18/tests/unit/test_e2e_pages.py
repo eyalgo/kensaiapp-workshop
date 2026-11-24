@@ -18,6 +18,7 @@ import pytest
 
 from tests.e2e.pages import (
     BARE_PAGE_SCRIPT,
+    FILL_SCRIPT,
     LOADS_PROBE,
     NAMED_RESOURCES_SCRIPT,
     PROBE,
@@ -285,3 +286,10 @@ def test_the_start_press_script_reads_a_strict_true():
     assert START_PRESS_SCRIPT.rstrip().rstrip(";").endswith("=== true")
     assert ".click(" not in START_PRESS_SCRIPT
     assert "dispatchEvent" not in START_PRESS_SCRIPT
+
+
+def test_the_fill_script_has_the_field_read_its_validity_again_after_the_value_is_set():
+    """WebKit keeps an emptied date field invalid for its form until its validity is set again."""
+    value_set = FILL_SCRIPT.index("descriptor.set.call(element, arguments[1]);")
+    validity_set = FILL_SCRIPT.index("element.setCustomValidity('');")
+    assert value_set < validity_set < FILL_SCRIPT.index("dispatchEvent(new Event('input'")
