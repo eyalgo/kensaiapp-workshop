@@ -7,7 +7,9 @@ QC-76 (a leg fails where it would otherwise build or pull an image), QC-82 (a le
 for what the machine lacks) and QC-88 (the run reaches one container runtime through one socket)
 are the rules: an unreadable socket setting fails before any request, every unexpected error
 reaches the caller unchanged, a release is recorded once the browser has started, and the session,
-the container and the way across close however the body ends.
+the container and the way across close however the body ends. Each leg starts through the start
+press: a browser whose first press misses is launched again, in the same container, and the count
+of launches is recorded with its release.
 """
 
 from __future__ import annotations
@@ -17,7 +19,7 @@ import json
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
-from unittest.mock import create_autospec
+from unittest.mock import call, create_autospec
 
 import pytest
 
@@ -29,6 +31,7 @@ from tests.e2e.failures import (
     NoRuntime,
     NotATrackerAddress,
     NotOnPage,
+    StartPressMissed,
     UnreadableDockerHost,
     WaitedPastBound,
     WebKitNotInstalled,
@@ -45,6 +48,7 @@ from tests.e2e.legs import (
 from tests.e2e.pages import BrowserSession, PageReport
 from tests.e2e.releases import ReleaseLines
 from tests.e2e.runtime import Answer, Engine
+from tests.e2e.starting import LAUNCH_LIMIT
 from tests.e2e.targets import css
 from tests.e2e.tracker_ports import TrackerPorts
 from tests.e2e.waiting import WAIT_BOUND_SECONDS, Clock
@@ -97,6 +101,7 @@ def drivers_starting(session: Session) -> Drivers:
 def session_of(release: str = RELEASE) -> Session:
     session = create_autospec(Session, spec_set=True, instance=True)
     session.release.return_value = release
+    session.start_press_reached.return_value = True
     return session
 
 
@@ -199,9 +204,11 @@ def test_the_engine_is_opened_at_the_socket_the_setting_names() -> None:
 def test_no_runtime_from_ping_propagates_unchanged() -> None:
     engine = engine_with()
     engine.ping.side_effect = NoRuntime(DOCKER_HOST, True)
-    with pytest.raises(NoRuntime) as raised, driven(engine=engine):
+    drivers = drivers_starting(session_of())
+    with pytest.raises(NoRuntime) as raised, driven(engine=engine, drivers=drivers):
         pass
     assert raised.value is engine.ping.side_effect
+    drivers.remote.assert_not_called()
 
 
 def test_a_listing_without_the_image_raises_image_not_built_and_remote_is_never_called() -> None:
@@ -253,7 +260,7 @@ def test_webkit_starts_through_its_adapter_and_never_the_engine_or_remote() -> N
     with drive_webkit(webkit=webkit, releases=releases, **hands()):
         pass
     webkit.start.assert_called_once_with()
-    releases.record.assert_called_once_with("WebKit", "27.2 (playwright 1.65.2)")
+    releases.record.assert_called_once_with("WebKit", "27.2 (playwright 1.65.2)", 1)
 
 
 def test_a_webkit_leg_whose_start_raises_not_installed_propagates_and_records_nothing() -> None:
@@ -294,13 +301,13 @@ def test_the_webkit_leg_opens_the_trackers_loopback_address_through_its_session(
     session.open.assert_called_once_with(f"http://127.0.0.1:{TRACKER_PORT}/")
 
 
-def test_the_release_is_recorded_once_before_the_yield_and_not_at_all_when_the_start_fails() -> (
+def test_the_release_is_recorded_once_before_the_yield_with_its_count_and_not_at_all_when_the_start_fails() -> (
     None
 ):
     releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
-    with driven(releases=releases):
-        releases.record.assert_called_once_with("Chrome", RELEASE)
-    releases.record.assert_called_once_with("Chrome", RELEASE)
+    with driven(releases=releases, clock=clock_past_the_bound()):
+        releases.record.assert_called_once_with("Chrome", RELEASE, 1)
+    releases.record.assert_called_once_with("Chrome", RELEASE, 1)
 
     not_started = create_autospec(ReleaseLines, spec_set=True, instance=True)
     drivers = create_autospec(Drivers, spec_set=True, instance=True)
@@ -308,6 +315,74 @@ def test_the_release_is_recorded_once_before_the_yield_and_not_at_all_when_the_s
     with pytest.raises(BrowserDidNotStart), driven(drivers=drivers, releases=not_started):
         pass
     not_started.record.assert_not_called()
+
+
+def missing_session() -> Session:
+    session = session_of()
+    session.start_press_reached.return_value = False
+    return session
+
+
+def test_a_container_leg_whose_first_press_misses_asks_the_drivers_again_in_the_same_container() -> (
+    None
+):
+    engine = engine_with()
+    opened = way_across_giving()
+    drivers = create_autospec(Drivers, spec_set=True, instance=True)
+    drivers.remote.side_effect = [missing_session(), session_of()]
+    with driven(engine=engine, drivers=drivers, opened=opened, clock=clock_past_the_bound()):
+        pass
+    expected = call(
+        browser="Chrome", driver_address=("127.0.0.1", PUBLISHED_PORT), proxy_port=PROXY_PORT
+    )
+    assert drivers.remote.call_args_list == [expected, expected]
+    opened.assert_called_once()
+    paths = [(c.args[0], c.args[1]) for c in engine.request.call_args_list]
+    assert paths.count(("GET", "/images/json")) == 1
+    assert paths.count(("POST", "/containers/create")) == 1
+
+
+def test_a_container_leg_removes_its_container_and_closes_every_session_when_every_launch_misses() -> (
+    None
+):
+    engine = engine_with()
+    sessions = [missing_session() for _ in range(LAUNCH_LIMIT)]
+    drivers = create_autospec(Drivers, spec_set=True, instance=True)
+    drivers.remote.side_effect = sessions
+    releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
+    with (
+        pytest.raises(StartPressMissed),
+        driven(engine=engine, drivers=drivers, releases=releases, clock=clock_past_the_bound()),
+    ):
+        pass
+    for session in sessions:
+        session.close.assert_called_once_with()
+    assert deleted(engine)
+    releases.record.assert_not_called()
+
+
+def test_a_container_leg_records_its_release_with_two_launches_after_one_miss() -> None:
+    drivers = create_autospec(Drivers, spec_set=True, instance=True)
+    drivers.remote.side_effect = [missing_session(), session_of()]
+    releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
+    with driven(drivers=drivers, releases=releases, clock=clock_past_the_bound()):
+        pass
+    releases.record.assert_called_once_with("Chrome", RELEASE, 2)
+
+
+def test_a_webkit_leg_whose_first_press_misses_starts_the_adapter_again_and_closes_the_first_session() -> (
+    None
+):
+    first, second = missing_session(), session_of("27.2 (playwright 1.65.2)")
+    webkit = create_autospec(WebKit, spec_set=True, instance=True)
+    webkit.start.side_effect = [first, second]
+    releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
+    hands_over = {**hands(), "clock": clock_past_the_bound()}
+    with drive_webkit(webkit=webkit, releases=releases, **hands_over):
+        pass
+    assert webkit.start.call_count == 2
+    first.close.assert_called_once_with()
+    releases.record.assert_called_once_with("WebKit", "27.2 (playwright 1.65.2)", 2)
 
 
 def test_a_failing_body_still_closes_the_session_and_removes_the_container() -> None:
@@ -345,7 +420,9 @@ def test_a_container_leg_starts_in_its_steps_order_and_closes_in_the_reverse() -
     drivers = drivers_starting(session)
     drivers.remote.side_effect = lambda **options: steps.append("remote") or session
     releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
-    releases.record.side_effect = lambda browser, version: steps.append("release recorded")
+    releases.record.side_effect = lambda browser, version, launches: steps.append(
+        "release recorded"
+    )
 
     with driven(engine=engine, drivers=drivers, releases=releases, opened=opened):
         steps.append("body")
