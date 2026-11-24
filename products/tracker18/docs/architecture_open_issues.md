@@ -27,7 +27,31 @@ None.
 
 ## 2. Choices to confirm — the Principal Architect drafted a best-effort answer; confirm or override
 
-None.
+### 2.1 QC-82 says a press that "does not reach the page" fails the leg, and the measured fault reaches the page and misses the button
+> Raised by the `companion-self-answer` skill on 2026-11-24, and written by no `product-architecture`
+> run. It came out of reading QC-82 and § 9 of `nfdr.md` side by side while answering item 3.1 of
+> `products/tracker18/docs/CONTENT_open_issues.md`. It is a proposed change and not a drafted
+> decision, and it sits here because a change to the NFDR reaches it only through this file. The
+> run's reasoning is in `products/tracker18/docs/trail/content/self_answer-5.md`.
+
+- **Lands in:** `nfdr.md` QC-82, in the sentence "A browser whose pointer press does not reach the
+  page has not started either", and in the review note that restates QC-82 with the same words
+  ("Item 3.1, the missed presses").
+- **Drafted into the records:** Nothing. This item proposes a change and no record carries it. The
+  proposal is that both places say a press that does not reach its button, in place of one that does
+  not reach the page.
+- **Rationale:** § 9's *pointer press* bullet records the measured fault: a press sent at (60, 60)
+  "reached the page at about (-1141, 1159), on the `html` element", measured on 2026-11-23. So in the
+  fault the press reaches the page and misses the button. QC-82's next sentences say the harness
+  "presses one button on a bare page" and that the leg fails "when that press misses". A reader who
+  takes only the first sentence could build a check that the press reached the page, and that check
+  passes in the measured fault, so the leg would pass where QC-82 wants it to fail. The harness's own
+  check is the right one: `_press_reaches` in `tests/e2e/starting.py` says whether the button
+  received the press. The code is not at fault. The sentence is.
+- **If overridden:** QC-82 and its review note keep their words, and the wording stays looser than
+  § 9's measurement. The verbal language does not move either way, because `CONTENT.md` says "the
+  button it was aimed at" on the answer to item 3.1 of its own companion.
+- **Confirm or override:** <the owner fills this in>
 
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
