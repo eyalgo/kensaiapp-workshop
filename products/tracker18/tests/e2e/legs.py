@@ -5,6 +5,12 @@ seams, QC-76 has a leg fail where it would otherwise build or pull an image, QC-
 skipped for what the machine lacks, QC-86 has a browser open the tracker at its own loopback
 address, and QC-88 has the run reach one container runtime through one socket.
 
+Every leg starts through the start press (`starting.start_pressed`): the browser holds a bare page
+and its first pointer press is aimed at the page's one button, and a browser whose press misses is
+launched again, up to the one fixed limit, and fails once, naming the fault, when every launch
+misses. A container leg launches again in the container it already has, so a relaunch reaches
+neither the runtime nor the image. The release line of a leg carries the launches it took.
+
 Chrome and Firefox each run in a container the harness starts from an image already built;
 WebKit runs as a headless process the Playwright library starts from the build it already holds
 on the machine, on every machine alike, and never touches the runtime, an image, a container or
@@ -31,6 +37,7 @@ from tests.e2e.matching import contains_text, has_text
 from tests.e2e.pages import BrowserSession, PageLoads, page_opened
 from tests.e2e.releases import ReleaseLines
 from tests.e2e.runtime import Engine, socket_path
+from tests.e2e.starting import Started, start_pressed
 from tests.e2e.targets import Target
 from tests.e2e.tracker_ports import TrackerPorts, split_address
 from tests.e2e.waiting import Clock, wait_until
@@ -307,17 +314,18 @@ class DrivenBrowser:
 
 @contextmanager
 def _driving(
-    session: BrowserSession,
+    started: Started,
     releases: ReleaseLines,
     leg: Leg,
     tracker_port: int,
     tracker_ports: TrackerPorts,
     clock: Clock,
 ) -> Iterator[DrivenBrowser]:
-    """Record the leg's release once its session is up, yield it, and close the session."""
+    """Record the leg's release once its start press has reached, yield it, close the session."""
+    session = started.session
     try:
         release = session.release()
-        releases.record(leg.name, release)
+        releases.record(leg.name, release, started.launches)
         yield DrivenBrowser(
             session,
             tracker_port=tracker_port,
@@ -362,10 +370,14 @@ def drive_in_container(
             browser=leg.name,
         ) as container,
     ):
-        session = drivers.remote(
-            browser=leg.name, driver_address=container.driver_address, proxy_port=proxy_port
+        started = start_pressed(
+            lambda: drivers.remote(
+                browser=leg.name, driver_address=container.driver_address, proxy_port=proxy_port
+            ),
+            browser=leg.name,
+            clock=clock,
         )
-        with _driving(session, releases, leg, tracker_port, tracker_ports, clock) as browser:
+        with _driving(started, releases, leg, tracker_port, tracker_ports, clock) as browser:
             yield browser
 
 
@@ -378,7 +390,7 @@ def drive_webkit(
     tracker_ports: TrackerPorts,
     clock: Clock,
 ) -> Iterator[DrivenBrowser]:
-    """Start WebKit through its adapter, once; the runtime and the drivers are never touched."""
-    session = webkit.start()
-    with _driving(session, releases, WEBKIT, tracker_port, tracker_ports, clock) as browser:
+    """Start WebKit through its adapter and the start press; the runtime and drivers are untouched."""
+    started = start_pressed(webkit.start, browser=WEBKIT_BROWSER, clock=clock)
+    with _driving(started, releases, WEBKIT, tracker_port, tracker_ports, clock) as browser:
         yield browser
