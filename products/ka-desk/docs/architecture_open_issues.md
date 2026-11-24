@@ -34,7 +34,7 @@ are here because the constraint set cannot be finished without the answer.
   still goes, the move is offered again, and one press more starts a second run. Either R-13 lets the
   mark be kept, or R-44 holds only while ka-desk stays open, or the journey server is asked to say that
   a run for the move is still going. The answer is an FDR change, by the Principal PM.
-- **Answer:**
+- **Answer:** C. The journey server says whether a run for that move is still going, so ka-desk keeps no memory of its own. The FDR change is raised in `products/ka-desk/docs/fdr_open_issues.md` § 3.1. (owner's answer)
 
 ### 1.2 What does ka-desk do when its settings file is there but cannot be read?
 - **Lands in:** `nfdr.md` QC-29 and QC-36
@@ -43,7 +43,7 @@ are here because the constraint set cannot be finished without the answer.
   as first use would overwrite the owner's list of instances on the next save; refusing to start would
   leave the owner with no app. QC-36 already writes the failure to standard error. What the screen
   does is an FDR rule, by the Principal PM.
-- **Answer:**
+- **Answer:** C. Start as on first use, set the unreadable file aside untouched, and say on the screen that the saved list could not be read and where the old file is. The FDR change is raised in `products/ka-desk/docs/fdr_open_issues.md` § 3.2. (owner's answer)
 
 ## 2. Choices to confirm — the Principal Architect drafted a best-effort answer; confirm or override
 
@@ -57,7 +57,7 @@ are here because the constraint set cannot be finished without the answer.
   they are fair to what you weighed.
 - **If overridden:** ADR-0001 is revised, and with it ADR-0004 to ADR-0009, which all assume two
   halves in a window; most of § 1 and § 3 of `nfdr.md` move with them.
-- **Confirm or override:**
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.2 ka-desk reaches KensaiApp only as a client of the journey server, over its stdio transport
 - **Lands in:** `adr/0002-reach-kensaiapp-only-as-a-client-of-the-journey-server.md`; `nfdr.md` QC-1,
@@ -68,7 +68,7 @@ are here because the constraint set cannot be finished without the answer.
 - **Rationale:** your ruling of 2026-11-20 ("I liked the MCP idea"; "the MCP will replace needs 2-4"),
   the FDR's PD-1 to PD-3, and the server's own description, which offers the stdio transport only.
 - **If overridden:** every entry this item lists moves, and ADR-0003 and ADR-0005 are revised.
-- **Confirm or override:**
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.3 One journey server for the whole run, from the shared core the start command names
 - **Lands in:** `adr/0003-run-one-journey-server-from-the-core-the-start-command-names.md`;
@@ -83,7 +83,7 @@ are here because the constraint set cannot be finished without the answer.
 - **If overridden:** with one server per instance, each from its own core, ka-desk must read each
   instance's files to find its core; ADR-0003 is revised, QC-27 allows several processes, and QC-38
   changes.
-- **Confirm or override:**
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.4 The Rust core holds every rule; the web surface only draws and sends presses
 - **Lands in:** `adr/0004-keep-every-rule-in-the-core-and-let-the-surface-only-draw.md`;
@@ -95,7 +95,7 @@ are here because the constraint set cannot be finished without the answer.
   from a journey file could do to asking for the moves the server lists.
 - **If overridden:** the surface holds rules, QC-2 goes, the page's commands widen, and the FDR's rules
   are tested in TypeScript.
-- **Confirm or override:**
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.5 ka-desk follows the journey by asking the server again on a short fixed interval
 - **Lands in:** `adr/0005-follow-the-journey-by-asking-the-server-again-on-a-short-interval.md`;
@@ -107,7 +107,7 @@ are here because the constraint set cannot be finished without the answer.
   files would make ka-desk hold where they live, which PD-1 forbids.
 - **If overridden:** with file watching, ADR-0005 is revised and ka-desk gains a rule about the
   journey's layout, an exception to PD-1 that the FDR would have to state.
-- **Confirm or override:**
+- **Confirm or override:** confirm — what I need is to see the journey move live, within 2 seconds; how ka-desk notices the change is the architect's call (owner's answer)
 
 ### 2.6 The scene and its motion are drawn as page elements with CSS, not in a WebGL canvas
 - **Lands in:** `adr/0006-draw-the-scene-and-its-motion-in-the-page-with-css.md`;
@@ -119,7 +119,7 @@ are here because the constraint set cannot be finished without the answer.
   technique only; how the screen looks stays the approved look's.
 - **If overridden:** with a WebGL scene, ADR-0006 is revised, QC-4 goes, and the words and controls
   need a separate accessible layer over the canvas.
-- **Confirm or override:**
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.7 The web surface is TypeScript, with no component framework
 - **Lands in:** `adr/0007-write-the-surface-in-typescript-with-no-component-framework.md`;
@@ -130,7 +130,7 @@ are here because the constraint set cannot be finished without the answer.
   rather than be redrawn. A framework would add a runtime and decide when elements are replaced;
   Svelte's files sit outside the packet's gates.
 - **If overridden:** name the framework; ADR-0007 is revised and QC-4 allows it.
-- **Confirm or override:**
+- **Confirm or override:** confirm — the architect's call (owner's answer)
 
 ### 2.8 The code is two Rust crates and one web package
 - **Lands in:** `adr/0008-split-the-code-into-two-rust-crates-and-one-web-package.md`;
@@ -140,7 +140,7 @@ are here because the constraint set cannot be finished without the answer.
 - **Rationale:** the house's four layers in the Rust packet's form, so that the rule "the core reaches
   no machine" is held by the build and not only by review.
 - **If overridden:** the import graph in § 1.2 is redrawn to the split you name.
-- **Confirm or override:**
+- **Confirm or override:** confirm — the architect's call (owner's answer)
 
 ### 2.9 End-to-end tests and Behave reach the real core through a bridge built only for tests
 - **Lands in:** `adr/0009-reach-the-real-core-in-tests-through-a-bridge-built-only-for-tests.md`;
@@ -153,7 +153,7 @@ are here because the constraint set cannot be finished without the answer.
   itself opening is checked by your use at release.
 - **If overridden:** with a WebDriver server embedded in the app, ADR-0009 is revised, the Behave way
   in goes back to unpicked until a way in for it exists, and QC-28 changes to cover that server.
-- **Confirm or override:**
+- **Confirm or override:** confirm — the architect's call (owner's answer)
 
 ### 2.10 A critical dependency advisory is fixed before the next release, with no window in days
 - **Lands in:** `architecture_decisions.md` D-8; `nfdr.md` QC-23
@@ -164,7 +164,7 @@ are here because the constraint set cannot be finished without the answer.
   moment that matters.
 - **If overridden:** name the window in days; QC-23 gains it and a named review gate for who watches
   the advisory feed between releases.
-- **Confirm or override:**
+- **Confirm or override:** override: the security step on every change screens the dependencies. A critical advisory is fixed, or, where ka-desk does not reach it, recorded as an exception with the security step's stated default deadline and a row in the upkeep register, so each exception is scheduled. The NFDR names no deadline of its own. (owner's answer)
 
 ### 2.11 § 3's identity half does not apply
 - **Lands in:** `nfdr.md` § 3
@@ -172,7 +172,7 @@ are here because the constraint set cannot be finished without the answer.
   access (`fdr.md` PD-4, PD-6, OOS-6, OOS-8; PRD § Out of Scope). A release build listens on no port
   (QC-28), so no one but the person at the computer reaches ka-desk. The privilege half still binds,
   as QC-26 to QC-28.
-- **Confirm or override:**
+- **Confirm or override:** confirm — the architect's call (owner's answer)
 
 ## 3. Raised from downstream — an item from a seat that did not write these records
 
