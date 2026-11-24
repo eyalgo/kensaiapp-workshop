@@ -36,7 +36,7 @@ None. Every gap the run found has a drafted answer below.
 - **If overridden:** only R-32, D-9 and the example row "A walk is gone and a document's open questions
   wait" change. If gone walks should come first, R-32 starts with them, and the first example row
   still holds, because it has no gone walk in it.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (owner's answer)
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 
