@@ -50,7 +50,7 @@ None.
   them as running. The journey server does not give this today, so it joins the gaps in
   `docs/findings/2026-11-24_the-journey-server-does-not-give-what-ka-desk-needs.md`.
 - **If a document has to be written:** none. The change is to `fdr.md`, by `product-fdr`.
-- **Answer:** <the owner fills this in>
+- **Answer:** confirm — option C: the journey server says whether a run for that move is still going, so ka-desk keeps no memory of its own. (owner's answer)
 
 ### 3.2 What ka-desk does when its settings file is there but cannot be read
 - **Raised by:** Principal Architect, authoring the architecture records, through the owner's answer on
@@ -64,4 +64,4 @@ None.
   setting it aside, and say on the screen that the saved list could not be read and where the old file
   is. So nothing the owner saved is overwritten, and the app still opens.
 - **If a document has to be written:** none. The change is to `fdr.md`, by `product-fdr`.
-- **Answer:** <the owner fills this in>
+- **Answer:** confirm — option C: start as on first use, set the unreadable file aside untouched, and say on the screen that the saved list could not be read and where the old file is. (owner's answer)
