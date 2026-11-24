@@ -32,7 +32,7 @@ says it cannot be shown yet. It never shows the words for an empty part (`fdr.md
 
 **Basis:** not derivable. The PRD says such parts "are not offered" (PRD § Gates & External
 Dependencies) and that an empty part says so (PRD § Core Features, *The project view*). It does not say
-what a part looks like when ka-desk cannot know what is in it. Confirmed through `fdr_open_issues.md`
+what a part looks like when ka-desk cannot know what is in it. Confirmed by the owner, `trail/fdr/cycle-1.md`
 § 2.1.
 
 ## D-4 — Several waiting items are ordered by kind, then by age
@@ -41,7 +41,7 @@ what a part looks like when ka-desk cannot know what is in it. Confirmed through
 documents. Within one kind, the oldest comes first (`fdr.md` R-32).
 
 **Basis:** not derivable. The PRD names the three kinds and puts what waits first, but does not order
-them against each other. Confirmed through `fdr_open_issues.md` § 2.2.
+them against each other. Confirmed by the owner, `trail/fdr/cycle-1.md` § 2.2.
 
 ## D-5 — The owner can clear a started move's mark
 
@@ -50,7 +50,11 @@ Clearing it offers the move again, if the journey server says the journey can ta
 
 **Basis:** not derivable. The PRD says a started move is not offered again until the disk shows it, and
 that the server cannot report that a run failed (PRD § UX Notes, *A move was asked for*). It does not
-say how a move whose run died is ever offered again. Confirmed through `fdr_open_issues.md` § 2.3.
+say how a move whose run died is ever offered again.
+
+**Overridden:** the owner did not take this decision. A started move stays marked until the disk shows
+it done, and a move whose run died is made again outside ka-desk (`trail/fdr/cycle-1.md` § 2.3).
+R-46 is withdrawn, and `fdr.md` OOS-11 states what holds instead.
 
 ## D-6 — A walk with no change on disk for 30 minutes may have stopped
 
@@ -59,7 +63,11 @@ change, the screen says the run may have stopped (`fdr.md` R-52).
 
 **Basis:** not derivable. The PRD says the screen does not keep claiming a run it cannot confirm (PRD
 § UX Notes, *A walk reads as running but nothing is running*), but names no signal and no time. The 30
-minutes is the Principal PM's proposal. Confirmed through `fdr_open_issues.md` § 2.4.
+minutes is the Principal PM's proposal.
+
+**Overridden:** the owner did not take this decision. A walk shows as gone when KensaiApp's own check
+finds none of its launches alive, and no timer is used (`trail/fdr/cycle-1.md` § 2.4). `fdr.md` R-52
+states the owner's answer, and traces to it directly.
 
 ## D-7 — A waiting choice is made by its move, and a waiting document is answered in its file
 
@@ -69,8 +77,8 @@ ka-desk (`fdr.md` R-33, OOS-9).
 
 **Basis:** not derivable for the choice. The PRD lets the owner answer a stopped step's question in the
 app (PRD § Core Features, *Answering in the app*), and shows a waiting document's path (§ *What waits on
-the owner*). It does not say how the owner acts on a waiting choice. Confirmed through
-`fdr_open_issues.md` § 2.5.
+the owner*). It does not say how the owner acts on a waiting choice. Confirmed by the owner,
+`trail/fdr/cycle-1.md` § 2.5.
 
 ## D-8 — The switcher's project list comes from the journey server
 
@@ -80,4 +88,15 @@ gives that list, the switcher shows each instance with a note that its projects 
 
 **Basis:** not derivable. The PRD makes the server the one way in (PRD § Assumptions), but its gate does
 not name a project list, and the server gives none (its description of its tools, checked 2026-11-24).
-Confirmed through `fdr_open_issues.md` § 2.6.
+Confirmed by the owner, `trail/fdr/cycle-1.md` § 2.6.
+
+## D-9 — A gone walk comes after stopped questions and before choices
+
+**Decision:** among the items waiting on the owner, a walk shown as gone comes after the steps that
+stopped with a question and before the choices only the owner makes (`fdr.md` R-32).
+
+**Basis:** not derivable. The owner made a gone walk a kind of item that waits on the owner
+(`trail/fdr/cycle-1.md` § 2.4) but did not say where it comes in the order D-4 sets. D-4 puts first
+what holds running work still. A stopped question and a gone walk both hold the open station's work
+still, and a stopped question is put first because answering it in the app moves the walk on at
+once. Confirmed through `fdr_open_issues.md` § 2.1.

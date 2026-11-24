@@ -2,8 +2,8 @@
 
 **Status:** Draft
 **Owner:** Principal PM
-**Version:** 1 — first statement of what the project view shows and in what order, what waits on the owner, answering in the app, journey moves, the project switcher, the failure and first-use states, motion, and keyboard use.
-**Inputs read:** PRD Settled · Finish line declared, no companion · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`brief.md`) Proposed · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`material/`) no status line
+**Version:** 2 — a started move stays marked until the disk shows it done, with no way to clear it; a walk that reads as running shows as gone, and waits on the owner, when KensaiApp's own check finds none of its launches alive, in place of a 30-minute timer.
+**Inputs read:** PRD Settled · Finish line declared, no companion · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`brief.md`) Proposed · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`material/`) no status line · fdr_decisions.md no status line · `trail/fdr/cycle-1.md` no status line
 
 > The FDR is the product's **behavioural contract**: what the product does, and the product decisions
 > every change after it is built against. It is written once per product from the PRD, the project's
@@ -92,12 +92,12 @@ manager seat that picks seeds and opens stations).
 
 ### What waits on the owner
 
-- **R-27:** Three kinds of item count as waiting on the owner: a step that stopped with a question; a move that ended in a choice only the owner makes; and a definition document of the project whose open-questions file waits on the owner. *(traces to: PRD § Core Features, What waits on the owner)*
+- **R-27:** Four kinds of item count as waiting on the owner: a step that stopped with a question; a walk shown as gone by R-52; a move that ended in a choice only the owner makes; and a definition document of the project whose open-questions file waits on the owner. *(traces to: PRD § Core Features, What waits on the owner; `trail/fdr/cycle-1.md` § 2.4)*
 - **R-28:** A definition document counts as waiting only while its open-questions file exists beside it and holds at least one item with no answer yet. *(traces to: PRD § Core Features, What waits on the owner)*
 - **R-29:** A waiting definition document must show which document it is, how many items wait, and the path of its open-questions file. *(traces to: PRD § Core Features, What waits on the owner)*
 - **R-30:** A waiting definition document must leave the list when its items are all answered or its open-questions file is gone. *(traces to: PRD § Core Features, What waits on the owner)*
 - **R-31:** When anything waits, opening the project must show the waiting item as the most prominent thing on the screen, with no scrolling and no click. *(traces to: PRD § Success Metrics, What waits is first)*
-- **R-32:** When several items wait, they must be ordered by kind: stopped questions first, then choices, then definition documents. Within a kind, the oldest comes first. *(traces to: fdr_decisions.md D-4)*
+- **R-32:** When several items wait, they must be ordered by kind: stopped questions first, then gone walks, then choices, then definition documents. Within a kind, the oldest comes first. *(traces to: fdr_decisions.md D-4; fdr_decisions.md D-9)*
 - **R-33:** A waiting choice must be shown with the move that makes it, where the journey server offers that move. A waiting definition document is answered in its file, outside ka-desk. *(traces to: fdr_decisions.md D-7)*
 
 ### Answering a stopped question in the app
@@ -117,7 +117,6 @@ manager seat that picks seeds and opens stations).
 - **R-43:** A started move must show as done only when the journey read from the disk shows it done. *(traces to: PRD § Success Metrics, Never ahead of the disk)*
 - **R-44:** While a started move is not yet shown done on disk, the same move must not be offered again, so one press cannot start two runs. *(traces to: PRD § UX Notes, The states the owner lands in, A move was asked for)*
 - **R-45:** While a started move is not yet shown done on disk, the screen must show how long ago it was asked for. *(traces to: PRD § UX Notes, The states the owner lands in, A move was asked for)*
-- **R-46:** The owner must be able to clear a started move's mark. Clearing it offers the move again, if the journey server says the journey can take it. *(traces to: fdr_decisions.md D-5)*
 - **R-47:** When the journey server refuses a move, the screen must say so, give the reason the server gave, and show the journey unchanged. *(traces to: PRD § UX Notes, The states the owner lands in, A move was refused)*
 
 ### Live, and true to the disk
@@ -129,7 +128,9 @@ manager seat that picks seeds and opens stations).
 
 - **R-50:** When the journey server cannot be reached, the screen must say so and keep the last reading visible, marked as old. *(traces to: PRD § UX Notes, The states the owner lands in, The journey server cannot be reached)*
 - **R-51:** While the journey server cannot be reached, no move and no answer may be offered. Both return when the server answers again. *(traces to: PRD § UX Notes, The states the owner lands in, The journey server cannot be reached)*
-- **R-52:** A running walk must show how long ago its state on disk last changed. After 30 minutes with no change, the screen must say the run may have stopped, instead of saying it is running. *(traces to: PRD § UX Notes, The states the owner lands in, A walk reads as running but nothing is running; fdr_decisions.md D-6)*
+- **R-52:** A walk that reads as running on disk must show as gone exactly when KensaiApp's own check finds none of the walk's launches alive. *(traces to: PRD § UX Notes, The states the owner lands in, A walk reads as running but nothing is running; `trail/fdr/cycle-1.md` § 2.4)*
+- **R-69:** A walk shown as gone must be listed under what waits on the owner, and must not be shown under what is running now. *(traces to: `trail/fdr/cycle-1.md` § 2.4)*
+- **R-70:** The check R-52 names must come from the journey server. ka-desk never checks a launch itself. *(traces to: `trail/fdr/cycle-1.md` § 2.4; PRD § Assumptions)*
 
 ### Paths, not documents
 
@@ -192,6 +193,7 @@ manager seat that picks seeds and opens stations).
 - **OOS-8:** Use away from the owner's computer: no phone and no remote access. *(traces to: PRD § Out of Scope)*
 - **OOS-9:** Answering a definition document's open questions inside ka-desk — it shows the file's path (R-29, R-33). *(traces to: PRD § Core Features, What waits on the owner; fdr_decisions.md D-7)*
 - **OOS-10:** Any part of the bigger app that the PRD does not yet hold. The finish line is the PRD as it stands, and a new part is added to the PRD first. *(traces to: `system/projects/ka-desk/finish_line.md` § A new part goes into the PRD first, and this file follows)*
+- **OOS-11:** Offering a started move again before the disk shows it done. A move whose run died stays marked as started, and the owner makes it again outside ka-desk. *(traces to: `trail/fdr/cycle-1.md` § 2.3)*
 
 ---
 
@@ -200,13 +202,16 @@ manager seat that picks seeds and opens stations).
 | Input / Scenario | Expected behaviour | Rule |
 |---|---|---|
 | A specs step stops with a question while a walk runs | The question leads the screen, the header reads "1 waiting on you", and the running step is second | R-15, R-26, R-31 |
+| A walk is gone and a document's open questions wait | The gone walk is listed above the document | R-32 |
 | A seed is picked, so "pick a seed" cannot be taken now | No "Ask the PM to pick" is offered, because the journey server does not say the journey can take it | R-41 |
 | The journey server does not yet say whether any move can be taken now | No move is offered at all; the rest of the screen still works | R-41, R-68 |
 | The owner presses "Ask the PM to pick"; the PM's run has not yet written the pick | The screen says the PM was asked and how long ago; the move is not offered again; the seed shows picked only once the disk shows it | R-42, R-43, R-44, R-45 |
+| The PM's run for "Ask the PM to pick" died before writing the pick | The move stays marked as started with the time since it was asked, and is not offered again; ka-desk gives no way to clear the mark | R-44, R-45, OOS-11 |
 | The journey server cannot tell ka-desk the seeds not yet picked | "What comes next" keeps its place and says it cannot be shown yet, not "No seeds" | R-21 |
 | Nothing waits and the server can say so | "Nothing waits on you" keeps the first place | R-20 |
 | The owner types an answer, and meanwhile the question is answered in a terminal | The screen says the question was answered elsewhere and keeps the owner's text | R-38 |
-| A walk reads as running, and its state on disk has not changed for 31 minutes | The screen says the run may have stopped | R-52 |
+| A walk reads as running, and the journey server's check finds none of its launches alive | The walk shows as gone under what waits on you, not under what is running now, and the header reads "1 waiting on you" | R-52, R-69, R-26 |
+| A walk reads as running, and the journey server does not yet give the check of its launches | The walk is shown as running, as the disk reads it; ka-desk does not check the launches itself | R-68, R-70 |
 | The owner presses the control next to a halt report | The report's path is copied; its contents are not shown | R-53, R-54 |
 | A project has 28 seeds not yet picked and 79 trail stations | The first three parts are on screen without scrolling; each seed and trail entry is reachable by name | R-22, R-23 |
 | The pause control is on and a station closes | Nothing moves; the station's change is marked with its word | R-59, R-61 |
@@ -218,10 +223,13 @@ manager seat that picks seeds and opens stations).
 
 - **RN-1:** *(added)* R-10 takes "is an instance" from the journey server: a folder is an instance when the server accepts it as an instance root. *because* ka-desk holds no second copy of the journey's rules (PD-1), so deciding this from the folder itself would be such a copy. *(re: R-10, R-11; source: fdr_decisions.md D-1)*
 - **RN-2:** *(added)* R-26 orders the header's three state words the same way the project view orders its parts. *because* the PRD puts what waits first and what runs second, and the approved look's three screens use exactly these three words. *(re: R-26; source: fdr_decisions.md D-2)*
-- **RN-3:** *(added)* R-21, R-32, R-33, R-46, R-52 and R-6 state behaviour none of the inputs states, and each is a choice the owner confirms in `fdr_open_issues.md`. *(re: those rules; source: fdr_decisions.md D-3 to D-8)*
+- **RN-3:** *(added)* R-21, R-32, R-33 and R-6 state behaviour none of the inputs states. The owner confirmed each (`trail/fdr/cycle-1.md` §§ 2.1, 2.2, 2.5 and 2.6), and on R-33 added that ka-desk focuses on the journey and additions come later, which OOS-10 already holds. Where R-32 places a gone walk is a choice the owner confirms in `fdr_open_issues.md`. *(re: R-6, R-21, R-32, R-33; source: fdr_decisions.md D-3, D-4, D-7, D-8, D-9)*
 - **RN-4:** The PRD's 2-second bound on *Live* is not in R-48. *because* how fast a change appears is a quality a change may alter without changing behaviour, and the brief places it in the NFDR (the brief § *Only the PRD and the finish line are written first*, its table). The NFDR is the Principal Architect's. *(re: R-48; source: PRD § Success Metrics, Live)*
 - **RN-5:** The Rust core, the web surface and the Tauri shell are not product decisions here. *because* they say how ka-desk is built, and the brief places them in the ADR, which is the Principal Architect's. *(re: PD-1 to PD-8; source: the brief § Only the PRD and the finish line are written first, its table)*
 - **RN-6:** The PRD's *Used instead of the panel and terminal* and *Shows the design* bars are not rules here. *because* each is a reading of the owner's own use or judgement over four weeks, not a behaviour a test can check. PD-7 holds the second as the owner's sign-off. *(source: PRD § Success Metrics)*
 - **RN-7:** The brief's status is "Proposed", and its § *What is still open* lists four items. The settled PRD answers each: the name is ka-desk, the code lives at the card's product path, *Live* has a number, and ka-desk has a window of its own. So no open item of the brief reaches this document. *(source: the brief § What is still open; PRD § Scope (In), § Success Metrics)*
-- **RN-8:** *(changed)* The approved look's reference screens carry the controls "Read the halt report", "Open the change request", "Open the trail" and "Follow the run". R-53 and R-54 follow the PRD instead: a control next to a file shows and copies its path. The PRD wins where it and the source material disagree, and the choice is confirmed in `fdr_open_issues.md`. *(re: R-53, R-54; source: `material/reference/`, the three screens; PRD § Core Features, Paths, not documents)*
+- **RN-8:** *(changed)* The approved look's reference screens carry the controls "Read the halt report", "Open the change request", "Open the trail" and "Follow the run". R-53 and R-54 follow the PRD instead: a control next to a file shows and copies its path. The PRD wins where it and the source material disagree, and the owner confirmed the choice (`trail/fdr/cycle-1.md` § 2.7). *(re: R-53, R-54; source: `material/reference/`, the three screens; PRD § Core Features, Paths, not documents)*
 - **RN-9:** R-41 and R-68 together mean that, until the journey server says whether each move can be taken now, ka-desk offers no move at all. That is the PRD's own reading: the first release that meets the PRD waits on the gate. *(re: R-41, R-68; source: PRD § Success Metrics; PRD § Gates & External Dependencies)*
+- **RN-10:** *(changed)* R-52 states the PRD's *A walk reads as running but nothing is running* as the owner set it: the walk shows as gone when KensaiApp's own check finds none of its launches alive, the check the panel's board already makes, and no timer is used. The PRD says the screen "says the run may have stopped"; the owner's word is gone. The time since a walk's state last changed is no longer shown, because its only basis was the 30-minute timer the owner turned down. *because* the owner overrode the drafted timer (`trail/fdr/cycle-1.md` § 2.4, the owner's answer). *(re: R-52, R-69, R-70; source: PRD § UX Notes, The states the owner lands in; `trail/fdr/cycle-1.md` § 2.4)*
+- **RN-11:** *(changed)* R-27 counts four kinds of waiting item where the PRD names three: a gone walk is the fourth. *because* the owner's answer says a gone walk is waiting on the owner (`trail/fdr/cycle-1.md` § 2.4). The PRD's § Core Features, *What waits on the owner*, still names three, and its gate under § Gates & External Dependencies does not yet name the check of a walk's launches. Both are the CPO's to change in the PRD. Until the journey server gives the check, R-68 holds for the gone state, so the screen shows a dead walk as running, as the disk reads it: the owner accepted that with "like the server's other gaps". *(re: R-27, R-52, R-70; source: PRD § Core Features; PRD § Gates & External Dependencies)*
+- **RN-12:** *(changed)* R-46, the way to clear a started move's mark, is withdrawn, and its ID is not reused. OOS-11 states what holds instead: R-44 keeps a started move from being offered again until the disk shows it done, with no end to that, and R-45 still shows how long ago it was asked for. *because* the owner judged clearing by hand not needed now (`trail/fdr/cycle-1.md` § 2.3, the owner's answer). *(re: R-44, R-45, OOS-11; source: `trail/fdr/cycle-1.md` § 2.3)*
