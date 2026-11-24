@@ -2,7 +2,7 @@
 process (layer 5).
 
 Checks SRS FR-15 (creating a task), FR-16 (editing its four fields), FR-24 (a due date is a
-calendar date), NFR-4 and NFR-5 (typed text is shown as text), and NFDR QC-36. The browser's own
+calendar date), and NFDR QC-36 (typed text is shown as text). The browser's own
 controls are used for the title limit, the date and the keyboard. Each test drives the leg's
 browser through what the `browser` fixture hands it. The module names no browser library, image
 or runtime, and reads nothing of the machine it runs on, so every test runs once in Chrome,
@@ -91,7 +91,7 @@ def test_browser_added_task_has_heading_focus_and_description(
 def test_browser_task_markup_title_is_literal_on_task_and_project(
     tracker: StartedTracker, browser: DrivenBrowser
 ) -> None:
-    """FR-15, NFR-5, QC-36: markup in a title is text on the task, the list and the link."""
+    """FR-15, QC-36: markup in a title is text on the task, the list and the link."""
     create_project(browser, tracker.address, "Alpha")
     browser.fill(css("#task-title"), MARKUP)
     browser.click_to_load(ADD)
@@ -114,7 +114,7 @@ def test_browser_task_markup_title_is_literal_on_task_and_project(
 def test_browser_edit_title_is_literal_on_task_and_project(
     tracker: StartedTracker, browser: DrivenBrowser
 ) -> None:
-    """FR-16, NFR-5, QC-36: markup in an edited title is text on the task, form and list."""
+    """FR-16, QC-36: markup in an edited title is text on the task, form and list."""
     add_task_through_page(browser, tracker.address, "Plain")
     browser.fill(css("#edit-title"), MARKUP)
     browser.click_to_load(SAVE)

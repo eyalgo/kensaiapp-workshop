@@ -18,6 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from errors import AppError
+from tests.e2e.releases import launch_count
 
 LEG_START_PREFIX = "This browser didn't start, because"
 TRACKER_FIRST_LINE_HEAD = "A tracker this test started didn't print a whole first line."
@@ -137,6 +138,32 @@ class BrowserDidNotStart(LegDidNotStart):
         super().__init__(
             f"{browser} didn't start. The message its start ended with is printed after this "
             f"line.\n{error}"
+        )
+
+
+class StartPressMissed(LegDidNotStart):
+    """A browser's first pointer press missed its button on every launch the run made."""
+
+    def __init__(self, browser: str, launches: int, release: str) -> None:
+        self.browser = browser
+        self.launches = launches
+        self.release = release
+        super().__init__(
+            f"{browser} didn't start, because on every launch its first pointer press missed the "
+            f"button it was aimed at. The run made {launch_count(launches)}, and the release it "
+            f"drove is {release}. Start the end-to-end run again the same way you started this one."
+        )
+
+
+class LaunchFailedAfterMiss(LegDidNotStart):
+    """A launch ended in a failure the run already names, after an earlier press had missed."""
+
+    def __init__(self, error: LegDidNotStart, launches: int) -> None:
+        self.error = error
+        self.launches = launches
+        super().__init__(
+            f"{error}\nThe run made {launch_count(launches)} of this browser, and on each launch "
+            "before the last, its first pointer press missed."
         )
 
 

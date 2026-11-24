@@ -38,8 +38,10 @@ from tests.e2e.failures import (
     WebKitNotInstalled,
 )
 from tests.e2e.pages import (
+    BARE_PAGE_SCRIPT,
     COMPUTED_STYLE_SCRIPT,
     DESCRIPTION_SCRIPT,
+    FILL_SCRIPT,
     FOCUSED_PROPERTY_SCRIPT,
     IS_FOCUSED_SCRIPT,
     MARK_SCRIPT,
@@ -47,6 +49,7 @@ from tests.e2e.pages import (
     PROBE,
     PROPERTY_SCRIPT,
     REPLACED_SCRIPT,
+    START_PRESS_SCRIPT,
     VISIBLE_SCRIPT,
     BrowserSession,
     PageLoads,
@@ -188,7 +191,13 @@ class WebKitSession(BrowserSession):
         return self._reported.loads([str(address) for address in self._page.evaluate(function)])
 
     def fill(self, target: Target, value: str) -> None:
-        self._acting(target, lambda locator: locator.fill(value))
+        """Set the value through the element's own setter, as the other legs do, for every fill.
+
+        WebKit keeps an emptied date field invalid for its form, after the library's own fill and
+        after the setter alike, until the field's custom validity is set again, which the shared
+        script does. It dispatches only `input` and `change`, and clicks nothing.
+        """
+        self._evaluated(target, FILL_SCRIPT, value)
 
     def type_keys(self, target: Target, text: str) -> None:
         self._acting(target, lambda locator: locator.press_sequentially(text))
@@ -207,6 +216,12 @@ class WebKitSession(BrowserSession):
             return bool(self._page.evaluate(_PAGE_FUNCTION.format(script=REPLACED_SCRIPT), mark))
         except PlaywrightError:
             return False
+
+    def hold_bare_page(self) -> None:
+        self._page.evaluate(_PAGE_FUNCTION.format(script=BARE_PAGE_SCRIPT))
+
+    def start_press_reached(self) -> bool:
+        return bool(self._page.evaluate(_PAGE_FUNCTION.format(script=START_PRESS_SCRIPT)))
 
     def close(self) -> None:
         """Close the browser, then stop the library, each best-effort and each only once."""

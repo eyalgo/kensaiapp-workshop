@@ -31,7 +31,7 @@ holds no such entry.
 
 The end-to-end walk is the ``end_to_end_walk_of`` fixture: it reads every module under the root's
 ``tests/e2e/`` as a syntax tree, skips any ``__pycache__`` folder by exact name, and fails when it
-reads none, a missing folder included. The four layer-6 walks over the end-to-end harness share it
+reads none, a missing folder included. The five layer-6 walks over the end-to-end harness share it
 (docs/nfdr.md § 9), and each takes a root so a planted case reads a copy in its own temporary
 folder.
 

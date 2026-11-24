@@ -22,7 +22,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from tests.e2e.targets import Target
+from tests.e2e.targets import Target, css
 
 PROBE = (
     "return [document.documentURI, "
@@ -31,6 +31,9 @@ PROBE = (
 )
 OPENED_STATUSES = (200, 0)
 MARK_PROPERTY = "__endToEndDocumentMark"
+START_PRESS_PROPERTY = "__endToEndStartPress"
+START_BUTTON_ID = "start-press"
+START_BUTTON = css(f"#{START_BUTTON_ID}")
 
 _NAMED_RESOURCES = """
 const named = [];
@@ -94,6 +97,7 @@ while (prototype !== null && !(descriptor && descriptor.set)) {
   prototype = Object.getPrototypeOf(prototype);
 }
 descriptor.set.call(element, arguments[1]);
+element.setCustomValidity('');
 element.dispatchEvent(new Event('input', {bubbles: true}));
 element.dispatchEvent(new Event('change', {bubbles: true}));
 """
@@ -108,6 +112,19 @@ MARK_SCRIPT = f"window.{MARK_PROPERTY} = arguments[0];"
 REPLACED_SCRIPT = (
     f"return window.{MARK_PROPERTY} !== arguments[0] && document.readyState === 'complete';"
 )
+BARE_PAGE_SCRIPT = (
+    "const button = document.createElement('button');"
+    "button.type = 'button';"
+    f"button.id = '{START_BUTTON_ID}';"
+    "button.style.cssText = 'display: block; width: 120px; height: 48px; margin: 16px;';"
+    f"window.{START_PRESS_PROPERTY} = false;"
+    "if (!document.body) document.documentElement.appendChild(document.createElement('body'));"
+    "document.body.replaceChildren(button);"
+    "button.addEventListener('click', (event) => {"
+    f" if (event.isTrusted && event.target === button) window.{START_PRESS_PROPERTY} = true;"
+    "});"
+)
+START_PRESS_SCRIPT = f"return window.{START_PRESS_PROPERTY} === true;"
 
 
 @dataclass(frozen=True)
@@ -242,6 +259,21 @@ class BrowserSession:
         """True once the marked document is gone and its replacement has finished loading.
 
         False, never an error, while the old document is still there or being torn down.
+        """
+        raise NotImplementedError
+
+    def hold_bare_page(self) -> None:
+        """Make the document held now into the bare page: one button, no word, no address.
+
+        The button is the start press's target. Nothing is opened or fetched, and any earlier
+        record of a press is cleared.
+        """
+        raise NotImplementedError
+
+    def start_press_reached(self) -> bool:
+        """True once the bare page's button itself has received a trusted pointer press.
+
+        False before that, and on any page that is not the bare page.
         """
         raise NotImplementedError
 

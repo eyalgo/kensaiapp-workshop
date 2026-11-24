@@ -17,16 +17,22 @@ from __future__ import annotations
 import pytest
 
 from tests.e2e.pages import (
+    BARE_PAGE_SCRIPT,
+    FILL_SCRIPT,
     LOADS_PROBE,
     NAMED_RESOURCES_SCRIPT,
     PROBE,
+    START_BUTTON,
+    START_BUTTON_ID,
+    START_PRESS_PROPERTY,
+    START_PRESS_SCRIPT,
     BrowserSession,
     PageLoads,
     PageReport,
     ReportedLoads,
     page_opened,
 )
-from tests.e2e.targets import css
+from tests.e2e.targets import CSS, css
 
 ADDRESS = "http://127.0.0.1:41234/"
 
@@ -249,6 +255,8 @@ def test_reported_loads_fails_a_named_resource_it_was_told_nothing_of():
         lambda session: session.click(css("button")),
         lambda session: session.mark_document(1),
         lambda session: session.document_replaced(1),
+        lambda session: session.hold_bare_page(),
+        lambda session: session.start_press_reached(),
     ],
     ids=lambda step: "step",
 )
@@ -262,6 +270,39 @@ def test_the_port_names_every_new_method_once():
         "reload", "address", "title", "content", "count", "texts", "rendered_texts",
         "dom_properties", "value", "dom_attribute", "computed_style", "visible", "focused",
         "description", "focused_property", "loads", "fill", "type_keys", "press", "click",
-        "mark_document", "document_replaced",
+        "mark_document", "document_replaced", "hold_bare_page", "start_press_reached",
     }  # fmt: skip
     assert names <= set(dir(BrowserSession))
+
+
+def test_the_start_button_is_a_css_target():
+    assert START_BUTTON.kind is CSS
+
+
+def test_the_bare_page_script_names_no_address_and_neither_clicks_nor_dispatches():
+    for forbidden in ("http", "src", "href", ".click(", "dispatchEvent"):
+        assert forbidden not in BARE_PAGE_SCRIPT
+
+
+def test_the_start_button_selects_the_button_the_bare_page_script_makes():
+    assert START_BUTTON.text == f"#{START_BUTTON_ID}"
+    assert f"'{START_BUTTON_ID}'" in BARE_PAGE_SCRIPT
+
+
+def test_the_bare_page_script_clears_the_press_and_counts_only_a_trusted_one_on_its_button():
+    assert f"window.{START_PRESS_PROPERTY} = false;" in BARE_PAGE_SCRIPT
+    assert "event.isTrusted && event.target === button" in BARE_PAGE_SCRIPT
+    assert f"window.{START_PRESS_PROPERTY} === true" in START_PRESS_SCRIPT
+
+
+def test_the_start_press_script_reads_a_strict_true():
+    assert START_PRESS_SCRIPT.rstrip().rstrip(";").endswith("=== true")
+    assert ".click(" not in START_PRESS_SCRIPT
+    assert "dispatchEvent" not in START_PRESS_SCRIPT
+
+
+def test_the_fill_script_has_the_field_read_its_validity_again_after_the_value_is_set():
+    """WebKit keeps an emptied date field invalid for its form until its validity is set again."""
+    value_set = FILL_SCRIPT.index("descriptor.set.call(element, arguments[1]);")
+    validity_set = FILL_SCRIPT.index("element.setCustomValidity('');")
+    assert value_set < validity_set < FILL_SCRIPT.index("dispatchEvent(new Event('input'")

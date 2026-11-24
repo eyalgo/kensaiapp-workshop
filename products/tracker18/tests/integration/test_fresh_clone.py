@@ -46,7 +46,17 @@ READY_PREFIX, READY_SUFFIX = READY_LINE.format(port=main.ADDRESS[1], location="{
 PRODUCT_DATA_END = ("products", "tracker18", "data")
 PRODUCT_IN_CLONE = Path(*PRODUCT_DATA_END[:-1])
 BUILT_DIRECTORY = "built"
-GIT_QUIETLY = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false"]
+# The commit that builds the repository would otherwise start Git's own maintenance in the
+# background, which packs the new objects while the clone reads them: "unable to read tree".
+GIT_QUIETLY = [
+    "git",
+    "-c",
+    "core.hooksPath=/dev/null",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "maintenance.auto=false",
+]
 BUILT_IDENTITY = [
     "-c",
     "user.name=fresh-clone-test",

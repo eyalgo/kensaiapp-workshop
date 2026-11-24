@@ -47,6 +47,7 @@ from tests.e2e.failures import (
 )
 from tests.e2e.matching import name_matches
 from tests.e2e.pages import (
+    BARE_PAGE_SCRIPT,
     COMPUTED_STYLE_SCRIPT,
     DESCRIPTION_SCRIPT,
     FILL_SCRIPT,
@@ -57,6 +58,7 @@ from tests.e2e.pages import (
     PROBE,
     PROPERTY_SCRIPT,
     REPLACED_SCRIPT,
+    START_PRESS_SCRIPT,
     VISIBLE_SCRIPT,
     BrowserSession,
     PageLoads,
@@ -187,6 +189,12 @@ class Session(BrowserSession):
             return bool(self._driver.execute_script(REPLACED_SCRIPT, mark))
         except WebDriverException:
             return False
+
+    def hold_bare_page(self) -> None:
+        self._driver.execute_script(BARE_PAGE_SCRIPT)
+
+    def start_press_reached(self) -> bool:
+        return bool(self._driver.execute_script(START_PRESS_SCRIPT))
 
     def _load(self, load: Callable[[], object], expected: str) -> None:
         try:

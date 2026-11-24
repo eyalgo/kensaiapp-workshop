@@ -15,10 +15,24 @@ from typing import Any
 
 import pytest
 
-from tests.e2e.failures import BrowserDidNotStart, WebKitNotInstalled
-from tests.e2e.pages import PROBE, BrowserSession, PageReport
+from tests.e2e.failures import BrowserDidNotStart, NotOnPage, WaitedPastBound, WebKitNotInstalled
+from tests.e2e.pages import (
+    BARE_PAGE_SCRIPT,
+    FILL_SCRIPT,
+    PROBE,
+    START_PRESS_SCRIPT,
+    BrowserSession,
+    PageReport,
+)
+from tests.e2e.targets import css
 from tests.e2e.waiting import WAIT_BOUND_SECONDS
-from tests.e2e.webkit import PLAYWRIGHT_DISTRIBUTION, WEBKIT, WebKit, WebKitSession
+from tests.e2e.webkit import (
+    PLAYWRIGHT_DISTRIBUTION,
+    WEBKIT,
+    PlaywrightTimeout,
+    WebKit,
+    WebKitSession,
+)
 
 LIBRARY_RELEASE = "1.65.2"
 BUILD_VERSION = "27.2"
@@ -26,9 +40,40 @@ EXECUTABLE = Path("/scratch/browsers/webkit-2388/pw_run.sh")
 PROBE_VALUES = ["http://127.0.0.1:1/", 200, True]
 
 
+class FakeLocator:
+    """A locator whose count and whose evaluate error are scripted, and that records its calls."""
+
+    def __init__(self, matches: int = 1, evaluate_error: Exception | None = None) -> None:
+        self.matches = matches
+        self.evaluate_error = evaluate_error
+        self.calls: list[str] = []
+        self.evaluated: list[tuple[str, tuple[Any, ...]]] = []
+        self.clicked_with: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+
+    def count(self) -> int:
+        return self.matches
+
+    def evaluate(self, function: str, *values: Any) -> Any:
+        self.calls.append("evaluate")
+        if self.evaluate_error is not None:
+            raise self.evaluate_error
+        self.evaluated.append((function, values))
+        return None
+
+    def fill(self, value: str) -> None:
+        self.calls.append("fill")
+
+    def click(self, *arguments: Any, **options: Any) -> None:
+        self.calls.append("click")
+        self.clicked_with.append((arguments, options))
+
+
 class FakePage:
     def __init__(self, calls: list[str], response_status: int = 404) -> None:
         self._calls = calls
+        self.the_locator = FakeLocator()
+        self.answers: list[Any] = []
+        self.selectors: list[str] = []
         self.opened: list[str] = []
         self.scripts: list[str] = []
         self.response_status = response_status
@@ -50,10 +95,16 @@ class FakePage:
         self.opened.append(address)
         return type("Response", (), {"status": self.response_status})()
 
-    def evaluate(self, script: str) -> list[Any]:
+    def evaluate(self, script: str, *values: Any) -> Any:
         self._calls.append("evaluate")
         self.scripts.append(script)
+        if self.answers:
+            return self.answers.pop(0)
         return PROBE_VALUES
+
+    def locator(self, selector: str) -> FakeLocator:
+        self.selectors.append(selector)
+        return self.the_locator
 
 
 class FakeBrowser:
@@ -325,3 +376,72 @@ def test_an_error_that_is_not_a_start_error_reaches_the_caller_unchanged():
     with pytest.raises(KeyError):
         adapter.start()
     assert entry.library.stopped == 1
+
+
+def test_fill_evaluates_the_shared_fill_script_on_the_one_match_with_the_value():
+    session, entry = started()
+    locator = entry.browser.page.the_locator
+    session.fill(css("#due"), "2026-12-01")
+    assert entry.browser.page.selectors == ["#due"]
+    assert len(locator.evaluated) == 1
+    function, values = locator.evaluated[0]
+    assert FILL_SCRIPT in function
+    assert values == ("2026-12-01",)
+
+
+def test_fill_with_the_empty_value_evaluates_the_script_with_the_empty_string():
+    session, entry = started()
+    locator = entry.browser.page.the_locator
+    session.fill(css("#due"), "")
+    assert locator.evaluated[0][1] == ("",)
+
+
+def test_fill_never_calls_the_locators_fill_or_click():
+    session, entry = started()
+    locator = entry.browser.page.the_locator
+    session.fill(css("#due"), "x")
+    assert locator.calls == ["evaluate"]
+
+
+@pytest.mark.parametrize("matches", [0, 2])
+def test_fill_raises_not_on_page_on_zero_matches_and_on_two(matches: int):
+    session, entry = started()
+    locator = entry.browser.page.the_locator
+    locator.matches = matches
+    with pytest.raises(NotOnPage):
+        session.fill(css("#due"), "x")
+    assert locator.calls == []
+
+
+def test_a_fill_that_times_out_raises_waited_past_bound():
+    session, entry = started()
+    entry.browser.page.the_locator.evaluate_error = PlaywrightTimeout("late")
+    with pytest.raises(WaitedPastBound):
+        session.fill(css("#due"), "x")
+
+
+def test_hold_bare_page_evaluates_the_bare_page_script_in_the_page():
+    session, entry = started()
+    session.hold_bare_page()
+    assert len(entry.browser.page.scripts) == 1
+    function = entry.browser.page.scripts[0]
+    assert BARE_PAGE_SCRIPT in function
+    assert function.startswith("(value) => (function () {")
+
+
+def test_start_press_reached_evaluates_the_press_script_and_answers_a_bool():
+    session, entry = started()
+    entry.browser.page.answers = [True, False]
+    answers = [session.start_press_reached(), session.start_press_reached()]
+    assert answers == [True, False]
+    assert all(isinstance(answer, bool) for answer in answers)
+    assert len(entry.browser.page.scripts) == 2
+    assert all(START_PRESS_SCRIPT in script for script in entry.browser.page.scripts)
+
+
+def test_click_calls_the_locators_click_with_no_arguments():
+    session, entry = started()
+    locator = entry.browser.page.the_locator
+    session.click(css("#go"))
+    assert locator.clicked_with == [((), {})]
+    assert locator.calls == ["click"]
