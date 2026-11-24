@@ -22,6 +22,12 @@ which answers a document's open questions in the owner's place. Its reasoning fo
 `system/projects/ka-desk/trail/finish_line/self_answer-1.md`. Each section below names the item it
 comes from.
 
+On 2026-11-24 the owner took back three of those answers as their own questions: how rare "rarely"
+is, whether all of the PRD's bars must hold for done, and how "it is never finished" is read. They are
+open in `system/projects/ka-desk/finish_line_open_issues.md`. Until the owner answers them, the parts
+below that rest on them hold the stand-in's suggestion, not a settled answer. The other two stand as
+the stand-in answered them.
+
 ## Done is checked against the PRD as it stands when the four weeks start
 
 *Settled in `system/projects/ka-desk/trail/finish_line/cycle-2.md` § 2.1.*
@@ -51,7 +57,9 @@ four weeks on.
 
 ## Reached when both of these hold
 
-1. **The terminal is rare.** *Settled in `system/projects/ka-desk/trail/finish_line/cycle-2.md` § 2.2.*
+1. **The terminal is rare.** *Not settled: the stand-in's answer in
+   `system/projects/ka-desk/trail/finish_line/cycle-2.md` § 2.2, open for the owner in
+   `system/projects/ka-desk/finish_line_open_issues.md` § 2.1.*
    For four weeks of the owner's ordinary work on their active projects, the owner notes each time they
    need a terminal to run KensaiApp, and what for. The bar passes when the notes come to no more than
    four times in the four weeks, which is about once a week. What counts as needing a terminal is the
@@ -66,8 +74,9 @@ four weeks on.
    - **The notes are the owner's own.** Nothing counts them for the owner, so a time the owner does not
      note is a time the bar does not see.
 
-2. **The PRD's other bars hold over the same four weeks.** *Settled in
-   `system/projects/ka-desk/trail/finish_line/cycle-2.md` § 2.3, which overrode the first draft.* Every
+2. **The PRD's other bars hold over the same four weeks.** *Not settled: the stand-in's answer in
+   `system/projects/ka-desk/trail/finish_line/cycle-2.md` § 2.3, which overrode the first draft, open
+   for the owner in `system/projects/ka-desk/finish_line_open_issues.md` § 2.2.* Every
    bar in `products/ka-desk/docs/PRD.md` § Success Metrics passes but one, read as the PRD stands on the
    day the four weeks start. The bars kept are *Live*, *What waits is first*, *Moves go through their
    owner*, *Never ahead of the disk*, *Readable at both sizes*, *Motion can be stopped* and *Shows the
@@ -113,7 +122,8 @@ Four things do not count:
 
 ## Done can be reached, and the work goes on after it
 
-*Settled in `system/projects/ka-desk/trail/finish_line/cycle-2.md` § 2.5.*
+*Not settled: the stand-in's answer in `system/projects/ka-desk/trail/finish_line/cycle-2.md` § 2.5,
+open for the owner in `system/projects/ka-desk/finish_line_open_issues.md` § 2.3.*
 
 The owner's answer opens with "it is never finished". It points at how the projects of KensaiApp's
 development instance are defined (`system/projects/ka-desk/trail/finish_line/cycle-1.md` § 1.1). That
