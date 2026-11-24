@@ -1,0 +1,83 @@
+# FDR decisions — ka-desk
+
+This document holds each decision a rule in `fdr.md` traces to that no other document the Principal
+PM read states. A rule cites an entry here by its number, such as `*(traces to: fdr_decisions.md D-1)*`.
+Each entry gives the decision and its basis: the reasoning, where it follows from a stated fact, or the
+item in `fdr_open_issues.md` where the owner confirms it, where it does not. An entry is never
+renumbered or removed.
+
+## D-1 — A folder is an instance when the journey server accepts it as one
+
+**Decision:** a folder the owner adds counts as an instance only when KensaiApp's journey server accepts
+it as an instance root. Otherwise it is listed as missing (`fdr.md` R-10, R-11).
+
+**Basis:** derived. ka-desk holds no second copy of the journey's rules (PRD § Core Features, *Every
+journey move from the screen*), and the journey server is its one way in (PRD § Assumptions). Telling an
+instance from another folder by ka-desk's own test would be such a copy. The server states its own test
+for an instance root in its description of its tools (checked 2026-11-24).
+
+## D-2 — The header's state word follows the project view's order
+
+**Decision:** the header reads "<n> waiting on you" when at least one item waits, otherwise "Walk
+running" when a walk runs, otherwise "Resting" (`fdr.md` R-26).
+
+**Basis:** derived. The PRD names the three words (PRD § UX Notes, *The header*) and orders the project
+view with what waits first and what runs second (PRD § Core Features, *The project view*). When more
+than one word applies, the header takes the one the view puts first.
+
+## D-3 — A part the server cannot give says so, and never shows as empty
+
+**Decision:** a part of the project view that the journey server does not give yet keeps its place and
+says it cannot be shown yet. It never shows the words for an empty part (`fdr.md` R-21).
+
+**Basis:** not derivable. The PRD says such parts "are not offered" (PRD § Gates & External
+Dependencies) and that an empty part says so (PRD § Core Features, *The project view*). It does not say
+what a part looks like when ka-desk cannot know what is in it. Confirmed through `fdr_open_issues.md`
+§ 2.1.
+
+## D-4 — Several waiting items are ordered by kind, then by age
+
+**Decision:** stopped questions come first, then choices only the owner makes, then definition
+documents. Within one kind, the oldest comes first (`fdr.md` R-32).
+
+**Basis:** not derivable. The PRD names the three kinds and puts what waits first, but does not order
+them against each other. Confirmed through `fdr_open_issues.md` § 2.2.
+
+## D-5 — The owner can clear a started move's mark
+
+**Decision:** the owner can clear the mark of a started move that the disk does not yet show done.
+Clearing it offers the move again, if the journey server says the journey can take it (`fdr.md` R-46).
+
+**Basis:** not derivable. The PRD says a started move is not offered again until the disk shows it, and
+that the server cannot report that a run failed (PRD § UX Notes, *A move was asked for*). It does not
+say how a move whose run died is ever offered again. Confirmed through `fdr_open_issues.md` § 2.3.
+
+## D-6 — A walk with no change on disk for 30 minutes may have stopped
+
+**Decision:** a running walk shows how long ago its state on disk last changed. After 30 minutes with no
+change, the screen says the run may have stopped (`fdr.md` R-52).
+
+**Basis:** not derivable. The PRD says the screen does not keep claiming a run it cannot confirm (PRD
+§ UX Notes, *A walk reads as running but nothing is running*), but names no signal and no time. The 30
+minutes is the Principal PM's proposal. Confirmed through `fdr_open_issues.md` § 2.4.
+
+## D-7 — A waiting choice is made by its move, and a waiting document is answered in its file
+
+**Decision:** a waiting choice is shown with the move that makes it, where the journey server offers that
+move. A waiting definition document shows its path, and its questions are answered in the file, outside
+ka-desk (`fdr.md` R-33, OOS-9).
+
+**Basis:** not derivable for the choice. The PRD lets the owner answer a stopped step's question in the
+app (PRD § Core Features, *Answering in the app*), and shows a waiting document's path (§ *What waits on
+the owner*). It does not say how the owner acts on a waiting choice. Confirmed through
+`fdr_open_issues.md` § 2.5.
+
+## D-8 — The switcher's project list comes from the journey server
+
+**Decision:** the projects listed under each instance come from the journey server. Until the server
+gives that list, the switcher shows each instance with a note that its projects cannot be listed yet
+(`fdr.md` R-6).
+
+**Basis:** not derivable. The PRD makes the server the one way in (PRD § Assumptions), but its gate does
+not name a project list, and the server gives none (its description of its tools, checked 2026-11-24).
+Confirmed through `fdr_open_issues.md` § 2.6.
