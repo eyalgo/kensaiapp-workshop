@@ -13,18 +13,148 @@ docstring included. Each case plants a copy under a temporary directory to show 
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import ast
+import re
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
 
 from tests.conftest import Module
 
+PORT_NAME = "BrowserSession"
+ONE_MATCH_HELPERS = ("_on_one", "_acting")
+POINTER_EVENT_CLASSES = ("MouseEvent", "PointerEvent", "WheelEvent", "DragEvent")
+POINTER_EVENT_TYPES = ("click", "dblclick", "auxclick", "contextmenu")
+POINTER_TYPE_PREFIXES = ("pointer", "mouse")
+STRING_HOLE = "\x00"
+
+_CLICK_CALL = re.compile(r"\.click\s*\(")
+_DISPATCH = re.compile(r"dispatchEvent\s*\(")
+_POINTER_CLASS_NAMES = "|".join(POINTER_EVENT_CLASSES)
+_POINTER_CLASS_EVENT = re.compile(rf"new\s+(?:{_POINTER_CLASS_NAMES})\s*\(")
+_NAMED_EVENT = re.compile(r"""new\s+(?:Custom)?Event\s*\(\s*(['"`])(.*?)\1""")
+_INIT_MOUSE_EVENT = re.compile(r"initMouseEvent")
+_CREATE_EVENT = re.compile(r"""createEvent\s*\(\s*(['"`])(.*?)\1""")
+
 
 # <walk>
+def _names_pointer_family(event_type: str) -> bool:
+    lowered = event_type.lower()
+    return lowered in POINTER_EVENT_TYPES or lowered.startswith(POINTER_TYPE_PREFIXES)
+
+
+def _script_problem(text: str) -> str | None:
+    """What in a script's text presses, or builds a press, in place of the library's own."""
+    if _CLICK_CALL.search(text):
+        return "calls click in a script"
+    if _INIT_MOUSE_EVENT.search(text):
+        return "builds a mouse event with initMouseEvent"
+    for created in _CREATE_EVENT.finditer(text):
+        if _names_pointer_family(created.group(2)):
+            return f"creates a {created.group(2)} event"
+    if _DISPATCH.search(text):
+        if _POINTER_CLASS_EVENT.search(text):
+            return "dispatches a pointer or mouse event"
+        for named in _NAMED_EVENT.finditer(text):
+            if _names_pointer_family(named.group(2)):
+                return f"dispatches a {named.group(2)} event"
+    return None
+
+
+def _folded_text(node: ast.expr) -> str | None:
+    """The text a string expression spells, joined across `+`, or None when it is no string.
+
+    An f-string gives its constant parts, and each value it formats leaves a hole.
+    """
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.JoinedStr):
+        return "".join(
+            part.value if isinstance(part, ast.Constant) else STRING_HOLE for part in node.values
+        )
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = _folded_text(node.left), _folded_text(node.right)
+        if left is not None and right is not None:
+            return left + right
+    return None
+
+
+def _strings_of(node: ast.AST) -> Iterator[tuple[int, str]]:
+    """Each whole string a tree holds, with its line: a string is read once, never in pieces."""
+    if isinstance(node, ast.expr):
+        text = _folded_text(node)
+        if text is not None:
+            yield node.lineno, text
+            return
+    for child in ast.iter_child_nodes(node):
+        yield from _strings_of(child)
+
+
+def _names_port(base: ast.expr) -> bool:
+    if isinstance(base, ast.Name):
+        return base.id == PORT_NAME
+    return isinstance(base, ast.Attribute) and base.attr == PORT_NAME
+
+
+def _is_library_press(call: ast.Call) -> bool:
+    """A call an adapter's `click` may make: its one-match helper, or a click with no argument."""
+    function = call.func
+    if not isinstance(function, ast.Attribute):
+        return False
+    if function.attr in ONE_MATCH_HELPERS:
+        return isinstance(function.value, ast.Name) and function.value.id == "self"
+    return function.attr == "click" and not call.args and not call.keywords
+
+
+def _call_findings(module: Module, place: str) -> list[str]:
+    found: list[str] = []
+    for node in ast.walk(module.tree):
+        if not isinstance(node, ast.Call):
+            continue
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "dispatch_event":
+            found.append(f"{place}:{node.lineno}: calls dispatch_event")
+        for keyword in node.keywords:
+            forced = isinstance(keyword.value, ast.Constant) and keyword.value.value is True
+            if keyword.arg == "force" and forced:
+                found.append(f"{place}:{node.lineno}: passes force=True")
+    return found
+
+
+def _adapter_click_findings(module: Module, place: str) -> list[str]:
+    found: list[str] = []
+    for node in ast.walk(module.tree):
+        if not (isinstance(node, ast.ClassDef) and any(_names_port(base) for base in node.bases)):
+            continue
+        for member in node.body:
+            if not (isinstance(member, ast.FunctionDef) and member.name == "click"):
+                continue
+            for call in ast.walk(member):
+                if isinstance(call, ast.Call) and not _is_library_press(call):
+                    found.append(
+                        f"{place}:{call.lineno}: {node.name}.click calls more than a press"
+                    )
+    return found
+
+
+def _script_findings(module: Module, place: str) -> list[str]:
+    found: list[str] = []
+    for line, text in _strings_of(module.tree):
+        problem = _script_problem(text)
+        if problem is not None:
+            found.append(f"{place}:{line}: a script {problem}")
+    return found
+
+
 def findings(modules: list[Module]) -> list[str]:
     """One finding for each click under `tests/e2e/` that is not a library pointer press."""
-    return []
+    found: list[str] = []
+    for module in modules:
+        place = module.path.as_posix()
+        found.extend(_call_findings(module, place))
+        found.extend(_adapter_click_findings(module, place))
+        found.extend(_script_findings(module, place))
+    return found
 
 
 # </walk>
