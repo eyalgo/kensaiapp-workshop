@@ -99,4 +99,4 @@ stopped with a question and before the choices only the owner makes (`fdr.md` R-
 (`trail/fdr/cycle-1.md` § 2.4) but did not say where it comes in the order D-4 sets. D-4 puts first
 what holds running work still. A stopped question and a gone walk both hold the open station's work
 still, and a stopped question is put first because answering it in the app moves the walk on at
-once. Confirmed through `fdr_open_issues.md` § 2.1.
+once. Confirmed by the owner, `trail/fdr/cycle-2.md` § 2.1.

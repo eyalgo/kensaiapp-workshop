@@ -1,9 +1,9 @@
 # FDR — ka-desk
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** Principal PM
-**Version:** 2 — a started move stays marked until the disk shows it done, with no way to clear it; a walk that reads as running shows as gone, and waits on the owner, when KensaiApp's own check finds none of its launches alive, in place of a 30-minute timer.
-**Inputs read:** PRD Settled · Finish line declared, no companion · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`brief.md`) Proposed · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`material/`) no status line · fdr_decisions.md no status line · `trail/fdr/cycle-1.md` no status line
+**Version:** 3 — among the things that wait on the owner, a gone walk comes after stopped questions and before choices, as the owner confirmed.
+**Inputs read:** PRD Settled · Finish line declared, no companion · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`brief.md`) Proposed · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`material/`) no status line · fdr_decisions.md no status line · `trail/fdr/cycle-1.md` no status line · `trail/fdr/cycle-2.md` no status line
 
 > The FDR is the product's **behavioural contract**: what the product does, and the product decisions
 > every change after it is built against. It is written once per product from the PRD, the project's
@@ -223,7 +223,7 @@ manager seat that picks seeds and opens stations).
 
 - **RN-1:** *(added)* R-10 takes "is an instance" from the journey server: a folder is an instance when the server accepts it as an instance root. *because* ka-desk holds no second copy of the journey's rules (PD-1), so deciding this from the folder itself would be such a copy. *(re: R-10, R-11; source: fdr_decisions.md D-1)*
 - **RN-2:** *(added)* R-26 orders the header's three state words the same way the project view orders its parts. *because* the PRD puts what waits first and what runs second, and the approved look's three screens use exactly these three words. *(re: R-26; source: fdr_decisions.md D-2)*
-- **RN-3:** *(added)* R-21, R-32, R-33 and R-6 state behaviour none of the inputs states. The owner confirmed each (`trail/fdr/cycle-1.md` §§ 2.1, 2.2, 2.5 and 2.6), and on R-33 added that ka-desk focuses on the journey and additions come later, which OOS-10 already holds. Where R-32 places a gone walk is a choice the owner confirms in `fdr_open_issues.md`. *(re: R-6, R-21, R-32, R-33; source: fdr_decisions.md D-3, D-4, D-7, D-8, D-9)*
+- **RN-3:** *(added)* R-21, R-32, R-33 and R-6 state behaviour none of the inputs states. The owner confirmed each (`trail/fdr/cycle-1.md` §§ 2.1, 2.2, 2.5 and 2.6), and on R-33 added that ka-desk focuses on the journey and additions come later, which OOS-10 already holds. The owner also confirmed where R-32 places a gone walk (`trail/fdr/cycle-2.md` § 2.1). *(re: R-6, R-21, R-32, R-33; source: fdr_decisions.md D-3, D-4, D-7, D-8, D-9)*
 - **RN-4:** The PRD's 2-second bound on *Live* is not in R-48. *because* how fast a change appears is a quality a change may alter without changing behaviour, and the brief places it in the NFDR (the brief § *Only the PRD and the finish line are written first*, its table). The NFDR is the Principal Architect's. *(re: R-48; source: PRD § Success Metrics, Live)*
 - **RN-5:** The Rust core, the web surface and the Tauri shell are not product decisions here. *because* they say how ka-desk is built, and the brief places them in the ADR, which is the Principal Architect's. *(re: PD-1 to PD-8; source: the brief § Only the PRD and the finish line are written first, its table)*
 - **RN-6:** The PRD's *Used instead of the panel and terminal* and *Shows the design* bars are not rules here. *because* each is a reading of the owner's own use or judgement over four weeks, not a behaviour a test can check. PD-7 holds the second as the owner's sign-off. *(source: PRD § Success Metrics)*
