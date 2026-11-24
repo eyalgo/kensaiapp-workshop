@@ -9,7 +9,7 @@ carries the library that drove it and that library's release in brackets.
 
 from __future__ import annotations
 
-from tests.e2e.releases import ReleaseLines, release_with_library
+from tests.e2e.releases import ReleaseLines, launch_count, release_with_library
 
 
 def test_one_line_per_recorded_browser_in_leg_order_with_the_version_unchanged():
@@ -47,3 +47,15 @@ def test_a_browser_outside_the_three_legs_still_gets_its_line_after_them():
 
 def test_a_release_with_its_library_reads_version_then_library_and_release_in_brackets():
     assert release_with_library("27.2", "playwright", "1.65.2") == "27.2 (playwright 1.65.2)"
+
+
+def test_launch_count_writes_one_launch_and_several_launches_in_change_texts_words():
+    assert launch_count(1) == "1 launch"
+    assert launch_count(2) == "2 launches"
+    assert launch_count(5) == "5 launches"
+
+
+def test_launch_count_never_says_why_a_launch_was_repeated():
+    for launches in (1, 2, 5):
+        for word in ("retried", "again", "flaky", "unreliable"):
+            assert word not in launch_count(launches)
