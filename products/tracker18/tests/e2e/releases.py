@@ -26,6 +26,11 @@ def release_with_library(version: str, library: str, release: str) -> str:
     return f"{version} ({library} {release})"
 
 
+def launch_count(launches: int) -> str:
+    """A number of launches written as a count: `1 launch`, and `<n> launches` for 2 or more."""
+    return f"{launches} launch" if launches == 1 else f"{launches} launches"
+
+
 class ReleaseLines:
     """The release of each browser a run started, kept once per browser."""
 
