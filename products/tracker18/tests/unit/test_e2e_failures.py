@@ -313,7 +313,7 @@ def test_a_missed_press_failure_keeps_its_browser_its_launches_and_its_release()
     assert failure.release == WEBKIT_RELEASE
 
 
-def test_a_failure_after_a_miss_starts_with_the_wrapped_failures_message_unchanged_and_holds_the_count():
+def test_a_failure_after_a_miss_starts_with_the_wrapped_message_unchanged_and_holds_the_count():
     wrapped = BrowserDidNotStart("WebKit", "the library said no\nin two lines")
     failure = LaunchFailedAfterMiss(wrapped, 2)
     assert str(failure) == (

@@ -2,8 +2,8 @@
 
 Checks SRS NFR-11 (the end-to-end run drives each of the three browsers) and acceptance criterion
 AC-2 (the suite's end-to-end layer). NFDR QC-74, QC-76, QC-82, QC-86, QC-88 and QC-89 each have a
-walk over the end-to-end folder, and each reads the folder through this one reader, so a root with no
-module to read fails the walk that asked and cannot pass by finding nothing. Each case builds a
+walk over the end-to-end folder, and each reads the folder through this one reader, so a root with
+no module to read fails the walk that asked and cannot pass by finding nothing. Each case builds a
 root under a temporary directory and hands it to the reader, so the reader is shown to read what is
 planted, to skip the compiled-file folders, and to fail on an empty or missing folder.
 """

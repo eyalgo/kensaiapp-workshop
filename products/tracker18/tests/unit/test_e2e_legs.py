@@ -301,9 +301,7 @@ def test_the_webkit_leg_opens_the_trackers_loopback_address_through_its_session(
     session.open.assert_called_once_with(f"http://127.0.0.1:{TRACKER_PORT}/")
 
 
-def test_the_release_is_recorded_once_before_the_yield_with_its_count_and_not_at_all_when_the_start_fails() -> (
-    None
-):
+def test_the_release_is_recorded_once_with_its_count_after_the_start_never_if_it_fails() -> None:
     releases = create_autospec(ReleaseLines, spec_set=True, instance=True)
     with driven(releases=releases, clock=clock_past_the_bound()):
         releases.record.assert_called_once_with("Chrome", RELEASE, 1)
@@ -323,9 +321,7 @@ def missing_session() -> Session:
     return session
 
 
-def test_a_container_leg_whose_first_press_misses_asks_the_drivers_again_in_the_same_container() -> (
-    None
-):
+def test_a_container_leg_whose_first_press_misses_asks_the_drivers_again_in_its_container() -> None:
     engine = engine_with()
     opened = way_across_giving()
     drivers = create_autospec(Drivers, spec_set=True, instance=True)
@@ -342,9 +338,7 @@ def test_a_container_leg_whose_first_press_misses_asks_the_drivers_again_in_the_
     assert paths.count(("POST", "/containers/create")) == 1
 
 
-def test_a_container_leg_removes_its_container_and_closes_every_session_when_every_launch_misses() -> (
-    None
-):
+def test_a_container_leg_whose_launches_all_miss_closes_every_session_and_its_container() -> None:
     engine = engine_with()
     sessions = [missing_session() for _ in range(LAUNCH_LIMIT)]
     drivers = create_autospec(Drivers, spec_set=True, instance=True)
@@ -370,9 +364,7 @@ def test_a_container_leg_records_its_release_with_two_launches_after_one_miss() 
     releases.record.assert_called_once_with("Chrome", RELEASE, 2)
 
 
-def test_a_webkit_leg_whose_first_press_misses_starts_the_adapter_again_and_closes_the_first_session() -> (
-    None
-):
+def test_a_webkit_leg_whose_first_press_misses_starts_again_and_closes_the_first_session() -> None:
     first, second = missing_session(), session_of("27.2 (playwright 1.65.2)")
     webkit = create_autospec(WebKit, spec_set=True, instance=True)
     webkit.start.side_effect = [first, second]

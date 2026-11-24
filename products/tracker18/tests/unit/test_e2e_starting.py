@@ -57,7 +57,7 @@ def launching(*outcomes: BrowserSession | Exception) -> Callable[[], BrowserSess
     return launch
 
 
-def test_a_press_that_reaches_on_the_first_launch_gives_started_with_one_launch_and_leaves_the_session_open():
+def test_a_press_reaching_on_the_first_launch_gives_one_launch_and_leaves_the_session_open():
     session = session_reaching(True)
     started = start_pressed(launching(session), browser="WebKit", clock=clock_past_the_bound())
     assert isinstance(started, Started)
@@ -70,7 +70,7 @@ def test_a_press_that_reaches_on_the_first_launch_gives_started_with_one_launch_
     ]
 
 
-def test_a_miss_then_a_reach_gives_two_launches_and_closes_the_first_session_before_the_second_launch():
+def test_a_miss_then_a_reach_gives_two_launches_and_closes_the_first_session_before_the_second():
     events: list[str] = []
     first = session_reaching(False)
     first.close.side_effect = lambda: events.append("first closed")
@@ -88,7 +88,7 @@ def test_a_miss_then_a_reach_gives_two_launches_and_closes_the_first_session_bef
     second.close.assert_not_called()
 
 
-def test_a_miss_on_every_launch_raises_start_press_missed_after_exactly_the_limit_with_every_session_closed():
+def test_a_miss_on_every_launch_raises_start_press_missed_at_the_limit_with_every_session_closed():
     sessions = [session_reaching(False, release=f"27.{n}") for n in range(LAUNCH_LIMIT)]
     launch = launching(*sessions)
     with pytest.raises(StartPressMissed) as raised:
@@ -119,7 +119,7 @@ def test_a_leg_did_not_start_from_the_first_launch_propagates_as_the_same_object
     assert raised.value is error
 
 
-def test_a_browser_that_does_not_start_after_a_miss_is_wrapped_with_the_count_and_the_earlier_session_is_closed():
+def test_a_browser_not_starting_after_a_miss_is_wrapped_with_the_count_and_the_miss_is_closed():
     first = session_reaching(False)
     error = BrowserDidNotStart("WebKit", "no")
     with pytest.raises(LaunchFailedAfterMiss) as raised:
@@ -140,7 +140,7 @@ def test_an_error_from_hold_bare_page_closes_that_session_and_propagates_unchang
     session.close.assert_called_once_with()
 
 
-def test_an_error_from_the_click_or_the_wait_that_is_no_miss_closes_the_session_and_propagates_unchanged():
+def test_a_click_or_wait_error_that_is_no_miss_closes_the_session_and_propagates_unchanged():
     clicking = session_reaching(True)
     waiting = session_reaching(True)
     click_error = RuntimeError("the click broke")

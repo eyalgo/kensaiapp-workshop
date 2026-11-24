@@ -6,10 +6,10 @@ fails and does not skip, so no module under `tests/e2e/` skips or marks as an ex
 test, a leg or a parameter, and no test runs its body more than once in a run. The rerun rule
 refuses six kinds, each with its file and line: a `flaky` marker, a `repeat` marker, a
 `pytest_plugins` entry naming pytest-rerunfailures or pytest-repeat, a `-p` argument naming either,
-a `--reruns` argument and a `--count` argument. Every end-to-end test runs once for each leg, so any skip counts as
-keyed to a browser, and nothing is let through: all three legs run on every machine. The walk
-reads every module as a syntax tree through the shared reader, and each case plants a copy under a
-temporary directory to show the walk can fail.
+a `--reruns` argument and a `--count` argument. Every end-to-end test runs once for each leg, so
+any skip counts as keyed to a browser, and nothing is let through: all three legs run on every
+machine. The walk reads every module as a syntax tree through the shared reader, and each case
+plants a copy under a temporary directory to show the walk can fail.
 """
 
 from __future__ import annotations

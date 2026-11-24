@@ -6,9 +6,9 @@ AC-2 (the suite's end-to-end layer). NFDR QC-82 (a leg that cannot start errors,
 the rule: a leg whose first pointer press misses on every launch ends as an error of each of its
 tests, names the missed press, the launches and the release, and prints no release line, and a leg
 that starts after a miss prints the count of launches it took. Each case plants a session
-`browser` fixture that calls the real `drive_webkit` with a checked mock of the WebKit adapter, whose
-sessions have their presses scripted, a checked mock of the clock, and the real release lines. The
-count is read only from the release line and the failure line.
+`browser` fixture that calls the real `drive_webkit` with a checked mock of the WebKit adapter,
+whose sessions have their presses scripted, a checked mock of the clock, and the real release
+lines. The count is read only from the release line and the failure line.
 """
 
 from __future__ import annotations
@@ -102,7 +102,7 @@ def release_lines(result: pytest.RunResult) -> list[str]:
     return [line for line in result.stdout.str().splitlines() if " release: " in line]
 
 
-def test_a_leg_whose_press_misses_on_every_launch_errors_each_test_naming_the_fault_and_prints_no_release_line(
+def test_a_press_missed_on_every_launch_errors_each_test_naming_the_fault_and_no_release_line(
     pytester: pytest.Pytester,
 ) -> None:
     result = run_with(pytester, *[MISS] * LAUNCH_LIMIT)
@@ -144,7 +144,7 @@ def test_a_webkit_build_that_is_not_installed_fails_with_the_bases_words_and_no_
     assert release_lines(result) == []
 
 
-def test_a_first_launch_that_ends_in_a_library_error_fails_with_the_bases_words_the_librarys_message_and_no_count(
+def test_a_library_error_on_the_first_launch_fails_with_the_bases_words_its_message_and_no_count(
     pytester: pytest.Pytester,
 ) -> None:
     result = run_with(pytester, LIBRARY_ERROR)
@@ -155,7 +155,7 @@ def test_a_first_launch_that_ends_in_a_library_error_fails_with_the_bases_words_
         assert "The run made" not in report
 
 
-def test_a_launch_that_ends_in_a_library_error_after_a_miss_fails_with_the_bases_words_the_librarys_message_and_the_count(
+def test_a_library_error_after_a_miss_fails_with_the_bases_words_its_message_and_the_count(
     pytester: pytest.Pytester,
 ) -> None:
     result = run_with(pytester, MISS, LIBRARY_ERROR)

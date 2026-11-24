@@ -390,7 +390,7 @@ def drive_webkit(
     tracker_ports: TrackerPorts,
     clock: Clock,
 ) -> Iterator[DrivenBrowser]:
-    """Start WebKit through its adapter and the start press; the runtime and drivers are untouched."""
+    """Start WebKit through its adapter and the start press; no runtime or driver is touched."""
     started = start_pressed(webkit.start, browser=WEBKIT_BROWSER, clock=clock)
     with _driving(started, releases, WEBKIT, tracker_port, tracker_ports, clock) as browser:
         yield browser

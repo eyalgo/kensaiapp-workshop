@@ -4,8 +4,8 @@
 Checks SRS NFR-11 (the end-to-end run drives each of the three browsers) and acceptance criterion
 AC-2 (the suite's end-to-end layer). NFDR QC-74 (the harness is replaceable behind its own seams)
 is the rule: a browser whose session started has its release line, ending in the number of
-launches it took, in the run's terminal summary, whether its test then passed or failed, once however many tests drove it, and a run that drove
-none of a browser prints no line for it.
+launches it took, in the run's terminal summary, whether its test then passed or failed, once
+however many tests drove it, and a run that drove none of a browser prints no line for it.
 
 Each case runs a small test file in a run of its own, loaded with the release plugin alone, so the
 output is the output of that run and no other.
