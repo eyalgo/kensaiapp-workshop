@@ -21,12 +21,14 @@ from errors import AppError
 from tests.e2e.failures import (
     BrowserDidNotStart,
     ImageNotBuilt,
+    LaunchFailedAfterMiss,
     LegDidNotStart,
     NoImageName,
     NoPortForTracker,
     NoRuntime,
     NotATrackerAddress,
     NotOnPage,
+    StartPressMissed,
     TrackerDidNotStart,
     TrackerDidNotStop,
     TrackerWroteNoFirstLine,
@@ -173,6 +175,8 @@ def test_the_runtime_status_reason_leaves_the_second_line_out_when_the_runtime_g
         WebKitNotInstalled(Path("/f"), True),
         BrowserDidNotStart("Chrome", "e"),
         TrackerDidNotStart("o"),
+        StartPressMissed("WebKit", 5, "27.2 (playwright 1.65.2)"),
+        LaunchFailedAfterMiss(BrowserDidNotStart("WebKit", "e"), 2),
     ],
     ids=lambda failure: type(failure).__name__,
 )
@@ -276,3 +280,46 @@ def test_not_a_tracker_address_names_the_address():
         "tracker the end-to-end run started. The browser opened nothing."
     )
     assert failure.address == address
+
+
+WEBKIT_RELEASE = "27.2 (playwright 1.65.2)"
+
+
+def test_a_missed_press_failure_names_the_browser_the_missed_press_the_count_and_the_release():
+    assert str(StartPressMissed("WebKit", 5, WEBKIT_RELEASE)) == (
+        "WebKit didn't start, because on every launch its first pointer press missed the button "
+        "it was aimed at. The run made 5 launches, and the release it drove is "
+        "27.2 (playwright 1.65.2). Start the end-to-end run again the same way you started "
+        "this one."
+    )
+    assert str(StartPressMissed("Chrome", 5, "158.0.8127.36")) == (
+        "Chrome didn't start, because on every launch its first pointer press missed the button "
+        "it was aimed at. The run made 5 launches, and the release it drove is 158.0.8127.36. "
+        "Start the end-to-end run again the same way you started this one."
+    )
+
+
+def test_a_missed_press_failure_names_a_new_end_to_end_run_as_the_step():
+    message = str(StartPressMissed("WebKit", 5, WEBKIT_RELEASE))
+    assert "Start the end-to-end run again the same way you started this one." in message
+    assert "playwright install" not in message
+    assert "images/build.sh" not in message
+
+
+def test_a_missed_press_failure_keeps_its_browser_its_launches_and_its_release():
+    failure = StartPressMissed("WebKit", 5, WEBKIT_RELEASE)
+    assert failure.browser == "WebKit"
+    assert failure.launches == 5
+    assert failure.release == WEBKIT_RELEASE
+
+
+def test_a_failure_after_a_miss_starts_with_the_wrapped_failures_message_unchanged_and_holds_the_count():
+    wrapped = BrowserDidNotStart("WebKit", "the library said no\nin two lines")
+    failure = LaunchFailedAfterMiss(wrapped, 2)
+    assert str(failure) == (
+        f"{wrapped}\nThe run made 2 launches of this browser, and on each launch before the "
+        "last, its first pointer press missed."
+    )
+    assert str(failure).startswith(str(wrapped))
+    assert failure.error is wrapped
+    assert failure.launches == 2
