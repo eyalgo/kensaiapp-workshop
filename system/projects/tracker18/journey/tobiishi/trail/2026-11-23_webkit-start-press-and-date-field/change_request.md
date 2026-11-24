@@ -20,3 +20,6 @@ The guardrail stands and must not be weakened: the carried tests keep what track
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station's work is the end-to-end harness and its layer-6 checks, driven by the NFDR's QC-82 (restated) and QC-89 (new) rows, so the category is `nfdr`; it is `changing` because what the enforcement commands report changes — a new QC-89 walk, a no-skip walk that gains a rerun rule, a `pytester` test that gains cases, and a release line that gains its launch count. It is the full lane because the request leaves the harness's start-press mechanism, the relaunch limit and the failure's wording to the design and the content step (small-lane clause 2 fails).
+
+**Sealed:** 2026-11-24 — accepted; merged to `main` via `--no-ff`.
+Environment: owners-mac — no CI
