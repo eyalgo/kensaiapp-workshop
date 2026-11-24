@@ -15,7 +15,6 @@ from collections.abc import Callable
 from unittest.mock import call, create_autospec
 
 import pytest
-from tests.e2e.starting import LAUNCH_LIMIT, Started, start_pressed
 
 from tests.e2e.failures import (
     BrowserDidNotStart,
@@ -24,6 +23,7 @@ from tests.e2e.failures import (
     WaitedPastBound,
 )
 from tests.e2e.pages import START_BUTTON, BrowserSession
+from tests.e2e.starting import LAUNCH_LIMIT, Started, start_pressed
 from tests.e2e.waiting import WAIT_BOUND_SECONDS, Clock
 
 RELEASE = "27.2 (playwright 1.65.2)"
@@ -60,7 +60,9 @@ def launching(*outcomes: BrowserSession | Exception) -> Callable[[], BrowserSess
 def test_a_press_that_reaches_on_the_first_launch_gives_started_with_one_launch_and_leaves_the_session_open():
     session = session_reaching(True)
     started = start_pressed(launching(session), browser="WebKit", clock=clock_past_the_bound())
-    assert started == Started(session, 1)
+    assert isinstance(started, Started)
+    assert started.session is session
+    assert started.launches == 1
     assert session.mock_calls == [
         call.hold_bare_page(),
         call.click(START_BUTTON),
@@ -80,7 +82,8 @@ def test_a_miss_then_a_reach_gives_two_launches_and_closes_the_first_session_bef
         return next(outcomes)
 
     started = start_pressed(launch, browser="WebKit", clock=clock_past_the_bound())
-    assert started == Started(second, 2)
+    assert started.session is second
+    assert started.launches == 2
     assert events == ["launched", "first closed", "launched"]
     second.close.assert_not_called()
 
@@ -104,7 +107,8 @@ def test_a_wait_past_the_bound_from_the_click_is_a_miss():
     started = start_pressed(
         launching(first, second), browser="WebKit", clock=clock_past_the_bound()
     )
-    assert started == Started(second, 2)
+    assert started.session is second
+    assert started.launches == 2
     first.close.assert_called_once_with()
 
 
