@@ -229,3 +229,46 @@ def test_each_library_is_allowed_only_where_its_own_rule_says(tmp_path):
     plant(tmp_path, ".behave/features/steps/steps.py", "import selenium\nimport playwright\n")
     assert selenium_importers(tmp_path) == [".behave/features/steps/steps.py:1: imports selenium"]
     assert playwright_importers(tmp_path) == []
+
+
+def test_a_selenium_import_in_the_drivers_unit_tests_is_allowed(tmp_path):
+    """The Selenium adapter's own unit-test module builds a checked mock of `WebDriver`."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_e2e_drivers.py", "from selenium.webdriver import Chrome\n")
+    assert selenium_importers(tmp_path) == []
+
+
+def test_a_selenium_import_in_the_webkit_unit_tests_is_a_finding(tmp_path):
+    """The allowance is one named file: the other adapter's unit tests do not get it."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_e2e_webkit.py", "import selenium\n")
+    assert selenium_importers(tmp_path) == ["tests/unit/test_e2e_webkit.py:1: imports selenium"]
+
+
+def test_a_playwright_import_in_the_webkit_unit_tests_is_allowed(tmp_path):
+    """The WebKit adapter's own unit-test module builds checked mocks of Playwright's classes."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_e2e_webkit.py", "from playwright.sync_api import Page\n")
+    assert playwright_importers(tmp_path) == []
+
+
+def test_a_playwright_import_in_the_drivers_unit_tests_is_a_finding(tmp_path):
+    """The allowance is one named file: the other adapter's unit tests do not get it."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_e2e_drivers.py", "import playwright\n")
+    assert playwright_importers(tmp_path) == [
+        "tests/unit/test_e2e_drivers.py:1: imports playwright"
+    ]
+
+
+def test_a_module_whose_path_only_starts_like_an_allowed_file_is_still_a_finding(tmp_path):
+    """An allowed file is an exact path: a longer name that begins with it is not allowed."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_e2e_drivers_extra.py", "import selenium\n")
+    plant(tmp_path, "tests/unit/test_e2e_webkit_extra.py", "import playwright\n")
+    assert selenium_importers(tmp_path) == [
+        "tests/unit/test_e2e_drivers_extra.py:1: imports selenium"
+    ]
+    assert playwright_importers(tmp_path) == [
+        "tests/unit/test_e2e_webkit_extra.py:1: imports playwright"
+    ]
