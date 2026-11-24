@@ -193,8 +193,9 @@ class WebKitSession(BrowserSession):
     def fill(self, target: Target, value: str) -> None:
         """Set the value through the element's own setter, as the other legs do, for every fill.
 
-        The library's own fill leaves WebKit's emptied date field invalid, so the form never
-        submits. The shared script dispatches only `input` and `change`, and clicks nothing.
+        WebKit keeps an emptied date field invalid for its form, after the library's own fill and
+        after the setter alike, until the field's custom validity is set again, which the shared
+        script does. It dispatches only `input` and `change`, and clicks nothing.
         """
         self._evaluated(target, FILL_SCRIPT, value)
 

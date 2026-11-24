@@ -97,6 +97,7 @@ while (prototype !== null && !(descriptor && descriptor.set)) {
   prototype = Object.getPrototypeOf(prototype);
 }
 descriptor.set.call(element, arguments[1]);
+element.setCustomValidity('');
 element.dispatchEvent(new Event('input', {bubbles: true}));
 element.dispatchEvent(new Event('change', {bubbles: true}));
 """
