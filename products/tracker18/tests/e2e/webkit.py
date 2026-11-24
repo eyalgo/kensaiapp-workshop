@@ -40,6 +40,7 @@ from tests.e2e.failures import (
 from tests.e2e.pages import (
     COMPUTED_STYLE_SCRIPT,
     DESCRIPTION_SCRIPT,
+    FILL_SCRIPT,
     FOCUSED_PROPERTY_SCRIPT,
     IS_FOCUSED_SCRIPT,
     MARK_SCRIPT,
@@ -188,7 +189,12 @@ class WebKitSession(BrowserSession):
         return self._reported.loads([str(address) for address in self._page.evaluate(function)])
 
     def fill(self, target: Target, value: str) -> None:
-        self._acting(target, lambda locator: locator.fill(value))
+        """Set the value through the element's own setter, as the other legs do, for every fill.
+
+        The library's own fill leaves WebKit's emptied date field invalid, so the form never
+        submits. The shared script dispatches only `input` and `change`, and clicks nothing.
+        """
+        self._evaluated(target, FILL_SCRIPT, value)
 
     def type_keys(self, target: Target, text: str) -> None:
         self._acting(target, lambda locator: locator.press_sequentially(text))
