@@ -27,6 +27,7 @@ from tests.e2e.pages import (
     START_PRESS_PROPERTY,
     START_PRESS_SCRIPT,
     BrowserSession,
+    DocumentReading,
     PageLoads,
     PageReport,
     ReportedLoads,
@@ -306,3 +307,72 @@ def test_the_fill_script_has_the_field_read_its_validity_again_after_the_value_i
     value_set = FILL_SCRIPT.index("descriptor.set.call(element, arguments[1]);")
     validity_set = FILL_SCRIPT.index("element.setCustomValidity('');")
     assert value_set < validity_set < FILL_SCRIPT.index("dispatchEvent(new Event('input'")
+
+
+MARKED = DocumentReading(ADDRESS, 1000.5, True, True, True)
+ANOTHER_PORT = "http://127.0.0.1:41235/"
+
+
+def a_reading(
+    address=ADDRESS, time_origin=2000.5, complete=True, load_ended=True, holds_mark=False
+):
+    """A document that is not the marked one, unless a test changes what it names."""
+    return DocumentReading(address, time_origin, complete, load_ended, holds_mark)
+
+
+def test_a_reading_is_read_from_five_values_in_order():
+    reading = DocumentReading.from_probe([ADDRESS, 12.5, True, False, True])
+    assert reading == DocumentReading(ADDRESS, 12.5, True, False, True)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [None, [ADDRESS, 1.0, True, True], [ADDRESS, 1.0, True, True, False, 7], "abcde"],
+    ids=["none", "four-values", "six-values", "a-string"],
+)
+def test_an_answer_that_is_not_five_values_is_no_reading(answer):
+    assert DocumentReading.from_probe(answer) is None
+
+
+def test_a_five_value_answer_with_a_time_origin_that_is_not_a_number_is_no_reading():
+    assert DocumentReading.from_probe([ADDRESS, "soon", True, True, False]) is None
+
+
+def test_a_document_with_another_time_origin_at_the_marked_origin_replaces():
+    assert a_reading(address=f"{ADDRESS}projects/1?created").replaces(MARKED) is True
+
+
+def test_a_document_at_the_same_address_as_the_marked_one_replaces():
+    assert a_reading(address=MARKED.address).replaces(MARKED) is True
+
+
+def test_the_old_page_torn_down_does_not_replace():
+    assert a_reading(time_origin=MARKED.time_origin).replaces(MARKED) is False
+
+
+def test_the_marked_time_origin_holding_the_mark_does_not_replace():
+    assert a_reading(time_origin=MARKED.time_origin, holds_mark=True).replaces(MARKED) is False
+
+
+def test_a_document_between_the_old_page_and_the_answer_page_does_not_replace():
+    assert a_reading(address="about:blank").replaces(MARKED) is False
+
+
+def test_the_browsers_own_error_document_does_not_replace():
+    assert a_reading(address="chrome-error://chromewebdata/").replaces(MARKED) is False
+
+
+def test_a_document_at_another_port_does_not_replace():
+    assert a_reading(address=ANOTHER_PORT).replaces(MARKED) is False
+
+
+def test_a_document_that_is_not_complete_does_not_replace():
+    assert a_reading(complete=False).replaces(MARKED) is False
+
+
+def test_a_complete_document_whose_load_has_not_ended_does_not_replace():
+    assert a_reading(load_ended=False).replaces(MARKED) is False
+
+
+def test_a_document_holding_the_mark_does_not_replace():
+    assert a_reading(holds_mark=True).replaces(MARKED) is False
