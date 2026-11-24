@@ -35,7 +35,7 @@ None. Every gap the run found has a drafted answer below.
   truth about the disk. Recorded as `fdr_decisions.md` D-3.
 - **If overridden:** if such parts are hidden instead, R-21 changes to "is not shown", the order in R-15
   holds only for the parts shown, and the example row for R-21 changes. R-20 is unchanged.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.2 When several things wait, which comes first
 - **Drafted into the FDR:** R-32. Stopped questions first, then choices only you make, then definition
@@ -45,7 +45,7 @@ None. Every gap the run found has a drafted answer below.
   that is running. So the draft puts what blocks running work first. Recorded as D-4.
 - **If overridden:** only R-32 and the first example row change. R-31 still puts the first waiting item
   at the top.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.3 How a move whose run died is offered again
 - **Drafted into the FDR:** R-46. You can clear the "started" mark on a move the disk does not yet show
@@ -57,7 +57,7 @@ None. Every gap the run found has a drafted answer below.
   D-5.
 - **If overridden:** if the mark should clear by itself after a set time, R-46 names that time instead,
   and R-44's guard ends at it. If it should never clear, R-46 goes, and a dead move needs a terminal.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** override: no clearing. A started move stays marked until the disk shows it done. Clearing by hand is not needed now (YAGNI), so R-46 goes. A move whose run died is made again outside ka-desk. (owner's answer)
 
 ### 2.4 When a walk that reads as running "may have stopped"
 - **Drafted into the FDR:** R-52. A running walk shows how long ago its state on disk last changed.
@@ -68,7 +68,7 @@ None. Every gap the run found has a drafted answer below.
   minutes is my proposal, from no source. Recorded as D-6.
 - **If overridden:** only the number in R-52 and its example row change. If you want no time at all,
   R-52 keeps the elapsed time and drops the "may have stopped" line.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** override: no timer. A walk shows as gone, and waiting on the owner, exactly when KensaiApp's own check finds none of its launches alive, the check the panel's board already makes. The journey server must give that check; until it does, this part is not offered, like the server's other gaps. (owner's answer)
 
 ### 2.5 How you act on a waiting choice, and on a waiting document
 - **Drafted into the FDR:** R-33 and OOS-9. A waiting choice, such as the answer to a finished seed, is
@@ -82,7 +82,7 @@ None. Every gap the run found has a drafted answer below.
 - **If overridden:** if documents should also be answered in the app, OOS-9 goes, R-34 to R-38 widen to
   them, and the PRD needs a change by the CPO (the seat that owns the PRD). If a choice should be typed
   as an answer, R-33 moves under the answering rules.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm. Focus on the journey; additions come later. (owner's answer)
 
 ### 2.6 Where the switcher gets each instance's projects
 - **Drafted into the FDR:** R-6. The project list comes from the journey server. Until the server gives
@@ -95,7 +95,7 @@ None. Every gap the run found has a drafted answer below.
   switching works now. That reads the instance's files outside the server, so PD-1 gains that one
   exception. Either way, if you confirm, the PRD's gate should gain the project list. That is the CPO's
   change, not this document's.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.7 Controls in the approved look that open a document
 - **Drafted into the FDR:** R-53 and R-54. The reference screens show "Read the halt report", "Open the
@@ -107,7 +107,7 @@ None. Every gap the run found has a drafted answer below.
   Recorded as FDR Review Note RN-8.
 - **If overridden:** if those controls should open the file in another program, R-53 says which, R-54
   narrows to "inside ka-desk", and OOS-2 is unchanged.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (owner's answer)
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 
