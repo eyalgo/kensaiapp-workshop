@@ -21,93 +21,80 @@
 
 ## 1. Open issues — behavioural questions with no answer yet
 
-None. Every gap the run found has a drafted answer below.
+### 1.1 The PRD changed under the settled FDR, and it is back at Draft with eight items unanswered
+- **Why it matters:** the FDR settled on 2026-11-24 against the PRD's version 2. The PRD is now version
+  3, at `Draft`, and `PRD_open_issues.md` holds seven choices to confirm (§§ 2.1 to 2.7) and one
+  directive (§ 3.1), none answered. This run folded version 3 as it stands. That moved R-1 and PD-8, and
+  added R-71 to R-75, R-79 to R-89, PD-9, PD-10 and OOS-12 to OOS-14. `fdr.md` RN-18 lists which FDR
+  entry rests on which PRD item. An answer there that changes the PRD moves those entries on the next
+  run of `product-fdr`. Until the PRD settles, this FDR cannot settle either. The architecture records
+  cite the old R-1 for a start from a terminal (`nfdr.md`, the constraint on how ka-desk starts), so
+  they follow this change too.
+- **Answer:** <answer `PRD_open_issues.md`, re-run `product-prd`, then write "PRD settled" here>
+
+### 1.2 Where does "how to get KensaiApp" point?
+- **Why it matters:** R-85 and R-89 make the screen point to how to get KensaiApp, as the PRD says
+  (PRD § Core Features, *Saying what is missing*; § UX Notes, *First use*). Neither the PRD nor the
+  brief names where that is. This workshop reads its shared core from a host instance that is not
+  public (`kensaiapp.md` § *What this is about*), so I cannot derive a public place to point to. A
+  test of R-85 and R-89 can check that a pointer is shown, but not that it leads anywhere. Your answer
+  goes into R-85 and R-89 and one example row. If no public place exists yet, the other way is that the
+  screen names KensaiApp and says it is not yet public. That would be a change to the PRD, which I
+  would raise there.
+- **Answer:** <the owner fills this in>
 
 ## 2. Choices to confirm — the Principal PM drafted a best-effort answer; confirm or override
 
-### 2.1 A part ka-desk cannot read yet says so, instead of looking empty
-- **Drafted into the FDR:** R-21. A part of the project view that the journey server does not give yet
-  keeps its place and says "cannot be shown yet". It never shows the words for an empty part, such as
-  "Nothing waits on you".
-- **Rationale:** today the server does not give the seeds not yet picked, the finish line or what waits
-  on you (PRD § Gates & External Dependencies). If those parts showed as empty, the screen would tell
-  you nothing waits when it simply cannot tell. That breaks the PRD's goal that the screen tells the
-  truth about the disk. Recorded as `fdr_decisions.md` D-3.
-- **If overridden:** if such parts are hidden instead, R-21 changes to "is not shown", the order in R-15
-  holds only for the parts shown, and the example row for R-21 changes. R-20 is unchanged.
-- **Confirm or override:** confirm (owner's answer)
+### 2.1 After a restart, what a started move shows in place of the time it was asked for
+- **Drafted into the FDR:** R-93. When ka-desk opens and the journey server says a run for a move is
+  still going, the screen shows how long ago that run started, where the server gives that time. Where
+  it does not, the screen says the move was asked for before ka-desk opened, and shows no time.
+- **Rationale:** R-45 shows how long ago a move was asked for. Your answer on § 3.1 of the last round
+  keeps no record of a started move between runs (`trail/fdr/cycle-3.md` § 3.1), so after a restart
+  ka-desk does not know when the move was asked for. Taking the run's start from the server keeps
+  ka-desk with no memory of its own, as you asked. Recorded as `fdr_decisions.md` D-10.
+- **If overridden:** only R-93, D-10 and RN-15 change. If the time is not wanted after a restart, R-93
+  keeps only its second sentence. If the server must always give the time, the time joins the PRD's
+  gate, which is the CPO's change, and I would raise it on `PRD_open_issues.md`.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
-### 2.2 When several things wait, which comes first
-- **Drafted into the FDR:** R-32. Stopped questions first, then choices only you make, then definition
-  documents with open questions. Within one kind, the oldest first.
-- **Rationale:** the PRD names the three kinds and puts what waits first, but does not order them. A
-  stopped question holds a running walk still, a choice holds the route, and a document holds nothing
-  that is running. So the draft puts what blocks running work first. Recorded as D-4.
-- **If overridden:** only R-32 and the first example row change. R-31 still puts the first waiting item
-  at the top.
-- **Confirm or override:** confirm (owner's answer)
+### 2.2 A folder you choose that holds no KensaiApp core
+- **Drafted into the FDR:** R-83. When ka-desk cannot use the folder you chose as the instance's core,
+  the screen says so and asks again.
+- **Rationale:** the PRD says ka-desk asks you to choose the core when it cannot find it (PRD § Core
+  Features, *Finding KensaiApp*), but not what happens when the folder you choose holds none. Taking
+  the folder anyway would leave the instance with no journey server and no reason shown. Recorded as
+  `fdr_decisions.md` D-11.
+- **If overridden:** only R-83 and D-11 change. If a wrong folder should be kept and the instance
+  marked as missing instead, R-83 says that, and R-11 gains a third reason an instance is marked
+  missing.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
-### 2.3 How a move whose run died is offered again
-- **Drafted into the FDR:** R-46. You can clear the "started" mark on a move the disk does not yet show
-  done. Clearing it offers the move again, if the server says the journey can take it.
-- **Rationale:** the PRD says a started move is not offered again until the disk shows it, so one press
-  cannot start two runs. It also says the server cannot report that a run failed (PRD § UX Notes, *A
-  move was asked for*). Together, a move whose run died would never be offered again. Clearing by hand
-  keeps the one-press guard, and the elapsed time R-45 shows is what tells you to clear it. Recorded as
-  D-5.
-- **If overridden:** if the mark should clear by itself after a set time, R-46 names that time instead,
-  and R-44's guard ends at it. If it should never clear, R-46 goes, and a dead move needs a terminal.
-- **Confirm or override:** override: no clearing. A started move stays marked until the disk shows it done. Clearing by hand is not needed now (YAGNI), so R-46 goes. A move whose run died is made again outside ka-desk. (owner's answer)
+### 2.3 What counts as "something KensaiApp needs" is KensaiApp's to name
+- **Drafted into the FDR:** R-87. The things KensaiApp needs to run are the ones KensaiApp itself
+  names as needed. The screen names each missing one by KensaiApp's name for it. The FDR keeps no list.
+- **Rationale:** the PRD's bar *Says what is missing* takes each thing KensaiApp needs away one at a
+  time (PRD § Success Metrics), so the bar needs a list. The PRD gives none. A list written into this
+  FDR would go stale when KensaiApp's needs change, and it would be a second copy of KensaiApp's own
+  facts. Recorded as `fdr_decisions.md` D-12.
+- **If overridden:** only R-87 and D-12 change. If you want the list in the FDR, R-87 becomes the list
+  you give, and every change to KensaiApp's needs becomes a change to this FDR.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
-### 2.4 When a walk that reads as running "may have stopped"
-- **Drafted into the FDR:** R-52. A running walk shows how long ago its state on disk last changed.
-  After 30 minutes with no change, the screen says the run may have stopped.
-- **Rationale:** the PRD says the screen does not keep claiming a run it cannot confirm, but names no
-  signal (PRD § UX Notes). The server reads the walk's state as written and does not check that the
-  run is alive (PRD § Risks). So the time since the last change is the one signal ka-desk has. The 30
-  minutes is my proposal, from no source. Recorded as D-6.
-- **If overridden:** only the number in R-52 and its example row change. If you want no time at all,
-  R-52 keeps the elapsed time and drops the "may have stopped" line.
-- **Confirm or override:** override: no timer. A walk shows as gone, and waiting on the owner, exactly when KensaiApp's own check finds none of its launches alive, the check the panel's board already makes. The journey server must give that check; until it does, this part is not offered, like the server's other gaps. (owner's answer)
-
-### 2.5 How you act on a waiting choice, and on a waiting document
-- **Drafted into the FDR:** R-33 and OOS-9. A waiting choice, such as the answer to a finished seed, is
-  shown with the move that makes it, where the server offers one. A waiting definition document shows
-  its path, and you answer it in its file, outside ka-desk.
-- **Rationale:** the PRD lets you answer a stopped step's question on the screen (§ *Answering in the
-  app*). For a waiting document it says ka-desk shows which document, how many items and the path (§
-  *What waits on the owner*), and ka-desk is not a document reader. For a waiting choice it says
-  nothing. Making it through its move keeps every journey move going through its owner. Recorded as
-  D-7.
-- **If overridden:** if documents should also be answered in the app, OOS-9 goes, R-34 to R-38 widen to
-  them, and the PRD needs a change by the CPO (the seat that owns the PRD). If a choice should be typed
-  as an answer, R-33 moves under the answering rules.
-- **Confirm or override:** confirm. Focus on the journey; additions come later. (owner's answer)
-
-### 2.6 Where the switcher gets each instance's projects
-- **Drafted into the FDR:** R-6. The project list comes from the journey server. Until the server gives
-  one, the switcher shows each instance with a note that its projects cannot be listed yet.
-- **Rationale:** the PRD makes the server the one way in (PRD § Assumptions). But the server gives no
-  list of an instance's projects (its description of its tools, checked 2026-11-24), and the PRD's gate
-  does not name one. With this draft, switching project waits on the server like the other gaps.
-  Recorded as D-8.
-- **If overridden:** if ka-desk should list the project folders of an instance itself, R-6 says so and
-  switching works now. That reads the instance's files outside the server, so PD-1 gains that one
-  exception. Either way, if you confirm, the PRD's gate should gain the project list. That is the CPO's
-  change, not this document's.
-- **Confirm or override:** confirm (owner's answer)
-
-### 2.7 Controls in the approved look that open a document
-- **Drafted into the FDR:** R-53 and R-54. The reference screens show "Read the halt report", "Open the
-  change request", "Open the trail" and "Follow the run". In ka-desk, a control next to a file shows and
-  copies its path, and never opens the file.
-- **Rationale:** the PRD says ka-desk shows a file's path and is not a document reader (PRD § Core
-  Features, *Paths, not documents*; § Out of Scope). Where the PRD and the source material disagree, the
-  PRD wins. "Open the trail" can still mean showing the trail's entries in the view, as R-19 does.
-  Recorded as FDR Review Note RN-8.
-- **If overridden:** if those controls should open the file in another program, R-53 says which, R-54
-  narrows to "inside ka-desk", and OOS-2 is unchanged.
-- **Confirm or override:** confirm (owner's answer)
+### 2.4 While ka-desk stays open, a move whose run died stays marked as started
+- **Drafted into the FDR:** OOS-11 and R-44, kept as you set them: while ka-desk stays open, a started
+  move is not offered again until the disk shows it done, even when its run died. Only after ka-desk
+  closes and opens again is the move offered, when the journey server says no run for it is going.
+- **Rationale:** your answer in the first round said a started move stays marked until the disk shows
+  it done, and a move whose run died is made again outside ka-desk (`trail/fdr/cycle-1.md` § 2.3).
+  Your answer in this round makes the server say whether a run is going, and ka-desk keep no mark
+  across a restart (`trail/fdr/cycle-3.md` § 3.1). Together, the two now differ: a dead move is
+  offered again after a restart, and never in the same run of ka-desk. I kept the first answer for an
+  open ka-desk, because a settled rule changes only on your word.
+- **If overridden:** if a move should be offered again as soon as the server says no run for it is
+  going, R-44 ends there, OOS-11 drops "while ka-desk stays open", and the example row for a dead
+  move while ka-desk stays open changes. R-92 already makes the server's word available.
+- **Confirm or override:** <"confirm", or "override: offer the move again once the server says no run for it is going">
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 

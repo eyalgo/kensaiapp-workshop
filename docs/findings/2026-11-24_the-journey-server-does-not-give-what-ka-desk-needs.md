@@ -50,6 +50,23 @@ screen is not offered (`fdr.md` R-21, R-68).
    panel shows what that board prints. The owner ruled that ka-desk shows a dead walk the same way,
    through the server (`products/ka-desk/docs/fdr_open_issues.md` § 2.4). Waits: R-52.
 
+10. **Whether a run a move started is still going.** A move tool returns `started` and does not
+    follow the run. After ka-desk restarts it has no record of the press, so it cannot keep a move
+    from being offered twice. KensaiApp already knows: `core/tools/chain_board.py` lists a running
+    skill run, which is what a move starts. The owner ruled that the server says so
+    (`products/ka-desk/docs/fdr_open_issues.md` § 3.1, added 2026-11-25). Waits: R-44.
+
+## KensaiApp itself may not run on Windows
+
+Added 2026-11-25. The owner wants ka-desk to run on Windows and probably Linux
+(`products/ka-desk/docs/PRD_open_issues.md` § 4.1). ka-desk can only make a journey move where
+KensaiApp can. Every move tool asks a launcher under `core/launchers/` to start the move, and those
+launchers are bash scripts: `core/launchers/walk/launcher.sh` opens with `#!/usr/bin/env bash`, and
+`grep -l caffeinate core/launchers/*/launcher.sh` matches 7 of them. `caffeinate` is a macOS command.
+So on Windows, ka-desk could most likely read a journey and could not make a move, unless KensaiApp's
+launchers and the journey server run there. Whether KensaiApp supports Windows is its own owner's
+call, in the development instance.
+
 ## Not checked
 
 No tool was called. Every item above is read off the server's own description and its reading
@@ -61,6 +78,6 @@ Two owners, and neither is this project.
 
 - **The server** is built in KensaiApp's development instance, where the shared core lives. This
   project cannot change it (`products/ka-desk/docs/PRD.md` § Gates & External Dependencies). Items 1
-  to 9 are its work.
+  to 10 are its work, and the Windows question is its owner's.
 - **The PRD's gate** is the CPO's. It is stale on starting and stopping a walk, and it lacks items 8
   and 9. A revision of the PRD would bring it in line.
