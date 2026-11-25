@@ -69,7 +69,7 @@
   facts. Recorded as `fdr_decisions.md` D-12.
 - **If overridden:** only R-87 and D-12 change. If you want the list in the FDR, R-87 becomes the list
   you give, and every change to KensaiApp's needs becomes a change to this FDR.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm — what KensaiApp needs is the list its own doctor reports (`core/tools/doctor.sh`), with its names; how ka-desk gets that report is the architect's call. (owner's answer)
 
 ### 2.4 While ka-desk stays open, a move whose run died stays marked as started
 - **Drafted into the FDR:** OOS-11 and R-44, kept as you set them: while ka-desk stays open, a started
@@ -84,7 +84,7 @@
 - **If overridden:** if a move should be offered again as soon as the server says no run for it is
   going, R-44 ends there, OOS-11 drops "while ka-desk stays open", and the example row for a dead
   move while ka-desk stays open changes. R-92 already makes the server's word available.
-- **Confirm or override:** <"confirm", or "override: offer the move again once the server says no run for it is going">
+- **Confirm or override:** override: offer the move again once the server says no run for it is going, whether or not ka-desk restarted (owner's answer)
 
 ### 2.5 An instance's own core comes before a core you chose for it
 - **Drafted into the FDR:** R-96. When ka-desk finds an instance's core from the instance itself, as a
@@ -99,7 +99,7 @@
 - **If overridden:** only R-96, D-15, RN-19 and one example row change. If the kept choice should win,
   R-96 says that a kept folder is used whenever it is there, and R-79 applies only to an instance with
   no kept folder.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.6 The FDR now follows the PRD's version 4, which changed under it
 - **Drafted into the FDR:** version 5 of `fdr.md` folds the PRD's version 4, which settled on
@@ -119,7 +119,7 @@
 - **If overridden:** the FDR follows the PRD, so overriding any part of this means changing the PRD
   first. That is the CPO's change, through `product-prd`, and the next run of `product-fdr` would fold
   it.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (owner's answer)
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 
