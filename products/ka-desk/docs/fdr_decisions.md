@@ -110,7 +110,7 @@ screen says the move was asked for before ka-desk opened, and shows no time (`fd
 **Basis:** not derivable. R-45 shows how long ago a move was asked for. The owner's answer keeps no
 record of a started move between runs (`trail/fdr/cycle-3.md` § 3.1), so after a restart ka-desk no
 longer knows when the move was asked for. Neither the PRD nor that answer says what the screen shows
-in its place. Awaiting the owner in `fdr_open_issues.md` § 2.1.
+in its place. Put to the owner in `trail/fdr/cycle-4.md` § 2.1.
 
 **Overridden:** the owner did not take this decision. After a restart, a move whose run is still
 going always shows how long ago its run started, as `kensaiapp-panel` does, and the journey server
@@ -195,7 +195,7 @@ git or uv. Today the doctor check states a way to get only one of the things it 
 (the shared core's `tools/doctor.sh`, version 1.1.0, checked 2026-11-25). The repository's own
 setup section says how to get uv only, and does not name podman, tart or gh (checked 2026-11-25).
 Taking the way from KensaiApp keeps ka-desk from holding a second copy of KensaiApp's facts, as
-D-12 does for the list itself. Awaiting the owner in `fdr_open_issues.md` § 2.1.
+D-12 does for the list itself. Put to the owner in `trail/fdr/cycle-5.md` § 2.1.
 
 **Overridden:** the owner did not take this decision. For each missing tool, the pointer leads to
 KensaiApp's public repository, which the owner keeps as the source for how to get each tool by
@@ -213,8 +213,8 @@ does not say which tools are on the list. The repository's README says "You need
 uv" (checked 2026-11-25), and it is the page every pointer leads to, so the list takes the tools that
 page names as needed. KensaiApp's doctor check also reports podman, tart, gh and Chromium (the shared
 core's `tools/doctor.sh`, version 1.1.0, checked 2026-11-25). The README does not name them, so a
-pointer for one of them would lead to a page that does not say how to get it. Awaiting the owner in
-`fdr_open_issues.md` § 2.1.
+pointer for one of them would lead to a page that does not say how to get it. Confirmed by the owner,
+`trail/fdr/cycle-6.md` § 2.1.
 
 ## D-18 — A tool at an older version is not named as missing
 
@@ -226,4 +226,4 @@ speak of versions (PRD § Success Metrics). KensaiApp's doctor check reports a t
 floor as too old (the shared core's `tools/doctor.sh`, version 1.1.0, checked 2026-11-25), and the
 owner's answer took the list away from that check (`trail/fdr/cycle-5.md` § 2.1). Holding a version
 floor for each tool in ka-desk would be a second copy of numbers KensaiApp changes on its own.
-Awaiting the owner in `fdr_open_issues.md` § 2.2.
+Confirmed by the owner, `trail/fdr/cycle-6.md` § 2.2.
