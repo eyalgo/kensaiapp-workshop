@@ -46,7 +46,7 @@ None.
   a change to KensaiApp's shared core, outside this project. If the PRD's bar should wait for it, the
   wait joins the PRD's gate, which is the CPO's change, and I would raise it on the PRD's open-issues
   file.
-- **Confirm or override:**
+- **Confirm or override:** override: ka-desk holds the list of the tools it needs, in place of reading KensaiApp's doctor (this replaces the answer in `trail/fdr/cycle-4.md` § 2.3). For each missing tool, the pointer leads to the public KensaiApp, `https://github.com/eyalgo/kensaiapp`, which is the source for how to get each tool. The owner keeps its README up to date, and new KensaiApp versions will be cut before ka-desk works. (owner's answer)
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 
