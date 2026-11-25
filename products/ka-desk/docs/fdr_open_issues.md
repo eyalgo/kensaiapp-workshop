@@ -21,26 +21,15 @@
 
 ## 1. Open issues — behavioural questions with no answer yet
 
-### 1.1 The PRD changed under the settled FDR, and it is back at Draft with eight items unanswered
-- **Why it matters:** the FDR settled on 2026-11-24 against the PRD's version 2. The PRD is now version
-  3, at `Draft`, and `PRD_open_issues.md` holds seven choices to confirm (§§ 2.1 to 2.7) and one
-  directive (§ 3.1), none answered. This run folded version 3 as it stands. That moved R-1 and PD-8, and
-  added R-71 to R-75, R-79 to R-89, PD-9, PD-10 and OOS-12 to OOS-14. `fdr.md` RN-18 lists which FDR
-  entry rests on which PRD item. An answer there that changes the PRD moves those entries on the next
-  run of `product-fdr`. Until the PRD settles, this FDR cannot settle either. The architecture records
-  cite the old R-1 for a start from a terminal (`nfdr.md`, the constraint on how ka-desk starts), so
-  they follow this change too.
-- **Answer:** <answer `PRD_open_issues.md`, re-run `product-prd`, then write "PRD settled" here>
-
-### 1.2 Where does "how to get KensaiApp" point?
+### 1.1 Where does "how to get KensaiApp" point?
 - **Why it matters:** R-85 and R-89 make the screen point to how to get KensaiApp, as the PRD says
-  (PRD § Core Features, *Saying what is missing*; § UX Notes, *First use*). Neither the PRD nor the
-  brief names where that is. This workshop reads its shared core from a host instance that is not
-  public (`kensaiapp.md` § *What this is about*), so I cannot derive a public place to point to. A
-  test of R-85 and R-89 can check that a pointer is shown, but not that it leads anywhere. Your answer
-  goes into R-85 and R-89 and one example row. If no public place exists yet, the other way is that the
-  screen names KensaiApp and says it is not yet public. That would be a change to the PRD, which I
-  would raise there.
+  (PRD § Core Features, *Saying what is missing*; § UX Notes, *First use*). The PRD's version 4 kept
+  that pointer (`trail/prd/cycle-4.md` § 2.5), but neither the PRD nor the brief names where it
+  leads. This workshop reads its shared core from a host instance that is not public (`kensaiapp.md`
+  § *What this is about*), so I cannot derive a public place to point to. A test of R-85 and R-89 can
+  check that a pointer is shown, but not that it leads anywhere. Your answer goes into R-85 and R-89
+  and one example row. If no public place exists yet, the other way is that the screen names KensaiApp
+  and says it is not yet public. That would be a change to the PRD, which I would raise there.
 - **Answer:** <the owner fills this in>
 
 ## 2. Choices to confirm — the Principal PM drafted a best-effort answer; confirm or override
@@ -49,13 +38,13 @@
 - **Drafted into the FDR:** R-93. When ka-desk opens and the journey server says a run for a move is
   still going, the screen shows how long ago that run started, where the server gives that time. Where
   it does not, the screen says the move was asked for before ka-desk opened, and shows no time.
-- **Rationale:** R-45 shows how long ago a move was asked for. Your answer on § 3.1 of the last round
+- **Rationale:** R-45 shows how long ago a move was asked for. Your answer on § 3.1 of an earlier round
   keeps no record of a started move between runs (`trail/fdr/cycle-3.md` § 3.1), so after a restart
   ka-desk does not know when the move was asked for. Taking the run's start from the server keeps
   ka-desk with no memory of its own, as you asked. Recorded as `fdr_decisions.md` D-10.
 - **If overridden:** only R-93, D-10 and RN-15 change. If the time is not wanted after a restart, R-93
   keeps only its second sentence. If the server must always give the time, the time joins the PRD's
-  gate, which is the CPO's change, and I would raise it on `PRD_open_issues.md`.
+  gate, which is the CPO's change, and I would raise it on the PRD's open-issues file.
 - **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
 ### 2.2 A folder you choose that holds no KensaiApp core
@@ -63,8 +52,9 @@
   the screen says so and asks again.
 - **Rationale:** the PRD says ka-desk asks you to choose the core when it cannot find it (PRD § Core
   Features, *Finding KensaiApp*), but not what happens when the folder you choose holds none. Taking
-  the folder anyway would leave the instance with no journey server and no reason shown. Recorded as
-  `fdr_decisions.md` D-11.
+  the folder anyway would leave the instance with no journey server and no reason shown. Since the
+  PRD's version 4 keeps a chosen folder with its instance, taking a wrong one would also keep it for
+  later runs. Recorded as `fdr_decisions.md` D-11.
 - **If overridden:** only R-83 and D-11 change. If a wrong folder should be kept and the instance
   marked as missing instead, R-83 says that, and R-11 gains a third reason an instance is marked
   missing.
@@ -87,7 +77,7 @@
   closes and opens again is the move offered, when the journey server says no run for it is going.
 - **Rationale:** your answer in the first round said a started move stays marked until the disk shows
   it done, and a move whose run died is made again outside ka-desk (`trail/fdr/cycle-1.md` § 2.3).
-  Your answer in this round makes the server say whether a run is going, and ka-desk keep no mark
+  Your answer in the third round makes the server say whether a run is going, and ka-desk keep no mark
   across a restart (`trail/fdr/cycle-3.md` § 3.1). Together, the two now differ: a dead move is
   offered again after a restart, and never in the same run of ka-desk. I kept the first answer for an
   open ka-desk, because a settled rule changes only on your word.
@@ -95,6 +85,41 @@
   going, R-44 ends there, OOS-11 drops "while ka-desk stays open", and the example row for a dead
   move while ka-desk stays open changes. R-92 already makes the server's word available.
 - **Confirm or override:** <"confirm", or "override: offer the move again once the server says no run for it is going">
+
+### 2.5 An instance's own core comes before a core you chose for it
+- **Drafted into the FDR:** R-96. When ka-desk finds an instance's core from the instance itself, as a
+  host's own core or the core a satellite's `CORE=` line names, it uses that core, even where a folder
+  you chose for that instance is kept with it.
+- **Rationale:** the PRD's version 4 keeps a core you chose with its instance (`trail/prd/cycle-4.md`
+  § 2.4, your answer). It also says ka-desk learns an instance's core from the instance itself, and
+  asks you only when it cannot (PRD § Core Features, *Finding KensaiApp*). It does not say which wins
+  when an instance you chose a core for later names one of its own, for example after you fix its
+  `.env` file. Following the instance keeps ka-desk from holding a stale choice over what the instance
+  now says. Recorded as `fdr_decisions.md` D-15.
+- **If overridden:** only R-96, D-15, RN-19 and one example row change. If the kept choice should win,
+  R-96 says that a kept folder is used whenever it is there, and R-79 applies only to an instance with
+  no kept folder.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+### 2.6 The FDR now follows the PRD's version 4, which changed under it
+- **Drafted into the FDR:** version 5 of `fdr.md` folds the PRD's version 4, which settled on
+  2026-11-25 with your answers in `trail/prd/cycle-4.md`. ka-desk is built and measured on macOS only:
+  R-71, PD-8, PD-9, PD-10 and the example of a first install name macOS alone, and OOS-14 now puts
+  Windows and Linux out of scope. A core you chose for an instance is kept with it: R-13 now keeps it
+  with the list of instances, R-81 asks only where none is kept, and R-82 is reversed, since it said a
+  chosen core was not kept. R-79 and the Description use the PRD's words host and satellite. R-52 and
+  R-69 now trace to the PRD, which shows a dead walk as gone. R-94 and R-95 are new and derived
+  (`fdr_decisions.md` D-14). `fdr.md` RN-18 lists every entry this moved.
+- **Rationale:** a change in an upstream document is one of the two reasons a settled rule may change.
+  It is raised here so that you see the foundation moved, not only what moved with it. Two of the
+  architecture records rest on what the FDR said before. ADR-0003 rules out storing a core's path
+  because R-13 allowed only two kept things, and the NFDR's QC-38 checks that no core path is kept and
+  that ka-desk starts from a terminal command. Re-running `product-architecture` is how those records
+  follow. That is the Principal Architect's step, not a choice for you here.
+- **If overridden:** the FDR follows the PRD, so overriding any part of this means changing the PRD
+  first. That is the CPO's change, through `product-prd`, and the next run of `product-fdr` would fold
+  it.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 

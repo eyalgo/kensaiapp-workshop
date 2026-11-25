@@ -2,8 +2,8 @@
 
 **Status:** Draft
 **Owner:** Principal PM
-**Version:** 4 — ka-desk is installed on macOS and Windows and opened from its icon; it finds each instance's KensaiApp and names what is missing; a started move holds across a restart through the journey server; an unreadable settings file is set aside.
-**Inputs read:** PRD Draft, companion on disk · Finish line declared, no companion · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`brief.md`) Proposed · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`material/`) no status line · fdr_decisions.md no status line · `trail/fdr/cycle-1.md` no status line · `trail/fdr/cycle-2.md` no status line · `trail/fdr/cycle-3.md` no status line · `trail/prd/cycle-3.md` no status line
+**Version:** 5 — ka-desk runs on macOS only; a KensaiApp core the owner chooses for an instance is kept with it; an instance's own core comes before a kept choice.
+**Inputs read:** PRD Settled, no companion · Finish line declared, no companion · the owner's answers to the project-setup interview (`trail/prd/cycle-1.md`) no status line · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`brief.md`) Proposed · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`material/`) no status line · fdr_decisions.md no status line · `trail/fdr/cycle-1.md` no status line · `trail/fdr/cycle-2.md` no status line · `trail/fdr/cycle-3.md` no status line · `trail/prd/cycle-4.md` no status line
 
 > The FDR is the product's **behavioural contract**: what the product does, and the product decisions
 > every change after it is built against. It is written once per product from the PRD, the project's
@@ -43,7 +43,10 @@ The surface uses six plain words, and every rule below uses them in the PRD's me
 change, walk, finish line and trail (PRD, the table under its opening note). A **journey move** is a
 step that changes a project's journey, such as picking a seed, opening a station, or starting or
 stopping a walk. A **role** is the KensaiApp seat that owns a move, such as the PM (the project
-manager seat that picks seeds and opens stations).
+manager seat that picks seeds and opens stations). An instance's **KensaiApp core** is the set of
+KensaiApp's shared tools and rules that the instance reads. A **host** is an instance that holds a core
+of its own. A **satellite** is an instance that reads a host's core, and names that core on the
+`CORE=` line of its `.env` file (PRD, the note on hosts and satellites above its Blurb).
 
 ---
 
@@ -52,7 +55,7 @@ manager seat that picks seeds and opens stations).
 ### Starting and opening a project
 
 - **R-1:** ka-desk must open in a window of its own rather than in a browser tab. *(traces to: PRD § Scope (In))*
-- **R-71:** On macOS and on Windows, the owner must be able to install ka-desk from the installer for that system, published on the workshop's GitHub releases. *(traces to: PRD § Success Metrics, Installed and opened as an app; PRD § Dependencies / Integrations)*
+- **R-71:** On macOS, the owner must be able to install ka-desk from its installer, published on the workshop's GitHub releases. *(traces to: PRD § Success Metrics, Installed and opened as an app; PRD § Dependencies / Integrations)*
 - **R-72:** Once installed, ka-desk must open from its icon. *(traces to: PRD § UX Notes, The path end to end)*
 - **R-73:** No step of installing ka-desk or opening it may use a terminal. *(traces to: PRD § Success Metrics, Installed and opened as an app)*
 - **R-74:** A new version of ka-desk must be installed the same way, from its own installer. ka-desk must never look for a new version of itself. *(traces to: PRD § UX Notes, The path end to end; PRD § Out of Scope, It does not update itself)*
@@ -65,7 +68,7 @@ manager seat that picks seeds and opens stations).
 ### The project switcher
 
 - **R-5:** The switcher must list each instance the owner added, and under each instance, its projects. *(traces to: PRD § Core Features, Project switcher)*
-- **R-6:** The project list for an instance must come from the journey server. Until the server gives that list, the switcher shows each instance with a note that its projects cannot be listed yet. *(traces to: fdr_decisions.md D-8)*
+- **R-6:** The project list for an instance must come from the journey server. Until the server gives that list, the switcher shows each instance with a note that its projects cannot be listed yet. *(traces to: fdr_decisions.md D-8; PRD § Gates & External Dependencies)*
 - **R-7:** Choosing a project in the switcher must open the project view on that project. *(traces to: PRD § Key Use Cases, 5)*
 - **R-8:** The switcher must be reachable from the header of the project view. *(traces to: PRD § UX Notes, The path end to end)*
 - **R-9:** Adding an instance must only add its folder to the list. It must not create an instance. *(traces to: PRD § Core Features, Project switcher)*
@@ -75,7 +78,7 @@ manager seat that picks seeds and opens stations).
 
 ### What ka-desk keeps on the owner's computer
 
-- **R-13:** ka-desk must keep exactly two things between runs, on the owner's computer: the list of instances and which project was open last. *(traces to: PRD § Data & Privacy)*
+- **R-13:** ka-desk must keep exactly these things between runs, on the owner's computer: the list of instances and which project was open last. The list holds, for an instance, the core folder R-82 keeps for it. *(traces to: PRD § Data & Privacy)*
 - **R-14:** When that stored setting is deleted, the next start must behave as first use (R-4). *(traces to: PRD § Data & Privacy)*
 - **R-76:** When the stored setting is there but ka-desk cannot read it, because it is damaged or in a shape ka-desk does not know, ka-desk must start as on first use (R-4). *(traces to: `trail/fdr/cycle-3.md` § 3.2)*
 - **R-77:** ka-desk must set that unreadable file aside with its contents unchanged. It must never overwrite it, nor any file it set aside on an earlier start. *(traces to: `trail/fdr/cycle-3.md` § 3.2)*
@@ -83,11 +86,14 @@ manager seat that picks seeds and opens stations).
 
 ### Finding each instance's KensaiApp
 
-- **R-79:** ka-desk must find an instance's KensaiApp core from the instance itself: the core inside the instance's folder, or the folder that the `CORE=` line of the instance's `.env` file names. *(traces to: PRD § Core Features, Finding KensaiApp; `trail/prd/cycle-3.md` § 4.2)*
+- **R-79:** ka-desk must find an instance's KensaiApp core from the instance itself. A host's core is the one it holds. A satellite's core is the folder that the `CORE=` line of its `.env` file names. *(traces to: PRD § Core Features, Finding KensaiApp; PRD, the note on hosts and satellites above its Blurb)*
 - **R-80:** An instance whose core ka-desk finds by R-79 must open without the owner being asked where KensaiApp is. *(traces to: PRD § Success Metrics, Finds KensaiApp by itself)*
-- **R-81:** When ka-desk cannot find an instance's core by R-79, the screen must ask the owner to choose the folder of that instance's core. *(traces to: PRD § UX Notes, The states the owner lands in, An instance's KensaiApp cannot be found)*
-- **R-82:** A core folder the owner chose must not be kept between runs. The next time ka-desk opens that instance and still cannot find its core by R-79, it must ask again. *(traces to: PRD § Core Features, Finding KensaiApp)*
+- **R-96:** When R-79 finds an instance's core, ka-desk must use that core, even where a core folder the owner chose is kept with the instance by R-82. *(traces to: fdr_decisions.md D-15)*
+- **R-81:** When ka-desk cannot find an instance's core by R-79, and R-82 keeps no core folder for that instance, the screen must ask the owner to choose the folder of that instance's core. *(traces to: PRD § UX Notes, The states the owner lands in, An instance's KensaiApp cannot be found)*
+- **R-82:** A core folder the owner chose for an instance must be kept with that instance in the list of instances. On later runs, ka-desk must use it for that instance without asking the owner again. *(traces to: PRD § Core Features, Finding KensaiApp; PRD § Data & Privacy)*
 - **R-83:** When ka-desk cannot use the folder the owner chose as that instance's KensaiApp core, the screen must say so and ask again. *(traces to: fdr_decisions.md D-11)*
+- **R-94:** When R-79 finds no core for an instance and the core folder R-82 keeps for it is gone or unusable, the screen must ask the owner to choose the instance's core again. *(traces to: fdr_decisions.md D-14)*
+- **R-95:** A core folder the owner chooses for an instance must replace the core folder kept with that instance before. *(traces to: fdr_decisions.md D-14)*
 
 ### Saying what is missing
 
@@ -157,8 +163,8 @@ manager seat that picks seeds and opens stations).
 
 - **R-50:** When the journey server cannot be reached, the screen must say so and keep the last reading visible, marked as old. *(traces to: PRD § UX Notes, The states the owner lands in, The journey server cannot be reached)*
 - **R-51:** While the journey server cannot be reached, no move and no answer may be offered. Both return when the server answers again. *(traces to: PRD § UX Notes, The states the owner lands in, The journey server cannot be reached)*
-- **R-52:** A walk that reads as running on disk must show as gone exactly when KensaiApp's own check finds none of the walk's launches alive. *(traces to: PRD § UX Notes, The states the owner lands in, A walk reads as running but nothing is running; `trail/fdr/cycle-1.md` § 2.4)*
-- **R-69:** A walk shown as gone must be listed under what waits on the owner, and must not be shown under what is running now. *(traces to: `trail/fdr/cycle-1.md` § 2.4)*
+- **R-52:** A walk that reads as running on disk must show as gone exactly when KensaiApp's own check finds none of the walk's launches alive. *(traces to: PRD § UX Notes, The states the owner lands in, A walk reads as running but its run is dead; `trail/fdr/cycle-1.md` § 2.4)*
+- **R-69:** A walk shown as gone must be listed under what waits on the owner, and must not be shown under what is running now. *(traces to: PRD § UX Notes, The states the owner lands in, A walk reads as running but its run is dead; `trail/fdr/cycle-1.md` § 2.4)*
 - **R-70:** The check R-52 names must come from the journey server. ka-desk never checks a launch itself. *(traces to: `trail/fdr/cycle-1.md` § 2.4; PRD § Assumptions)*
 
 ### Paths, not documents
@@ -206,9 +212,9 @@ manager seat that picks seeds and opens stations).
 - **PD-5:** Nothing about the owner's projects leaves the owner's computer. *(traces to: PRD § Data & Privacy)*
 - **PD-6:** ka-desk serves one owner, on that owner's own computer, in English only. *(traces to: PRD § Scope (In); PRD § UX Notes, Language; PRD § Out of Scope)*
 - **PD-7:** The approved look of 2026-11-19, in `docs/proposals/2026-11-19_kensaiapp-management-app/material/`, is the statement of ka-desk's experience. This document does not restate it. Whether the running app matches it is the owner's sign-off. *(traces to: PRD § UX Notes, The look is the approved look; PRD § Success Metrics, Shows the design)*
-- **PD-8:** ka-desk is not sold. Its installers are published free on the workshop's GitHub releases, where anyone can download them. It is built for its one owner and promises nothing to anyone else. *(traces to: PRD § Out of Scope, Not sold, and made for one owner)*
-- **PD-9:** ka-desk runs on macOS and on Windows, each from a ready installer of its own. *(traces to: PRD § Scope (In))*
-- **PD-10:** The installers carry no paid signing identity. The first time ka-desk is opened, macOS or Windows warns about an app it does not recognise, and the owner lets ka-desk open once by hand. *(traces to: PRD § UX Notes, The path end to end; PRD § Assumptions, What it costs)*
+- **PD-8:** ka-desk is not sold. Its installer is published free on the workshop's GitHub releases, where anyone can download it. It is built for its one owner and promises nothing to anyone else. *(traces to: PRD § Out of Scope, Not sold, and made for one owner)*
+- **PD-9:** ka-desk runs on macOS, from a ready installer. *(traces to: PRD § Scope (In))*
+- **PD-10:** The installer carries no paid signing identity. The first time ka-desk is opened, macOS warns about an app from an unknown developer, and the owner lets ka-desk open once by hand. *(traces to: PRD § UX Notes, The path end to end; PRD § Assumptions, What it costs)*
 
 ---
 
@@ -227,7 +233,7 @@ manager seat that picks seeds and opens stations).
 - **OOS-11:** Offering a started move again, while ka-desk stays open, before the disk shows it done. A move whose run died stays marked as started until ka-desk closes. Once ka-desk opens again, the move is offered when the journey server says no run for it is going and the journey can take it (R-41, R-90, R-91). *(traces to: `trail/fdr/cycle-1.md` § 2.3; `trail/fdr/cycle-3.md` § 3.1)*
 - **OOS-12:** Updating itself, or looking for a new version — a new version is installed from its own installer (R-74). *(traces to: PRD § Out of Scope, It does not update itself)*
 - **OOS-13:** Installing KensaiApp, or anything KensaiApp needs — ka-desk names what is missing and how to get it (R-84, R-85). Helping install KensaiApp is a later part of the bigger app. *(traces to: PRD § Out of Scope, It installs nothing but itself)*
-- **OOS-14:** Linux — this version is built and measured on macOS and Windows only (PD-9). *(traces to: PRD § Out of Scope, No Linux in this version)*
+- **OOS-14:** Windows and Linux — this version is built and measured on macOS only (PD-9). Each is a later part of the bigger app, added to the PRD when it is wanted. *(traces to: PRD § Out of Scope, No Windows and no Linux in this version)*
 
 ---
 
@@ -245,10 +251,12 @@ manager seat that picks seeds and opens stations).
 | The PM's run died, then the owner closes ka-desk and opens it again | ka-desk kept no mark, and the journey server says no run is going, so "Ask the PM to pick" is offered if the server says the journey can take it | R-41, R-90, OOS-11 |
 | The journey server cannot yet say whether a run for a move is still going | No move is offered, so a press after a restart cannot start a second run | R-92, R-68 |
 | ka-desk starts and its settings file is damaged | ka-desk opens as on first use, says the saved list could not be read, and shows the old file's new path; the old file's contents are unchanged | R-76, R-77, R-78 |
-| The owner adds an instance whose `.env` names its core on the `CORE=` line | The instance opens and nobody is asked where KensaiApp is | R-79, R-80 |
-| The owner adds an instance that holds no core and names none | The screen asks the owner to choose the core's folder; on the next run of ka-desk it asks again | R-81, R-82 |
+| The owner adds a satellite whose `.env` names its core on the `CORE=` line, and that core is there | The instance opens and nobody is asked where KensaiApp is | R-79, R-80 |
+| The owner adds an instance that is not a host and names no core | The screen asks the owner to choose the core's folder; the chosen folder is kept with the instance, and on the next run of ka-desk the instance opens without asking | R-81, R-82 |
+| The core folder kept with an instance is deleted, and the instance names no core | The screen asks the owner to choose that instance's core again; the folder chosen then replaces the kept one | R-94, R-95 |
+| An instance with a kept core folder later names a core on its `CORE=` line, and that core is there | ka-desk uses the core the `CORE=` line names, not the kept folder | R-79, R-96 |
 | Something KensaiApp needs to run is missing from the computer | The screen names that thing and how to get it, offers no move and no answer, and installs nothing | R-84, R-85, R-86, R-75 |
-| The owner installs ka-desk on Windows and opens it the first time | Windows warns about an app it does not recognise; the owner lets it open once by hand, and from then on it opens from its icon; no terminal is used | R-71, R-72, R-73, PD-10 |
+| The owner installs ka-desk on macOS and opens it the first time | macOS warns about an app from an unknown developer; the owner lets it open once by hand, and from then on it opens from its icon; no terminal is used | R-71, R-72, R-73, PD-10 |
 | The journey server cannot tell ka-desk the seeds not yet picked | "What comes next" keeps its place and says it cannot be shown yet, not "No seeds" | R-21 |
 | Nothing waits and the server can say so | "Nothing waits on you" keeps the first place | R-20 |
 | The owner types an answer, and meanwhile the question is answered in a terminal | The screen says the question was answered elsewhere and keeps the owner's text | R-38 |
@@ -272,12 +280,13 @@ manager seat that picks seeds and opens stations).
 - **RN-7:** The brief's status is "Proposed", and its § *What is still open* lists four items. The settled PRD answers each: the name is ka-desk, the code lives at the card's product path, *Live* has a number, and ka-desk has a window of its own. So no open item of the brief reaches this document. *(source: the brief § What is still open; PRD § Scope (In), § Success Metrics)*
 - **RN-8:** *(changed)* The approved look's reference screens carry the controls "Read the halt report", "Open the change request", "Open the trail" and "Follow the run". R-53 and R-54 follow the PRD instead: a control next to a file shows and copies its path. The PRD wins where it and the source material disagree, and the owner confirmed the choice (`trail/fdr/cycle-1.md` § 2.7). *(re: R-53, R-54; source: `material/reference/`, the three screens; PRD § Core Features, Paths, not documents)*
 - **RN-9:** R-41 and R-68 together mean that, until the journey server says whether each move can be taken now, ka-desk offers no move at all. That is the PRD's own reading: the first release that meets the PRD waits on the gate. *(re: R-41, R-68; source: PRD § Success Metrics; PRD § Gates & External Dependencies)*
-- **RN-10:** *(changed)* R-52 states the PRD's *A walk reads as running but nothing is running* as the owner set it: the walk shows as gone when KensaiApp's own check finds none of its launches alive, the check the panel's board already makes, and no timer is used. The PRD says the screen "says the run may have stopped"; the owner's word is gone. The time since a walk's state last changed is no longer shown, because its only basis was the 30-minute timer the owner turned down. *because* the owner overrode the drafted timer (`trail/fdr/cycle-1.md` § 2.4, the owner's answer). *(re: R-52, R-69, R-70; source: PRD § UX Notes, The states the owner lands in; `trail/fdr/cycle-1.md` § 2.4)*
-- **RN-11:** *(changed)* R-27 counts four kinds of waiting item where the PRD names three: a gone walk is the fourth. *because* the owner's answer says a gone walk is waiting on the owner (`trail/fdr/cycle-1.md` § 2.4). The PRD's § Core Features, *What waits on the owner*, still names three, which is the CPO's to change in the PRD. Since the PRD's version 3, its gate under § Gates & External Dependencies names the check of a walk's launches. Until the journey server gives the check, R-68 holds for the gone state, so the screen shows a dead walk as running, as the disk reads it: the owner accepted that with "like the server's other gaps". *(re: R-27, R-52, R-70; source: PRD § Core Features; PRD § Gates & External Dependencies)*
+- **RN-10:** *(added)* R-52 states the PRD's *A walk reads as running but its run is dead* with the test the owner set (`trail/fdr/cycle-1.md` § 2.4, the owner's answer). The walk shows as gone exactly when KensaiApp's own check finds none of its launches alive. That is the check the panel's board already makes, and no timer is used. The PRD says a dead walk is shown as gone, but names no test for "dead", so the test is this FDR's addition from the owner's answer. The time since a walk's state last changed is not shown, because its only basis was the 30-minute timer the owner turned down. Up to the PRD's version 3 this note was a *changed* note, because that version said the screen "says the run may have stopped". The PRD's version 4 took the owner's word "gone" (`trail/prd/cycle-4.md` § 2.7), so R-52 no longer departs from it. *(re: R-52, R-69, R-70; source: PRD § UX Notes, The states the owner lands in; `trail/fdr/cycle-1.md` § 2.4)*
+- **RN-11:** R-27 counts four kinds of waiting item, and so does the PRD since its version 4 (PRD § Core Features, *What waits on the owner*; `trail/prd/cycle-4.md` § 2.7). Up to version 3 the PRD named three, and this note was a *changed* note. The PRD's gate under § Gates & External Dependencies names the check of a walk's launches. Until the journey server gives the check, R-68 holds for the gone state, so the screen shows a dead walk as running, as the disk reads it: the owner accepted that with "like the server's other gaps" (`trail/fdr/cycle-1.md` § 2.4). *(re: R-27, R-52, R-70; source: PRD § Core Features; PRD § Gates & External Dependencies)*
 - **RN-12:** *(changed)* R-46, the way to clear a started move's mark, is withdrawn, and its ID is not reused. OOS-11 states what holds instead: R-44 keeps a started move from being offered again until the disk shows it done, with no end to that, and R-45 still shows how long ago it was asked for. *because* the owner judged clearing by hand not needed now (`trail/fdr/cycle-1.md` § 2.3, the owner's answer). *(re: R-44, R-45, OOS-11; source: `trail/fdr/cycle-1.md` § 2.3)*
 - **RN-13:** *(changed)* R-1 no longer says ka-desk starts from one command run in a terminal. It keeps only the window of its own. *because* the PRD's version 3 has the owner install ka-desk from an installer and open it from its icon, with no terminal (PRD § UX Notes, *The path end to end*). R-71 to R-75 state the new path. *(re: R-1, R-71 to R-75; source: PRD § UX Notes; PRD § Success Metrics, Installed and opened as an app)*
-- **RN-14:** *(changed)* PD-8 no longer says ka-desk is not published and is run from this workshop's code. *because* the PRD's version 3 publishes its installers free on the workshop's GitHub releases (PRD § Out of Scope, *Not sold, and made for one owner*). PD-9 and PD-10 come from the same version. *(re: PD-8, PD-9, PD-10; source: PRD § Out of Scope; PRD § Scope (In))*
+- **RN-14:** *(changed)* PD-8 no longer says ka-desk is not published and is run from this workshop's code. *because* the PRD's version 3 publishes its installer free on the workshop's GitHub releases (PRD § Out of Scope, *Not sold, and made for one owner*). PD-9 and PD-10 come from the same version, and the PRD's version 4 narrowed both to macOS (RN-18). *(re: PD-8, PD-9, PD-10; source: PRD § Out of Scope; PRD § Scope (In))*
 - **RN-15:** *(added)* R-90 to R-92, and the change to OOS-11, state the owner's answer on a move started before a restart (`trail/fdr/cycle-3.md` § 3.1). The journey server says whether a run for the move is still going, so ka-desk keeps no memory of its own. R-92 follows from that answer and R-68: without the server's word, a press after a restart could start a second run. R-45 still holds for a move asked for while ka-desk is open, and R-93 covers a move asked for before it opened. *(re: R-44, R-45, R-90 to R-93, OOS-11; source: `trail/fdr/cycle-3.md` § 3.1; fdr_decisions.md D-10)*
-- **RN-16:** *(added)* R-76 to R-78 state the owner's answer on a settings file that is there but cannot be read (`trail/fdr/cycle-3.md` § 3.2). R-13's two kept things do not change. The set-aside file is the owner's old copy of them, left untouched, and ka-desk does not read it again. *(re: R-13, R-76 to R-78; source: `trail/fdr/cycle-3.md` § 3.2)*
+- **RN-16:** *(added)* R-76 to R-78 state the owner's answer on a settings file that is there but cannot be read (`trail/fdr/cycle-3.md` § 3.2). What R-13 keeps does not change. The set-aside file is the owner's old copy of it, left untouched, and ka-desk does not read it again. A core folder kept with an instance by R-82 is part of that old copy, so once the owner adds that instance again, ka-desk asks for its core by R-81 wherever R-79 finds none. *(re: R-13, R-76 to R-78, R-81, R-82; source: `trail/fdr/cycle-3.md` § 3.2; PRD § Data & Privacy)*
 - **RN-17:** *(added)* R-83, R-87 and R-88 state behaviour that none of the inputs states. R-88 is derived; R-83 and R-87 await the owner in `fdr_open_issues.md`. *(re: R-83, R-87, R-88; source: fdr_decisions.md D-11, D-12, D-13)*
-- **RN-18:** The PRD this revision read is version 3 at `Draft`, and its companion holds seven choices and one directive the owner has not answered. Each entry named here follows the PRD as it stands, and moves if an answer there moves it: OOS-14 (Linux, the PRD's item 2.1); PD-10 (no paid signing, 2.2); R-74 and OOS-12 (no self-update, 2.3); R-82 (a chosen core is not kept, 2.4); R-89 (the first-use pointer, 2.5); R-71, R-73, R-80 and R-84 to R-86 (the three new bars, 2.6); R-6, R-52, R-70 and R-92 (the gate, 2.7). The PRD's item 3.1 asks whether KensaiApp runs on Windows. Until it does, R-84 and R-86 apply there to whatever KensaiApp needs that Windows lacks. *(re: the entries named; source: PRD, its `Status:` line; `PRD_open_issues.md` §§ 2 and 3)*
+- **RN-18:** The PRD this revision read is version 4, at `Settled`, with no companion beside it. Its version 4 took the owner's answers in `trail/prd/cycle-4.md` and moved these entries of this FDR. R-71, PD-8, PD-9, PD-10, OOS-14 and the example of a first install now name macOS alone (§§ 2.1, 2.2 and 3.1). R-13, R-81 and R-82 now keep a core the owner chose with its instance, where version 3 asked again on every run (§ 2.4). R-79 and the Description use the PRD's words host and satellite (§ 2.7). R-52 and R-69 now trace to the PRD, which shows a dead walk as gone (§ 2.7). The same answers confirmed the rest as version 3 stated it: R-74 and OOS-12 (§ 2.3), R-89 (§ 2.5), R-71, R-73, R-80 and R-84 to R-86 (§ 2.6), and R-6, R-70 and R-92 (§ 2.7). The PRD no longer carries the risk that KensaiApp may not run on Windows, so no rule needs a reading for Windows. *(re: the entries named; source: PRD, its `Status:` and `Version:` lines; `trail/prd/cycle-4.md`)*
+- **RN-19:** *(added)* R-94 to R-96 state what the PRD's version 4 leaves unsaid about a kept core. R-94 and R-95 are derived (fdr_decisions.md D-14). R-96 is a choice that awaits the owner in `fdr_open_issues.md` (fdr_decisions.md D-15). *(re: R-94, R-95, R-96; source: fdr_decisions.md D-14, D-15)*

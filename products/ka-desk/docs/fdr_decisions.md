@@ -142,3 +142,29 @@ lands in*). Something KensaiApp needs being missing can also stop the journey se
 The PRD's bar *Says what is missing* requires the screen to name exactly what is missing (PRD
 § Success Metrics), and the state where the server cannot be reached names nothing. So where ka-desk
 can tell the cause, showing that state instead would fail the bar.
+
+## D-14 — A kept core that cannot be used is asked for again, and a new choice replaces it
+
+**Decision:** when the core folder kept with an instance is gone, or ka-desk cannot use it as that
+instance's core, and the instance gives no core of its own, the screen asks the owner to choose that
+instance's core again. A folder the owner chooses for an instance replaces the one kept with it before
+(`fdr.md` R-94, R-95).
+
+**Basis:** derived. The PRD's version 4 keeps a core the owner chose with its instance in the list
+(PRD § Core Features, *Finding KensaiApp*; § Data & Privacy). It says ka-desk asks the owner only when
+an instance's core cannot be found (same section). A kept folder that is gone, or holds no core ka-desk
+can use, gives ka-desk no core for the instance, so the instance's core cannot be found, and ka-desk
+asks. The PRD speaks of the owner's choice for an instance in the singular ("that choice is kept with
+the instance in the list", § Data & Privacy), so the instance has one kept folder at a time, and a new
+choice takes the old one's place.
+
+## D-15 — An instance's own core comes before a core the owner chose for it
+
+**Decision:** when ka-desk finds an instance's core from the instance itself, as a host's own core or
+the core a satellite's `CORE=` line names, it uses that core, even where a core folder the owner chose
+is kept with the instance (`fdr.md` R-96).
+
+**Basis:** not derivable. The PRD says ka-desk learns an instance's core from the instance itself, and
+asks the owner only when it cannot (PRD § Core Features, *Finding KensaiApp*). It does not say which
+core wins when the instance later gives one and a chosen folder is also kept. Its § Data & Privacy
+could be read either way. Awaiting the owner in `fdr_open_issues.md` § 2.5.
