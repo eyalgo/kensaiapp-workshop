@@ -100,3 +100,45 @@ stopped with a question and before the choices only the owner makes (`fdr.md` R-
 what holds running work still. A stopped question and a gone walk both hold the open station's work
 still, and a stopped question is put first because answering it in the app moves the walk on at
 once. Confirmed by the owner, `trail/fdr/cycle-2.md` § 2.1.
+
+## D-10 — After a restart, a started move shows how long ago its run started, where the server gives it
+
+**Decision:** when ka-desk opens and the journey server says a run for a move is still going, the
+screen shows how long ago that run started, where the server gives that time. Where it does not, the
+screen says the move was asked for before ka-desk opened, and shows no time (`fdr.md` R-93).
+
+**Basis:** not derivable. R-45 shows how long ago a move was asked for. The owner's answer keeps no
+record of a started move between runs (`trail/fdr/cycle-3.md` § 3.1), so after a restart ka-desk no
+longer knows when the move was asked for. Neither the PRD nor that answer says what the screen shows
+in its place. Awaiting the owner in `fdr_open_issues.md` § 2.1.
+
+## D-11 — A chosen folder that ka-desk cannot use as a core is refused, and the owner is asked again
+
+**Decision:** when the owner chooses a folder for an instance's KensaiApp core and ka-desk cannot use
+it as one, the screen says so and asks again (`fdr.md` R-83).
+
+**Basis:** not derivable. The PRD says ka-desk asks the owner to choose the core when it cannot find
+it (PRD § Core Features, *Finding KensaiApp*). It does not say what happens when the chosen folder
+holds no core. Awaiting the owner in `fdr_open_issues.md` § 2.2.
+
+## D-12 — What KensaiApp needs to run is KensaiApp's to name
+
+**Decision:** the things KensaiApp needs to run are the ones KensaiApp itself names as needed. The
+screen names each missing one by the name KensaiApp gives it, and this FDR keeps no list of its own
+(`fdr.md` R-87).
+
+**Basis:** not derivable. The PRD's bar *Says what is missing* takes away each thing KensaiApp needs,
+one at a time (PRD § Success Metrics). It does not list those things or say who lists them. A list in
+this FDR would go stale the day KensaiApp's needs change. Awaiting the owner in
+`fdr_open_issues.md` § 2.3.
+
+## D-13 — The missing state comes before the state where the journey server cannot be reached
+
+**Decision:** when ka-desk can tell that KensaiApp, or something it needs, is missing, the screen
+shows that state and not the state where the journey server cannot be reached (`fdr.md` R-88).
+
+**Basis:** derived. The PRD gives the two as separate states (PRD § UX Notes, *The states the owner
+lands in*). Something KensaiApp needs being missing can also stop the journey server from answering.
+The PRD's bar *Says what is missing* requires the screen to name exactly what is missing (PRD
+§ Success Metrics), and the state where the server cannot be reached names nothing. So where ka-desk
+can tell the cause, showing that state instead would fail the bar.
