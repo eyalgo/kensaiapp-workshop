@@ -30,7 +30,7 @@
   check that a pointer is shown, but not that it leads anywhere. Your answer goes into R-85 and R-89
   and one example row. If no public place exists yet, the other way is that the screen names KensaiApp
   and says it is not yet public. That would be a change to the PRD, which I would raise there.
-- **Answer:** <the owner fills this in>
+- **Answer:** KensaiApp's public repository, `https://github.com/eyalgo/kensaiapp`, which this workshop's own README already names as where KensaiApp is. (owner's answer)
 
 ## 2. Choices to confirm — the Principal PM drafted a best-effort answer; confirm or override
 
@@ -45,7 +45,7 @@
 - **If overridden:** only R-93, D-10 and RN-15 change. If the time is not wanted after a restart, R-93
   keeps only its second sentence. If the server must always give the time, the time joins the PRD's
   gate, which is the CPO's change, and I would raise it on the PRD's open-issues file.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** override: after a restart, a move whose run is still going always shows how long ago its run started, as the panel does. The journey server gives that time, since KensaiApp already records it. Until it does, this part is not offered, like the server's other gaps. The PRD's gate gains it in `products/ka-desk/docs/PRD_open_issues.md` § 4.1. (owner's answer)
 
 ### 2.2 A folder you choose that holds no KensaiApp core
 - **Drafted into the FDR:** R-83. When ka-desk cannot use the folder you chose as the instance's core,
@@ -58,7 +58,7 @@
 - **If overridden:** only R-83 and D-11 change. If a wrong folder should be kept and the instance
   marked as missing instead, R-83 says that, and R-11 gains a third reason an instance is marked
   missing.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.3 What counts as "something KensaiApp needs" is KensaiApp's to name
 - **Drafted into the FDR:** R-87. The things KensaiApp needs to run are the ones KensaiApp itself
