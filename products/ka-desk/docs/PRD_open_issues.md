@@ -33,7 +33,7 @@ None.
   § 4.1). ka-desk is done when every bar in the PRD's Success Metrics passes (the finish line), so
   putting Linux in the bars makes done wait on a system you have not committed to. I read
   "probably" as not yet. If you want Linux now, say so and the install bar covers all three systems.
-- **Confirm or override:** <confirm, or override: Linux is in this version, with the same bars>
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.2 The installers are not paid-signed, so the first open shows a system warning
 - **Drafted into the PRD:** UX Notes, *The path end to end*, and Assumptions, *What it costs*: the
@@ -45,7 +45,7 @@ None.
   trusts; I have not checked the prices. For an app made for one owner, one warning on first open seemed the
   better trade. I checked that both systems let you pass the warning by hand: Apple's own help page
   on opening an app from an unknown developer, and a PCWorld guide to the Windows warning.
-- **Confirm or override:** <confirm, or override: sign the installers, and accept the yearly cost>
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.3 ka-desk does not update itself
 - **Drafted into the PRD:** UX Notes and Out of Scope: a new version is installed the same way, from
@@ -53,7 +53,7 @@ None.
 - **Rationale:** The PRD says the one thing ka-desk fetches from the network is the typefaces
   (Data & Privacy, `trail/prd/cycle-1.md` § 1.8). Checking for updates would be a second thing.
   Nothing you said asks for automatic updates.
-- **Confirm or override:** <confirm, or override: ka-desk tells you when a new version is out>
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.4 A KensaiApp core you choose by hand is not remembered
 - **Drafted into the PRD:** Core Features, *Finding KensaiApp*: when ka-desk cannot find an
@@ -63,7 +63,7 @@ None.
   cannot find the core (`trail/prd/cycle-3.md` § 4.2). Those two meet here: remembering your choice
   would be a third stored thing. The cost is being asked again on each run for an instance that
   does not name its core. The other way is to keep the choice with that instance in the list.
-- **Confirm or override:** <confirm, or override: keep the chosen core with the instance in the list>
+- **Confirm or override:** override: keep the chosen core with the instance in the list (owner's answer)
 
 ### 2.5 The first-use screen points to how to get KensaiApp
 - **Drafted into the PRD:** UX Notes, *First use*: besides offering to add an instance, the first
@@ -72,7 +72,7 @@ None.
   the computer (`trail/prd/cycle-3.md` § 4.3). On first use no instance is listed, and ka-desk
   finds KensaiApp through an instance (§ 4.2), so with no instance it cannot yet tell "no KensaiApp"
   from "not added yet". Pointing to how to get KensaiApp on that screen covers both.
-- **Confirm or override:** <confirm, or override>
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.6 Three new success bars
 - **Drafted into the PRD:** Success Metrics: *Installed and opened as an app* (on macOS and on
@@ -84,7 +84,7 @@ None.
   and a promise no bar checks is one the PRD cannot fail. The bars are mine. They matter more than
   usual here, because ka-desk is done when every bar in Success Metrics passes, so these three
   become part of done. They are read when the others are: at the first release and four weeks after.
-- **Confirm or override:** <confirm, or override: change or drop a bar>
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.7 Three more things the journey server must give
 - **Drafted into the PRD:** Gates & External Dependencies: the gate now also lists the list of an
@@ -96,7 +96,7 @@ None.
   the reading tools do not check that a run is alive. The same check shows the server now starts and
   stops a walk, so that item came off on the check alone. Adding to a gate you confirmed is yours to
   confirm.
-- **Confirm or override:** <confirm, or override>
+- **Confirm or override:** confirm, with two changes. A walk whose run is dead shows as gone and waits on the owner, not as "possibly stopped" (as the FDR states it). And wherever the PRD speaks of where an instance's KensaiApp core is, it uses KensaiApp's own words: a host is an instance that holds the shared core, and a satellite is an instance that reads a host's core, named on its `.env` `CORE=` line (`<CORE>/doctrine/setup/shared_core_instance.md`). (owner's answer)
 
 ## 3. Directives — an external action the owner confirms as a gate
 
@@ -110,7 +110,7 @@ None.
 - **What it gates:** making journey moves from ka-desk on Windows. Until KensaiApp runs there,
   ka-desk on Windows can be installed, open and say what is missing, and offers no move. It is
   reached when KensaiApp's launchers and journey server run on Windows. It does not gate macOS.
-- **Confirm or override:** <confirm, record it as a gate in the PRD; or override>
+- **Confirm or override:** override: Windows is not part of this version, and no gate is recorded. This version is built and measured on macOS only, so the install bar in 2.6 reads macOS alone. Windows, like Linux in 2.1, is a later part: the owner adds it to the PRD when it is wanted, as with the other planned parts of the bigger app. This version focuses on making the app, and KensaiApp easier to use, from what KensaiApp already has. What KensaiApp lacks on Windows is filed as a finding for the development instance (`docs/findings/2026-11-25_kensaiapp-on-windows-is-unchecked.md`). (owner's answer)
 - **Performed?** not yet
 
 ## 4. Raised from downstream — an item from a seat that did not write the PRD
