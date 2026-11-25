@@ -53,4 +53,4 @@ None.
   owner's direction on the FDR's companion: the journey server gives that time, and ka-desk always
   shows it.
 - **If a document has to be written:** none. The PRD's gate changes, by `product-prd`.
-- **Answer:** <the owner fills this in>
+- **Answer:** The journey server gives when a run started, and the PRD's gate lists it until it does, as answered in `fdr_open_issues.md` § 2.1. (owner's answer)
