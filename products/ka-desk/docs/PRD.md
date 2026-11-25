@@ -2,7 +2,7 @@
 
 **Status:** Settled
 **Owner:** CPO
-**Version:** 4 — ka-desk is built and measured on macOS only, and Windows and Linux are later parts; a KensaiApp core the owner chooses for an instance is kept with that instance; a walk whose run is dead shows as gone and waits on the owner; where an instance's KensaiApp core is, is said in KensaiApp's own words, host and satellite.
+**Version:** 5 — after ka-desk restarts, a move whose run is still going shows how long ago that run started, and the journey server giving that start time joins the gate.
 
 > The PRD is the product source of truth: the product-facing **what and why**, read cold
 > by the CTO, the CDO, Principal PM, and Principal Architect. It is updated in place with
@@ -21,7 +21,8 @@
 Two inputs stand behind this document. The owner's answers to the project-setup interview are kept
 in `trail/prd/cycle-1.md`, the answers to the first draft's questions in `trail/prd/cycle-2.md`, and
 the answers on how ka-desk is installed and finds KensaiApp in `trail/prd/cycle-3.md`, and the answers
-on the systems it runs on, the installer, a chosen core and a dead walk in `trail/prd/cycle-4.md`.
+on the systems it runs on, the installer, a chosen core and a dead walk in `trail/prd/cycle-4.md`, and
+the answer on when a run started in `trail/prd/cycle-5.md`.
 The brief and the approved look are in the instance's
 `docs/proposals/2026-11-19_kensaiapp-management-app/`: `brief.md`, and `material/` with the look's
 rules, its tokens and three reference screens of the project view. Below, "the brief" and "the
@@ -310,7 +311,8 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
     done only when the journey on disk shows it. Until then the same move is not offered again, so
     one press cannot start two runs, and the screen shows how long ago the move was asked for,
     because the journey server does not follow the run and cannot report that it failed
-    (owner-confirmed: `trail/prd/cycle-2.md` § 2.7).
+    (owner-confirmed: `trail/prd/cycle-2.md` § 2.7). After ka-desk restarts, a move whose run is
+    still going shows how long ago that run started (owner-confirmed: `trail/prd/cycle-5.md` § 4.1).
   - *A move was refused* — the screen says so plainly and gives the reason, and the journey is shown
     unchanged (owner-confirmed: `trail/prd/cycle-2.md` § 2.7).
   - *The journey server cannot be reached* — the screen says so, keeps the last reading visible and
@@ -473,10 +475,11 @@ None.
   and the definition documents whose open questions wait on the owner; a way to carry an answer to
   the step that asked; whether each move can be taken now (owner-confirmed: `trail/prd/cycle-2.md`
   § 3.1); the list of an instance's projects, for the project switcher; whether a walk that reads as
-  running still has a live run; and whether a run a move started is still going, so a move is not
-  offered twice after ka-desk restarts *(added — not in the input: the last three; owner-confirmed:
-  `trail/prd/cycle-4.md` § 2.7)* (verified (external): the shared core's `tools/kensaiapp_journey/server.py`,
-  its list of tools). Owner: the owner, in KensaiApp's
+  running still has a live run; whether a run a move started is still going, so a move is not
+  offered twice after ka-desk restarts *(added — not in the input: those three; owner-confirmed:
+  `trail/prd/cycle-4.md` § 2.7)*; and when that run started, so that after ka-desk restarts the
+  screen shows how long ago it started (owner-confirmed: `trail/prd/cycle-5.md` § 4.1) (verified
+  (external): the shared core's `tools/kensaiapp_journey/server.py`, its list of tools). Owner: the owner, in KensaiApp's
   development instance, where the shared core is built; this project cannot change the server.
   Contingency: until it lands, those parts and moves are not offered, and the rest of the screen
   works without them. Non-blocking because it decides when the first release can meet the PRD, not
