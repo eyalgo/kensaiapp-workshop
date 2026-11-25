@@ -18,14 +18,6 @@
 > one that never wrote a line of it — found missing while working from the documents the PRD
 > grounds. Same file, same fold, different asker.
 
-> **This companion was opened by a `companion-answer` session on the owner's word, not by a
-> `product-prd` run.** The PRD settled on 2026-11-21 and its companion was removed, so this document's
-> loop had no other channel. On 2026-11-25, walking `architecture_open_issues.md` with the Principal PM,
-> the owner said the PRD's installation and platform are not what they want: ka-desk should be a real
-> app that runs on Windows and probably Linux, and installing it must handle KensaiApp being missing.
-> The three items below carry that. The owner's words are quoted in each; the answer slots are the
-> owner's to fill.
-
 ---
 
 ## 1. Open issues — product-defining questions with no answer yet
@@ -34,53 +26,93 @@ None.
 
 ## 2. Choices to confirm — the CPO drafted a best-effort answer; confirm or override
 
-None.
+### 2.1 Linux is not part of this version
+- **Drafted into the PRD:** Scope (In) and Out of Scope: ka-desk is built and measured on macOS and
+  Windows. Linux is not in this version.
+- **Rationale:** Your answer was "macOS, Windows and, probably, Linux" (`trail/prd/cycle-3.md`
+  § 4.1). ka-desk is done when every bar in the PRD's Success Metrics passes (the finish line), so
+  putting Linux in the bars makes done wait on a system you have not committed to. I read
+  "probably" as not yet. If you want Linux now, say so and the install bar covers all three systems.
+- **Confirm or override:** <confirm, or override: Linux is in this version, with the same bars>
+
+### 2.2 The installers are not paid-signed, so the first open shows a system warning
+- **Drafted into the PRD:** UX Notes, *The path end to end*, and Assumptions, *What it costs*: the
+  installers carry no paid signing identity. The first time you open ka-desk, macOS or Windows warns
+  about an app it does not recognise, and you let it open once by hand. After that it opens like
+  any other app. Publishing costs nothing.
+- **Rationale:** The PRD says ka-desk adds no cost of its own (`trail/prd/cycle-2.md` § 2.8). Signing
+  an app so each system recognises it generally means paying for a developer identity each system
+  trusts; I have not checked the prices. For an app made for one owner, one warning on first open seemed the
+  better trade. I checked that both systems let you pass the warning by hand: Apple's own help page
+  on opening an app from an unknown developer, and a PCWorld guide to the Windows warning.
+- **Confirm or override:** <confirm, or override: sign the installers, and accept the yearly cost>
+
+### 2.3 ka-desk does not update itself
+- **Drafted into the PRD:** UX Notes and Out of Scope: a new version is installed the same way, from
+  its own installer. ka-desk does not update itself or look for a new version.
+- **Rationale:** The PRD says the one thing ka-desk fetches from the network is the typefaces
+  (Data & Privacy, `trail/prd/cycle-1.md` § 1.8). Checking for updates would be a second thing.
+  Nothing you said asks for automatic updates.
+- **Confirm or override:** <confirm, or override: ka-desk tells you when a new version is out>
+
+### 2.4 A KensaiApp core you choose by hand is not remembered
+- **Drafted into the PRD:** Core Features, *Finding KensaiApp*: when ka-desk cannot find an
+  instance's core and you choose it, that choice is not kept between runs. ka-desk asks again the
+  next time it opens that instance and still cannot find its core.
+- **Rationale:** Your answer says "Nothing new is stored" and that ka-desk asks you only when it
+  cannot find the core (`trail/prd/cycle-3.md` § 4.2). Those two meet here: remembering your choice
+  would be a third stored thing. The cost is being asked again on each run for an instance that
+  does not name its core. The other way is to keep the choice with that instance in the list.
+- **Confirm or override:** <confirm, or override: keep the chosen core with the instance in the list>
+
+### 2.5 The first-use screen points to how to get KensaiApp
+- **Drafted into the PRD:** UX Notes, *First use*: besides offering to add an instance, the first
+  screen points an owner who does not have KensaiApp yet to how to get it.
+- **Rationale:** Your answer says the first screen names what is missing when KensaiApp is not on
+  the computer (`trail/prd/cycle-3.md` § 4.3). On first use no instance is listed, and ka-desk
+  finds KensaiApp through an instance (§ 4.2), so with no instance it cannot yet tell "no KensaiApp"
+  from "not added yet". Pointing to how to get KensaiApp on that screen covers both.
+- **Confirm or override:** <confirm, or override>
+
+### 2.6 Three new success bars
+- **Drafted into the PRD:** Success Metrics: *Installed and opened as an app* (on macOS and on
+  Windows, installed from its installer and opened from its icon, no terminal at any step); *Finds
+  KensaiApp by itself* (every instance that holds or names its core opens without asking you where
+  KensaiApp is); *Says what is missing* (with each thing KensaiApp needs taken away one at a time,
+  the screen names exactly what is missing and how to get it, offers no move, and installs nothing).
+- **Rationale:** Each of your three answers in `trail/prd/cycle-3.md` §§ 4.1 to 4.3 is a promise,
+  and a promise no bar checks is one the PRD cannot fail. The bars are mine. They matter more than
+  usual here, because ka-desk is done when every bar in Success Metrics passes, so these three
+  become part of done. They are read when the others are: at the first release and four weeks after.
+- **Confirm or override:** <confirm, or override: change or drop a bar>
+
+### 2.7 Three more things the journey server must give
+- **Drafted into the PRD:** Gates & External Dependencies: the gate now also lists the list of an
+  instance's projects, whether a walk that reads as running still has a live run, and whether a run
+  a move started is still going. Starting and stopping a walk is gone from the list.
+- **Rationale:** Your rulings on the FDR need all three: the project switcher shows an instance's
+  projects, a dead walk is shown as possibly stopped, and a move must not be offered twice after
+  ka-desk restarts. I checked the server's own description this run: no tool lists projects, and
+  the reading tools do not check that a run is alive. The same check shows the server now starts and
+  stops a walk, so that item came off on the check alone. Adding to a gate you confirmed is yours to
+  confirm.
+- **Confirm or override:** <confirm, or override>
 
 ## 3. Directives — an external action the owner confirms as a gate
 
-None.
+### 3.1 KensaiApp has to run on Windows for ka-desk to make moves there
+- **Asked for:** Your answer that ka-desk runs on Windows (`trail/prd/cycle-3.md` § 4.1). ka-desk
+  makes a move by asking KensaiApp to start a run, and KensaiApp's launchers are bash scripts. I
+  checked the walk launcher's first line this run. Whether they and the journey server run on
+  Windows has not been shown. The PRD carries this as a risk for now.
+- **Who performs it:** You, in KensaiApp's development instance, where the shared core is built.
+  This project cannot change KensaiApp.
+- **What it gates:** making journey moves from ka-desk on Windows. Until KensaiApp runs there,
+  ka-desk on Windows can be installed, open and say what is missing, and offers no move. It is
+  reached when KensaiApp's launchers and journey server run on Windows. It does not gate macOS.
+- **Confirm or override:** <confirm, record it as a gate in the PRD; or override>
+- **Performed?** not yet
 
 ## 4. Raised from downstream — an item from a seat that did not write the PRD
 
-### 4.1 ka-desk is a real app on macOS, Windows and Linux, not a command run in a Mac terminal
-- **Raised by:** Principal PM, walking the architecture records with the owner — 2026-11-25
-- **Tracked by:** none. No seed watches this item yet.
-- **What it blocks:** the first slice. The owner said: "I want an 'real' app, but it should run on
-  Windows, and probably Linux." No document states either, so no seed can be cut for it.
-- **Where it shows:** PRD § UX Notes, *The path end to end*: "the owner starts the app with one
-  command, run from a terminal". PRD § Scope (In) names "the owner's own computer" and no operating
-  system. `nfdr.md` QC-38 makes the start one terminal command run from this workshop's code. The
-  brief proposed LoopForge's "one command that installs and starts it" (the brief § *The app is the
-  place an owner runs KensaiApp from*, item 1), and the PRD kept only the start. What the PRD has to
-  say: which operating systems ka-desk runs on; how the owner installs it the first time; and how
-  they open it afterwards. "Not published as a package and not sold" (PRD § Out of Scope) may still
-  hold for an app built for one owner.
-- **If a document has to be written:** none. The PRD changes, by `product-prd`, and the FDR and the
-  architecture records follow it.
-- **Answer:** B. ka-desk runs on macOS, Windows and, probably, Linux. The owner installs it the first time from a ready installer for their system, attached to the workshop's GitHub releases, and afterwards opens it from its icon, with no terminal. So ka-desk's installers are published; "not published as a package" no longer holds as written. (owner's answer)
-
-### 4.2 An app opened from its icon has to find KensaiApp, and remember where it is
-- **Raised by:** Principal PM, walking the architecture records with the owner — 2026-11-25
-- **Tracked by:** none. No seed watches this item yet.
-- **What it blocks:** 4.1. An app opened from an icon gets no command line.
-- **Where it shows:** `nfdr.md` QC-38: the start command names the shared core folder whose journey
-  server ka-desk starts, and ka-desk stores no core path. `fdr.md` R-13 lets ka-desk keep exactly two
-  things between runs: the list of instances and the project open last. PRD § Data & Privacy states
-  the same two. A real app has to find KensaiApp's shared core itself, or ask the owner for it, and
-  keep it between runs. That is a third stored thing the PRD does not allow today.
-- **If a document has to be written:** none. The PRD changes, by `product-prd`.
-- **Answer:** C. When the owner adds an instance, ka-desk learns where its KensaiApp core is from the instance itself: the core inside the instance, or the folder its `.env` names on the `CORE=` line. Nothing new is stored. Only when an instance's core cannot be found does ka-desk ask the owner to choose it. (owner's answer)
-
-### 4.3 Installing and starting ka-desk ignores KensaiApp being missing
-- **Raised by:** Principal PM, walking the architecture records with the owner — 2026-11-25
-- **Tracked by:** none. No seed watches this item yet.
-- **What it blocks:** the first-use path. The owner said: "The installation ignores completely the
-  situation of missing KensaiApp."
-- **Where it shows:** PRD § UX Notes, *The states the owner lands in*. It covers first use with no
-  instance listed and the journey server not answering, but no state for KensaiApp not being on the
-  computer at all, or for what the journey server needs to run not being there. PRD § Assumptions
-  takes it as given that the journey server is there. What the PRD has to say: what the owner sees
-  when KensaiApp, or what it needs, is missing, and whether ka-desk only says so and how to get it,
-  or helps install it.
-- **If a document has to be written:** none. The PRD changes, by `product-prd`.
-- **Answer:** C. Now: when KensaiApp, or anything it needs to run, is not on the computer, the first screen says so, names exactly what is missing, and points to how to get it; ka-desk installs nothing itself. Later: helping install KensaiApp is recorded as a later part of the bigger app. (owner's answer)
+None.
