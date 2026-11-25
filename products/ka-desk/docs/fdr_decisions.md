@@ -112,6 +112,12 @@ record of a started move between runs (`trail/fdr/cycle-3.md` § 3.1), so after 
 longer knows when the move was asked for. Neither the PRD nor that answer says what the screen shows
 in its place. Awaiting the owner in `fdr_open_issues.md` § 2.1.
 
+**Overridden:** the owner did not take this decision. After a restart, a move whose run is still
+going always shows how long ago its run started, as `kensaiapp-panel` does, and the journey server
+gives that time. Until it does, the time is not shown, like the server's other gaps
+(`trail/fdr/cycle-4.md` § 2.1). The PRD's version 5 states it (`trail/prd/cycle-5.md` § 4.1), so
+`fdr.md` R-93 traces to the PRD and no longer to this entry.
+
 ## D-11 — A chosen folder that ka-desk cannot use as a core is refused, and the owner is asked again
 
 **Decision:** when the owner chooses a folder for an instance's KensaiApp core and ka-desk cannot use
@@ -119,7 +125,7 @@ it as one, the screen says so and asks again (`fdr.md` R-83).
 
 **Basis:** not derivable. The PRD says ka-desk asks the owner to choose the core when it cannot find
 it (PRD § Core Features, *Finding KensaiApp*). It does not say what happens when the chosen folder
-holds no core. Awaiting the owner in `fdr_open_issues.md` § 2.2.
+holds no core. Confirmed by the owner, `trail/fdr/cycle-4.md` § 2.2.
 
 ## D-12 — What KensaiApp needs to run is KensaiApp's to name
 
@@ -129,8 +135,10 @@ screen names each missing one by the name KensaiApp gives it, and this FDR keeps
 
 **Basis:** not derivable. The PRD's bar *Says what is missing* takes away each thing KensaiApp needs,
 one at a time (PRD § Success Metrics). It does not list those things or say who lists them. A list in
-this FDR would go stale the day KensaiApp's needs change. Awaiting the owner in
-`fdr_open_issues.md` § 2.3.
+this FDR would go stale the day KensaiApp's needs change. Confirmed by the owner,
+`trail/fdr/cycle-4.md` § 2.3. The owner named the list: the one KensaiApp's own doctor check
+reports, with its names. That check is `tools/doctor.sh` in KensaiApp's shared core. How ka-desk
+gets its report is the architecture's, as the owner said.
 
 ## D-13 — The missing state comes before the state where the journey server cannot be reached
 
@@ -167,4 +175,20 @@ is kept with the instance (`fdr.md` R-96).
 **Basis:** not derivable. The PRD says ka-desk learns an instance's core from the instance itself, and
 asks the owner only when it cannot (PRD § Core Features, *Finding KensaiApp*). It does not say which
 core wins when the instance later gives one and a chosen folder is also kept. Its § Data & Privacy
-could be read either way. Awaiting the owner in `fdr_open_issues.md` § 2.5.
+could be read either way. Confirmed by the owner, `trail/fdr/cycle-4.md` § 2.5.
+
+## D-16 — The way to get each thing KensaiApp needs is KensaiApp's to state
+
+**Decision:** for each missing thing KensaiApp needs, the screen points to the way to get it that
+KensaiApp states beside that thing. Where KensaiApp states none, the pointer leads to KensaiApp's
+public repository, `https://github.com/eyalgo/kensaiapp` (`fdr.md` R-98).
+
+**Basis:** not derivable. The PRD's bar *Says what is missing* requires the screen to name how to get
+each missing thing (PRD § Success Metrics). The owner made KensaiApp's doctor check the list of what
+KensaiApp needs (`trail/fdr/cycle-4.md` § 2.3), and KensaiApp's public repository the place to get
+KensaiApp (§ 1.1 of the same file). Neither answer says where the pointer leads for a tool such as
+git or uv. Today the doctor check states a way to get only one of the things it reports, Chromium
+(the shared core's `tools/doctor.sh`, version 1.1.0, checked 2026-11-25). The repository's own
+setup section says how to get uv only, and does not name podman, tart or gh (checked 2026-11-25).
+Taking the way from KensaiApp keeps ka-desk from holding a second copy of KensaiApp's facts, as
+D-12 does for the list itself. Awaiting the owner in `fdr_open_issues.md` § 2.1.
