@@ -1,6 +1,6 @@
 # ADR-0007: Write the web surface in TypeScript, with no component framework
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-11-24
 
 ## Context
@@ -39,6 +39,7 @@ when a new view arrives, and the motion module animates each change.
 - `architecture_decisions.md` D-5 (this decision, not stated by any document read).
 - `fdr.md` R-57.
 - `<CORE>/doctrine/engineering/languages/typescript/layout.md`, `testing.md`.
+- The owner left this choice to the architect (`trail/architecture/cycle-1.md` § 2.7, the owner's answer).
 
 ## Binds
 

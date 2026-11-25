@@ -1,6 +1,6 @@
 # ADR-0004: Keep every rule in the Rust core, and let the web surface only draw and send presses
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-11-24
 
 ## Context
@@ -45,6 +45,7 @@ the core: no file, no process, no network but the two typefaces (`fdr.md` R-66).
 - `architecture_decisions.md` D-2 (this decision, not stated by any document read).
 - `fdr.md` PD-1 (no second copy of the journey's rules), R-41, R-66.
 - `<CORE>/doctrine/engineering/quality_defaults.md` § *Outside content*, § *Capability*.
+- The owner confirmed this record (`trail/architecture/cycle-1.md` § 2.4, the owner's answer).
 
 ## Binds
 

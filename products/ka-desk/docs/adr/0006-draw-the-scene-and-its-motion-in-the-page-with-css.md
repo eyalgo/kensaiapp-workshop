@@ -1,6 +1,6 @@
 # ADR-0006: Draw the scene and its motion as page elements, with CSS and the Web Animations API
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-11-24
 
 ## Context
@@ -44,6 +44,7 @@ setting stop together.
 - `fdr.md` PD-7, R-57 to R-65.
 - `docs/proposals/2026-11-19_kensaiapp-management-app/material/README.md` § *The idea in six rules*,
   § *Depth*, § *Motion*.
+- The owner confirmed this record (`trail/architecture/cycle-1.md` § 2.6, the owner's answer).
 
 ## Binds
 

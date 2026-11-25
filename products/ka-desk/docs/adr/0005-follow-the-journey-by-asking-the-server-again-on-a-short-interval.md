@@ -1,6 +1,6 @@
 # ADR-0005: Follow the journey by asking the journey server again, on a short fixed interval
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-11-24
 
 ## Context
@@ -43,7 +43,8 @@ design, held to the bar by `nfdr.md` QC-32.
 - `fdr.md` R-15, R-48; RN-4, which leaves the 2-second bar to the NFDR.
 - PRD § Success Metrics, *Live*.
 - `<CORE>/tools/kensaiapp_journey/server.py`, its module description, read 2026-11-24.
+- The owner confirmed this record, and left how ka-desk notices a change to the architect: "what I need is to see the journey move live, within 2 seconds" (`trail/architecture/cycle-1.md` § 2.5, the owner's answer).
 
 ## Binds
 
-QC-32, QC-33
+QC-32, QC-33, QC-34
