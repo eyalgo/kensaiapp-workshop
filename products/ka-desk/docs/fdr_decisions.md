@@ -140,6 +140,10 @@ this FDR would go stale the day KensaiApp's needs change. Confirmed by the owner
 reports, with its names. That check is `tools/doctor.sh` in KensaiApp's shared core. How ka-desk
 gets its report is the architecture's, as the owner said.
 
+**Overridden:** the owner replaced this answer. ka-desk holds the list of the tools KensaiApp needs,
+in place of reading KensaiApp's doctor check (`trail/fdr/cycle-5.md` § 2.1). `fdr.md` R-87 traces to
+that answer directly, and D-17 records which tools are on the list.
+
 ## D-13 — The missing state comes before the state where the journey server cannot be reached
 
 **Decision:** when ka-desk can tell that KensaiApp, or something it needs, is missing, the screen
@@ -192,3 +196,34 @@ git or uv. Today the doctor check states a way to get only one of the things it 
 setup section says how to get uv only, and does not name podman, tart or gh (checked 2026-11-25).
 Taking the way from KensaiApp keeps ka-desk from holding a second copy of KensaiApp's facts, as
 D-12 does for the list itself. Awaiting the owner in `fdr_open_issues.md` § 2.1.
+
+**Overridden:** the owner did not take this decision. For each missing tool, the pointer leads to
+KensaiApp's public repository, which the owner keeps as the source for how to get each tool by
+keeping its README up to date (`trail/fdr/cycle-5.md` § 2.1). `fdr.md` R-98 traces to that answer
+directly.
+
+## D-17 — ka-desk's list of what KensaiApp needs holds Claude Code, git and uv
+
+**Decision:** the list of the tools KensaiApp needs, which ka-desk holds itself, holds exactly Claude
+Code, git and uv. The screen names a missing one by its name on the list (`fdr.md` R-99).
+
+**Basis:** not derivable. The owner made the list ka-desk's own and named KensaiApp's public
+repository as the source for how to get each tool on it (`trail/fdr/cycle-5.md` § 2.1). The answer
+does not say which tools are on the list. The repository's README says "You need Claude Code, git and
+uv" (checked 2026-11-25), and it is the page every pointer leads to, so the list takes the tools that
+page names as needed. KensaiApp's doctor check also reports podman, tart, gh and Chromium (the shared
+core's `tools/doctor.sh`, version 1.1.0, checked 2026-11-25). The README does not name them, so a
+pointer for one of them would lead to a page that does not say how to get it. Awaiting the owner in
+`fdr_open_issues.md` § 2.1.
+
+## D-18 — A tool at an older version is not named as missing
+
+**Decision:** a tool on ka-desk's list counts as missing only when it is not on the computer. A tool
+that is there at an older version is not named as missing (`fdr.md` R-100).
+
+**Basis:** not derivable. The PRD's bar *Says what is missing* names what is missing and does not
+speak of versions (PRD § Success Metrics). KensaiApp's doctor check reports a tool older than its
+floor as too old (the shared core's `tools/doctor.sh`, version 1.1.0, checked 2026-11-25), and the
+owner's answer took the list away from that check (`trail/fdr/cycle-5.md` § 2.1). Holding a version
+floor for each tool in ka-desk would be a second copy of numbers KensaiApp changes on its own.
+Awaiting the owner in `fdr_open_issues.md` § 2.2.

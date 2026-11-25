@@ -25,28 +25,38 @@ None.
 
 ## 2. Choices to confirm — the Principal PM drafted a best-effort answer; confirm or override
 
-### 2.1 Where the pointer leads for each thing KensaiApp needs
-- **Drafted into the FDR:** R-98. For each missing thing KensaiApp needs, the screen points to the way
-  to get it that KensaiApp states beside that thing. Where KensaiApp states none, the pointer leads to
-  KensaiApp's public repository, `https://github.com/eyalgo/kensaiapp`. Recorded as
-  `fdr_decisions.md` D-16.
-- **Rationale:** the PRD's bar *Says what is missing* asks the screen to name how to get each missing
-  thing (PRD § Success Metrics). Your answers settled two parts of that. KensaiApp's doctor check is
-  the list of what KensaiApp needs (`trail/fdr/cycle-4.md` § 2.3), and the repository is where to get
-  KensaiApp itself (§ 1.1 of the same file, now R-97). Neither says where the pointer leads for a tool
-  such as git or uv. Today the doctor check states a way to get only one thing it reports, Chromium.
-  It reports six tools besides: uv, git, podman, tart, gh and Claude Code. The repository's setup
-  section names Claude Code, git and uv as needed, and gives an install command for uv only. It does
-  not name podman, tart or gh (both checked 2026-11-25). So with this draft, a missing tart points to
-  a page that does not say how to get tart. Taking the way from KensaiApp still keeps ka-desk from
-  holding its own copy of KensaiApp's facts, as you chose for the list itself.
-- **If overridden:** only R-98, D-16 and one example row change. If you want ka-desk to point each
-  tool to its own maker's page, R-98 becomes that list, and the list joins this FDR, to be changed
-  whenever KensaiApp's needs change. If the doctor check should state a way to get each thing, that is
-  a change to KensaiApp's shared core, outside this project. If the PRD's bar should wait for it, the
-  wait joins the PRD's gate, which is the CPO's change, and I would raise it on the PRD's open-issues
-  file.
-- **Confirm or override:** override: ka-desk holds the list of the tools it needs, in place of reading KensaiApp's doctor (this replaces the answer in `trail/fdr/cycle-4.md` § 2.3). For each missing tool, the pointer leads to the public KensaiApp, `https://github.com/eyalgo/kensaiapp`, which is the source for how to get each tool. The owner keeps its README up to date, and new KensaiApp versions will be cut before ka-desk works. (owner's answer)
+### 2.1 Which tools are on ka-desk's own list
+- **Drafted into the FDR:** R-99. The list ka-desk holds of what KensaiApp needs is exactly Claude
+  Code, git and uv. The screen names a missing one by its name on the list. Recorded as
+  `fdr_decisions.md` D-17.
+- **Rationale:** your answer made the list ka-desk's own, in place of KensaiApp's doctor check, and
+  made KensaiApp's public repository the place every pointer leads (`trail/fdr/cycle-5.md` § 2.1,
+  now R-87 and R-98). It did not say which tools are on the list. The repository's README says "You
+  need Claude Code, git and uv" (checked 2026-11-25). So I took the tools the page the pointer leads
+  to names as needed. The doctor check also reports podman, tart, gh and Chromium. The README does
+  not name any of them, so a pointer for one would lead to a page that does not say how to get it.
+- **If overridden:** only R-99, D-17 and two example rows change. If you name other tools, R-99
+  becomes your list. Each tool you add needs a way to get it in the README before the PRD's bar
+  *Says what is missing* can pass for it. If you want the list to follow the README's own list of
+  what is needed, R-99 says that instead of naming tools. Then ka-desk reads the README, and it would
+  fetch something from the network besides its two typefaces. That would change R-66, which is the
+  PRD's rule, so I would raise it on the PRD's open-issues file.
+- **Confirm or override:**
+
+### 2.2 Whether a tool that is too old counts as missing
+- **Drafted into the FDR:** R-100. A tool on the list counts as missing only when it is not on the
+  computer. A tool that is there at an older version is not named as missing. Recorded as
+  `fdr_decisions.md` D-18.
+- **Rationale:** the doctor check reported a tool older than the version KensaiApp needs as too old.
+  Your answer took the list away from that check, so nothing now says what ka-desk does with an old
+  version. The PRD's bar speaks of what is missing, not of versions (PRD § Success Metrics). Holding a
+  version for each tool in ka-desk would be a second copy of numbers KensaiApp changes on its own.
+  With this draft, a too-old uv is not named, and KensaiApp's runs may then fail; the screen then
+  shows what the journey server reports, such as that it cannot be reached (R-50).
+- **If overridden:** only R-100, D-18 and one example row change. If a too-old tool should be named,
+  R-100 says the screen names it as too old, R-99 gains the oldest version that works for each tool,
+  and every change to those versions becomes a change to this FDR.
+- **Confirm or override:**
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 
