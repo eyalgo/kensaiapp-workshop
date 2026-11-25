@@ -56,6 +56,12 @@ screen is not offered (`fdr.md` R-21, R-68).
     skill run, which is what a move starts. The owner ruled that the server says so
     (`products/ka-desk/docs/fdr_open_issues.md` § 3.1, added 2026-11-25). Waits: R-44.
 
+11. **When a run started.** No tool returns a run's start time, so after a restart ka-desk cannot
+    show how long a still-running move has been going. KensaiApp already records it: the panel shows a
+    running row's "running total" (`core/tools/kensaiapp-panel/hooks/register.tsx`), from the walk
+    board. The owner ruled that the server gives it (`products/ka-desk/docs/fdr_open_issues.md` § 2.1,
+    added 2026-11-25). Waits: R-93.
+
 ## KensaiApp itself may not run on Windows
 
 Added 2026-11-25. The owner wants ka-desk to run on Windows and probably Linux
@@ -78,6 +84,6 @@ Two owners, and neither is this project.
 
 - **The server** is built in KensaiApp's development instance, where the shared core lives. This
   project cannot change it (`products/ka-desk/docs/PRD.md` § Gates & External Dependencies). Items 1
-  to 10 are its work, and the Windows question is its owner's.
+  to 11 are its work, and the Windows question is its owner's.
 - **The PRD's gate** is the CPO's. It is stale on starting and stopping a walk, and it lacks items 8
   and 9. A revision of the PRD would bring it in line.
