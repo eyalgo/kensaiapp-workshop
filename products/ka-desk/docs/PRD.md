@@ -1,8 +1,8 @@
 # PRD — ka-desk
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CPO
-**Version:** 3 — ka-desk is an app installed from a ready installer on macOS and Windows and opened from its icon, with no terminal; it finds each instance's KensaiApp from the instance itself; when KensaiApp, or what it needs, is missing, it names what is missing and installs nothing; the journey server's gate now matches what the server gives.
+**Version:** 4 — ka-desk is built and measured on macOS only, and Windows and Linux are later parts; a KensaiApp core the owner chooses for an instance is kept with that instance; a walk whose run is dead shows as gone and waits on the owner; where an instance's KensaiApp core is, is said in KensaiApp's own words, host and satellite.
 
 > The PRD is the product source of truth: the product-facing **what and why**, read cold
 > by the CTO, the CDO, Principal PM, and Principal Architect. It is updated in place with
@@ -20,7 +20,8 @@
 
 Two inputs stand behind this document. The owner's answers to the project-setup interview are kept
 in `trail/prd/cycle-1.md`, the answers to the first draft's questions in `trail/prd/cycle-2.md`, and
-the answers on how ka-desk is installed and finds KensaiApp in `trail/prd/cycle-3.md`.
+the answers on how ka-desk is installed and finds KensaiApp in `trail/prd/cycle-3.md`, and the answers
+on the systems it runs on, the installer, a chosen core and a dead walk in `trail/prd/cycle-4.md`.
 The brief and the approved look are in the instance's
 `docs/proposals/2026-11-19_kensaiapp-management-app/`: `brief.md`, and `material/` with the look's
 rules, its tokens and three reference screens of the project view. Below, "the brief" and "the
@@ -41,8 +42,13 @@ one screen*):
 A **journey move** is a step that changes a project's journey, such as picking a seed, opening a
 station, starting a walk or stopping one (the brief § *The app acts on the journey*). Something
 **waits on the owner** when a step stopped with a question only the owner can answer, or when a move
-ended in a choice only the owner makes (owner-confirmed: `trail/prd/cycle-1.md` § 1.4). The third
-thing that counts is under Core Features.
+ended in a choice only the owner makes (owner-confirmed: `trail/prd/cycle-1.md` § 1.4). The other
+two things that count are under Core Features.
+
+Where an instance's KensaiApp core is, the PRD says in KensaiApp's own words (owner-confirmed:
+`trail/prd/cycle-4.md` § 2.7). A **host** is an instance that holds KensaiApp's shared core. A **satellite** is an
+instance that reads a host's core, and names that core on the `CORE=` line of its `.env` file
+(verified (external): the shared core's `doctrine/setup/shared_core_instance.md`, its opening section).
 
 ---
 
@@ -139,18 +145,20 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   picked, 79 stations in the trail) as well as on tracker18 (owner-confirmed: "within a couple of
   seconds", `trail/prd/cycle-1.md` § 1.6; the number and where it is measured, `trail/prd/cycle-2.md`
   § 2.4).
-- **Installed and opened as an app.** On macOS and on Windows, the owner installs ka-desk from the
-  installer for that system, published on the workshop's GitHub releases, and from then on opens it
-  from its icon. No step of installing or opening it uses a terminal (owner-confirmed:
-  `trail/prd/cycle-3.md` § 4.1) *(added — not in the input: the bar)*.
-- **Finds KensaiApp by itself.** Every instance the owner adds whose KensaiApp core is inside it, or
-  named by the instance's own settings, opens without the owner being asked where KensaiApp is. The
-  owner is asked only for an instance whose core cannot be found (owner-confirmed:
-  `trail/prd/cycle-3.md` § 4.2) *(added — not in the input: the bar)*.
+- **Installed and opened as an app.** On macOS, the owner installs ka-desk from its installer,
+  published on the workshop's GitHub releases, and from then on opens it from its icon. No step of
+  installing or opening it uses a terminal (owner-confirmed: `trail/prd/cycle-3.md` § 4.1; macOS
+  alone, `trail/prd/cycle-4.md` § 3.1) *(added — not in the input: the bar; owner-confirmed: `trail/prd/cycle-4.md` § 2.6)*.
+- **Finds KensaiApp by itself.** Every host, and every satellite whose `CORE=` line names a core
+  that is there, opens without the owner being asked where KensaiApp is. The owner is asked only for
+  an instance whose core cannot be found (owner-confirmed: `trail/prd/cycle-3.md` § 4.2; the host and
+  satellite words, `trail/prd/cycle-4.md` § 2.7) *(added — not in the input: the bar; owner-confirmed: `trail/prd/cycle-4.md`
+  § 2.6)*.
 - **Says what is missing.** On a computer where KensaiApp, or something it needs to run, is
   missing, the screen names exactly what is missing and how to get it, and offers no move. This holds
   for each thing KensaiApp needs, taken away one at a time, and ka-desk installs none of them
-  (owner-confirmed: `trail/prd/cycle-3.md` § 4.3) *(added — not in the input: the bar)*.
+  (owner-confirmed: `trail/prd/cycle-3.md` § 4.3) *(added — not in the input: the bar; owner-confirmed:
+  `trail/prd/cycle-4.md` § 2.6)*.
 - **What waits is first.** When anything waits on the owner, opening the project shows it as the
   most prominent thing on the screen, with no scrolling and no click, every time
   (owner-confirmed: `trail/prd/cycle-1.md` § 1.6).
@@ -187,11 +195,11 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
    (owner-confirmed: `trail/prd/cycle-1.md` § 1.4).
 5. **Switch project.** The owner moves from tracker18 to a project in another instance, and the
    screen opens on that project (owner-confirmed: `trail/prd/cycle-1.md` § 1.4).
-6. **Start on a computer.** The owner downloads the installer for their system, installs ka-desk and
-   opens it from its icon. They add an instance by choosing its folder, and ka-desk finds that
-   instance's KensaiApp without asking. If KensaiApp, or something it needs, is not on the computer,
-   the screen says exactly what is missing and how to get it (owner-confirmed:
-   `trail/prd/cycle-3.md` §§ 4.1 to 4.3).
+6. **Start on a Mac.** The owner downloads the macOS installer, installs ka-desk and opens it from
+   its icon. They add an instance by choosing its folder, and ka-desk finds that instance's KensaiApp
+   without asking. If KensaiApp, or something it needs, is not on the computer, the screen says
+   exactly what is missing and how to get it (owner-confirmed: `trail/prd/cycle-3.md` §§ 4.1 to 4.3;
+   macOS alone, `trail/prd/cycle-4.md` § 3.1).
 
 ## Core Features
 
@@ -208,9 +216,10 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   largest size, the seeds not yet picked and the trail are shown in short form, with every entry
   still reachable by name, so they never push the first three parts off the screen
   (owner-confirmed: `trail/prd/cycle-2.md` § 2.1).
-- **What waits on the owner** covers three things: a step that stopped with a question; a move that
-  ended in a choice only the owner makes, such as the answer to a finished seed; and a definition
-  document of the project whose open questions wait for the owner's answers. The third counts only
+- **What waits on the owner** covers four things: a step that stopped with a question; a walk whose
+  run is dead, shown as gone (owner-confirmed: `trail/prd/cycle-4.md` § 2.7); a move that ended in a choice only
+  the owner makes, such as the answer to a finished seed; and a definition document of the project
+  whose open questions wait for the owner's answers. The last counts only
   while the document's open-questions file exists beside it and holds at least one item with no
   answer yet. ka-desk shows which document it is, how many items wait and the file's path, and the
   entry leaves the list when the file's items are answered or the file is gone (owner-confirmed:
@@ -241,12 +250,12 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   last open is gone, ka-desk opens on the list of projects instead (owner-confirmed:
   `trail/prd/cycle-2.md` § 2.9).
 - **Finding KensaiApp** — when the owner adds an instance, ka-desk learns where that instance's
-  KensaiApp core is from the instance itself: the core inside the instance, or the folder the
-  instance's own settings name for it. It stores nothing new to know
-  this. Only when an instance's core cannot be found does ka-desk ask the owner to choose it
-  (owner-confirmed: `trail/prd/cycle-3.md` § 4.2). A core the owner chose this way is not kept
-  between runs: ka-desk asks again the next time it opens that instance and still cannot find its
-  core *(added — not in the input)*.
+  KensaiApp core is from the instance itself: a host holds the core, and a satellite names it on its
+  `CORE=` line (owner-confirmed: `trail/prd/cycle-3.md` § 4.2; the host and satellite words,
+  `trail/prd/cycle-4.md` § 2.7). Only when an instance's core cannot be found does ka-desk ask the owner to
+  choose it (owner-confirmed: `trail/prd/cycle-3.md` § 4.2). A core the owner chose this way is kept
+  with that instance in the list, so ka-desk does not ask for it again (owner-confirmed: `trail/prd/cycle-4.md`
+  § 2.4).
 - **Saying what is missing** — when KensaiApp, or anything it needs to run, is not on the computer,
   the screen says so, names exactly what is missing and points to how to get it. ka-desk installs
   nothing itself (owner-confirmed: `trail/prd/cycle-3.md` § 4.3).
@@ -279,17 +288,15 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
 - **The header always says where the owner is and the project's state in a few words**: the
   instance and project, and "1 waiting on you", "Walk running" or "Resting" (the approved look's
   three reference screens).
-- **The path end to end:** the owner installs ka-desk once, from the ready installer for their
-  system on the workshop's GitHub releases, and from then on opens it from its icon, with no terminal
-  (owner-confirmed: `trail/prd/cycle-3.md` § 4.1). The installers carry no paid signing identity, so
-  the first time the owner opens ka-desk the system warns about an app it does not recognise, and
-  the owner lets it open once by hand; after that it opens like any other app *(added — not in the
-  input)* (macOS, verified (external):
-  `https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac`;
-  Windows, verified (external):
-  `https://www.pcworld.com/article/3197443/how-to-get-past-windows-defender-smartscreen-in-windows-10.html`).
+- **The path end to end:** the owner installs ka-desk once, from the ready macOS installer on the
+  workshop's GitHub releases, and from then on opens it from its icon, with no terminal
+  (owner-confirmed: `trail/prd/cycle-3.md` § 4.1; macOS alone, `trail/prd/cycle-4.md` § 3.1). The installer
+  carries no paid signing identity, so the first time the owner opens ka-desk, macOS warns about an
+  app from an unknown developer, and the owner lets it open once by hand; after that it opens like
+  any other app *(added — not in the input; owner-confirmed: `trail/prd/cycle-4.md` § 2.2)* (verified (external):
+  `https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac`).
   A new version is installed the same way, from its own installer; ka-desk does not update itself or
-  look for a new version *(added — not in the input)*. It opens on the project last open. What waits
+  look for a new version *(added — not in the input; owner-confirmed: `trail/prd/cycle-4.md` § 2.3)*. It opens on the project last open. What waits
   is seen first; the owner answers or acts; the screen moves as the journey on disk moves. The owner
   switches project from the header.
 - **The states the owner lands in:**
@@ -309,18 +316,20 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   - *The journey server cannot be reached* — the screen says so, keeps the last reading visible and
     marked as old, and offers no move and no answer until the server answers again
     (owner-confirmed: `trail/prd/cycle-2.md` §§ 2.3 and 2.7).
-  - *A walk reads as running but nothing is running* — the screen does not keep claiming a run it
-    cannot confirm; it says the run may have stopped (owner-confirmed: `trail/prd/cycle-2.md` § 2.7).
+  - *A walk reads as running but its run is dead* — the screen does not keep claiming a run it
+    cannot confirm. It shows the walk as gone, under what waits on the owner and not under what is
+    running now (owner-confirmed: `trail/prd/cycle-2.md` § 2.7; shown as gone, `trail/prd/cycle-4.md` § 2.7).
   - *A project with no journey* — the screen says the project has no journey yet, rather than
     showing an empty one (owner-confirmed: `trail/prd/cycle-2.md` § 2.7).
   - *First use* — no instance is listed yet, and the screen offers to add one by choosing its folder
     (owner-confirmed: `trail/prd/cycle-2.md` § 2.9). It also points an owner who does not have
-    KensaiApp yet to how to get it *(added — not in the input)*.
+    KensaiApp yet to how to get it *(added — not in the input; owner-confirmed: `trail/prd/cycle-4.md` § 2.5)*.
   - *KensaiApp, or what it needs, is missing* — the screen says so, names exactly what is missing
     and points to how to get it. It offers no move and no answer, and installs nothing
     (owner-confirmed: `trail/prd/cycle-3.md` § 4.3).
-  - *An instance's KensaiApp cannot be found* — the instance names no core ka-desk can find, and the
-    screen asks the owner to choose it (owner-confirmed: `trail/prd/cycle-3.md` § 4.2).
+  - *An instance's KensaiApp cannot be found* — the instance is not a host, names no core ka-desk can
+    find, and has no core the owner chose kept with it, so the screen asks the owner to choose it
+    (owner-confirmed: `trail/prd/cycle-3.md` § 4.2; `trail/prd/cycle-4.md` §§ 2.4 and 2.7).
   - *An instance or project is gone* — the instance stays listed and marked as missing; a vanished
     last project opens the list of projects instead (owner-confirmed: `trail/prd/cycle-2.md` § 2.9).
   - *No network* — the screen stays fully usable with fallback typefaces (owner-confirmed:
@@ -344,9 +353,8 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
 - Running on the owner's own computer, in a window of its own rather than a browser tab, for one
   owner (owner-confirmed: "Desktop", `trail/prd/cycle-1.md` § 1.9; a window of its own,
   `trail/prd/cycle-2.md` § 2.8).
-- Running on macOS and on Windows, each from a ready installer of its own (owner-confirmed:
-  `trail/prd/cycle-3.md` § 4.1) *(changed — the owner's answer also names Linux, as "probably";
-  this version does not include it)*.
+- Running on macOS, from a ready installer (owner-confirmed: `trail/prd/cycle-3.md` § 4.1; macOS
+  alone, `trail/prd/cycle-4.md` §§ 2.1 and 3.1).
 - Finding each instance's KensaiApp from the instance, and saying what is missing when KensaiApp, or
   what it needs, is not on the computer (owner-confirmed: `trail/prd/cycle-3.md` §§ 4.2 and 4.3).
 
@@ -354,8 +362,9 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
 
 The full ambition is a bigger app for KensaiApp: creating instances and projects, a view of a whole
 instance, a door for a newcomer who brings an existing app and its issues, more than one user
-(owner-confirmed: `trail/prd/cycle-1.md` §§ 1.1 and 1.5), and helping the owner install KensaiApp
-itself (owner-confirmed: `trail/prd/cycle-3.md` § 4.3). This version starts from the journey and
+(owner-confirmed: `trail/prd/cycle-1.md` §§ 1.1 and 1.5), helping the owner install KensaiApp
+itself (owner-confirmed: `trail/prd/cycle-3.md` § 4.3), and running on Windows and Linux
+(owner-confirmed: `trail/prd/cycle-4.md` §§ 2.1 and 3.1). This version starts from the journey, on macOS, and
 leaves the rest:
 
 - **No visual editor for the steps** — in KensaiApp, programs decide which step runs next
@@ -374,18 +383,20 @@ leaves the rest:
   `tools/watch_agent.py`, its module description).
 - **No use away from the owner's computer** — no phone, no remote access, because nothing about the
   owner's projects leaves the computer (owner-confirmed: `trail/prd/cycle-2.md` § 2.11).
-- **Not sold, and made for one owner** — its installers are published, free, on the workshop's
+- **Not sold, and made for one owner** — its installer is published, free, on the workshop's
   GitHub releases (owner-confirmed: `trail/prd/cycle-3.md` § 4.1). The workshop is public, so anyone
-  can download them (this instance's `kensaiapp.md` § *What this is about*), but ka-desk is built for
+  can download it (this instance's `kensaiapp.md` § *What this is about*), but ka-desk is built for
   its one owner and promises nothing to anyone else (owner-confirmed: one user only,
   `trail/prd/cycle-1.md` § 1.5).
 - **It installs nothing but itself** — not KensaiApp and not what KensaiApp needs. Helping install
   KensaiApp is a later part of the bigger app (owner-confirmed: `trail/prd/cycle-3.md` § 4.3).
-- **No Linux in this version** — the owner named Linux as a probable system, not a settled one, so
-  this version is built and measured on macOS and Windows only *(changed — the owner's answer names
-  Linux as "probably", `trail/prd/cycle-3.md` § 4.1)*.
+- **No Windows and no Linux in this version** — it is built and measured on macOS only. Each is a
+  later part of the bigger app, added to this PRD when it is wanted. This version is about "making
+  the app, and KensaiApp easier to use, from what KensaiApp already has", and what KensaiApp itself
+  lacks to run on Windows is not known (owner-confirmed: `trail/prd/cycle-4.md` §§ 2.1 and 3.1).
 - **It does not update itself** — a new version is a new installer the owner downloads, so ka-desk
-  never reaches the network for its own updates *(added — not in the input)*.
+  never reaches the network for its own updates *(added — not in the input; owner-confirmed:
+  `trail/prd/cycle-4.md` § 2.3)*.
 
 ## Assumptions
 
@@ -397,8 +408,9 @@ leaves the rest:
 - **What it costs:** ka-desk adds no running cost of its own. Each move it asks for is a run the
   owner would otherwise start from a terminal, at that run's own cost. It earns nothing: it is the
   owner's own tool, not a product for sale (owner-confirmed: `trail/prd/cycle-2.md` § 2.8). Its
-  installers carry no paid signing identity, so publishing them costs nothing either; the price is
-  the warning on first open under *UX Notes* *(added — not in the input)*.
+  installer carries no paid signing identity, so publishing it costs nothing either; the price is
+  the warning on first open under *UX Notes* *(added — not in the input; owner-confirmed: `trail/prd/cycle-4.md`
+  § 2.2)*.
 
 ## Dependencies / Integrations (Conceptual)
 
@@ -411,8 +423,8 @@ leaves the rest:
   description) *(changed — the brief says the server does not exist yet; owner-confirmed:
   `trail/prd/cycle-2.md` § 2.13)*. What it does not yet give is the gate under *Gates & External
   Dependencies*.
-- **The workshop's GitHub releases** — where the installers are published and where the owner
-  downloads them (owner-confirmed: `trail/prd/cycle-3.md` § 4.1).
+- **The workshop's GitHub releases** — where the installer is published and where the owner
+  downloads it (owner-confirmed: `trail/prd/cycle-3.md` § 4.1).
 - **A web font service** for the two typefaces, with fallback typefaces already on the computer when
   there is no network (owner-confirmed: `trail/prd/cycle-1.md` § 1.8).
 
@@ -422,9 +434,10 @@ leaves the rest:
   accounts and keeps nothing about the person who uses it.
 - It keeps, on the owner's computer, the list of the owner's instances and which project was open
   last, so it can open there next time. Deleting that is deleting one local setting
-  (owner-confirmed: `trail/prd/cycle-2.md` § 2.9). It keeps nothing else: where each instance's
-  KensaiApp is, it learns from the instance each time (owner-confirmed: `trail/prd/cycle-3.md`
-  § 4.2).
+  (owner-confirmed: `trail/prd/cycle-2.md` § 2.9). Where the owner chose an instance's KensaiApp core
+  by hand, that choice is kept with the instance in the list (owner-confirmed: `trail/prd/cycle-4.md` § 2.4). It
+  keeps nothing else: where every other instance's KensaiApp is, it learns from the instance each
+  time (owner-confirmed: `trail/prd/cycle-3.md` § 4.2).
 - Nothing about the owner's projects leaves the computer. The one thing it fetches from the network
   is the typefaces (owner-confirmed: `trail/prd/cycle-1.md` § 1.8).
 
@@ -444,12 +457,6 @@ leaves the rest:
   run that has died.
 - **Motion against reading.** At the largest size, 79 trail entries and 28 seeds on a moving scene
   could bury what waits on the owner. The bar on readability at both sizes is what catches it.
-- **KensaiApp may not run on Windows.** ka-desk can make a journey move only where KensaiApp can
-  run it, and KensaiApp's launchers, which every move asks to start a run, are bash scripts
-  (verified (external): the shared core's `launchers/walk/launcher.sh`, its first line). Whether they
-  and the journey server run on Windows is not established. If they do not, ka-desk on Windows can
-  still be installed, open and say what is missing, but cannot make a journey move there *(added —
-  not in the input)*.
 - **One way in.** Everything rests on the journey server. A change to what it offers changes what
   ka-desk can show.
 
@@ -467,8 +474,9 @@ None.
   the step that asked; whether each move can be taken now (owner-confirmed: `trail/prd/cycle-2.md`
   § 3.1); the list of an instance's projects, for the project switcher; whether a walk that reads as
   running still has a live run; and whether a run a move started is still going, so a move is not
-  offered twice after ka-desk restarts *(added — not in the input: the last three)* (verified
-  (external): the shared core's `tools/kensaiapp_journey/server.py`, its list of tools). Owner: the owner, in KensaiApp's
+  offered twice after ka-desk restarts *(added — not in the input: the last three; owner-confirmed:
+  `trail/prd/cycle-4.md` § 2.7)* (verified (external): the shared core's `tools/kensaiapp_journey/server.py`,
+  its list of tools). Owner: the owner, in KensaiApp's
   development instance, where the shared core is built; this project cannot change the server.
   Contingency: until it lands, those parts and moves are not offered, and the rest of the screen
   works without them. Non-blocking because it decides when the first release can meet the PRD, not
