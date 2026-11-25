@@ -41,7 +41,7 @@ None.
   what is needed, R-99 says that instead of naming tools. Then ka-desk reads the README, and it would
   fetch something from the network besides its two typefaces. That would change R-66, which is the
   PRD's rule, so I would raise it on the PRD's open-issues file.
-- **Confirm or override:**
+- **Confirm or override:** confirm (owner's answer)
 
 ### 2.2 Whether a tool that is too old counts as missing
 - **Drafted into the FDR:** R-100. A tool on the list counts as missing only when it is not on the
@@ -56,7 +56,7 @@ None.
 - **If overridden:** only R-100, D-18 and one example row change. If a too-old tool should be named,
   R-100 says the screen names it as too old, R-99 gains the oldest version that works for each tool,
   and every change to those versions becomes a change to this FDR.
-- **Confirm or override:**
+- **Confirm or override:** confirm (owner's answer)
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 
