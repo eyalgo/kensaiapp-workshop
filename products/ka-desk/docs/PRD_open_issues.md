@@ -105,6 +105,39 @@ None.
   item says. The reasoning is in `products/ka-desk/docs/trail/prd/self_answer-3.md`.
   (stand-in answer, not the owner's)
 
+> **No producing run wrote item 2.3.** A `companion-self-answer` run added it on 2026-12-03, while it
+> answered the SRS's open-issues file (`products/ka-desk/docs/SRS_open_issues.md` § 2.1). That item
+> carries this file's item 2.1 into the SRS. Checking it against the journey server's own source, the
+> run found that 2.1's answer promises something the server does not give and this PRD's gate list
+> does not name. Item 2.1 is answered and is not changed here. The run's reasoning is
+> `products/ka-desk/docs/trail/srs/self_answer-3.md`.
+
+### 2.3 The role of each running step is something the journey server does not give yet, so it belongs on the gate list
+- **Drafted into the PRD:** nothing yet. This run wrote no PRD text. It proposes one change, made only
+  when item 2.1 is folded. In § Gates & External Dependencies, add to the list of what the server does
+  not give today: the role each step of a running walk runs under, so that the screen can name it
+  while a launcher runs. Until the server gives it, the screen names each running step and its place
+  in the chain, as it does now, and does not name the step's role. ka-desk never works a role out
+  from a step's name. If item 2.1 is overridden, nothing here is owed.
+- **Rationale:** Item 2.1's answer says that, for one of the owner's launchers, "the owner's goal of
+  seeing which role did the work is met by naming each step's role as that step runs". The journey
+  server does not give a step's role. Its two readings of a running walk give each step only its
+  name and its run (the shared core's `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, the
+  description of `read_walk_states`, "A step of the walk or the change walk has a name and a run";
+  `mcp/kensai_mcp/domain/journey/change_step_reading.py`, the `PendingStep` record, which holds
+  `step` and `run` and nothing else; both read 2026-12-03). So ka-desk could name the role only by
+  working it out from the step's name. That would be a second copy of the journey's rules, which this
+  PRD rules out (§ Core Features, *Every journey move from the screen*, "it holds no second copy of
+  the journey's rules"). Every other thing ka-desk needs and the server lacks is on this PRD's gate
+  list, and this one is not. Without it, the FDR, the UXD and the SRS each take the promise from item
+  2.1 as something ka-desk shows now: the FDR's R-16 (`fdr_open_issues.md` § 1.1), the UXD's UX-I1
+  and its running part, UX-S4, which already names "the role and what it is doing", and the SRS's
+  FR-44 (`SRS_open_issues.md` § 2.1). The SRS marks it gated either way, because the SRS's NFR-15 lets
+  no journey rule live in ka-desk, but a gated requirement must trace to this list. If this item is
+  overridden, item 2.1's promise stands with no gate, and the documents below this PRD state
+  something ka-desk cannot show without a journey rule of its own.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
 ## 3. Directives — an external action the owner confirms as a gate
 
 None.
