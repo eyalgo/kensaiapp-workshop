@@ -162,4 +162,5 @@ None.
   state only: nothing waits and no walk runs. Every other empty part keeps its place.
 - **If a document has to be written:** none. The UXD's item 2.1 carries the override and follows this
   PRD once it is folded.
-- **Answer:** <the owner fills this in>
+- **Answer:** confirm: the exception as this item states it, for the resting state only, where
+  nothing waits and no walk runs. Every other empty part keeps its place. (owner's answer)
