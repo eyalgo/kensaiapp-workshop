@@ -56,7 +56,18 @@
 
   To take one of the first three, re-run `product-prd` and then `product-srs` so each folds its open
   item, write "folded" here, and re-run `product-fdr`.
-- **Answer:** <the owner fills this in>
+- **Answer:** Wait. Do not settle now, and write no "folded" here. The FDR stays Draft while the
+  PRD's or the SRS's open-issues file still holds the launcher change unfolded. The next run of
+  `product-fdr` reads the PRD and the SRS as they stand when it runs, not a word written in this slot.
+  If the PRD then states the change, the FDR takes the one of the first three outcomes that the PRD's
+  own text matches, and RN-29 keeps only what still waits. If the PRD states the change and the SRS's
+  open-issues file still stands, the FDR takes the change from the PRD and stays Draft for the SRS
+  alone. If the PRD still reads as version 6, R-16, R-40, R-42 and R-91 do not move, RN-29 stands, and
+  this wait is raised again. "Settle now" is not taken, because once this file is gone nothing carries
+  the PRD's later change to the FDR: the document chain walks past a document that has no open-issues
+  file, and the PRD's own fold raises nothing on the documents below it. This open item is the one
+  thing that carries the change. The reasoning is in
+  `products/ka-desk/docs/trail/fdr/self_answer-3.md`. (stand-in answer, not the owner's)
 
 ## 2. Choices to confirm — the Principal PM drafted a best-effort answer; confirm or override
 
