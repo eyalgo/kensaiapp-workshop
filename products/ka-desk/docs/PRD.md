@@ -2,7 +2,7 @@
 
 **Status:** Settled
 **Owner:** CPO
-**Version:** 5 — after ka-desk restarts, a move whose run is still going shows how long ago that run started, and the journey server giving that start time joins the gate.
+**Version:** 6 — a move whose run died is offered again, whether or not ka-desk restarted; there is no separate screen for KensaiApp being missing, and both screens a computer without it lands on point to KensaiApp's repository; the experience and the visual call are stated below this PRD, from the approved look, which they leave only on the owner's word.
 
 > The PRD is the product source of truth: the product-facing **what and why**, read cold
 > by the CTO, the CDO, Principal PM, and Principal Architect. It is updated in place with
@@ -22,7 +22,9 @@ Two inputs stand behind this document. The owner's answers to the project-setup 
 in `trail/prd/cycle-1.md`, the answers to the first draft's questions in `trail/prd/cycle-2.md`, and
 the answers on how ka-desk is installed and finds KensaiApp in `trail/prd/cycle-3.md`, and the answers
 on the systems it runs on, the installer, a chosen core and a dead walk in `trail/prd/cycle-4.md`, and
-the answer on when a run started in `trail/prd/cycle-5.md`.
+the answer on when a run started in `trail/prd/cycle-5.md`. The answers in `trail/prd/cycle-6.md`
+were given by a stand-in, not by the owner, and are cited as the stand-in's. Two of the owner's
+answers on the FDR are cited from `trail/fdr/`.
 The brief and the approved look are in the instance's
 `docs/proposals/2026-11-19_kensaiapp-management-app/`: `brief.md`, and `material/` with the look's
 rules, its tokens and three reference screens of the project view. Below, "the brief" and "the
@@ -68,8 +70,8 @@ out by the role that owns it (owner-confirmed: `trail/prd/cycle-1.md` §§ 1.1 a
 a bigger app for KensaiApp, and the journey is where it starts.
 
 Why now: KensaiApp now has a journey server that reads a project's journey as data and asks for its
-moves (verified (external): the shared core's `tools/kensaiapp_journey/server.py`, its module
-description) *(added — not in the input)*.
+moves (verified (external): the shared core's `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its
+module description) *(added — not in the input)*.
 
 ## Problem Statement
 
@@ -155,11 +157,15 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   an instance whose core cannot be found (owner-confirmed: `trail/prd/cycle-3.md` § 4.2; the host and
   satellite words, `trail/prd/cycle-4.md` § 2.7) *(added — not in the input: the bar; owner-confirmed: `trail/prd/cycle-4.md`
   § 2.6)*.
-- **Says what is missing.** On a computer where KensaiApp, or something it needs to run, is
-  missing, the screen names exactly what is missing and how to get it, and offers no move. This holds
-  for each thing KensaiApp needs, taken away one at a time, and ka-desk installs none of them
+- **Says what is missing.** On a computer where something KensaiApp needs to run is missing, the
+  screen names exactly what is missing and how to get it, and offers no move. This holds for each
+  thing KensaiApp needs, taken away one at a time, and ka-desk installs none of them
   (owner-confirmed: `trail/prd/cycle-3.md` § 4.3) *(added — not in the input: the bar; owner-confirmed:
-  `trail/prd/cycle-4.md` § 2.6)*.
+  `trail/prd/cycle-4.md` § 2.6)*. On a computer with no KensaiApp, the first-use screen and the
+  screen that asks for an instance's core each point to KensaiApp's repository,
+  `https://github.com/eyalgo/kensaiapp`, every time (owner-confirmed: `trail/fdr/cycle-7.md` § 3.1 and
+  `trail/fdr/cycle-4.md` § 1.1; the stand-in's answer: `trail/prd/cycle-6.md` § 2.2) *(changed — the
+  bar named a screen for KensaiApp itself being missing)*.
 - **What waits is first.** When anything waits on the owner, opening the project shows it as the
   most prominent thing on the screen, with no scrolling and no click, every time
   (owner-confirmed: `trail/prd/cycle-1.md` § 1.6).
@@ -198,9 +204,12 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
    screen opens on that project (owner-confirmed: `trail/prd/cycle-1.md` § 1.4).
 6. **Start on a Mac.** The owner downloads the macOS installer, installs ka-desk and opens it from
    its icon. They add an instance by choosing its folder, and ka-desk finds that instance's KensaiApp
-   without asking. If KensaiApp, or something it needs, is not on the computer, the screen says
-   exactly what is missing and how to get it (owner-confirmed: `trail/prd/cycle-3.md` §§ 4.1 to 4.3;
-   macOS alone, `trail/prd/cycle-4.md` § 3.1).
+   without asking. If something KensaiApp needs is not on the computer, the screen says exactly what
+   is missing and how to get it (owner-confirmed: `trail/prd/cycle-3.md` §§ 4.1 to 4.3; macOS alone,
+   `trail/prd/cycle-4.md` § 3.1). If the owner has no KensaiApp yet, the first-use screen points them
+   to KensaiApp's repository (owner-confirmed: `trail/fdr/cycle-7.md` § 3.1; the stand-in's answer:
+   `trail/prd/cycle-6.md` § 2.2) *(changed — the use case named a screen for KensaiApp itself being
+   missing)*.
 
 ## Core Features
 
@@ -257,9 +266,15 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   choose it (owner-confirmed: `trail/prd/cycle-3.md` § 4.2). A core the owner chose this way is kept
   with that instance in the list, so ka-desk does not ask for it again (owner-confirmed: `trail/prd/cycle-4.md`
   § 2.4).
-- **Saying what is missing** — when KensaiApp, or anything it needs to run, is not on the computer,
-  the screen says so, names exactly what is missing and points to how to get it. ka-desk installs
-  nothing itself (owner-confirmed: `trail/prd/cycle-3.md` § 4.3).
+- **Saying what is missing** — when anything KensaiApp needs to run is not on the computer, the
+  screen says so, names exactly what is missing and points to how to get it. ka-desk installs
+  nothing itself (owner-confirmed: `trail/prd/cycle-3.md` § 4.3). There is no separate screen for
+  KensaiApp itself being missing, because ka-desk finds KensaiApp only through the instances added to
+  it. A computer without KensaiApp shows as first use, or as an instance whose core cannot be found,
+  and both screens point to KensaiApp's repository, `https://github.com/eyalgo/kensaiapp`
+  (owner-confirmed: `trail/fdr/cycle-7.md` § 3.1 and `trail/fdr/cycle-4.md` § 1.1; the stand-in's
+  answer: `trail/prd/cycle-6.md` § 2.2; verified (external): `https://github.com/eyalgo/kensaiapp`, a
+  public repository) *(changed — this feature named KensaiApp itself among what can be missing)*.
 - **Paths, not documents** — where the screen points at a file (a halt report, a change request, a
   trail entry), it shows the file's path and lets the owner copy it; it does not display the
   document (owner-confirmed: `trail/prd/cycle-1.md` § 1.5; copying the path, `trail/prd/cycle-2.md`
@@ -276,9 +291,14 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   2026-11-19 shows: the journey as a place, a path of stepping stones across water toward a finish
   line on the horizon, flat like a printed poster, with depth carrying order (the approved look,
   `material/README.md` § *The idea in six rules* and § *What each thing on the screen stands for*).
-  Under this project's definition there is no separate experience document: the approved look and
-  its three reference screens are the experience's statement (the brief § *Only the PRD and the
-  finish line are written first*, the owner's words "The design is the material").
+  The approved look and its three reference screens are the owner's approved input to the
+  experience (the brief § *Only the PRD and the finish line are written first*, the owner's words
+  "The design is the material"). The UXD states the experience and the design language records the
+  visual call, and both are written from the approved look. Neither departs from the approved look
+  without the owner's word. A departure the owner accepts is written into this section first, and
+  the documents below it follow; until then the approved look is the bar of *Shows the design*
+  (the stand-in's answer: `trail/prd/cycle-6.md` § 2.1) *(changed — the brief has only the PRD and
+  the finish line written first, with no separate experience document)*.
 - **Motion is part of the product, not decoration**, and it is bounded (owner-confirmed:
   `trail/prd/cycle-2.md` § 2.6; the approved look, `material/README.md` rules 4 and 5):
   - a change of state is shown as a movement, never a silent redraw;
@@ -308,11 +328,17 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   - *Resting, no seed picked* — "No seed is picked", with the move that picks one, and "No station
     is open" (the approved look, resting screen).
   - *A move was asked for* — the screen says the move was started and by which role, and shows it
-    done only when the journey on disk shows it. Until then the same move is not offered again, so
-    one press cannot start two runs, and the screen shows how long ago the move was asked for,
-    because the journey server does not follow the run and cannot report that it failed
-    (owner-confirmed: `trail/prd/cycle-2.md` § 2.7). After ka-desk restarts, a move whose run is
-    still going shows how long ago that run started (owner-confirmed: `trail/prd/cycle-5.md` § 4.1).
+    done only when the journey on disk shows it. The same move is not offered again while the
+    journey server says its run is going, nor between the press and the server first reporting that
+    run, so one press cannot start two runs (owner-confirmed: `trail/prd/cycle-2.md` § 2.7; the
+    stand-in's answer: `trail/prd/cycle-6.md` § 2.2). Once the server says no run for it is going,
+    the move is offered again, whether or not ka-desk restarted (owner-confirmed: `trail/fdr/cycle-4.md`
+    § 2.4; the stand-in's answer: `trail/prd/cycle-6.md` § 2.2) *(changed — the move was not offered
+    again until the disk showed it done)*. The screen shows how long ago the move was asked for,
+    because the server says only whether a run is going, not whether its move was made
+    (owner-confirmed: `trail/prd/cycle-2.md` § 2.7; the reason, the stand-in's answer:
+    `trail/prd/cycle-6.md` § 2.2). After ka-desk restarts, a move whose run is still going shows how
+    long ago that run started (owner-confirmed: `trail/prd/cycle-5.md` § 4.1).
   - *A move was refused* — the screen says so plainly and gives the reason, and the journey is shown
     unchanged (owner-confirmed: `trail/prd/cycle-2.md` § 2.7).
   - *The journey server cannot be reached* — the screen says so, keeps the last reading visible and
@@ -325,13 +351,20 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
     showing an empty one (owner-confirmed: `trail/prd/cycle-2.md` § 2.7).
   - *First use* — no instance is listed yet, and the screen offers to add one by choosing its folder
     (owner-confirmed: `trail/prd/cycle-2.md` § 2.9). It also points an owner who does not have
-    KensaiApp yet to how to get it *(added — not in the input; owner-confirmed: `trail/prd/cycle-4.md` § 2.5)*.
-  - *KensaiApp, or what it needs, is missing* — the screen says so, names exactly what is missing
-    and points to how to get it. It offers no move and no answer, and installs nothing
-    (owner-confirmed: `trail/prd/cycle-3.md` § 4.3).
+    KensaiApp yet to how to get it *(added — not in the input; owner-confirmed: `trail/prd/cycle-4.md` § 2.5)*:
+    KensaiApp's repository, `https://github.com/eyalgo/kensaiapp` (owner-confirmed:
+    `trail/fdr/cycle-4.md` § 1.1).
+  - *Something KensaiApp needs is missing* — the screen says so, names exactly what is missing and
+    points to how to get it. It offers no move and no answer, and installs nothing
+    (owner-confirmed: `trail/prd/cycle-3.md` § 4.3). There is no separate state for KensaiApp itself
+    being missing: a computer without it lands on *First use*, or on the state below
+    (owner-confirmed: `trail/fdr/cycle-7.md` § 3.1; the stand-in's answer: `trail/prd/cycle-6.md`
+    § 2.2) *(changed — this state covered KensaiApp itself being missing)*.
   - *An instance's KensaiApp cannot be found* — the instance is not a host, names no core ka-desk can
     find, and has no core the owner chose kept with it, so the screen asks the owner to choose it
-    (owner-confirmed: `trail/prd/cycle-3.md` § 4.2; `trail/prd/cycle-4.md` §§ 2.4 and 2.7).
+    (owner-confirmed: `trail/prd/cycle-3.md` § 4.2; `trail/prd/cycle-4.md` §§ 2.4 and 2.7). It also
+    points to KensaiApp's repository, as *First use* does (owner-confirmed: `trail/fdr/cycle-7.md`
+    § 3.1; the stand-in's answer: `trail/prd/cycle-6.md` § 2.2).
   - *An instance or project is gone* — the instance stays listed and marked as missing; a vanished
     last project opens the list of projects instead (owner-confirmed: `trail/prd/cycle-2.md` § 2.9).
   - *No network* — the screen stays fully usable with fallback typefaces (owner-confirmed:
@@ -357,8 +390,10 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   `trail/prd/cycle-2.md` § 2.8).
 - Running on macOS, from a ready installer (owner-confirmed: `trail/prd/cycle-3.md` § 4.1; macOS
   alone, `trail/prd/cycle-4.md` §§ 2.1 and 3.1).
-- Finding each instance's KensaiApp from the instance, and saying what is missing when KensaiApp, or
-  what it needs, is not on the computer (owner-confirmed: `trail/prd/cycle-3.md` §§ 4.2 and 4.3).
+- Finding each instance's KensaiApp from the instance, and saying what is missing when something
+  KensaiApp needs is not on the computer (owner-confirmed: `trail/prd/cycle-3.md` §§ 4.2 and 4.3;
+  `trail/fdr/cycle-7.md` § 3.1; the stand-in's answer: `trail/prd/cycle-6.md` § 2.2) *(changed — this
+  named KensaiApp itself among what can be missing)*.
 
 ## Out of Scope
 
@@ -404,7 +439,7 @@ leaves the rest:
 
 - The journey server is, and stays, the one way in: it reads the journey and asks for every move,
   and a move it asks for runs under the role that owns it (owner-confirmed: `trail/prd/cycle-1.md`
-  § 1.8; verified (external): the shared core's `tools/kensaiapp_journey/server.py`, its module
+  § 1.8; verified (external): the shared core's `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its module
   description). If the server stopped being the way in, ka-desk would need rethinking.
 - The instances the owner runs are on the same computer as ka-desk.
 - **What it costs:** ka-desk adds no running cost of its own. Each move it asks for is a run the
@@ -421,7 +456,7 @@ leaves the rest:
   exists now. It reads a project's picked seed and its stations, the trail and the open stations,
   each with its file's path; it reads the steps a change walk is waiting on; it asks for the
   seed, station and change moves; and it starts and stops the owner's launchers, the walk among them
-  (verified (external): the shared core's `tools/kensaiapp_journey/server.py`, its module
+  (verified (external): the shared core's `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its module
   description) *(changed — the brief says the server does not exist yet; owner-confirmed:
   `trail/prd/cycle-2.md` § 2.13)*. What it does not yet give is the gate under *Gates & External
   Dependencies*.
@@ -446,16 +481,16 @@ leaves the rest:
 ## Risks
 
 - **The journey server does not yet give everything the screen needs.** What it lacks is the gate
-  below (verified (external): the shared core's `tools/kensaiapp_journey/server.py`, its list of
+  below (verified (external): the shared core's `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its list of
   tools and their outputs). Until it gives it, those parts of the screen and those moves cannot be
   offered.
 - **A move that is started is not a move that is made.** The server reports that it started a run,
   not that the move landed (verified (external): the shared core's
-  `tools/kensaiapp_journey/server.py`, its module description). If the screen blurred the two, the
+  `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its module description). If the screen blurred the two, the
   owner would trust a move that later failed.
 - **A run can read as running after it stopped.** The server reads the walk's state as written and
   does not check that a run is still alive (verified (external): the shared core's
-  `tools/kensaiapp_journey/change_step_reading.py`, its module description). The screen could show a
+  `mcp/kensai_mcp/domain/journey/change_step_reading.py`, its module description). The screen could show a
   run that has died.
 - **Motion against reading.** At the largest size, 79 trail entries and 28 seeds on a moving scene
   could bury what waits on the owner. The bar on readability at both sizes is what catches it.
@@ -476,10 +511,12 @@ None.
   the step that asked; whether each move can be taken now (owner-confirmed: `trail/prd/cycle-2.md`
   § 3.1); the list of an instance's projects, for the project switcher; whether a walk that reads as
   running still has a live run; whether a run a move started is still going, so a move is not
-  offered twice after ka-desk restarts *(added — not in the input: those three; owner-confirmed:
-  `trail/prd/cycle-4.md` § 2.7)*; and when that run started, so that after ka-desk restarts the
+  offered twice, and a move whose run died is offered again, whether or not ka-desk restarted
+  *(added — not in the input: those three; owner-confirmed: `trail/prd/cycle-4.md` § 2.7; a dead
+  move offered again, `trail/fdr/cycle-4.md` § 2.4, folded on the stand-in's answer:
+  `trail/prd/cycle-6.md` § 2.2)*; and when that run started, so that after ka-desk restarts the
   screen shows how long ago it started (owner-confirmed: `trail/prd/cycle-5.md` § 4.1) (verified
-  (external): the shared core's `tools/kensaiapp_journey/server.py`, its list of tools). Owner: the owner, in KensaiApp's
+  (external): the shared core's `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its list of tools). Owner: the owner, in KensaiApp's
   development instance, where the shared core is built; this project cannot change the server.
   Contingency: until it lands, those parts and moves are not offered, and the rest of the screen
   works without them. Non-blocking because it decides when the first release can meet the PRD, not
