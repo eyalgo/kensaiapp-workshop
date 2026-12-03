@@ -25,6 +25,22 @@ running" when a walk runs, otherwise "Resting" (`fdr.md` R-26).
 view with what waits first and what runs second (PRD § Core Features, *The project view*). When more
 than one word applies, the header takes the one the view puts first.
 
+**Extended:** two words come before the three, and the header has a case for a journey server that
+does not give every kind of waiting item (`fdr.md` R-26, R-102, R-103, R-104). The header reads "Not
+read yet" for a project whose journey the server has not given since the project was opened, else "No
+journey yet" for a project with no journey, then the three words above in their order. With an old
+reading on screen, it keeps that reading's words marked old and does not fall back to "Not read yet".
+While the server gives some of the four kinds of waiting item and not others, "<n> waiting on you"
+counts the waiting items of the kinds it gives. While any kind is not given, the header never reads
+"Resting": with none of the given kinds waiting, it reads "Walk running" when a walk runs, and
+otherwise says the project's state cannot be shown yet. Basis: "Resting" says nothing waits and no
+walk runs, which ka-desk cannot know for a project it has not read or whose waiting items it is not
+fully given, and which is untrue of a project with no journey (`fdr.md` R-21, R-24; PRD § Goals, *What
+waits on the owner is never missed*). The SRS states the two words, their order, the old reading and
+the case without what waits (SRS § 3.5 FR-32). The count of the kinds given is stated by no document
+the FDR read. Drafted by a `companion-self-answer` run and confirmed with three additions by the
+stand-in's answer, not the owner's (`trail/fdr/cycle-8.md` § 2.1).
+
 ## D-3 — A part the server cannot give says so, and never shows as empty
 
 **Decision:** a part of the project view that the journey server does not give yet keeps its place and
