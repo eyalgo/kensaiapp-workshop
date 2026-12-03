@@ -61,6 +61,48 @@ None.
   The reasoning is `products/ka-desk/docs/trail/srs/self_answer-2.md`.
 - **If overridden:** the header reads "Resting" in all three cases. R-26 and D-2 stay as they are,
   and the UXD's UX-I17 and UX-S2 change back to "Resting".
+- **Confirm or override:** confirm, with three additions. First, R-26 states where the two new words
+  sit, as the SRS's FR-32 does: "Not read yet" comes before every other word, and "No journey yet"
+  comes before "<n> waiting on you", because R-24 puts the no-journey statement in place of the five
+  parts, so no waiting part is on screen; then R-26's three words in their order. Second, "what waits
+  on the owner" means every kind R-27 counts. When the journey server gives some kinds and not others,
+  "<n> waiting on you" counts the items of the kinds it gives. With none of those waiting, the header
+  reads "Walk running" when a walk runs, and otherwise says the project's state cannot be shown yet. It
+  never reads "Resting" while any kind is not given, as the SRS's RN-23 and the UXD's UX-I17 already
+  read it (`products/ka-desk/docs/UXD_open_issues.md` § 2.10). Third, the new sentences rest on R-21,
+  R-24 and the PRD's goal "What waits on the owner is never missed" (PRD § Goals), and D-2 records
+  them as the stand-in's answer, not the owner's, as the SRS's RN-23 does. The PRD's goal "The screen
+  tells the truth about the disk" is about a change showing up live and carries little of this. The
+  reasoning is in `products/ka-desk/docs/trail/fdr/self_answer-1.md`. (stand-in answer, not the owner's)
+
+### 2.2 The FDR has not read the PRD's version 6: PD-7 and R-44 fall short of it
+> **No producing run wrote this item.** A `companion-self-answer` run raised it on 2026-12-03, while it
+> answered item 2.1 of this file. The FDR's `Inputs read:` line names the PRD's version 5, and the PRD
+> is now at version 6. The item is not the Principal PM's own draft, and the FDR carries no text for
+> it yet. The run's reasoning is `products/ka-desk/docs/trail/fdr/self_answer-1.md`.
+
+- **Drafted into the FDR:** nothing yet. This run wrote no FDR text. It proposes three changes. (a)
+  PD-7 reads: the approved look of 2026-11-19 and its three reference screens are the owner's
+  approved input to ka-desk's experience. The UXD states the experience and the design language
+  records the visual call, both written from the approved look, and neither departs from it without
+  the owner's word. Whether the running app matches it stays the owner's sign-off. (b) R-44 also
+  bars the move between the press and the journey server first reporting its run, as the PRD now
+  states. RN-20's "meeting that is the architecture's" then covers only how that is met. (c) The
+  `Inputs read:` line names the PRD's version 6.
+- **Rationale:** the PRD's version 6 replaced its sentence that the approved look is the
+  experience's statement, with no separate experience document (PRD § UX Notes, *The look is the
+  approved look*; `trail/prd/cycle-6.md` § 2.1, the stand-in's answer). PD-7 still says the approved
+  look "is the statement of ka-desk's experience" and that this document does not restate it. The
+  project card's `Definition:` is now `full`, and the UXD exists. The same version states, under
+  *A move was asked for*, that the move is not offered again "nor between the press and the server
+  first reporting that run" (`trail/prd/cycle-6.md` § 2.2). R-44's text offers the move again as
+  soon as the server says no run is going, which in that window it does; only RN-20 says the gap must
+  not open. The rest of the PRD's version 6, a dead move offered again and no separate state for
+  KensaiApp being missing, the FDR already holds (R-44, RN-20; R-101, OOS-15), because the PRD took
+  both from this FDR's own answers.
+- **If overridden:** PD-7 and R-44 stay as they are. The FDR then says the approved look is the
+  experience's statement where the PRD says the UXD states it, and R-44 says less than the PRD on a
+  second press.
 - **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
