@@ -59,7 +59,27 @@ None.
 - **If overridden:** FR-42, FR-44 and AC-9 keep "every move names its role". Once the PRD folds its
   item 2.1, this SRS contradicts the PRD, the FDR and the UXD on the owner's launchers, and AC-9 tests
   a role the journey server has no way to name.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with three additions. First, the change reaches every place this
+  SRS has a move name its role, not FR-42, FR-44 and AC-9 alone: § 1 Purpose ("each move is carried
+  out by the role that owns it"), FR-47 (a move whose run is going shows "with its role"), FR-49
+  ("after every move, the screen must name the role"), DR-6 (a started move holds "the role carrying
+  it out") and NFR-14 (a move's log line names "the role"). For a start or stop of one of the owner's
+  launchers pressed in ka-desk, each names the owner in place of a role. A launcher found running when
+  a project opens, started anywhere else or before ka-desk opened, shows as running with no one named,
+  because ka-desk keeps no record of a press (FR-47). NFR-15 adds that which moves are a launcher's
+  start or stop comes from the journey server, by the tool it offers, never from ka-desk. Second, a
+  start shows only that it was asked for, as FR-44 has for every move: the launcher shows as running
+  only once the server reads it running, a stop shows done only once the server reads it ended, and a
+  refused start or stop is FR-48's. Third, naming the role of the running step is *(gated)*. The
+  server gives each running step only its name and its run, not its role (the shared core's
+  `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, the `read_walk_states` description, read
+  2026-12-03), and NFR-15 forbids working the role out from the step's name. Until the server gives
+  it, the screen names the step and its place in the chain, as FR-25 does now. Its trace is the PRD's
+  gate list, and that change is raised on `products/ka-desk/docs/PRD_open_issues.md` § 2.3. If the PRD
+  read at the fold has not taken its item 2.1, nothing here changes, and a review note and an
+  `[OPEN]` line record that FR-42, FR-44, FR-49 and AC-9 wait on that PRD item, so the change is not
+  lost when this item is dropped. The reasoning is in
+  `products/ka-desk/docs/trail/srs/self_answer-3.md`. (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the SRS
 
