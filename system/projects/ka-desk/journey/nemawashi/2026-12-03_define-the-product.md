@@ -35,7 +35,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
 
 ## Stations (dynamic checklist — grow it as the work reveals them)
 
-- [x] 1. **product-prd** — author ka-desk's PRD, the product source of truth: what it is, who
+- [ ] 1. **product-prd** — author ka-desk's PRD, the product source of truth: what it is, who
   it is for, the problem it removes, what success looks like, what is out of scope. Lands at
   `<product>/docs/PRD.md` (CPO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-prd ka-desk`.
