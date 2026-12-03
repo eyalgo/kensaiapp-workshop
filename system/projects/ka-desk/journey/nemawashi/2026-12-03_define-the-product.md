@@ -51,7 +51,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
   Declared off the back of the settled PRD, and **before** the SRS. Run it through
   `<CORE>/launchers/skill/launcher.sh project-finish-line ka-desk`.
 
-- [ ] 3. **product-srs** — author the SRS from the settled PRD: the technical answer to the
+- [x] 3. **product-srs** — author the SRS from the settled PRD: the technical answer to the
   PRD's *what* — system requirements, interfaces, data, constraints. Lands at
   `<product>/docs/SRS.md` (CTO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-srs ka-desk`.
