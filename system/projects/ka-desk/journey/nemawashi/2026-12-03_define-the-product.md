@@ -35,7 +35,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
 
 ## Stations (dynamic checklist — grow it as the work reveals them)
 
-- [x] 1. **product-prd** — author ka-desk's PRD, the product source of truth: what it is, who
+- [ ] 1. **product-prd** — author ka-desk's PRD, the product source of truth: what it is, who
   it is for, the problem it removes, what success looks like, what is out of scope. Lands at
   `<product>/docs/PRD.md` (CPO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-prd ka-desk`.
@@ -51,7 +51,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
   Declared off the back of the settled PRD, and **before** the SRS. Run it through
   `<CORE>/launchers/skill/launcher.sh project-finish-line ka-desk`.
 
-- [x] 3. **product-srs** — author the SRS from the settled PRD: the technical answer to the
+- [ ] 3. **product-srs** — author the SRS from the settled PRD: the technical answer to the
   PRD's *what* — system requirements, interfaces, data, constraints. Lands at
   `<product>/docs/SRS.md` (CTO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-srs ka-desk`.
@@ -92,7 +92,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
   dependency in the chain: it needs **both** the SRS and the UXD, which is what keeps design
   upstream of the architecture instead of arriving after it has locked.
 
-- [x] 6. **product-fdr** — author ka-desk's FDR, the behaviour every later change is built
+- [ ] 6. **product-fdr** — author ka-desk's FDR, the behaviour every later change is built
   against, once the SDD has settled. Lands at `<product>/docs/fdr.md` (Principal PM). Run it through
   `<CORE>/launchers/skill/launcher.sh product-fdr ka-desk`.
 
