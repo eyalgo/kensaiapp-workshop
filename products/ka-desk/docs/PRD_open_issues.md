@@ -60,7 +60,18 @@ None.
   carve-out. The bar *Moves go through their owner*, "the screen names that role, for every move made",
   then reads the owner as that role for a launcher's start or stop. The stand-in that raised this would
   confirm it (`products/ka-desk/docs/UXD_open_issues.md` § 2.2).
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with two additions. First, the carve-out reaches every place the
+  PRD says a move names its role, not § Core Features alone: Key Use Case 4 ("The same holds for …
+  starting or stopping a walk"), *Which role ran it*, the state *A move was asked for*, and the bar
+  *Moves go through their owner*. Each says that for starting or stopping one of the owner's
+  launchers, the screen names the owner as the one who made the move, and that the owner's goal of
+  seeing which role did the work is met by naming each step's role as that step runs. Without this,
+  the FDR's R-42 and the SRS's AC-9, which trace to those places, still ask for one role. Second,
+  "You started the walk" says only that the start was asked for, as for any move: the walk shows as
+  running only once the journey server reads it running, and a start the launcher refuses shows as
+  refused. ka-desk names the owner only for a start or stop pressed in ka-desk. A walk started or
+  stopped anywhere else shows as running or stopped, with no one named. The reasoning is in
+  `products/ka-desk/docs/trail/prd/self_answer-3.md`. (stand-in answer, not the owner's)
 
 ### 2.2 The PRD cites its second round of answers as the owner's, but a stand-in gave every one of them
 - **Drafted into the PRD:** nothing yet. This run wrote no PRD text. It proposes two changes. Each
@@ -82,7 +93,17 @@ None.
   reader who sees "owner-confirmed" there takes it as a call the owner made, and it was not. One thing
   is not known: whether the owner later read round 2 and adopted it. Nothing on disk records that. If
   the owner did, the fix is a line in the PRD saying so, in place of the change above.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with two additions. First, the change reaches all 29 citations of
+  `trail/prd/cycle-2.md` in the PRD's body, not only those that open "owner-confirmed:
+  `trail/prd/cycle-2.md`". Where one citation names a round the owner answered together with round
+  2, it is split so the owner's part stays owner-confirmed: § Success Metrics *Live*, § Core Features
+  *Paths, not documents*, the dead-walk state under § UX Notes, and "a window of its own" under
+  § Scope (In). The gate under § Gates & External Dependencies cites round 2 as well, and the
+  stand-in confirmed it too. Second, the paragraph under the Version line names every round a
+  stand-in answered: round 2, round 6, and the round that folds this item, which a stand-in also
+  answered. If the owner says they adopted round 2, a line saying so replaces the relabelling, as the
+  item says. The reasoning is in `products/ka-desk/docs/trail/prd/self_answer-3.md`.
+  (stand-in answer, not the owner's)
 
 ## 3. Directives — an external action the owner confirms as a gate
 
