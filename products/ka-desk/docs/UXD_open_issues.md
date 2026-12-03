@@ -83,7 +83,16 @@ None. Every call the PRD left open has a drafted answer in § 2.
 - **If overridden:** the header reads "Resting" in this case, and Part 1 says what waits cannot be
   shown yet beneath it. The SRS's FR-32 and AC-21 then drop the case, and the FDR's R-26 stays as it
   is.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with two additions. UX-S2 and UX-I17 take the case as drafted.
+  While the journey server does not give what waits on the owner, the header never reads "Resting".
+  It reads "Walk running" when a walk runs, and otherwise "State cannot be shown yet". First, the
+  window's title names the project and its state (UX-I18, UX-A10), so it takes the same words and
+  never reads "Resting" in this case either. Second, if the server then stops, the header keeps that
+  word marked old, as UX-S2 already does for every word, and never falls back to "Not read yet". One
+  case stays open, and the SRS does not settle it either. When the server gives some kinds of waiting
+  item and not others, such as a gone walk without stopped questions, the header's count covers only
+  the kinds it is given. The reasoning is in `products/ka-desk/docs/trail/uxd/self_answer-2.md`.
+  (stand-in answer, not the owner's)
 
 ### 2.8 The words for starting and stopping the four launchers other than the walk
 - **Drafted into the UXD:** UX-I1 words them, in your voice, as "Start the change" and "Stop the
@@ -104,7 +113,12 @@ None. Every call the PRD left open has a drafted answer in § 2.
   to is `CONTENT.md`'s, once the Content Manager writes it.
 - **If overridden:** give the words you want for any of the four, or say where a launcher's start or
   stop should sit instead. Only UX-I1 changes, and UX-S4 if a stop moves out of the second part.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with one addition. More than one of the owner's launchers can run
+  at once, such as build-idea's queue waiting on a walk that runs. Then the second part offers each
+  running launcher's own stop, worded with its own name, and each asks first as UX-I4 says. "PRD"
+  stays. The PRD's plain-words rule bars the journey model's Japanese names, not every other word, and
+  the standard these words are finally written to is `CONTENT.md`'s. The reasoning is in
+  `products/ka-desk/docs/trail/uxd/self_answer-2.md`. (stand-in answer, not the owner's)
 
 ### 2.9 When a confirmation closes because its move went away, focus moves to the line that says why
 - **Drafted into the UXD:** when a new reading shows that a confirmation's move is no longer offered,
@@ -124,7 +138,18 @@ None. Every call the PRD left open has a drafted answer in § 2.
 - **If overridden:** name where focus should go instead, such as back to the control that opened
   the confirmation, or what should happen to a typed reason. Only UX-I22, UX-I4's last line and RN-24
   change.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with two additions and a stronger reason. Focus cannot go back to
+  the control that opened the confirmation, because that control left with its move. The line in its
+  place is the next thing in the focus order, which is where WCAG 2.2's focus-order guidance sends
+  focus when a dialog closes. First, UX-I11 says a new reading never moves focus, so it gains this one
+  exception in words. When a reading removes the control that has focus, focus goes to what takes its
+  place, and nowhere else. Second, the same holds when a confirmation is withdrawn because the journey
+  server cannot be reached (UX-I4, UX-I9). The line saying moves return when KensaiApp answers takes
+  its place, and focus moves to it if focus was inside. A typed reason is kept (UX-I6) and is back in
+  the field the next time that drop is opened. The closing is announced to a screen reader only when
+  focus was not inside the confirmation, because moving focus to the line already reads it out
+  (UX-A9). The reasoning is in `products/ka-desk/docs/trail/uxd/self_answer-2.md`. (stand-in answer,
+  not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the UXD
 
