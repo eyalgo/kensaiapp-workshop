@@ -38,8 +38,21 @@
   its current wording, R-40 and R-42 stay as they are and the UXD's UX-I1 contradicts them. The same
   PRD file's § 2.2 changes only who is cited for the PRD's second round of answers, and moves nothing
   in this FDR.
-- **Answer:** <the owner fills this in — for example, "the PRD folded § 2.1 at version <n>", or what
-  to do instead>
+- **Answer:** In the owner's voice. Starting or stopping one of the owner's own launchers is the
+  owner's own move, such as "Start the walk" and "Stop the walk". After a start or stop pressed in
+  ka-desk, the screen names the owner as the one who made it, and the start shows only that it was
+  asked for: the launcher shows as running only once the journey server reads it running, and a
+  refusal shows as R-47 says. A launcher started or stopped anywhere else, or before ka-desk opened,
+  shows as running or stopped with no one named, because ka-desk keeps no record of a press (R-90).
+  While a launcher runs, "What is running now" names the role of the step that is running. Every
+  other move keeps "Ask the <role> to <move>". The FDR takes this from the PRD, not ahead of it. If the
+  PRD read at the fold states the change (`PRD_open_issues.md` § 2.1 folded), R-40, R-42 and R-91 take
+  it, R-16 names the running step's role, and an example row is added for "Stop the walk". If the PRD
+  still words every move as asking a role, R-40 and R-42 stay as they are, and a review note records
+  that they wait on that PRD item and that the UXD's UX-I1 already differs from them. The SRS owes the
+  same change on FR-42, FR-44 and AC-9, and that is carried in
+  `products/ka-desk/docs/SRS_open_issues.md` § 2.1. The reasoning is in
+  `products/ka-desk/docs/trail/fdr/self_answer-2.md`. (stand-in answer, not the owner's)
 
 ## 2. Choices to confirm — the Principal PM drafted a best-effort answer; confirm or override
 
