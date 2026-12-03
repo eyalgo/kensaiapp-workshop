@@ -35,7 +35,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
 
 ## Stations (dynamic checklist — grow it as the work reveals them)
 
-- [ ] 1. **product-prd** — author ka-desk's PRD, the product source of truth: what it is, who
+- [x] 1. **product-prd** — author ka-desk's PRD, the product source of truth: what it is, who
   it is for, the problem it removes, what success looks like, what is out of scope. Lands at
   `<product>/docs/PRD.md` (CPO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-prd ka-desk`.
@@ -46,7 +46,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
   > That does not belong in the PRD's companion file and it is not carried by this seed. Seed it
   > as **its own file** in this seedbed, so it survives the round that found it.
 
-- [ ] 2. **project-finish-line** — declare ka-desk's finish line, the terminus: the condition under
+- [x] 2. **project-finish-line** — declare ka-desk's finish line, the terminus: the condition under
   which this product is done or shipped. Fills `system/projects/ka-desk/finish_line.md` (CPO).
   Declared off the back of the settled PRD, and **before** the SRS. Run it through
   `<CORE>/launchers/skill/launcher.sh project-finish-line ka-desk`.
@@ -81,7 +81,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
     it says belongs here — and nothing else in this chain reads it either. Run it through
     `<CORE>/launchers/skill/launcher.sh product-content ka-desk`.
 
-  - [ ] 4↳. **design run** — hand the experience documents out to **Claude Design** and bring the
+  - [x] 4↳. **design run** — hand the experience documents out to **Claude Design** and bring the
     generated design system back. This one is the **owner's**: no skill, no launcher, and no
     posture. Any subset of the experience documents is a legitimate input, unsettled ones included.
     The definition chain writes this line ticked, because the setup does not wait on the design run.
@@ -92,11 +92,11 @@ upstream chain, in order. The definition chain ticks each station's line below a
   dependency in the chain: it needs **both** the SRS and the UXD, which is what keeps design
   upstream of the architecture instead of arriving after it has locked.
 
-- [ ] 6. **product-fdr** — author ka-desk's FDR, the behaviour every later change is built
+- [x] 6. **product-fdr** — author ka-desk's FDR, the behaviour every later change is built
   against, once the SDD has settled. Lands at `<product>/docs/fdr.md` (Principal PM). Run it through
   `<CORE>/launchers/skill/launcher.sh product-fdr ka-desk`.
 
-- [ ] 7. **product-architecture** — author the decision records and the NFDR off the settled FDR.
+- [x] 7. **product-architecture** — author the decision records and the NFDR off the settled FDR.
   Lands at `<product>/docs/adr/` and `<product>/docs/nfdr.md` (Principal Architect). Run it through
   `<CORE>/launchers/skill/launcher.sh product-architecture ka-desk`.
 
