@@ -139,6 +139,33 @@ None. Every call the PRD left open has a drafted answer in § 2.
   restart. The NFDR's settings file holds no pause (QC-29), which matches. The reasoning is in
   `products/ka-desk/docs/trail/uxd/self_answer-1.md`. (stand-in answer, not the owner's)
 
+### 2.7 The header does not read "Resting" while the journey server does not give what waits
+> **No producing run wrote this item.** A `companion-self-answer` run added it on 2026-12-03, while it
+> answered the SRS's open-issues file (`products/ka-desk/docs/SRS_open_issues.md` § 2.1). That item
+> carries this file's § 2.4 to the SRS, and it left one case open: the header before the journey
+> server gives what waits on the owner. The run decided to state that case in the SRS, so the UXD's
+> header needs it too. The item is not the CDO's own draft, and the UXD carries no text for it yet.
+> The run's reasoning is `products/ka-desk/docs/trail/srs/self_answer-2.md`.
+
+- **Drafted into the UXD:** nothing yet. This run wrote no UXD text. It proposes that UX-S2 and
+  UX-I17 gain one case. While the journey server does not give what waits on the owner, the header
+  never reads "Resting". It reads "Walk running" when a walk runs. Otherwise it says, in words, that
+  the project's state cannot be shown yet, as UX-I10 has a part say. The exact words are the CDO's.
+- **Rationale:** "Resting" says that nothing waits on the owner. While the server does not give what
+  waits, ka-desk cannot know that, and Part 1 already says it cannot be shown yet (UX-S3, UX-I10).
+  A header reading "Resting" above that part would contradict it on the same screen. The case is not
+  only in builds made before the gate, as § 2.4's answer took it to be. ka-desk offers each gated part
+  by what the running server gives (SRS NFR-16), each instance's KensaiApp core runs its own journey
+  server, and the SRS's AC-18 tests ka-desk against a server lacking each gated capability, so a
+  released ka-desk meets this case wherever an instance's core is older than the gate. As of
+  2026-12-03 the journey server still gives no owner's question, no choice and no waiting document:
+  its change-step reading returns the steps a walk waits on, not what waits on the owner
+  (`<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its description of `read_change_step`).
+  The SRS's FR-32 is to state the same case (`products/ka-desk/docs/SRS_open_issues.md` § 2.1).
+- **If overridden:** the header reads "Resting" in this case, and Part 1 says what waits cannot be
+  shown yet beneath it. The SRS's FR-32 and the FDR's R-26 then drop the case.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
 ## 3. Raised from downstream — an item from a seat that did not write the UXD
 
 None.
