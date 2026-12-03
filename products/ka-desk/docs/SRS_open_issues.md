@@ -27,7 +27,14 @@
   approved look, C-8 and AC-13 name the wrong thing to match. This is a product call, so it is
   yours or the CPO's: the SRS only follows it. If the answer changes the PRD, `product-prd` makes
   that change, and this SRS follows it on its next run.
-- **Answer:**
+- **Answer:** The change belongs to the PRD, and it is now carried on its open-issues file,
+  `products/ka-desk/docs/PRD_open_issues.md` § 2.1. The proposal there: the approved look stays the
+  owner's approved input and the bar the owner signs off against, and the UXD and the design language
+  state the experience, written from it. The PRD's sentence that there is no separate experience
+  document is no longer true and goes. Whether the design run may depart from the approved look stays
+  the owner's own call. Until that item is folded into the PRD, C-8 and AC-13 stay as they are,
+  because the PRD still names the approved look, and this SRS follows the PRD on its next run. The
+  reasoning is in `products/ka-desk/docs/trail/srs/self_answer-1.md`. (stand-in answer, not the owner's)
 
 ## 2. Choices to confirm — the CTO drafted a best-effort answer; confirm or override
 
@@ -73,7 +80,16 @@
     takes away in turn.
   - (g) moves FR-19 and RN-18, and adds a "KensaiApp is missing" screen to § 5.1, with the test that
     tells it apart from first use.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with two additions. All seven letters match the owner's answers
+  where the item cites them. First, FR-20 should say what "on the computer" means: a tool is on the
+  computer when the owner's login shell finds it, whether or not ka-desk was opened from its icon. A
+  file that only offers to install the tool, as macOS's git does before Apple's developer tools are
+  installed, does not count. An app opened from its icon does not get the owner's shell `PATH`, so
+  without this, Claude Code or uv installed under the owner's home could read as missing. The NFDR
+  already builds it this way (QC-43, QC-44). Second, the PRD still says the opposite of (c) and (g).
+  That change is carried on `products/ka-desk/docs/PRD_open_issues.md` § 2.2, and RN-18 and RN-19
+  stand until the PRD takes it. The reasoning is in
+  `products/ka-desk/docs/trail/srs/self_answer-1.md`. (stand-in answer, not the owner's)
 
 ### 2.2 Record each move, answer and failure in the operating system's own log
 - **Drafted into the SRS:** NFR-14. Each move ka-desk asks for, each answer it sends and each
@@ -89,7 +105,18 @@
 - **If overridden:** Without it, NFR-14 goes, AC-29 keeps only its first sentence, and AC-10 and
   AC-14 rest on your own notes alone. If you want a log file instead, FR-63 and NFR-10 gain it as a
   second kept thing, and the PRD's § Data & Privacy would need to say so through `product-prd`.
-- **Confirm or override:**
+- **Confirm or override:** confirm, with two additions. Keep NFR-14 and the operating system's log,
+  but not for the reason given. macOS keeps these lines for a few days, not four weeks, so NFR-14
+  cannot be the record either four-week bar is read from. It is the record of what ka-desk asked,
+  sent and met recently, for when the owner wants to see why something failed or whether a move was
+  asked twice. So AC-10's and AC-14's four-week halves rest on the owner's own notes, as AC-14 already
+  says. AC-9's four-week half can also be read from the instance's git history, where each move that
+  writes the journey commits with a `Role:` line naming its seat. Second, each field a line names must
+  show in the log as written. macOS hides a value logged from a variable, showing the word "private"
+  in its place, unless it is marked public, and a line that hides its fields names nothing. NFR-9 still keeps every secret out.
+  A log file of ka-desk's own stays ruled out, as the PRD's § Data & Privacy and the architecture
+  record D-10 say. The reasoning is in `products/ka-desk/docs/trail/srs/self_answer-1.md`.
+  (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the SRS
 
