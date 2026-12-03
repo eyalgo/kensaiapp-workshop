@@ -71,7 +71,7 @@ None.
   running only once the journey server reads it running, and a start the launcher refuses shows as
   refused. ka-desk names the owner only for a start or stop pressed in ka-desk. A walk started or
   stopped anywhere else shows as running or stopped, with no one named. The reasoning is in
-  `products/ka-desk/docs/trail/prd/self_answer-3.md`. (stand-in answer, not the owner's)
+  `products/ka-desk/docs/trail/prd/self_answer-3.md`. The owner adopted this answer as given, 2026-12-03. (owner's answer)
 
 ### 2.2 The PRD cites its second round of answers as the owner's, but a stand-in gave every one of them
 - **Drafted into the PRD:** nothing yet. This run wrote no PRD text. It proposes two changes. Each
@@ -103,7 +103,7 @@ None.
   stand-in answered: round 2, round 6, and the round that folds this item, which a stand-in also
   answered. If the owner says they adopted round 2, a line saying so replaces the relabelling, as the
   item says. The reasoning is in `products/ka-desk/docs/trail/prd/self_answer-3.md`.
-  (stand-in answer, not the owner's)
+  The owner adopted this answer as given, 2026-12-03. (owner's answer)
 
 > **No producing run wrote item 2.3.** A `companion-self-answer` run added it on 2026-12-03, while it
 > answered the SRS's open-issues file (`products/ka-desk/docs/SRS_open_issues.md` § 2.1). That item
@@ -136,7 +136,9 @@ None.
   no journey rule live in ka-desk, but a gated requirement must trace to this list. If this item is
   overridden, item 2.1's promise stands with no gate, and the documents below this PRD state
   something ka-desk cannot show without a journey rule of its own.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm. The server's gap is recorded for the development instance in
+  `docs/findings/2026-11-24_the-journey-server-does-not-give-what-ka-desk-needs.md`, item 12.
+  (owner's answer)
 
 ## 3. Directives — an external action the owner confirms as a gate
 
