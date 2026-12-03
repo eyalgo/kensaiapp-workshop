@@ -53,7 +53,11 @@ None. Every call the PRD left open has a drafted answer in § 2.
   you" is not shown. UX-S3's empty state, UX-S4's empty state, UX-F4 step 1 and UX-I14's first focus
   change. The PRD's rule that an empty part keeps its place then needs an exception for this state,
   written into the PRD's § UX Notes first.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** override: on a resting project, where nothing waits and nothing runs, the
+  "what waits on you" part is not shown and the next move takes the first place, as the approved
+  look's resting screen does. Every other empty part keeps its place. The PRD exception this needs
+  is raised as item 4.1 of `products/ka-desk/docs/PRD_open_issues.md`, and the UXD follows the PRD
+  once that is folded. (owner's answer)
 
 ### 2.10 When the journey server gives some kinds of waiting item and not others, the header counts what it is given
 - **Drafted into the UXD:** the journey server may give some kinds of waiting item and not others,
