@@ -59,7 +59,14 @@ None.
   gave "The design is the material" as the reason to work from it
   (`docs/proposals/2026-11-19_kensaiapp-management-app/brief.md` § *Only the PRD and the finish line
   are written first*). The draft keeps the look as the bar, so any departure needs the owner's word.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with one addition. The false sentence goes and the draft's
+  replacement stands. Add that neither the UXD nor the design language departs from the approved
+  look on its own. A departure is made only on the owner's word: at the design run, which is the
+  owner's own run in the setup seed, or in the owner's answer to an item the CDO raises. A departure
+  the owner accepts reaches this PRD's § UX Notes before the documents below it follow, and until
+  then the approved look stays the bar of *Shows the design*. This keeps the one part that is the
+  owner's with the owner, and the rest of the item does not wait on it. The reasoning is in
+  `products/ka-desk/docs/trail/prd/self_answer-2.md`. (stand-in answer, not the owner's)
 
 ### 2.2 Two of the owner's later answers, and the journey server's new home, are not in the PRD yet
 - **Drafted into the PRD:** nothing yet. This run wrote no PRD text. It proposes three changes:
@@ -95,7 +102,20 @@ None.
   offered again after its run dies. (c) is a fact in the PRD that is no longer true, and the citations
   are how a reader checks the PRD's claims about the server. Each of the three is the owner's answer
   already given, or a measurement, so none asks the owner for a new decision.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with three additions. Each of (a), (b) and (c) matches the
+  owner's answer or the measurement it cites. First, (a) reaches two more sentences of the PRD, and
+  it keeps one. *A move was asked for* keeps "so one press cannot start two runs": between the press
+  and the journey server first reporting the run, the move stays unoffered. Its reason, "because the
+  journey server does not follow the run and cannot report that it failed", becomes: the server says
+  only whether a run is going, not whether its move was made. In § Gates & External Dependencies,
+  "so a move is not offered twice after ka-desk restarts" becomes: so a move is not offered twice,
+  and a move whose run died is offered again, whether or not ka-desk restarted. Second, (b) has a
+  fifth place, § Scope (In)'s "saying what is missing when KensaiApp, or what it needs, is not on the
+  computer", which keeps only the tools KensaiApp needs. The UX state *An instance's KensaiApp
+  cannot be found* also gains the pointer to `https://github.com/eyalgo/kensaiapp`, as *First use*
+  does. Third, (c) was checked again on 2026-12-03 in the core this workshop reads: the two old paths
+  are gone, the two new ones are there, and each still says what the PRD says of it. The reasoning is
+  in `products/ka-desk/docs/trail/prd/self_answer-2.md`. (stand-in answer, not the owner's)
 
 ## 3. Directives — an external action the owner confirms as a gate
 
