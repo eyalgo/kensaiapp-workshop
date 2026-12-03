@@ -144,4 +144,20 @@ None.
 
 ## 4. Raised from downstream — an item from a seat that did not write the PRD
 
-None.
+### 4.1 On a resting project, the next move takes the first place and the empty "what waits" part is not shown
+- **Raised by:** the owner, answering the UXD's open-issues file (`products/ka-desk/docs/UXD_open_issues.md`
+  § 2.1) — 2026-12-03
+- **Tracked by:** `ka-desk · nemawashi · 2026-12-03_define-the-product`
+- **What it blocks:** the UXD cannot take the owner's override of its item 2.1 while this PRD says
+  otherwise. The owner overrode it: when nothing waits and nothing runs, the project view drops the
+  "what waits on you" part and puts the next move first, as the approved look's resting screen does
+  (`docs/proposals/2026-11-19_kensaiapp-management-app/material/reference/project-view-resting.html`,
+  its "Next move" panel). The UXD's own item says this needs an exception written into this PRD
+  first. It names § UX Notes, but the rule the exception qualifies stands in § Core Features.
+- **Where it shows:** `PRD.md` § Core Features, *The project view*: "A part with nothing in it keeps
+  its place and says so, as 'Nothing waits on you' does." That rule came from a round of answers a
+  stand-in gave (`trail/prd/cycle-2.md` § 2.1), not from the owner. The exception covers the resting
+  state only: nothing waits and no walk runs. Every other empty part keeps its place.
+- **If a document has to be written:** none. The UXD's item 2.1 carries the override and follows this
+  PRD once it is folded.
+- **Answer:** <the owner fills this in>
