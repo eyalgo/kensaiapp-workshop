@@ -62,6 +62,18 @@ screen is not offered (`fdr.md` R-21, R-68).
     board. The owner ruled that the server gives it (`products/ka-desk/docs/fdr_open_issues.md` § 2.1,
     added 2026-11-25). Waits: R-93.
 
+12. **The role each step of a running walk runs under.** Added 2026-12-03. The two readings of a
+    running walk give each step only its name and its run: the server's description of
+    `read_walk_states` says "A step of the walk or the change walk has a name and a run", and the
+    `PendingStep` record holds `step` and `run` and nothing else
+    (`mcp/kensai_mcp/entrypoints/kensaiapp/server.py` and
+    `mcp/kensai_mcp/domain/journey/change_step_reading.py` in the shared core, where the server's
+    code now lives; read 2026-12-03). ka-desk cannot work the role out from a step's name without a
+    second copy of the journey's rules, which its PRD rules out. The owner confirmed that the role of
+    a running step goes on the PRD's gate list and is not shown until the server gives it
+    (`products/ka-desk/docs/PRD_open_issues.md` § 2.3). Waits: the FDR's R-16, the UXD's UX-I1 and
+    UX-S4, and the SRS's FR-44, as each folds that item.
+
 ## KensaiApp itself may not run on Windows
 
 Added 2026-11-25. The owner wants ka-desk to run on Windows and probably Linux
@@ -84,6 +96,6 @@ Two owners, and neither is this project.
 
 - **The server** is built in KensaiApp's development instance, where the shared core lives. This
   project cannot change it (`products/ka-desk/docs/PRD.md` § Gates & External Dependencies). Items 1
-  to 11 are its work, and the Windows question is its owner's.
+  to 12 are its work, and the Windows question is its owner's.
 - **The PRD's gate** is the CPO's. It is stale on starting and stopping a walk, and it lacks items 8
   and 9. A revision of the PRD would bring it in line.
