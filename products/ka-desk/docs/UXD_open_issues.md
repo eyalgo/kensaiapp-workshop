@@ -75,7 +75,19 @@ None. Every call the PRD left open has a drafted answer in § 2.
 - **If overridden:** say how the header should mark a count that may be short, such as "1 waiting on
   you · more may wait", or what Part 1 should do instead. UX-I17, UX-S3 and UX-I18 change, and RN-26.
   If the header's words change, the SRS's FR-32 and AC-21 need the same case.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with three additions. First, while any kind is not given, Part 1
+  never reads "Nothing waits on you" either, because ka-desk cannot know that nothing waits. With no
+  item of the given kinds waiting, its first line says that nothing ka-desk can show waits, such as
+  "Nothing waits on you that ka-desk can show", above the lines naming each kind it cannot show yet.
+  Focus starts on that line when the project view opens (UX-I14), and that line takes the first place
+  when the last item of a given kind leaves (UX-F1, step 6). Second, a line naming a kind ka-desk
+  cannot show is not a waiting item. It is not counted, and it takes neither the colour nor the motion
+  that mark what waits (UX-I7, § 9). Third, when the server starts giving a kind while ka-desk runs,
+  that kind's line leaves, and its items join Part 1 and the header's count. Each is a change of state
+  with its movement and its word (UX-I8), and a new waiting item is announced (UX-A9). The SRS needs no
+  change: its FR-32 puts the count before "Walk running", and its sentence for a server that does not
+  give what waits replaces only "Resting". The reasoning is in
+  `products/ka-desk/docs/trail/uxd/self_answer-4.md`. (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the UXD
 
