@@ -56,7 +56,13 @@ None. Every call the PRD left open has a drafted answer in § 2.
 - **If overridden:** if the walk should be phrased as asking someone, say whom, such as "Ask
   KensaiApp to start the walk". UX-I1, UX-I4's "Stop the walk" wording, UX-S4's success state and
   UX-F4 change. The PRD's rule stays as written.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with two additions, and the PRD moves first. The owner's voice
+  holds for starting and stopping every one of the owner's own launchers the journey server offers
+  (walk, change, build-idea, product-docs and prd-and-finish-line), not the walk alone. UX-I1 should not
+  say the approved look shows "Start the walk": its screens show only "Stop the walk". The PRD's rule
+  that every move is worded as asking its role does not allow this wording yet, and neither do the
+  FDR's R-40 and the SRS's FR-42. That change is carried in `products/ka-desk/docs/PRD_open_issues.md`
+  § 2.1. The reasoning is in `products/ka-desk/docs/trail/uxd/self_answer-1.md`. (stand-in answer, not the owner's)
 
 ### 2.3 Only stopping the walk and dropping a change ask for confirmation; every other move is one press
 - **Drafted into the UXD:** "Stop the walk" and the move that drops a change ask in place first,
@@ -69,7 +75,14 @@ None. Every call the PRD left open has a drafted answer in § 2.
   not make, so it is yours.
 - **If overridden:** name the moves that should ask, or say "none" or "all". Only UX-I4, UX-F4's
   decision points and RN-15 change.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with three additions. The rule is that a move which ends work
+  already running asks first. That covers stopping any of the owner's launchers, not only the walk, and
+  dropping a change. Dropping a change takes a reason, which the journey server requires, so its
+  confirmation holds a labelled field for the reason. "Drop the change" is offered only once that field
+  holds text, and the text is kept like an answer's (UX-I6). Focus goes to the choice that keeps the
+  work, such as "Keep it running", and Escape chooses it. A confirmation closes, saying why, when a new
+  reading shows the move is no longer offered. It is withdrawn with every move when the server cannot be
+  reached. The reasoning is in `products/ka-desk/docs/trail/uxd/self_answer-1.md`. (stand-in answer, not the owner's)
 
 ### 2.4 The header says "No journey yet" or "Not read yet" when none of its three states is true
 - **Drafted into the UXD:** for a project with no journey, the header reads "No journey yet". For a
@@ -83,7 +96,12 @@ None. Every call the PRD left open has a drafted answer in § 2.
   this collides with it. If you confirm, the SRS's seat brings FR-32 in line.
 - **If overridden:** the header reads "Resting" in both cases, as the SRS says. Only UX-I17 and
   UX-S2 change.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm. The two words stand. The SRS's FR-32 and AC-21, and the FDR's
+  R-26, still make the header read "Resting" in both cases. That change is carried in
+  `products/ka-desk/docs/SRS_open_issues.md` § 2.1 and `products/ka-desk/docs/fdr_open_issues.md` § 2.1.
+  One case stays uncovered. Before the journey server gives what waits, which is on the PRD's gate list,
+  "Resting" would claim that nothing waits when ka-desk cannot know. That case reaches only builds made
+  before the gate. The reasoning is in `products/ka-desk/docs/trail/uxd/self_answer-1.md`. (stand-in answer, not the owner's)
 
 ### 2.5 ka-desk opens filling the screen, and "no scrolling" is read on that window
 - **Drafted into the UXD:** ka-desk opens in a window that fills the visible area of the screen it
@@ -97,7 +115,13 @@ None. Every call the PRD left open has a drafted answer in § 2.
 - **If overridden:** name the window to measure on, such as a fixed size, or a size kept between runs.
   Keeping a size between runs adds to what ka-desk stores, so the PRD's § Data & Privacy changes
   first. UX-I18, UX-A11 and § 10's line on what is not remembered change.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with two additions. The window fills the screen's visible area,
+  the part the menu bar and the Dock leave, as an ordinary window. It is not macOS's full-screen mode,
+  which gives an app a space of its own, because ka-desk sits beside other windows (UX-U1). The owner
+  may resize it at once, and the size is not kept. The bars "with no scrolling" are read on that window,
+  on the owner's own Mac. A bar that fails there fails; the window is not resized to pass it. The
+  NFDR's settings file already keeps no window size (QC-29). The reasoning is in
+  `products/ka-desk/docs/trail/uxd/self_answer-1.md`. (stand-in answer, not the owner's)
 
 ### 2.6 Pausing motion lasts until ka-desk closes; each launch starts with motion on
 - **Drafted into the UXD:** the "Pause motion" control starts off each time ka-desk opens. To keep
@@ -109,7 +133,11 @@ None. Every call the PRD left open has a drafted answer in § 2.
   stopped*).
 - **If overridden:** if the pause should last between launches, ka-desk keeps it in its setting.
   The PRD's § Data & Privacy changes first, then UX-I16 and § 10.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm, with one addition. While macOS's reduced-motion setting is on,
+  turning the pause control off does not start motion, and "Motion reduced by macOS" stays beside the
+  control. ka-desk follows the setting while it runs, so a change to it in macOS takes effect with no
+  restart. The NFDR's settings file holds no pause (QC-29), which matches. The reasoning is in
+  `products/ka-desk/docs/trail/uxd/self_answer-1.md`. (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the UXD
 
