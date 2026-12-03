@@ -21,8 +21,8 @@
 > **No producing run wrote this file.** A `companion-self-answer` run opened it on 2026-12-03, while
 > it answered the SRS's open-issues file (`products/ka-desk/docs/SRS_open_issues.md`). Item 2.1 here
 > carries that file's item 1.1, which asks a question only the PRD can settle. Item 2.2 is a change
-> the run found while it checked the SRS's item 2.1 against the PRD: two of the owner's answers on the
-> FDR came after the PRD's version 5, and the PRD still says the opposite. Neither item is the CPO's
+> the run found while it checked the SRS's item 2.1 against the PRD: the FDR took in two of the
+> owner's answers after the PRD's version 5, and the PRD still says the opposite. Neither item is the CPO's
 > own draft, and the PRD carries no text for either yet. The run's reasoning is
 > `products/ka-desk/docs/trail/srs/self_answer-1.md`.
 
@@ -85,9 +85,10 @@ None.
     `mcp/kensai_mcp/domain/journey/change_step_reading.py`, which still says it reads the walk's file
     alone and does not check that a run is alive. Checked on 2026-12-03. Only the paths change; what
     the PRD says the server does stays true.
-- **Rationale:** The owner gave (a) and (b) on the FDR's open-issues file on 2026-11-25, after the PRD
-  reached version 5 that morning. The FDR folded them, and nothing raised them on the PRD, so the PRD
-  says the opposite of two of the owner's own answers. The SRS records each as a *changed* note and
+- **Rationale:** The owner gave (a) and (b) on the FDR's open-issues file, and the FDR took them in on
+  2026-11-25 after the PRD's version 5 was committed that morning: (a) in its fold at 10:36, and (b)
+  at 17:22. Nothing raised them on the PRD, so the PRD says the opposite of two of the owner's own
+  answers. The SRS records each as a *changed* note and
   reads the PRD through the owner's answers (`products/ka-desk/docs/SRS_open_issues.md` § 2.1). The
   UXD has no such note to rely on. It is about to be written from this PRD, now that the definition is
   `full`, and as the PRD stands it would draw a "KensaiApp is missing" screen and a move that is never
