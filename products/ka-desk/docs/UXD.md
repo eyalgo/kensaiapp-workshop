@@ -1,0 +1,639 @@
+# UXD — ka-desk
+
+**Status:** Draft
+**Owner:** CDO
+**Version:** 1 — first authoring, from the PRD's version 6 and the approved look of 2026-11-19.
+**Inputs read:** PRD Settled (version 6) · Finish line no Status line · `trail/prd/cycle-1.md` to `cycle-6.md` no status line · `trail/prd/self_answer-1.md` no status line, read in part · SRS Settled (version 2), read for collisions only · FDR Settled (version 9), read for collisions only · `trail/fdr/cycle-1.md` to `cycle-7.md` no status line, the owner's answers on the FDR · NFDR Settled (version 2), scanned for collisions only · ADR-0006 Accepted, read for collisions only · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`brief.md`) Proposed · `docs/proposals/2026-11-19_kensaiapp-management-app/` (`material/README.md` and the three reference screens) no status line · `system/experience/visual_restrictions.md` Settled (version 2) · `system/experience/voice_restrictions.md` Settled (version 2) · project doctrine (`ka-desk_doctrine.md`, `ai_responsibility.md`) no status line, stamped templates with no rule added · `system/doctrine/writing_bar.md` Settled (version 1.2.1)
+
+> The UXD is the experience source of truth: the experience-level **what**, derived from the
+> settled PRD, authored concurrent with the SRS, and consumed cold by the SDD (so
+> the architecture accommodates the experience) and by UI-touching change specs. It is updated
+> in place with versioning (bump the line above on each material change); on a revision or a
+> re-authoring it is **stable by default** — every delta traces to an owner answer or an
+> upstream PRD change. Every entry traces back to a PRD feature, goal, use case, or `## UX
+> Notes` item — no entry without a source. Keep technical feasibility and architecture out
+> (SRS/SDD), and product intent out (PRD). Give every requirement-shaped entry a stable typed ID
+> (`UX-Un`, `UX-Fn`, `UX-Sn`, `UX-In`, `UX-An`) so downstream documents can reference it. Omit a
+> section only when it genuinely does not apply; do not pad one to fill it.
+
+This document states what ka-desk is like to use. It says who uses it and where, and what each
+screen shows in every state. It says how each journey move and each answer behaves, and the
+accessibility bar every screen holds. The SDD reads it to shape the data and state ka-desk needs. The design language
+(`products/ka-desk/docs/DESIGN.md`) reads § 9 to set the visual values.
+
+The PRD (`products/ka-desk/docs/PRD.md`) defines the six journey words this document uses: seed,
+station, change, walk, finish line and trail. A **journey move** is a step that changes a project's
+journey, such as picking a seed. A **role** is the KensaiApp seat that owns a move, such as the PM.
+KensaiApp's **journey server** is the program ka-desk reads the journey from and asks for moves
+through. "The approved look" is the owner's approved design of 2026-11-19, in
+`docs/proposals/2026-11-19_kensaiapp-management-app/material/`: its rules (`material/README.md`) and
+its three reference screens of the project view. The PRD names it as the input to this document and
+as the bar the running app is judged against (PRD § UX Notes, *The look is the approved look*).
+
+---
+
+## 1. Design Read
+
+Reading this as: a desktop control screen for one KensaiApp owner, with a playful but exact
+language, leaning toward the approved look's flat poster landscape with depth, built from its own
+primitives.
+
+Basis: the product is "the app an owner runs KensaiApp from", for one owner at their own Mac (PRD
+§ Purpose, § Target Users, § Scope (In)). Its look is the approved look, "the journey as a place, a
+path of stepping stones across water toward a finish line on the horizon, flat like a printed
+poster, with depth carrying order" (PRD § UX Notes, *The look is the approved look*). It must show
+what Claude design can do (PRD § Goals), while its words stay plain (PRD § Core Features, *Plain
+words*).
+
+## 2. Design Dials
+
+Every value below is read off the approved look. The PRD makes that look the bar of the experience,
+and this document may not depart from it without the owner's word (PRD § UX Notes, *The look is
+the approved look*). RN-1 records the reading.
+
+| Dial | Value (1–10) | Reasoning (from the PRD) |
+|---|---|---|
+| VARIANCE (layout experimentation: symmetric ↔ asymmetric) | 6 | The approved look frames a perspective scene between two columns of panels that turn toward the centre, with the trail band below. The frame is balanced left and right, and the depth and the turned panels take it well past a flat grid. Depth carries order (approved look, rule 6, which PRD § UX Notes cites). |
+| MOTION (animation depth: static ↔ cinematic) | 8 | Motion is part of the product (PRD § UX Notes, *Motion is part of the product*). In the approved look everything in the scene moves, and the scene turns toward the pointer. It stops short of cinematic: there is no camera travel and no scene change, and every motion can be stopped (PRD § Core Features, *Motion that can be stopped*). |
+| DENSITY (information per viewport: airy ↔ packed) | 5 | The owner reads where a project stands at a glance and acts from the same screen (PRD § Why This; § UX Notes, *What must feel effortless*). The approved look gives the scene the centre and keeps each panel short. The two long lists are held to a short form at the largest size (PRD § Core Features, *The project view*). |
+| TYPOGRAPHY (conventional ↔ characterful) | 5 | The approved look sets headings and scene labels in a face with more character than the plain face it uses for reading text. Plain words read at a glance pull toward conventional (PRD § Core Features, *Plain words*). The showcase goal pulls the headings toward character (PRD § Goals). The faces themselves are the design language's. |
+
+## 3. Users & Contexts
+
+- **UX-U1** — **The owner at work.** One person, expert in KensaiApp's journey, on their own Mac. ka-desk sits in a window of its own beside coding-agent sessions and other windows. The owner spends most of the day inside one project and glances back at ka-desk to see whether anything needs them. They act with the pointer or the keyboard. The context sets two needs: what waits must be seen in one glance, and acting must not mean leaving the window. *(→ PRD § Target Users; § Problem Statement; § Scope (In))*
+- **UX-U2** — **The owner moving between projects.** The same owner moves from a project in one instance to a project in another, several times a day. Projects range from small, like tracker18, to the largest in KensaiApp's development instance: 28 seeds not yet picked and 79 stations in the trail. *(→ PRD § Target Users; § Key Use Cases, 5; § Goals, "It holds at every project size")*
+- **UX-U3** — **The owner setting up.** The owner installs ka-desk from its macOS installer and opens it for the first time. The Mac may lack KensaiApp, or a tool KensaiApp needs, and ka-desk may need to be told where an instance's KensaiApp is. This happens rarely, and each time it must end on a working project view or on a screen that says exactly what to do next. *(→ PRD § Key Use Cases, 6; § UX Notes, *The path end to end*)*
+- **UX-U4** — **The owner who changes how the screen behaves.** The owner may stop motion with the pause control, or have macOS's reduced-motion setting on. They may work by keyboard alone, enlarge text, or use a screen reader. The PRD names no assistive need by user; the instance's fence sets WCAG 2.2 Level AA for every screen, and it reaches all of these (`system/experience/visual_restrictions.md`, `wcag-2-2-aa`). *(→ PRD § UX Notes, *Readable for everyone who uses it*; § Core Features, *Motion that can be stopped*)*
+
+## 4. Information Architecture
+
+ka-desk is one window with a header and a body. It has no tabs, no sidebar and no menu of
+destinations, because the product is one screen per project and the switch between projects (PRD
+§ Core Features, *The project view*, *Project switcher*).
+
+**The header** is on every screen. From left to right it shows where the owner is ("KensaiApp", the
+instance, the project) and the project's state in a few words. At its right end is the control that
+pauses motion. The instance and the project in the header are controls that open the project list.
+*(PRD § UX Notes, *The header*; § Core Features, *Motion that can be stopped*)*
+
+**The body is one of five screens**, chosen in this order. The first that applies is shown.
+
+1. **The missing-tools screen** (UX-S12), when a tool KensaiApp needs is not on the Mac. The tools
+   are the Mac's, not one instance's, and nothing can be acted on until they are there.
+2. **The first-use screen** (UX-S10), when no instance is on the list, including after the saved list
+   could not be read.
+3. **The core-choosing screen** (UX-S11), when the project to open belongs to an instance whose
+   KensaiApp core cannot be found.
+4. **The project list** (UX-S9), when the project last open is gone, or no project has been opened
+   yet.
+5. **The project view** (UX-S1), otherwise. It opens on the project last open.
+
+**The project view** is the home of the product. Its five parts stand in the PRD's order of
+prominence: what waits on the owner; what is running now; where the project stands; what comes next;
+what was walked. In the approved look the scene fills the window behind the parts. The left column
+holds what waits, what is running and the seeds not yet picked. The right column holds where the
+project stands: the open station with its change in flight, the seed being worked, the finish line.
+The trail is a band at the bottom centre. *(PRD § Core Features, *The project view*; the approved
+look's three reference screens)*
+
+**Three layers open over the project view, below the header:** the project list, the full list of
+seeds not yet picked, and the trail list. One layer is open at a time. The header stays visible
+above a layer, so the project's state words are always on screen. *(PRD § Success Metrics, *What
+waits is first*, *Readable at both sizes*)*
+
+**Where a move lives.** A move is offered in the part it acts on: a seed's moves on the seed, a
+station's on the station, a change's on the change in flight, a waiting choice's on its waiting
+item. When nothing runs, the moves that start the next work are offered in the second part, as the
+next move. *(PRD § Core Features, *Every journey move from the screen*; § UX Notes, *The states the
+owner lands in*, *Resting, no seed picked*)*
+
+**What the information architecture leaves room for.** The instance in the header is already a
+control of its own. A later view of a whole instance, which the PRD names as a later part, can open
+from it without moving anything on this screen (RN-17).
+
+## 5. Key Flows
+
+### 5.1 UX-F1 — Answer what waits *(→ PRD § Key Use Cases: 1)*
+
+- **Steps:**
+  1. A step stops with a question. Within 2 seconds the project view shows it as the first part's
+     leading item, with motion pointing at it and the header reading "1 waiting on you".
+  2. The owner opens ka-desk, or brings it to the front. Keyboard focus is on that waiting item.
+  3. The item shows the question in full, the step that asked and the role that will take the
+     answer. It shows how long the question has waited, and the halt report's path with a control
+     that copies it.
+  4. The owner chooses "Answer". A labelled text field opens in place, under the question.
+  5. The owner writes and sends. The item reads as sent to the role that asked.
+  6. When the journey on disk shows the answer taken, the item leaves what waits, with a movement and
+     the words "Answer taken by the <role>". The next waiting item, or "Nothing waits on you",
+     takes the first place.
+- **Decision points:** several items wait (the first leads; UX-I12). The waiting item is a choice
+  only the owner makes, so it shows the move that makes it (UX-I13). The waiting item is a definition
+  document, so it shows the document, its count of items and its path, and is answered in its file.
+  The waiting item is a gone walk (UX-F8).
+- **Data the UI needs at each step:** each waiting item's kind, its name, when it began to wait, and
+  its file's path. A stopped question also needs its text, the step and the role that asked. A
+  choice also needs the move that makes it, where the journey server offers one. A definition
+  document also needs its name and its count of unanswered items. For the answer: whether the
+  question still stands on disk, and whether the role took or refused the answer, with the reason.
+  The count of waiting items feeds the header.
+- **Failure/recovery:** the question is answered somewhere else while the owner writes: the item
+  says so and keeps the owner's text, with a control that copies it. The role refuses the answer:
+  the item says so with the reason, keeps the text, and offers to send again while the question
+  stands. The journey server cannot be reached: "Send" is withdrawn with the reason, and the text
+  stays. The owner switches project or closes the field: the text is kept for this session and
+  returns when the item is opened again. The owner quits ka-desk with unsent text: ka-desk asks
+  first, saying the text will be lost (UX-I6).
+
+### 5.2 UX-F2 — Watch a change run *(→ PRD § Key Use Cases: 2)*
+
+- **Steps:**
+  1. A walk is running. The header reads "Walk running" unless something waits.
+  2. The second part names what is running in a sentence, such as "The Developer is implementing
+     the change", with the step's name and its place in the chain ("step 6 of 11").
+  3. The open station's part shows the change in flight by name, and every step of its chain in
+     order. Each step carries its state as a word: done, running, waiting on you, or not reached.
+  4. In the scene, the stones on the path are the steps. The done ones are blue, the running one
+     carries a hopping ball, and the rest are not reached yet.
+  5. When the run moves to the next step, the step's state changes with a movement in the list and
+     in the scene. The new step carries a word saying it changed and when (UX-I8).
+  6. When the change is merged, it joins the trail, and the station's part shows the next change or
+     says that no change is in flight.
+- **Decision points:** the step stops with a question, which becomes UX-F1. The owner stops the
+  walk, which becomes UX-F4.
+- **Data the UI needs at each step:** the change in flight's name and the path of its change request.
+  Every step of its chain, in order, with each step's name and state. The step it is on, the role
+  running it, and when the run started. The path of the run's own record, where the journey server
+  gives one. Whether the walk's run is still alive, where the server gives that check.
+- **Failure/recovery:** the walk reads as running but its run is dead: UX-F8. The journey server
+  stops answering mid-run: the last reading stays, marked as old (UX-I9). A step that fails without a
+  question shows as the journey on disk shows it; ka-desk does not guess at a cause.
+
+### 5.3 UX-F3 — See where the project stands *(→ PRD § Key Use Cases: 3)*
+
+- **Steps:**
+  1. The owner opens a project. The third part shows the open station by name, with its
+     "Reached when" text and its change in flight.
+  2. Below it, the seed being worked, by name, with its list of stations in order. The open station
+     is marked "open" in words, and a count reads such as "0 of 5 stations".
+  3. Below that, the finish line: the project's own statement of done, and the path of its file.
+  4. In the scene the open station is the gate, the stations ahead on the seed are posts past the
+     gate, and the finish line stands on the horizon.
+- **Data the UI needs at each step:** the open station's name, its reached-when text and its path.
+  The seed being worked: its name, its path, and its stations in order, each with its name and its
+  state. The finish line's statement and its path. Each item's text is shown as given, and ka-desk
+  never shortens a reached-when on its own.
+- **Failure/recovery:** no station is open: the station's place says "No station is open". No seed is
+  picked: the seed's place says "No seed is picked". The journey server does not give the finish
+  line yet: its place says it cannot be shown yet, and never reads as empty (UX-I10).
+
+### 5.4 UX-F4 — Make a journey move *(→ PRD § Key Use Cases: 4)*
+
+- **Steps:**
+  1. The project rests with no seed picked. The first part reads "Nothing waits on you". The second
+     reads "Nothing is running" and offers the next move, "Ask the PM to pick", with one line saying
+     what the move does (drafted; awaiting the owner, `UXD_open_issues.md` § 2.1).
+  2. The owner presses it. At once the control is replaced by a started mark: "Asked the PM to pick ·
+     just now". The move is not offered again (UX-I3).
+  3. When the journey server reports the run, the mark reads that the PM is picking, with how long
+     ago the move was asked for. The clock keeps counting.
+  4. When the journey on disk shows the pick, the picked seed appears in its place with a movement,
+     and the words "Picked by the PM". The started mark goes.
+  5. The same steps hold for every other move: opening a station, starting or stopping a walk, and
+     every move the journey server offers.
+- **Decision points:** the move ends work already running, such as stopping a walk, so it asks for
+  confirmation in place first (UX-I4). The move is the owner's own walk start or stop, which is worded
+  as UX-I1 says.
+- **Data the UI needs at each step:** the moves the journey server says the journey can take now,
+  each with the role that owns it and what it acts on. For each move, whether a run for it is going,
+  and when that run started. The time the owner pressed it, for this session only. The server's
+  reason when it refuses a move. The journey reading that shows the move done.
+- **Failure/recovery:** the server refuses the move: the started mark is replaced by the reason, in
+  words, and the journey is shown unchanged. The move's run ends and the journey does not show the
+  move made: the mark says so, and the move is offered again once the server says no run for it is
+  going. ka-desk restarts while a run is going: the move shows as started by its role, with how long
+  ago its run started, and is not offered. The server cannot be reached: no move is offered, and
+  each started mark stays, marked as old.
+
+### 5.5 UX-F5 — Switch project *(→ PRD § Key Use Cases: 5)*
+
+- **Steps:**
+  1. The owner chooses the project, or the instance, in the header. The project list opens below the
+     header, with focus on the project now open.
+  2. The list shows each instance by name and, under it, its projects by name.
+  3. The owner chooses a project in another instance. The list closes, and the project view opens on
+     that project. If that instance's KensaiApp core cannot be found, the core-choosing screen opens
+     instead (UX-F6).
+  4. ka-desk remembers that project as the one open last.
+- **Decision points:** the instance is marked missing, so its projects are not listed and it offers
+  "Remove from the list". The owner adds an instance from the same list ("Add an instance…").
+- **Data the UI needs at each step:** the list of instances the owner added, each with its folder and
+  whether it is missing now. For each instance, its projects, from the journey server. The project
+  open now.
+- **Failure/recovery:** the journey server cannot list an instance's projects yet: the instance shows
+  a line saying its projects cannot be listed yet. An instance's folder is gone or is not an
+  instance: it stays listed, marked "Missing" in words, until the owner removes it. Removing asks for
+  confirmation in place and changes nothing in the folder (UX-I15). Escape closes the list and
+  returns focus to the control that opened it.
+
+### 5.6 UX-F6 — Start on a Mac *(→ PRD § Key Use Cases: 6)*
+
+- **Steps:**
+  1. The owner downloads the macOS installer from the workshop's GitHub releases and installs
+     ka-desk. This step is outside ka-desk's window.
+  2. The first time the owner opens it, macOS warns about an app from an unknown developer. The owner
+     lets it open once by hand, as Apple's own help describes. No step uses a terminal.
+  3. ka-desk checks that the tools KensaiApp needs are on the Mac. If any is missing, the
+     missing-tools screen names each one and points to how to get it (UX-S12). It checks again when
+     the owner presses "Check again", and each time the window comes to the front.
+  4. With no instance listed, the first-use screen says what ka-desk needs: a KensaiApp instance's
+     folder. It offers "Choose an instance folder…", which opens macOS's folder chooser. It also
+     points an owner who has no KensaiApp yet to KensaiApp's repository,
+     `https://github.com/eyalgo/kensaiapp`.
+  5. The owner chooses a folder. ka-desk finds that instance's KensaiApp core from the instance: a
+     host holds it, and a satellite names it. It does not ask.
+  6. If the core cannot be found, the core-choosing screen asks the owner to choose KensaiApp's
+     folder for that instance, and points to KensaiApp's repository. The chosen folder is kept with
+     the instance.
+  7. KensaiApp's journey server says whether the folder is an instance. If it is, the instance joins
+     the list, and the project list opens on its projects. The owner chooses one, and the project
+     view opens.
+- **Decision points:** a tool is missing (step 3). The instance's core is found or not (steps 5 and
+  6). The folder is an instance or not (step 7).
+- **Data the UI needs at each step:** ka-desk's list of needed tools, with whether each is on the Mac
+  and where the pointer to get it leads. Whether the saved list of instances could be read. For a
+  chosen folder: whether it holds a core or names one, whether that core is there, and the journey
+  server's word on whether the folder is an instance.
+- **Failure/recovery:** the chosen folder is not an instance: nothing is added, and the screen says
+  why, in the journey server's words, and offers to choose again. The folder is already on the list:
+  ka-desk says so and opens that instance's projects. A folder chosen as KensaiApp's core cannot
+  serve as one: the core-choosing screen says so and asks again. The saved list could not be read:
+  the first-use screen says so and shows where the old file was set aside, with a control that
+  copies its path.
+
+### 5.7 UX-F7 — Find a seed or a trail entry by name *(→ PRD § Success Metrics: Readable at both sizes)*
+
+- **Steps:**
+  1. The fourth part lists the seeds not yet picked by name. When they do not all fit without pushing
+     the first three parts off the screen, it lists as many as fit, then a control naming the total,
+     such as "Show all 28 seeds".
+  2. The trail band shows the trail's counts in words, such as "6 seeds · 9 stations · 7 changes
+     sealed · 1 dropped", as the approved look shows them, and "Open the trail".
+  3. Either control opens its full list as a layer below the header, with focus in a find field.
+  4. The owner types part of a name. The list narrows to the entries whose name holds it.
+  5. Each entry shows its name, its kind for the trail (seed, station or change), and its path with a
+     control that copies it. Escape closes the list and returns focus to the control that opened it.
+- **Data the UI needs at each step:** every seed not yet picked, and every trail entry, each with its
+  name, kind and path, in the order the journey server gives. The counts by kind. No paging: the
+  whole list is held, so the find narrows it at once.
+- **Failure/recovery:** nothing matches: the list says that no entry's name holds the text typed. The
+  journey server does not give the seeds not yet picked yet: the fourth part says they cannot be shown
+  yet, and offers no full list.
+
+### 5.8 UX-F8 — A walk that reads as running is gone *(→ PRD § UX Notes: The states the owner lands in, A walk reads as running but its run is dead)*
+
+- **Steps:**
+  1. The journey on disk says a walk is running. KensaiApp's own check, given by the journey server,
+     finds no run of it alive.
+  2. The walk leaves the second part. It joins what waits on the owner as "The walk is gone", saying
+     KensaiApp finds no run of it alive and since when the walk last changed on disk.
+  3. The header counts it among what waits.
+  4. The item offers the moves the journey server says the journey can take now, such as starting
+     the walk again.
+- **Data the UI needs at each step:** the walk's state as written, and the server's check of whether
+  its run is alive. The step the walk was on, and the path of its record.
+- **Failure/recovery:** the server does not give the check yet: the walk shows as running, as the disk
+  reads it. ka-desk never checks a run itself.
+
+### 5.9 UX-F9 — Lose the journey server and get it back *(→ PRD § UX Notes: The states the owner lands in, The journey server cannot be reached)*
+
+- **Steps:**
+  1. The journey server stops answering. A line under the header says ka-desk cannot reach
+     KensaiApp's journey server for this instance, and shows when the screen was last read.
+  2. Every part keeps the last reading, and each carries the word "old" with that time.
+  3. Every move is withdrawn, and one line in its place says moves return when KensaiApp answers
+     again. An open answer field keeps its text, and "Send" is withdrawn with the same reason.
+  4. The window stays responsive. The owner can still switch project, pause motion and copy a path.
+  5. ka-desk keeps trying. When the server answers again, the line goes with a movement and the words
+     "Reading again", the parts take the new reading, and moves and answers return with no reload.
+- **Data the UI needs at each step:** the time of the last good reading, and whether the server is
+  answering now.
+- **Failure/recovery:** the server never answered since the project opened: each part says it cannot
+  be shown because KensaiApp's journey server cannot be reached, and never reads as empty.
+
+## 6. Screen Inventory & States
+
+Every state named below also carries its meaning in words, never by colour or motion alone (UX-A3).
+"Moves withdrawn" means no move control is shown and one line says why.
+
+| ID | Screen | Empty | Loading | Error | Success |
+|---|---|---|---|---|---|
+| UX-S1 | **The project view** (the whole body) | The project has no journey: the body says "<project> has no journey yet", in place of the five parts, and offers any move the journey server says the journey can take. | The first reading of a project just opened: each part keeps its place and says the journey is being read. A later reading never shows this state; the screen keeps what it has until the new reading lands. | The journey server cannot be reached: UX-F9. With an old reading, every part shows it marked old; with none, every part says it cannot be shown. | The five parts in the order of prominence, live, with the scene behind them. |
+| UX-S2 | **Header** | n/a — it always has an instance and a project to name; on the first-use, missing-tools and core-choosing screens it names only "KensaiApp" and what it can. | n/a — it takes its words from the reading the body shows. | The reading is old: the state words keep their value with "old" beside them. | "KensaiApp / <instance> / <project>", then "<n> waiting on you", else "Walk running", else "Resting"; see UX-I17 for a project with no journey or no reading. The pause control at the right end. |
+| UX-S3 | **Part 1 — What waits on you** | "Nothing waits on you", in its first place, with no motion of its own. | Says the journey is being read. | Old reading: shown, marked old, answers and moves withdrawn. The server does not give what waits yet: says it cannot be shown yet. | The waiting items in one stable order. The first leads, open in full, with its question or its subject, its path, and its answer field or its move. The others are rows below it (UX-I12). The leading item is the most prominent moving thing on the screen (UX-I7). |
+| UX-S3a | **The answer field** (inside a stopped question) | Empty field with its visible label and the role it goes to. "Send" offered while the field holds text, the question stands and the server can be reached. | "Sending to the <role>". The text stays in view and cannot be changed while it sends. | Answered elsewhere: says so, keeps the text with a copy control. Refused: says so with the reason, keeps the text, offers to send again while the question stands. Server cannot be reached: "Send" withdrawn with the reason. | "Sent to the <role>", then "Taken by the <role>" when the disk shows it, and the item leaves what waits. |
+| UX-S4 | **Part 2 — Running now** | "Nothing is running", with the next move: the moves the server says start the next work, each with one line on what it does. This place follows "Nothing waits on you" (drafted; awaiting the owner, `UXD_open_issues.md` § 2.1). | Says the journey is being read. | Old reading: shown, marked old, moves withdrawn. | A sentence naming the role and what it is doing, the step's name and its place in the chain, how long ago the run started, and "Stop the walk" (UX-I1, UX-I4). |
+| UX-S5 | **Part 3 — Where the project stands**: the station with its change in flight, the seed, the finish line | "No station is open". "No seed is picked". "No change is in flight". Each fills its own place. | Says the journey is being read. | Old reading: shown, marked old, moves withdrawn. The finish line not given yet: says it cannot be shown yet. | The station's name, "Reached when" and its text, and its path. The change in flight's name, its change request's path, and every step in order with its state word. The seed's name, its stations in order with the open one marked, and its count. The finish line's statement and its path. Each with the moves the server offers on it. |
+| UX-S6 | **Part 4 — Seeds not yet picked** | "No seeds wait to be picked". | Says the journey is being read. | Not given by the server yet: says the seeds cannot be shown yet, never "none". | The count, and the seeds by name in the server's order. When they would push the first three parts off the screen, as many as fit, then "Show all <n> seeds" (UX-F7). A seed opens in place to show its path and the moves the server offers on it. |
+| UX-S7 | **Part 5 — Walked so far** (the trail band) | "Nothing has been walked yet". | Says the journey is being read. | Old reading: shown, marked old. | The counts by kind in words, and "Open the trail" (UX-F7). |
+| UX-S8 | **The full list** (all seeds not yet picked, or the trail), a layer | The find matches nothing: says no entry's name holds the text typed. | n/a — it opens on the reading already on screen and follows it live. | Old reading: shown, marked old. | A find field, then every entry by name, with its kind for the trail and its path with a copy control. |
+| UX-S9 | **The project list** (layer over the project view, or the body when no project is open) | No instance yet: not shown; the first-use screen is shown instead. | An instance's projects are being read: says so under that instance. | The server cannot list projects yet: says so under that instance. An instance is missing: marked "Missing", with "Remove from the list". | Each instance by name, its projects by name under it, the project open now marked in words, and "Add an instance…". |
+| UX-S10 | **The first-use screen** | This screen is the empty state of the whole product: "Add a KensaiApp instance", a line on what an instance is, "Choose an instance folder…", and the pointer to `https://github.com/eyalgo/kensaiapp` for an owner without KensaiApp. | Checking a chosen folder: says ka-desk is looking for that instance's KensaiApp. | The folder is not an instance: says why, in the journey server's words, and offers to choose again. The saved list could not be read: the unreadable-setting notice (UX-S13) leads the screen. | n/a — once an instance is added, this screen gives way to the project list. |
+| UX-S11 | **The core-choosing screen** | n/a — it appears only for an instance with no core found. | Checking a chosen folder: says so. | The folder chosen cannot serve as KensaiApp's core, or the one kept is gone: says so and asks again. | Says ka-desk cannot find KensaiApp for "<instance>": the instance holds no core and names none ka-desk can find. Offers "Choose KensaiApp's folder…" and points to `https://github.com/eyalgo/kensaiapp`. Once a folder serves, the instance opens. |
+| UX-S12 | **The missing-tools screen** | n/a — it appears only when a tool is missing. | Checking again: says so. | n/a — the screen is itself the error state; it offers no move and no answer, and installs nothing. | Says KensaiApp needs tools this Mac does not have, names each missing tool by its name on ka-desk's list, and points each one to `https://github.com/eyalgo/kensaiapp`. Offers "Check again". |
+| UX-S13 | **The unreadable-setting notice** (leads the first-use screen) | n/a | n/a | n/a — it reports an error itself. | Says ka-desk could not read its saved list of instances, so it started fresh. Shows where the old file now is, with a control that copies the path. It stays until the owner closes it or adds an instance. |
+| UX-S14 | **The scene** (behind the project view) | No journey, or no reading: water and horizon only, with no path drawn. | Same as empty. | Old reading: the scene stays as last drawn and its motion goes on; the parts carry the "old" word. | The steps of the change in flight as stones on a path, the open station as a gate, the stations ahead as posts, the seeds not yet picked as rings with their count in words, and the finish line on the horizon. It carries nothing the parts do not also say (UX-A12). |
+
+## 7. Interaction Patterns
+
+- **UX-I1** — **How a move reads.** A move owned by a role reads "Ask the <role> to <move>", such as "Ask the PM to pick". Starting and stopping the walk are the owner's own moves. They read "Start the walk" and "Stop the walk", as the approved look shows. The mark after them says "You started the walk" or "You stopped the walk" (drafted; awaiting the owner, `UXD_open_issues.md` § 2.2). Only the moves the journey server says the journey can take now are offered. *(→ PRD § Core Features, *Every journey move from the screen*, *Which role ran it*)*
+- **UX-I2** — **A move's life on the screen.** Pressed: the control is replaced at once by a started mark naming the role and "just now". Reported by the server: the mark says the role is at work, with how long ago the move was asked for. Done on disk: the item changes with a movement and the words "<Done> by the <role>", and the mark goes. Refused: the mark is replaced by the server's reason, and the journey is shown unchanged. Run ended without the move on disk: the mark says the run ended and the journey does not show the move made. The move is offered again once the server says no run for it is going. *(→ PRD § UX Notes, *A move was asked for*, *A move was refused*; § Success Metrics, *Never ahead of the disk*, *Moves go through their owner*)*
+- **UX-I3** — **One press, one run.** From the press until the server first reports the run, and while the server says the run is going, the move is not offered again. This holds across a restart: ka-desk keeps no record of its own, and a move the server says is still going shows as started, with how long ago its run started. *(→ PRD § UX Notes, *A move was asked for*)*
+- **UX-I4** — **Which moves ask first.** "Stop the walk" and the move that drops a change ask for confirmation in place, naming what stops. The control turns into "Stop the walk now" and "Keep it running". Every other move acts on one press. No move offers undo, because ka-desk never writes the journey and cannot take a move back (drafted; awaiting the owner, `UXD_open_issues.md` § 2.3). *(→ PRD § UX Notes, *What must feel effortless*; § Out of Scope, *It never writes inside a journey folder itself*)*
+- **UX-I5** — **Paths, not documents.** Wherever a file is concerned, such as a halt report, a change request, a run's record or a trail entry, the screen shows the file's path in a monospaced line and a control named "Copy path". After a copy, the control reads "Copied" until focus or the pointer leaves it. ka-desk never opens or shows a file's contents. *(→ PRD § Core Features, *Paths, not documents*)*
+- **UX-I6** — **Nothing typed is lost.** An answer field's text is kept for the session through a project switch, a closed field, a refusal, an answer given elsewhere and a lost server. ka-desk keeps nothing between runs but its one setting, so quitting with unsent text asks first: "Quit and lose the answer you have not sent?" *(→ PRD § Core Features, *Answering in the app*; § Data & Privacy)*
+- **UX-I7** — **Motion points at what waits.** While anything waits, the leading waiting item moves more than anything else on the screen, whatever its kind. Where it is a step of the change in flight, its stone in the scene also pulses and sends out ripples. Nothing else on the screen moves as much. *(→ PRD § UX Notes, *Motion is part of the product*)*
+- **UX-I8** — **Every change is a movement and a word.** A change of state is shown as a movement, never a silent redraw. It is also marked in words beside the item, such as "Done 2 min ago" or "New · just now". The word stays after the movement ends, until that item changes again or the owner switches project. With motion paused or reduced, the word is there and the movement is not. A clock that counts ("4 min ago") is not a change of state: it updates without moving. *(→ PRD § UX Notes, *Motion is part of the product*; § Problem Statement)*
+- **UX-I9** — **An old reading.** When the journey server cannot be reached, the screen keeps the last reading, marks every part "old" with the time it was read, withdraws every move and "Send", and keeps trying. When the server answers again, all of it returns with no reload. *(→ PRD § UX Notes, *The journey server cannot be reached*)*
+- **UX-I10** — **What the journey server does not give yet.** A part, a list or a move that needs something the journey server does not give yet keeps its place. It says, in words, that it cannot be shown yet. It never reads as empty, and the rest of the screen works without it. *(→ PRD § Gates & External Dependencies, its contingency)*
+- **UX-I11** — **Live, within 2 seconds.** A change to the journey on disk shows on the screen within 2 seconds, with no reload, at every project size the owner runs. A new reading never moves keyboard focus, never clears an answer field, and never scrolls the screen. *(→ PRD § Success Metrics, *Live*; § Core Features, *Live*)*
+- **UX-I12** — **Several things wait.** The waiting items stand in one stable order: stopped questions, then gone walks, then choices only the owner makes, then definition documents, and the oldest first within a kind. The first is open in full. Each other item is one row with its kind, its name and how long it has waited, and opens in place on activation. *(→ PRD § Core Features, *What waits on the owner*; § Success Metrics, *What waits is first*)*
+- **UX-I13** — **Acting on a waiting item.** A stopped question is answered in its answer field. A choice only the owner makes is made through the move that makes it, where the journey server offers one. A definition document shows its name, how many items wait and its open-questions file's path, and is answered in that file, outside ka-desk. *(→ PRD § Core Features, *What waits on the owner*, *Answering in the app*)*
+- **UX-I14** — **The keyboard.** When a project view opens, focus is on the leading waiting item, or on "Nothing waits on you" when nothing waits. Tab then follows the order of prominence: what waits, what runs, the station and its change, the seed, the finish line, the seeds not yet picked, the trail, then the header. Enter or Space acts. Escape closes an open layer or answer field and returns focus to the control that opened it. No single-key shortcut is used. *(→ PRD § UX Notes, *Readable for everyone who uses it*)*
+- **UX-I15** — **Removing an instance.** "Remove from the list" asks for confirmation in place, saying the folder is not touched and that a KensaiApp folder chosen for the instance is forgotten with it. *(→ PRD § Core Features, *Project switcher*)*
+- **UX-I16** — **Pausing motion.** The header's "Pause motion" control is a toggle, reachable on every screen. While on, it reads as pressed, the word "Motion paused" stands beside it, nothing moves on its own, and the scene stops turning toward the pointer. macOS's reduced-motion setting does the same, and its word reads "Motion reduced by macOS". Each launch starts with the control off (drafted; awaiting the owner, `UXD_open_issues.md` § 2.6). *(→ PRD § Core Features, *Motion that can be stopped*; § Success Metrics, *Motion can be stopped*)*
+- **UX-I17** — **The header's words when none of the three is true.** For a project with no journey, the header reads "No journey yet". For a project whose journey has never been read, it reads "Not read yet". Neither reads "Resting", because neither project is resting (drafted; awaiting the owner, `UXD_open_issues.md` § 2.4). *(→ PRD § UX Notes, *The header*, *A project with no journey*)*
+- **UX-I18** — **The window.** ka-desk opens in a window that fills the visible area of the screen it opens on, because it keeps no window size between runs. The window's title names the project and its state, such as "tracker18 — 1 waiting on you". In a smaller window the waiting part stays first and on screen; the other parts may scroll (drafted; awaiting the owner, `UXD_open_issues.md` § 2.5). *(→ PRD § Scope (In); § Data & Privacy; § Success Metrics, *What waits is first*)*
+- **UX-I19** — **The opening effect never holds the owner back.** The panels' entrance when a screen opens can be cut short by the owner's first input, and every control works while it runs. Focus is placed before it starts. *(→ PRD § UX Notes, *What must feel effortless*)*
+- **UX-I20** — **The address of KensaiApp.** Wherever the screen points to KensaiApp's repository, it shows the address in full, `https://github.com/eyalgo/kensaiapp`, as a link that opens the owner's own browser, with a control that copies it. *(→ PRD § Core Features, *Saying what is missing*)*
+- **UX-I21** — **No network.** With no network, every screen works as it does with one, in the fallback typefaces. ka-desk shows no notice, because nothing but the typefaces comes from the network. *(→ PRD § UX Notes, *No network*; § Data & Privacy)*
+
+## 8. Accessibility Requirements
+
+- **UX-A1** — Every screen meets WCAG 2.2 at Level AA, tested with every effect running. This is the instance's fence (`system/experience/visual_restrictions.md`, `wcag-2-2-aa`), and the entries below name where ka-desk most often meets it. *(→ PRD § UX Notes, *Readable for everyone who uses it*)*
+- **UX-A2** — Text holds a contrast of at least 4.5 to 1, and large text at least 3 to 1 (WCAG 2.2, 1.4.3). Controls, focus indicators and the shapes that carry a step's state hold 3 to 1 (1.4.11). Text over the scene holds these ratios against the lightest and the darkest colour the scene reaches behind it, at any moment (fence, `contrast-over-effects`). *(→ PRD § UX Notes, *Readable for everyone who uses it*)*
+- **UX-A3** — A colour never carries a meaning alone; its word is beside it (1.4.1). This covers the red of what waits, the blue of done and running, every step's state, "old", "missing" and "open". No state is shown by motion, glow or light alone, and its word stays after the effect ends (fence, `effect-not-sole-carrier`). *(→ PRD § UX Notes, *Readable for everyone who uses it*)*
+- **UX-A4** — Every move, every answer and every control can be used with the keyboard alone (2.1.1), with no keyboard trap (2.1.2). This includes the project list, the full lists and their find fields, "Copy path", adding and removing an instance, and the pause control. *(→ PRD § UX Notes, *Readable for everyone who uses it*)*
+- **UX-A5** — Keyboard focus is always visible (2.4.7). No panel, layer, scene object or turned column covers the focused control (2.4.11). The focus order follows UX-I14 (2.4.3). *(→ PRD § UX Notes, *Readable for everyone who uses it*)*
+- **UX-A6** — Every target is at least the WCAG 2.2 AA minimum of 24 by 24 CSS pixels, or spaced as 2.5.8 allows. No action needs a drag (2.5.7). *(→ PRD § UX Notes, *Readable for everyone who uses it*)*
+- **UX-A7** — The pause control stops all motion that starts on its own (2.2.2; fence, `motion-can-pause`). With it on, or with macOS's reduced-motion setting on, nothing moves on its own. A change of state then uses at most a fade, with its word beside it, and every control still works (fence, `reduced-motion-honoured`). *(→ PRD § Core Features, *Motion that can be stopped*; § Success Metrics, *Motion can be stopped*)*
+- **UX-A8** — Nothing flashes more than three times in any second (2.3.1; fence, `flashing-under-threshold`). This includes the ripples and the pulse of the stone that waits. *(→ PRD § UX Notes, *Motion is part of the product*)*
+- **UX-A9** — Status changes are announced to assistive technology without moving focus (4.1.3). Announced: a new waiting item, a move's outcome (started, done, refused, run ended), an answer's outcome, losing and regaining the journey server, and a copied path. Not announced: a running step's progress, which would speak every few minutes, and the counting clocks. *(→ PRD § Goals, "What waits on the owner is never missed")*
+- **UX-A10** — Every control has a name in text that holds its visible label, and states its role and its state, such as the pause control's pressed state (2.5.3, 4.1.2). The answer field has a visible label (3.3.2). An error names, in text, what it concerns and how to fix it where that is known (3.3.1, 3.3.3). The window's title names the project and its state (2.4.2). Every heading says what its part holds (2.4.6). *(→ PRD § UX Notes, *Readable for everyone who uses it*)*
+- **UX-A11** — Text can be enlarged to 200% with nothing lost (1.4.4). In a narrow window, or at high zoom, the parts stack into one column in the order of prominence, with no scrolling in two directions (1.4.10). The turned columns flatten, and the scene may shrink or move behind, because nothing lives only there. *(→ PRD § UX Notes, *Readable for everyone who uses it*; § Success Metrics, *What waits is first*)*
+- **UX-A12** — The scene is hidden from assistive technology, and it is not focusable. Everything it shows is also said in the parts. *(→ PRD § UX Notes, *Readable for everyone who uses it*)*
+- **UX-A13** — No effect covers, blurs or moves a control or a line of text out of reach once a transition ends, including the scene's turn toward the pointer (fence, `effects-never-hide`). No control waits for an effect to finish (fence, `effects-never-block`). *(→ PRD § UX Notes, *Motion is part of the product*)*
+
+## 9. Design-System Direction
+
+- **Direction:** a custom aesthetic family, built from its own primitives: the approved look's flat
+  printed-poster landscape. A shape has one colour, a dark outline and a hard shadow, with no soft
+  glow, no blur and no colour fade. Each colour has one job, and depth carries order. No established
+  design system or third-party component kit is taken. The approved look is the bar the owner
+  judges the app against, and no such system draws it (PRD § UX Notes, *The look is the approved
+  look*; § Success Metrics, *Shows the design*). The approved look's own tokens
+  (`material/tokens.css`, `material/tokens.json`) are the evidence the design language starts from.
+- **Constraints the design language must satisfy:**
+  - It records the approved look, and it does not depart from it without the owner's word. A
+    departure the owner accepts reaches the PRD's § UX Notes first (PRD § UX Notes, *The look is the
+    approved look*).
+  - One theme only, the approved look's. ka-desk has no dark theme in this version, and does not
+    follow macOS's dark appearance.
+  - The colour that marks what waits on the owner marks nothing else, and it is the only colour with
+    the most prominent motion (UX-I7).
+  - Every colour that carries a meaning has a word beside it, and every pairing of text and ground
+    clears UX-A2, including text over the scene at its lightest and darkest.
+  - Every motion in the scene and the panels can be stopped by one switch (UX-A7). Every motion
+    names, in DESIGN, what it does and what the owner still sees while it runs.
+  - The two typefaces come from a web font service, with fallback faces on the Mac. The fallback
+    faces keep every screen usable and every line of text within its place (UX-I21).
+  - Targets meet UX-A6. The approved look asks for slightly rounded corners on panels and buttons
+    (the brief § *The app is built to move and to have depth*, the owner's words).
+  - The words the screen shows are the plain words of the PRD; the design language sets no wording.
+- **Design language:** `products/ka-desk/docs/DESIGN.md` (authored by `product-design` off this
+  direction; may trail the SDD).
+
+## 10. Out of Scope
+
+**The terminus.** This UXD is scoped against the project's finish line,
+`system/projects/ka-desk/finish_line.md`: ka-desk is done when every bar in the PRD's § Success
+Metrics passes, with the PRD read as it stands. The finish line places nothing the PRD holds outside
+done, so no flow or screen here is recorded rather than designed on its account. A part of the bigger
+app that the PRD does not hold yet is outside done, and this UXD designs none of it.
+
+This UXD does not design:
+
+- **Anything the PRD's § Out of Scope excludes.** That is a visual editor for the steps, reading a
+  document inside ka-desk, and accounts or a database. It is creating instances or projects, a view
+  of a whole instance, and a door for bringing in an existing app. It is more than one user, and
+  use away from the owner's Mac. It is updating itself, installing KensaiApp or its tools, and
+  Windows and Linux.
+- **Notifications outside the window**, including a badge on the Dock icon. KensaiApp already tells
+  the owner when a launched run stops (PRD § Out of Scope).
+- **Answering a definition document's open questions inside ka-desk.** ka-desk shows the document,
+  its count and its path (UX-I13).
+- **A page that explains the journey model.** The PRD allows such a page to give the journey's
+  Japanese names, but no feature asks for one (PRD § Core Features, *Plain words*).
+- **A dark theme, and themes of any kind.** The approved look has one theme.
+- **Remembering the window's size, its place, or whether motion was paused.** ka-desk keeps one
+  setting and nothing else (PRD § Data & Privacy).
+- **A way to clear a started move's mark by hand.** A move whose run ended is offered again once the
+  server says no run for it is going (UX-I2).
+- **The steps outside ka-desk's window:** downloading the installer, and passing macOS's warning on
+  first open. Their words are the product's setup instructions, not this screen's.
+- **Any wording standard.** The words this document shows are the words each state needs. The
+  standard they are written to is `CONTENT.md`'s, which the Content Manager writes.
+
+---
+
+## 11. Traceability
+
+| UXD entry | PRD source |
+|---|---|
+| UX-U1 | § Target Users; § Problem Statement; § Scope (In) |
+| UX-U2 | § Target Users; § Key Use Cases, 5; § Goals |
+| UX-U3 | § Key Use Cases, 6; § UX Notes, *The path end to end* |
+| UX-U4 | § UX Notes, *Readable for everyone who uses it*; § Core Features, *Motion that can be stopped* |
+| UX-F1 | § Key Use Cases, 1; § Core Features, *What waits on the owner*, *Answering in the app* |
+| UX-F2 | § Key Use Cases, 2; § Core Features, *The project view* |
+| UX-F3 | § Key Use Cases, 3; § Core Features, *The project view* |
+| UX-F4 | § Key Use Cases, 4; § UX Notes, *A move was asked for*, *A move was refused*, *Resting, no seed picked* |
+| UX-F5 | § Key Use Cases, 5; § Core Features, *Project switcher* |
+| UX-F6 | § Key Use Cases, 6; § Core Features, *Finding KensaiApp*, *Saying what is missing*; § UX Notes, *First use*, *An instance's KensaiApp cannot be found*, *The path end to end* |
+| UX-F7 | § Success Metrics, *Readable at both sizes*; § Core Features, *The project view* |
+| UX-F8 | § UX Notes, *A walk reads as running but its run is dead*; § Core Features, *What waits on the owner* |
+| UX-F9 | § UX Notes, *The journey server cannot be reached* |
+| UX-S1 | § Core Features, *The project view*; § UX Notes, *A project with no journey*, *The journey server cannot be reached* |
+| UX-S2 | § UX Notes, *The header* |
+| UX-S3, UX-S3a | § Core Features, *What waits on the owner*, *Answering in the app*; § UX Notes, *Something waits* |
+| UX-S4 | § Core Features, *The project view*; § UX Notes, *A walk runs and nothing waits*, *Resting, no seed picked* |
+| UX-S5 | § Key Use Cases, 3; § UX Notes, *Resting, no seed picked* |
+| UX-S6 | § Core Features, *The project view*; § Success Metrics, *Readable at both sizes* |
+| UX-S7 | § Core Features, *The project view*; § Success Metrics, *Readable at both sizes* |
+| UX-S8 | § Success Metrics, *Readable at both sizes* |
+| UX-S9 | § Core Features, *Project switcher*; § UX Notes, *An instance or project is gone* |
+| UX-S10 | § UX Notes, *First use*; § Core Features, *Project switcher* |
+| UX-S11 | § UX Notes, *An instance's KensaiApp cannot be found*; § Core Features, *Finding KensaiApp* |
+| UX-S12 | § UX Notes, *Something KensaiApp needs is missing*; § Core Features, *Saying what is missing*; § Success Metrics, *Says what is missing* |
+| UX-S13 | § Data & Privacy; § Core Features, *Paths, not documents* |
+| UX-S14 | § UX Notes, *The look is the approved look*; § Goals, "It shows what Claude design can do" |
+| UX-I1 | § Core Features, *Every journey move from the screen*, *Which role ran it* |
+| UX-I2 | § UX Notes, *A move was asked for*, *A move was refused*; § Success Metrics, *Never ahead of the disk*, *Moves go through their owner* |
+| UX-I3 | § UX Notes, *A move was asked for*; § Gates & External Dependencies |
+| UX-I4 | § UX Notes, *What must feel effortless*; § Out of Scope, *It never writes inside a journey folder itself* |
+| UX-I5 | § Core Features, *Paths, not documents*; § Out of Scope, *Not a document reader* |
+| UX-I6 | § Core Features, *Answering in the app*; § Data & Privacy |
+| UX-I7 | § UX Notes, *Motion is part of the product* |
+| UX-I8 | § UX Notes, *Motion is part of the product*; § Problem Statement |
+| UX-I9 | § UX Notes, *The journey server cannot be reached* |
+| UX-I10 | § Gates & External Dependencies |
+| UX-I11 | § Success Metrics, *Live*; § Core Features, *Live* |
+| UX-I12 | § Core Features, *What waits on the owner*; § Success Metrics, *What waits is first* |
+| UX-I13 | § Core Features, *What waits on the owner*, *Answering in the app* |
+| UX-I14 | § UX Notes, *Readable for everyone who uses it* |
+| UX-I15 | § Core Features, *Project switcher* |
+| UX-I16 | § Core Features, *Motion that can be stopped*; § Success Metrics, *Motion can be stopped* |
+| UX-I17 | § UX Notes, *The header*, *A project with no journey* |
+| UX-I18 | § Scope (In); § Data & Privacy; § Success Metrics, *What waits is first* |
+| UX-I19 | § UX Notes, *What must feel effortless* |
+| UX-I20 | § Core Features, *Saying what is missing*; § UX Notes, *First use* |
+| UX-I21 | § UX Notes, *No network*; § Data & Privacy; § Dependencies / Integrations |
+| UX-A1 to UX-A6, UX-A10 to UX-A12 | § UX Notes, *Readable for everyone who uses it* |
+| UX-A7 | § Core Features, *Motion that can be stopped*; § Success Metrics, *Motion can be stopped* |
+| UX-A8, UX-A13 | § UX Notes, *Motion is part of the product* |
+| UX-A9 | § Goals, "What waits on the owner is never missed" |
+
+**The PRD's enumerable sections, walked unit by unit.**
+
+- **Key Use Cases 1 to 6:** UX-F1 to UX-F6.
+- **Goals:** runs projects from ka-desk, UX-F4 and UX-F5. What waits is never missed, UX-S3 and
+  UX-I7. Truth about the disk, live, UX-I11 and UX-I2. Every move by its owner, named, UX-I1. Every
+  project size, UX-F7. Shows what Claude design can do, § 2 and § 9.
+- **Success Metrics:** *Used instead of the panel and terminal* is the owner's own record over four
+  weeks; the experience serves it through UX-F4 and UX-F5, and no screen measures it. *Live*,
+  UX-I11. *Installed and opened as an app*, UX-F6, steps 1 and 2. *Finds KensaiApp by itself*,
+  UX-F6, step 5. *Says what is missing*, UX-S12. *What waits is first*, UX-S3 and UX-I14. *Moves go
+  through their owner*, UX-I1 and UX-I2. *Never ahead of the disk*, UX-I2. *Readable at both
+  sizes*, UX-F7. *Motion can be stopped*, UX-I16 and UX-A7. *Shows the design* is the owner's
+  sign-off against the approved look; § 9 carries it to the design language.
+- **Core Features:** the project view, UX-S1 to UX-S7. What waits, UX-S3 and UX-I12. Answering in the
+  app, UX-S3a. Every move, UX-I1. Which role ran it, UX-I2. Live, UX-I11. Project switcher, UX-S9.
+  Finding KensaiApp, UX-F6 and UX-S11. Saying what is missing, UX-S12. Paths, not documents, UX-I5.
+  Plain words, § 10 and RN-16. Motion that can be stopped, UX-I16.
+- **UX Notes:** the approved look, § 1, § 2 and § 9. Motion, UX-I7, UX-I8 and UX-A7. The header,
+  UX-S2. The path end to end, UX-F6. The states the owner lands in: something waits, UX-S3. A walk
+  runs, UX-S4. Resting, UX-S4 and UX-S5. A move asked for or refused, UX-I2. Server unreachable,
+  UX-F9. A walk gone, UX-F8. No journey, UX-S1. First use, UX-S10. Something missing, UX-S12. Core
+  not found, UX-S11. An instance or project gone, UX-S9. No network, UX-I21. What must feel
+  effortless, UX-F1 and UX-F4. Readable for everyone, § 8. Language, RN-16.
+- **Target Users:** UX-U1 to UX-U4.
+- **Scope (In):** the project view, UX-S1. Every move, UX-I1. Switching, UX-F5. A window of its own,
+  UX-I18. macOS from an installer, UX-F6. Finding KensaiApp and saying what is missing, UX-F6 and
+  UX-S12.
+
+---
+
+## UXD Review Notes
+
+- **RN-1:** *(added)* The four dials in § 2 are readings of the approved look, not values this run
+  chose — *because* the PRD makes the approved look the bar of the experience and lets no document
+  below it depart without the owner's word. Each reading names the part of the look it is read from.
+  *(re: § 2; PRD source: § UX Notes, *The look is the approved look*)*
+- **RN-2:** *(added)* The approved look's "Read the halt report", "Open the change request" and
+  "Follow the run" become a path with "Copy path" (UX-I5), and "Open the trail" opens a list of
+  names inside ka-desk (UX-F7) — *because* the PRD says ka-desk shows a file's path
+  and is not a document reader. The owner confirmed this reading of those four controls on the FDR
+  (`products/ka-desk/docs/trail/fdr/cycle-1.md` § 2.7). So this departs from the approved look on the
+  owner's word, and the PRD's rule is unchanged. *(re: UX-I5, UX-F7, UX-S7; PRD source: § Core
+  Features, *Paths, not documents*)*
+- **RN-3:** *(added)* Every change of state carries its word whether motion runs or not (UX-I8,
+  UX-A3) — *because* the instance's fence requires the word to stay once an effect ends
+  (`system/experience/visual_restrictions.md` and `system/experience/voice_restrictions.md`,
+  `effect-not-sole-carrier`). The PRD asks for the word only while motion is stopped, and the fence
+  tightens that. The word stays until the item changes again, with no timer, because the owner may
+  not be looking when it lands. *(re: UX-I8; PRD source: § UX Notes, *Motion is part of the
+  product*; § Problem Statement)*
+- **RN-4:** *(added)* The missing-tools screen replaces the whole body, ahead of every other screen
+  (§ 4) — *because* the tools are the Mac's, not one instance's, and no move or answer can be made
+  while one is missing. It also keeps "what waits is first" true, since no project is open on that
+  screen. It checks again on "Check again" and when the window comes to the front, which is the
+  recovery the PRD leaves unstated. *(re: § 4, UX-S12, UX-F6; PRD source: § UX Notes, *Something
+  KensaiApp needs is missing*)*
+- **RN-5:** *(added)* A chosen folder that is not an instance is not added to the list (UX-F6) —
+  *because* the PRD keeps an already listed instance marked "Missing" when its folder stops being an
+  instance, but says nothing about a folder that never was one. Adding it only to mark it missing
+  would put a dead entry on the list at once. *(re: UX-F6, UX-S10; PRD source: § Core Features,
+  *Project switcher*)*
+- **RN-6:** *(added)* A started move whose run ends without the move on disk says so in words before
+  the move is offered again (UX-I2) — *because* the mark leaving with no word would be a silent
+  change, which the PRD rules out. The words state only what the server and the disk say, so the
+  screen is never ahead of the disk. *(re: UX-I2; PRD source: § UX Notes, *A move was asked for*,
+  *Motion is part of the product*)*
+- **RN-7:** *(added)* Quitting with an unsent answer asks first (UX-I6) — *because* the PRD promises
+  that nothing typed is lost, and also keeps nothing between runs but one setting. A question before
+  quitting is the only way both hold. *(re: UX-I6; PRD source: § Core Features, *Answering in the
+  app*; § Data & Privacy)*
+- **RN-8:** *(added)* The order of several waiting items in UX-I12 is the owner's ruling on the FDR:
+  stopped questions, gone walks, choices, then documents, oldest first within a kind
+  (`products/ka-desk/docs/trail/fdr/cycle-1.md` § 2.2; `products/ka-desk/docs/trail/fdr/cycle-2.md` § 2.1). The first item
+  open in full and the rest as rows are this document's — *because* the PRD puts what waits first
+  "with no scrolling and no click", which needs one item to lead. *(re: UX-I12, UX-S3; PRD source:
+  § Success Metrics, *What waits is first*)*
+- **RN-9:** *(added)* A waiting choice is made through its move, and a waiting definition document is
+  answered in its file (UX-I13) — *because* the PRD names both as waiting but gives an answer field
+  only to a stopped question. The owner confirmed this on the FDR, "Focus on the journey; additions
+  come later" (`products/ka-desk/docs/trail/fdr/cycle-1.md` § 2.5). *(re: UX-I13; PRD source:
+  § Core Features, *What waits on the owner*)*
+- **RN-10:** *(added)* Short form for the two long lists means "as many rows as fit, then a control
+  naming the total", with a find field in the full list (UX-F7) — *because* the PRD's bar is that
+  every entry "can be found by name", and at 28 seeds and 79 stations a list read by eye is not
+  found by name. How many rows fit is the design language's. *(re: UX-F7, UX-S6, UX-S8; PRD source:
+  § Success Metrics, *Readable at both sizes*)*
+- **RN-11:** *(added)* Lists keep the order the journey server gives (UX-F7, UX-S6) — *because*
+  ka-desk holds no second copy of the journey's rules, and an order of its own would be one. *(re:
+  UX-F7, UX-S6; PRD source: § Core Features, *Every journey move from the screen*)*
+- **RN-12:** *(added)* Focus starts on the leading waiting item, or on "Nothing waits on you", and the
+  header comes last in the Tab order (UX-I14) — *because* the PRD makes the keyboard's first stop
+  what waits and its order the screen's order. *(re: UX-I14, UX-A5; PRD source: § UX Notes,
+  *Readable for everyone who uses it*)*
+- **RN-13:** *(added)* The accessibility bar is WCAG 2.2 Level AA, wider than the PRD's contrast and
+  keyboard lines (§ 8) — *because* the instance's fence sets that standard for every product, and a
+  product may not relax it (`system/experience/visual_restrictions.md`, `wcag-2-2-aa` and the four
+  entries after it). UX-A9's announcements and UX-A11's reflow come from criteria 4.1.3 and 1.4.10
+  of that standard. *(re: § 8; PRD source: § UX Notes, *Readable for everyone who uses it*)*
+- **RN-14:** *(added)* New readings never move focus, clear an answer field or scroll the screen
+  (UX-I11) — *because* the screen changes every few seconds while a walk runs, and an owner typing an
+  answer or moving by keyboard would otherwise lose their place. *(re: UX-I11; PRD source: § UX
+  Notes, *What must feel effortless*)*
+- **RN-15:** *(added)* Removing an instance asks first, and no move or removal offers undo (UX-I4,
+  UX-I15) — *because* ka-desk cannot take back a move it never wrote, and removing an instance
+  forgets a KensaiApp folder the owner chose for it. A confirmation in place costs one press and
+  needs no timer. *(re: UX-I4, UX-I15; PRD source: § Core Features, *Project switcher*; § Out of
+  Scope)*
+- **RN-16:** *(added)* The words this document shows on screens follow the PRD's six plain words and
+  never the journey model's Japanese names; English only — *because* the PRD's *Plain words* and
+  *Language* say so. The approved look's scene label "5 seeds waiting" is kept as drawn for now; see
+  the Open Questions below. *(re: § 5, § 6; PRD source: § Core Features, *Plain words*; § UX Notes,
+  *Language*)*
+- **RN-17:** *(added)* The header's instance name is a control of its own, which opens the project
+  list at that instance — *because* the PRD names a whole-instance view as a later part, and a header
+  that already treats the instance as a place leaves room for it without a redesign. *(re: § 4,
+  UX-F5; PRD source: § Out of Scope, its opening paragraph)*
+- **RN-18:** *(added)* A copied path, a link to KensaiApp's repository and the window's title are
+  this document's (UX-I5, UX-I20, UX-I18) — *because* the PRD's copy-the-path rule needs feedback
+  the owner can see, its repository pointer needs an address the owner can read and copy, and the
+  fence's criterion 2.4.2 needs a title that names the screen. *(re: UX-I5, UX-I18, UX-I20; PRD
+  source: § Core Features, *Paths, not documents*, *Saying what is missing*)*
+
+---
+
+## Open Questions
+
+- [OPEN: The approved look labels the rings in the scene "5 seeds waiting", while "waiting" on the
+  rest of the surface means waiting on the owner. One word for two things is a question for the
+  verbal language. `CONTENT.md` settles it when the Content Manager writes it.]
+- [OPEN: Which file "Follow the run" points at depends on whether the journey server gives the path
+  of a run's record. The SDD settles it against the server; until then the control is not shown.]
+- [OPEN: A move pressed whose run dies before the journey server ever reports it would stay unoffered
+  until ka-desk restarts. The SRS records the same question for the SDD (SRS § Open Questions). The
+  experience UX-I3 asks for holds once the SDD closes that window.]

@@ -1,0 +1,116 @@
+# UXD open issues — ka-desk
+
+> Companion to `UXD.md`. The CDO authored the UXD non-interactively; this file holds
+> what it could not settle from the inputs (the PRD, the project's finish line and its doctrine, the
+> SRS when present, and any context the owner handed over) — and, when a design run has produced
+> output for this product, the pointer to it. **Answer inline** — fill each **Answer** / **Confirm-or-override**
+> slot — **commit this file**, then re-run `product-uxd`. It folds your answers into the UXD
+> and drops the resolved items. When nothing is left open, `product-uxd` **deletes this file**:
+> no file = the UXD is done.
+>
+> **Commit before re-running.** The run that finishes a round removes this file, and git
+> refuses to remove a file with uncommitted edits in it — so an uncommitted answer stops
+> that run before it can commit anything, and the round's work is left on the floor.
+>
+> Your answers are never thrown away. Each time the CDO folds them in, it first copies this
+> file whole to `docs/trail/uxd/` — so what you decided, and why, stays readable and citable
+> for good.
+>
+> **A third source of items, and it is not the CDO.** § 3 holds what a seat downstream of the UXD
+> found missing while working from documents the UXD fed. It is answered here and folded by the same
+> run, but it was never this run's question.
+
+---
+
+## 1. Open issues — experience questions with no answer yet
+
+None. Every call the PRD left open has a drafted answer in § 2.
+
+## 2. Choices to confirm — the CDO drafted a best-effort answer; confirm or override
+
+### 2.1 On a resting project, "Nothing waits on you" keeps the first place, and the next move comes second
+- **Drafted into the UXD:** when nothing waits and nothing runs, the first part reads "Nothing waits
+  on you". The second part reads "Nothing is running" and offers the next move, such as "Ask the PM
+  to pick", with one line on what it does (UX-S4, UX-F4 step 1).
+- **Rationale:** the PRD says a part with nothing in it keeps its place and says so, as "Nothing
+  waits on you" does (PRD § Core Features, *The project view*). The approved look's resting screen
+  does something else: it drops the waiting part and puts a "Next move" panel first. The PRD lets
+  this document leave the approved look only on your word (PRD § UX Notes, *The look is the approved
+  look*). So I followed the PRD's rule and ask you. One more ground: the first keyboard stop is what
+  waits on you, so a waiting part that is always there keeps that stop in one place.
+- **If overridden:** on a resting project the first place shows the next move, and "Nothing waits on
+  you" is not shown. UX-S3's empty state, UX-S4's empty state, UX-F4 step 1 and UX-I14's first focus
+  change. The PRD's rule that an empty part keeps its place then needs an exception for this state,
+  written into the PRD's § UX Notes first.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+### 2.2 Starting and stopping the walk read as your own moves, not as asking a role
+- **Drafted into the UXD:** the walk's controls read "Start the walk" and "Stop the walk", as the
+  approved look shows. After a press the screen says "You started the walk" or "You stopped the walk".
+  While the walk runs, the second part names the role of each step as it runs (UX-I1).
+- **Rationale:** the PRD phrases every move as asking the role that owns it, "Ask the PM to pick"
+  (PRD § Core Features, *Every journey move from the screen*). But the walk is one of your own
+  launchers, which the journey server starts for you, and no single role owns it. A walk carries many
+  roles, one per step. The approved look already writes "Stop the walk" in your voice. "Ask the PM to
+  stop the walk" would name a role that does not stop it.
+- **If overridden:** if the walk should be phrased as asking someone, say whom, such as "Ask
+  KensaiApp to start the walk". UX-I1, UX-I4's "Stop the walk" wording, UX-S4's success state and
+  UX-F4 change. The PRD's rule stays as written.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+### 2.3 Only stopping the walk and dropping a change ask for confirmation; every other move is one press
+- **Drafted into the UXD:** "Stop the walk" and the move that drops a change ask in place first,
+  naming what stops: "Stop the walk now" or "Keep it running". Every other move acts on one press. No
+  move offers undo (UX-I4).
+- **Rationale:** the PRD wants acting to feel effortless (PRD § UX Notes, *What must feel
+  effortless*), so a question before every move would cost you a press each time for nothing. These
+  two moves end work that is already running, and ka-desk cannot take any move back, because it never
+  writes the journey. Which moves ask first is a call about how the product feels, which the PRD does
+  not make, so it is yours.
+- **If overridden:** name the moves that should ask, or say "none" or "all". Only UX-I4, UX-F4's
+  decision points and RN-15 change.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+### 2.4 The header says "No journey yet" or "Not read yet" when none of its three states is true
+- **Drafted into the UXD:** for a project with no journey, the header reads "No journey yet". For a
+  project whose journey has never been read, because the journey server has not answered since it
+  opened, it reads "Not read yet" (UX-I17, UX-S2).
+- **Rationale:** the PRD gives the header three states, "1 waiting on you", "Walk running" and
+  "Resting" (PRD § UX Notes, *The header*). A project with no journey is not resting, and the PRD has
+  the screen say it has no journey yet rather than show an empty one (§ UX Notes, *A project with no
+  journey*). A project never read has no state the screen can know. "Resting" would be untrue in
+  both. The SRS's FR-32 has the header read "Resting" whenever nothing waits and no walk runs, so
+  this collides with it. If you confirm, the SRS's seat brings FR-32 in line.
+- **If overridden:** the header reads "Resting" in both cases, as the SRS says. Only UX-I17 and
+  UX-S2 change.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+### 2.5 ka-desk opens filling the screen, and "no scrolling" is read on that window
+- **Drafted into the UXD:** ka-desk opens in a window that fills the visible area of the screen it
+  opens on, each time. The PRD's bars "with no scrolling" are read on that window. In a smaller
+  window the waiting part stays first and on screen, and the other parts may scroll (UX-I18).
+- **Rationale:** two PRD bars depend on how big the window is: what waits shows "with no scrolling
+  and no click", and the first three parts are never pushed off the screen (PRD § Success Metrics,
+  *What waits is first*; § Core Features, *The project view*). The PRD names no window size. ka-desk
+  cannot remember the size you left it at, because it keeps one setting and nothing else (PRD § Data
+  & Privacy). A full window on each launch gives the bars one size to be read on.
+- **If overridden:** name the window to measure on, such as a fixed size, or a size kept between runs.
+  Keeping a size between runs adds to what ka-desk stores, so the PRD's § Data & Privacy changes
+  first. UX-I18, UX-A11 and § 10's line on what is not remembered change.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+### 2.6 Pausing motion lasts until ka-desk closes; each launch starts with motion on
+- **Drafted into the UXD:** the "Pause motion" control starts off each time ka-desk opens. To keep
+  motion off for good, you turn on macOS's reduced-motion setting, which ka-desk always honours
+  (UX-I16).
+- **Rationale:** the PRD lets ka-desk keep the list of instances and the project last open, and
+  nothing else (PRD § Data & Privacy). Remembering the pause would be a third thing. macOS's own
+  setting already gives a lasting way to stop motion (PRD § Core Features, *Motion that can be
+  stopped*).
+- **If overridden:** if the pause should last between launches, ka-desk keeps it in its setting.
+  The PRD's § Data & Privacy changes first, then UX-I16 and § 10.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+## 3. Raised from downstream — an item from a seat that did not write the UXD
+
+None.
