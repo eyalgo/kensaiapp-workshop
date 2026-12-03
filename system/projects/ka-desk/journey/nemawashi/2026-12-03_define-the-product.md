@@ -64,7 +64,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
   in either order or at the same time; the design run comes last because it reads what the other
   three produced. The definition chain ticks this station when the UXD's, the design language's and the verbal language's lines are ticked.
 
-  - [ ] 4↳. **product-uxd** — author the UXD from the settled PRD: users and their contexts, the
+  - [x] 4↳. **product-uxd** — author the UXD from the settled PRD: users and their contexts, the
     information architecture, the key flows, the screen inventory with its states, the interaction
     patterns, and the accessibility bar. Lands at `<product>/docs/UXD.md` (CDO). Run it through
     `<CORE>/launchers/skill/launcher.sh product-uxd ka-desk`.
