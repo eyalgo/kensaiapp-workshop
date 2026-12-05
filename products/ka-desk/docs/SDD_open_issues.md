@@ -1,6 +1,6 @@
 # SDD open issues — ka-desk
 
-Companion to `SDD.md` version 1. Answer inline in each **Confirm or override** or **Keep or re-cut** slot, commit this file, then re-run `product-sdd`. The run preserves the answered file in `docs/trail/sdd/` before folding it. Its removal is the done signal.
+Companion to `SDD.md` version 2. Answer inline in the **Keep or re-cut** slot, commit this file, then re-run `product-sdd`. The run preserves the answered file in `docs/trail/sdd/` before folding it. Its removal is the done signal.
 
 The CTO raised these items; the **Seat** field names whose call each is. The current upstream requirements remain binding while these draft decisions await an answer.
 
@@ -10,14 +10,7 @@ None.
 
 ## 2. Choices to confirm — a best-effort answer was drafted; confirm or override
 
-### 2.1 Explain an action whose acceptance is still unknown
-
-- **Raised by:** CTO
-- **Seat:** cdo
-- **Drafted into the SDD:** § 3 and RN-7 keep a submitted action unavailable when its reply is lost and the server cannot yet reconcile it. The screen explains that its result is not yet known, without calling it started, done or refused. It offers no retry that could start duplicate work.
-- **Rationale:** SRS FR-44–FR-48 separate acknowledgment, observation and refusal; UXD UX-I2–UX-I3 leave the request-observation gap open. A connection can recover before that specific action has a trustworthy outcome. The draft makes the remaining uncertainty visible without weakening the duplicate guard.
-- **If overridden:** The unresolved-request experience in § 3, the observable bar for `make-journey-moves`, and RN-7 change. The server reconciliation requirement and no-duplicate rule stay binding; this is a call about what the owner sees, not permission to retry blindly.
-- **Confirm or override:** confirm (stand-in answer, not the owner's)
+None.
 
 ## 3. Cut calls to confirm — where the slicing could reasonably have gone another way
 
