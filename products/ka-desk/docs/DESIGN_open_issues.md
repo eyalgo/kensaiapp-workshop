@@ -7,31 +7,26 @@
 
 ## 1. Open issues
 
-### 1.1 Should the water strokes keep the reference's soft edge or the written no-fade rule?
-- **Why it matters:** DESIGN § Elevation & Depth uses a hard-clipped water-stroke field. The
-  approved reference uses a radial opacity mask, but UXD § 9 and the material's rule 3 say no
-  colour fade. Both belong to the approved input, so choosing the intended edge needs your word.
-- **What was searched:** the material README's six rules; `tokens.css` and `tokens.json`;
-  `reference/project-view-waiting.html:30` and the matching water styles in the running/resting
-  references, under `docs/proposals/2026-11-19_kensaiapp-management-app/material/`; UXD § 9.
-  The mask softens opacity across the stroke field; no answer trail supplies an exception.
-- **Answer:** Keep the reference, including the water strokes' soft edges. (owner's answer)
+### 1.2 The required format check needs an authorized execution
+- **Why it matters:** DESIGN version 4 folds both owner answers, preserved whole in
+  `products/ka-desk/docs/trail/design/cycle-3.md:L10-L34`. Its format check has not produced
+  error, warning or info counts, so the design language remains Draft.
+- **What was searched:** The prescribed command,
+  `npx @google/design.md@0.4.0 lint products/ka-desk/docs/DESIGN.md`, exited 1 with
+  `ENOTFOUND registry.npmjs.org`. An offline invocation of the same pinned linter exited
+  1 with `ENOTCACHED`. The installed package manifest names version 0.4.0, but that did
+  not supply npm's missing registry response. Automatic approval review rejected an
+  elevated invocation before it executed, stating that it retried a failed command and
+  would execute a package fetched from public npm. No lint summary was produced.
+- **What resolves it:** Explicit authorization to run the pinned command with registry
+  access, or its actual JSON lint result supplied from an authorized run. A re-run must
+  meet the product-design machine gate before removing this item; approval alone is not
+  evidence that validation passed. The two visual answers need no further decision.
+- **Answer:** <the owner fills this in>
 
 ## 2. Choices to confirm
 
-### 2.3 Let waiting reduce other motion, and move its flag while its question stays still
-- **Drafted into DESIGN.md:** a leading waiting panel's top-edge flag rises 4px over 1.8s;
-  while any item waits, the running hop becomes 8px and ambient travel one quarter of its
-  normal amplitude. Periods stay as approved. Pause/reduced motion replaces these with
-  static states.
-- **Grounds:** UX-I7 makes waiting the most prominent moving item, including choices,
-  documents and gone walks with no corresponding stone. The reference's normal running hop
-  is 36px. This is a proposed change to its unqualified amplitudes, explicitly recorded in
-  RN-6 and Traceability. The question and entered text stay still so attention does not cost
-  reading. This is the aesthetic risk that needs your eye. Overriding moves flag geometry
-  and conditional amplitudes together; it does not re-choose the approved palette, scene,
-  period table, confirmed live-change mark or the requirement that waiting leads.
-- **Confirm or override:** confirm — the other animations should quiet down, but not completely stop. (owner's answer)
+None.
 
 ## 3. Raised from downstream — an item from a seat that did not write the design language
 

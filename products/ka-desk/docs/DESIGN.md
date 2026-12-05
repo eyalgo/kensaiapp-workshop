@@ -242,8 +242,8 @@ components:
 
 **Status:** Draft
 **Owner:** CDO
-**Version:** 3 — folds the stand-in's live-state-change confirmation independently of the waiting-attention choice.
-**Inputs read:** DESIGN Draft (version 2), baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-2.md` · `trail/design/cycle-1.md`, `self_answer-1.md` and `self_answer-2.md` no Status line · UXD Settled (version 4) · PRD Settled (version 7) · finish line no Status line · project card no Status line · project doctrine no Status line · visual direction Settled (version 2) · visual restrictions Settled (version 2) · proposal brief Proposed · proposal material README, tokens and reference screens no Status line · UXD answer trail no Status line · SRS Settled (version 4), collision check only · FDR Draft (version 11), collision check only · FDR companion and decisions no Status line, collision check only · NFDR Settled (version 2), collision check only · architecture decisions no Status line and ADRs Accepted, collision check only
+**Version:** 4 — keeps the reference's soft water edges and confirms quieter continuing motion while something waits, folding the owner's two answers.
+**Inputs read:** DESIGN Draft (version 3), baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-3.md` · `trail/design/cycle-1.md`, `cycle-2.md` and `self_answer-1.md` to `self_answer-4.md` no Status line · UXD Settled (version 4) · PRD Settled (version 8) and `trail/prd/cycle-8.md` no Status line · finish line no Status line · project card no Status line · project doctrine no Status line · visual direction Settled (version 2) · visual restrictions Settled (version 2) · proposal brief Proposed · proposal material README, tokens and reference screens no Status line · UXD answer trail no Status line · SRS Settled (version 4), relevant sections read for collisions only · FDR Settled (version 13) and decisions no Status line, relevant sections read for collisions only · SDD Draft (version 2) and answered companion no Status line, relevant sections read for collisions only · CONTENT Settled (version 2), relevant sections read for collisions only · NFDR Settled (version 2), relevant sections read for collisions only · architecture decisions no Status line and ADRs Accepted, relevant sections read for collisions only
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -382,6 +382,7 @@ the values observed in the reference, not additional nested whitespace (RN-1).
 | Scene perspective | 1100px, origin at horizontal centre and horizon | Approved `tokens.css:39–40`; waiting reference line 27. |
 | Horizon | 30% down the scene | Approved `tokens.css:40`. |
 | Water plane | Tilt 64 degrees away; upright objects counter-rotate by the same angle | Approved `tokens.css:41`; waiting reference lines 29 and 36. |
+| Water-stroke edge | Radial opacity mask: ellipse 52% by 90%, centred at 50% 62%; fully opaque through 30%, fading to transparent at 78% | Waiting, running and resting references, line 30; owner's answer, `trail/design/cycle-3.md:L10-L18`. |
 | Pointer turn | Maximum 7 degrees on either axis; 300ms ease-out following | Approved `tokens.css:42`; waiting reference line 28 supplies duration. |
 | Panel columns | Turn 5 degrees inward, at 1400px perspective, anchored to their outer edges | Approved `tokens.css:43`; waiting reference lines 176 and 201. |
 | Scene outline | 2px labels, 3px gate/ball/seed details, all ink | Waiting reference lines 37–46. |
@@ -394,11 +395,13 @@ and is hidden from assistive technology (UX-A12, UX-A13). A layer uses the same 
 a panel, with no glass or blurred backdrop. Nested sections use an ink rule and spacing,
 not another shadow (RN-4).
 
-No soft shadows, glow or blur; no blended colour ramp on a shape (UXD § 9). Hard-edged rays
-may alternate their uniform colour with empty space. The reference's soft water mask is an
-unresolved conflict with this rule; the default here is hard clipping, and companion § 1.1
-asks which treatment the owner intends. Opacity over time is limited to the approved entry
-and ripple motions; it does not license a spatial colour fade (RN-8).
+No soft shadows, glow or blur; no blended colour ramp on a shape, with the water-stroke
+opacity mask above as the explicit exception to UXD § 9's no-fade wording. Keep that mask's
+soft edge as drawn in the reference; do not hard-clip it. This is the owner's resolved choice,
+also carried by PRD version 8 (§ UX Notes; `trail/design/cycle-3.md:L10-L18`; RN-8).
+Hard-edged rays may alternate their uniform colour with empty space. Opacity over time
+remains limited to the approved entry and ripple motions; the water exception licenses no
+other spatial fade (`trail/design/cycle-3.md:L10-L18`).
 
 ## Shapes
 
@@ -509,8 +512,10 @@ Waiting owns attention. While a waiting item exists, reduce the running ball's h
 ambient travel amplitudes to one quarter; preserve their periods and the sun's landmark.
 Waiting retains its full pulse and ripples. The same treatment applies when the leading waiting
 item is a document, choice or gone walk; no waiting stone is invented for one. The flag is
-that panel's moving part. This is the CDO's proposed attention treatment, including the
-departure from the reference's unqualified amplitudes, for sign-off in companion § 2.3 (RN-6).
+that panel's moving part. Other recurring animations continue at the quieter amplitudes;
+waiting alone never pauses them. Pause and reduced motion still stop all motion. The owner
+confirmed this attention treatment, including the departure from the reference's unqualified
+amplitudes (`trail/design/cycle-3.md:L22-L34`; PRD § UX Notes, version 8; RN-6).
 
 Paused or reduced motion is static, with no entrance, hop, ripple, drift, pointer turn or
 transition. Set the scene to its unturned resting pose and every element to its readable
@@ -532,7 +537,8 @@ flashes or alternating full-panel colour is used (UX-A8).
 - Do keep focus entirely visible; wrap and flatten the columns before a target is covered.
 - Do allow 200% text enlargement and a narrow single column without losing a control or word.
 - Don't use waiting red for a refusal, a missing capability, an open station or general danger.
-- Don't introduce another theme, a glass surface, a blurred shadow, a soft glow or colour ramps.
+- Don't introduce another theme, a glass surface, a blurred shadow, a soft glow or colour ramps;
+  retain the reference's soft water-stroke opacity mask as the specific exception (RN-8).
 - Don't communicate a result through an effect alone or show an asked-for move as completed.
 - Don't make an owner wait for motion or use more than three flashes in any second.
 - Don't put a scene object in the keyboard order or make its picture the only source of a fact.
@@ -587,15 +593,16 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   even beside a waiting item's 16px ball and an 8% stone pulse. UX-I7 requires waiting to
   lead, including waiting with no stone. A moving 4px top flag leaves the question still;
   quarter-amplitude ambience and the 8px running hop subordinate everything else without
-  changing the approved periods. This is the explicit proposed change to the reference's
-  unqualified amplitudes; the overall attention judgement still needs the owner's eye.
+  changing the approved periods. The owner confirms this change to the reference's
+  unqualified amplitudes: other animations quiet down without completely stopping
+  (`products/ka-desk/docs/trail/design/cycle-3.md:L22-L34`, § 2.3).
   Live state marks use 240ms/8px because repeating the 800ms entrance on a frequently
   updating screen would keep it in arrival. The persistent word outlasts it (UX-I8).
   The live-change mark is confirmed by the stand-in's answer, not the owner's
   (`products/ka-desk/docs/trail/design/cycle-2.md:L43-L52`, § 2.4), independently of the
-  waiting-attention treatment. Overriding companion § 2.3 moves only flag geometry and
-  conditional amplitudes; it does not re-choose the live-change mark. This conditional
-  attention treatment remains the aesthetic risk awaiting the owner's sign-off.
+  waiting-attention treatment. The owner's confirmation of flag geometry and conditional
+  amplitudes does not re-choose that live-change mark. PRD version 8 carries the continuing,
+  quieter animation requirement (§ UX Notes; `trail/prd/cycle-8.md` § 4.1).
 - **RN-7 — Static paused state.** UX-A7 permits at most a fade while motion is stopped;
   it does not require one. Choose immediate static updates so the words appear at once
   and every kind of motion has one answer. The sibling NFDR QC-13 requires no animation
@@ -603,11 +610,14 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   The scene keeps depth through its ground plane and hard silhouettes even without movement;
   the bound depth/3D/motion direction permits its fenced static state
   (`system/experience/visual_direction.md:41–44`; inherited, not re-chosen).
-- **RN-8 — Soft water-mask conflict.** The approved reference uses a radial mask with a
-  soft opacity edge (waiting reference line 30), while UXD § 9 and the material README's
-  rule 3 say no colour fade. A hard-clipped water-stroke field is the provisional reading
-  here, not an assertion that the reference is hard-clipped. Companion § 1.1 carries the
-  conflict for the owner; all palette and timing values remain intact.
+- **RN-8 — Owner-resolved soft water edge.** *(changed from UXD § 9's no-fade wording)*
+  Keep the approved reference's radial opacity mask, because the owner explicitly chooses
+  the reference, including its soft water edges, over the contradictory written rule
+  (`products/ka-desk/docs/trail/design/cycle-3.md:L10-L18`, § 1.1).
+  PRD version 8 carries that precedence (§ UX Notes; `trail/prd/cycle-8.md` § 4.1).
+  The mask geometry is observed identically in all three reference screens at line 30;
+  this exception applies only to the decorative water strokes. Palette, timing, opaque
+  reading plates and the hard construction of other shapes retain their existing rules.
 - **RN-9 — Scope and inherited limits.** The finish line reads the PRD's success bars;
   no account, instance-creation or later whole-instance surface is designed here
   (`system/projects/ka-desk/finish_line.md` § Done is every success bar in the PRD;
@@ -623,21 +633,24 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   the water and turn the two columns into cards on a grid; that fails UXD § 9. The
   scene remains the one signature. Added controls use its existing ink/paper construction
   rather than another accent, a soft shadow or a radius chosen by a library. Only the
-  conditional motion treatment is a new aesthetic risk, exposed in § 2.3 of the companion.
-- **RN-11 — Machine gate.** The pinned `npx @google/design.md@0.4.0 lint
-  products/ka-desk/docs/DESIGN.md` returned summary `errors: 0`, `warnings: 0`, `infos: 1`.
-  The one info is `token-summary`: 14 colours, 12 type levels, 4 rounding levels, 15 spacing
-  tokens and 37 component contracts/variants. It describes the declared token set and
-  requires no exception. The explicit component reading pairs are checked, rather than
-  obtaining an empty contrast result by omitting those pairs.
+  conditional motion treatment is the added aesthetic risk, confirmed by the owner in
+  `trail/design/cycle-3.md:L22-L34`, § 2.3.
+- **RN-11 — Machine gate pending.** For this revision, the pinned
+  `npx @google/design.md@0.4.0 lint products/ka-desk/docs/DESIGN.md` produced no lint
+  summary: npm exited 1 with `ENOTFOUND registry.npmjs.org`. An offline invocation
+  exited 1 with `ENOTCACHED`. Automatic approval review rejected the elevated invocation
+  before execution, citing a retry after failure and public npm package execution.
+  These are execution failures, not design diagnostics; error, warning and info counts
+  are unavailable. `DESIGN_open_issues.md` § 1.2 carries the required validation.
+  The explicit component reading pairs remain defined for the linter's contrast check.
 
 ## Traceability
 
 | UXD constraint | How this document satisfies it |
 |---|---|
 | § 9: custom approved poster system, own primitives, no third-party system | Overview names one system; all values derive from the approved material or stated CDO additions. |
-| § 9: a shape's solid colour, dark outline, hard shadow; no glow/blur/colour fade | Colors and Elevation set the construction. The reference's soft water mask is explicitly unresolved in companion § 1.1; provisional hard clipping satisfies the written constraint. |
-| § 9: do not depart from the approved look without the owner's word | Observed palette, type, corners, depth and periods are retained. The attention-amplitude change is identified in RN-6 and companion § 2.3; its approval is not presumed. |
+| § 9: a shape's solid colour, dark outline, hard shadow; no glow/blur/colour fade | Colors and Elevation set the construction. The owner resolves the water-mask contradiction in favour of the reference's soft edge; this narrow departure from the written UXD constraint is recorded in RN-8 and `trail/design/cycle-3.md:L10-L18`, also carried by PRD version 8. |
+| § 9: do not depart from the approved look without the owner's word | Observed palette, type, corners, depth and periods are retained. The owner confirms the attention-amplitude change in `trail/design/cycle-3.md:L22-L34`; RN-6 records it, and PRD version 8 welcomes that improvement while retaining the reference baseline. |
 | § 9: one theme, no following macOS dark appearance | Colors specifies one day theme for every screen. |
 | § 9: waiting colour only for waiting; most prominent motion; missing kinds get neither | Waiting variants, neutral unavailable state, conditional attention contract; RN-5 and RN-6. |
 | § 9: words accompany meaning; text pairs satisfy UX-A2 including moving grounds | Component pairs, RN-2 calculations, opaque scene plates, persistent state words and two-colour focus. |
