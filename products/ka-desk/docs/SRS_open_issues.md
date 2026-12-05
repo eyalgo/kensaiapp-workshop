@@ -33,7 +33,7 @@ None.
 - **Drafted into the SRS:** FR-57 requires the waiting item to be the most prominent moving thing; FR-58 and FR-59 govern stopped motion (`products/ka-desk/docs/SRS.md:L169-L173`). Proposed addition: while attention is needed and motion remains enabled, other animations must quiet down without completely stopping. Preserve the full-stop priority of pause and reduced motion. Add observable acceptance coverage and align C-8 and AC-13 with the current PRD's reference baseline and permitted improvements. These additions have not been folded into the SRS.
 - **Rationale:** SRS version 4 records PRD version 7 as its input (`products/ka-desk/docs/SRS.md:L5-L6`). PRD version 8 adds the continuing-background-motion requirement and clarifies the reference baseline (`products/ka-desk/docs/PRD.md:L191-L196,323-L346`). Relative prominence alone could pass with all background motion stopped, so FR-57 and the present acceptance bars do not enforce that addition (`products/ka-desk/docs/SRS.md:L170-L173,287-L288`). SDD § 4 already carries it into every slice, making the requirements gap relevant to the first workflow (`products/ka-desk/docs/SDD.md:L209-L215`).
 - **If overridden:** Identify how the existing requirements and acceptance checks enforce quieter but continuing background motion when enabled. Keep the pause and reduced-motion cases distinct. Specify observable behavior and retain the owner's final visual sign-off; set no animation values or rendering mechanism (`products/ka-desk/docs/PRD.md:L191-L196,338-L346`).
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the SRS
 
