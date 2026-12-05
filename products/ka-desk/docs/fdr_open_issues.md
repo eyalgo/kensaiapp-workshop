@@ -21,53 +21,22 @@
 
 ## 1. Open issues — behavioural questions with no answer yet
 
-### 1.1 The PRD and the SRS have not yet decided whether the owner's own launchers read in the owner's voice, and the FDR waits on them
-- **Why it matters:** The last round's answer, a stand-in's and not the owner's, settled what this
-  FDR does now (`trail/fdr/cycle-9.md` § 1.1). The FDR takes the change from the PRD, not ahead of
-  it. The PRD read at this fold is still version 6 and still words every move as asking a role, so
-  R-40, R-42 and R-91 keep that wording, and RN-29 records the wait. That answer does not settle the
-  wait itself. The PRD's open-issues file still carries the change as § 2.1, answered by a stand-in
-  and not folded. The SRS now has an open-issues file carrying the same change (its § 2.1). The FDR
-  reads an input with an open-issues file beside it as not settled, so this FDR stays Draft until both
-  are folded. One thing has also changed since that answer. The PRD's open-issues file gained § 2.3,
-  which is not answered yet. It puts the role of a running step on the PRD's gate list, because the
-  journey server gives a running step only its name and its run. The last answer said that, once the
-  PRD takes the change, R-16 names the running step's role. With § 2.3 confirmed, that naming is
-  gated instead: R-16 names the step and its place in the chain, as it does now, until the server
-  gives the role, and R-68 covers the gap. What each outcome moves in this FDR:
-  - **The PRD folds § 2.1 and § 2.3 as answered and drafted.** R-40 keeps "Ask the <role> to <move>"
-    for a move a role owns, and adds that starting or stopping one of the owner's own launchers reads
-    in the owner's voice, such as "Stop the walk". R-42 names the owner after a start or stop pressed
-    in ka-desk. R-91 names no one for a launcher found running, because ka-desk keeps no record of a
-    press (R-90). A new rule names the running step's role only once the journey server gives it, and
-    traces to the PRD's gate list. The Description's "the role that owns each move carries it out"
-    takes the same carve-out. The examples gain a row for "Stop the walk". RN-29 is answered by a new
-    note.
-  - **The PRD folds § 2.1 but overrides § 2.3.** As above, except that R-16 names the running step's
-    role with no gate, and the FDR states that as a rule the journey server cannot yet satisfy. That
-    is a rule the FDR would not be able to trace to the gate list, and it is surfaced here again.
-  - **The PRD keeps its wording (§ 2.1 overridden).** R-40, R-42 and R-91 stay as they are, RN-29
-    is reworded to say the PRD decided so, and the UXD's UX-I1 and UX-S4 contradict the PRD, which is
-    the UXD's to fix.
-  - **You settle the FDR now without waiting.** Write "settle now" here. RN-29 stays as the record of
-    the wait, this file is deleted, and the FDR reads Settled. When the PRD later folds its § 2.1, a
-    re-run of `product-fdr` takes the change from the changed PRD, as it does for any change in an
-    upstream document.
+### 1.1 Does the unsettled SDD require a change to this behavioral contract?
+- **Why it matters:** The SDD remains Draft with its cut call unanswered in `SDD_open_issues.md` § 3.1.
+  This FDR has taken the behavior its §§ 3 and 4 state, including uncertain requests and failed
+  settings preservation. It has not imported delivery slices or their order. No current FDR rule
+  depends on which cut wins. This item records the unsettled input without asking you to decide
+  its cut here. State any resulting behavioral change, or whether the present derivation can stand.
+  A rerun reads the SDD as it then stands; it does not require that document to settle first.
+- **Answer:** <the owner fills this in>
 
-  To take one of the first three, re-run `product-prd` and then `product-srs` so each folds its open
-  item, write "folded" here, and re-run `product-fdr`.
-- **Answer:** Wait. Do not settle now, and write no "folded" here. The FDR stays Draft while the
-  PRD's or the SRS's open-issues file still holds the launcher change unfolded. The next run of
-  `product-fdr` reads the PRD and the SRS as they stand when it runs, not a word written in this slot.
-  If the PRD then states the change, the FDR takes the one of the first three outcomes that the PRD's
-  own text matches, and RN-29 keeps only what still waits. If the PRD states the change and the SRS's
-  open-issues file still stands, the FDR takes the change from the PRD and stays Draft for the SRS
-  alone. If the PRD still reads as version 6, R-16, R-40, R-42 and R-91 do not move, RN-29 stands, and
-  this wait is raised again. "Settle now" is not taken, because once this file is gone nothing carries
-  the PRD's later change to the FDR: the document chain walks past a document that has no open-issues
-  file, and the PRD's own fold raises nothing on the documents below it. This open item is the one
-  thing that carries the change. The reasoning is in
-  `products/ka-desk/docs/trail/fdr/self_answer-3.md`. (stand-in answer, not the owner's)
+### 1.2 Does the unsettled design language require a change to the FDR's visual constraints?
+- **Why it matters:** `DESIGN_open_issues.md` §§ 1.1 and 2.3 still ask about the water edge and
+  waiting motion. R-58 keeps waiting as the strongest moving item, and PD-7 keeps the approved-look
+  boundary. This FDR has chosen no visual treatment and has absorbed no design specification.
+  State any required change to those constraints, or whether they stand while design resolves
+  its own questions. This is not a second vote on the visual alternatives.
+- **Answer:** <the owner fills this in>
 
 ## 2. Choices to confirm — the Principal PM drafted a best-effort answer; confirm or override
 
