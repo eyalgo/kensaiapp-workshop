@@ -2,7 +2,7 @@
 
 **Status:** Settled
 **Owner:** CPO
-**Version:** 7 — starting or stopping one of the owner's own launchers, such as the walk, is the owner's own move: the screen words it in the owner's voice and names the owner as the one who made it, and names each step's role as that step runs, once the journey server gives that role; on a resting project, the empty part for what waits is not shown and the next move comes first.
+**Version:** 8 — the reference is the expected baseline, including its soft water edges; improvements are welcome, and other animations quiet down without stopping when something needs the owner's attention.
 
 > The PRD is the product source of truth: the product-facing **what and why**, read cold
 > by the CTO, the CDO, Principal PM, and Principal Architect. It is updated in place with
@@ -23,7 +23,8 @@ in `trail/prd/cycle-1.md`, the answers on how ka-desk is installed and finds Ken
 `trail/prd/cycle-3.md`, the answers on the systems it runs on, the installer, a chosen core and a
 dead walk in `trail/prd/cycle-4.md`, the answer on when a run started in `trail/prd/cycle-5.md`, and
 the answers on the owner's launchers, on who answered each round, on a running step's role and on the
-resting screen in `trail/prd/cycle-7.md`. A stand-in, not the owner, gave every answer in two rounds,
+resting screen in `trail/prd/cycle-7.md`, and the clarification of the reference baseline and welcome
+improvements in `trail/prd/cycle-8.md`. A stand-in, not the owner, gave every answer in two rounds,
 and those are cited as the stand-in's: the answers to the first draft's questions in
 `trail/prd/cycle-2.md`, and the answers in `trail/prd/cycle-6.md`. In `trail/prd/cycle-7.md`, a
 stand-in first gave the answers to items 2.1 and 2.2, and the owner adopted them as given, so they are
@@ -187,9 +188,12 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
 - **Motion can be stopped.** With the pause control on, or the operating system's reduced-motion
   setting on, nothing on the screen moves on its own (the approved look, `material/README.md`
   § *The idea in six rules*, rule 4).
-- **Shows the design.** The owner judges the running app to match the approved look, in its depth
-  and its motion, at the first release. No automatic reading can stand in for that judgement; the
-  owner's sign-off is the bar.
+- **Shows the design.** The owner judges the running app against the expected reference baseline
+  and the improvements welcomed under UX Notes, *The look is the approved look*, in its depth and
+  its motion, at the first release (owner-confirmed: `trail/prd/cycle-8.md` § 4.1). With motion
+  enabled, when something needs the owner's attention, the other animations quiet down without
+  completely stopping (owner-confirmed: `trail/prd/cycle-8.md` § 4.1). No automatic reading can
+  stand in for that judgement; the owner's sign-off is the bar.
 
 ## Key Use Cases
 
@@ -323,15 +327,21 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   The approved look and its three reference screens are the owner's approved input to the
   experience (the brief § *Only the PRD and the finish line are written first*, the owner's words
   "The design is the material"). The UXD states the experience and the design language records the
-  visual call, and both are written from the approved look. Neither departs from the approved look
-  without the owner's word. A departure the owner accepts is written into this section first, and
-  the documents below it follow; until then the approved look is the bar of *Shows the design*
+  visual call, and both are written from the approved look
   (the stand-in's answer: `trail/prd/cycle-6.md` § 2.1) *(changed — the brief has only the PRD and
-  the finish line written first, with no separate experience document)*.
+  the finish line written first, with no separate experience document)*. The reference screens are
+  the expected baseline, including the water strokes' soft edges where the written rules contradict
+  them (owner-confirmed: `trail/prd/cycle-8.md` § 4.1). Improvements that preserve that baseline are
+  welcome, including quieting the other
+  animations when something needs the owner's attention (owner-confirmed: `trail/prd/cycle-8.md`
+  § 4.1).
 - **Motion is part of the product, not decoration**, and it is bounded (the stand-in's answer:
   `trail/prd/cycle-2.md` § 2.6; the approved look, `material/README.md` rules 4 and 5):
   - a change of state is shown as a movement, never a silent redraw;
   - the most prominent moving thing on the screen is what waits on the owner;
+  - while something needs the owner's attention, the other animations quiet down without
+    completely stopping, unless the pause control or reduced-motion setting stops all motion
+    (owner-confirmed: `trail/prd/cycle-8.md` § 4.1);
   - the pause control and the reduced-motion setting stop all of it;
   - when motion is stopped, by either, a change of state is still marked, without movement and with
     its word beside it, so stopping motion never makes a change silent.
