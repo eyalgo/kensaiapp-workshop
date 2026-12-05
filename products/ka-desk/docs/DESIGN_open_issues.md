@@ -49,7 +49,7 @@
   (`products/ka-desk/docs/DESIGN.md:L500-L506`, `products/ka-desk/docs/DESIGN.md:L515-L521`).
   The stand-in confirms this half because the mark finishes promptly while reading text stays
   still; this does not approve any departure in the waiting-attention treatment.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the design language
 
