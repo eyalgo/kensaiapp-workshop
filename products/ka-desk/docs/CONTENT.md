@@ -1,0 +1,305 @@
+---
+name: ka-desk
+omitted: {}
+---
+
+# CONTENT — ka-desk
+
+**Status:** Draft
+**Owner:** Content Manager
+**Version:** 1 — defines the voice, terminology, message patterns and text rules.
+**Inputs read:** PRD Settled (version 7) · UXD Settled (version 4) · SRS Settled (version 4, collision check) · DESIGN Draft (version 3, collision check) · FDR Draft (version 11, collision check) · NFDR Settled (version 2, collision check) · architecture decisions and ADRs Accepted · product answer trails no status line · finish line no status line · project card and doctrine no status line · voice direction Settled (version 2) · voice restrictions Settled (version 2) · writing bar Settled (version 1.2.1) · approved reference screens no status line
+
+This document sets the rules for everything ka-desk says to a person. Use it to write and review labels, instructions, messages and text read aloud by assistive technology.
+Examples illustrate rules; they do not specify a screen's final copy. `UXD.md` defines the experience, `PRD.md` defines product meaning, and `DESIGN.md` defines visual treatment.
+The load-bearing choices proposed here await confirmation in `CONTENT_open_issues.md`.
+
+## Voice
+
+ka-desk speaks as a tool beside its owner, reporting what it can establish and naming the next available action.
+It must address the owner as **you**, name itself as **ka-desk** when a subject is needed, and never speak as **we** or **I**.
+It must separate a request from its result, and missing information from an empty result.
+When no narrower rule applies, write the smallest true statement that helps the owner decide what to do.
+This voice is proposed in companion § 2.1; its basis is the truth and action requirements in `PRD.md` §§ Goals and Core Features.
+
+**Conversational or casual:** conversational, not casual. Use ordinary speech and contractions; do not use jokes, slang, congratulations, emojis or exclamation marks in authored interface text.
+This register is proposed in companion § 2.2, because a stopped question needs an answer rather than a performance.
+
+The following examples use the approved references or `UXD.md`'s example strings. Revisions and additional examples are proposed illustrations, not observed running software.
+
+| We do | We are not | On a real string |
+|---|---|---|
+| Name the object and action in a control. A role-owned action must name the role being asked. | A command palette that expects the owner to supply all context. | Reference: `Ask the PM to pick`; not `Execute`. PM means the project manager, the role that manages the project's journey (`PRD.md` § Key Use Cases, 4). |
+| Name only the state the reading supports. Use a qualification when waiting information is incomplete. | A reassuring assistant that offers a broad all-clear. | UXD example: `Nothing waits on you that ka-desk can show`; not `All clear` (`UXD.md` UX-S3). |
+| Say what the owner can do with the item, without commentary on their progress. | A coach that celebrates each completed task. | Reference: `Open the trail`; not `Great work! See how far you've come`. |
+| State an unavailable connection as an observation. Never add a guessed cause. | A diagnostic console that turns every interruption into an explanation. | Proposed for UX-F9: `ka-desk can't reach KensaiApp's journey server`; not `Your network is down`. |
+| Keep labels literal even when their objects have a scene metaphor. | A game that extends its scenery into instructions. | Reference: `Seeds not yet picked`; not `Ideas waiting to set sail`. |
+
+Do not praise ka-desk, its design or its effects in interface text. A state message must report an event, an available action or a limit on what can be shown.
+Do not add an explanation where the existing label and state already answer what happened and what comes next.
+Do not add a network-loss notice for typeface fallback: the UXD expressly requires no such notice (`UXD.md` UX-I21).
+
+## Tone
+
+**Across answering a stopped question:**
+
+| Moment | Tone, and how far | Why it changes here |
+|---|---|---|
+| Question appears | Name the step, then show its question without an added urgency slogan. | The owner has to understand the decision before acting (`UXD.md` UX-F1). |
+| Owner writes | Label what to enter and name the receiving role. Do not interrupt with encouragement. | The text is still the owner's draft (UX-S3a). |
+| Answer sends | Use present progress for transmission. Do not say the question is resolved. | Sending is distinct from being taken (UX-S3a). |
+| Answer is sent | Name the recipient in the past tense. Keep acceptance out of this acknowledgment. | The disk must establish that it was taken (UX-F1). |
+| Answer is taken | State that outcome once, with the receiving role. Do not celebrate. | The question can now leave what waits (UX-F1). |
+| Answer is refused or answered elsewhere | Lead with which happened. State the known reason and the status of the draft; name the available recovery. | The owner needs to know whether to edit, copy or send again (UX-S3a). |
+| Server is lost while writing | Name the unavailable server and explain why sending is unavailable. Say the draft is kept for this session. | The owner must not mistake a connection loss for a lost answer (UX-I6, UX-I9). |
+| Owner quits with unsent text | Ask a literal question naming the text that quitting loses. Name both actions. | Quitting crosses the session boundary (UX-I6). |
+
+**Across the lifecycle:**
+
+| Stage | Tone, and how far | Why it changes here |
+|---|---|---|
+| First run | Explain the requested folder in one sentence before asking the owner to choose it. Define an instance as a KensaiApp folder containing projects. | Setup must be understandable without a terminal (`UXD.md` UX-F6, UX-S10). |
+| Habitual use | Use the approved terms and short state labels. Do not repeat setup explanations. | The project view is read at a glance (UX-U1, UX-S1). |
+| Failure | State the affected action and observed result, then the known next action. Do not apologize repeatedly or blame the owner. | The recovery must be distinguishable from the failure (UX-F9, UX-S3a). |
+| Recovery | Name what is available again. Do not declare the whole project healthy. | One recovered capability does not prove all capabilities available (UX-I10). |
+| Leaving or removing | Name what is lost and what remains. Use neither a farewell nor an appeal to stay. | Leaving can lose unsent text; list removal leaves the folder intact (UX-I6, UX-I15). |
+
+The failure posture is proposed in companion § 2.3. The maps must not change the order, controls or focus behavior defined by the UXD.
+
+## Grammar and mechanics
+
+- Authored labels, headings and status words must use sentence case. Preserve the spelling of product names, role names and names supplied by a project.
+- Instructions must use an action verb. State descriptions must use the present tense; a completed event must use the past tense.
+- Control labels and standalone status labels must have no final period. Body sentences must have final punctuation.
+- An action that opens a folder chooser must end with `…`. Do not use an ellipsis to mean unknown progress.
+- Use contractions in authored body text. Never put an abbreviation such as `can't` into a quoted name or returned reason that does not contain it.
+- An authored explanation must put one idea in each sentence. Use at most two sentences before any returned reason, path or list of missing items.
+- A limit on explanation length must never truncate the question, reached-when statement, finish line, server reason or owner's answer. Those are source text, not explanations to rewrite (`UXD.md` UX-F1, UX-F3, UX-F6).
+- Counts must use digits, including zero and one. Use the matching singular or plural: `1 seed`, `2 seeds`; `1 item waiting on you`, `2 items waiting on you`.
+- Progress must name its unit: `step 6 of 11`, `0 of 5 stations`. Do not convert a count into a percentage or an estimate.
+- Relative event times must use `just now` below one minute, then completed whole minutes, hours or days: `4 min ago`, `2 hr ago`, `3 days ago`.
+- Never round a relative age upward. For an old reading, keep its last-read time distinct from a run's start time (`UXD.md` UX-I8, UX-I9).
+- When an absolute time is needed, use an unambiguous English month, day, year and 24-hour time, such as `5 Dec 2026, 14:05`. Include the time zone when the value is not local.
+- A missing time must never become `just now`. Say that the time is not available if the state needs a time and the server gives none.
+- A middle dot may separate short independent facts, such as a state and its age. Do not use a slash to join competing state words.
+- Authored text must spell out an unfamiliar acronym at first explanatory use. `PRD` means product requirements document; compact later action labels may use `PRD`.
+- Role names must use the name the server gives. A running step with no role must name the step and its place, without deriving a role (`UXD.md` UX-F2, UX-I1).
+- Currency and price copy is outside the product's scope; do not add it. Counts and elapsed time need no financial or physical-unit conventions (`PRD.md` § Out of Scope).
+
+The time format and explanation limit are proposed under companion § 2.1. They must not be used to rewrite text quoted from another source.
+
+## Terminology
+
+The six journey terms below retain the PRD's meanings (`PRD.md` opening vocabulary table). An instance is a KensaiApp folder containing projects; a journey is the project's recorded progress through these terms.
+
+| Concept | The term | Rejected, and why | Notes |
+|---|---|---|---|
+| An idea for the project | seed | task, ticket: confuse an idea with a unit of execution | Use `Seeds not yet picked` for the candidate list. |
+| A bounded goal within a seed | station | milestone, phase: introduce a second name | Use `open` for the current station. |
+| A unit carried from specification to merged code | change | task, run: confuse work with its execution | A change may have several steps. |
+| A run carrying changes until a station is reached | walk | workflow, pipeline: lose the product's name | Do not call every launcher a walk. |
+| The project's statement of done | finish line | goal, milestone: collide with station | Preserve its statement as given. |
+| The record of finished work | trail | history, archive: introduce synonyms | `Walked so far` is the established heading, not a second object. |
+| The owner's decision is needed | waiting on you | pending, blocked: do not say who must act | Covers the kinds in `UXD.md` UX-I12. |
+| A seed not selected for work | not yet picked | waiting: collides with waiting on the owner | Proposed normalization; see companion § 2.4. |
+| No owner item waits and no walk runs | resting | idle, all clear: add competing state labels | Never claim rest from incomplete information (UX-I17). |
+| A capability gives no information yet | cannot be shown yet | empty, none: claim an observed absence | Name the missing kind or part (UX-I10). |
+| A retained earlier reading | old | live, current: imply a fresh reading | Name when it was read (UX-I9). |
+| A walk with no live run according to KensaiApp's check | gone | crashed, killed: invent a cause | Attribute the check to KensaiApp (UX-F8). |
+| A listed instance whose folder is gone or no longer an instance | missing | deleted: asserts an unestablished cause | List removal is distinct from deleting files (UX-S9). |
+| The program providing journey readings and moves | KensaiApp's journey server | backend, daemon: expose implementation vocabulary | Explain on first use as the program ka-desk reads the journey from. |
+| Starting and stopping work | start, stop | launch, kill: add needless synonyms | Launcher controls name their own work (UX-I1). |
+| Removing a change from work | drop | delete: implies erasing its record | The confirmation must name the change and reason (UX-I4). |
+| Removing a saved instance entry | remove from the list | delete instance: suggests changing its folder | Say the folder is not touched (UX-I15). |
+| An answer transmitted to its role | sent | accepted, resolved: promise a later state | `Taken` requires the disk's evidence (UX-S3a). |
+| Work already recorded as finished | done | successful: may suggest more than completion | Do not relabel a dropped change as done. |
+
+For the owner's launchers, name the work rather than the executable: **walk**, **change**, **owed moves**, **writing the product documents**, or **writing the PRD and the finish line** (`UXD.md` UX-I1).
+Owed moves means the moves a review of the route left to do (UXD RN-25). Keep that explanation available in the action's supporting text; do not add another short name.
+
+**Banned in anything a person sees:** the following exclusions bind text authored by ka-desk. Names, file paths, quoted questions and returned reasons must remain faithful to their source.
+
+| Never | Say instead | Why |
+|---|---|---|
+| The journey model's Japanese names in authored interface text | seed, station, change, walk, finish line, trail | The PRD fixes the surface vocabulary. |
+| user, end user as direct address | you | The reader is the owner, not a case description. |
+| invalid, illegal as judgments of the owner's answer | what is missing or what the role refused | Name the condition rather than judge the person. |
+| null, payload, endpoint, exception as an authored explanation | the named information or action that could not be read or completed | Internal terms do not tell the owner what to do. |
+| 5 seeds waiting | 5 seeds not yet picked | Candidate seeds are not owner decisions waiting for answers. |
+| Success!, All clear, Everything is up to date | the particular observed outcome | A local outcome cannot establish a global guarantee. |
+| Read the report for a path-copy action | Copy path | Copying is not opening a document (UX-I5). |
+
+Do not silently edit a returned question or reason to satisfy the banned-word table. Put any necessary plain explanation outside the quotation, and never add a cause absent from the source.
+
+## Message patterns
+
+The five patterns below govern recurring states. Examples are illustrative wording, using UXD states; they are not a catalogue of strings to implement.
+Use placeholders only for values established by the relevant reading. A missing value must use the relevant unavailable-information pattern instead of leaving a hole.
+
+### Error
+
+**Formula:** affected object or action + observed failure; known reason, if supplied; available recovery or the condition that restores the action.
+If the failure concerns entered text, identify the field. If no fix is known, do not invent one or offer a retry the UXD does not provide.
+
+**Examples:**
+
+- Server unreachable: `ka-desk can't reach KensaiApp's journey server. Moves return when KensaiApp answers again.` Keep the last reading's age alongside it (`UXD.md` UX-F9).
+- Folder rejected: `This folder isn't a KensaiApp instance. Choose an instance folder.` Keep the server's actual reason with the message rather than replace it with a guessed diagnosis (UX-F6).
+- Answer refused: `The <role> refused your answer.` Show the returned reason, then identify the kept answer and the available send-again action (UX-S3a).
+- Saved list unreadable: `ka-desk couldn't read its saved list of instances, so it started fresh.` Identify where the old file was set aside, with its path (UX-S13).
+
+Do not use a full failure message for information a server version simply does not provide. That is Partial, below.
+
+### Empty
+
+**Formula:** named object + observed absence; one available next action where the UXD provides one.
+Do not infer an empty result from an unread or unavailable result. Do not add a synthetic empty-state message to the hidden waiting part of a resting project (UX-S3).
+
+**Examples:**
+
+- `No seed is picked.` The available next action may ask the PM to pick (`UXD.md` UX-S5, UX-F4).
+- `No station is open.` Do not imply that one is opening unless the server reports its run (UX-S5).
+- `No names match your search.` Apply only to the searched list, without claiming the project has no entries (UX-S8).
+- `Nothing has been walked yet.` Apply only to the trail (UX-S7).
+
+### Loading
+
+**Formula:** present-progress verb + named object or recipient. Do not claim completion or supply a percentage without one given by the source.
+
+**Examples:**
+
+- `Reading the journey` for a project's first reading (`UXD.md` UX-S1).
+- `Checking KensaiApp's folder` while checking the chosen folder (UX-S11).
+- `Sending to the <role>` while transmitting an answer; never `Answer taken` at this stage (UX-S3a).
+
+A later reading must not replace the last reading with first-load wording (UX-S1). Use the old-reading rule when the server becomes unreachable.
+
+### Partial
+
+**Formula:** state the available result; name each unavailable part and its limit. Use a qualification wherever an unqualified absence would claim more than the reading establishes.
+
+**Examples:**
+
+- `Nothing waits on you that ka-desk can show.` Follow with the names of the waiting kinds that cannot be shown yet (`UXD.md` UX-S3).
+- `The finish line can't be shown yet.` Keep available station and change information readable, without claiming there is no finish line (UX-S5).
+- `Old · read 4 min ago` on retained information after a lost connection. Keep the connection explanation separate from the retained state (UX-I9).
+
+The header count must count given waiting items only, while missing-kind lines must identify the unavailable kinds in the waiting part (UX-I17).
+Never count those explanation lines as waiting items. Never say `Resting` while any waiting kind is unavailable (UX-I17).
+
+### Recovered
+
+**Formula:** name what is available again; state the resumed action only when the reading establishes it. Do not repeat the error, apologize or declare unrelated work successful.
+
+**Examples:**
+
+- `Reading again` when the journey server answers after a connection loss (`UXD.md` UX-F9).
+- `Stopped questions can be shown now` when that waiting kind becomes available; show the items or qualified absence the reading supports (UX-S3, UX-I8).
+
+An answer becoming taken is an outcome, not a connection recovery. Use the answer progression below.
+
+**Requests, outcomes and confirmations:**
+
+- A role-owned request must say who was asked and what they were asked to do. An outcome must name that role only when established by the reading (`UXD.md` UX-I1, UX-I2).
+- A launcher acknowledgment must use the owner's voice only after a press in the current ka-desk session. `You started the walk` acknowledges the request; it must not replace the separate observed running state (UX-I1).
+- An acknowledgment must remain distinguishable from a result through wording about the requested action and the separate server-read state. Never add `now running` to a press acknowledgment (UX-I2).
+- A launcher observed elsewhere or after restarting ka-desk must have no attributed initiator. Use a state such as `Walk running`, not `You started the walk` (UX-I3).
+- An answer must progress through sending, sent to the role, then taken by the role. Never merge those claims into one `Done` label (UX-S3a).
+- A run ending without the move must say both facts: the run ended, and the journey does not show the move made. Never invent why it ended (UX-I2).
+- A gone walk must identify KensaiApp's observation that no live run was found. Do not call it a crash or say work was lost (UX-F8).
+- A confirmation must name the action and what ends or is lost. Both choices must name their consequences, such as `Stop the walk now` and `Keep it running`, rather than `Yes` and `No` (UX-I4).
+- Removing an instance must say that only the list entry and its chosen KensaiApp folder setting are forgotten. It must not suggest deleting the folder (UX-I15).
+- An answer or reason kept after a refusal or connection loss must be described as kept for this session. Never promise that unsent text survives quitting (UX-I6).
+- A disappearing confirmation must name the observed reason or unavailable connection. Do not leave an unexplained closed state (UX-I22).
+- A copy acknowledgment must name the copied object when read alone. A visible `Copied` may have the accessible name `Path copied` (UX-I5, UX-A9).
+
+## Accessibility of text
+
+These are text obligations within the UXD's WCAG 2.2 Level AA bar (`UXD.md` UX-A1, UX-A3, UX-A9, UX-A10, UX-A12).
+WCAG means Web Content Accessibility Guidelines. Do not treat this section as a claim that the implemented app has passed them.
+
+- Every state carried by colour or motion must also have words saying the same thing. Those words must remain after the effect ends, including old, missing, open, running and waiting states.
+- Every screen title must say which screen is open. A project title must include the project name and the same qualified state as the header (UX-I18).
+- Every heading must name what its part contains. Every input must have a visible label naming what to enter; a placeholder is not that label.
+- A control's accessible name must contain its visible label. When several controls share a label, add the relevant object, such as `Copy path for <entry name>`, without changing the visible words' order.
+- Keep role, state and pressed-state information available to assistive technology without treating those as extra visible-label words to repeat.
+- A link must name its destination or purpose when read alone. Never author `here`, `more` or a bare arrow as its only name.
+- A repository link required by the UXD must keep the full address visible and copyable (UX-I20). Do not replace it with an unexplained `Get started` link.
+- An error must name the affected input in text. Keep its known correction associated with that input; never rely on colour to identify it.
+- For an informative image, write an alternative stating its information or function. Decorative images must have an empty alternative; the duplicate journey scene must add no spoken narration (UX-A12).
+- Status announcements must name the object and outcome so they make sense without sight of the panel. Announce only the event classes listed in UX-A9; do not narrate every clock tick or running-step update.
+- If focus already reads a replacement line after a confirmation closes, do not add a second announcement of that same closing (UX-A9).
+- Authored prose must use ordinary English a first-time reader can understand without looking up words. Define necessary product terms at first explanatory use; keep exact paths and quoted source text unchanged.
+- Instructions must name a control or object, not its colour, direction or motion. Use `Choose the project`, not `Click the blue item on the left`.
+- Do not shorten a meaningful label, question or error to preserve a layout. Ask for the text to wrap or reflow; visual measurements remain `DESIGN.md`'s.
+
+## Localization
+
+ka-desk's interface must use English (`PRD.md` § UX Notes, Language). Do not add a language picker or write translated interface copy under this standard.
+The source-language rules below are proposed in companion § 2.5. They do not extend the product to another language.
+
+- Author a whole message rather than sentences assembled from independently translated pieces. Keep singular and plural forms as whole messages, with matching verb agreement.
+- Examples may use descriptive named placeholders such as `<project name>`, `<role>` and `<last-read time>`. Do not use unexplained numbered placeholders in a writing handoff.
+- Only interpolate the value the placeholder names. Do not embed an action, punctuation or a sentence fragment in a value intended as a name.
+- Names, paths, server reasons and owner-entered text must remain as given. Do not change their spelling, punctuation or language to make an English sentence agree.
+- Put a name in its own clause or labelled value when wrapping it in possessive English would alter it. Do not infer a person's gender from a name or role.
+- A writing handoff must identify the state, who is addressed, each placeholder's meaning, and whether an example is illustrative or required by an upstream rule.
+- Do not impose a new numeric expansion allowance. The words must remain whole when text enlarges or wraps; the UXD's reflow bar and `DESIGN.md` govern available space.
+- Product names such as ka-desk and KensaiApp, file paths and identifiers must not be translated. Approved legal language must remain exact; a conflict must be raised rather than edited here.
+
+## Traceability
+
+Each row covers the text-bearing states of its UXD screen. The rule applies to every occurrence of that state, including setup and layers.
+
+| UXD state or requirement | Covered by | Notes |
+|---|---|---|
+| UX-S1 project view: no journey, first read, unreachable, read | Empty, Loading, Error, Partial; Voice | No journey is distinct from no reading. |
+| UX-S2 header: identity, state, old reading | Terminology; Partial; Grammar and mechanics | Never use resting for incomplete waiting information. |
+| UX-S3 waiting: none, first read, missing kinds, old, items present | Empty, Loading, Partial; Tone | Resting suppresses the panel; partial does not. |
+| UX-S3a answer: empty, sending, refused, elsewhere, sent, taken | Tone; Error; Requests, outcomes and confirmations | Labels name the answer and receiving role. |
+| UX-S4 running or next move: none, first read, old, running | Empty, Loading, Partial; request and attribution rules | No inferred initiator or running role. |
+| UX-S5 station, change, seed, finish: absent, first read, unavailable, present | Empty, Loading, Partial; Terminology | Preserve reached-when and finish text. |
+| UX-S6 seeds: none, first read, unavailable, list | Empty, Loading, Partial; not-yet-picked terminology | Candidate seeds must not read as owner questions. |
+| UX-S7 trail: none, first read, old, counts | Empty, Loading, Partial; counts and units | Counts must name the kind. |
+| UX-S8 full list: no matches, old, matches | Empty, Partial; accessible control names | No matches describes only the search. |
+| UX-S9 project list: reading, unavailable, missing, current project | Loading, Partial; missing and removal terminology | Identify the affected instance. |
+| UX-S10 first use: none, checking, rejected, unreadable setting | Tone; Empty, Loading, Error | Explain the chosen instance folder. |
+| UX-S11 KensaiApp folder: checking, unsuitable, missing, found | Loading, Error; Recovered where applicable | Preserve supplied reason; no guessed cause. |
+| UX-S12 missing tools: checking, missing list | Loading, Error; link rules | Name each missing tool; promise no installation. |
+| UX-S13 saved list unreadable | Error; paths and source-text rules | Name the set-aside file's path. |
+| UX-S14 scene: no journey/read, old, populated | Terminology; Accessibility of text | No unique information or duplicate spoken text. |
+| UX-F1–UX-F9 | Tone; all five patterns; outcome rules | Covers answering, watching, acting, switching, setup, searching, gone walks and connection recovery. |
+| UX-I1–UX-I3 | Requests, outcomes and confirmations; attribution rules | Press, run and recorded result remain separate claims. |
+| UX-I4–UX-I6 | Confirmation and copy rules; Tone | Name what stops or is lost; session-only retention. |
+| UX-I7–UX-I10 | Accessibility of text; Partial; Recovered | Words survive effects; absence requires a complete reading. |
+| UX-I11–UX-I14 | Tone; Partial; accessible announcements | No new message or focus behavior is introduced. |
+| UX-I15–UX-I18 | Removal rules; Terminology; screen-title rules | Includes pause/reduced-motion words and qualified header state. |
+| UX-I19–UX-I22 | Voice; accessible links; replacement-line rules | No effect-wait message, no network notice, no unexplained confirmation closing. |
+| UX-A1–UX-A13 | Accessibility of text; source-text preservation | Text obligations only; visual values and operation remain the UXD's and DESIGN's. |
+
+## CONTENT Review Notes
+
+- **RN-1 — Evidence and examples.** Checked 2026-12-05: `rg --files products/ka-desk` listed product documents only; no running interface string files were found.
+  The three approved reference screens supply `Ask the PM to pick`, `Stop the walk`, `Nothing waits on you` and `Open the trail`.
+  They are under `docs/proposals/2026-11-19_kensaiapp-management-app/material/reference/`.
+  Examples beyond those references and the UXD are proposed test sentences, so this document must not describe them as shipped copy.
+- **RN-2 — Voice and register are proposed.** The observable-state rule follows `PRD.md` §§ Goals and Success Metrics; the direct address and no-celebration register are this seat's choices.
+  Companion §§ 2.1–2.3 ask for confirmation of those choices, including the explanation limit and time conventions.
+- **RN-3 — One waiting meaning.** The approved running and waiting references say `5 seeds waiting`; the resting reference says `5 seeds · none picked`.
+  `UXD.md` § Open Questions sends this collision to the verbal language. Use `not yet picked` for candidates because waiting on you names an owner action.
+  Companion § 2.4 asks for confirmation. This changes words, not the scene or the product's definition of a seed.
+- **RN-4 — Text without effects.** States must remain readable after motion ends (`UXD.md` UX-I8, UX-A3).
+  The rules require lasting state words without adding a separate notice to every update.
+- **RN-5 — Upstream authorship.** The resting exception is the owner's decision carried in `PRD.md` version 7 and `UXD.md` RN-27.
+  The partial-waiting additions come from a stand-in, not the owner, as `UXD.md` RN-28 and `trail/uxd/cycle-3.md` § 2.10 explicitly state.
+  This document follows that UXD without relabelling the stand-in's answer as owner-confirmed.
+- **RN-6 — No visual rule is derived here.** `DESIGN.md` § Layout permits wrapping and has no fixed height on questions, answers, reached-when text or errors.
+  Therefore the proposed short explanations need not truncate source text. The water and motion questions in `DESIGN_open_issues.md` do not decide wording.
+- **RN-7 — English with whole messages.** English-only is fixed by `PRD.md` § UX Notes.
+  Whole messages and descriptive placeholders are proposed to preserve agreement and meaning when values change, without promising translated releases.
+- **RN-8 — Sibling checks.** `SRS.md` FR-42–FR-49 agree with the launcher attribution used here.
+  `fdr.md` R-40, R-42 and R-91 retain the earlier all-role wording; `fdr_open_issues.md` § 1.1 owns that reconciliation.
+  This document derives the current rule from the PRD and UXD, and must not silently revise the FDR.
+- **RN-9 — Attribution.** The voice behavior chart, adjacent-trait boundaries, tone maps and corpus test draw on `peterbamuhigire/design-system-skills`, the voice-tone-and-content-style-guide skill (MIT).
+  That source credits Podmajersky's *Strategic Writing for UX* and Ben-David's *The Fundamentals of UX Writing*.
+  The message formulas and text-accessibility lens draw on `mittuled/skill-os`, its content-design-spec skill (MIT).
