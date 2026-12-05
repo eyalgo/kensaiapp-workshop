@@ -28,7 +28,7 @@
   depends on which cut wins. This item records the unsettled input without asking you to decide
   its cut here. State any resulting behavioral change, or whether the present derivation can stand.
   A rerun reads the SDD as it then stands; it does not require that document to settle first.
-- **Answer:** <the owner fills this in>
+- **Answer:** The present behavioral derivation stands; no behavioral change is required by the outstanding delivery-cut choice. Keep the uncertain-request, settings-preservation and replacement boundaries already stated in the FDR. The SDD separates development increments from the complete product promise (`products/ka-desk/docs/SDD.md:L179-L183,309-L323,444-L450`). This answer settles only the FDR's derivation, not the cut in `products/ka-desk/docs/SDD_open_issues.md` § 3.1. On the next fold, re-read the SDD for any actual behavioral change. Reasoning: `products/ka-desk/docs/trail/fdr/self_answer-5.md` § 1.1. (stand-in answer, not the owner's)
 
 ### 1.2 Does the unsettled design language require a change to the FDR's visual constraints?
 - **Why it matters:** `DESIGN_open_issues.md` §§ 1.1 and 2.3 still ask about the water edge and
@@ -36,7 +36,7 @@
   boundary. This FDR has chosen no visual treatment and has absorbed no design specification.
   State any required change to those constraints, or whether they stand while design resolves
   its own questions. This is not a second vote on the visual alternatives.
-- **Answer:** <the owner fills this in>
+- **Answer:** Keep R-58 and PD-7 as written. Waiting must lead motion when motion is enabled; pause and reduced motion retain their existing priority (`products/ka-desk/docs/fdr.md:L211-L216`). Keep the approved-look boundary and the owner's visual sign-off (`products/ka-desk/docs/fdr.md:L245-L245`). This answer approves neither the water edge nor the proposed waiting treatment in `products/ka-desk/docs/DESIGN_open_issues.md` §§ 1.1 and 2.3. Those choices can be resolved without specifying their geometry in the FDR. If the owner accepts a departure from the approved look, record it in the PRD first, then derive any resulting FDR change (`products/ka-desk/docs/PRD.md:L318-L328`). Reasoning: `products/ka-desk/docs/trail/fdr/self_answer-5.md` § 1.2. (stand-in answer, not the owner's)
 
 ## 2. Choices to confirm — the Principal PM drafted a best-effort answer; confirm or override
 
