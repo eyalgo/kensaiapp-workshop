@@ -32,7 +32,7 @@ None.
 - **Drafted into the SRS:** Proposed correction: remove the final Open Questions entry about missing step-role gating and an empty waiting part leading a resting project. Keep the separate question about a run dying before the server reports it. This proposal is for the next product-srs fold, not an edit made by this run.
 - **Rationale:** The final warning claims those experience rules are absent (`products/ka-desk/docs/SRS.md:L346`). The current experience document gates running roles on server data and leads a resting project with its next move (`products/ka-desk/docs/UXD.md:L359-L361,L375,L394`). The warning therefore directs the design seat to repeat work already expressed in the document. The requirements themselves retain those same rules (`products/ka-desk/docs/SRS.md:L120-L124,L176`). Measured 2026-12-05.
 - **If overridden:** Identify a remaining mismatch in the current experience document and narrow the warning to it. Do not retain the disproved claims or change the requirements to match the old warning. The separate run-discovery question remains independent (`products/ka-desk/docs/SRS.md:L344`).
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the SRS
 
