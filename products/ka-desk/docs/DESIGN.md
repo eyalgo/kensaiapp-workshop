@@ -1,0 +1,663 @@
+---
+version: alpha
+name: ka-desk
+description: The poster landscape and working controls of the KensaiApp desktop project view.
+colors:
+  primary: "#1F3FD1"
+  ink: "#15171A"
+  paper: "#FBFBF6"
+  white: "#FFFFFF"
+  sky: "#DCE5FB"
+  water: "#BFE3D0"
+  water-shade: "#7FB39D"
+  water-line: "rgba(31, 63, 209, 0.26)"
+  muted: "#4D5258"
+  line-soft: "#9AA0A6"
+  waiting: "#D2330F"
+  waiting-text: "#B32A0C"
+  finish: "#FFC83D"
+  rays: "rgba(236, 118, 34, 0.74)"
+typography:
+  headline-lg:
+    fontFamily: "'Space Grotesk', Inter, system-ui, sans-serif"
+    fontSize: 21px
+    fontWeight: 700
+    lineHeight: 1.2
+  headline-md:
+    fontFamily: "'Space Grotesk', Inter, system-ui, sans-serif"
+    fontSize: 19px
+    fontWeight: 700
+    lineHeight: 1.22
+  headline-sm:
+    fontFamily: "'Space Grotesk', Inter, system-ui, sans-serif"
+    fontSize: 16px
+    fontWeight: 700
+    lineHeight: 1.25
+  title:
+    fontFamily: "'Space Grotesk', Inter, system-ui, sans-serif"
+    fontSize: 18px
+    fontWeight: 700
+    lineHeight: 1.2
+  body:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.45
+  action:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.45
+  action-strong:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 1.45
+  label:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 11px
+    fontWeight: 600
+    lineHeight: 1.45
+    letterSpacing: 0.12em
+  chip:
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 1.45
+  path:
+    fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace"
+    fontSize: 12.5px
+    fontWeight: 400
+    lineHeight: 1.45
+  scene:
+    fontFamily: "'Space Grotesk', Inter, system-ui, sans-serif"
+    fontSize: 20px
+    fontWeight: 500
+    lineHeight: 1.2
+  horizon:
+    fontFamily: "'Space Grotesk', Inter, system-ui, sans-serif"
+    fontSize: 50px
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: 0.08em
+rounded:
+  panel: 12px
+  control: 9px
+  label: 8px
+  pill: 999px
+spacing:
+  tight: 2px
+  chip-block: 3px
+  tag-block: 4px
+  steps: 5px
+  main-top: 6px
+  compact: 8px
+  chip-inline: 9px
+  content: 10px
+  tag-inline: 12px
+  column: 14px
+  panel-block: 15px
+  action-inline: 16px
+  panel-inline: 17px
+  footer-bottom: 20px
+  window-inline: 24px
+components:
+  panel:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.panel}"
+    padding: "{spacing.panel-block} {spacing.panel-inline}"
+  panel-heading:
+    typography: "{typography.headline-lg}"
+  panel-heading-secondary:
+    typography: "{typography.headline-md}"
+  panel-heading-compact:
+    typography: "{typography.headline-sm}"
+  panel-label:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.muted}"
+    typography: "{typography.label}"
+  panel-label-waiting:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.waiting-text}"
+    typography: "{typography.label}"
+  panel-stack:
+    padding: "{spacing.column}"
+  panel-content:
+    padding: "{spacing.content}"
+  panel-finish:
+    backgroundColor: "{colors.finish}"
+    textColor: "{colors.ink}"
+    typography: "{typography.headline-sm}"
+    rounded: "{rounded.panel}"
+  button:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.action}"
+    rounded: "{rounded.control}"
+    padding: "0px {spacing.action-inline}"
+    height: 44px
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.white}"
+    typography: "{typography.action-strong}"
+    rounded: "{rounded.control}"
+    height: 44px
+  button-waiting:
+    backgroundColor: "{colors.waiting}"
+    textColor: "{colors.white}"
+    typography: "{typography.action-strong}"
+    rounded: "{rounded.control}"
+    height: 44px
+  button-filled-hover:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.white}"
+  button-secondary-hover:
+    backgroundColor: "{colors.finish}"
+    textColor: "{colors.ink}"
+  button-unavailable:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.muted}"
+  field:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    padding: "{spacing.content} {spacing.tag-inline}"
+    height: 44px
+  path:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.muted}"
+    typography: "{typography.path}"
+  chip:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.muted}"
+    typography: "{typography.chip}"
+    rounded: "{rounded.pill}"
+    padding: "{spacing.chip-block} {spacing.chip-inline}"
+  chip-progress:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.white}"
+    typography: "{typography.chip}"
+  chip-waiting:
+    backgroundColor: "{colors.waiting}"
+    textColor: "{colors.white}"
+    typography: "{typography.chip}"
+  chip-done:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.primary}"
+  chip-outline:
+    backgroundColor: "{colors.line-soft}"
+  chip-list:
+    padding: "{spacing.steps}"
+  list-row:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.action}"
+    rounded: "{rounded.control}"
+    padding: "0px {spacing.compact}"
+    height: 44px
+  list-stack:
+    padding: "{spacing.tight}"
+  header:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.title}"
+    padding: "{spacing.column} {spacing.window-inline}"
+  project-body:
+    padding: "{spacing.main-top} {spacing.window-inline} {spacing.action-inline}"
+  trail-band:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    padding: "{spacing.compact} {spacing.content}"
+  trail-container:
+    padding: "0px {spacing.window-inline} {spacing.footer-bottom}"
+  scene-label:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.scene}"
+    rounded: "{rounded.label}"
+    padding: "{spacing.tag-block} {spacing.tag-inline}"
+  scene-label-waiting:
+    backgroundColor: "{colors.waiting}"
+    textColor: "{colors.white}"
+  scene-label-finish:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.horizon}"
+  scene-sky:
+    backgroundColor: "{colors.sky}"
+  scene-water:
+    backgroundColor: "{colors.water}"
+  scene-stone-shadow:
+    backgroundColor: "{colors.water-shade}"
+  scene-water-lines:
+    backgroundColor: "{colors.water-line}"
+  scene-rays:
+    backgroundColor: "{colors.rays}"
+---
+
+# DESIGN — ka-desk
+
+**Status:** Draft
+**Owner:** CDO
+**Version:** 1 — records the approved landscape and defines controls, responsive fit and attention motion.
+**Inputs read:** UXD Settled (version 4) · PRD Settled (version 7) · finish line no Status line · project card no Status line · project doctrine no Status line · visual direction Settled (version 2) · visual restrictions Settled (version 2) · proposal brief Proposed · proposal material README, tokens and reference screens no Status line · UXD answer trail no Status line · SRS Settled (version 4), collision check only · FDR Draft (version 11), collision check only · FDR companion and decisions no Status line, collision check only · NFDR Settled (version 2), collision check only · architecture decisions and ADRs Accepted, collision check only
+
+This document owns ka-desk's visual values and their application. The frontmatter tokens are
+normative; the tables below own depth, borders and motion that the format does not encode.
+UXD § 9 owns the experience constraints. Production wording belongs to the verbal language.
+
+## Overview
+
+ka-desk uses one custom system built from primitives: the approved printed-poster landscape.
+The journey stretches across water between two turned columns of working panels. The scene is
+the signature; the controls are quiet, solid and easy to read. An owner looking up from another
+window should first see what needs an answer, then where the work is going. This follows UXD
+§§ 1, 4 and 9 and PRD § UX Notes, *The look is the approved look*.
+
+Use the same panel and control language for setup screens, lists and interruptions. When a new
+case has no specific token, start with paper, ink, the body's reading size and the control's
+outline. Add colour only for an existing role. Keep the scene behind the words. These are CDO
+application choices, with their reasons in RN-3 and RN-4.
+
+The visual medium is page elements and CSS depth in the desktop web surface; ADR-0006 and
+ADR-0007 own its implementation choices. No component library supplies a second visual system.
+
+## Colors
+
+The palette comes from the approved material's `tokens.css:5–17`; `primary` is the format name
+for that file's `progress`. White comes from the reference screen's filled controls
+(`docs/proposals/2026-11-19_kensaiapp-management-app/material/reference/project-view-waiting.html:54`).
+Those evidence files explain the values' origin; this document is the product's value authority.
+
+| Role | Token | Application |
+|---|---|---|
+| Ordinary work | {colors.primary} | Running and completed steps, seeds available to pick, ordinary primary actions and links. |
+| Needs the owner | {colors.waiting} | Waiting fill, waiting stone, its ball and ripples, and the leading waiting panel's top edge. No other state uses it. |
+| Waiting small text | {colors.waiting-text} | Waiting labels on paper. Use this darker red for text rather than the waiting fill. |
+| Finish | {colors.finish} | Sun, finish marker and finish panel. Also the approved secondary-control hover, as a temporary pointer treatment, not a state code. |
+| Foreground | {colors.ink} | Reading text, outlines, hard shadows and unreached scene stones. |
+| Reading surface | {colors.paper} | Every panel, input and scene label. Opaque even over the rays. |
+| Reversed text | {colors.white} | Text on waiting or progress fills; the approved neutral chip ground. |
+| Supporting text | {colors.muted} | Paths, clocks, explanatory lines and secondary labels. Keep full opacity. |
+| Soft line | {colors.line-soft} | Decorative unreached-chip outline only. Never a required control boundary, focus mark or sole state mark. |
+| Sky and water | {colors.sky}, {colors.water} | Background planes, never a new status. |
+| Cast shape | {colors.water-shade} | The stone's hard shadow on water; no required information. |
+| Water strokes | {colors.water-line} | Decorative moving water strokes only. |
+| Rays | {colors.rays} | The sun's rays only. No orange control or orange status. |
+
+Use one day theme regardless of the operating system's appearance (UXD § 9). All semantic
+states also have their word. An unavailable waiting kind, an old reading, a refusal and a
+missing tool use ink and muted text on paper, without the waiting colour unless the item itself
+is an actual waiting item (UX-I7, UX-I9, UX-I10, UX-I17).
+
+The component pairs in the frontmatter are the allowed reading pairs. Supporting text on a
+finish panel uses ink, never muted. Scene words always have an opaque label plate; no readable
+text sits directly over translucent rays or moving water. Hovering a filled button changes its
+ground to ink and keeps white text. No state treatment lowers text opacity. These application
+rules follow UX-A2 and the approved colour rules; RN-2 records their measured contrast.
+
+## Typography
+
+| Level | Where it is applied |
+|---|---|
+| {typography.headline-lg} | The leading waiting question, running step or next move; setup screen's main heading. |
+| {typography.headline-md} | The station heading and full-list heading. |
+| {typography.headline-sm} | Seed and finish statements; smaller nested section headings. |
+| {typography.title} | Header's product mark and short empty-state headings. |
+| {typography.body} | Questions, reasons, reached-when text, answer and reason fields, setup instructions. |
+| {typography.action}, {typography.action-strong} | Ordinary controls and filled primary controls respectively. |
+| {typography.label} | Short panel eyebrows, with uppercase presentation only; never paragraph text or a file name. |
+| {typography.chip} | Step and header state words. Raise filled state chips to weight 600, as in the references. |
+| {typography.path} | File paths and technical step/change names. |
+| {typography.scene} | Ordinary upright scene labels. |
+| {typography.horizon} | Finish label in the scene's own coordinate system, before perspective. |
+
+The pairing, body/label/heading sizes and fallback stacks are observed in the approved
+`tokens.css:20–25`; the intermediate headings and paths are observed in the waiting reference
+at lines 60, 161, 205 and 235. The scale follows reading roles rather than a mathematical ratio.
+Scene labels may use the reference's local 23px waiting, 24px far-step and 30px station variants;
+these sizes remain scene coordinates, never a reason to shrink a panel's text (waiting
+reference, lines 118–144).
+
+Load Space Grotesk 500/700 and Inter 400/500/600 from the font service, with immediate fallback
+display. Keep the stacks in the tokens. A failed font load has no blocking notice and never
+holds a control back (UX-I21). Let headings, questions and instructions wrap; no clipped fixed
+line count. Paths wrap anywhere if necessary and the copy control remains a separate target.
+Never scale down text to fit. Reflow after either font is available, at 200% text enlargement
+and with the network absent (UX-A11). RN-3 gives the fitting choice's reason.
+
+## Layout
+
+The desktop frame follows the references: header first, two panel columns around the scene,
+trail centred beneath. Header padding is {components.header.padding}; the body uses
+{components.project-body.padding}; the footer uses {components.trail-container.padding}.
+Each column starts at 320px and grows to 372px; the gap between columns is at least 16px.
+The columns remain at the outside edges, leaving the extra width to the landscape. Within a
+column, {spacing.column} separates panels, {spacing.content} separates their contents, and
+{spacing.compact} separates related controls. These dimensions are observed in the waiting
+reference at lines 49–60, 159, 174 and 259–260.
+
+The following fit rules are CDO additions (RN-3), inside UXD § 4, UX-F7 and UX-A11:
+
+- At widths below 960 CSS pixels, use one column, remove both column turns and give the reading
+  column the full available width. Use 16px window margins there. At an effective width of
+  320px keep the same text and control sizes, wrap rows and scroll vertically only.
+- At any width, if zoom, enlarged text or a font fallback makes the columns interfere with
+  reading or focus, use the same single-column arrangement. The scene is cropped or reduced
+  behind it; information in the panels is never cropped to preserve the landscape.
+- Keep the header in the page layout above the open layer. It may wrap. The pause control
+  remains reachable without covering the project's state. No fixed header overlaps focus.
+- Project content follows the UXD's order: waiting when present, running or the next move,
+  station and change, seed, finish, then seed candidates and trail. The two desktop columns
+  are a visual placement, not a second reading or keyboard order.
+- On a resting project remove only the waiting panel and put the next move first. Incomplete
+  waiting information keeps its panel and its neutral explanation (UX-S3, UX-I17).
+- A compact seed list shows at most five rows, fewer if required to retain the first three
+  parts within the opening window. Reserve the full-list control's height before allocating
+  rows. If none fit, show the count and full-list control. The trail band shows counts and its
+  opener, not a row per trail entry. Full lists have no visual row limit.
+- A layer spans the body below the header, on opaque paper. Its heading, find field and close
+  control precede the list. The list may scroll vertically. Setup screens use one panel up
+  to 560px wide, centred horizontally below the same header; long errors grow vertically.
+- The opening window and the success bars remain UX-I18's. At smaller sizes or enlarged text,
+  allow vertical scrolling and keep the first part first; do not reduce type to manufacture a
+  passing result. There is no fixed height on a question, answer, reached-when or error.
+
+Only gap and padding use the frontmatter spacing values. A `panel-stack`, `panel-content`,
+`chip-list` or `list-stack` component's padding token supplies its separation value; for a
+stack this means gap, not an extra inset around every child. This is the schema mapping for
+the values observed in the reference, not additional nested whitespace (RN-1).
+
+## Elevation & Depth
+
+| Treatment | Normative value and application | Ground |
+|---|---|---|
+| Panel outline | 1.5px solid ink | Approved `tokens.css:32`. |
+| Panel shadow | 5px 5px, zero blur, ink | Approved `tokens.css:33`. Outer panels and the trail band only. |
+| Main control shadow | 3px 3px, zero blur, ink | Approved `tokens.css:34`; main filled control and current project selector. |
+| Scene-label shadow | 4px 4px, zero blur, ink | Approved `tokens.css:35`; opaque label plate. |
+| Scene perspective | 1100px, origin at horizontal centre and horizon | Approved `tokens.css:39–40`; waiting reference line 27. |
+| Horizon | 30% down the scene | Approved `tokens.css:40`. |
+| Water plane | Tilt 64 degrees away; upright objects counter-rotate by the same angle | Approved `tokens.css:41`; waiting reference lines 29 and 36. |
+| Pointer turn | Maximum 7 degrees on either axis; 300ms ease-out following | Approved `tokens.css:42`; waiting reference line 28 supplies duration. |
+| Panel columns | Turn 5 degrees inward, at 1400px perspective, anchored to their outer edges | Approved `tokens.css:43`; waiting reference lines 176 and 201. |
+| Scene outline | 2px labels, 3px gate/ball/seed details, all ink | Waiting reference lines 37–46. |
+| Layer order | Scene, reading panels, open body layer, header, focus ring | CDO choice; RN-4. |
+
+Depth orders the steps from near to far, never the text's importance. Keep the foreground
+panels stationary under pointer movement; only the scene turns. Clamp pointer turn before a
+scene label could overlap a reading panel. The scene never intercepts input, is not focusable
+and is hidden from assistive technology (UX-A12, UX-A13). A layer uses the same hard shadow as
+a panel, with no glass or blurred backdrop. Nested sections use an ink rule and spacing,
+not another shadow (RN-4).
+
+No soft shadows, glow or blur; no blended colour ramp on a shape (UXD § 9). Hard-edged rays
+may alternate their uniform colour with empty space. The reference's soft water mask is an
+unresolved conflict with this rule; the default here is hard clipping, and companion § 1.1
+asks which treatment the owner intends. Opacity over time is limited to the approved entry
+and ripple motions; it does not license a spatial colour fade (RN-8).
+
+## Shapes
+
+Use {rounded.panel} for outer panels and layers, {rounded.control} for buttons and fields,
+{rounded.label} for scene labels, and {rounded.pill} for chips. These are the approved corners
+(`tokens.css:28–31`), with fields/layers mapped by the CDO in RN-4. Interactive rectangles
+keep the panel's ink outline, so neither the pale background nor a colour fill carries their
+boundary alone. The finish bar, round stones, seed rings, sun and lanterns retain their
+reference silhouettes; they do not borrow a button's radius.
+
+The soft chip line has measured contrast 2.54:1 against paper (RN-2). It is decoration only:
+the chip's word is required and fully legible. Any selectable chip instead takes a control's
+ink outline and minimum target. Do not use the soft line for a field, a button or keyboard focus.
+
+## Components
+
+These are shared contracts, not a list of screens. Each applies wherever its role recurs.
+
+**Reading panel.** Use {components.panel} for waiting, running, seed and station panels and for
+setup and interruption panels. Use the heading level for its importance, not the length of its
+title. A real leading waiting item has an 8px top edge in waiting red, the darker waiting
+eyebrow and its state word. A running panel has the same top-edge width in primary blue.
+Other empty or unavailable panels keep an ordinary outline. The finish statement uses
+{components.panel-finish}; its supporting text is ink. The outline, top edges and text stay
+after motion ends (approved waiting reference lines 178–185 and running reference lines
+177–188; UX-S3–UX-S5).
+
+**Action.** Use {components.button} everywhere an ordinary action is offered, including copy,
+pause, close and secondary confirmation. Primary actions use {components.button-primary}; an
+action on an actual waiting item uses {components.button-waiting}. Filled hover is
+{components.button-filled-hover}; ordinary hover is {components.button-secondary-hover}.
+Pressed state translates a shadowed control 2px down and right and reduces its shadow to
+1px 1px; the label and target stay in their layout box. Keyboard activation has the same
+feedback. This pressed treatment is a CDO choice (RN-4).
+
+Every actionable target is at least 44px high and 44px wide; long labels wrap and grow taller.
+The component height tokens are minimum heights, not clipping heights (approved
+`tokens.css:36`, tightened from UX-A6). No icon-only copy, close or pause control: keep the
+visible label required by UX-A10. A state chip without an action need not be 44px tall.
+
+**Focus.** Keep a 2px paper separator around the control and a 3px ink outer ring. Allocate
+space for the entire 5px treatment; it is never clipped by a panel or list scroller. The ring
+is immediate, does not animate and stays visible on every fill. Ink against the paper
+separator has the reading contrast in RN-2. This CDO treatment extends the reference's
+3px/2px focus geometry to filled controls; the reason is RN-4.
+
+**Not offered and in progress.** When UXD says a move is withdrawn or not offered, replace it
+with the reason; a grey button is not a substitute. When UXD retains a temporarily unavailable
+control, use {components.button-unavailable}, a solid boundary and the visible reason. A
+pending request is a text mark with its role/owner and time, not a spinning promise of success.
+Old readings retain full text contrast and gain their old-reading word; no washed-out panel
+(UX-I2, UX-I3, UX-I9, UX-I10).
+
+**Field.** Answer, drop-reason and find fields use {components.field}; its height is a minimum,
+not a fixed text box. Labels and help sit
+outside the boundary. An answer or reason field has a minimum of three body lines, grows to
+eight before its own vertical scrolling, and never shrinks the entered text. A find field is
+one line. Error text stays adjacent, in ink on paper, naming the affected field; retain the
+text and focus treatment. Sending retains the visible text at full contrast while editing
+is unavailable. These sizes and treatments are CDO choices (RN-4); the state behaviours are
+UX-S3a, UX-I4 and UX-I6.
+
+**Path and list row.** Use {components.path} beside a separate copy button in questions,
+stations, trail entries and setup notices. Use {components.list-row} for project, seed and
+trail choices, with an ink boundary on hover/focus and wrapping names. Row-to-row gap is
+{spacing.tight}. Keep the given order; changes in data never scroll, sort or refocus a list
+on the visual layer's initiative (UX-I11, UX-I14). A selected project gains its state word
+and an ink outline, not only a new fill.
+
+**State chip.** Use {components.chip} for unreached, missing, old and other neutral states;
+{components.chip-progress} for running; {components.chip-done} for done; and
+{components.chip-waiting} for actual waiting. Each includes its full state word. An open
+station uses an ink-on-paper chip with an ink outline; yellow remains the finish role except
+for the approved transient hover. RN-5 explains the reference's incidental yellow open-chip
+and red open-station text. Chips wrap with {spacing.steps} between them; no horizontal strip
+that hides steps.
+
+**Scene plate.** Use {components.scene-label}, its waiting variant and its finish variant on
+upright labels. The plate remains opaque while moving and turning. Required state information
+is also in the reading panels. The same geometry applies to step, station, finish and seed
+labels. Scene objects are representations, not buttons (UX-S14, UX-A12).
+
+**Motion.** The timings below are observed in the approved `tokens.css:46–56` and reference
+keyframes; the duty column applies them to this product. A timing is not a data-refresh rate.
+
+| Subject | Duration and geometry | Duty and what remains readable |
+|---|---|---|
+| Rays | 140s linear turn; dashed sun ring 90s linear turn | Marks the horizon; all words remain on opaque plates. |
+| Sun | 6s ease-in-out, scale 1 to 1.035 and back | Holds the finish landmark; finish text does not swell. |
+| Clouds | 38–60s ease-in-out, up to 90px lateral travel and back | Establishes the sky plane; never enters a panel. |
+| Water lines | 9s linear, 46px forward travel | Shows the depth plane; no text is laid on the lines. |
+| Waiting stone | 1.8s ease-in-out, scale 1 to 1.08 and back | Locates the waiting step; its state is also in the panel. |
+| Waiting ripples | Three rings, 3.6s ease-out, staggered 1.2s; scale 1 to 5.5 while fading out | Locates the waiting step without moving its words. |
+| Waiting ball | 2.2s ease-in-out, 16px rise and return | Same waiting step; label remains still relative to its plate. |
+| Running ball | 1.1s ease-in-out, 36px hop when nothing waits | Locates running work, with its step name in the panel. |
+| Seed ring | 4.4s ease-in-out, 9px bob | Shows an available seed; count and names remain in the panel. |
+| Lanterns | 3.4s ease-in-out, 5 degrees each way | Locates the open station; its name plate stays upright. |
+| Panel entrance | 0.8s, 22px rise with opacity; cubic-bezier(0.2, 0.7, 0.2, 1) | Establishes the panel layer; focus and controls work before it begins. |
+| Live state change | 240ms, 8px rise of the changed mark, then still | Points out a new state without moving a whole reading paragraph; the word and time stay. |
+| Leading waiting panel | 1.8s ease-in-out, 4px rise and return on the top-edge flag only | Makes any kind of waiting visible, including one with no corresponding stone; the question and field stay still. |
+
+The entrance uses the reference's 60ms staggering, in reading order, capped at 300ms total.
+It runs only on opening a screen, never on a poll. First input finishes the entrance
+immediately (UX-I19). A state change finishes within its duration even if later readings
+arrive; clocks update without motion (UX-I8). RN-6 grounds the new live-change and flag values.
+
+Waiting owns attention. While a waiting item exists, reduce the running ball's hop to 8px and
+ambient travel amplitudes to one quarter; preserve their periods and the sun's landmark.
+Waiting retains its full pulse and ripples. The same treatment applies when the leading waiting
+item is a document, choice or gone walk; no waiting stone is invented for one. The flag is
+that panel's moving part. This is the CDO's proposed attention treatment, including the
+departure from the reference's unqualified amplitudes, for sign-off in companion § 2.3 (RN-6).
+
+Paused or reduced motion is static, with no entrance, hop, ripple, drift, pointer turn or
+transition. Set the scene to its unturned resting pose and every element to its readable
+resting geometry; no partly transparent entrance is frozen halfway. New states appear at
+once with their persistent words. This stricter static choice fits UX-A7 and NFDR QC-13's
+collision check (RN-7). Pause remains visible and usable in every screen and layer; macOS's
+reduced-motion setting continues to override the toggle (UX-I16). No animation of luminance
+flashes or alternating full-panel colour is used (UX-A8).
+
+## Do's and Don'ts
+
+- Do keep the waiting question or the resting project's next move first, readable and reachable.
+- Do keep opaque paper behind every reading block; moving water and rays stay behind plates.
+- Do pair every state colour or movement with a word that remains after the movement ends.
+- Do hold text to 4.5:1 on its actual ground, and required outlines and focus marks to 3:1.
+- Do keep all actions available during effects. First input completes the opening entrance.
+- Do stop scene movement, entrances, pointer turning and transitions together when motion is
+  paused or the operating system asks for reduced motion. Keep every state and action usable.
+- Do keep focus entirely visible; wrap and flatten the columns before a target is covered.
+- Do allow 200% text enlargement and a narrow single column without losing a control or word.
+- Don't use waiting red for a refusal, a missing capability, an open station or general danger.
+- Don't introduce another theme, a glass surface, a blurred shadow, a soft glow or colour ramps.
+- Don't communicate a result through an effect alone or show an asked-for move as completed.
+- Don't make an owner wait for motion or use more than three flashes in any second.
+- Don't put a scene object in the keyboard order or make its picture the only source of a fact.
+
+These are ka-desk's application guardrails derived from UX-I2, UX-I7, UX-I19, UX-A1–UX-A13
+and UXD § 9; they apply to setup, project views and open layers alike.
+
+## DESIGN Review Notes
+
+- **RN-1 — Evidence and schema mapping.** The approved material's token file is the value
+  source (`docs/proposals/2026-11-19_kensaiapp-management-app/material/tokens.css:5–56`),
+  authorized by UXD § 9. There is no product implementation in the intake listing
+  (`rg --files products/ka-desk` returned documentation only). Primary renames progress;
+  white, intermediate headings and observed spacing come from the reference HTML. Depth,
+  shadows and motion stay in normative tables because the pinned format has no such token
+  groups (`@google/design.md` 0.4.0, `spec --rules`). Component stack separation is mapped
+  explicitly in Layout so schema padding fields do not silently become extra layout insets.
+- **RN-2 — Measured reading pairs.** The sRGB relative-luminance calculation on the literal
+  palette gives white/waiting 4.98:1, white/primary 7.81:1, ink/paper 17.30:1,
+  muted/paper 7.60:1, waiting-text/paper 6.22:1, primary/paper 7.52:1 and ink/finish 11.61:1.
+  Ink/sky is 14.23:1 and ink/water 12.92:1. The calculation linearizes sRGB channels at
+  0.04045, weights them 0.2126/0.7152/0.0722 and divides the lighter luminance plus 0.05
+  by the darker plus 0.05. These are calculated palette results, not a rendered-screen
+  accessibility verdict. Line-soft/paper is 2.54:1, so that line is decorative only.
+  Opaque plates and the paper focus separator make the moving scene irrelevant to reading
+  contrast. The design reason is UX-A2: contrast must hold at each moment, not only in a still.
+- **RN-3 — Fit and density, CDO choices.** The 960px breakpoint leaves room for the two
+  observed columns and their scene; 16px narrow margins release reading width without
+  shrinking type. The five-row cap follows the approved five-row short list and UX-F7;
+  the available-height rule may lower it, never push the first parts away to honour the cap.
+  The 560px setup panel makes instructions readable without pretending setup has a journey.
+  Override of this call moves breakpoints, margins, short-list budgeting and setup width,
+  not the approved palette or the UXD's reading order. These are proposals in companion § 2.1.
+- **RN-4 — Working controls, CDO choices.** Forms and layers use existing panel/control
+  corners so the non-project screens belong to the same system. Three-to-eight-line text
+  areas expose an answer without taking over the screen. The two-colour focus ring keeps
+  a 3px visible edge on a blue or red button, where the reference's blue ring alone can
+  merge with the fill. The pressed 2px translation expresses the hard shadow as physical
+  travel without moving the layout target. Opaque layers and the explicit scene/panel/layer/
+  header/focus order keep focus above depth. No new colour is needed. Override moves form
+  sizes, focus, press and layer treatments together (companion § 2.2).
+- **RN-5 — Roles outrank incidental sample styles.** The waiting reference at line 237
+  colours an open station red, and at line 204 colours an open chip yellow. The approved
+  material README § Colour gives red only to waiting, and UXD § 9 makes that exclusive.
+  An open station is not a waiting item. Its word therefore uses ink; a station that actually
+  waits can carry a separate waiting mark. Yellow's hover treatment is expressly observed
+  in the reference's `.btn:hover`, not a new semantic state. This preserves the palette and
+  the authoritative role rules instead of copying incidental mock content.
+- **RN-6 — Attention and live changes, CDO choices.** The reference gives running a 36px hop
+  even beside a waiting item's 16px ball and an 8% stone pulse. UX-I7 requires waiting to
+  lead, including waiting with no stone. A moving 4px top flag leaves the question still;
+  quarter-amplitude ambience and the 8px running hop subordinate everything else without
+  changing the approved periods. This is the explicit proposed change to the reference's
+  unqualified amplitudes; the overall attention judgement still needs the owner's eye.
+  Live state marks use 240ms/8px because repeating the 800ms entrance on a frequently
+  updating screen would keep it in arrival. The persistent word outlasts it (UX-I8).
+  Override moves flag geometry, conditional amplitudes and live-change motion together
+  (companion § 2.3). This conditional attention treatment is the aesthetic risk of this run.
+- **RN-7 — Static paused state.** UX-A7 permits at most a fade while motion is stopped;
+  it does not require one. Choose immediate static updates so the words appear at once
+  and every kind of motion has one answer. The sibling NFDR QC-13 requires no animation
+  running under pause or reduced motion, so this choice causes no collision with it.
+  The scene keeps depth through its ground plane and hard silhouettes even without movement;
+  the bound depth/3D/motion direction permits its fenced static state
+  (`system/experience/visual_direction.md:41–44`; inherited, not re-chosen).
+- **RN-8 — Soft water-mask conflict.** The approved reference uses a radial mask with a
+  soft opacity edge (waiting reference line 30), while UXD § 9 and the material README's
+  rule 3 say no colour fade. A hard-clipped water-stroke field is the provisional reading
+  here, not an assertion that the reference is hard-clipped. Companion § 1.1 carries the
+  conflict for the owner; all palette and timing values remain intact.
+- **RN-9 — Scope and inherited limits.** The finish line reads the PRD's success bars;
+  no account, instance-creation or later whole-instance surface is designed here
+  (`system/projects/ka-desk/finish_line.md` § Done is every success bar in the PRD;
+  UXD § 10). The inherited direction contributes depth, 3D, motion and purposeful effects;
+  its token categories are explicitly absent, so no palette is inherited from it
+  (`system/experience/visual_direction.md` § Overview, § Colors–Components).
+  The visual fence's effects, contrast, pause, flash and reduced-motion limits are
+  realized in this product's guardrails and contracts
+  (`system/experience/visual_restrictions.md` § 2). The bound direction's reason is the
+  instance's design showcase; foreground words remain useful while the scene carries it.
+- **RN-10 — Critique of the first-authoring plan.** The cream and Inter are evidence,
+  not a freely selected generic palette and pairing. A default dashboard would flatten
+  the water and turn the two columns into cards on a grid; that fails UXD § 9. The
+  scene remains the one signature. Added controls use its existing ink/paper construction
+  rather than another accent, a soft shadow or a radius chosen by a library. Only the
+  conditional motion treatment is a new aesthetic risk, exposed in § 2.3 of the companion.
+- **RN-11 — Machine gate.** The pinned `npx @google/design.md@0.4.0 lint
+  products/ka-desk/docs/DESIGN.md` returned summary `errors: 0`, `warnings: 0`, `infos: 1`.
+  The one info is `token-summary`: 14 colours, 12 type levels, 4 rounding levels, 15 spacing
+  tokens and 37 component contracts/variants. It describes the declared token set and
+  requires no exception. The explicit component reading pairs are checked, rather than
+  obtaining an empty contrast result by omitting those pairs.
+
+## Traceability
+
+| UXD constraint | How this document satisfies it |
+|---|---|
+| § 9: custom approved poster system, own primitives, no third-party system | Overview names one system; all values derive from the approved material or stated CDO additions. |
+| § 9: a shape's solid colour, dark outline, hard shadow; no glow/blur/colour fade | Colors and Elevation set the construction. The reference's soft water mask is explicitly unresolved in companion § 1.1; provisional hard clipping satisfies the written constraint. |
+| § 9: do not depart from the approved look without the owner's word | Observed palette, type, corners, depth and periods are retained. The attention-amplitude change is identified in RN-6 and companion § 2.3; its approval is not presumed. |
+| § 9: one theme, no following macOS dark appearance | Colors specifies one day theme for every screen. |
+| § 9: waiting colour only for waiting; most prominent motion; missing kinds get neither | Waiting variants, neutral unavailable state, conditional attention contract; RN-5 and RN-6. |
+| § 9: words accompany meaning; text pairs satisfy UX-A2 including moving grounds | Component pairs, RN-2 calculations, opaque scene plates, persistent state words and two-colour focus. |
+| § 9: all motion stoppable; every motion states its duty and retained information | Motion table, static paused/reduced contract and input-skippable entrance. |
+| § 9: two service-loaded typefaces, usable Mac fallbacks | Typography tokens, listed weights, fallback wrapping and network-absent fitting rule. |
+| § 9: UX-A6 targets and slightly rounded panels/buttons | Shapes plus minimum 44px controls; corners retained from approved material. |
+| § 9: design language sets no wording | Typography and component contracts apply roles to UXD-provided words; no production-copy standard is set. |
+| UX-A1/A2: WCAG 2.2 AA, text 4.5:1, required non-text 3:1 | Guardrails, measured reading pairs, ink control outlines, focus separator, opaque plates. Rendered contrast at the extremes remains required; palette arithmetic alone is not that check. |
+| UX-A3: redundant state information | Full state words stay visible across normal, old, partial and static states. |
+| UX-A4/A5: keyboard reach, visible unobscured focus | Shared target/focus contract and reading-order reflow; no scene target. |
+| UX-A6: target size and no dragging required | 44px minimum actions, wrapping labels, list and copy controls remain ordinary targets. |
+| UX-A7: pause and dynamic reduced motion; every control still works | Static resting geometry across all motion; pause always reachable, macOS override retained. |
+| UX-A8: no excessive flashing | No alternating whole-surface luminance effects; explicit flash ceiling in guardrails. |
+| UX-A9: changes announced without moving focus | State marks remain textual; visual changes do not independently refocus or reorder; UXD owns announcement behaviour. |
+| UX-A10: names, labels, errors and page/state identity | Visible action labels, external field labels, adjacent error text, header state remains above a body layer. |
+| UX-A11: 200% text, reflow, one direction of scrolling | Single-column fallback, unchanged type size, wrapping controls and vertical scrolling. |
+| UX-A12: scene decorative to assistive technology | No scene focus/input; panels carry equivalent information. |
+| UX-A13: effects hide nothing and block nothing | Opaque plates, bounded pointer turn, focus above depth, immediate input and skipped entrance. |
+
+## Attribution
+
+Format and lint rules: Google's DESIGN.md, `@google/design.md` 0.4.0,
+https://github.com/google-labs-code/design.md. The authoring lens credits its anti-default
+calibration and signature discipline to `anthropics/skills`, `skills/frontend-design/SKILL.md`;
+its one-system/default-tell discipline to `Leonxlnx/taste-skill`, SKILL.md §§ 0.D and 2 (MIT);
+and its observation/basis/consequence gate to `ibelick/ui-skills`, `create-design-md` (MIT).
+Those are credits for the supplied lens, not additional visual systems or unread evidence
+for this product's values.
