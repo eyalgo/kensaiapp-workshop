@@ -92,7 +92,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
   dependency in the chain: it needs **both** the SRS and the UXD, which is what keeps design
   upstream of the architecture instead of arriving after it has locked.
 
-- [ ] 6. **product-fdr** — author ka-desk's FDR, the behaviour every later change is built
+- [x] 6. **product-fdr** — author ka-desk's FDR, the behaviour every later change is built
   against, once the SDD has settled. Lands at `<product>/docs/fdr.md` (Principal PM). Run it through
   `<CORE>/launchers/skill/launcher.sh product-fdr ka-desk`.
 
