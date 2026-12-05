@@ -15,7 +15,7 @@
   `reference/project-view-waiting.html:30` and the matching water styles in the running/resting
   references, under `docs/proposals/2026-11-19_kensaiapp-management-app/material/`; UXD § 9.
   The mask softens opacity across the stroke field; no answer trail supplies an exception.
-- **Answer:** <the owner fills this in>
+- **Answer:** Keep the reference, including the water strokes' soft edges. (owner's answer)
 
 ## 2. Choices to confirm
 
@@ -31,7 +31,7 @@
   reading. This is the aesthetic risk that needs your eye. Overriding moves flag geometry
   and conditional amplitudes together; it does not re-choose the approved palette, scene,
   period table, confirmed live-change mark or the requirement that waiting leads.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm — the other animations should quiet down, but not completely stop. (owner's answer)
 
 ## 3. Raised from downstream — an item from a seat that did not write the design language
 
