@@ -242,8 +242,8 @@ components:
 
 **Status:** Draft
 **Owner:** CDO
-**Version:** 1 — records the approved landscape and defines controls, responsive fit and attention motion.
-**Inputs read:** UXD Settled (version 4) · PRD Settled (version 7) · finish line no Status line · project card no Status line · project doctrine no Status line · visual direction Settled (version 2) · visual restrictions Settled (version 2) · proposal brief Proposed · proposal material README, tokens and reference screens no Status line · UXD answer trail no Status line · SRS Settled (version 4), collision check only · FDR Draft (version 11), collision check only · FDR companion and decisions no Status line, collision check only · NFDR Settled (version 2), collision check only · architecture decisions and ADRs Accepted, collision check only
+**Version:** 2 — folds the stand-in's confirmations of responsive fit and shared controls, with their attribution preserved.
+**Inputs read:** DESIGN Draft (version 1), baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-1.md` · `trail/design/self_answer-1.md` no Status line · UXD Settled (version 4) · PRD Settled (version 7) · finish line no Status line · project card no Status line · project doctrine no Status line · visual direction Settled (version 2) · visual restrictions Settled (version 2) · proposal brief Proposed · proposal material README, tokens and reference screens no Status line · UXD answer trail no Status line · SRS Settled (version 4), collision check only · FDR Draft (version 11), collision check only · FDR companion and decisions no Status line, collision check only · NFDR Settled (version 2), collision check only · architecture decisions no Status line and ADRs Accepted, collision check only
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -565,7 +565,8 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   the available-height rule may lower it, never push the first parts away to honour the cap.
   The 560px setup panel makes instructions readable without pretending setup has a journey.
   Override of this call moves breakpoints, margins, short-list budgeting and setup width,
-  not the approved palette or the UXD's reading order. These are proposals in companion § 2.1.
+  not the approved palette or the UXD's reading order. Confirmed by the stand-in's answer,
+  not the owner's (`products/ka-desk/docs/trail/design/cycle-1.md:L22-L29`, § 2.1).
 - **RN-4 — Working controls, CDO choices.** Forms and layers use existing panel/control
   corners so the non-project screens belong to the same system. Three-to-eight-line text
   areas expose an answer without taking over the screen. The two-colour focus ring keeps
@@ -573,7 +574,8 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   merge with the fill. The pressed 2px translation expresses the hard shadow as physical
   travel without moving the layout target. Opaque layers and the explicit scene/panel/layer/
   header/focus order keep focus above depth. No new colour is needed. Override moves form
-  sizes, focus, press and layer treatments together (companion § 2.2).
+  sizes, focus, press and layer treatments together. Confirmed by the stand-in's answer,
+  not the owner's (`products/ka-desk/docs/trail/design/cycle-1.md:L31-L39`, § 2.2).
 - **RN-5 — Roles outrank incidental sample styles.** The waiting reference at line 237
   colours an open station red, and at line 204 colours an open chip yellow. The approved
   material README § Colour gives red only to waiting, and UXD § 9 makes that exclusive.

@@ -19,25 +19,6 @@
 
 ## 2. Choices to confirm
 
-### 2.1 Keep the poster columns wide and reflow before text has to shrink
-- **Drafted into DESIGN.md:** Layout keeps the observed 320–372px columns, adds a 960px
-  single-column breakpoint with 16px narrow margins, a five-row maximum compact seed list
-  lowered by available space, and a 560px maximum setup panel. None is a fixed text height.
-- **Grounds:** UX-F7, UX-I18 and UX-A11; the approved reference's columns and five-row list.
-  The breakpoint, narrow margin and setup width are CDO choices, with their reason in RN-3.
-  Overriding moves those fit values and compact-list budgeting; the approved type stays intact.
-- **Confirm or override:** confirm (stand-in answer, not the owner's)
-
-### 2.2 Use the same hard-edged controls for answers, find fields, setup and layers
-- **Drafted into DESIGN.md:** {components.field}, the three-to-eight-line answer field, and
-  shared focus/press/layer treatments. Focus is a 2px paper separator and a 3px ink ring.
-  A pressed main button travels 2px into its shadow. Every action has a 44px minimum target.
-- **Grounds:** approved panel/button geometry; UX-S3a, UX-I4, UX-A2, UX-A5 and UX-A10.
-  These additions give the fields and screens the references do not draw a complete treatment
-  without adding a palette. RN-4 carries the reason. Overriding moves field sizes, focus,
-  pressed feedback and layer styling together, not their UXD behaviour.
-- **Confirm or override:** confirm (stand-in answer, not the owner's)
-
 ### 2.3 Let waiting reduce other motion, and move its flag while its question stays still
 - **Drafted into DESIGN.md:** a leading waiting panel's top-edge flag rises 4px over 1.8s;
   while any item waits, the running hop becomes 8px and ambient travel one quarter of its
