@@ -5,14 +5,14 @@ omitted: {}
 
 # CONTENT — ka-desk
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** Content Manager
-**Version:** 1 — defines the voice, terminology, message patterns and text rules.
-**Inputs read:** PRD Settled (version 7) · UXD Settled (version 4) · SRS Settled (version 4, collision check) · DESIGN Draft (version 3, collision check) · FDR Draft (version 11, collision check) · NFDR Settled (version 2, collision check) · architecture decisions and ADRs Accepted · product answer trails no status line · finish line no status line · project card and doctrine no status line · voice direction Settled (version 2) · voice restrictions Settled (version 2) · writing bar Settled (version 1.2.1) · approved reference screens no status line
+**Version:** 2 — folds the stand-in's five confirmations, preserving their attribution and the existing wording rules.
+**Inputs read:** CONTENT Draft (version 1, baseline) · answered CONTENT companion no status line · content self-answer report no status line · PRD Settled (version 7) · UXD Settled (version 4) · SRS Settled (version 4, collision check) · DESIGN Draft (version 3, collision check) · DESIGN companion no status line · FDR Draft (version 11, collision check) · FDR companion no status line · NFDR Settled (version 2, collision check) · architecture decisions and ADRs Accepted · product answer trails no status line · finish line no status line · project card and doctrine no status line · voice direction Settled (version 2) · voice restrictions Settled (version 2) · writing bar Settled (version 1.2.1) · approved reference screens no status line
 
 This document sets the rules for everything ka-desk says to a person. Use it to write and review labels, instructions, messages and text read aloud by assistive technology.
 Examples illustrate rules; they do not specify a screen's final copy. `UXD.md` defines the experience, `PRD.md` defines product meaning, and `DESIGN.md` defines visual treatment.
-The load-bearing choices proposed here await confirmation in `CONTENT_open_issues.md`.
+The five choices governing this language were confirmed by a stand-in, not the owner (`trail/content/cycle-1.md` §§ 2.1–2.5).
 
 ## Voice
 
@@ -20,10 +20,10 @@ ka-desk speaks as a tool beside its owner, reporting what it can establish and n
 It must address the owner as **you**, name itself as **ka-desk** when a subject is needed, and never speak as **we** or **I**.
 It must separate a request from its result, and missing information from an empty result.
 When no narrower rule applies, write the smallest true statement that helps the owner decide what to do.
-This voice is proposed in companion § 2.1; its basis is the truth and action requirements in `PRD.md` §§ Goals and Core Features.
+This voice was confirmed by the stand-in, not the owner (`trail/content/cycle-1.md` § 2.1); its basis is the truth and action requirements in `PRD.md` §§ Goals and Core Features.
 
 **Conversational or casual:** conversational, not casual. Use ordinary speech and contractions; do not use jokes, slang, congratulations, emojis or exclamation marks in authored interface text.
-This register is proposed in companion § 2.2, because a stopped question needs an answer rather than a performance.
+This register was confirmed by the stand-in, not the owner (`trail/content/cycle-1.md` § 2.2), because a stopped question needs an answer rather than a performance.
 
 The following examples use the approved references or `UXD.md`'s example strings. Revisions and additional examples are proposed illustrations, not observed running software.
 
@@ -64,7 +64,7 @@ Do not add a network-loss notice for typeface fallback: the UXD expressly requir
 | Recovery | Name what is available again. Do not declare the whole project healthy. | One recovered capability does not prove all capabilities available (UX-I10). |
 | Leaving or removing | Name what is lost and what remains. Use neither a farewell nor an appeal to stay. | Leaving can lose unsent text; list removal leaves the folder intact (UX-I6, UX-I15). |
 
-The failure posture is proposed in companion § 2.3. The maps must not change the order, controls or focus behavior defined by the UXD.
+The failure posture was confirmed by the stand-in, not the owner (`trail/content/cycle-1.md` § 2.3). The maps must not change the order, controls or focus behavior defined by the UXD.
 
 ## Grammar and mechanics
 
@@ -86,7 +86,7 @@ The failure posture is proposed in companion § 2.3. The maps must not change th
 - Role names must use the name the server gives. A running step with no role must name the step and its place, without deriving a role (`UXD.md` UX-F2, UX-I1).
 - Currency and price copy is outside the product's scope; do not add it. Counts and elapsed time need no financial or physical-unit conventions (`PRD.md` § Out of Scope).
 
-The time format and explanation limit are proposed under companion § 2.1. They must not be used to rewrite text quoted from another source.
+The time format and explanation limit were confirmed by the stand-in, not the owner (`trail/content/cycle-1.md` § 2.1). They must not be used to rewrite text quoted from another source.
 
 ## Terminology
 
@@ -101,7 +101,7 @@ The six journey terms below retain the PRD's meanings (`PRD.md` opening vocabula
 | The project's statement of done | finish line | goal, milestone: collide with station | Preserve its statement as given. |
 | The record of finished work | trail | history, archive: introduce synonyms | `Walked so far` is the established heading, not a second object. |
 | The owner's decision is needed | waiting on you | pending, blocked: do not say who must act | Covers the kinds in `UXD.md` UX-I12. |
-| A seed not selected for work | not yet picked | waiting: collides with waiting on the owner | Proposed normalization; see companion § 2.4. |
+| A seed not selected for work | not yet picked | waiting: collides with waiting on the owner | Confirmed by the stand-in, not the owner (`trail/content/cycle-1.md` § 2.4). |
 | No owner item waits and no walk runs | resting | idle, all clear: add competing state labels | Never claim rest from incomplete information (UX-I17). |
 | A capability gives no information yet | cannot be shown yet | empty, none: claim an observed absence | Name the missing kind or part (UX-I10). |
 | A retained earlier reading | old | live, current: imply a fresh reading | Name when it was read (UX-I9). |
@@ -236,7 +236,7 @@ WCAG means Web Content Accessibility Guidelines. Do not treat this section as a 
 ## Localization
 
 ka-desk's interface must use English (`PRD.md` § UX Notes, Language). Do not add a language picker or write translated interface copy under this standard.
-The source-language rules below are proposed in companion § 2.5. They do not extend the product to another language.
+The source-language rules below were confirmed by the stand-in, not the owner (`trail/content/cycle-1.md` § 2.5). They do not extend the product to another language.
 
 - Author a whole message rather than sentences assembled from independently translated pieces. Keep singular and plural forms as whole messages, with matching verb agreement.
 - Examples may use descriptive named placeholders such as `<project name>`, `<role>` and `<last-read time>`. Do not use unexplained numbered placeholders in a writing handoff.
@@ -283,20 +283,21 @@ Each row covers the text-bearing states of its UXD screen. The rule applies to e
   The three approved reference screens supply `Ask the PM to pick`, `Stop the walk`, `Nothing waits on you` and `Open the trail`.
   They are under `docs/proposals/2026-11-19_kensaiapp-management-app/material/reference/`.
   Examples beyond those references and the UXD are proposed test sentences, so this document must not describe them as shipped copy.
-- **RN-2 — Voice and register are proposed.** The observable-state rule follows `PRD.md` §§ Goals and Success Metrics; the direct address and no-celebration register are this seat's choices.
-  Companion §§ 2.1–2.3 ask for confirmation of those choices, including the explanation limit and time conventions.
+- **RN-2 — Voice and register.** The observable-state rule follows `PRD.md` §§ Goals and Success Metrics; the direct address and no-celebration register are this seat's choices.
+  The stand-in, not the owner, confirmed those choices, the failure posture, the explanation limit and time conventions (`trail/content/cycle-1.md` §§ 2.1–2.3).
 - **RN-3 — One waiting meaning.** The approved running and waiting references say `5 seeds waiting`; the resting reference says `5 seeds · none picked`.
   `UXD.md` § Open Questions sends this collision to the verbal language. Use `not yet picked` for candidates because waiting on you names an owner action.
-  Companion § 2.4 asks for confirmation. This changes words, not the scene or the product's definition of a seed.
+  The stand-in, not the owner, confirmed this term (`trail/content/cycle-1.md` § 2.4). This changes words, not the scene or the product's definition of a seed.
 - **RN-4 — Text without effects.** States must remain readable after motion ends (`UXD.md` UX-I8, UX-A3).
   The rules require lasting state words without adding a separate notice to every update.
 - **RN-5 — Upstream authorship.** The resting exception is the owner's decision carried in `PRD.md` version 7 and `UXD.md` RN-27.
   The partial-waiting additions come from a stand-in, not the owner, as `UXD.md` RN-28 and `trail/uxd/cycle-3.md` § 2.10 explicitly state.
   This document follows that UXD without relabelling the stand-in's answer as owner-confirmed.
 - **RN-6 — No visual rule is derived here.** `DESIGN.md` § Layout permits wrapping and has no fixed height on questions, answers, reached-when text or errors.
-  Therefore the proposed short explanations need not truncate source text. The water and motion questions in `DESIGN_open_issues.md` do not decide wording.
+  Therefore the short explanations need not truncate source text. The water and motion questions in `DESIGN_open_issues.md` do not decide wording.
 - **RN-7 — English with whole messages.** English-only is fixed by `PRD.md` § UX Notes.
-  Whole messages and descriptive placeholders are proposed to preserve agreement and meaning when values change, without promising translated releases.
+  Whole messages and descriptive placeholders preserve agreement and meaning when values change, without promising translated releases.
+  The stand-in, not the owner, confirmed these source-language rules (`trail/content/cycle-1.md` § 2.5).
 - **RN-8 — Sibling checks.** `SRS.md` FR-42–FR-49 agree with the launcher attribution used here.
   `fdr.md` R-40, R-42 and R-91 retain the earlier all-role wording; `fdr_open_issues.md` § 1.1 owns that reconciliation.
   This document derives the current rule from the PRD and UXD, and must not silently revise the FDR.
