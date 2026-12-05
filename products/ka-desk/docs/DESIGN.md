@@ -242,8 +242,8 @@ components:
 
 **Status:** Draft
 **Owner:** CDO
-**Version:** 2 — folds the stand-in's confirmations of responsive fit and shared controls, with their attribution preserved.
-**Inputs read:** DESIGN Draft (version 1), baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-1.md` · `trail/design/self_answer-1.md` no Status line · UXD Settled (version 4) · PRD Settled (version 7) · finish line no Status line · project card no Status line · project doctrine no Status line · visual direction Settled (version 2) · visual restrictions Settled (version 2) · proposal brief Proposed · proposal material README, tokens and reference screens no Status line · UXD answer trail no Status line · SRS Settled (version 4), collision check only · FDR Draft (version 11), collision check only · FDR companion and decisions no Status line, collision check only · NFDR Settled (version 2), collision check only · architecture decisions no Status line and ADRs Accepted, collision check only
+**Version:** 3 — folds the stand-in's live-state-change confirmation independently of the waiting-attention choice.
+**Inputs read:** DESIGN Draft (version 2), baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-2.md` · `trail/design/cycle-1.md`, `self_answer-1.md` and `self_answer-2.md` no Status line · UXD Settled (version 4) · PRD Settled (version 7) · finish line no Status line · project card no Status line · project doctrine no Status line · visual direction Settled (version 2) · visual restrictions Settled (version 2) · proposal brief Proposed · proposal material README, tokens and reference screens no Status line · UXD answer trail no Status line · SRS Settled (version 4), collision check only · FDR Draft (version 11), collision check only · FDR companion and decisions no Status line, collision check only · NFDR Settled (version 2), collision check only · architecture decisions no Status line and ADRs Accepted, collision check only
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -591,8 +591,11 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   unqualified amplitudes; the overall attention judgement still needs the owner's eye.
   Live state marks use 240ms/8px because repeating the 800ms entrance on a frequently
   updating screen would keep it in arrival. The persistent word outlasts it (UX-I8).
-  Override moves flag geometry, conditional amplitudes and live-change motion together
-  (companion § 2.3). This conditional attention treatment is the aesthetic risk of this run.
+  The live-change mark is confirmed by the stand-in's answer, not the owner's
+  (`products/ka-desk/docs/trail/design/cycle-2.md:L43-L52`, § 2.4), independently of the
+  waiting-attention treatment. Overriding companion § 2.3 moves only flag geometry and
+  conditional amplitudes; it does not re-choose the live-change mark. This conditional
+  attention treatment remains the aesthetic risk awaiting the owner's sign-off.
 - **RN-7 — Static paused state.** UX-A7 permits at most a fade while motion is stopped;
   it does not require one. Choose immediate static updates so the words appear at once
   and every kind of motion has one answer. The sibling NFDR QC-13 requires no animation
