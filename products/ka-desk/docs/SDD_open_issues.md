@@ -17,7 +17,7 @@ None.
 - **Drafted into the SDD:** § 3 and RN-7 keep a submitted action unavailable when its reply is lost and the server cannot yet reconcile it. The screen explains that its result is not yet known, without calling it started, done or refused. It offers no retry that could start duplicate work.
 - **Rationale:** SRS FR-44–FR-48 separate acknowledgment, observation and refusal; UXD UX-I2–UX-I3 leave the request-observation gap open. A connection can recover before that specific action has a trustworthy outcome. The draft makes the remaining uncertainty visible without weakening the duplicate guard.
 - **If overridden:** The unresolved-request experience in § 3, the observable bar for `make-journey-moves`, and RN-7 change. The server reconciliation requirement and no-duplicate rule stay binding; this is a call about what the owner sees, not permission to retry blindly.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (stand-in answer, not the owner's)
 
 ## 3. Cut calls to confirm — where the slicing could reasonably have gone another way
 
