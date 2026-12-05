@@ -22,7 +22,7 @@ None.
 - **The alternative cut:** Combine observation and journey moves into one `follow-and-act` slice, then deliver `answer-stopped-question`, `find-every-entry` and `install-on-mac`. A person first receives a window that both observes and acts. The combined slice requires the move contract as well as the reading contract before it starts.
 - **What changes if it moves:** The first useful increment becomes larger and proves action reconciliation immediately. The three later slices depend on `follow-and-act`; observation no longer has a separate delivery bar. Both cuts keep adapters, settings and motion inside observable work rather than delivering them alone.
 - **Why it is yours to call:** The PRD requires the final product to observe and act but does not settle whether a read-only increment is worth delivering first. The draft favors earlier evidence about live reading; the alternative favors a first increment that already removes action-taking from the terminal (PRD § Core Features and § Success Metrics).
-- **Keep or re-cut:** <"keep", or "re-cut: <the shape to take instead>">
+- **Keep or re-cut:** re-cut: slice vertically around complete owner workflows; start with one small viewing-and-action loop, then expand. Have the CTO propose the exact cuts. (owner's answer)
 
 ## 4. Disagreements — two seats hold different positions and neither yields
 
