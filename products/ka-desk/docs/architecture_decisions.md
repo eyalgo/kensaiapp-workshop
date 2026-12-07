@@ -1,10 +1,11 @@
 # Architecture decisions — ka-desk
 
-This document holds each architecture decision that a record under `adr/` or an entry of `nfdr.md`
-traces to and that no document the Principal Architect read states. ka-desk has no SRS and no SDD
-(`system/projects/ka-desk/project.md`, `Definition: prd-and-finish-line`). So the Principal Architect
-decides how ka-desk is built inside, and puts to the owner only the choices that set its shape or
-carry a cost, a risk or a limit the owner would feel. A record or an entry cites an entry here as
+This document preserves the architecture derivations that records under `adr/` and entries of
+`nfdr.md` cite from the period before ka-desk had an SRS and SDD. The project card now declares
+`Definition: full`; SRS Settled version 6 and SDD Draft version 4 supply the current requirements
+and design. This introduction's correction follows `trail/architecture/cycle-2.md` § 2.2; the
+numbered decisions and their historical basis remain unchanged. Current obligations live in
+`nfdr.md`. A record or an entry cites an entry here as
 `*(traces to: architecture_decisions.md D-<n>)*`. This is not the FDR's decisions document,
 `fdr_decisions.md`, which is the Principal PM's.
 
