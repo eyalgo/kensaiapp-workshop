@@ -35,7 +35,7 @@ None.
 - **Proposed correction:** Derive the motion rules and their examples from PRD version 8 and SRS FR-66. While attention is needed and motion is enabled, other animations must become quieter while remaining observable. Preserve the waiting item's prominence, the full-stop priority of pause and reduced motion, and non-moving state marks. Reconcile PD-7 with the expected reference baseline and welcome improvements that preserve it; leave visual values and treatment to their owning design run.
 - **Rationale:** Something upstream moved and the FDR has not folded its consequence. The PRD now states quieter continuing background motion, baseline-preserving improvements and the reference's soft edges (`products/ka-desk/docs/PRD.md:L329-L347`). SRS FR-66 and AC-31 carry the motion requirement and its failure cases (`products/ka-desk/docs/SRS.md:L172,L307`). Relative prominence alone permits unchanged background motion, so R-58 does not carry the full requirement (`products/ka-desk/docs/fdr.md:L212`). This asks for derivation from settled requirements, not a new aesthetic choice.
 - **If overridden:** Identify the current upstream requirement supporting the alternative. Preserve pause, reduced motion and readable state changes in every attention state; neither this item nor its confirmation replaces the owner's visual sign-off (`products/ka-desk/docs/PRD.md:L191-L196,L342-L347`; `products/ka-desk/docs/SRS.md:L288-L289,L307`).
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item raised against the FDR after it settled
 
