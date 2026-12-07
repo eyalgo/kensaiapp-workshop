@@ -96,7 +96,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
   against, once the SDD has settled. Lands at `<product>/docs/fdr.md` (Principal PM). Run it through
   `<CORE>/launchers/skill/launcher.sh product-fdr ka-desk`.
 
-- [ ] 7. **product-architecture** — author the decision records and the NFDR off the settled FDR.
+- [x] 7. **product-architecture** — author the decision records and the NFDR off the settled FDR.
   Lands at `<product>/docs/adr/` and `<product>/docs/nfdr.md` (Principal Architect). Run it through
   `<CORE>/launchers/skill/launcher.sh product-architecture ka-desk`.
 
