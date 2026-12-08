@@ -45,9 +45,52 @@ In the scratch copy, on the owner's Mac, 2026-12-08: `cargo test -p ka-desk-core
 passed, and so did `cargo clippy --workspace --all-targets -- -D warnings`. Cargo wrote a `Cargo.lock`
 there. `pnpm exec vitest run` passed (1 test). The gate itself (`gate_suite.py`) was not run.
 
-## Not repaired here
+## Why the skeleton leaves them out
 
-Two owners. The development instance decides where a new product's first lockfiles get made and
-committed, and whether `product-card` fills `Dependencies command:` and `Setup command:` for a pnpm
-product. ka-desk's own card and lockfiles are this instance's, and the owner is deciding whether to
-fix them by hand.
+The reason is sound, and it was written for the run that wrote the trees, not for the run that places
+them.
+
+- **A lockfile is generated, not authored.** The TypeScript tree's README puts it with `node_modules/`
+  and `dist/`: "fabricating one here would be inventing a resolution nobody performed".
+- **The run that wrote the Rust tree had no `cargo`.** The Rust tree's README, § *Why no `Cargo.lock`
+  ships*: a lockfile "can only be produced by running the resolver, which this run had no `cargo`
+  binary to do (`which cargo` returned nothing this session)". A hand-written one would mean guessing
+  registry checksums.
+
+Both reasons say a template must not carry a lockfile. Neither says who makes the first real one. The
+skeleton launcher copies the trees and commits them, and it runs no resolver. So the step that should
+follow, running the resolver once on the owner's machine and committing what it writes, belongs to
+no one.
+
+## Repaired here, for ka-desk only
+
+Commit `ddc65372`, by hand at the owner's request. `cargo generate-lockfile` and `pnpm install` wrote
+`Cargo.lock` and `web/pnpm-lock.yaml`. The card's `Setup command:` and `Dependencies command:` became
+`pnpm --dir products/ka-desk/web install --frozen-lockfile`. Checked after: the frozen install, `cargo
+test --locked`, `cargo clippy --locked … -D warnings` and the Vitest run all pass on the owner's Mac.
+The card's test command still runs Cargo without `--locked`.
+
+## The repair this finding proposes, for the development instance
+
+1. **The skeleton launcher makes the first lockfile.** After it places a language's tree, it runs that
+   language's resolver once, in the product folder, on the owner's machine. That is `cargo
+   generate-lockfile` for Rust and `pnpm install --lockfile-only` for pnpm, which resolves without
+   filling `node_modules/`. It commits the lockfile in the skeleton's own commit. This keeps the
+   templates' rule: the lockfile comes from a resolver that ran, never from a template. Each language
+   packet names its resolver command, so the launcher reads it rather than hard-coding it.
+2. **A missing resolver is said, not skipped.** When the language's tool is not on the machine, the
+   launcher places the tree, does not commit a lockfile, and ends naming the missing tool and the
+   one command that finishes the job. A partial skeleton should never read as a complete one.
+3. **`product-card` writes the install lines from the packets.** For a language whose packet says the
+   product names its own install (TypeScript's `environment.md` line 33), the card gets that install
+   as its `Dependencies command:`, and the same command as its `Setup command:`, pointed at the
+   unit's folder from the worktree root. It never leaves them `none` while the test command runs
+   tools only that install provides.
+4. **The card's commands match the packet's.** With a committed lockfile, the Cargo commands in the
+   test command carry `--locked`, as the Rust tree's own gate table does.
+5. **A check catches the gap before the first change.** Before it starts a change, the walk
+   checks that each declared language whose packet requires a committed lockfile has one. If not,
+   it refuses with the command that makes one. Today the first sign is a setup step refusing inside
+   the first change, or no sign at all on a machine where pnpm installs by itself.
+
+Items 1–3 close the gap. Items 4–5 keep it closed.
