@@ -31,11 +31,11 @@
 > finding something only the SDD can fix. Its `Raised by:` therefore takes a wider set than §§ 1–3's,
 > which stay fixed to the three lane seats on purpose.
 
-> **No `product-sdd` run wrote this file.** An interactive session wrote it on 2026-12-08, at the
-> owner's word, after the PM's `seed-pick` refused `ka-desk · nemawashi · 2026-12-08_pick-a-seed-and-see-the-result`.
-> The seed's entry gate (SDD § 6 S-1, *Rests on*, and the Open Questions) needs server contracts the
-> journey server does not offer yet, so the first slice cannot start. The owner re-ordered the cut in
-> answer. The one item below carries that answer, already filled in.
+Companion to `SDD.md` version 6, written by the `product-sdd` run of 2026-12-08. That run folded the
+owner's re-cut: `look-and-read` first, installation and CI second, then `pick-and-see` and the other
+expansions, each on its own server contracts. The answered companion that carried the re-cut is
+preserved whole in `docs/trail/sdd/cycle-4.md`. The one item below is an experience the re-cut needs
+and the settled UXD does not yet state.
 
 ---
 
@@ -45,7 +45,14 @@ None.
 
 ## 2. Choices to confirm — a best-effort answer was drafted; confirm or override
 
-None.
+### 2.1 Let the owner name the project in a labelled field while the server cannot list projects
+
+- **Raised by:** CTO
+- **Seat:** cdo
+- **Drafted into the SDD:** § 6 `look-and-read`, *Reached when*, and RN-16. The journey server cannot list an instance's projects, and the owner's answer has the owner name the project (`docs/trail/sdd/cycle-4.md:L76-L82`). The SDD drafts a labelled text field, "Project name", under the instance in the project list, in the place where UX-S9 says the projects cannot be listed yet. Its text is the project of every reading. A name the server cannot read shows the server's answer in its words and keeps the typed name. The opened project is kept as the one open last, so ka-desk reopens on it (SRS DR-2). The field leaves when the listing contract lands, in `switch-and-continue`.
+- **Rationale:** The settled UXD gives no way to open a project when the server cannot list them: UX-F5's failure path and UX-S9 only say so under the instance. Without a way to name the project, `look-and-read` cannot show one. The draft keeps SRS FR-54's shape: the gated list is not offered and the rest works. It adds no journey rule, because ka-desk reads no folder to find projects, which the owner ruled out in the same answer. The sources are SRS FR-11, FR-12 and FR-54, and UXD UX-F5 and UX-S9.
+- **If overridden:** The setup half of `look-and-read`'s *Reached when* changes, and with it the first-use flow `install-and-use` repeats from the icon. TO-7 and RN-16 change. The SDD's reading boundary, the three readings it shows and the order in § 7 do not move. Whichever form is chosen, the UXD's project-list states (UX-F5, UX-S9) need a matching entry, which is the CDO's through `product-uxd`; this SDD cannot write it.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
 ## 3. Cut calls to confirm — where the slicing could reasonably have gone another way
 
@@ -59,31 +66,4 @@ None.
 
 ## 5. Raised from downstream — an item from a seat that did not write the SDD
 
-### 5.1 The first slice cannot start, because its entry gate waits on server work outside ka-desk
-- **Raised by:** the owner — 2026-12-08
-- **Seat:** cpo
-- **Tracked by:** `ka-desk · nemawashi · 2026-12-08_pick-a-seed-and-see-the-result`
-- **What it blocks:** S-1 `pick-and-see`, and with it S-2 `install-and-use`, which installs S-1's
-  workflow. The PM's `seed-pick` refused the S-1 seed on 2026-12-08 because its entry gate is not met.
-  The gate needs instance validation, project enumeration, a role-attributed pick offer, admission
-  and request/run reconciliation. The journey server offers none of these today. The workshop's
-  finding `docs/findings/2026-11-24_the-journey-server-does-not-give-what-ka-desk-needs.md` lists
-  them as the development instance's work (items 7, 8, 10 and 12).
-- **Where it shows:** § 6 S-1 *Rests on*; § 7, which puts S-1 first and S-2 second; the Open
-  Questions on server schemas and duplicate admission.
-- **If a document has to be written:** none. The SDD's § 6, § 7 and § 8 are re-cut.
-- **Answer:** Re-cut the order. (owner's answer)
-  1. **First, a new slice: the look, with one real reading.** The window in the approved look
-     (scene, depth, motion, pause and reduced motion, as the UXD, DESIGN and CONTENT settle them)
-     shows one real project's journey, read live from the readings the journey server already
-     gives: the picked seed, its stations, the trail, and where each walk stands. It is read-only:
-     no control that asks for a move. The server cannot list an instance's projects yet, so the
-     owner names the project, and the slice must not work the list out from folders. What it shows
-     comes only from the server's readings.
-  2. **Second, CI and installation**, as S-2 `install-and-use` is now, installing and checking the
-     first slice in place of S-1.
-  3. **Then `pick-and-see` and the other expansions**, each entering when its own server contracts
-     exist. Their entry gates are unchanged.
-
-  Naming the new slice, its reached-when, its machine bar and its trace-back are the CTO's, within
-  this answer.
+None.
