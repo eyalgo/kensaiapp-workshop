@@ -1,9 +1,9 @@
 # SDD — ka-desk
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CTO — writes every part; the CPO and the CDO decide the parts the lane table names, through `SDD_open_issues.md` items carrying their `Seat:`
-**Version:** 4 — removes the obsolete experience-alignment obligation against settled UXD version 5; the proposed workflow cuts remain open.
-**Inputs read:** PRD Settled (8) · SRS Settled (6) · UXD Settled (5) · NFDR Settled (2) · ADR-0001–0009 Accepted · ADR index no Status line · Finish line no Status line · Project card no Status line · Project domain doctrine no Status line · Project AI responsibility no Status line · Writing bar Settled (1.2.1) · SDD Draft (3 at intake) · SDD companion no Status line, no filled answer slots · `trail/sdd/cycle-1.md`–`cycle-2.md` and `trail/sdd/self_answer-1.md`–`self_answer-5.md` no Status lines
+**Version:** 5 — folds the owner’s accepted workflow cuts, with installation and continuous integration immediately after seed picking; closes the companion.
+**Inputs read:** PRD Settled (8) · SRS Settled (6) · UXD Settled (5) · NFDR Settled (3) · ADR-0001–0009 Accepted · ADR index no Status line · Finish line no Status line · Project card no Status line · Project domain doctrine no Status line · Project AI responsibility no Status line · Writing bar Settled (1.2.1) · SDD Draft (4 at intake) · SDD companion no Status line, one committed owner answer preserved in `trail/sdd/cycle-3.md` · `trail/sdd/cycle-1.md`–`cycle-2.md` no Status lines · SDD self-answer reports consulted as background, no Status lines · Definition brief absent
 
 This software design document (SDD) defines ka-desk's architecture and delivery slices. Use it to build a truthful window onto KensaiApp, with the server responsible for journey facts and actions (`products/ka-desk/docs/SRS.md:L218-L219,265–272`).
 
@@ -15,7 +15,7 @@ The chief technology officer (CTO) drafted all parts. The chief product officer 
 
 PRD means product requirements document; SRS means software requirements specification; UXD means user experience design. An ADR is an architecture decision record. NFDR means Non-Functional Design Requirements (`<CORE>/doctrine/setup/setting_up_a_project.md:L350-L357`). Model Context Protocol (MCP) is the server transport contract.
 
-Review Notes distinguish decisions derived from settled inputs from proposals awaiting another seat in `SDD_open_issues.md`.
+Review Notes distinguish decisions derived from settled inputs from the owner’s answers preserved in `trail/sdd/`.
 
 **The rule every row follows:** a part is decided by the seat that would have to be overruled for it
 to be wrong. Where two seats would each be overruled about different clauses of one part, the part is
@@ -153,7 +153,7 @@ Keep answer drafts and drop reasons under instance/project/item identity for the
 
 Use one child server per canonical core path, with explicit `instance_root` on every call. Maintain independent per-project request and reading state even when instances share that child. Do not pass a role option or manufacture or remove a seat stamp (ADR-0003; `products/ka-desk/docs/SRS.md:L240-L241`).
 
-Launch through the selected core's own entrypoint. The contract checked on 2026-12-05 starts `mcp/kensaiapp_server.py` through `tools/locked_python.sh`, rather than the older path in NFDR QC-39 (`<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py:L3-L9`; `products/ka-desk/docs/nfdr.md:L368-L374`). Re-derive the NFDR entries; do not make a local copy of the server.
+Launch through the selected core's own entrypoint. The contract checked on 2026-12-05 starts `mcp/kensaiapp_server.py` through `tools/locked_python.sh`, as required by NFDR QC-21 and QC-39 (`<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py:L3-L9`; `products/ka-desk/docs/nfdr.md:L209-L220,407-L422`). Do not make a local copy of the server.
 
 Poll the active project asynchronously at a bounded interval. Choose and measure interval, deadlines and render budget together against NFR-1; no overlapping backlog of reads is allowed. Re-check capabilities on connection and while connected, so supported additions become usable without a restart or installer (ADR-0005; `products/ka-desk/docs/SRS.md:L186-L189,219`).
 
@@ -165,7 +165,7 @@ On process loss, mark its projects' retained readings old, withdraw actions and 
 
 Bind a displayed action to a server-supplied identity and the project reading that offered it. Revalidate it at dispatch, latch it before awaiting I/O, and let the server make the final eligibility decision. A tool appearing in `tools/list` alone is not permission to offer it (`products/ka-desk/docs/SRS.md:L150-L153,218`).
 
-Do not replay a mutation after timeout, disconnection or process restart. An acknowledged request stays pending until an ordered, later server observation establishes its state. Only a read issued after acknowledgment may clear it (`products/ka-desk/docs/SRS.md:L152-L155,162`; `products/ka-desk/docs/nfdr.md:L469`; RN-3).
+Do not replay a mutation after timeout, disconnection or process restart. An acknowledged request stays pending until an ordered, later server observation establishes its state. Only a read issued after acknowledgment may clear it (`products/ka-desk/docs/SRS.md:L152-L155,162`; `products/ka-desk/docs/nfdr.md:L54-L70`; RN-3).
 
 Separate request acknowledgment from run observation and journey completion. A launcher start acknowledgment is not “running”; a stop acknowledgment is not “stopped.” Preserve the different session and observed actor rules (`products/ka-desk/docs/SRS.md:L152-L157`).
 
@@ -179,7 +179,7 @@ The server contract checked on 2026-12-05 describes three read tools and launche
 
 ## 4. What every slice inherits
 
-These conditions bind every implemented surface. A development increment may omit a later slice's feature, but cannot claim the first conforming release or disguise an omitted implementation as a missing server capability. The proposed exact cuts are subject to companion § 3.2.
+These conditions bind every implemented surface. A development increment may omit a later slice's feature, but cannot claim the first conforming release or disguise an omitted implementation as a missing server capability. The owner accepted the exact cuts, with installation and continuous integration (CI) second (`products/ka-desk/docs/trail/sdd/cycle-3.md:L25`).
 
 ### CTO conditions
 
@@ -202,7 +202,7 @@ Expose the public help address through a native command with one fixed destinati
 
 Preserve a damaged setting before creating a replacement, using a unique destination and no overwrite. If preservation fails, keep the original untouched, report the failure and prohibit saving over it. Never recover a partial setting (`products/ka-desk/docs/SRS.md:L180-L182,250,260`; RN-5).
 
-Tests use committed fixtures, scripted servers and isolated settings directories. Keep the specification layer through Behave and the test bridge, as the accepted test strategy requires (`products/ka-desk/docs/nfdr.md:L427-L462`). The test bridge must use the real Rust core, not a second implementation of screen policy. Browser tests do not establish native installation or the actual Mac webview's behavior (ADR-0009; `products/ka-desk/docs/nfdr.md:L418-L462`).
+Tests use committed fixtures, scripted servers and isolated settings directories. Keep the specification layer through Behave and the test bridge, as the accepted test strategy requires (`products/ka-desk/docs/nfdr.md:L477-L519`). The test bridge must use the real Rust core, not a second implementation of screen policy. Browser tests do not establish native installation or the actual Mac webview's behavior (ADR-0009; `products/ka-desk/docs/nfdr.md:L493-L511`).
 
 ### CDO conditions
 
@@ -214,7 +214,7 @@ Match the approved look through CSS and Web Animations, as ADR-0006 fixes. Apply
 
 This SDD chooses no palette, dimensions, effect parameters or animation taste. Check the real initial window, large text and narrow reflow; never resize a window to make a no-scroll bar pass (`products/ka-desk/docs/UXD.md:L373-L402`; `products/ka-desk/docs/SRS.md:L271`).
 
-§ 4 is the authoring surface; `docs/nfdr.md` is the enforcement store. Re-derive a conflicting NFDR entry from this section and the settled SRS, rather than inheriting an older constraint. In particular, align the server entrypoint and owner-launcher attribution (RN-8).
+§ 4 is the authoring surface; `docs/nfdr.md` is the enforcement store. Re-derive a conflicting NFDR entry from this section and the settled SRS, rather than inheriting an older constraint. RN-8 records the checked alignment of server entrypoint and owner-launcher attribution. The installation slice adds the owner-authorized CI obligation; the NFDR’s operational environment must follow it (RN-14).
 
 ---
 
@@ -309,11 +309,11 @@ the sixth is what a plan drifts into when it has a monitor in it.
 
 ## 6. The slices
 
-The owner has settled the direction: complete workflows, starting with one small viewing-and-action loop (`products/ka-desk/docs/trail/sdd/cycle-2.md:L25`). The seven exact cuts below are a CPO proposal, awaiting confirmation in companion § 3.2. RC-1 records the re-cut; RN-10 distinguishes the settled direction from the proposed boundaries.
+The owner has settled the direction: complete workflows, starting with one small viewing-and-action loop (`products/ka-desk/docs/trail/sdd/cycle-2.md:L25`). The owner accepted all seven cuts, placing installation and CI immediately after the first workflow (`products/ka-desk/docs/trail/sdd/cycle-3.md:L25`). RN-10 records that authorization; the remaining five expansions retain their separate boundaries.
 
 Every slice includes the native adapters, core policy and surface behavior its workflow needs. None delivers a shell or infrastructure for later value. All implemented surfaces follow § 4, including truthful waiting, accessibility, recovery and motion. Partial development coverage must be distinguished from absent server capabilities; only the complete release claims the whole PRD.
 
-Commands below are acceptance obligations to implement, not results from this document-authoring run. They supplement applicable NFDR checks, including Behave, without replacing the accepted test strategy (`products/ka-desk/docs/nfdr.md:L427-L462`). Run from the product root. Each named test file must exist, collect at least one test, report no failures and exit zero. Artifacts here are build/test outputs, not additional product persistence.
+Commands below are acceptance obligations to implement, not results from this document-authoring run. They supplement applicable NFDR checks, including Behave, without replacing the accepted test strategy (`products/ka-desk/docs/nfdr.md:L477-L519`). Run from the product root. Each named test file must exist, collect at least one test, report no failures and exit zero. Artifacts here are build/test outputs, not additional product persistence.
 
 Before starting a slice, establish its real server entry contracts. Fixtures support isolated development but cannot establish external readiness or satisfy real-server acceptance. The missing contracts in Open Questions remain external gates, not server work scheduled inside ka-desk.
 
@@ -328,7 +328,18 @@ Before starting a slice, establish its real server entry contracts. Fixtures sup
 - **Not in this slice:** Launcher control and full running-chain presentation (`run-and-stop`), question answering (`answer-and-follow`), the remaining role moves and owner choices (`advance-journey`), complete list reach (`find-and-copy`), multiple-instance management (`switch-and-continue`) or installation (`install-and-use`). Necessary first-use handling, settings integrity and failure recovery stay inside this slice.
 - **Why here in the order:** One role-owned intent followed by a confirmed reading tests the native boundary, both application ports and the surface. It avoids bringing every move, list and instance workflow into the first experiment. Reversal remains confined to one supported action path and the app boundary.
 
-### S-2 — Start work, follow it and stop it
+### S-2 — Install a CI-checked disk image and use the first workflow
+
+- **Slug:** `install-and-use`
+- **Delivers:** After this, the owner can download a CI-checked installer, install ka-desk, open it from its icon and complete the pick-and-see workflow without a terminal.
+- **Reached when:** Download the published disk image, install and open on the owner's Mac, accepting the unknown-developer warning by hand. Find the instance/core through ordinary first use and complete a real pick/observe loop from the icon. Repeat with a new installer and the retained permitted setting. Verify login PATH, missing tools, offline fonts and ordinary window behavior. The installer adds only ka-desk, with no updater, network listener or test bridge. **Machine bar:** `cargo test -p ka-desk-app --test architecture`, `cargo test -p ka-desk-app`, and `cargo tauri build --target universal-apple-darwin --bundles dmg` pass. A `.dmg` exists under `target/universal-apple-darwin/release/bundle/dmg/` and its app bundle opens. The committed CI workflow must run the applicable NFDR checks and the `pick-and-see` browser check on a clean checkout, then build the disk image from that checked revision. Its run must succeed, retain the test results and disk image, and link both to the same commit. The workflow lives under the instance root at `.github/workflows/ka-desk.yml`; product commands run in `products/ka-desk`. A failed required check must prevent the image being offered as checked. The downloaded image must be that checked artifact. The downloadable asset and native installation/action evidence are required; browser tests cannot replace them (RN-14).
+- **Rests on:** §§ 2–4 and `pick-and-see` for an app that does useful work after installation. No other slice is a prerequisite for this workflow. A release claiming the whole PRD requires all slices, external gates and every PRD acceptance bar.
+- **Traces to:** PRD § Success Metrics, Installed and opened as an app, § UX Notes and § Gates & External Dependencies; SRS FR-1–FR-7, FR-20, NFR-6–NFR-7, NFR-17, C-1, C-5–C-9, AC-1–AC-2, AC-5; UXD UX-F6, UX-I18–UX-I21; CI and second position: the owner’s answer, `products/ka-desk/docs/trail/sdd/cycle-3.md:L25`.
+- **Moves toward:** Installation and ordinary daily opening (`system/projects/ka-desk/finish_line.md:L12-L21`; PRD § Success Metrics).
+- **Not in this slice:** Launcher control (`run-and-stop`), answers (`answer-and-follow`), remaining role moves (`advance-journey`), list reach (`find-and-copy`), instance switching (`switch-and-continue`), automatic updating (outside the PRD), or an implementation slice made only of weeks of watching. The PRD's observation period remains release acceptance evidence.
+- **Why here in the order:** The owner requires installation and CI immediately after `pick-and-see` (`products/ka-desk/docs/trail/sdd/cycle-3.md:L25`). This exposes clean-build, packaging, icon-launch and native-webview failures before expanding the action set. CI checks the useful first workflow rather than standing alone as infrastructure.
+
+### S-3 — Start work, follow it and stop it
 
 - **Slug:** `run-and-stop`
 - **Delivers:** After this, the owner can start eligible work, follow its running step and role, and stop it from the same project view.
@@ -337,9 +348,9 @@ Before starting a slice, establish its real server entry contracts. Fixtures sup
 - **Traces to:** PRD § Core Features, Every journey move from the screen and Which role ran it, and § UX Notes, running and gone states; SRS FR-25–FR-26, FR-31–FR-37, FR-42–FR-54, NFR-5, NFR-14–NFR-16; UXD UX-F2–UX-F4, UX-F8–UX-F9, UX-I2, UX-I4, UX-I9, UX-I11, UX-I14, UX-I22.
 - **Moves toward:** Following and controlling real work without the screen getting ahead of disk (PRD § Success Metrics; `system/projects/ka-desk/finish_line.md:L12-L21`).
 - **Not in this slice:** Creating a prerequisite station via another role move (`advance-journey`), answering questions (`answer-and-follow`), full-list search (`find-and-copy`), instance management (`switch-and-continue`) or installation (`install-and-use`). Prepared eligible projects let this workflow stand alone.
-- **Why here in the order:** Prefer testing a long-lived run after the first short request loop. Start/stop attribution and liveness are different contracts; this slice can precede every later one once its own server contracts exist.
+- **Why here in the order:** Prefer testing a long-lived run after the first short request loop. Start/stop attribution and liveness are different contracts; after `install-and-use`, this slice can precede the other expansions once its own server contracts exist.
 
-### S-3 — Answer a stopped question and follow its receipt
+### S-4 — Answer a stopped question and follow its receipt
 
 - **Slug:** `answer-and-follow`
 - **Delivers:** After this, the owner can read a stopped step's question, answer it in the window and see when the asking role takes the answer.
@@ -350,7 +361,7 @@ Before starting a slice, establish its real server entry contracts. Fixtures sup
 - **Not in this slice:** Starting or stopping work (`run-and-stop`), acting on owner-choice items (`advance-journey`), searching complete lists (`find-and-copy`), instance switching (`switch-and-continue`) or installation (`install-and-use`). Reading or editing definition documents remains outside the PRD.
 - **Why here in the order:** This tests text retention and answer receipt, not another role-move form. It can precede `run-and-stop` if the answer contract becomes available first.
 
-### S-4 — Take the next offered journey step and review its result
+### S-5 — Take the next offered journey step and review its result
 
 - **Slug:** `advance-journey`
 - **Delivers:** After this, the owner can use every remaining server-offered role move, including resolving an owner-choice item, and review the resulting journey position.
@@ -361,7 +372,7 @@ Before starting a slice, establish its real server entry contracts. Fixtures sup
 - **Not in this slice:** Launcher control (`run-and-stop`), stopped-answer submission (`answer-and-follow`), complete searchable collections (`find-and-copy`), instance management (`switch-and-continue`) or installation (`install-and-use`). It adds no local journey rules or document editor.
 - **Why here in the order:** It tests whether the first action's contract generalizes across supplied arguments and outcomes. Prefer that expansion after one role loop and one long-running loop are understood; neither launcher nor answer delivery is technically required.
 
-### S-5 — Find any seed or trail entry and copy its path
+### S-6 — Find any seed or trail entry and copy its path
 
 - **Slug:** `find-and-copy`
 - **Delivers:** After this, the owner can find every unpicked seed or trail entry by name and copy its path without losing the live project context.
@@ -370,9 +381,9 @@ Before starting a slice, establish its real server entry contracts. Fixtures sup
 - **Traces to:** PRD § Success Metrics, Readable at both sizes, and § Core Features, Paths, not documents; SRS FR-27–FR-30, FR-33, FR-50, FR-61–FR-62, NFR-1, NFR-12; UXD UX-F7, UX-I5, UX-I11, UX-I14, UX-I18 and § 8.
 - **Moves toward:** Complete reach by name at both sizes while waiting stays first (PRD § Success Metrics; `system/projects/ka-desk/finish_line.md:L12-L21`).
 - **Not in this slice:** New journey actions (`advance-journey`), launcher control (`run-and-stop`), answer submission (`answer-and-follow`), instance management (`switch-and-continue`) or installation (`install-and-use`). A document reader remains outside the PRD.
-- **Why here in the order:** Its separate risk is preserving layout and DOM continuity under volume. It may immediately follow `pick-and-see`; placing it after action expansion is preference only.
+- **Why here in the order:** Its separate risk is preserving layout and DOM continuity under volume. It can lead the five expansions after `install-and-use`; placing it after action expansion is preference only.
 
-### S-6 — Change projects or instances and continue safely
+### S-7 — Change projects or instances and continue safely
 
 - **Slug:** `switch-and-continue`
 - **Delivers:** After this, the owner can manage several instances, switch projects during outstanding work, and continue without mixing readings, requests or drafts.
@@ -381,36 +392,25 @@ Before starting a slice, establish its real server entry contracts. Fixtures sup
 - **Traces to:** PRD § Core Features, Project switcher and Finding KensaiApp, and § Data & Privacy; SRS FR-6–FR-20, FR-45–FR-47, FR-53–FR-54, FR-63–FR-65, NFR-2–NFR-4, NFR-9, DR-1–DR-3, DR-8–DR-10; UXD UX-F5–UX-F6, UX-F9, UX-I6–UX-I8, UX-I16–UX-I19.
 - **Moves toward:** Ordinary daily use across the owner's instances without losing truth or input (PRD § Core Features and § Data & Privacy; `system/projects/ka-desk/finish_line.md:L12-L21`).
 - **Not in this slice:** New move/launcher/answer types (`advance-journey`, `run-and-stop`, `answer-and-follow`), full-list search (`find-and-copy`) or installation (`install-and-use`). First-instance settings integrity and recovery already belong to `pick-and-see`.
-- **Why here in the order:** It tests identity and lifetime across sessions without needing the complete action set. It may follow `pick-and-see` immediately; later action implementations must repeat the relevant switching checks.
-
-### S-7 — Install from a disk image and use the first workflow
-
-- **Slug:** `install-and-use`
-- **Delivers:** After this, the owner can download and install ka-desk, open it from its icon and complete the pick-and-see workflow without a terminal.
-- **Reached when:** Download the published disk image, install and open on the owner's Mac, accepting the unknown-developer warning by hand. Find the instance/core through ordinary first use and complete a real pick/observe loop from the icon. Repeat with a new installer and the retained permitted setting. Verify login PATH, missing tools, offline fonts and ordinary window behavior. The installer adds only ka-desk, with no updater, network listener or test bridge. **Machine bar:** `cargo test -p ka-desk-app --test architecture`, `cargo test -p ka-desk-app`, and `cargo tauri build --target universal-apple-darwin --bundles dmg` pass. A `.dmg` exists under `target/universal-apple-darwin/release/bundle/dmg/` and its app bundle opens. The downloadable asset and native installation/action evidence are required; browser tests cannot replace them.
-- **Rests on:** §§ 2–4 and `pick-and-see` for an app that does useful work after installation. No other slice is a prerequisite for this workflow. A release claiming the whole PRD requires all slices, external gates and every PRD acceptance bar.
-- **Traces to:** PRD § Success Metrics, Installed and opened as an app, § UX Notes and § Gates & External Dependencies; SRS FR-1–FR-7, FR-20, NFR-6–NFR-7, NFR-17, C-1, C-5–C-9, AC-1–AC-2, AC-5; UXD UX-F6, UX-I18–UX-I21.
-- **Moves toward:** Installation and ordinary daily opening (`system/projects/ka-desk/finish_line.md:L12-L21`; PRD § Success Metrics).
-- **Not in this slice:** New workflows owned by S-2–S-6, automatic updating (outside the PRD), or an implementation slice made only of weeks of watching. The PRD's observation period remains release acceptance evidence.
-- **Why here in the order:** Prefer packaging after the interaction contracts settle to reduce repeated installers. It may follow `pick-and-see` immediately to expose icon-launch and native-webview differences sooner.
+- **Why here in the order:** It tests identity and lifetime across sessions without needing the complete action set. It can lead the five expansions after `install-and-use`; later action implementations must repeat the relevant switching checks.
 
 ## 7. The order, and why
 
-This projects § 6's `Rests on` fields. Only `depends_on` constrains the build order. The six later slices can reorder as their own external contracts become available. They consume the app and its request/reading boundary, not a requirement that a seed was previously picked using ka-desk.
+This projects § 6's `Rests on` fields. Among the table’s relations, only `depends_on` imposes a technical prerequisite. The owner fixes `pick-and-see` first and `install-and-use`, including CI, second (`products/ka-desk/docs/trail/sdd/cycle-3.md:L25`). The five expansions after them can reorder as their own external contracts become available. Do not encode the owner’s priority as a false technical dependency on installation. They consume the app and its request/reading boundary, not a requirement that a seed was previously picked using ka-desk.
 
 | From | Relation | To | Why — the reason this holds |
 |---|---|---|---|
+| `install-and-use` | `depends_on` | `pick-and-see` | Installs an app that already completes a useful workflow. |
 | `run-and-stop` | `depends_on` | `pick-and-see` | Adds launcher control to the working selected-project request/reading boundary. |
 | `answer-and-follow` | `depends_on` | `pick-and-see` | Adds question receipt to the working app and authoritative view. |
 | `advance-journey` | `depends_on` | `pick-and-see` | Extends the demonstrated role-request loop to the remaining offers. |
 | `find-and-copy` | `depends_on` | `pick-and-see` | Extends the live project view with complete collection reach. |
 | `switch-and-continue` | `depends_on` | `pick-and-see` | Extends the first instance and working request loop across project identities. |
-| `install-and-use` | `depends_on` | `pick-and-see` | Installs an app that already completes a useful workflow. |
+| `install-and-use` | `validates` | `pick-and-see` | Clean CI builds and icon launch test packaging, native services and PATH outside the development harness. |
 | `run-and-stop` | `validates` | `pick-and-see` | Long-lived runs test whether acknowledgment and observation remain distinct. |
 | `advance-journey` | `validates` | `pick-and-see` | Varied offers test whether the first action is a reusable contract rather than a special case. |
 | `find-and-copy` | `validates` | `pick-and-see` | Large collections test live reading and layout under required volume. |
 | `switch-and-continue` | `validates` | `pick-and-see` | Switching with work outstanding tests identity and late-response isolation. |
-| `install-and-use` | `validates` | `pick-and-see` | Icon launch tests native services and PATH outside the development harness. |
 
 ## 8. Slice → seeds
 
@@ -458,7 +458,7 @@ one of its seeds without one.
 - **TO-3:** Refusing local fallbacks leaves some product features unavailable until the server supplies them. It buys the single source required by SRS C-2 and NFR-15; undoing it would change upstream requirements, not merely an adapter.
 - **TO-4:** No durable request ledger requires the server to resolve admission and restart ambiguity. It buys the persistence boundary in SRS FR-63; a local ledger would need a changed SRS and PRD, not a hidden reliability fix.
 - **TO-5:** The test bridge makes automated page/core behavior observable, but does not prove the actual native webview. Retain native release checks; replacing the bridge would require a test route that still reaches the real core (ADR-0009).
-- **TO-6:** The first increment now needs seed-pick eligibility and reconciliation as well as reading contracts. It buys a complete viewing-and-action loop, as the owner directed. Picking that particular workflow first and separating six expansions remain a CPO proposal in companion § 3.2 (RC-1).
+- **TO-6:** The first increment now needs seed-pick eligibility and reconciliation as well as reading contracts. It buys a complete viewing-and-action loop, as the owner directed. The owner accepted seed picking and the six expansions, with installation and CI second (`products/ka-desk/docs/trail/sdd/cycle-3.md:L25`). Reversing the first workflow requires a fresh product-value decision.
 
 ## 10. Re-cut record
 
@@ -467,11 +467,11 @@ one of its seeds without one.
 - **Date:** 2026-12-05.
 - **Trigger and deciding seat:** The owner rejected the read-only-first cut and asked the CTO to propose small, complete workflows. The product-value and boundary call belongs to the CPO (`products/ka-desk/docs/trail/sdd/cycle-2.md:L17-L25`).
 - **Before:** Version 2 separated a broad read-only view, all journey moves, stopped answers, large lists and installation.
-- **After, proposed:** § 6 starts with one seed-pick/observe loop, then expands through running work, answers, remaining role moves, list reach, instance switching and installation.
+- **After, as proposed in that round:** § 6 starts with one seed-pick/observe loop, then expands through running work, answers, remaining role moves, list reach, instance switching and installation.
 - **What stays:** The accepted runtime, languages, parts, seams, persistence boundary and truthful request lifecycle in §§ 2–4 remain. RN-7's confirmed uncertain-result presentation remains. This re-cut does not supersede an ADR.
 - **What stops:** A read-only development increment is no longer the first delivery; all role and launcher actions no longer form one large action slice. Every request invariant needed by seed picking moves into the first slice.
 - **Order effect:** Every later slice consumes the first working app boundary. None requires another later workflow; its own external contract remains an entry gate.
-- **Unsettled residue:** Exact names, sizing and fences are the fresh CPO proposal in companion § 3.2. The owner has already settled the vertical-workflow direction.
+- **Resolution:** The owner accepted the exact cuts, placing installation and CI immediately after seed picking (`products/ka-desk/docs/trail/sdd/cycle-3.md:L25`). RN-10 records the fold; no owner decision remains from this re-cut.
 
 ## 11. Technical risks
 
@@ -501,14 +501,16 @@ The cut does not authorize ka-desk to implement missing server capabilities, add
 - **RN-3:** *(CTO, added)* Latch before dispatch, prohibit mutation replay and reconcile acknowledged requests only through reads issued after acknowledgment. Client-side timing cannot solve cross-restart admission; server correlation and admission remain entry contracts (re: §§ 3–4; source: SRS FR-44–FR-47, FR-63; NFDR QC-3).
 - **RN-4:** *(CTO, added)* A fixed-destination native help command satisfies UX-I20 without exposing a generic opener. The browser navigates only following the owner's action; ka-desk performs no repository fetch (re: §§ 3–4; source: SRS FR-19, NFR-6–NFR-8; UXD UX-I20).
 - **RN-5:** *(CTO, added)* If damaged-setting preservation fails, refuse writes over the original rather than invent a partial recovery. A unique preserved copy and atomic normal writes keep the SRS's bytes and persistence promise (re: §§ 3–4; source: SRS FR-65, DR-10).
-- **RN-6:** *(CPO and CDO, derived clauses separately)* § 1's scope and terminus are the CPO clauses settled by the current PRD and finish line. § 4's experience and § 6's ordinary observable bars are CDO clauses derived from settled UXD flows and interactions. They introduce no new aesthetic choices. The intermediate slice boundaries remain drafts under RN-10; RN-7 records the stand-in's confirmation of uncertain-request presentation (`products/ka-desk/docs/trail/sdd/cycle-1.md:L13-L20`).
+- **RN-6:** *(CPO and CDO, derived clauses separately)* § 1's scope and terminus are the CPO clauses settled by the current PRD and finish line. § 4's experience and § 6's ordinary observable bars are CDO clauses derived from settled UXD flows and interactions. They introduce no new aesthetic choices. The owner settled the intermediate slice boundaries under RN-10; RN-7 records the stand-in's confirmation of uncertain-request presentation (`products/ka-desk/docs/trail/sdd/cycle-1.md:L13-L20`).
 - **RN-7:** *(CDO, added)* When submission might have succeeded but cannot be reconciled, explain that its result is unknown and keep that action unavailable. This is neither a success nor a refusal and adds no retry action. The stand-in, not the owner, confirmed this experience (`products/ka-desk/docs/trail/sdd/cycle-1.md:L13-L20`). It preserves the distinction between acknowledgment and observation without authorizing another submission, because SRS FR-44–FR-48 and NFR-5 forbid claiming an unobserved outcome or admitting duplicates. This settles presentation only; the server reconciliation contract remains an entry condition beginning with `pick-and-see` (re: §§ 3, 6; source: `products/ka-desk/docs/SRS.md:L152-L156,194`; `products/ka-desk/docs/UXD.md:L376-L377,781-L783`).
-- **RN-8:** *(CTO, changed relative to the older enforcement record)* The server entrypoint follows its checked contract; log and view attribution follow SRS version 4. Re-derive NFDR QC-21/QC-39 and QC-36/QC-37 as needed; the SDD does not edit accepted ADR history (re: §§ 3–4; source: `<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py:L3-L9`; SRS FR-44, FR-47, FR-49, NFR-14).
-- **RN-9:** *(CTO, added)* The units table uses Rust and TypeScript from ADR-0008. As checked on 2026-12-05, the card has unfilled languages and a Python test default (`system/projects/ka-desk/project.md:L10-L14`; `products/ka-desk/docs/nfdr.md:L540-L543`). The Principal PM's product-card derivation must align them before skeleton use; this is metadata alignment, not an owner product choice (`<CORE>/doctrine/setup/kensaiapp_structure.md`, § Product card). No unit is mislabeled `none` to hide the mismatch.
-- **RN-10:** *(CPO, changed direction; exact cut draft)* The owner's answer rejects the read-only-first delivery and asks for complete workflows beginning with a small viewing-and-action loop (`products/ka-desk/docs/trail/sdd/cycle-2.md:L25`). RC-1 records that authorization. §§ 2, 6, 7 and TO-6 now propose seed picking first, followed by six independently useful workflows. Companion § 3.2 asks only about exact cuts; it does not reopen the settled direction or RN-7.
+- **RN-8:** *(CTO, derived from the corrected enforcement record)* The server entrypoint and readable actor attribution remain the design’s requirements. Checked 2026-12-08: NFDR version 3 carries the aligned core validation/start pair and role/owner attribution (`products/ka-desk/docs/nfdr.md:L209-L220,369-L422`). The former re-derivation warning is removed; accepted ADR history stays unchanged (re: §§ 3–4; SRS FR-44, FR-47, FR-49, NFR-14).
+- **RN-9:** *(CTO, added)* The units table uses Rust and TypeScript from ADR-0008. As checked on 2026-12-05, the card has unfilled languages and a Python test default (`system/projects/ka-desk/project.md:L10-L14`; `products/ka-desk/docs/nfdr.md:L601-L605`). The Principal PM's product-card derivation must align them before skeleton use; this is metadata alignment, not an owner product choice (`<CORE>/doctrine/setup/kensaiapp_structure.md`, § Product card). No unit is mislabeled `none` to hide the mismatch.
+- **RN-10:** *(CPO, owner-confirmed cut; CTO, technical order)* The owner required complete workflows beginning with a small viewing-and-action loop (`products/ka-desk/docs/trail/sdd/cycle-2.md:L25`). The owner then accepted seed picking and all six expansions, with installation and CI immediately next (`products/ka-desk/docs/trail/sdd/cycle-3.md:L25`). Therefore § 6 places `install-and-use` second and includes CI in that usable delivery. The remaining five slices retain their scopes. § 7 keeps technical dependencies separate from this authorized priority: those five need the first working app, not the installer. Their ordering freedom begins after the owner’s first two deliveries. RN-14 states the CI verification design; RN-7 remains the stand-in’s separate experience answer.
 - **RN-11:** *(CTO, added)* § 6 names acceptance commands and test artifacts for each slice. They are future verification obligations, not existing code or claimed results. Native and owner-observed bars remain distinct from the test bridge (re: §§ 4, 6; source: SRS AC-1, AC-7, AC-9–AC-10, AC-13–AC-14; ADR-0009).
-- **RN-12:** *(CTO, changed)* Later slices consume the working app and request/reading boundary delivered by `pick-and-see`. Prepared eligible project states let launcher control, stopped answers and other role moves proceed independently. Switching and installation can move earlier without requiring every action type (re: §§ 6–7; source: SRS FR-2–FR-3, FR-8–FR-12, FR-38–FR-49; RC-1).
-- **RN-13:** *(CDO, derived from changed upstream)* PRD version 8 makes the reference the expected baseline, includes soft water edges and requires quieter continuing background motion when attention is needed (`products/ka-desk/docs/PRD.md:L191-L196,323-L346`). § 4 carries these requirements without choosing their visual implementation. Checked 2026-12-07: settled UXD version 5 states the water-edge exception and quieter continuing motion (`products/ka-desk/docs/UXD.md:L3-L5,390,425-L437`). Those upstream requirements authorize removing the former alignment obligation and companion item 2.1; no answer was supplied or attributed to the owner. SRS FR-66 and AC-31 provide the corresponding requirement and verification bar (`products/ka-desk/docs/SRS.md:L172,307`). The exact workflow cuts remain a separate CPO proposal under RN-10.
+- **RN-12:** *(CTO, changed)* Later slices consume the working app and request/reading boundary delivered by `pick-and-see`. Prepared eligible project states let launcher control, stopped answers and other role moves proceed independently. Installation is second by the owner’s answer in RN-10; switching can move among the five expansions that follow without requiring every action type (re: §§ 6–7; source: SRS FR-2–FR-3, FR-8–FR-12, FR-38–FR-49; RC-1).
+- **RN-13:** *(CDO, derived from changed upstream)* PRD version 8 makes the reference the expected baseline, includes soft water edges and requires quieter continuing background motion when attention is needed (`products/ka-desk/docs/PRD.md:L191-L196,323-L346`). § 4 carries these requirements without choosing their visual implementation. Checked 2026-12-07: settled UXD version 5 states the water-edge exception and quieter continuing motion (`products/ka-desk/docs/UXD.md:L3-L5,390,425-L437`). Those upstream requirements authorize removing the former alignment obligation and companion item 2.1; no answer was supplied or attributed to the owner. SRS FR-66 and AC-31 provide the corresponding requirement and verification bar (`products/ka-desk/docs/SRS.md:L172,307`). RN-10 records the owner’s separate acceptance of the workflow cuts.
+
+- **RN-14:** *(CTO, added)* CI belongs inside `install-and-use`, because the owner explicitly placed installation and CI second (`products/ka-desk/docs/trail/sdd/cycle-3.md:L25`). Its checks exercise the first useful workflow and produce the installer for the same revision; they do not create a separate infrastructure slice. Reuse the applicable NFDR verification map and test strategy, including Behave, with fixtures rather than the owner’s instances (`products/ka-desk/docs/nfdr.md:L477-L570`). A clean build, retained results, revision-linked artifact and failed-check exclusion make “CI-checked” falsifiable. Native installation and visual acceptance remain the SRS’s own bars (`products/ka-desk/docs/SRS.md:L276-L307`). NFDR § 8’s earlier no-CI premise must be re-derived against this owner-authorized condition; this SDD neither changes that enforcement store nor selects a delivery route.
 
 ## Open Questions
 
