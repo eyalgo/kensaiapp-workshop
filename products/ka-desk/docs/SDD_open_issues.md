@@ -84,7 +84,7 @@ None.
 - **If overridden:** The version 6 sentence returns to *Rests on*, and the settled UXD's entry for the
   field (UX-F5, UX-S9) then disagrees with it, which only the CDO can reopen, through `product-uxd`.
   The reading boundary, the three readings and § 7's order do not move either way.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm — with this addition: the reading whose refusal is shown is `read_journey`, and its answer is the one that opens the project view on the typed name. `read_change_step` and `read_walk_states` answer for a project name that has no folder under the instance, so an answer from either of them alone never opens a project, and neither is shown as the named project's state while `read_journey` is refused. A refusal because a journey file could not be read is shown the same way, in the server's words, and is read as neither a wrong name nor a folder that is not an instance. The reasoning is `products/ka-desk/docs/trail/sdd/self_answer-9.md` (stand-in answer, not the owner's)
 
 ## 3. Cut calls to confirm — where the slicing could reasonably have gone another way
 
