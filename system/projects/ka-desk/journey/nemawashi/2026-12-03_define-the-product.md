@@ -56,7 +56,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
   `<product>/docs/SRS.md` (CTO). Run it through
   `<CORE>/launchers/skill/launcher.sh product-srs ka-desk`.
 
-- [ ] 4. **EXPERIENCE** — what ka-desk is like to use, in four runs. The station carries **no
+- [x] 4. **EXPERIENCE** — what ka-desk is like to use, in four runs. The station carries **no
   single role**; each run below carries its own. Sits **beside** `product-srs` — both work off the
   settled PRD, neither derives from the other — and feeds the SDD, so the experience lands before
   the architecture locks: `PRD → (SRS ∥ EXPERIENCE) → SDD`. The UXD is walked first because
@@ -69,7 +69,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
     patterns, and the accessibility bar. Lands at `<product>/docs/UXD.md` (CDO). Run it through
     `<CORE>/launchers/skill/launcher.sh product-uxd ka-desk`.
 
-  - [ ] 4↳. **product-design** — author the design language off the UXD's direction call: the
+  - [x] 4↳. **product-design** — author the design language off the UXD's direction call: the
     product's tokens and the rules that apply them. Lands at `<product>/docs/DESIGN.md` (CDO).
     Nothing else in this chain reads it, so it can settle after the SDD. Run it through
     `<CORE>/launchers/skill/launcher.sh product-design ka-desk`.
@@ -86,7 +86,7 @@ upstream chain, in order. The definition chain ticks each station's line below a
     posture. Any subset of the experience documents is a legitimate input, unsettled ones included.
     The definition chain writes this line ticked, because the setup does not wait on the design run.
 
-- [ ] 5. **product-sdd** — author the SDD, the technical *how*. Lands at
+- [x] 5. **product-sdd** — author the SDD, the technical *how*. Lands at
   `<product>/docs/SDD.md`. Read `<CORE>/doctrine/setup/setting_up_a_project.md` § *Which of these
   exist today* before opening this item — it owns whether the station can run. The one real
   dependency in the chain: it needs **both** the SRS and the UXD, which is what keeps design
