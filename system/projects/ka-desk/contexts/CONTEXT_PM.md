@@ -10,15 +10,17 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 
 ---
 
-> **PLACEHOLDER — lifecycle-written, not hand-edited.** Empty only before the first change ever opens for
-> this project; after that it holds the current change, marked `Open` while active and `Sealed` once
-> delivered.
-
 ## Current change — PM view
 
-**Status:** <Open | Sealed>
+**Status:** Open
 
-<The active change for this project as the PM sees it: what it is, its scope boundary, how it sits against
-the FDR, any product-fit note that isn't already in the journey. One item. `tobiishi-open` writes it
-`Open`; `tobiishi-seal` marks it done in place — retains this content and flips the status to `Sealed`,
-never empties it. Empty only before the first-ever change opens for this project.>
+`2026-12-08_add-an-instance-on-first-use` — the first change unit toward the open station `look-and-read`
+(SDD § 6 S-1). It wires the Tauri window and lets the owner get one instance onto ka-desk's list on first
+use: the missing-tools check, the first-use screen and folder chooser, core discovery as host or satellite
+or by the owner's choice, "Remove from the list", and the one setting with a damaged file set aside.
+Scope boundary: no journey server connection, no "Project name" field, no project view, scene or motion;
+those are the next units on the same station. FDR fit: in-scope; it delivers part of the behaviour
+`products/ka-desk/docs/fdr.md` binds through S-1's *Traces to* (UX-F6 steps 3–6 and 8, UX-S10, UX-S12,
+UX-S13) and moves no FDR line. Product fit: the folder is listed as chosen because today's server cannot
+say whether a folder is an instance (SDD § 6 S-1 *Rests on*, RN-18), so ka-desk judges nothing from the
+folder's files.
