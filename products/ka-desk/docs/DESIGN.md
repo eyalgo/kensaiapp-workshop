@@ -240,10 +240,10 @@ components:
 
 # DESIGN — ka-desk
 
-**Status:** Draft
+**Status:** Settled
 **Owner:** CDO
-**Version:** 4 — keeps the reference's soft water edges and confirms quieter continuing motion while something waits, folding the owner's two answers.
-**Inputs read:** DESIGN Draft (version 3), baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-3.md` · `trail/design/cycle-1.md`, `cycle-2.md` and `self_answer-1.md` to `self_answer-4.md` no Status line · UXD Settled (version 4) · PRD Settled (version 8) and `trail/prd/cycle-8.md` no Status line · finish line no Status line · project card no Status line · project doctrine no Status line · visual direction Settled (version 2) · visual restrictions Settled (version 2) · proposal brief Proposed · proposal material README, tokens and reference screens no Status line · UXD answer trail no Status line · SRS Settled (version 4), relevant sections read for collisions only · FDR Settled (version 13) and decisions no Status line, relevant sections read for collisions only · SDD Draft (version 2) and answered companion no Status line, relevant sections read for collisions only · CONTENT Settled (version 2), relevant sections read for collisions only · NFDR Settled (version 2), relevant sections read for collisions only · architecture decisions no Status line and ADRs Accepted, relevant sections read for collisions only
+**Version:** 5 — settles the design language after the authorized format check and aligns provenance with the current experience requirements.
+**Inputs read:** DESIGN Draft (version 4), baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-4.md` · design trail `cycle-1.md` to `cycle-3.md` and `self_answer-1.md` to `self_answer-6.md` no Status line · UXD Settled (version 5) · PRD Settled (version 8), relevant sections read · finish line no Status line · project card no Status line · project doctrine no Status line · visual direction Settled (version 2) · visual restrictions Settled (version 2) · proposal brief Proposed, background only · proposal material README and tokens no Status line · UXD answer cycle 4 no Status line · SRS Settled (version 6), SDD Draft (version 4), NFDR Settled (version 3), relevant sections read for collisions only · SDD companion no Status line · CONTENT Settled (version 2), section headings read for collision triage only · FDR Settled (version 14), FDR decisions no Status line, architecture decisions no document Status line, section headings read for collision triage only · writing bar Settled (version 1.2.1)
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -396,7 +396,7 @@ a panel, with no glass or blurred backdrop. Nested sections use an ink rule and 
 not another shadow (RN-4).
 
 No soft shadows, glow or blur; no blended colour ramp on a shape, with the water-stroke
-opacity mask above as the explicit exception to UXD § 9's no-fade wording. Keep that mask's
+opacity mask above as the specific soft-edge exception required by UXD § 9. Keep that mask's
 soft edge as drawn in the reference; do not hard-clip it. This is the owner's resolved choice,
 also carried by PRD version 8 (§ UX Notes; `trail/design/cycle-3.md:L10-L18`; RN-8).
 Hard-edged rays may alternate their uniform colour with empty space. Opacity over time
@@ -610,11 +610,12 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   The scene keeps depth through its ground plane and hard silhouettes even without movement;
   the bound depth/3D/motion direction permits its fenced static state
   (`system/experience/visual_direction.md:41–44`; inherited, not re-chosen).
-- **RN-8 — Owner-resolved soft water edge.** *(changed from UXD § 9's no-fade wording)*
+- **RN-8 — Owner-resolved soft water edge.**
   Keep the approved reference's radial opacity mask, because the owner explicitly chooses
   the reference, including its soft water edges, over the contradictory written rule
   (`products/ka-desk/docs/trail/design/cycle-3.md:L10-L18`, § 1.1).
   PRD version 8 carries that precedence (§ UX Notes; `trail/prd/cycle-8.md` § 4.1).
+  UXD version 5 § 9 now states the same soft-edge exception and continuing-motion requirement.
   The mask geometry is observed identically in all three reference screens at line 30;
   this exception applies only to the decorative water strokes. Palette, timing, opaque
   reading plates and the hard construction of other shapes retain their existing rules.
@@ -635,22 +636,21 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   rather than another accent, a soft shadow or a radius chosen by a library. Only the
   conditional motion treatment is the added aesthetic risk, confirmed by the owner in
   `trail/design/cycle-3.md:L22-L34`, § 2.3.
-- **RN-11 — Machine gate pending.** For this revision, the pinned
-  `npx @google/design.md@0.4.0 lint products/ka-desk/docs/DESIGN.md` produced no lint
-  summary: npm exited 1 with `ENOTFOUND registry.npmjs.org`. An offline invocation
-  exited 1 with `ENOTCACHED`. Automatic approval review rejected the elevated invocation
-  before execution, citing a retry after failure and public npm package execution.
-  These are execution failures, not design diagnostics; error, warning and info counts
-  are unavailable. `DESIGN_open_issues.md` § 1.2 carries the required validation.
-  The explicit component reading pairs remain defined for the linter's contrast check.
+- **RN-11 — Format check.** The owner authorizes registry access for
+  `npx @google/design.md@0.4.0 lint products/ka-desk/docs/DESIGN.md`
+  (`trail/design/cycle-4.md:L21-L25`, § 1.2). On 2026-12-08 that command returned
+  `summary: {errors: 0, warnings: 0, infos: 1}`. The sole info, `token-summary`, counts
+  14 colors, 12 typography scales, 4 rounding levels, 15 spacing tokens and 37 components.
+  There are no warnings requiring acceptance. The component reading pairs expose their
+  contrast to this check; rendered-screen accessibility remains the requirement in UX-A1/A2.
 
 ## Traceability
 
 | UXD constraint | How this document satisfies it |
 |---|---|
 | § 9: custom approved poster system, own primitives, no third-party system | Overview names one system; all values derive from the approved material or stated CDO additions. |
-| § 9: a shape's solid colour, dark outline, hard shadow; no glow/blur/colour fade | Colors and Elevation set the construction. The owner resolves the water-mask contradiction in favour of the reference's soft edge; this narrow departure from the written UXD constraint is recorded in RN-8 and `trail/design/cycle-3.md:L10-L18`, also carried by PRD version 8. |
-| § 9: do not depart from the approved look without the owner's word | Observed palette, type, corners, depth and periods are retained. The owner confirms the attention-amplitude change in `trail/design/cycle-3.md:L22-L34`; RN-6 records it, and PRD version 8 welcomes that improvement while retaining the reference baseline. |
+| § 9: a shape's solid colour, dark outline, hard shadow; no glow/blur/colour fade except soft water-stroke edges | Colors and Elevation retain the construction and the water mask. RN-8 records the owner's answer in `trail/design/cycle-3.md:L10-L18`; UXD version 5 and PRD version 8 carry the same exception. |
+| § 9: preserve the reference baseline; improvements preserving it are welcome, including quieter continuing background motion | Observed palette, type, corners, depth and periods are retained. The owner confirms the attention-amplitude change in `trail/design/cycle-3.md:L22-L34`; RN-6 and the conditional motion contract apply it without stopping background animations while motion is enabled. |
 | § 9: one theme, no following macOS dark appearance | Colors specifies one day theme for every screen. |
 | § 9: waiting colour only for waiting; most prominent motion; missing kinds get neither | Waiting variants, neutral unavailable state, conditional attention contract; RN-5 and RN-6. |
 | § 9: words accompany meaning; text pairs satisfy UX-A2 including moving grounds | Component pairs, RN-2 calculations, opaque scene plates, persistent state words and two-colour focus. |
