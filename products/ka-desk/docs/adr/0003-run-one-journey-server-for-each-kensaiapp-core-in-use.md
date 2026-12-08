@@ -1,6 +1,6 @@
 # ADR-0003: Run one journey server for each KensaiApp core in use, found from each instance
 
-**Status:** Accepted
+**Status:** Superseded by ADR-0010
 **Date:** 2026-11-25
 
 ## Context

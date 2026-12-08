@@ -2,8 +2,10 @@
 
 **Status:** Settled
 **Owner:** Principal Architect
-**Version:** 5 — CI's required browser check is now the first workflow's, `look-and-read`, as the settled SDD names it; the `pick-and-see` check leaves CI until that slice is delivered. Closes the companion.
-**Inputs read:** SDD Settled (8): § 6 S-1, S-2 and S-3, RN-10 and RN-14 read in full, and § 7 with its other changes since its version 5 read from their diff, for entries they would conflict with · NFDR Settled (4, baseline) · ADR-0001–0009 Accepted and `architecture_decisions.md` no document Status line, searched for slice names · architecture companion no Status line, preserved in `trail/architecture/cycle-4.md` · `trail/architecture/self_answer-3.md` no Status line · FDR Settled (14) · SRS Settled (6) · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card and finish line no Status line · product-architecture skill and prompt, commit-via-builder doctrine no Status line
+**Version:** 6 — QC-41 takes an instance's core in KensaiApp's own order: the `CORE=` line first, then `core/`, then the chosen folder, with no fall-back to `core/` when the named core cannot be used. ADR-0010 supersedes ADR-0010 to carry that order, and the entries that traced to ADR-0010 now trace to ADR-0010. Closes the companion.
+**Inputs read:** NFDR Settled (5, baseline), whole · ADR-0003 Accepted at intake, whole, superseded by this run · ADR-0001–0002 and ADR-0004–0009 Accepted, searched for the core order and found not to state it · `architecture_decisions.md` no document Status line, D-1 · architecture companion no Status line, preserved in `trail/architecture/cycle-5.md` · `trail/architecture/self_answer-4.md` no Status line · FDR Settled (14): R-39, R-68, R-73, R-79 to R-83, R-94, R-96, R-110, PD-1 · SRS Settled (6): FR-13, DR-9, NFR-9, AC-3 · SDD Settled (8), searched for the core order, `instance_core`, QC-41 and ADR-0010 · PRD Settled (8), the note on hosts and satellites and § Core Features, *Finding KensaiApp* · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · KensaiApp's `.claude/hooks/resolve_core.py` and `<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py` no Status line, re-read 2026-12-08 · product-architecture skill and prompt, commit-via-builder doctrine no Status line
+
+**Version 5 input snapshot (historical):** SDD Settled (8): § 6 S-1, S-2 and S-3, RN-10 and RN-14 read in full, and § 7 with its other changes since its version 5 read from their diff, for entries they would conflict with · NFDR Settled (4, baseline) · ADR-0001–0009 Accepted and `architecture_decisions.md` no document Status line, searched for slice names · architecture companion no Status line, preserved in `trail/architecture/cycle-4.md` · `trail/architecture/self_answer-3.md` no Status line · FDR Settled (14) · SRS Settled (6) · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card and finish line no Status line · product-architecture skill and prompt, commit-via-builder doctrine no Status line
 
 **Version 4 input snapshot (historical):** FDR Settled (14) · SRS Settled (6) · SDD Settled (5) · PRD Settled (8) · NFDR Settled (3, baseline) · ADR-0001–0009 Accepted · UXD Settled (5) · DESIGN Settled (5) · CONTENT Settled (2) · architecture_decisions.md and fdr_decisions.md no document Status line · architecture companion no Status line, preserved in `trail/architecture/cycle-3.md` · architecture cycles 1–2 and self_answer-1–2, SDD cycle 3 and PRD cycle 1 no Status line · project card, finish line and project doctrine no Status line · proposal `docs/proposals/2026-11-19_kensaiapp-management-app/brief.md` Proposed; material README, tokens and reference screens no Status line · committed Rust and web toolchain files no Status line · core governance and setup doctrine, product-architecture prompt and gate-suite prompt no Status line
 
@@ -46,7 +48,7 @@ there; the web commands run over the package in `web/`.
   layer 6: `cargo test -p ka-desk-app --test architecture` asserts that `std::process` and
   `tokio::process` are named only in `src/adapters/journey_server.rs`,
   `src/adapters/login_environment.rs` and their submodules, and that the path of an instance's
-  `.env` is built only in `src/adapters/instance_core.rs` *(traces to: ADR-0002; ADR-0003;
+  `.env` is built only in `src/adapters/instance_core.rs` *(traces to: ADR-0002; ADR-0010;
   architecture_decisions.md D-9; FDR PD-1, R-70, R-79)*
 - **QC-2:** The web surface holds no journey rule. What waits and in what order, the header's words,
   which moves are offered, each started move's mark and each answer's state come from the view the
@@ -135,7 +137,7 @@ else.
   structural check, test layer 6, `cargo test -p ka-desk-app --test architecture`, which asserts where
   each of `std::process`, `std::fs`, `std::io::stderr`, `eprintln!`, `SystemTime::now`, the
   system-log binding, the clipboard plugin, the dialog plugin and the native browser-handoff API is
-  named *(traces to: ADR-0002; ADR-0003; ADR-0008; SDD § 3, native-services, and RN-4)*
+  named *(traces to: ADR-0002; ADR-0010; ADR-0008; SDD § 3, native-services, and RN-4)*
 - **QC-13:** In the web surface, every animation is started through `web/src/motion/`, which owns the
   pause control's state and the reduced-motion setting. With either on, no animation runs: no element
   has a running CSS animation and `document.getAnimations()` holds none in the running state. With
@@ -173,10 +175,13 @@ the server changing, not about swapping it.
   `tauri` import, which is what makes the swap stop at the boundary *(traces to: ADR-0001; ADR-0004)*
 - **QC-42:** A change in how KensaiApp lays out an instance's core — where a host holds it, how a
   satellite's `.env` names it, or the server's start line — touches the `instance_core` adapter and the
-  start line in the `journey_server` adapter only. The domain's order of QC-41 does not change.
+  start line in the `journey_server` adapter only. The domain's order of QC-41 does not change for
+  these. Which of the `CORE=` line and `core/` comes first is also KensaiApp's (ADR-0010), and QC-41's
+  order follows it: if KensaiApp changes that, the domain's order changes with it, and this entry does
+  not claim otherwise.
   — *verified by:* named review gate at `development-design`, when a change touches either adapter. No
-  command can tell that KensaiApp moved one of its facts; ADR-0003 names where each fact is held, so the
-  gate reads them there *(traces to: ADR-0003)*
+  command can tell that KensaiApp moved one of its facts; ADR-0010 names where each fact is held, so the
+  gate reads them there *(traces to: ADR-0010)*
 
 ## 2. Security
 
@@ -225,7 +230,7 @@ instance's `.env` or a shell file leaking into what ka-desk shows, logs or keeps
   `cargo test -p ka-desk-core`, instance-list and core-choice tests using fake validation results;
   test layer 2, `cargo test -p ka-desk-app`, fixture-folder checks for missing entries, files in place
   of directories and a former-layout-only core, plus the supported pair. No test starts the real
-  core *(traces to: ADR-0003; FDR R-9, R-10, R-83, R-110; SRS FR-18–FR-19; SDD § 3, Reading,
+  core *(traces to: ADR-0010; FDR R-9, R-10, R-83, R-110; SRS FR-18–FR-19; SDD § 3, Reading,
   switching and recovery, RN-8; `trail/architecture/cycle-2.md` § 2.1)*
 - **QC-22:** No secret is committed to the product's tree, and none is written to the system log, to
   standard error, to the screen, to the settings file or to a commit. ka-desk reads no credential.
@@ -236,7 +241,7 @@ instance's `.env` or a shell file leaking into what ka-desk shows, logs or keeps
   `cargo test -p ka-desk-app`, the `instance_core` tests, which read a fixture `.env` holding a fake
   token beside its `CORE=` line, and the `login_environment` tests, whose fake shell exports one, and
   assert the token appears in no log line, no view and no settings file; and structural check, test
-  layer 6, which asserts `std::env::var` is named only in `src/main.rs` *(traces to: ADR-0003;
+  layer 6, which asserts `std::env::var` is named only in `src/main.rs` *(traces to: ADR-0010;
   architecture_decisions.md D-9; FDR R-79; `quality_defaults.md` § *Secrets*)*
 - **QC-23:** Every change's `development-security` step screens ka-desk's dependencies with
   `cargo audit` and `pnpm --dir web audit --audit-level critical`. A critical advisory that reaches
@@ -296,7 +301,7 @@ bind. The owner confirmed this reading (`trail/architecture/cycle-1.md` § 2.11)
   a fake login shell, a fake native help service and scripted servers that record each start or
   handoff they received, and a temporary home
   whose written files are asserted after the run; with QC-1, QC-12 and QC-20 at layer 6 *(traces to:
-  ADR-0002; ADR-0003; architecture_decisions.md D-9; FDR PD-1, PD-3, R-49, R-75; SDD § 4, RN-4–RN-5;
+  ADR-0002; ADR-0010; architecture_decisions.md D-9; FDR PD-1, PD-3, R-49, R-75; SDD § 4, RN-4–RN-5;
   `quality_defaults.md` § *Capability*)*
 - **QC-28:** A release build holds no listening socket. The loopback bridge exists only under the cargo
   feature `test-bridge`, which is not in the crate's `default` features, and the web surface's loopback
@@ -358,7 +363,7 @@ bind. The owner confirmed this reading (`trail/architecture/cycle-1.md` § 2.11)
   are not touched. — *verified by:* test layer 2, `cargo test -p ka-desk-app`, the adapter's tests
   against two scripted servers, one of which exits mid-run; and test layer 1, the domain's tests of
   the old-reading state, including recovery with a request still unreconciled *(traces to: FDR R-50,
-  R-51, R-121–R-122; ADR-0002; ADR-0003; ADR-0005; SDD § 3, Reading, switching and recovery)*
+  R-51, R-121–R-122; ADR-0002; ADR-0010; ADR-0005; SDD § 3, Reading, switching and recovery)*
 - **QC-34:** No call to a journey server, no run of the login shell and no look on the `PATH` runs on
   the window's event loop, so a server that does not answer or a shell that hangs leaves the window
   responsive and the last reading on screen. — *verified by:* test layer 2, `cargo test -p
@@ -440,7 +445,7 @@ installer checked (RN-4).
   launcher records command, arguments and environment, asserting the QC-21 pair, no role or seat
   alteration, one process for shared canonical cores and separate processes for different cores;
   process-loss cases retain old readings and block unsafe actions under QC-33
-  *(traces to: ADR-0002; ADR-0003; SRS NFR-4, NFR-15–NFR-16; SDD § 3, Reading, switching and
+  *(traces to: ADR-0002; ADR-0010; SRS NFR-4, NFR-15–NFR-16; SDD § 3, Reading, switching and
   recovery, RN-8; `trail/architecture/cycle-2.md` § 2.1;
   `<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, module description checked 2026-12-07)*
 - **QC-40:** A release is one disk image (`.dmg`) made by Tauri's bundler from a release build, with
@@ -453,16 +458,22 @@ installer checked (RN-4).
   That an installed app opens is read by the owner at each release, because no automated layer here
   installs a disk image *(traces to: architecture_decisions.md D-11; ADR-0001; FDR R-71, R-74, PD-9,
   PD-10, OOS-12)*
-- **QC-41:** The domain takes an instance's core in this order, and the first that is there is used:
-  the `core/` folder the instance holds; else the folder its `.env` names on the `CORE=` line; else the
-  core folder the owner chose for it (QC-29). The `instance_core` adapter reads the `CORE=` line as
+- **QC-41:** The domain takes an instance's core in KensaiApp's own order: when the instance's `.env`
+  has a `CORE=` line with a value, that line decides the core; else the `core/` folder the instance
+  holds; else the core folder the owner chose for it (QC-29). A found folder is used only when it holds
+  the two entries of QC-21. A `CORE=` line that names a folder that is gone or fails QC-21 means the
+  instance's core is not found (SRS DR-9): the domain goes to the chosen folder or asks (FDR R-81,
+  R-94), and never falls back to `core/`. The `instance_core` adapter reads the `CORE=` line as
   KensaiApp reads it: the first line, not blank and not a comment, whose key is `CORE`, its value
-  trimmed of spaces and quotes, and a relative value resolved from the instance root. A found folder is
-  used only when it holds the two entries of QC-21. — *verified by:* test layer 1,
-  `cargo test -p ka-desk-core`, the core-finding tests of the order; and test layer 2,
-  `cargo test -p ka-desk-app`, the `instance_core` tests over fixture instances: a host, a satellite
-  with a quoted value, one with a relative value, one with a commented-out line, one with no `.env`,
-  and one whose named core is gone *(traces to: ADR-0003; FDR R-79 to R-83, R-94, R-96)*
+  trimmed of spaces and quotes, and a relative value resolved from the instance root. A line whose value
+  is empty counts as no line. — *verified by:* test layer 1, `cargo test -p ka-desk-core`, the
+  core-finding tests of the order, including a named core that fails QC-21 while `core/` is there; and
+  test layer 2, `cargo test -p ka-desk-app`, the `instance_core` tests over fixture instances: a host,
+  a satellite with a quoted value, one with a relative value, one with a commented-out line, one with
+  no `.env`, one whose named core is gone, one holding `core/` whose line names another usable core
+  (the named core is used), one holding `core/` whose line names a core that is gone (not found, not
+  `core/`), and one holding `core/` whose `CORE=` value is empty (`core/` is used) *(traces to:
+  ADR-0010; FDR R-79 to R-83, R-94, R-96, R-110; SRS DR-9; `trail/architecture/cycle-5.md` § 3.1)*
 - **QC-43:** When ka-desk opens, `login_environment` runs the owner's login shell, the one named in
   the owner's account record, once, as a login and interactive shell, under a time limit, and takes
   from its output only `PATH`, read between markers ka-desk prints around it, so anything else the
@@ -605,7 +616,7 @@ under QC-23's existing exception policy, and the secrets scan retains its change
 | QC-37 | request fields, exact actor/outcome, no invented observed request, no secrets or bodies | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; actual OS-log visibility remains QC-36's release review; CI before installer (QC-45) |
 | QC-39 | supported start, one process per core, explicit roots, unchanged seat environment, capability refresh and eligibility | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-40 | the release bundle: universal, ad hoc, no updater | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
-| QC-41 | the order of finding a core; the `CORE=` line read as KensaiApp reads it | `cargo test -p ka-desk-core` (layer 1); `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-41 | KensaiApp's order: a `CORE=` line with a value, then `core/`, then the chosen folder; a named core that cannot be used is not found, never `core/`; the line read as KensaiApp reads it | `cargo test -p ka-desk-core` (layer 1); `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-43 | only `PATH` taken from the login shell; fallback on failure | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-44 | tools looked for, never run; the git stub not counted alone | `cargo test -p ka-desk-app` (layer 2); `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-45 | prerequisite ordering; every required test exists, collects and passes; failure blocks build | CI workflow contract tests (layer 2); required-job results | clean checkout at the checked commit | CI before installer |
@@ -777,3 +788,22 @@ under QC-23's existing exception policy, and the secrets scan retains its change
   test name only in QC-45 and its row, so nothing else changes: the rest of QC-45, QC-46, § 8's prose
   and the § 9 table stand as they were, and no ADR moves
   *(re: QC-45 and § 10; source: SDD § 6 S-1, S-2, RN-10, RN-14; `trail/architecture/cycle-4.md` § 3.1)*
+- **RN-22:** *(added in version 6)* QC-41 now takes an instance's core in KensaiApp's own order: a
+  `CORE=` line with a value first, then `core/`, then the folder the owner chose. Version 5 put `core/`
+  first, which is the reverse of KensaiApp's resolver, so for an instance that holds `core/` and names
+  another core ka-desk would have run moves on a core a terminal in that instance does not use, and
+  ADR-0003's own consequence would have failed. A named core that cannot be used is not found, by SRS
+  DR-9, and the domain does not fall back to `core/`. An empty value counts as no line. QC-41's fixtures
+  gain the three cases that tell the orders apart. ADR-0003 is Accepted and stated the old order in
+  its own words, so ADR-0010 supersedes it and carries its decision whole, with the order corrected.
+  The entries that traced to ADR-0003 (QC-1, QC-12, QC-21, QC-22, QC-27, QC-33, QC-39, QC-41, QC-42)
+  now trace to ADR-0010, so a reader is not sent to a superseded record. Their obligations do not
+  change, except QC-41 and one added sentence in QC-42: which of the line and `core/` comes first is a
+  KensaiApp fact the domain's order follows, so QC-42's promise that the domain's order does not
+  change covers the other three facts only. RN-11 and RN-12 keep their reference to ADR-0003 as
+  history. The fold consumes the stand-in's answer, not the owner's (`trail/architecture/cycle-5.md`
+  § 3.1, reasoning in `trail/architecture/self_answer-4.md`). It was checked against KensaiApp's
+  `.claude/hooks/resolve_core.py`, `_resolve`, re-read 2026-12-08, and against FDR R-79, R-96 and
+  R-110, which fix no order and agree with this one. No FDR, SRS or SDD change is owed
+  *(re: QC-1, QC-12, QC-21, QC-22, QC-27, QC-33, QC-39, QC-41, QC-42 and § 10; source: ADR-0010;
+  SRS DR-9; `trail/architecture/cycle-5.md` § 3.1)*
