@@ -73,6 +73,36 @@ None.
   through the SDD's own companion, and `install-and-use`'s first-use path follows. UX-F5, UX-F6,
   UX-S9 and UX-S10 still need an entry for the case, whatever its form, because the first slice
   cannot open a project without one. The scene, the five parts and the reading rules do not move.
+- **Confirm or override:** confirm — with these additions and one correction. Today's journey server never says whether a folder is an instance: it refuses a folder that is not one and a wrong project name in a real instance with the same answer, that there is no journey folder for that project under that folder. So the refusal of a reading is shown under the instance in the server's words, with the typed name kept. The instance is not marked "Missing" on that refusal, and the refusal is not read as "<project> has no journey yet". "Remove from the list" is offered on an instance added this way, so a wrong folder chosen at first use can be taken off (UX-I15; SRS FR-10). UX-F6 step 7's order, the server's word on the folder before the project list opens, returns once the server can judge an instance, just as the field gives way once the server can list projects. A second name sent while a reading is in flight replaces the first, and an answer to the earlier name never opens over it. The field is empty when the list opens, with no name pre-filled. The SDD's matching sentence is raised on `products/ka-desk/docs/SDD_open_issues.md` § 2.2 (commit 07f985c9), and the reasoning is `products/ka-desk/docs/trail/uxd/self_answer-7.md` (stand-in answer, not the owner's)
+
+### 2.2 Offer "Remove from the list" on every listed instance, as SRS FR-10 requires
+
+> **No `product-uxd` run wrote this item.** The `companion-self-answer` run of 2026-12-08 on this
+> companion raised it, in the CDO's seat, while answering § 2.1. Answering § 2.1 needed a way to take
+> a wrongly chosen folder off the list, and reading the UXD whole for that showed it offers "Remove
+> from the list" only on an instance marked missing. The SRS requires removal of any instance. This
+> item is that change; its slot is the next answer round's.
+
+- **Drafted into the UXD:** Nothing yet — the run that raised this writes no document. Proposed for
+  `product-uxd` to write on its fold, in UX-F5's decision points and UX-S9's success column. Every
+  instance on the project list offers "Remove from the list", not only one marked "Missing". It asks
+  first and touches no folder, as UX-I15 already says. Removing the instance of the project open now
+  closes that project, and the body becomes the project list, or the first-use screen when no
+  instance is left (§ 4). The missing state keeps its own "Remove from the list", as UX-S9's error
+  column says now.
+- **Rationale:** SRS FR-10 reads: "The owner must be able to remove any instance, and removing it
+  changes nothing in its folder" (`products/ka-desk/docs/SRS.md:L100`). The UXD offers the control
+  only on a missing instance: UX-F5's decision point is "the instance is marked missing, so its
+  projects are not listed and it offers 'Remove from the list'", and UX-S9's success column lists
+  each instance with "Add an instance…" and no removal (`products/ka-desk/docs/UXD.md:L254-L255,
+  L369`). So two settled documents disagree, and an owner with an instance they no longer want has no
+  way to take it off. The case is no longer rare: while the server cannot say whether a folder is an
+  instance (§ 2.1), a wrong folder chosen at first use stays on the list unmarked. The PRD's
+  *Project switcher* names removal only for a missing instance, but nothing in it forbids removing
+  another. Sources: PRD § Core Features *Project switcher*; SRS FR-10, AC-19; UXD UX-F5, UX-S9,
+  UX-I15, UX-A4.
+- **If overridden:** SRS FR-10's second sentence is the one that moves instead, through the SRS's own
+  companion, and § 2.1's wrong-folder case needs a removal of its own.
 - **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
 ## 3. Raised from downstream — an item from a seat that did not write the UXD
