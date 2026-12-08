@@ -2,8 +2,10 @@
 
 **Status:** Settled
 **Owner:** Principal Architect
-**Version:** 4 — binds the accepted CI checks and installer provenance, and replaces stale current-state copies with pointers.
-**Inputs read:** FDR Settled (14) · SRS Settled (6) · SDD Settled (5) · PRD Settled (8) · NFDR Settled (3, baseline) · ADR-0001–0009 Accepted · UXD Settled (5) · DESIGN Settled (5) · CONTENT Settled (2) · architecture_decisions.md and fdr_decisions.md no document Status line · architecture companion no Status line, preserved in `trail/architecture/cycle-3.md` · architecture cycles 1–2 and self_answer-1–2, SDD cycle 3 and PRD cycle 1 no Status line · project card, finish line and project doctrine no Status line · proposal `docs/proposals/2026-11-19_kensaiapp-management-app/brief.md` Proposed; material README, tokens and reference screens no Status line · committed Rust and web toolchain files no Status line · core governance and setup doctrine, product-architecture prompt and gate-suite prompt no Status line
+**Version:** 5 — CI's required browser check is now the first workflow's, `look-and-read`, as the settled SDD names it; the `pick-and-see` check leaves CI until that slice is delivered. Closes the companion.
+**Inputs read:** SDD Settled (8): § 6 S-1, S-2 and S-3, RN-10 and RN-14 read in full, and § 7 with its other changes since its version 5 read from their diff, for entries they would conflict with · NFDR Settled (4, baseline) · ADR-0001–0009 Accepted and `architecture_decisions.md` no document Status line, searched for slice names · architecture companion no Status line, preserved in `trail/architecture/cycle-4.md` · `trail/architecture/self_answer-3.md` no Status line · FDR Settled (14) · SRS Settled (6) · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card and finish line no Status line · product-architecture skill and prompt, commit-via-builder doctrine no Status line
+
+**Version 4 input snapshot (historical):** FDR Settled (14) · SRS Settled (6) · SDD Settled (5) · PRD Settled (8) · NFDR Settled (3, baseline) · ADR-0001–0009 Accepted · UXD Settled (5) · DESIGN Settled (5) · CONTENT Settled (2) · architecture_decisions.md and fdr_decisions.md no document Status line · architecture companion no Status line, preserved in `trail/architecture/cycle-3.md` · architecture cycles 1–2 and self_answer-1–2, SDD cycle 3 and PRD cycle 1 no Status line · project card, finish line and project doctrine no Status line · proposal `docs/proposals/2026-11-19_kensaiapp-management-app/brief.md` Proposed; material README, tokens and reference screens no Status line · committed Rust and web toolchain files no Status line · core governance and setup doctrine, product-architecture prompt and gate-suite prompt no Status line
 
 **Version 3 input snapshot (historical):** FDR Settled (version 14) · SRS Settled (version 6) · SDD Draft (version 4) · PRD Settled (version 8) · NFDR Settled (version 2, baseline) · ADR-0001–0009 Accepted · architecture_decisions.md no document Status line · architecture companion no Status line, preserved in `trail/architecture/cycle-2.md` · `trail/architecture/cycle-1.md`, `self_answer-1.md` no Status line · finish line, project card and project doctrine no Status line · `trail/prd/cycle-1.md` no Status line · proposal `docs/proposals/2026-11-19_kensaiapp-management-app/brief.md` Proposed; its material README, tokens and reference screens no Status line · UXD Settled (version 5), DESIGN Draft (version 4), CONTENT Settled (version 2), fdr_decisions.md no document Status line, and SDD and DESIGN companions no Status line, read for collisions · `<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py` module description no Status line, checked 2026-12-07 · core governance, setup, flow and engineering doctrine and gate-suite prompt no Status line
 
@@ -484,7 +486,7 @@ installer checked (RN-4).
 
 - **QC-45:** The committed CI workflow at `.github/workflows/ka-desk.yml` runs the applicable
   automated test layers in § 9 and the § 10 checks marked “CI before installer”, including
-  Behave scenarios and `pnpm --dir web exec playwright test tests/e2e/pick-and-see.spec.ts`, on a clean checkout before
+  Behave scenarios and `pnpm --dir web exec playwright test tests/e2e/look-and-read.spec.ts`, on a clean checkout before
   building the installer with `cargo tauri build --target universal-apple-darwin --bundles dmg`.
   Commands run from `products/ka-desk` unless they explicitly name another root. Applicability
   follows the delivered SDD workflows, including their shared setup and recovery boundaries;
@@ -499,7 +501,7 @@ installer checked (RN-4).
   skipped required result, and assert the build cannot start in any failing case. The workflow retains command results and test
   collection counts for its required jobs, including the named browser check and Behave
   *(traces to: SDD § 6, acceptance-command convention and S-2, RN-14;
-  `trail/architecture/cycle-3.md` § 3.1; ADR-0009)*
+  `trail/architecture/cycle-3.md` § 3.1; `trail/architecture/cycle-4.md` § 3.1; ADR-0009)*
 - **QC-46:** The retained required-check results, the built disk image and the image offered for
   download belong to the same checked commit. The downloaded image is the retained built artifact,
   not a rebuild or an image borrowed from another run. A missing result or artifact, a revision
@@ -609,7 +611,7 @@ under QC-23's existing exception policy, and the secrets scan retains its change
 | QC-45 | prerequisite ordering; every required test exists, collects and passes; failure blocks build | CI workflow contract tests (layer 2); required-job results | clean checkout at the checked commit | CI before installer |
 | QC-45 | web motion and logger units in § 9 | `pnpm --dir web exec vitest run tests/unit` (layer 1) | committed fixtures | CI before installer |
 | QC-45 | FDR scenarios for the delivered workflows through the real-core browser bridge | `behave .behave` (layer 7) | committed fixtures and test build | CI before installer |
-| QC-45 | first viewing-and-action workflow | `pnpm --dir web exec playwright test tests/e2e/pick-and-see.spec.ts` (layer 5) | committed fixtures and test build | CI before installer |
+| QC-45 | the first workflow, `look-and-read` | `pnpm --dir web exec playwright test tests/e2e/look-and-read.spec.ts` (layer 5) | committed fixtures and test build | CI before installer |
 | QC-45 | universal disk image after required checks | `cargo tauri build --target universal-apple-darwin --bundles dmg` | checked checkout; QC-40 release configuration | CI after required checks |
 | QC-46 | same checked commit; retained results and artifact; downloaded bytes match; missing or mismatched evidence fails | CI artifact-provenance contract tests (layer 2); artifact metadata and digest comparison | fixture results and artifacts; required results, built image and download | contract tests: CI before installer; artifact comparison: CI before offering the image as checked |
 
@@ -760,3 +762,18 @@ under QC-23's existing exception policy, and the secrets scan retains its change
   `docs/trail/prd/cycle-1.md` do not resolve from the instance root at this intake; the setup answers
   were read from the product's `docs/trail/prd/cycle-1.md` instead, without treating that as a
   successful resolution of the card's entries.
+- **RN-21:** *(added in version 5)* QC-45 and its § 10 row now name
+  `tests/e2e/look-and-read.spec.ts` as CI's required browser check, where they named
+  `tests/e2e/pick-and-see.spec.ts`. The row's label, "first viewing-and-action workflow", becomes "the
+  first workflow, `look-and-read`", because that slice is read-only and shows no move control (SDD § 6
+  S-1). The `pick-and-see` check is removed, not kept beside the new one: that slice waits on server
+  contracts the journey server does not offer yet (SDD RN-10, which cites RC-2), and a required check for it would
+  fail every run and block every installer. It joins CI when that slice is delivered, under QC-45's own
+  rule that applicability follows the delivered SDD workflows. The authorization is the settled SDD,
+  version 8: S-2 names the `look-and-read` check, and RN-14 says QC-45 must be re-derived to it. The fold
+  consumes the stand-in's answer, not the owner's (`trail/architecture/cycle-4.md` § 3.1, reasoning in
+  `trail/architecture/self_answer-3.md`); the owner's own call behind it is the re-cut of the slice
+  order (SDD RN-10). A search of this document, the ADRs and `architecture_decisions.md` finds the old
+  test name only in QC-45 and its row, so nothing else changes: the rest of QC-45, QC-46, § 8's prose
+  and the § 9 table stand as they were, and no ADR moves
+  *(re: QC-45 and § 10; source: SDD § 6 S-1, S-2, RN-10, RN-14; `trail/architecture/cycle-4.md` § 3.1)*
