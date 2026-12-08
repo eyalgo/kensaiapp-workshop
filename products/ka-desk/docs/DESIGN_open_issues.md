@@ -22,7 +22,7 @@
   access, or its actual JSON lint result supplied from an authorized run. A re-run must
   meet the product-design machine gate before removing this item; approval alone is not
   evidence that validation passed. The two visual answers need no further decision.
-- **Answer:** <the owner fills this in>
+- **Answer:** Yes, I authorize running `npx @google/design.md@0.4.0 lint products/ka-desk/docs/DESIGN.md` with registry access. (owner's answer)
 
 ## 2. Choices to confirm
 
