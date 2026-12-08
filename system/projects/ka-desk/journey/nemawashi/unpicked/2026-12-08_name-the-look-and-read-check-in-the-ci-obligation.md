@@ -1,0 +1,25 @@
+# 根回し Nemawashi seed — the CI obligation names the first slice's browser check
+
+## What it is
+
+A change asked of the NFDR, which is the Principal Architect's. QC-45 names `pnpm --dir web exec playwright test tests/e2e/pick-and-see.spec.ts` as the browser check CI must run before it builds the installer. The settled SDD now puts `look-and-read` first and `install-and-use` second, and says QC-45 "must be re-derived to `look-and-read`'s" (SDD RN-14). Until it is, the CI workflow `install-and-use` commits would either run a check that cannot exist yet or contradict the NFDR.
+
+Serves the Way `show-it-real`: the enforcement record names the check CI really runs. This item is tracked here until it is folded, and the seed retires then.
+
+**Raised on** `products/ka-desk/docs/architecture_open_issues.md` § 3.1, by this seat, 2026-12-08. The seed's reached-when is that the item is folded into `products/ka-desk/docs/nfdr.md` and the companion is gone.
+
+## Source
+
+Cut from `products/ka-desk/docs/nfdr.md` QC-45 ("`pnpm --dir web exec playwright test tests/e2e/pick-and-see.spec.ts`", measured 2026-12-08 with `grep -n "pick-and-see.spec" products/ka-desk/docs/nfdr.md`) against `products/ka-desk/docs/SDD.md` § 6 S-2 *Reached when* ("`pnpm --dir web exec playwright test tests/e2e/look-and-read.spec.ts`") and RN-14. Two settled documents disagree, which is the upstream kind.
+
+## Stations — dynamic checklist
+
+- [ ] `fold-the-companion-item` — the owner answers § 3.1 of the architecture companion, `product-architecture` folds it into the NFDR, and the companion is removed
+
+## Relation to existing work
+
+Blocks the first station of `ka-desk · nemawashi · 2026-11-25_install-ka-desk-from-a-disk-image`. It does not block `ka-desk · nemawashi · 2026-12-08_open-a-project-and-see-it-live`.
+
+## Out (later / elsewhere)
+
+Any change to the SDD or to the accepted release bar. This asks that the enforcement record follow the settled design, and no more.
