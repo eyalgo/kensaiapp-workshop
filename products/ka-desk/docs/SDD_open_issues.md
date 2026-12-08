@@ -22,7 +22,7 @@ None.
 - **The alternative cut:** Start with a `follow-and-stop` workflow: open a project with an existing run, observe it, ask to stop it, and observe the end. Then add seed picking and the other role moves, launcher starts, answers, list reach, instance switching and installation as complete workflows. This also follows your settled direction; it chooses controlling existing work as the first value instead of asking for a seed pick.
 - **What changes if it moves:** The proposed first loop requires seed-pick eligibility and request reconciliation. The alternative requires authoritative launcher liveness, stop eligibility and end observation from the start. The initial app boundary and the dependencies in SDD § 7 move with the chosen first workflow. Neither option relaxes truthful outcomes, duplicate exclusion or the final PRD acceptance bars.
 - **Why it is yours to call:** You asked the CTO to propose the exact cuts (`trail/sdd/cycle-2.md:L25`). Seed picking is proposed because one role intent and one observed result test both directions without the full launcher lifecycle. Which first workflow is worth receiving, and whether the six expansion boundaries are useful, are product-value calls. SDD § 6 contains the concrete proposal for review; RC-1 records what changed.
-- **Keep or re-cut:**
+- **Keep or re-cut:** Keep seed picking as the first workflow and the proposed expansions, with installation and CI next, immediately after the first workflow. (owner's answer)
 
 ## 4. Disagreements — two seats hold different positions and neither yields
 
