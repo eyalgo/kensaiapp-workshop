@@ -1,0 +1,10 @@
+
+# Added by the product-skeleton launcher — what the Rust toolchain generates
+/target
+
+# Added by the product-skeleton launcher — what the TypeScript toolchain generates
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/

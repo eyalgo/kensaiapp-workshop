@@ -1,0 +1,10 @@
+[package]
+name = "ka-desk-app"
+edition = "2024"
+
+[lints]
+workspace = true
+
+[dependencies]
+ka-desk-core = { path = "../ka-desk-core" }
+anyhow = "1.0.104"
