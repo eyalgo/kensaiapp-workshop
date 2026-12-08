@@ -55,7 +55,17 @@ None.
   slice, which opens a project through it (SDD TO-7, `products/ka-desk/docs/SDD.md:L475`), so a
   build would otherwise size and style it with no rule. One line, not the answer field's three,
   because a project's name is a single word or slug and Enter in it opens the project (UX-F5 step 2).
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm — with three additions. (1) The field stays editable while its
+  named project is being read, because UX-F5 step 3 lets a second name replace the first. So the
+  Field paragraph's rule that sending keeps the text but stops editing does not apply to it. The
+  "being read" line under the instance is the pending text mark that *Not offered and in progress*
+  asks for. (2) "Open the project" is offered only once the field holds text, as "Send" is for an
+  answer and "Drop the change" is for a reason. Write one treatment for an empty field's control
+  that covers all three, not a rule for this field alone. (3) The server's refusal sits in ink on
+  paper under the instance and never takes waiting red, as the Don'ts already require. The fold
+  reads the settled UXD version 7, not version 6. Version 7's "Remove from the list" on the same
+  instance row is an ordinary {components.button} and needs no new contract. Reasoning:
+  `products/ka-desk/docs/trail/design/self_answer-7.md` (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the design language
 
