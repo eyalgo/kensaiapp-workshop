@@ -7,10 +7,10 @@
 > This index is a **projection** of those records and is rewritten as they land. Where a row here and
 > the record it names disagree, **the record is right and the row is stale**.
 >
-> The accepted records retain the sources and context of their decisions. The current definition
-> includes `../SRS.md` Settled version 6 and `../SDD.md` Draft version 4; the latter retains these nine
-> decisions (§ 2, § 9 and RN-1). `../architecture_decisions.md` preserves the earlier derivations made
-> before those documents existed. Current enforceable obligations live in `../nfdr.md`, including the
+> The accepted records retain the sources and context of their decisions. Current requirements
+> and design, including their status and version, live in `../SRS.md` and `../SDD.md`.
+> The design's relationship to these records is in SDD § 2, § 9 and RN-1.
+> `../architecture_decisions.md` preserves the earlier derivations made before those documents existed. Current enforceable obligations live in `../nfdr.md`, including the
 > selected core's supported launch contract. The 2026-12-07 provenance correction follows
 > `../trail/architecture/cycle-2.md` § 2.2; it changes no record's status or historical text.
 > What each record contains is `<CORE>/templates/product-templates/adr_record_template.md`.

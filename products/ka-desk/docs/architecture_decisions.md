@@ -1,10 +1,11 @@
 # Architecture decisions — ka-desk
 
 This document preserves the architecture derivations that records under `adr/` and entries of
-`nfdr.md` cite from the period before ka-desk had an SRS and SDD. The project card now declares
-`Definition: full`; SRS Settled version 6 and SDD Draft version 4 supply the current requirements
-and design. This introduction's correction follows `trail/architecture/cycle-2.md` § 2.2; the
-numbered decisions and their historical basis remain unchanged. Current obligations live in
+`nfdr.md` cite from the period before ka-desk had an SRS and SDD. The project card owns the
+chosen definition; `SRS.md` and `SDD.md` own the current requirements and design, including their
+status and version. The introduction's provenance correction follows
+`trail/architecture/cycle-2.md` § 2.2 and the pointer correction in cycle 3 § 2.1; the numbered
+decisions and their historical basis remain unchanged. Current obligations live in
 `nfdr.md`. A record or an entry cites an entry here as
 `*(traces to: architecture_decisions.md D-<n>)*`. This is not the FDR's decisions document,
 `fdr_decisions.md`, which is the Principal PM's.

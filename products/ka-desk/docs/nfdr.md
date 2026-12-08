@@ -2,8 +2,10 @@
 
 **Status:** Settled
 **Owner:** Principal Architect
-**Version:** 3 — folds the stand-in's architecture correction, aligns the affected obligations with the current requirements and design, and refreshes provenance and QA references without rewriting accepted decisions.
-**Inputs read:** FDR Settled (version 14) · SRS Settled (version 6) · SDD Draft (version 4) · PRD Settled (version 8) · NFDR Settled (version 2, baseline) · ADR-0001–0009 Accepted · architecture_decisions.md no document Status line · architecture companion no Status line, preserved in `trail/architecture/cycle-2.md` · `trail/architecture/cycle-1.md`, `self_answer-1.md` no Status line · finish line, project card and project doctrine no Status line · `trail/prd/cycle-1.md` no Status line · proposal `docs/proposals/2026-11-19_kensaiapp-management-app/brief.md` Proposed; its material README, tokens and reference screens no Status line · UXD Settled (version 5), DESIGN Draft (version 4), CONTENT Settled (version 2), fdr_decisions.md no document Status line, and SDD and DESIGN companions no Status line, read for collisions · `<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py` module description no Status line, checked 2026-12-07 · core governance, setup, flow and engineering doctrine and gate-suite prompt no Status line
+**Version:** 4 — binds the accepted CI checks and installer provenance, and replaces stale current-state copies with pointers.
+**Inputs read:** FDR Settled (14) · SRS Settled (6) · SDD Settled (5) · PRD Settled (8) · NFDR Settled (3, baseline) · ADR-0001–0009 Accepted · UXD Settled (5) · DESIGN Settled (5) · CONTENT Settled (2) · architecture_decisions.md and fdr_decisions.md no document Status line · architecture companion no Status line, preserved in `trail/architecture/cycle-3.md` · architecture cycles 1–2 and self_answer-1–2, SDD cycle 3 and PRD cycle 1 no Status line · project card, finish line and project doctrine no Status line · proposal `docs/proposals/2026-11-19_kensaiapp-management-app/brief.md` Proposed; material README, tokens and reference screens no Status line · committed Rust and web toolchain files no Status line · core governance and setup doctrine, product-architecture prompt and gate-suite prompt no Status line
+
+**Version 3 input snapshot (historical):** FDR Settled (version 14) · SRS Settled (version 6) · SDD Draft (version 4) · PRD Settled (version 8) · NFDR Settled (version 2, baseline) · ADR-0001–0009 Accepted · architecture_decisions.md no document Status line · architecture companion no Status line, preserved in `trail/architecture/cycle-2.md` · `trail/architecture/cycle-1.md`, `self_answer-1.md` no Status line · finish line, project card and project doctrine no Status line · `trail/prd/cycle-1.md` no Status line · proposal `docs/proposals/2026-11-19_kensaiapp-management-app/brief.md` Proposed; its material README, tokens and reference screens no Status line · UXD Settled (version 5), DESIGN Draft (version 4), CONTENT Settled (version 2), fdr_decisions.md no document Status line, and SDD and DESIGN companions no Status line, read for collisions · `<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py` module description no Status line, checked 2026-12-07 · core governance, setup, flow and engineering doctrine and gate-suite prompt no Status line
 
 > The NFDR is the product's **standing obligations, consolidated and verifiable**: every quality
 > constraint a change is checked against, derived from the SDD, the SRS, the FDR, the PRD and the
@@ -407,9 +409,16 @@ standard error, for a run started from a terminal while ka-desk is being built.
 ## 8. Operational constraints
 
 The execution context — headless, the test command, parallelism — is the project card's
-(`system/projects/ka-desk/project.md`). This section holds only what goes beyond it. The product has no
-CI (an inventory of the instance's tracked files found no CI configuration), so by the packet defaults
-its gates run on the owner's Mac; no environment entry is recorded here.
+(`system/projects/ka-desk/project.md`). CI must satisfy QC-45 and QC-46, derived from SDD § 6 S-2
+and RN-14. Its build environment must support QC-40's universal macOS bundle; committed workflow
+and toolchain files supply runner and tool versions, not a version or paid service chosen here.
+
+Local gate execution is resolved separately from that CI obligation. Read the committed runner,
+language and toolchain evidence through `<CORE>/prompts/gate_suite.md` § *The check*, including
+its context requirements. Only a check that establishes an owed decision leads to an explicit
+§ 8 environment entry in the form that prompt owns. No override or successful environment
+resolution is asserted by this revision. A missing workflow never waives QC-45 or proves an
+installer checked (RN-4).
 
 - **QC-38:** Withdrawn in version 2, and its ID is not reused. It had ka-desk started by one command
   from a terminal that named the core whose server ka-desk ran. ka-desk is now opened from its icon
@@ -473,6 +482,35 @@ its gates run on the owner's Mac; no environment entry is recorded here.
   check, test layer 6, which asserts that no module starts `git`, `claude` or `uv` *(traces to:
   architecture_decisions.md D-9; FDR R-75, R-84, R-87, R-99, R-100)*
 
+- **QC-45:** The committed CI workflow at `.github/workflows/ka-desk.yml` runs the applicable
+  automated test layers in § 9 and the § 10 checks marked “CI before installer”, including
+  Behave scenarios and `pnpm --dir web exec playwright test tests/e2e/pick-and-see.spec.ts`, on a clean checkout before
+  building the installer with `cargo tauri build --target universal-apple-darwin --bundles dmg`.
+  Commands run from `products/ka-desk` unless they explicitly name another root. Applicability
+  follows the delivered SDD workflows, including their shared setup and recovery boundaries;
+  missing implementation is not a reason to omit a required check. Every named required test file
+  exists, collects at least one test and passes. Missing tests, empty collection, failed or skipped
+  required checks, and absent results fail the installer gate. QC-23's security exception policy
+  remains binding; CI adds no advisory deadline or separate release policy. Browser and Behave
+  checks keep § 9's fixture isolation and ADR-0009's real-core test bridge; the installer has no
+  test bridge, under QC-28 and QC-40. Native owner checks and review gates remain separate.
+  — *verified by:* test layer 2, the CI workflow contract tests use fixture run results to
+  exercise the prerequisite gate with passing results and with each missing, empty, failed or
+  skipped required result, and assert the build cannot start in any failing case. The workflow retains command results and test
+  collection counts for its required jobs, including the named browser check and Behave
+  *(traces to: SDD § 6, acceptance-command convention and S-2, RN-14;
+  `trail/architecture/cycle-3.md` § 3.1; ADR-0009)*
+- **QC-46:** The retained required-check results, the built disk image and the image offered for
+  download belong to the same checked commit. The downloaded image is the retained built artifact,
+  not a rebuild or an image borrowed from another run. A missing result or artifact, a revision
+  mismatch or different downloaded bytes prevents the image being offered as checked.
+  — *verified by:* test layer 2, the CI artifact-provenance contract tests exercise matching and
+  mismatched fixture results, metadata and image bytes. The workflow's artifact comparison checks the
+  checked commit against the build and retained artifact metadata, and compares the retained
+  image's digest with the downloaded image. Missing evidence, a stale or concurrent run's different commit, and
+  changed bytes each fail; CI retains this comparison with the required-check results
+  *(traces to: SDD § 6 S-2; `trail/architecture/cycle-3.md` § 3.1)*
+
 ## 9. Test strategy
 
 The layer set is **not defined here** — it is `<CORE>/doctrine/engineering/testing_doctrine.md`, and
@@ -483,7 +521,7 @@ doctrine disagree on the layers, this table is the copy and is wrong.
 | Level | Scope | Tool | Where it lives |
 |---|---|---|---|
 | 1 — Unit | `ka-desk-core`: every rule of the screen — waiting order, header words, move offers and marks, answer states, the instance list, the order of finding a core, the missing state, the old-reading state — with `mockall`'s checked mocks for the ports; `web/src/motion/`'s state; `web/src/logger.ts` | `cargo test -p ka-desk-core`; Vitest | `crates/ka-desk-core/src/` unit modules; `web/tests/unit/` |
-| 2 — Integration | `ka-desk-app`'s adapters: `journey_server` against scripted MCP stdio servers the tests commit; `settings_file` in a temporary folder; `instance_core` over fixture instances; `tool_finder` over a fixture `PATH`; `login_environment` against fake shells; the logger and fixed help handoff; the Tauri configuration, bundle, policy and capability tests; contract suites for the hand-written fakes of the clock, the settings store, native services and the journey server's process | `cargo test -p ka-desk-app` | `crates/ka-desk-app/tests/` |
+| 2 — Integration | `ka-desk-app`'s adapters: `journey_server` against scripted MCP stdio servers the tests commit; `settings_file` in a temporary folder; `instance_core` over fixture instances; `tool_finder` over a fixture `PATH`; `login_environment` against fake shells; the logger and fixed help handoff; the Tauri configuration, bundle, policy and capability tests; CI prerequisite and artifact-provenance contracts (QC-45–QC-46); contract suites for the hand-written fakes of the clock, the settings store, native services and the journey server's process | `cargo test -p ka-desk-app` | `crates/ka-desk-app/tests/` |
 | 3 — Application | omitted | — | — |
 | 4 — UI | `web/src/view/` draws a given view truthfully; `web/src/motion/` preserves continuing motion under attention and stops it under pause/reduced motion; effects preserve control response and focus | Vitest Browser Mode | `web/tests/ui/` |
 | 5 — End-to-End | the test build, its page in Chromium through the bridge's loopback adapter, the Tauri command handlers, the real core, a fake login shell and scripted journey servers: golden path, the waiting, running and resting states, a refused move, the server gone, first use, a missing tool, a core asked for, no network, the 2-second timing | Playwright | `web/tests/e2e/` |
@@ -523,44 +561,57 @@ starter ships (`<CORE>/templates/behave-starter/README.md` § *The three ways in
 
 ## 10. Verification map
 
+“CI before installer” is QC-45's check-before-build gate for the delivered SDD workflows.
+The build and artifact-comparison rows name their later gates explicitly. CI supplements the named
+development gates; it replaces no review or native owner check.
+Repeated commands may run once per checked commit when that execution covers every applicable row.
+The workflow retains which rows and tests ran and their results. Dependency findings are judged
+under QC-23's existing exception policy, and the secrets scan retains its change-diff scope.
+
 | QC | Check | Command / layer | Runs over | Gated at |
 |---|---|---|---|---|
-| QC-1 | only two adapters start a process; only one reads an instance | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation` |
-| QC-3 | one dispatch; ordered authoritative reconciliation; late replies revive nothing; exact role/owner/unknown attribution | `cargo test -p ka-desk-core` (layer 1) | the tree | `development-implementation` |
-| QC-4 | no component framework, no 3D engine, no WebGL context | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation` |
-| QC-5 | `ka-desk-core` manifest and imports | `cargo build --workspace`; `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation` |
-| QC-6 | adapters' imports | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation` |
-| QC-7 | entrypoints import no adapter | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation` |
-| QC-8 | view's imports | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation` |
-| QC-9 | motion's imports | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation` |
-| QC-10 | bridge's imports; only `main.ts` imports an adapter | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation` |
-| QC-11 | the core reaches no machine | `cargo clippy --workspace --all-targets -- -D warnings` | the tree | `development-implementation` |
-| QC-12 | one owner per kind of machine access | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation` |
-| QC-13 | background motion continues under attention; pause/live reduced motion stop it; effects preserve controls/focus; animations only in motion | `pnpm --dir web exec vitest run tests/ui` (layer 4); `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; visual judgment remains QC-13's release review |
-| QC-16 | the swap stops at the shell | covered by QC-5, QC-8, QC-9 (layer 6) | the tree | `development-implementation` |
-| QC-17 | server answers parsed at the adapter | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation` |
-| QC-18 | journey text drawn as text | `pnpm --dir web exec vitest run tests/architecture` (layer 6); `pnpm --dir web exec vitest run tests/ui` (layer 4) | the tree | `development-implementation` |
-| QC-19 | content security policy | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation` |
-| QC-20 | no returned path opened; instance folders read only by `instance_core` | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation` |
-| QC-21 | instance path and core validated against the supported start contract; former layout alone refused | `cargo test -p ka-desk-core` (layer 1); `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation` |
-| QC-22 | no secret committed, shown, logged or kept | the `development-security` secrets scan; `cargo test -p ka-desk-app` (layer 2); `cargo test -p ka-desk-app --test architecture` (layer 6) | the change; the tree | `development-security`; `development-implementation` |
-| QC-23 | critical advisories fixed or excepted | `cargo audit`; `pnpm --dir web audit --audit-level critical` | the tree | `development-security` |
-| QC-26 | the page's commands and grants; fixed help destination only | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; native handoff remains § 9's release check |
-| QC-27 | the core's start, write and connection sets | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation` |
-| QC-28 | no bridge in a release build | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation` |
-| QC-29 | allowlisted setting; preservation and atomic-save failures leave original bytes and apply no partial setting | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation` |
-| QC-30 | no destination but the font hosts; no update check | `cargo test -p ka-desk-app` (layer 2); `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation` |
-| QC-32 | 2 seconds, at both sizes | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation` |
-| QC-33 | isolated server recovery preserves old readings and does not clear unreconciled requests | `cargo test -p ka-desk-app` (layer 2); `cargo test -p ka-desk-core` (layer 1) | the tree | `development-implementation` |
-| QC-34 | no server call, shell run or `PATH` look on the event loop | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation` |
-| QC-35 | usable with no network | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation` |
-| QC-36 | safe readable failure fields in both sinks; no secrets or question/answer bodies; no stack trace in view | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; actual OS-log visibility remains QC-36's release review |
-| QC-37 | request fields, exact actor/outcome, no invented observed request, no secrets or bodies | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; actual OS-log visibility remains QC-36's release review |
-| QC-39 | supported start, one process per core, explicit roots, unchanged seat environment, capability refresh and eligibility | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation` |
-| QC-40 | the release bundle: universal, ad hoc, no updater | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation` |
-| QC-41 | the order of finding a core; the `CORE=` line read as KensaiApp reads it | `cargo test -p ka-desk-core` (layer 1); `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation` |
-| QC-43 | only `PATH` taken from the login shell; fallback on failure | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation` |
-| QC-44 | tools looked for, never run; the git stub not counted alone | `cargo test -p ka-desk-app` (layer 2); `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation` |
+| QC-1 | only two adapters start a process; only one reads an instance | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-3 | one dispatch; ordered authoritative reconciliation; late replies revive nothing; exact role/owner/unknown attribution | `cargo test -p ka-desk-core` (layer 1) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-4 | no component framework, no 3D engine, no WebGL context | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-5 | `ka-desk-core` manifest and imports | `cargo build --workspace`; `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-6 | adapters' imports | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-7 | entrypoints import no adapter | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-8 | view's imports | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-9 | motion's imports | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-10 | bridge's imports; only `main.ts` imports an adapter | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-11 | the core reaches no machine | `cargo clippy --workspace --all-targets -- -D warnings` | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-12 | one owner per kind of machine access | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-13 | background motion continues under attention; pause/live reduced motion stop it; effects preserve controls/focus; animations only in motion | `pnpm --dir web exec vitest run tests/ui` (layer 4); `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; visual judgment remains QC-13's release review; CI before installer (QC-45) |
+| QC-16 | the swap stops at the shell | covered by QC-5, QC-8, QC-9 (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-17 | server answers parsed at the adapter | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-18 | journey text drawn as text | `pnpm --dir web exec vitest run tests/architecture` (layer 6); `pnpm --dir web exec vitest run tests/ui` (layer 4) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-19 | content security policy | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-20 | no returned path opened; instance folders read only by `instance_core` | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-21 | instance path and core validated against the supported start contract; former layout alone refused | `cargo test -p ka-desk-core` (layer 1); `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-22 | no secret committed, shown, logged or kept | the `development-security` secrets scan; `cargo test -p ka-desk-app` (layer 2); `cargo test -p ka-desk-app --test architecture` (layer 6) | the change; the tree | `development-security`; `development-implementation`; CI before installer (QC-45) |
+| QC-23 | critical advisories fixed or excepted | `cargo audit`; `pnpm --dir web audit --audit-level critical` | the tree | `development-security`; CI before installer (QC-45) |
+| QC-26 | the page's commands and grants; fixed help destination only | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; native handoff remains § 9's release check; CI before installer (QC-45) |
+| QC-27 | the core's start, write and connection sets | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-28 | no bridge in a release build | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-29 | allowlisted setting; preservation and atomic-save failures leave original bytes and apply no partial setting | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-30 | no destination but the font hosts; no update check | `cargo test -p ka-desk-app` (layer 2); `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-32 | 2 seconds, at both sizes | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-33 | isolated server recovery preserves old readings and does not clear unreconciled requests | `cargo test -p ka-desk-app` (layer 2); `cargo test -p ka-desk-core` (layer 1) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-34 | no server call, shell run or `PATH` look on the event loop | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-35 | usable with no network | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-36 | safe readable failure fields in both sinks; no secrets or question/answer bodies; no stack trace in view | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; actual OS-log visibility remains QC-36's release review; CI before installer (QC-45) |
+| QC-37 | request fields, exact actor/outcome, no invented observed request, no secrets or bodies | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; actual OS-log visibility remains QC-36's release review; CI before installer (QC-45) |
+| QC-39 | supported start, one process per core, explicit roots, unchanged seat environment, capability refresh and eligibility | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-40 | the release bundle: universal, ad hoc, no updater | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-41 | the order of finding a core; the `CORE=` line read as KensaiApp reads it | `cargo test -p ka-desk-core` (layer 1); `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-43 | only `PATH` taken from the login shell; fallback on failure | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-44 | tools looked for, never run; the git stub not counted alone | `cargo test -p ka-desk-app` (layer 2); `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-45 | prerequisite ordering; every required test exists, collects and passes; failure blocks build | CI workflow contract tests (layer 2); required-job results | clean checkout at the checked commit | CI before installer |
+| QC-45 | web motion and logger units in § 9 | `pnpm --dir web exec vitest run tests/unit` (layer 1) | committed fixtures | CI before installer |
+| QC-45 | FDR scenarios for the delivered workflows through the real-core browser bridge | `behave .behave` (layer 7) | committed fixtures and test build | CI before installer |
+| QC-45 | first viewing-and-action workflow | `pnpm --dir web exec playwright test tests/e2e/pick-and-see.spec.ts` (layer 5) | committed fixtures and test build | CI before installer |
+| QC-45 | universal disk image after required checks | `cargo tauri build --target universal-apple-darwin --bundles dmg` | checked checkout; QC-40 release configuration | CI after required checks |
+| QC-46 | same checked commit; retained results and artifact; downloaded bytes match; missing or mismatched evidence fails | CI artifact-provenance contract tests (layer 2); artifact metadata and digest comparison | fixture results and artifacts; required results, built image and download | contract tests: CI before installer; artifact comparison: CI before offering the image as checked |
 
 ---
 
@@ -586,22 +637,25 @@ starter ships (`<CORE>/templates/behave-starter/README.md` § *The three ways in
   server's share by the owner at release. — *because* a test that ran the real journey server against
   the owner's instances would read the machine it runs on, which the testing doctrine forbids
   *(re: QC-32; source: `testing_doctrine.md` § *A test reads nothing of the machine it runs on*)*
-- **RN-4:** No gate-environment entry is recorded in § 8. — *because* the inventory of the instance's
-  tracked files found no CI configuration, and with no CI the gate tool runs the gates on the owner's
-  Mac, so the defaults resolve and no decision is owed. That also fits a product built for macOS only
-  (`fdr.md` PD-9). The gate tool's own check was not run: it needs a change's worktree and key, and no
-  change exists yet. *(re: § 8; source: `<CORE>/prompts/gate_suite.md` § *Step 3*, § *The check*,
-  § *The environment entry*; `languages/README.md` § *Gate environment defaults*)*
+- **RN-4:** *(changed in version 4)* SDD S-2 and RN-14 require CI checks before the installer.
+  The former no-CI premise cannot exempt the workflow from QC-45. Local gates use the evidence
+  check in `<CORE>/prompts/gate_suite.md` § *The check*; an explicit environment entry is owed only
+  when that check says so. This architecture run has no change worktree/key contract for that
+  call, so it records neither a check result nor an override. The CI runner and toolchain choices
+  remain in the committed configuration; this document specifies the required checks and bundle
+  target without selecting a runner version or paid service
+  *(re: § 8, QC-45–QC-46; source: SDD § 6 S-2, RN-14;
+  `trail/architecture/cycle-3.md` § 3.1; gate-suite prompt § *The check*, § *The environment entry*)*
 - **RN-5:** The Behave call is `behave`: ka-desk is a product this house owns, with code, that a person
   uses (the owner's criteria of 2026-11-10, rule 1). The way in is `browser`, and it reaches ka-desk
   only through the test build of ADR-0009, which the owner left to the architect
   (`trail/architecture/cycle-1.md` § 2.9). — *because* on macOS the Tauri window cannot be driven by
   Playwright or by Tauri's own WebDriver, a command reaches no screen and a server reaches no page
   *(re: § 9; source: ADR-0009)*
-- **RN-6:** The project card's `Test command:` still reads `pytest tests/` and its `Languages:` line is
-  blank, as stamped. Neither is right for a Rust and TypeScript product, and neither is this
-  document's to change. — *because* the `product-card` step writes those fields after this run
-  *(source: `system/projects/ka-desk/project.md`)*
+- **RN-6:** *(changed in version 4)* The project card owns the test command and languages;
+  read `system/projects/ka-desk/project.md` for their current values. This document binds the
+  additional checks through § 10 rather than copying the card's fields
+  *(source: project card; `trail/architecture/cycle-3.md` § 2.1)*
 - **RN-7:** *(changed)* QC-3 and QC-29 fold the owner's answer on a move started before a restart: the
   journey server says whether a run for the move is still going, and ka-desk keeps no memory of its own
   (`trail/architecture/cycle-1.md` § 1.1; `fdr.md` R-90 to R-92). QC-3 adds the ordering the FDR leaves
@@ -656,9 +710,10 @@ starter ships (`<CORE>/templates/behave-starter/README.md` § *The three ways in
   `architecture_decisions.md` D-10)*
 - **RN-15:** *(added)* QC-40 states the release's form from the PRD's version 5: a free installer on
   the workshop's GitHub releases, with no paid signing identity, that never updates itself
-  (`fdr.md` R-71, R-74, PD-8 to PD-10). How a release is cut and attached to the releases page is not
-  a constraint here, because a change could not break it silently; it is the release's own work.
-  *(re: QC-40; source: `architecture_decisions.md` D-11)*
+  (`fdr.md` R-71, R-74, PD-8 to PD-10). *(changed in version 4)* The accepted SDD now binds the
+  check-before-build and artifact provenance obligations realized by QC-45–QC-46; those obligations
+  supplement QC-40 without changing signing, updating or native acceptance
+  *(re: QC-40, QC-45–QC-46; source: `architecture_decisions.md` D-11; SDD § 6 S-2, RN-14)*
 - **RN-16:** *(added in version 3)* QC-3, QC-33 and QC-36–QC-37 fold the stand-in's correction:
   distinguish a role action, a launcher pressed here and one merely observed, and preserve readable
   required log fields without secrets or question/answer bodies. SDD § 3 also makes request identity,
@@ -686,3 +741,22 @@ starter ships (`<CORE>/templates/behave-starter/README.md` § *The three ways in
   *(re: provenance and § 9; source: `trail/architecture/cycle-2.md` § 2.2; project card;
   `<CORE>/doctrine/flow/development_flow.md` § Stage 1a;
   `<CORE>/doctrine/engineering/testing_doctrine.md`, Layers 6–7)*
+- **RN-19:** *(added in version 4)* This fold consumes the stand-in's answer, not the owner's,
+  in `trail/architecture/cycle-3.md` § 3.1. The underlying owner authorization is the SDD's accepted
+  installation/CI cut (`trail/sdd/cycle-3.md` § 3.2). QC-45–QC-46 and § 10 turn its required checks,
+  retained results and same-revision download into failure conditions. Comparing artifact digests
+  makes “the downloaded image is the built image” machine-checkable; prerequisite tests exercise
+  missing and failed evidence instead of treating a workflow's mere presence as success. These
+  are verification obligations, not claims that this authoring run executed CI or built an image.
+  The existing security exception policy, fixture isolation, test bridge boundary and native
+  reviews retain their sources and meaning. No accepted ADR changes: this is enforcement of the
+  SDD's delivery requirement, not a reversal of an architecture decision.
+- **RN-20:** *(added in version 4)* The blank confirmation slot in cycle 3 § 2.1 is not an owner
+  answer. The current card and SDD settle the factual correction without a preference decision:
+  RN-6, the ADR index and the decisions introduction point to their owners. The version 3 input
+  snapshot above is historical and remains intact; this revision's `Inputs read:` records its own
+  intake. The whole companion, including the blank slot and stand-in attribution, is preserved in
+  `trail/architecture/cycle-3.md`. The card's literal source entries `docs/PRD_open_issues.md` and
+  `docs/trail/prd/cycle-1.md` do not resolve from the instance root at this intake; the setup answers
+  were read from the product's `docs/trail/prd/cycle-1.md` instead, without treating that as a
+  successful resolution of the card's entries.
