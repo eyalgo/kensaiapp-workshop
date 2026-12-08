@@ -54,6 +54,47 @@ None.
 - **If overridden:** The setup half of `look-and-read`'s *Reached when* changes, and with it the first-use flow `install-and-use` repeats from the icon. TO-7 and RN-16 change. The SDD's reading boundary, the three readings it shows and the order in § 7 do not move. Whichever form is chosen, the UXD's project-list states (UX-F5, UX-S9) need a matching entry, which is the CDO's through `product-uxd`; this SDD cannot write it.
 - **Confirm or override:** confirm — with these additions: the control that opens the typed name is offered only once the field holds text, and is withdrawn with the reason while the server cannot be reached, the text kept; at first use the chosen folder joins the list before the server has said whether it is an instance, and the server's answer to the first reading is its word on the folder, shown under it in the server's words, a folder it says is not an instance staying listed with "Remove from the list"; focus is in the field when the list opens with no project open for that instance, Enter opens and Escape closes the list; the field gives way to the server's list for an instance as soon as that server lists its projects, with no new installer, and removing its code is the CTO's, in `switch-and-continue` as TO-7 says. The matching UXD entry is carried on `products/ka-desk/docs/UXD_open_issues.md` § 2.1 (commit 75b0d6e2), and the reasoning is `products/ka-desk/docs/trail/sdd/self_answer-8.md` (stand-in answer, not the owner's)
 
+### 2.2 Say that the first reading cannot tell a wrong project name from a folder that is not an instance
+
+> **No `product-sdd` run wrote this item.** The `companion-self-answer` run of 2026-12-08 on the
+> UXD's companion raised it, in the CDO's seat, while answering `UXD_open_issues.md` § 2.1, the
+> matching experience for the field where the owner names the project. Answering that item meant
+> re-reading the journey server's source, and it showed that the server never says whether a folder
+> is an instance. That is what prompted this item. Its slot is the next answer round's; this run
+> decided nothing here.
+
+- **Raised by:** CDO
+- **Seat:** cto
+- **Drafted into the SDD:** Nothing yet — the run that raised this writes no document. Proposed for
+  `product-sdd` to write on its fold, in § 6 `look-and-read` *Rests on* and *Reached when*, RN-16
+  and TO-7. Today's journey server does not judge whether a folder is an instance. A reading that
+  names a folder that is not an instance, and a reading that names a wrong project in a real
+  instance, are refused with the same answer: no journey folder for that project under that folder.
+  So in `look-and-read` ka-desk shows that refusal under the instance, in the server's words, and
+  keeps the typed name. It does not mark the instance missing on that refusal, and it does not read
+  the refusal as "has no journey yet" (UX-S1). The instance can still be removed from the list. Whether
+  a folder is an instance becomes the server's word only when the instance-validation contract
+  exists, which the SDD's Open Questions already check before `switch-and-continue`.
+- **Rationale:** The SDD's *Rests on* for `look-and-read` reads: "Whether a folder serves as an
+  instance is taken from the server's answer to its first reading, in the server's words"
+  (`products/ka-desk/docs/SDD.md:L325`). The server's own source, read 2026-12-08, does not give
+  that answer. A call that names `instance_root` is checked only for being an absolute path. The
+  instance-root test (a folder holding `AGENTS.md` and `system/projects/`) is applied only when the
+  call leaves `instance_root` out. `read_journey` on a folder with no
+  `system/projects/<project>/journey/` is refused with "No journey folder for project '<project>'
+  under '<instance_root>'", whichever of the two is wrong. `read_walk_states` says it "does not need
+  the project's folder to exist" (`<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py:L84-L91,
+  L466-L473, L520-L524, L1621-L1653`). A delivery Architect reading the sentence as it stands would
+  mark a folder missing on a refused reading. That would show "Missing" for a typo, which FR-10's
+  missing state does not mean. SRS FR-9 still holds: ka-desk does not judge the folder from its
+  files. It only stops claiming that the server judged it. The matching experience is
+  `UXD_open_issues.md` § 2.1, confirmed with this addition by the same run
+  (`products/ka-desk/docs/trail/uxd/self_answer-7.md`).
+- **If overridden:** The sentence stays, and the UXD's entry for the field has to say what "the
+  server's word on the folder" looks like when the server gives none. The reading boundary, the
+  three readings and § 7's order do not move.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
 ## 3. Cut calls to confirm — where the slicing could reasonably have gone another way
 
 None.
