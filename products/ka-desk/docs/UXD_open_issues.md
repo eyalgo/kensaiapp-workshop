@@ -58,7 +58,18 @@ None.
 - **If overridden:** SRS FR-10's second sentence is the one that moves instead, through the SRS's own
   companion. The wrong-folder case keeps the removal UX-I15 already gives it while the server cannot
   judge a folder.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm — with these additions. FDR R-12 says the same as SRS FR-10
+  ("The owner must be able to remove any instance from the list", `products/ka-desk/docs/fdr.md:L79`),
+  so two settled documents ask for it. "Remove from the list" is offered while the journey server
+  cannot be reached, because it changes only ka-desk's own setting. Its confirmation follows UX-I4:
+  focus rests on the choice that keeps the instance, and Escape chooses it, so a stray key never
+  takes a working instance off. The confirmation says that a walk or run already going in that
+  instance keeps going, and that an answer or a drop's reason not yet sent there is lost, as quitting
+  says (UX-I6). A named project's reading still in flight for that instance never opens after it is
+  removed. After removal, focus goes to the next instance on the list, else the one before,
+  else "Add an instance…"; when the body changes by § 4's order, focus goes to that screen's first
+  control. The removal is announced (UX-A9). UX-F6 step 8 and RN-30's last sentences become the
+  general rule. Reasoning: `products/ka-desk/docs/trail/uxd/self_answer-8.md` (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the UXD
 
