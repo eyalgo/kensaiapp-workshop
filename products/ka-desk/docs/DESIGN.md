@@ -242,8 +242,8 @@ components:
 
 **Status:** Settled
 **Owner:** CDO
-**Version:** 5 — settles the design language after the authorized format check and aligns provenance with the current experience requirements.
-**Inputs read:** DESIGN Draft (version 4), baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-4.md` · design trail `cycle-1.md` to `cycle-3.md` and `self_answer-1.md` to `self_answer-6.md` no Status line · UXD Settled (version 5) · PRD Settled (version 8), relevant sections read · finish line no Status line · project card no Status line · project doctrine no Status line · visual direction Settled (version 2) · visual restrictions Settled (version 2) · proposal brief Proposed, background only · proposal material README and tokens no Status line · UXD answer cycle 4 no Status line · SRS Settled (version 6), SDD Draft (version 4), NFDR Settled (version 3), relevant sections read for collisions only · SDD companion no Status line · CONTENT Settled (version 2), section headings read for collision triage only · FDR Settled (version 14), FDR decisions no Status line, architecture decisions no document Status line, section headings read for collision triage only · writing bar Settled (version 1.2.1)
+**Version:** 6 — gives the project list's "Project name" field its contract, one treatment for a control waiting on its empty field, and an ordinary remove control on every instance, following UXD version 7.
+**Inputs read:** DESIGN Settled (version 5), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-5.md` · design trail `self_answer-7.md` no Status line · UXD Settled (version 7), every change since version 5 and the sections they touch (§ 4, UX-F5, UX-F6, UX-S3a, UX-S9, UX-S10, UX-I4, UX-I6, UX-I14, UX-I15, UX-A4, UX-A9, UX-A10, RN-30, RN-31) · project card no Status line · CONTENT Settled (version 2), searched for the field's words only · visual restrictions Settled (version 2) · visual direction Settled (version 2), § Overview · earlier inputs as recorded in version 5, unchanged
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -455,21 +455,44 @@ pending request is a text mark with its role/owner and time, not a spinning prom
 Old readings retain full text contrast and gain their old-reading word; no washed-out panel
 (UX-I2, UX-I3, UX-I9, UX-I10).
 
-**Field.** Answer, drop-reason and find fields use {components.field}; its height is a minimum,
-not a fixed text box. Labels and help sit
+**Field.** Answer, drop-reason, find and "Project name" fields use {components.field}; its
+height is a minimum, not a fixed text box. Labels and help sit
 outside the boundary. An answer or reason field has a minimum of three body lines, grows to
-eight before its own vertical scrolling, and never shrinks the entered text. A find field is
-one line. Error text stays adjacent, in ink on paper, naming the affected field; retain the
-text and focus treatment. Sending retains the visible text at full contrast while editing
-is unavailable. These sizes and treatments are CDO choices (RN-4); the state behaviours are
-UX-S3a, UX-I4 and UX-I6.
+eight before its own vertical scrolling, and never shrinks the entered text. A find field and
+the "Project name" field are one line. Error text stays adjacent, in ink on paper, naming the
+affected field; retain the text and focus treatment. Sending retains the visible text at full
+contrast while editing is unavailable. These sizes and treatments are CDO choices (RN-4); the
+state behaviours are UX-S3a, UX-I4 and UX-I6.
+
+The "Project name" field sits under its instance on the project list, beside the line saying
+that instance's projects cannot be listed yet, with "Open the project" after it. Unlike an
+answer, it stays editable while its named project is being read, because a second name replaces
+the first (UX-F5 step 3). The "being read" line under the instance is the pending text mark of
+*Not offered and in progress*, not a locked field. The server's refusal of a name sits under
+the instance, adjacent to the field and naming it, in ink on paper, never in waiting red, with
+the typed text and focus kept; the instance gains no "Missing" chip from it (UX-F5, UX-S9).
+While the journey server cannot be reached, "Open the project" is replaced by its reason, as
+*Not offered and in progress* says, and the field keeps its text (RN-12).
+
+**A control waiting on its own empty field.** "Send" beside an empty answer field, "Drop the
+change" beside an empty reason field and "Open the project" beside an empty "Project name" field
+share one treatment. The control keeps its place and its label and uses
+{components.button-unavailable} with its ink outline: no fill, no hover ground, no pressed
+travel and no shadow. The empty field beside it, with its visible label, is the visible reason,
+so no separate reason line is added. The first character typed gives the control its offered
+treatment at once, with no motion, and emptying the field returns it. This is the only
+unavailable control without a reason line of its own; a move the server withdraws still shows its
+reason (UX-S3a, UX-I4, UX-F5 step 2; RN-12).
 
 **Path and list row.** Use {components.path} beside a separate copy button in questions,
 stations, trail entries and setup notices. Use {components.list-row} for project, seed and
 trail choices, with an ink boundary on hover/focus and wrapping names. Row-to-row gap is
 {spacing.tight}. Keep the given order; changes in data never scroll, sort or refocus a list
 on the visual layer's initiative (UX-I11, UX-I14). A selected project gains its state word
-and an ink outline, not only a new fill.
+and an ink outline, not only a new fill. Every instance on the project list carries "Remove from
+the list" as an ordinary {components.button}, never waiting red or another danger colour, and its
+in-place confirmation uses the same panel and action contracts as every other confirmation
+(UX-I15; RN-12).
 
 **State chip.** Use {components.chip} for unreached, missing, old and other neutral states;
 {components.chip-progress} for running; {components.chip-done} for done; and
@@ -639,10 +662,31 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 - **RN-11 — Format check.** The owner authorizes registry access for
   `npx @google/design.md@0.4.0 lint products/ka-desk/docs/DESIGN.md`
   (`trail/design/cycle-4.md:L21-L25`, § 1.2). On 2026-12-08 that command returned
-  `summary: {errors: 0, warnings: 0, infos: 1}`. The sole info, `token-summary`, counts
+  `summary: {errors: 0, warnings: 0, infos: 1}`, and again on version 6 the same day. The sole info, `token-summary`, counts
   14 colors, 12 typography scales, 4 rounding levels, 15 spacing tokens and 37 components.
   There are no warnings requiring acceptance. The component reading pairs expose their
   contrast to this check; rendered-screen accessibility remains the requirement in UX-A1/A2.
+- **RN-12 — The project-name field and the empty-field control.** UXD version 7 adds a
+  "Project name" field and "Open the project" under an instance whose projects the journey server
+  cannot list (UX-F5, UX-S9, UX-A4, UX-A10, UXD RN-30), and "Remove from the list" on every
+  instance (UX-I15, UXD RN-31). The design language, written off UXD version 5, gave the field no
+  contract. The one-line field, the editable-while-read exception, the refusal in ink on paper,
+  the shared empty-field treatment and the ordinary remove button are confirmed by the stand-in's
+  answer, not the owner's (`products/ka-desk/docs/trail/design/cycle-5.md` § 2.1), which left the
+  empty-field treatment to this run. One line, because a project's name is a single word and
+  Enter in the field opens it (UX-F5 step 2). Editable while read, because the second name
+  replaces the first (UX-F5 step 3); locking it as an answer locks would break that step. Ink on
+  paper, because a refusal is not something waiting on the owner and *Colors* already gives a
+  refusal ink and muted text. The empty-field control keeps its place in
+  {components.button-unavailable} rather than appearing on the first keystroke: appearing would
+  shift the row under the caret as the owner types, and a held, outlined, unfilled control shows
+  where the field leads. The empty labelled field beside it already says what is missing, so a
+  reason line would repeat it. No motion on the change, because typing is not a journey state
+  change: the live-change mark would fire on every first character and compete with the leading
+  waiting item, which must move more than anything else (UX-I7). The instance direction's
+  "more motion" line may be replaced, and is replaced here for that reason. No new token is added.
+  A remove button in danger red would give a red meaning other than waiting, which *Colors* and
+  the Don'ts forbid, so removal is an ordinary action whose confirmation keeps the instance first.
 
 ## Traceability
 
@@ -665,7 +709,10 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 | UX-A7: pause and dynamic reduced motion; every control still works | Static resting geometry across all motion; pause always reachable, macOS override retained. |
 | UX-A8: no excessive flashing | No alternating whole-surface luminance effects; explicit flash ceiling in guardrails. |
 | UX-A9: changes announced without moving focus | State marks remain textual; visual changes do not independently refocus or reorder; UXD owns announcement behaviour. |
-| UX-A10: names, labels, errors and page/state identity | Visible action labels, external field labels, adjacent error text, header state remains above a body layer. |
+| UX-A10: names, labels, errors and page/state identity | Visible action labels, external field labels including "Project name", adjacent error text naming its field, header state remains above a body layer. |
+| UX-F5, UX-S9: the "Project name" field and "Open the project" while the server cannot list projects | One-line {components.field}, editable while its name is read, pending text mark, refusal in ink on paper with text and focus kept, withdrawn control replaced by its reason; RN-12. |
+| UX-S3a, UX-I4, UX-F5: a control offered only once its field holds text | One shared empty-field treatment in {components.button-unavailable}, the labelled empty field as its visible reason; RN-12. |
+| UX-I15: "Remove from the list" on every instance | Ordinary {components.button} and the shared confirmation contracts, never a danger colour; RN-12. |
 | UX-A11: 200% text, reflow, one direction of scrolling | Single-column fallback, unchanged type size, wrapping controls and vertical scrolling. |
 | UX-A12: scene decorative to assistive technology | No scene focus/input; panels carry equivalent information. |
 | UX-A13: effects hide nothing and block nothing | Opaque plates, bounded pointer turn, focus above depth, immediate input and skipped entrance. |
