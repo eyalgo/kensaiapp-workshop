@@ -1048,3 +1048,82 @@ fn the_header_the_title_and_running_now_read_the_same_whether_or_not_the_journey
         part_lines(&withdrawn, PartKey::Running)
     );
 }
+
+fn walked_lines(project: &OpenProject, offers: Offers) -> Vec<Line> {
+    part_lines(&project_screen(project, offers), PartKey::Walked)
+}
+
+#[test]
+fn with_the_reading_offered_walked_shows_the_count_as_before() {
+    let lines = walked_lines(&stands_and_walked_project(), everything_offered());
+    assert_eq!(keys_of(&lines), ["count", "seeds", "changes"]);
+    assert_eq!(
+        words_of(&lines),
+        [
+            "79 stations",
+            words::WALKED_SEEDS_CANNOT_BE_SHOWN,
+            words::WALKED_CHANGES_CANNOT_BE_SHOWN,
+        ]
+    );
+}
+
+#[test]
+fn withdrawn_while_connected_walked_says_the_count_cannot_be_shown_and_keeps_the_other_two_lines() {
+    let lines = walked_lines(&stands_and_walked_project(), without_journey());
+    assert_eq!(keys_of(&lines), ["count-unavailable", "seeds", "changes"]);
+    assert_eq!(
+        words_of(&lines),
+        [
+            words::WALKED_COUNT_CANNOT_BE_SHOWN,
+            words::WALKED_SEEDS_CANNOT_BE_SHOWN,
+            words::WALKED_CHANGES_CANNOT_BE_SHOWN,
+        ]
+    );
+    let shown = format!("{lines:?}");
+    for held in ["79", "0 stations", "1 station"] {
+        assert!(!shown.contains(held), "{held} is not shown");
+    }
+    assert!(!shown.contains(" stations"), "no station count is shown");
+    assert!(lines.iter().all(|line| line.old.is_none()));
+}
+
+#[test]
+fn an_offer_that_came_back_and_is_not_yet_answered_walked_reads_as_withdrawn() {
+    let mut project = stands_and_walked_project();
+    project.journey_returning = true;
+    let lines = walked_lines(&project, everything_offered());
+    assert_eq!(keys_of(&lines), ["count-unavailable", "seeds", "changes"]);
+    assert_eq!(lines[0].text, words::WALKED_COUNT_CANNOT_BE_SHOWN);
+}
+
+#[test]
+fn an_offer_that_came_back_and_was_answered_walked_shows_the_count() {
+    let mut project = stands_and_walked_project();
+    project.journey_returning = false;
+    if let Some(journey) = project.journey.value.as_mut() {
+        journey.trail_entries = 80;
+    }
+    let lines = walked_lines(&project, everything_offered());
+    assert_eq!(keys_of(&lines), ["count", "seeds", "changes"]);
+    assert_eq!(lines[0].text, "80 stations");
+}
+
+#[test]
+fn lost_after_a_withdrawal_walked_shows_the_held_count_marked_old() {
+    let mut project = stands_and_walked_project();
+    project.journey_offered = false;
+    project.journey.old = true;
+    project.lost_since = Some(at(20, "14:06"));
+    let lines = walked_lines(&project, Offers::default());
+    assert_eq!(keys_of(&lines), ["count", "seeds", "changes"]);
+    assert_eq!(lines[0].text, "79 stations");
+    assert_eq!(lines[0].old, Some(the_old_mark()));
+}
+
+#[test]
+fn a_journey_answer_that_failed_its_check_with_nothing_held_says_the_count_cannot_be_shown() {
+    let mut project = project();
+    project.journey.unusable = true;
+    let lines = walked_lines(&project, everything_offered());
+    assert_eq!(keys_of(&lines), ["count-unavailable", "seeds", "changes"]);
+}
