@@ -1,0 +1,80 @@
+use std::path::PathBuf;
+
+use super::{Command, CopyTarget, Outcome, ViewAsk};
+
+fn parse(json: &str) -> Result<Command, serde_json::Error> {
+    serde_json::from_str(json)
+}
+
+#[test]
+fn each_command_json_parses_to_its_variant() {
+    let cases = [
+        (
+            r#"{"command":"read_view","after":4,"ask":"check_tools_again"}"#,
+            Command::ReadView { after: Some(4), ask: Some(ViewAsk::CheckToolsAgain) },
+        ),
+        (
+            r#"{"command":"read_view","after":null,"ask":"close_notice"}"#,
+            Command::ReadView { after: None, ask: Some(ViewAsk::CloseNotice) },
+        ),
+        (r#"{"command":"add_instance"}"#, Command::AddInstance {}),
+        (
+            r#"{"command":"choose_instance_core","instance":"/work/inst"}"#,
+            Command::ChooseInstanceCore { instance: PathBuf::from("/work/inst") },
+        ),
+        (
+            r#"{"command":"remove_instance","instance":"/work/inst"}"#,
+            Command::RemoveInstance { instance: PathBuf::from("/work/inst") },
+        ),
+        (
+            r#"{"command":"copy_path","target":"notice_path"}"#,
+            Command::CopyPath { target: CopyTarget::NoticePath },
+        ),
+        (
+            r#"{"command":"copy_path","target":"kensaiapp_address"}"#,
+            Command::CopyPath { target: CopyTarget::KensaiappAddress },
+        ),
+        (
+            r#"{"command":"copy_path","target":{"instance_path":"/work/inst"}}"#,
+            Command::CopyPath { target: CopyTarget::InstancePath(PathBuf::from("/work/inst")) },
+        ),
+        (r#"{"command":"open_kensaiapp_help"}"#, Command::OpenKensaiappHelp {}),
+    ];
+    for (json, expected) in cases {
+        assert_eq!(parse(json).expect(json), expected, "{json}");
+    }
+}
+
+#[test]
+fn open_kensaiapp_help_with_an_address_field_is_refused() {
+    let json = r#"{"command":"open_kensaiapp_help","address":"https://example.test/"}"#;
+    assert!(parse(json).is_err());
+}
+
+#[test]
+fn copy_path_with_a_raw_path_is_refused() {
+    assert!(parse(r#"{"command":"copy_path","target":"/etc/passwd"}"#).is_err());
+    assert!(parse(r#"{"command":"copy_path","target":{"path":"/etc/passwd"}}"#).is_err());
+    assert!(parse(r#"{"command":"copy_path","path":"/etc/passwd"}"#).is_err());
+}
+
+#[test]
+fn an_unknown_command_or_field_is_refused() {
+    assert!(parse(r#"{"command":"delete_everything"}"#).is_err());
+    assert!(parse(r#"{"command":"add_instance","folder":"/x"}"#).is_err());
+    assert!(parse(r#"{"command":"read_view","after":1,"ask":null,"extra":true}"#).is_err());
+    assert!(parse(r#"{"command":"remove_instance","instance":"/x","force":true}"#).is_err());
+}
+
+#[test]
+fn an_outcome_serializes_to_its_snake_case_word() {
+    let words = [
+        (Outcome::Done, r#""done""#),
+        (Outcome::Cancelled, r#""cancelled""#),
+        (Outcome::Refused, r#""refused""#),
+        (Outcome::Busy, r#""busy""#),
+    ];
+    for (outcome, json) in words {
+        assert_eq!(serde_json::to_string(&outcome).expect("an outcome serializes"), json);
+    }
+}

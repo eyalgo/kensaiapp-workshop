@@ -1,5 +1,6 @@
 //! The core's domain: values and, as later modules land, the rules over them.
 
+mod command;
 mod core_order;
 mod failure;
 mod setting;
