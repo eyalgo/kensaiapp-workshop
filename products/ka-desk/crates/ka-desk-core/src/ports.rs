@@ -1,6 +1,7 @@
 //! The core's ports: the traits its adapters implement.
 
 mod environment;
+mod journey;
 mod native;
 mod settings;
 
