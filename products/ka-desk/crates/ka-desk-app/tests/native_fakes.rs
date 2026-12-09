@@ -4,15 +4,25 @@
 mod common;
 
 use std::fs;
+use std::io::{Read, Write};
+use std::net::TcpStream;
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use ka_desk_app::adapters::clipboard::HeldClipboard;
 use ka_desk_app::adapters::folder_dialog::ScriptedFolderChooser;
 use ka_desk_app::adapters::help::{BrowserService, Help, RecordedHelp};
+use ka_desk_app::adapters::test_bridge;
 use ka_desk_app::adapters::window_title::AbsentWindowTitle;
-use ka_desk_core::{Clipboard, FolderChooser, KENSAIAPP_ADDRESS, KensaiAppHelp, WindowTitle};
+use ka_desk_core::{
+    Clipboard, Desk, DeskPorts, FolderChooser, KENSAIAPP_ADDRESS, KensaiAppHelp, MockClipboard,
+    MockFolderChooser, MockInstanceCores, MockKensaiAppHelp, MockLog, MockLoginEnvironment,
+    MockSettingsStore, MockToolFinder, MockWindowTitle, SearchPath, SettingRead, WindowTitle,
+};
 
-use common::TempDir;
+use common::{RecordingLog, TempDir};
 
 #[test]
 fn the_scripted_chooser_answers_the_answer_files_first_line() {
@@ -104,4 +114,67 @@ fn the_absent_window_title_sets_nothing() {
     title.set_title("KensaiApp");
 
     assert_eq!(std::mem::size_of::<AbsentWindowTitle>(), 0);
+}
+
+/// A desk over mocks with no expectations beyond opening, for a request that never reaches it.
+fn quiet_desk() -> Arc<Desk> {
+    let mut settings = MockSettingsStore::new();
+    settings.expect_read().return_once(|| SettingRead::Absent);
+    let mut title = MockWindowTitle::new();
+    title.expect_set_title().returning(|_| ());
+    Arc::new(Desk::open(
+        DeskPorts {
+            settings: Box::new(settings),
+            cores: Box::new(MockInstanceCores::new()),
+            login: Box::new(MockLoginEnvironment::new()),
+            finder: Box::new(MockToolFinder::new()),
+            chooser: Box::new(MockFolderChooser::new()),
+            clipboard: Box::new(MockClipboard::new()),
+            help: Box::new(MockKensaiAppHelp::new()),
+            title: Box::new(title),
+            log: Arc::new(MockLog::new()),
+        },
+        SearchPath::default(),
+    ))
+}
+
+#[test]
+fn the_test_bridges_failed_respond_writes_a_warn_line() {
+    let log = RecordingLog::default();
+    let listener = test_bridge::listen().expect("the bridge binds");
+    let port = listener.port();
+    let (desk, shared) = (quiet_desk(), Arc::new(log.clone()));
+    thread::spawn(move || listener.serve(desk, shared));
+
+    // The bridge answers `Expect: 100-continue` before it reads the body. A client that reads
+    // one byte of that answer and closes leaves unread data behind, so the close resets the
+    // connection and the bridge's request fails.
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("the bridge listens");
+    stream
+        .write_all(
+            b"POST /command HTTP/1.1\r\nHost: bridge\r\nExpect: 100-continue\r\n\
+              Content-Length: 1000\r\n\r\n",
+        )
+        .expect("the request is sent");
+    stream
+        .read_exact(&mut [0u8; 1])
+        .expect("the bridge sends its go-ahead");
+    drop(stream);
+
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while log.warnings().is_empty() {
+        assert!(Instant::now() < deadline, "the bridge wrote no warn line");
+        thread::sleep(Duration::from_millis(10));
+    }
+    let warnings = log.warnings();
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert_eq!(warnings[0].adapter, "test_bridge");
+    assert!(!warnings[0].failed.is_empty());
+    assert!(!warnings[0].continuing_because.is_empty());
+    assert!(
+        warnings[0]
+            .context
+            .iter()
+            .any(|(key, _)| *key == "category")
+    );
 }

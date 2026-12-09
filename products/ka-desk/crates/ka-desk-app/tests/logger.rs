@@ -5,7 +5,10 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use ka_desk_app::adapters::logger::{BUNDLE_IDENTIFIER, LogSink, Logger};
-use ka_desk_core::{CoreCheck, Failure, Log, LoginFailure, NativeFailure, Unreadable};
+use ka_desk_core::{
+    CoreCheck, Failure, Log, LoginFailure, LossCause, NativeFailure, Reading, Unreadable,
+    UnusableKind, Warning,
+};
 
 /// A sink that keeps every line it is handed.
 #[derive(Clone, Default)]
@@ -182,4 +185,101 @@ fn no_stack_trace_or_debug_dump_is_written() {
 #[test]
 fn the_bundle_identifier_is_the_apps() {
     assert_eq!(BUNDLE_IDENTIFIER, "app.kensaiapp.ka-desk");
+}
+
+fn sample_warning() -> Warning {
+    Warning {
+        adapter: "settings_file",
+        failed: "remove_leftover_file",
+        continuing_because: "the leftover file is harmless and the next save replaces it",
+        context: vec![
+            ("path", "/support dir/settings.json.tmp-1".into()),
+            ("category", "permission denied".into()),
+        ],
+    }
+}
+
+#[test]
+fn a_warning_writes_one_warn_line_to_both_sinks_naming_the_adapter_what_failed_and_why_continuing_is_correct()
+ {
+    let (logger, system, standard_error) = logger();
+
+    logger.warning(&sample_warning());
+
+    let expected = "warn settings_file remove_leftover_file \
+        because=\"the leftover file is harmless and the next save replaces it\" \
+        path=\"/support dir/settings.json.tmp-1\" category=\"permission denied\"";
+    assert_eq!(system.lines(), vec![expected]);
+    assert_eq!(standard_error.lines(), vec![expected]);
+}
+
+/// One of each failure the journey connection adds (CP-93), holding the fake secrets the
+/// test's own values carry.
+fn journey_failures() -> Vec<Failure> {
+    vec![
+        Failure::JourneyServerDidNotStart {
+            core: PathBuf::from("/work/core"),
+            cause: LossCause::DidNotStart,
+        },
+        Failure::JourneyServerLost {
+            core: PathBuf::from("/work/core"),
+            instance: Some(PathBuf::from("/work/kensai")),
+            project: Some("tracker18".into()),
+            reading: Some(Reading::ChangeStep),
+            cause: LossCause::NoAnswer,
+        },
+        Failure::AnswerUnusable {
+            instance: PathBuf::from("/work/kensai"),
+            project: "tracker18".into(),
+            reading: Reading::WalkStates,
+            kind: UnusableKind::MissingField,
+        },
+        Failure::ProjectRefused {
+            instance: PathBuf::from("/work/kensai"),
+            project: "trakcer18".into(),
+        },
+    ]
+}
+
+#[test]
+fn each_new_failure_writes_one_line_with_its_safe_fields_to_both_sinks() {
+    let (logger, system, standard_error) = logger();
+
+    for failure in &journey_failures() {
+        logger.failure(failure);
+    }
+
+    let expected = vec![
+        "journey_server_did_not_start folder=/work/core category=did_not_start",
+        "journey_server_lost folder=/work/core instance=/work/kensai project=tracker18 \
+         reading=change_step category=no_answer",
+        "answer_unusable instance=/work/kensai project=tracker18 reading=walk_states \
+         category=missing_field",
+        "project_refused instance=/work/kensai project=trakcer18",
+    ];
+    assert_eq!(system.lines(), expected);
+    assert_eq!(standard_error.lines(), expected);
+}
+
+#[test]
+fn an_injected_secret_a_refusal_text_and_an_answer_body_appear_in_neither_sink() {
+    let (logger, system, standard_error) = logger();
+    let secret = "API_TOKEN=fake-token-4242";
+    let refusal_text = "No journey folder for project 'trakcer18' under '/work/kensai'";
+    let answer_body = r#"{"station":"fake-body-9999"}"#;
+    // The values a reading met: the failures carry the project, the reading and a category,
+    // never these.
+    assert!(secret.contains("fake-token") && refusal_text.contains("No journey folder"));
+    assert!(answer_body.contains("fake-body"));
+
+    for failure in &journey_failures() {
+        logger.failure(failure);
+    }
+    logger.warning(&sample_warning());
+
+    for line in system.lines().iter().chain(&standard_error.lines()) {
+        for forbidden in ["fake-token", "API_TOKEN", "No journey folder", "fake-body"] {
+            assert!(!line.contains(forbidden), "{forbidden} in {line}");
+        }
+    }
 }

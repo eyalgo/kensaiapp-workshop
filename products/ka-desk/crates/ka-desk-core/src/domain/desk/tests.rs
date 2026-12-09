@@ -1,15 +1,15 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::mpsc;
+use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::time::Duration;
 
 use super::{Desk, DeskPorts};
 use crate::domain::{
     Body, Command, CopyTarget, Failure, InstanceEntry, LastOpen, Notice, Outcome, Presence, Reply,
-    SaveMode, Setting, ViewAsk, words,
+    SaveMode, Setting, ViewAsk, Warning, words,
 };
 use crate::ports::{
-    CoreCheck, CoreLine, LoginFailure, LoginPath, MockClipboard, MockFolderChooser,
+    CoreCheck, CoreLine, Log, LoginFailure, LoginPath, MockClipboard, MockFolderChooser,
     MockInstanceCores, MockKensaiAppHelp, MockLog, MockLoginEnvironment, MockSettingsStore,
     MockToolFinder, MockWindowTitle, NativeFailure, SaveFailure, SearchPath, SettingRead,
     Unreadable,
@@ -60,7 +60,7 @@ impl Mocks {
             clipboard: Box::new(self.clipboard),
             help: Box::new(self.help),
             title: Box::new(self.title),
-            log: Box::new(self.log),
+            log: Arc::new(self.log),
         }
     }
 
@@ -389,6 +389,36 @@ fn the_first_look_ends_with_the_body_that_cp_2_gives() {
     let view = desk.wait_for_view(None);
     assert!(matches!(view.body, Body::CoreChoosing { .. }));
     assert_eq!(view.title, words::TITLE_CORE_CHOOSING);
+}
+
+/// A log the test shares with the desk: both hold the same one through an `Arc`.
+#[derive(Default)]
+struct SharedLog(Mutex<Vec<&'static str>>);
+
+impl Log for SharedLog {
+    fn failure(&self, failure: &Failure) {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(failure.what());
+    }
+
+    fn warning(&self, _warning: &Warning) {}
+}
+
+#[test]
+fn a_desk_built_with_a_shared_log_writes_a_failure_through_it() {
+    let log = Arc::new(SharedLog::default());
+    let mut mocks = Mocks::new().reading(SettingRead::Absent);
+    mocks.login_taking(&["/bin"]);
+    mocks.finder_missing("uv", usize::MAX);
+    let mut ports = mocks.ports();
+    ports.log = Arc::clone(&log) as Arc<dyn Log>;
+
+    Desk::open(ports, SearchPath::default()).first_look();
+
+    let written = log.0.lock().unwrap_or_else(PoisonError::into_inner).clone();
+    assert_eq!(written, ["tool_missing"]);
 }
 
 #[test]

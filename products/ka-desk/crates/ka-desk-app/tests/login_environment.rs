@@ -6,7 +6,7 @@ mod common;
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use ka_desk_app::adapters::login_environment::{
@@ -17,7 +17,7 @@ use nix::errno::Errno;
 use nix::sys::signal::kill;
 use nix::unistd::Pid;
 
-use common::TempDir;
+use common::{RecordingLog, TempDir};
 
 /// Writing a program and starting another from a second thread can make the kernel refuse the
 /// start as "text file busy", so each test runs its programs one at a time.
@@ -39,6 +39,7 @@ fn shell_printing(root: &TempDir, body: &str) -> LoginShell {
         shell,
         root.path().join("no-xcode-select"),
         Duration::from_secs(5),
+        Arc::new(RecordingLog::default()),
     )
 }
 
@@ -132,7 +133,12 @@ fn a_shell_that_never_exits_gives_timed_out_within_the_limit_and_a_margin_and_it
     let body = format!("sleep 1000 &\necho $! > '{}'\nwait", pid_file.display());
     let limit = Duration::from_millis(600);
     let shell = fake_program(root.path(), "fake-shell", &body);
-    let login = LoginShell::new(shell, root.path().join("no-xcode-select"), limit);
+    let login = LoginShell::new(
+        shell,
+        root.path().join("no-xcode-select"),
+        limit,
+        Arc::new(RecordingLog::default()),
+    );
 
     let started = Instant::now();
     let path = login.login_path();
@@ -159,6 +165,7 @@ fn a_shell_that_cannot_start_gives_could_not_start() {
         not_a_program,
         root.path().join("no-xcode-select"),
         Duration::from_secs(5),
+        Arc::new(RecordingLog::default()),
     );
 
     assert!(matches!(
@@ -188,6 +195,7 @@ fn login_with_xcode_select(root: &TempDir, body: &str) -> LoginShell {
         root.path().join("no-shell"),
         xcode_select,
         Duration::from_secs(5),
+        Arc::new(RecordingLog::default()),
     )
 }
 
@@ -243,6 +251,7 @@ fn an_xcode_select_that_cannot_start_gives_absent() {
         root.path().join("no-shell"),
         root.path().join("no-xcode-select"),
         Duration::from_secs(5),
+        Arc::new(RecordingLog::default()),
     );
 
     assert_eq!(login.developer_tools(), DeveloperTools::Absent);
@@ -252,7 +261,60 @@ fn an_xcode_select_that_cannot_start_gives_absent() {
 fn the_real_defaults_are_the_documented_ones() {
     assert_eq!(XCODE_SELECT, "/usr/bin/xcode-select");
     assert_eq!(LOGIN_SHELL_LIMIT, Duration::from_secs(10));
-    if let Some(shell) = LoginShell::account_shell() {
+    if let Some(shell) = LoginShell::account_shell(&RecordingLog::default()) {
         assert!(shell.is_absolute(), "{shell:?}");
     }
+}
+
+#[test]
+fn the_login_shell_failures_a_test_can_make_happen_each_write_a_warn_line() {
+    let _alone = one_at_a_time();
+    let root = TempDir::new("warn-xcode-select");
+    let never_exits = fake_program(root.path(), "xcode-select-hangs", "sleep 1000");
+    let cannot_start = root.path().join("no-xcode-select");
+
+    for (label, program, category) in [
+        ("cannot start", cannot_start, "could_not_start"),
+        ("never exits", never_exits, "timed_out"),
+    ] {
+        let log = RecordingLog::default();
+        let login = LoginShell::new(
+            root.path().join("no-shell"),
+            program,
+            Duration::from_millis(300),
+            Arc::new(log.clone()),
+        );
+
+        assert_eq!(login.developer_tools(), DeveloperTools::Absent, "{label}");
+
+        let warnings = log.warnings();
+        assert_eq!(warnings.len(), 1, "{label}: {warnings:?}");
+        assert_eq!(warnings[0].adapter, "login_environment", "{label}");
+        assert!(!warnings[0].failed.is_empty(), "{label}");
+        assert!(!warnings[0].continuing_because.is_empty(), "{label}");
+        assert!(
+            warnings[0]
+                .context
+                .contains(&("category", category.to_owned())),
+            "{label}: {warnings:?}"
+        );
+    }
+}
+
+#[test]
+fn an_xcode_select_that_runs_and_says_no_is_an_answer_and_writes_no_warn_line() {
+    let _alone = one_at_a_time();
+    let root = TempDir::new("no-warn-xcode-select");
+    let log = RecordingLog::default();
+    let xcode_select = fake_program(root.path(), "xcode-select", "exit 1");
+    let login = LoginShell::new(
+        root.path().join("no-shell"),
+        xcode_select,
+        Duration::from_secs(5),
+        Arc::new(log.clone()),
+    );
+
+    assert_eq!(login.developer_tools(), DeveloperTools::Absent);
+
+    assert_eq!(log.warnings(), vec![]);
 }

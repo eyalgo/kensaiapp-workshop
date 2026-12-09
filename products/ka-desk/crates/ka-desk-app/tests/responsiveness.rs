@@ -3,6 +3,7 @@
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use ka_desk_app::adapters::login_environment::LoginShell;
@@ -14,7 +15,7 @@ use ka_desk_core::{
 
 mod common;
 
-use common::TempDir;
+use common::{RecordingLog, TempDir};
 
 fn desk_over(login: LoginShell) -> Desk {
     let mut settings = MockSettingsStore::new();
@@ -39,7 +40,7 @@ fn desk_over(login: LoginShell) -> Desk {
             clipboard: Box::new(clipboard),
             help: Box::new(MockKensaiAppHelp::new()),
             title: Box::new(title),
-            log: Box::new(log),
+            log: Arc::new(log),
         },
         SearchPath::default(),
     )
@@ -64,6 +65,7 @@ fn while_first_look_waits_on_the_real_shell_other_commands_are_served() {
         shell,
         root.path().join("no-xcode-select"),
         limit,
+        Arc::new(RecordingLog::default()),
     ));
 
     std::thread::scope(|scope| {
