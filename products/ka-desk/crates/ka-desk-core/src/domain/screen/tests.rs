@@ -552,3 +552,129 @@ fn the_project_view_body_carries_the_project_name_the_list_and_the_five_parts() 
         )
     );
 }
+
+/// The four states of the journey reading a whole session can be in with a project open.
+#[derive(Clone, Copy)]
+enum Reading {
+    Offered,
+    Withdrawn,
+    OfferedAgain,
+    Answered,
+    Lost,
+}
+
+const ALL_READINGS: [Reading; 5] = [
+    Reading::Offered,
+    Reading::Withdrawn,
+    Reading::OfferedAgain,
+    Reading::Answered,
+    Reading::Lost,
+];
+
+/// Two instances on one core with "tracker18" open under `/a`, its journey reading in `state`.
+fn session_in(state: Reading) -> Session {
+    let mut session = with_core(session(&["/a", "/b"]));
+    let at = |seconds| crate::ports::Moment {
+        since_start: std::time::Duration::from_secs(seconds),
+        clock_time: "14:05".into(),
+    };
+    let mut project = OpenProject::new(1, PathBuf::from("/a"), "tracker18".into());
+    project.journey.value = Some(crate::domain::Journey {
+        seed: crate::domain::SeedState::NotPicked,
+        trail_entries: 79,
+        open_stations: vec![crate::domain::OpenStation {
+            name: "Look".into(),
+            path: "/p/look.md".into(),
+            reached_when: None,
+        }],
+    });
+    project.seen_at = Some(at(100));
+    match state {
+        Reading::Offered => connect(&mut session, connected(true)),
+        Reading::Withdrawn => {
+            connect(&mut session, connected(false));
+            project.journey_offered = false;
+            project.journey_change = Some(crate::domain::JourneyChange::Withdrawn(at(90)));
+        }
+        Reading::OfferedAgain => {
+            connect(&mut session, connected(true));
+            project.journey_returning = true;
+            project.journey_change = Some(crate::domain::JourneyChange::Withdrawn(at(90)));
+        }
+        Reading::Answered => {
+            connect(&mut session, connected(true));
+            project.journey_change = Some(crate::domain::JourneyChange::Back(at(95)));
+        }
+        Reading::Lost => {
+            connect(
+                &mut session,
+                Offered::Unreachable {
+                    cause: LossCause::Exited,
+                },
+            );
+            project.lost_since = Some(at(100));
+        }
+    }
+    session.project = Some(project);
+    session
+}
+
+/// Every object key in a serialized value, at any depth.
+fn keys_in(value: &serde_json::Value, found: &mut Vec<String>) {
+    match value {
+        serde_json::Value::Object(map) => {
+            for (key, inner) in map {
+                found.push(key.to_lowercase());
+                keys_in(inner, found);
+            }
+        }
+        serde_json::Value::Array(items) => items.iter().for_each(|inner| keys_in(inner, found)),
+        _ => {}
+    }
+}
+
+#[test]
+fn the_project_view_holds_no_move_control_or_answer_field_in_each_state_of_the_journey_reading() {
+    const FORBIDDEN: [&str; 5] = ["move", "answer", "approve", "reject", "send"];
+    for state in ALL_READINGS {
+        let view = view_of(&session_in(state));
+        let Body::ProjectView { parts, .. } = &view.body else {
+            panic!("expected the project view, found {:?}", view.body);
+        };
+        // The words of the five parts, as the existing guard reads every other body.
+        let drawn = serde_json::to_string(parts)
+            .expect("parts serialize")
+            .to_lowercase();
+        for forbidden in FORBIDDEN {
+            assert!(!drawn.contains(forbidden), "the parts hold {forbidden}");
+        }
+        // No field or control of the whole view is named for a move or an answer.
+        let mut keys = Vec::new();
+        keys_in(
+            &serde_json::to_value(&view).expect("a view serializes"),
+            &mut keys,
+        );
+        for forbidden in FORBIDDEN {
+            assert!(
+                !keys.iter().any(|key| key == forbidden),
+                "the view names a {forbidden} field"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_instances_row_keeps_its_project_name_field_and_names_no_project_found_in_a_folder() {
+    for state in ALL_READINGS {
+        let view = view_of(&session_in(state));
+        let list = list_of(&view);
+        let field = list[0].field.as_ref().expect("the project name field");
+        let connected = !matches!(state, Reading::Withdrawn | Reading::Lost);
+        assert_eq!(field.offered, connected);
+        assert_eq!(field.withdrawn.is_some(), !connected);
+        let open_now: Vec<&Row> = list.iter().filter(|row| row.open_now.is_some()).collect();
+        assert_eq!(open_now.len(), 1, "only the open project is named");
+        assert_eq!(open_now[0].id, "/a");
+        assert!(list[1].open_now.is_none());
+    }
+}
