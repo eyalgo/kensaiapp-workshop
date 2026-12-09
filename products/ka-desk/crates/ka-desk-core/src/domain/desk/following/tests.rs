@@ -8,8 +8,8 @@ use super::super::tests::{Mocks, loaded, settled};
 use super::FOLLOW_INTERVAL;
 use crate::domain::{
     Answer, Body, ChangeStatus, ChangeStep, Command, CopyTarget, Failure, Generation, Journey,
-    LastOpen, LossCause, Offered, Offers, OpenProject, Outcome, Presence, Reading, Reply,
-    SeedState, Setting, WalkStates,
+    JourneyChange, LastOpen, LossCause, Offered, Offers, OpenProject, Outcome, Presence, Reading,
+    Reply, SeedState, Setting, WalkStates,
 };
 use crate::ports::{Moment, SettingRead};
 
@@ -688,4 +688,152 @@ fn a_server_that_cannot_be_asked_marks_the_open_project_lost_and_the_next_answer
     desk.follow_once();
     let back = project_of(&desk).expect("open");
     assert!(back.lost_since.is_none() && back.is_reading_again());
+}
+
+/// The three readings answer as they always do, `times` times each, and `read_journey` only when
+/// the test says how often it is called.
+fn answer_every_reading(mocks: &mut Mocks, journey_times: usize, others_times: usize) {
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(journey_times)
+        .returning(|_| read(1, journey()));
+    mocks
+        .journey
+        .expect_read_change_step()
+        .times(others_times)
+        .returning(|_| read(1, change_step()));
+    mocks
+        .journey
+        .expect_read_walk_states()
+        .times(others_times)
+        .returning(|_| read(1, walk_states()));
+}
+
+#[test]
+fn a_tick_whose_offers_drop_read_journey_sends_no_read_journey_call_and_marks_the_project_withdrawn()
+ {
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| all_offered(1));
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| connected(1, false, true, true));
+    answer_every_reading(&mut mocks, 1, 2);
+    let desk = with_open_project(mocks, &["/a"]);
+    desk.follow_once();
+    desk.follow_once();
+    let project = project_of(&desk).expect("the project stays open");
+    assert!(!project.journey_offered);
+    let Some(JourneyChange::Withdrawn(moment)) = project.journey_change else {
+        panic!("the project is marked withdrawn");
+    };
+    assert_eq!(Some(moment), project.seen_at, "at that tick's moment");
+}
+
+#[test]
+fn a_later_tick_that_lists_read_journey_again_reads_it_in_the_same_tick_and_marks_the_project_back()
+{
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    for journey in [true, false, true] {
+        mocks
+            .journey
+            .expect_offers()
+            .times(1)
+            .returning(move |_, _| connected(1, journey, true, true));
+    }
+    answer_every_reading(&mut mocks, 2, 3);
+    let desk = with_open_project(mocks, &["/a"]);
+    for _ in 0..3 {
+        desk.follow_once();
+    }
+    let project = project_of(&desk).expect("the project stays open");
+    assert!(project.journey_offered && !project.journey_returning);
+    assert!(matches!(
+        project.journey_change,
+        Some(JourneyChange::Back(_))
+    ));
+    assert_eq!(project.journey.value, Some(journey()));
+}
+
+#[test]
+fn a_server_that_cannot_be_asked_and_then_lists_read_journey_marks_no_change() {
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| all_offered(1));
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| Offered::Unreachable {
+            cause: LossCause::NoAnswer,
+        });
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| all_offered(2));
+    answer_every_reading(&mut mocks, 2, 2);
+    mocks.logs(Failure::JourneyServerLost {
+        core: PathBuf::from(CORE),
+        instance: None,
+        project: None,
+        reading: None,
+        cause: LossCause::NoAnswer,
+    });
+    let desk = with_open_project(mocks, &["/a"]);
+    for _ in 0..3 {
+        desk.follow_once();
+    }
+    let project = project_of(&desk).expect("the project stays open");
+    assert_eq!(project.journey_change, None);
+    assert!(project.journey_offered && !project.journey_returning);
+}
+
+#[test]
+fn a_tick_with_no_project_open_makes_no_clock_call_for_the_offers() {
+    let mut mocks = Mocks::new();
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| all_offered(1));
+    let desk = looked(mocks, loaded(&["/a"]));
+    desk.follow_once();
+    assert!(project_of(&desk).is_none());
+}
+
+#[test]
+fn an_offers_answer_from_another_core_leaves_the_open_project_untouched() {
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .withf(|core, _| core == Path::new("/other"))
+        .returning(|_, _| connected(1, false, true, true));
+    let desk = with_open_project(mocks, &["/a", "/b"]);
+    desk.update(|session| {
+        for listed in session.instances_mut() {
+            let core = (listed.entry.folder == Path::new("/b")).then(|| PathBuf::from("/other"));
+            listed.found_core = core;
+        }
+    });
+    desk.follow_once();
+    let project = project_of(&desk).expect("the project stays open");
+    assert!(project.journey_offered);
+    assert_eq!(project.journey_change, None);
+    assert_eq!(project.seen_at, None);
 }
