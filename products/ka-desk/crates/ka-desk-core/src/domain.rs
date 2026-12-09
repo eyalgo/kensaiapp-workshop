@@ -5,6 +5,7 @@ mod core_order;
 mod failure;
 mod setting;
 mod tools;
+mod view;
 pub mod words;
 
 pub use command::{Command, CopyTarget, Outcome, Revision, ViewAsk};
