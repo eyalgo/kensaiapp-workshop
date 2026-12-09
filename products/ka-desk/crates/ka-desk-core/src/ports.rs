@@ -15,10 +15,13 @@ pub use journey::JourneyServer;
 #[cfg(any(test, feature = "testing"))]
 pub use journey::MockJourneyServer;
 pub use native::{
-    Clipboard, FolderChooser, KENSAIAPP_ADDRESS, KensaiAppHelp, Log, NativeFailure, WindowTitle,
+    Clipboard, Clock, FolderChooser, KENSAIAPP_ADDRESS, KensaiAppHelp, Log, Moment, NativeFailure,
+    WindowTitle,
 };
 #[cfg(any(test, feature = "testing"))]
-pub use native::{MockClipboard, MockFolderChooser, MockKensaiAppHelp, MockLog, MockWindowTitle};
+pub use native::{
+    MockClipboard, MockClock, MockFolderChooser, MockKensaiAppHelp, MockLog, MockWindowTitle,
+};
 #[cfg(any(test, feature = "testing"))]
 pub use settings::MockSettingsStore;
 pub use settings::{SaveFailure, SettingRead, SettingsStore, Unreadable};

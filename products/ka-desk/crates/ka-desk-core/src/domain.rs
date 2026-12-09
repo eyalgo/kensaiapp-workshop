@@ -10,6 +10,7 @@ mod session;
 mod setting;
 mod tools;
 mod view;
+mod warning;
 pub mod words;
 
 pub use command::{Command, CopyTarget, Outcome, Reply, Revision, ViewAsk};
@@ -26,3 +27,4 @@ pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice
 pub use setting::{InstanceEntry, LastOpen, Setting};
 pub use tools::{Tool, missing_tools};
 pub use view::{Body, Controls, InstanceRef, Notice, Removal, Row, ToolEntry, View};
+pub use warning::Warning;

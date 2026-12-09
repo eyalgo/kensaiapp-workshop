@@ -3,6 +3,7 @@
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
+use crate::domain::{LossCause, Reading, UnusableKind};
 use crate::ports::{CoreCheck, LoginFailure, NativeFailure, Unreadable};
 
 /// A failure worth one log line, carrying only safe identifying context.
@@ -38,6 +39,28 @@ pub enum Failure {
     HelpHandoffFailed {
         failure: NativeFailure,
     },
+    JourneyServerDidNotStart {
+        core: PathBuf,
+        cause: LossCause,
+    },
+    JourneyServerLost {
+        core: PathBuf,
+        instance: Option<PathBuf>,
+        project: Option<String>,
+        reading: Option<Reading>,
+        cause: LossCause,
+    },
+    AnswerUnusable {
+        instance: PathBuf,
+        project: String,
+        reading: Reading,
+        kind: UnusableKind,
+    },
+    /// The server refused a named project. The refusal's words are never held here (CP-93).
+    ProjectRefused {
+        instance: PathBuf,
+        project: String,
+    },
 }
 
 impl Failure {
@@ -53,6 +76,10 @@ impl Failure {
             Self::SaveFailed { .. } => "save_failed",
             Self::CopyFailed { .. } => "copy_failed",
             Self::HelpHandoffFailed { .. } => "help_handoff_failed",
+            Self::JourneyServerDidNotStart { .. } => "journey_server_did_not_start",
+            Self::JourneyServerLost { .. } => "journey_server_lost",
+            Self::AnswerUnusable { .. } => "answer_unusable",
+            Self::ProjectRefused { .. } => "project_refused",
         }
     }
 
@@ -78,7 +105,71 @@ impl Failure {
             Self::CopyFailed { failure } | Self::HelpHandoffFailed { failure } => {
                 vec![("category", native_category(failure).into())]
             }
+            Self::JourneyServerDidNotStart { core, cause } => vec![
+                ("folder", shown(core)),
+                ("category", loss_category(*cause).into()),
+            ],
+            Self::JourneyServerLost {
+                core,
+                instance,
+                project,
+                reading,
+                cause,
+            } => lost_fields(core, instance, project, reading, *cause),
+            Self::AnswerUnusable {
+                instance,
+                project,
+                reading,
+                kind,
+            } => vec![
+                ("instance", shown(instance)),
+                ("project", project.clone()),
+                ("reading", reading.name().into()),
+                ("category", unusable_category(*kind).into()),
+            ],
+            Self::ProjectRefused { instance, project } => {
+                vec![("instance", shown(instance)), ("project", project.clone())]
+            }
         }
+    }
+}
+
+fn lost_fields(
+    core: &Path,
+    instance: &Option<PathBuf>,
+    project: &Option<String>,
+    reading: &Option<Reading>,
+    cause: LossCause,
+) -> Vec<(&'static str, String)> {
+    let mut fields = vec![("folder", shown(core))];
+    if let Some(instance) = instance {
+        fields.push(("instance", shown(instance)));
+    }
+    if let Some(project) = project {
+        fields.push(("project", project.clone()));
+    }
+    if let Some(reading) = reading {
+        fields.push(("reading", reading.name().into()));
+    }
+    fields.push(("category", loss_category(cause).into()));
+    fields
+}
+
+fn loss_category(cause: LossCause) -> &'static str {
+    match cause {
+        LossCause::DidNotStart => "did_not_start",
+        LossCause::Exited => "exited",
+        LossCause::NoAnswer => "no_answer",
+        LossCause::Unrecoverable => "unrecoverable",
+    }
+}
+
+fn unusable_category(kind: UnusableKind) -> &'static str {
+    match kind {
+        UnusableKind::NotJson => "not_json",
+        UnusableKind::MissingField => "missing_field",
+        UnusableKind::WrongType => "wrong_type",
+        UnusableKind::ProtocolError => "protocol_error",
     }
 }
 

@@ -1,6 +1,8 @@
-//! The native-service ports: the chooser, the clipboard, the help handoff, the window, the log.
+//! The native-service ports: the chooser, the clipboard, the help handoff, the window, the clock,
+//! the log.
 
 use std::path::PathBuf;
+use std::time::Duration;
 
 use crate::domain::Failure;
 
@@ -36,6 +38,23 @@ pub trait KensaiAppHelp: Send + Sync {
 #[cfg_attr(any(test, feature = "testing"), mockall::automock)]
 pub trait WindowTitle: Send + Sync {
     fn set_title(&self, title: &str);
+}
+
+/// A point in time as the core shows it: a monotonic offset and the owner's time of day.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Moment {
+    /// Time since the clock began, which never decreases.
+    pub since_start: Duration,
+    /// The local time of day as macOS formats it for the owner, already formatted.
+    pub clock_time: String,
+}
+
+/// The one owner of the clock; the core reads no other (QC-12).
+#[cfg_attr(any(test, feature = "testing"), mockall::automock)]
+pub trait Clock: Send + Sync {
+    fn now(&self) -> Moment;
+    /// Waits at least `length`.
+    fn pause(&self, length: Duration);
 }
 
 /// Where each failure is written, once.
