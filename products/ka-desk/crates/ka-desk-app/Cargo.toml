@@ -8,3 +8,8 @@ workspace = true
 [dependencies]
 ka-desk-core = { path = "../ka-desk-core" }
 anyhow = "1.0.104"
+
+[features]
+default = []
+# The test build: a loopback way in for the page and scripted native services. Never on by default.
+test-bridge = []
