@@ -143,11 +143,7 @@ fn an_empty_value_is_no_line() {
 #[test]
 fn only_the_first_core_line_is_read() {
     let root = TempDir::new("first-line");
-    let satellite = make_instance(
-        root.path(),
-        "satellite",
-        Some("CORE=\nCORE=/second/core\n"),
-    );
+    let satellite = make_instance(root.path(), "satellite", Some("CORE=\nCORE=/second/core\n"));
     assert_eq!(InstanceCoreFiles.core_line(&satellite), CoreLine::Absent);
 
     let satellite = make_instance(
