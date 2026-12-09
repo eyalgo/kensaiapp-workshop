@@ -1331,3 +1331,9 @@ fn no_other_part_has_a_change_line() {
         assert_eq!(super::changed::changed_line(&project, key), None);
     }
 }
+
+#[test]
+fn before_the_first_journey_answer_walked_draws_no_count_line() {
+    let lines = walked_lines(&project(), everything_offered());
+    assert_eq!(keys_of(&lines), ["seeds", "changes"]);
+}
