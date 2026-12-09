@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { CORE_CHOOSING, viewOf } from "./support/fixtures";
+import { CORE_CHOOSING, projectViewOf, viewOf } from "./support/fixtures";
 import { rowOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 
@@ -34,5 +34,29 @@ describe("the page draws text and never markup", () => {
 
     expect(root.querySelector("img")).toBeNull();
     expect(root.querySelector(".message")?.textContent).toContain(MARKUP);
+  });
+
+  it("a_station_named_as_markup_shows_those_characters_and_adds_no_element", () => {
+    const { root, renderer } = mountRenderer();
+
+    renderer.draw(
+      projectViewOf({
+        project: MARKUP,
+        state: MARKUP,
+        parts: [
+          {
+            key: "stands",
+            heading: MARKUP,
+            lines: [{ key: "s", text: MARKUP, old: MARKUP, path: `/work/${MARKUP}` }],
+          },
+        ],
+      }),
+    );
+
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.querySelector(".line-text")?.textContent).toBe(MARKUP);
+    expect(root.querySelector(".line-old")?.textContent).toBe(MARKUP);
+    expect(root.querySelector(".part-heading")?.textContent).toBe(MARKUP);
+    expect(root.querySelector(".header-state")?.textContent).toBe(MARKUP);
   });
 });

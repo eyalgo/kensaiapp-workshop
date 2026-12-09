@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
-import { FIRST_USE, rowOf, viewOf } from "./support/fixtures";
+import { FIRST_USE, projectViewOf, rowOf, viewOf } from "./support/fixtures";
 import { shownElements } from "./support/measure";
 import { listView, mountRenderer } from "./support/renderer";
 import { eachBody } from "./support/screens";
@@ -112,6 +112,34 @@ describe("colour", () => {
         }
       }
     });
+  });
+
+  it("no_project_view_element_uses_the_waiting_colours", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(
+      projectViewOf({
+        old: "Old: read 12 s ago",
+        lost: "The server cannot be reached",
+        reading_again: "Reading again",
+      }),
+    );
+
+    const elements = shownElements(root);
+    expect(elements.some((element) => element.matches(".project-view, .project-view *"))).toBe(
+      true,
+    );
+    for (const element of elements) {
+      const style = getComputedStyle(element);
+      for (const value of [
+        style.color,
+        style.backgroundColor,
+        style.borderTopColor,
+        style.outlineColor,
+        style.boxShadow,
+      ]) {
+        expect(value).not.toMatch(WAITING);
+      }
+    }
   });
 
   it("missing_is_never_conveyed_by_colour_alone", () => {

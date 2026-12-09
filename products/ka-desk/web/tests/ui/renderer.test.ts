@@ -7,6 +7,7 @@ import {
   MISSING_TOOLS,
   REMOVAL,
   fakeBridge,
+  projectViewOf,
   rowOf,
   viewOf,
 } from "./support/fixtures";
@@ -44,6 +45,35 @@ describe("the title and the header", () => {
     expect(root.querySelector(":scope > header")?.querySelector("h1")?.textContent).toBe(
       "KensaiApp",
     );
+  });
+});
+
+describe("the project view", () => {
+  it("the_project_view_screen_is_routed_and_the_title_follows_the_view", () => {
+    const { root, renderer } = mountRenderer();
+
+    renderer.draw(projectViewOf({}, { title: "tracker18 — Walk running" }));
+
+    expect(root.querySelector("main .project-view")).not.toBeNull();
+    expect(document.title).toBe("tracker18 — Walk running");
+    expect(root.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(document.body);
+
+    renderer.draw(projectViewOf({}, { title: "tracker18 — Walk running, old", revision: 2 }));
+    expect(document.title).toBe("tracker18 — Walk running, old");
+  });
+
+  it("a_newer_project_view_rebuilds_nothing_and_moves_no_focus", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(projectViewOf());
+    const panel = root.querySelector(".project-view");
+    const copy = root.querySelector<HTMLElement>(".project-view button");
+    copy?.focus();
+
+    renderer.draw(projectViewOf({ state: "State cannot be shown yet" }, { revision: 2 }));
+
+    expect(root.querySelector(".project-view")).toBe(panel);
+    expect(document.activeElement).toBe(copy);
   });
 });
 

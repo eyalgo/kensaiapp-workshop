@@ -6,6 +6,7 @@ import {
   FIRST_USE,
   LOOKING,
   MISSING_TOOLS,
+  projectViewOf,
   rowOf,
   viewOf,
 } from "./fixtures";
@@ -39,6 +40,26 @@ export function everyBody(): View[] {
       ],
       { notice: NOTICE, list_status: "The change could not be saved." },
     ),
+    projectViewOf({
+      old: "Old: read 12 s ago",
+      lost: "The server cannot be reached; last read 3 s ago",
+      reading_again: "Reading again",
+      parts: [
+        {
+          key: "stands",
+          heading: "Where it stands",
+          lines: [
+            {
+              key: "s",
+              text: "A station with a long name that will wrap at any width it is drawn at",
+              old: "Old: read 12 s ago",
+              path: "/work/alpha/a/very/long/path/that/must/wrap/somewhere/state.json",
+              lines: [{ key: "s:n", text: "A nested line" }],
+            },
+          ],
+        },
+      ],
+    }),
   ];
 }
 
