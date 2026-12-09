@@ -18,6 +18,7 @@ use crate::ports::{
 };
 
 mod environment;
+mod following;
 mod instances;
 mod opening;
 mod requests;
