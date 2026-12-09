@@ -58,15 +58,20 @@ describe("focus", () => {
     if (alpha === undefined || beta === undefined) throw new Error("no rows");
     const copy = press(buttonLabelled(beta, "Copy path"));
     await settle();
-    press(buttonLabelled(alpha, REMOVAL.label));
-    const keep = buttonLabelled(alpha, REMOVAL.keep);
 
     renderer.draw(listView(rows, { revision: 2 }));
 
-    expect(document.activeElement).toBe(keep);
-    expect(alpha.querySelector<HTMLElement>(".removal-confirmation")?.hidden).toBe(false);
     expect(copy.textContent).toBe("Copied");
     expect(root.contains(copy)).toBe(true);
+    expect(document.activeElement).toBe(copy);
+
+    press(buttonLabelled(alpha, REMOVAL.label));
+    const keep = buttonLabelled(alpha, REMOVAL.keep);
+
+    renderer.draw(listView(rows, { revision: 3 }));
+
+    expect(document.activeElement).toBe(keep);
+    expect(alpha.querySelector<HTMLElement>(".removal-confirmation")?.hidden).toBe(false);
   });
 
   async function removeRow(root: HTMLElement, name: string): Promise<void> {

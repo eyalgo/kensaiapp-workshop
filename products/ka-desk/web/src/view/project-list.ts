@@ -4,6 +4,12 @@ import type { BodyPanel } from "./panel";
 import { createRemoval, type RemovalControl } from "./removal";
 import { createPathLine, type Surface } from "./shared-controls";
 
+/** The project list, which also says where focus goes for a row. */
+export type ProjectListPanel = BodyPanel & {
+  /** The first control of the row for this instance id, or null when no row has it. */
+  rowControl: (id: string) => HTMLElement | null;
+};
+
 type RowControl = {
   element: HTMLElement;
   /** Takes the words of a newer view of this instance's row. */
@@ -55,7 +61,7 @@ function arrange(list: HTMLElement, rows: readonly HTMLElement[]): void {
  * nothing about a row, "Missing" and the no-core line included: it draws what the row carries.
  * Returns null for a view whose body is not the project list.
  */
-export function createProjectList(surface: Surface, view: View): BodyPanel | null {
+export function createProjectList(surface: Surface, view: View): ProjectListPanel | null {
   if (view.body.screen !== "project_list") return null;
   const doc = surface.announcer.element.ownerDocument;
   const element = makeElement(doc, "section", "project-list");
@@ -87,5 +93,6 @@ export function createProjectList(surface: Surface, view: View): BodyPanel | nul
     element,
     firstControl: () => list.querySelector<HTMLElement>("button"),
     update: draw,
+    rowControl: (id) => rows.get(id)?.element.querySelector<HTMLElement>("button") ?? null,
   };
 }
