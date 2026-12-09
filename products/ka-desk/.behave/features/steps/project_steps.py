@@ -193,6 +193,11 @@ def open_named_project(context: Context, name: str, project: str) -> None:
     button(on, CHOOSE_INSTANCE).click()
     wait_for_list_with_field(on)
     type_into_field(on, project)
+    wait_until(
+        lambda: is_offered(button(on, OPEN_THE_PROJECT)),
+        SCREEN_TIMEOUT_MS,
+        lambda: '"Open the project" is not offered.',
+    )
     field(on).first.press("Enter")
     wait_for_project_view(on, project, name, SCREEN_TIMEOUT_MS)
 
@@ -350,6 +355,11 @@ def type_and_enter(context: Context, text: str) -> None:
     on = page(context)
     wait_for_list_with_field(on)
     type_into_field(on, text)
+    wait_until(
+        lambda: is_offered(button(on, OPEN_THE_PROJECT)),
+        SCREEN_TIMEOUT_MS,
+        lambda: '"Open the project" is not offered.',
+    )
     context.entered_at = time.monotonic()
     field(on).first.press("Enter")
 
