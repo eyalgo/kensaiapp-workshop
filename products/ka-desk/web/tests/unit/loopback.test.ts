@@ -84,4 +84,35 @@ describe("the loopback bridge", () => {
 
     await expect(new LoopbackBridge(fetcher).addInstance()).rejects.toBeInstanceOf(Error);
   });
+
+  it("open_project_sends_the_command_with_instance_and_project_through_the_loopback_endpoint", async () => {
+    const fetcher = answering({ outcome: "done" });
+
+    await new LoopbackBridge(fetcher).openProject("/work/one", "my project  x");
+
+    expect(posted(fetcher)).toEqual({
+      command: "open_project",
+      instance: "/work/one",
+      project: "my project  x",
+    });
+  });
+
+  it("copy_path_carries_a_shown_path_target", async () => {
+    const fetcher = answering({ outcome: "done" });
+
+    await new LoopbackBridge(fetcher).copyPath({ shown_path: "/work/one/a.md" });
+
+    expect(posted(fetcher)).toEqual({
+      command: "copy_path",
+      target: { shown_path: "/work/one/a.md" },
+    });
+  });
+
+  it("read_view_carries_the_close_list_ask", async () => {
+    const fetcher = answering({ outcome: "done" });
+
+    await new LoopbackBridge(fetcher).readView(null, "close_list");
+
+    expect(posted(fetcher)).toEqual({ command: "read_view", after: null, ask: "close_list" });
+  });
 });

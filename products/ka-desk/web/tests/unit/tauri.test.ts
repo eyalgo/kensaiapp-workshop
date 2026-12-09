@@ -51,4 +51,32 @@ describe("the Tauri bridge", () => {
 
     await expect(new TauriBridge(invoke).addInstance()).rejects.toBeInstanceOf(Error);
   });
+
+  it("open_project_sends_the_command_with_instance_and_project_through_invoke", async () => {
+    const invoke = answering({ outcome: "done" });
+
+    await new TauriBridge(invoke).openProject("/work/one", "my project  x");
+
+    expect(invoke.mock.calls).toEqual([
+      ["open_project", { instance: "/work/one", project: "my project  x" }],
+    ]);
+  });
+
+  it("copy_path_carries_a_shown_path_target", async () => {
+    const invoke = answering({ outcome: "done" });
+
+    await new TauriBridge(invoke).copyPath({ shown_path: "/work/one/a.md" });
+
+    expect(invoke.mock.calls).toEqual([
+      ["copy_path", { target: { shown_path: "/work/one/a.md" } }],
+    ]);
+  });
+
+  it("read_view_carries_the_close_list_ask", async () => {
+    const invoke = answering({ outcome: "done" });
+
+    await new TauriBridge(invoke).readView(null, "close_list");
+
+    expect(invoke.mock.calls).toEqual([["read_view", { after: null, ask: "close_list" }]]);
+  });
 });
