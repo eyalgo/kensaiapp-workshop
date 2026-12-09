@@ -44,6 +44,22 @@ function focusAfterRemoval(
   if (target !== undefined) list.rowControl(target)?.focus();
 }
 
+/** The notice's drawing: it rebuilds the notice only when its words change, so a "Copied" label on its path outlives a new view. */
+function noticeDrawer(surface: Surface, slot: HTMLElement): (view: View) => void {
+  let key: string | null = null;
+  return (view) => {
+    if (view.notice === undefined) {
+      key = null;
+      slot.replaceChildren();
+      return;
+    }
+    const next = `${view.notice.message}\n${view.notice.path}`;
+    if (next === key) return;
+    key = next;
+    slot.replaceChildren(createNotice(surface, { ...view, notice: view.notice }));
+  };
+}
+
 /**
  * The page's renderer: it draws a view into `root` and changes only what the view changed. A body is
  * rebuilt only when its screen changes, so focus, an open confirmation and a "Copied" label survive a
@@ -62,20 +78,7 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
   root.append(banner, noticeSlot, statusSlot, bodySlot, announcer.element);
 
   let shown: Shown | null = null;
-  let noticeKey: string | null = null;
-
-  const drawNotice = (view: View): void => {
-    if (view.notice === undefined) {
-      noticeKey = null;
-      noticeSlot.replaceChildren();
-      return;
-    }
-    // Rebuilt only when its words change: a "Copied" label on its path must outlive a new view.
-    const key = `${view.notice.message}\n${view.notice.path}`;
-    if (key === noticeKey) return;
-    noticeKey = key;
-    noticeSlot.replaceChildren(createNotice(surface, { ...view, notice: view.notice }));
-  };
+  const drawNotice = noticeDrawer(surface, noticeSlot);
 
   const drawBody = (view: View): void => {
     const screen = view.body.screen;
