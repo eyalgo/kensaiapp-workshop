@@ -1,9 +1,11 @@
 # NFDR — ka-desk
 
-**Status:** Settled
+**Status:** Draft
 **Owner:** Principal Architect
-**Version:** 7 — QC-35's no-network check draws every screen the delivered workflows have, with both font hosts blocked twice (refused, then left unanswered), asserts each is drawn in a typeface on the computer and each control it offers works, and makes each move the screen offers; a build that offers no move makes none and does not fail for that. QC-35's trace gains SRS NFR-17 and AC-25 (version 7, RN-28); its obligation and every ADR stay as they were (RN-23). Version 6 took an instance's core in KensaiApp's own order in QC-41, with ADR-0010 superseding ADR-0003 and the entries that traced to ADR-0003 tracing to ADR-0010 (RN-22). Closes the companion.
-**Inputs read:** NFDR Settled (6, baseline), whole · ADR-0001–0002 and ADR-0004–0010 Accepted and ADR-0003 Superseded by ADR-0010, searched for the no-network check and found not to state how it is checked (ADR-0004 states only that the page reaches no network but the two typefaces) · `architecture_decisions.md` no document Status line, searched for the same · architecture companion no Status line, preserved in `trail/architecture/cycle-6.md` · `trail/architecture/self_answer-5.md` no Status line · SRS Settled (7): NFR-6, NFR-17, AC-2, AC-25, RN-28, and the change from version 6 read from its diff · `trail/srs/cycle-6.md` no Status line · FDR Settled (14): R-67, R-92 · SDD Settled (8): § 3 and RC-2, § 6 S-1 and S-2 · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · product-architecture skill and prompt, commit-via-builder doctrine no Status line
+**Version:** 8 — QC-12 and QC-20 say that, in a release build, `std::fs` is named only by its three owners, and that the test build's scripted folder chooser and recorded help service name it behind the `test-bridge` feature; QC-12 adds `window_title` as the owner of the window's title and reads as the current set of adapters (RN-24, RN-27). QC-25's entry points add ka-desk's own `PATH` and `HOME` and the test build's three variables, with a layer-6 check (RN-25). § 9's layer 5 reaches the core's command dispatch, not the Tauri handlers, which join what no automated layer reaches (RN-26). QC-36 adds one line for each failure an adapter continues past (RN-28). Every ADR stays as it was. One item stays open in the companion. Version 7 — QC-35's no-network check draws every screen the delivered workflows have, with both font hosts blocked twice (refused, then left unanswered), asserts each is drawn in a typeface on the computer and each control it offers works, and makes each move the screen offers; a build that offers no move makes none and does not fail for that. QC-35's trace gains SRS NFR-17 and AC-25 (version 7, RN-28); its obligation and every ADR stay as they were (RN-23). Version 6 took an instance's core in KensaiApp's own order in QC-41, with ADR-0010 superseding ADR-0003 and the entries that traced to ADR-0003 tracing to ADR-0010 (RN-22). Closes the companion.
+**Inputs read:** NFDR Settled (7, baseline), whole · ADR-0001–0002 and ADR-0004–0010 Accepted and ADR-0003 Superseded by ADR-0010; ADR-0008 read whole for items 3.4 and 3.7, the rest searched for the entries this run changes · `architecture_decisions.md` no document Status line, D-8 and D-10 · architecture companion no Status line, preserved in `trail/architecture/cycle-7.md` · `trail/architecture/self_answer-6.md` no Status line · FDR Settled (14) · SRS Settled (7) · SDD Settled (8): § 6 S-1 for the window title, RN-4 · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds the answered items and changes nothing they bear on · the product's code at the lines the companion cites, `crates/ka-desk-app/tests/architecture.rs` and `src/entrypoints/commands.rs` no Status line, re-read 2026-12-09 · `languages/rust/errors_logging.md` no Status line · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · product-architecture skill and prompt, commit-via-builder doctrine no Status line
+
+**Version 7 input snapshot (historical):** NFDR Settled (6, baseline), whole · ADR-0001–0002 and ADR-0004–0010 Accepted and ADR-0003 Superseded by ADR-0010, searched for the no-network check and found not to state how it is checked (ADR-0004 states only that the page reaches no network but the two typefaces) · `architecture_decisions.md` no document Status line, searched for the same · architecture companion no Status line, preserved in `trail/architecture/cycle-6.md` · `trail/architecture/self_answer-5.md` no Status line · SRS Settled (7): NFR-6, NFR-17, AC-2, AC-25, RN-28, and the change from version 6 read from its diff · `trail/srs/cycle-6.md` no Status line · FDR Settled (14): R-67, R-92 · SDD Settled (8): § 3 and RC-2, § 6 S-1 and S-2 · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · product-architecture skill and prompt, commit-via-builder doctrine no Status line
 
 **Version 6 input snapshot (historical):** NFDR Settled (5, baseline), whole · ADR-0003 Accepted at intake, whole, superseded by this run · ADR-0001–0002 and ADR-0004–0009 Accepted, searched for the core order and found not to state it · `architecture_decisions.md` no document Status line, D-1 · architecture companion no Status line, preserved in `trail/architecture/cycle-5.md` · `trail/architecture/self_answer-4.md` no Status line · FDR Settled (14): R-39, R-68, R-73, R-79 to R-83, R-94, R-96, R-110, PD-1 · SRS Settled (6): FR-13, DR-9, NFR-9, AC-3 · SDD Settled (8), searched for the core order, `instance_core`, QC-41 and ADR-0010 · PRD Settled (8), the note on hosts and satellites and § Core Features, *Finding KensaiApp* · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · KensaiApp's `.claude/hooks/resolve_core.py` and `<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py` no Status line, re-read 2026-12-08 · product-architecture skill and prompt, commit-via-builder doctrine no Status line
 
@@ -134,12 +136,21 @@ else.
   and the setting aside of an unreadable one; `instance_core` owns reading an instance's folder and a
   chosen core's folder; `tool_finder` owns looking for files on the `PATH`; `system_clock` owns the
   clock; `clipboard` owns the clipboard; `folder_dialog` owns the folder chooser; `help` owns the
-  fixed-destination browser handoff of QC-26; `logger` owns the system log and standard error.
-  No other module of the crate does any of these. — *verified by:*
-  structural check, test layer 6, `cargo test -p ka-desk-app --test architecture`, which asserts where
-  each of `std::process`, `std::fs`, `std::io::stderr`, `eprintln!`, `SystemTime::now`, the
-  system-log binding, the clipboard plugin, the dialog plugin and the native browser-handoff API is
-  named *(traces to: ADR-0002; ADR-0010; ADR-0008; SDD § 3, native-services, and RN-4)*
+  fixed-destination browser handoff of QC-26; `window_title` owns setting the window's title;
+  `logger` owns the system log and standard error. This list is the current set of `ka-desk-app`'s
+  adapters, each behind one port of `ka-desk-core`, and a new port's adapter joins it. No other module
+  of the crate does any of these. In a release build, `std::fs` is named only in `settings_file`,
+  `instance_core` and `tool_finder`, and `settings_file` writes the one file ka-desk keeps. The test
+  build's scripted folder chooser and recorded help service also name `std::fs`, inside
+  `folder_dialog` and `help`, and only behind `#[cfg(feature = "test-bridge")]` (QC-28).
+  — *verified by:* structural check, test layer 6, `cargo test -p ka-desk-app --test architecture`,
+  which asserts where each of `std::process`, `std::fs`, `std::io::stderr`, `eprintln!`,
+  `SystemTime::now`, the system-log binding, the clipboard plugin, the dialog plugin, the native
+  browser-handoff API and the window's title call is named. For `std::fs` it names the two test-build
+  files as the only exceptions, asserts that each is declared behind the feature, and fails when either
+  stops naming `std::fs`, so an exception cannot outlive its use *(traces to: ADR-0002; ADR-0010;
+  ADR-0008; SDD § 3, native-services, RN-4, and § 6 S-1, the window title;
+  `trail/architecture/cycle-7.md` §§ 3.1, 3.4)*
 - **QC-13:** In the web surface, every animation is started through `web/src/motion/`, which owns the
   pause control's state and the reduced-motion setting. With either on, no animation runs: no element
   has a running CSS animation and `document.getAnimations()` holds none in the running state. With
@@ -217,11 +228,14 @@ instance's `.env` or a shell file leaking into what ka-desk shows, logs or keeps
 - **QC-20:** ka-desk opens no path a journey server returns: it shows and copies it (`fdr.md` R-53),
   and never reads, writes or lists it. A folder the owner adds as an instance is handed to a server,
   and ka-desk itself reads in it only what QC-41 names. A folder the owner chooses as a core is checked
-  only for the two entries of QC-21. — *verified by:* structural check, test layer 6: QC-12 confines
-  `std::fs` to `settings_file`, `instance_core` and `tool_finder`, and
-  `cargo test -p ka-desk-app --test architecture` asserts that the settings adapter opens only the path
-  it builds from the operating system's per-user config folder *(traces to: FDR R-49, R-54, R-79, PD-3;
-  `quality_defaults.md` § *Input at the boundary*, the path bullet)*
+  only for the two entries of QC-21. — *verified by:* structural check, test layer 6: in a release
+  build, QC-12 confines `std::fs` to `settings_file`, `instance_core` and `tool_finder`, and
+  `settings_file` writes the one file ka-desk keeps. The test build's scripted folder chooser and
+  recorded help service also name `std::fs`, inside `folder_dialog` and `help`, and only behind
+  `#[cfg(feature = "test-bridge")]` (QC-28). `cargo test -p ka-desk-app --test architecture` asserts
+  that the settings adapter opens only the path it builds from the operating system's per-user config
+  folder *(traces to: FDR R-49, R-54, R-79, PD-3; `quality_defaults.md` § *Input at the boundary*, the
+  path bullet; `trail/architecture/cycle-7.md` § 3.1)*
 - **QC-21:** A folder the owner adds as an instance reaches a server only as an absolute path to an
   existing directory; the server decides whether it is an instance. A candidate core is used only
   through the selected core's supported start contract, currently `tools/locked_python.sh` and
@@ -260,11 +274,18 @@ instance's `.env` or a shell file leaking into what ka-desk shows, logs or keeps
 - **QC-25:** The set of points where data or control enters ka-desk is: the settings file; a journey
   server's standard output; the folder chooser's result; the `CORE=` line of an instance's `.env` and
   whether the instance holds a `core/` folder (QC-41); the `PATH` the owner's login shell prints
-  (QC-43); the files found on that `PATH` (QC-44); the commands the page sends the core (QC-26); and,
-  in the test build only, the loopback bridge (QC-28). ka-desk reads no argument from its start, and
-  has no other entry point. — *verified by:* named review gate at `development-design`, triggered by a
-  change that adds an entry point. A scanner can find a new socket, it cannot find a new trust
-  assumption. *(traces to: `quality_defaults.md` § *The boundary set*)*
+  (QC-43); the files found on that `PATH` (QC-44); the commands the page sends the core (QC-26); the
+  `PATH` and `HOME` of ka-desk's own environment, read only in `src/main.rs`, `HOME` to build QC-29's
+  per-user settings folder and `PATH` as QC-43's fallback; and, in the test build only, the loopback
+  bridge (QC-28) and the three `KA_DESK_TEST_*` variables naming the fake login shell, the scripted
+  chooser's answer file and the help record. ka-desk reads no argument from its start, and has no
+  other entry point. — *verified by:* structural check, test layer 6,
+  `cargo test -p ka-desk-app --test architecture`, which asserts that `env::var`, `env::var_os`,
+  `env::vars` and `env::args` are named only in `src/main.rs`, so a new environment read outside the
+  composition root fails; and named review gate at `development-design`, triggered by a change that
+  adds an entry point. A scanner can find a new socket or a new environment read, it cannot find a new
+  trust assumption. *(traces to: `quality_defaults.md` § *The boundary set*;
+  `trail/architecture/cycle-7.md` § 3.2)*
 - **Advisory exception record:** `checks/deps/advisory_exceptions.toml`, the file `development-security`
   writes when this line names none. An entry stands until the lapse date the security step sets from
   its default window, and it is renewed by re-recording why ka-desk does not reach the advisory.
@@ -396,13 +417,23 @@ standard error, for a run started from a terminal while ka-desk is being built.
   refused move or answer, or damaged-setting preservation failing. Every named field is readable as
   written in the operating system's log, never hidden in its place. Log identifiers and safe error
   categories, not raw payloads: question bodies, answer bodies and values QC-22 excludes never reach
-  either sink. No stack trace reaches the window. — *verified by:* test layer 2,
-  `cargo test -p ka-desk-app`, the logger and adapter error-path tests, which assert safe identifying
-  fields in both fake sinks and inject distinct fake secrets and question/answer bodies into failures
-  to assert their absence. At release, the owner reads the actual system log under SRS AC-29 and
-  verifies the fields remain readable: a fake sink cannot prove the native logger's field visibility
-  *(traces to: architecture_decisions.md D-10; SRS NFR-13–NFR-14, AC-29; SDD § 4, CTO conditions;
-  `trail/architecture/cycle-2.md` § 2.1; `quality_defaults.md` § *Failure visibility*)*
+  either sink. No stack trace reaches the window. Each failure an adapter of `ka-desk-app` continues
+  past writes one line too, at `warn`, to the system log and to standard error, naming the adapter,
+  what failed and why continuing is correct, under the same rule on safe fields. The adapter writes it
+  through the one log, the `Log` port, which the composition root hands it (QC-6, QC-7). The test
+  build's bridge is held to the same rule. The one exception is a log sink that cannot write its own
+  line: it drops it, with a comment saying so, because nowhere is left to report it.
+  — *verified by:* test layer 2, `cargo test -p ka-desk-app`, the logger and adapter error-path tests,
+  which assert safe identifying fields in both fake sinks and inject distinct fake secrets and
+  question/answer bodies into failures to assert their absence, and which inject each failure an
+  adapter continues past and assert its line in both fake sinks; and named review gate at
+  `development-implementation`, for a dropped error that no test can inject, such as a failed kill of
+  a shell already past its limit, where no command can make the failure happen. At release, the owner
+  reads the actual system log under SRS AC-29 and verifies the fields remain readable: a fake sink
+  cannot prove the native logger's field visibility *(traces to: architecture_decisions.md D-10;
+  SRS NFR-13–NFR-14, AC-29; SDD § 4, CTO conditions; `trail/architecture/cycle-2.md` § 2.1;
+  `trail/architecture/cycle-7.md` § 3.7; `quality_defaults.md` § *Failure visibility*;
+  `languages/rust/errors_logging.md`, the rule that an error is never discarded)*
 - **QC-37:** Each move ka-desk asks for, launcher start or stop it requests, and answer it sends
   writes one line to the system log and to standard error: time, instance, project, action or question
   identifier, actor and outcome. A role action names the role supplied by the server; a launcher
@@ -542,16 +573,21 @@ doctrine disagree on the layers, this table is the copy and is wrong.
 | 2 — Integration | `ka-desk-app`'s adapters: `journey_server` against scripted MCP stdio servers the tests commit; `settings_file` in a temporary folder; `instance_core` over fixture instances; `tool_finder` over a fixture `PATH`; `login_environment` against fake shells; the logger and fixed help handoff; the Tauri configuration, bundle, policy and capability tests; CI prerequisite and artifact-provenance contracts (QC-45–QC-46); contract suites for the hand-written fakes of the clock, the settings store, native services and the journey server's process | `cargo test -p ka-desk-app` | `crates/ka-desk-app/tests/` |
 | 3 — Application | omitted | — | — |
 | 4 — UI | `web/src/view/` draws a given view truthfully; `web/src/motion/` preserves continuing motion under attention and stops it under pause/reduced motion; effects preserve control response and focus | Vitest Browser Mode | `web/tests/ui/` |
-| 5 — End-to-End | the test build, its page in Chromium through the bridge's loopback adapter, the Tauri command handlers, the real core, a fake login shell and scripted journey servers: golden path, the waiting, running and resting states, a refused move, the server gone, first use, a missing tool, a core asked for, no network, the 2-second timing | Playwright | `web/tests/e2e/` |
-| 6 — Architecture | the import graph of § 1.2, the isolation of § 1.3, QC-1, QC-4, QC-18, QC-20, QC-22, QC-28, QC-44 | `cargo test`, Vitest | `crates/ka-desk-app/tests/architecture.rs`; `web/tests/architecture/` |
+| 5 — End-to-End | the test build, its page in Chromium through the bridge's loopback adapter, the core's command dispatch that each Tauri command handler delegates to, the real core, a fake login shell and scripted journey servers: golden path, the waiting, running and resting states, a refused move, the server gone, first use, a missing tool, a core asked for, no network, the 2-second timing | Playwright | `web/tests/e2e/` |
+| 6 — Architecture | the import graph of § 1.2, the isolation of § 1.3, QC-1, QC-4, QC-18, QC-20, QC-22, QC-25, QC-28, QC-44 | `cargo test`, Vitest | `crates/ka-desk-app/tests/architecture.rs`; `web/tests/architecture/` |
 | 7 — Specification | the FDR's rules as Behave scenarios | Behave | `.behave/` |
 
 - **Layer 3 is omitted.** The command handlers carry no logic (QC-7), so a layer that enters inside the
   boundary would run the same use cases layer 1 runs with mocks and layer 5 runs through the page. It
   adds no door the other two lack.
 - **Layer 4 applies**, because ka-desk has a screen.
-- **The bridge's Tauri adapter, the window and the installer are reached by no automated layer.** On
-  macOS nothing drives the Tauri window (ADR-0009), and nothing here installs a disk image. So the
+- **The bridge's Tauri adapter, the Tauri command handlers, the window and the installer are reached
+  by no automated layer.** On macOS nothing drives the Tauri window (ADR-0009), and nothing here
+  installs a disk image. Layer 5's loopback bridge is an adapter, and QC-6 forbids an adapter to import
+  `src/entrypoints/`, so it hands each command to the core's dispatch that each handler delegates to.
+  The handlers are acceptable outside every layer because QC-7 keeps each one to delegation and
+  QC-26's layer-2 test checks the registered command list; a handler wired wrongly shows in the owner's
+  release check that the window's controls work. So the
   adapter is kept to a thin mapping of the bridge port onto Tauri's command call, and the owner checks
   the native boundaries by their own use at each release: the installer installs, the app opens from
   its icon after the one first-open warning (`fdr.md` R-71 to R-73, PD-10), the window draws and its
@@ -598,7 +634,7 @@ under QC-23's existing exception policy, and the secrets scan retains its change
 | QC-9 | motion's imports | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-10 | bridge's imports; only `main.ts` imports an adapter | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-11 | the core reaches no machine | `cargo clippy --workspace --all-targets -- -D warnings` | the tree | `development-implementation`; CI before installer (QC-45) |
-| QC-12 | one owner per kind of machine access | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-12 | one owner per kind of machine access; `std::fs`'s two test-build exceptions behind the feature and dropped when unused | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-13 | background motion continues under attention; pause/live reduced motion stop it; effects preserve controls/focus; animations only in motion | `pnpm --dir web exec vitest run tests/ui` (layer 4); `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; visual judgment remains QC-13's release review; CI before installer (QC-45) |
 | QC-16 | the swap stops at the shell | covered by QC-5, QC-8, QC-9 (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-17 | server answers parsed at the adapter | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
@@ -608,6 +644,7 @@ under QC-23's existing exception policy, and the secrets scan retains its change
 | QC-21 | instance path and core validated against the supported start contract; former layout alone refused | `cargo test -p ka-desk-core` (layer 1); `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-22 | no secret committed, shown, logged or kept | the `development-security` secrets scan; `cargo test -p ka-desk-app` (layer 2); `cargo test -p ka-desk-app --test architecture` (layer 6) | the change; the tree | `development-security`; `development-implementation`; CI before installer (QC-45) |
 | QC-23 | critical advisories fixed or excepted | `cargo audit`; `pnpm --dir web audit --audit-level critical` | the tree | `development-security`; CI before installer (QC-45) |
+| QC-25 | the environment is read only in the composition root | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; a new entry point remains QC-25's review at `development-design`; CI before installer (QC-45) |
 | QC-26 | the page's commands and grants; fixed help destination only | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; native handoff remains § 9's release check; CI before installer (QC-45) |
 | QC-27 | the core's start, write and connection sets | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-28 | no bridge in a release build | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
@@ -617,7 +654,7 @@ under QC-23's existing exception policy, and the secrets scan retains its change
 | QC-33 | isolated server recovery preserves old readings and does not clear unreconciled requests | `cargo test -p ka-desk-app` (layer 2); `cargo test -p ka-desk-core` (layer 1) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-34 | no server call, shell run or `PATH` look on the event loop | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-35 | with both font hosts refused and unanswered: every delivered screen drawn in a typeface on the computer, each control it offers working, each move it offers made (NFR-17, AC-25) | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation`; CI before installer (QC-45) |
-| QC-36 | safe readable failure fields in both sinks; no secrets or question/answer bodies; no stack trace in view | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; actual OS-log visibility remains QC-36's release review; CI before installer (QC-45) |
+| QC-36 | safe readable failure fields in both sinks, for core failures and for each failure an adapter continues past; no secrets or question/answer bodies; no stack trace in view | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; a drop no test can inject remains QC-36's review at `development-implementation`; actual OS-log visibility remains QC-36's release review; CI before installer (QC-45) |
 | QC-37 | request fields, exact actor/outcome, no invented observed request, no secrets or bodies | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; actual OS-log visibility remains QC-36's release review; CI before installer (QC-45) |
 | QC-39 | supported start, one process per core, explicit roots, unchanged seat environment, capability refresh and eligibility | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-40 | the release bundle: universal, ad hoc, no updater | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
@@ -836,3 +873,74 @@ under QC-23's existing exception policy, and the secrets scan retains its change
   snapshot is kept as it was read
   *(re: QC-35 and § 10; source: SRS NFR-17, AC-25, RN-28; FDR R-67; SDD § 6 S-1;
   `trail/architecture/cycle-6.md` § 3.1)*
+- **RN-24:** *(added in version 8)* QC-12 and QC-20 said `std::fs` is named only by three owners, but
+  the test build's scripted folder chooser (`adapters/folder_dialog/scripted.rs`) and recorded help
+  service (`adapters/help/recorded.rs`) also name it, and the architecture test already allowed both.
+  Both entries now say what holds in a release build and name the two test-build exceptions behind
+  the `test-bridge` feature, which QC-28 already requires. QC-12's *verified by* also states what the
+  test asserts: each exception is declared behind the feature, and the test fails when either stops
+  naming `std::fs`, so an exception cannot outlive its use. QC-27 does not change, because its layer-5
+  run already names the fake help service and its record. The authorization is the stand-in's answer,
+  not the owner's, in `trail/architecture/cycle-7.md` § 3.1, reasoning in
+  `trail/architecture/self_answer-6.md`, checked against `crates/ka-desk-app/tests/architecture.rs`,
+  `fs_is_confined_and_the_two_test_build_exceptions_sit_behind_the_feature`. No ADR moves
+  *(re: QC-12, QC-20 and § 10; source: QC-28; `trail/architecture/cycle-7.md` § 3.1)*
+- **RN-25:** *(added in version 8)* QC-25's set of entry points left out ka-desk's own environment.
+  It now names the `PATH` and `HOME` ka-desk reads in `src/main.rs`, for QC-43's fallback and QC-29's
+  per-user folder, and the three `KA_DESK_TEST_*` variables the test build reads. Its sentence that
+  ka-desk reads no argument from its start stays, because it is still true. QC-25 was checked by a
+  review gate only; its environment half now has a command that fails, the layer-6 test
+  `env_var_is_named_only_in_main`, and QC-25 gains a row in § 10 and a place in § 9's layer-6 row. The
+  review gate stays for a new kind of entry point, which no scan can find. QC-22 does not change,
+  because neither `PATH` nor `HOME` is a secret and the test variables exist only in the test build.
+  The authorization is the stand-in's answer, not the owner's, in `trail/architecture/cycle-7.md`
+  § 3.2, reasoning in `trail/architecture/self_answer-6.md` *(re: QC-25, § 9 and § 10; source:
+  `trail/architecture/cycle-7.md` § 3.2)*
+- **RN-26:** *(added in version 8)* § 9's layer 5 claimed to reach the Tauri command handlers. The
+  loopback bridge is an adapter, and QC-6 forbids an adapter to import `src/entrypoints/`, so it hands
+  each command to the core's dispatch that each handler only delegates to
+  (`src/entrypoints/commands.rs`). Layer 5's scope now says so, and the handlers join § 9's list of
+  what no automated layer reaches, with the reason it is acceptable: QC-7 keeps each handler to
+  delegation, QC-26's layer-2 test checks the registered command list, and the owner's release check
+  that the window's controls work runs the handlers. Layer 3 stays omitted, for the reason § 9 gives.
+  The authorization is the stand-in's answer, not the owner's, in `trail/architecture/cycle-7.md`
+  § 3.3, reasoning in `trail/architecture/self_answer-6.md`. No ADR moves *(re: § 9; source: QC-6,
+  QC-7, QC-26; `trail/architecture/cycle-7.md` § 3.3)*
+- **RN-27:** *(added in version 8)* QC-12 gains `window_title` as the owner of setting the window's
+  title (SDD § 6 S-1 has the product set it), and says that its list is the current set of
+  `ka-desk-app`'s adapters, each behind one port of `ka-desk-core`. Its *verified by* adds the window's
+  title call to what the layer-6 test asserts, so the new owner has the same check as the rest.
+  ADR-0008's Decision lists the ports and adapters as they stood when it was accepted; the help port
+  (SDD RN-4) and the window-title port came after it, and QC-12 is where the current set is read. No
+  later record is written beside ADR-0008: a list the next port makes untrue has a constraint's
+  lifecycle, not a record's, and ADR-0008's decision, the split into two crates and one web package,
+  still holds, with its own consequence that a new kind of machine access is a new port and a new
+  adapter. ADR-0008's `Binds` already names QC-12. The authorization is the stand-in's answer, not
+  the owner's, in `trail/architecture/cycle-7.md` § 3.4, reasoning in
+  `trail/architecture/self_answer-6.md` *(re: QC-12 and § 10; source: ADR-0008; SDD § 6 S-1, RN-4;
+  `trail/architecture/cycle-7.md` § 3.4)*
+- **RN-28:** *(added in version 8)* QC-36 gains a second kind of line: each failure an adapter of
+  `ka-desk-app` continues past writes one line at `warn`, naming the adapter, what failed and why
+  continuing is correct. The Rust packet's rule is that an error is never discarded, and that where
+  continuing is correct it is logged at `warn` with why (`languages/rust/errors_logging.md`); QC-36
+  listed only failures the core meets, so the adapters had no obligation to log. The records already
+  give the interface: QC-6 lets an adapter import the `Log` port, QC-7 keeps the wiring in
+  `src/main.rs`, and the `Log` port takes a domain `Failure`, which a change may extend. So no port is
+  added and ADR-0008 does not move. How each line is shaped is the change's design. The one allowed
+  drop is a log sink that cannot write its own line. The review gate at `development-implementation`
+  is a downgrade argued in QC-36's own tail: some drops, such as a failed kill after a time limit,
+  cannot be made to happen by a test. D-10's system log and QC-29's "no log file" stand. The
+  authorization is the stand-in's answer, not the owner's, in `trail/architecture/cycle-7.md` § 3.7,
+  reasoning in `trail/architecture/self_answer-6.md` *(re: QC-36 and § 10; source:
+  `languages/rust/errors_logging.md`; `trail/architecture/cycle-7.md` § 3.7)*
+- **RN-29:** *(added in version 8)* No entry names `web/pnpm-workspace.yaml`, the file whose
+  `overrides` entry pins tinypool past two critical advisories on a dev dependency. That is decided,
+  not overlooked: removing the file brings both advisories back into the lockfile, and QC-23's
+  `pnpm --dir web audit --audit-level critical`, which covers dev dependencies because it passes
+  neither `--dev` nor `--prod`, reports them in every change's security step and in CI before the
+  installer (§ 10). QC-23 then requires a fix or a recorded exception, so the removal cannot pass
+  unseen. QC-24 watches added packages and is not the gate for this. Neither this document nor SDD § 3
+  lists configuration files, and the file states its own reason. The authorization is the stand-in's
+  answer, not the owner's, in `trail/architecture/cycle-7.md` § 3.6, reasoning in
+  `trail/architecture/self_answer-6.md` *(re: QC-23, QC-24; source: `trail/architecture/cycle-7.md`
+  § 3.6)*
