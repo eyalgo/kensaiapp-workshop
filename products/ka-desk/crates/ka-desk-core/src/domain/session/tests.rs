@@ -121,7 +121,10 @@ fn a_second_opening_replaces_the_first_and_the_first_tokens_answer_no_longer_cou
 
     assert!(!session.opening_is_current(first));
     assert!(session.opening_is_current(second));
-    assert!(!session.is_reading(Path::new("/a")), "the first is replaced");
+    assert!(
+        !session.is_reading(Path::new("/a")),
+        "the first is replaced"
+    );
     assert!(session.is_reading(Path::new("/b")));
     assert!(!session.refuse_opening(first, "late".into()));
     assert_eq!(session.refusal_of(Path::new("/a")), None);
@@ -145,7 +148,10 @@ fn removing_an_instance_drops_its_opening_and_its_pending_reopening() {
     let other = session.begin_opening(PathBuf::from("/b"), "two".into());
     session.start_reopening(PathBuf::from("/b"));
     session.remove_instance(Path::new("/a"));
-    assert!(session.opening_is_current(other), "another instance is untouched");
+    assert!(
+        session.opening_is_current(other),
+        "another instance is untouched"
+    );
     assert_eq!(session.pending_reopening(), Some(Path::new("/b")));
 }
 
@@ -155,7 +161,10 @@ fn a_refusal_shows_until_the_next_opening_under_that_instance_or_the_list_closes
     let token = session.begin_opening(PathBuf::from("/a"), "nope".into());
     session.refuse_opening(token, "No such project".into());
     assert_eq!(session.refusal_of(Path::new("/a")), Some("No such project"));
-    assert!(!session.is_reading(Path::new("/a")), "a refusal ends the opening");
+    assert!(
+        !session.is_reading(Path::new("/a")),
+        "a refusal ends the opening"
+    );
 
     let other = session.begin_opening(PathBuf::from("/b"), "x".into());
     session.end_opening(other);
