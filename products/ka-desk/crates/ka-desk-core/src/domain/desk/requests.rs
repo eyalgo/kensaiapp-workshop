@@ -19,6 +19,9 @@ impl Desk {
             Command::RemoveInstance { instance } => Reply::Outcome(self.remove_instance(&instance)),
             Command::CopyPath { target } => Reply::Outcome(self.copy_path(&target)),
             Command::OpenKensaiappHelp {} => Reply::Outcome(self.open_help()),
+            Command::OpenProject { instance, project } => {
+                Reply::Outcome(self.open_project(&instance, &project))
+            }
         }
     }
 

@@ -118,7 +118,7 @@ impl Desk {
 
     /// Saves the setting the session holds, unless saves are refused for the session. A failed
     /// save is logged once and shown; the change stays for the session (CP-30, CP-33).
-    fn save(&self) {
+    pub(super) fn save(&self) {
         let (mode, setting) = self.adjust(|session| (session.save_mode(), session.setting()));
         if mode == SaveMode::Refusing {
             return;

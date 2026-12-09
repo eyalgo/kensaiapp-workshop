@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use super::failure::Failure;
-use super::readings::{Generation, Offered, Offers};
+use super::readings::{Generation, LossCause, Offered, Offers, Reading};
 
 /// Where one core's journey server stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -79,6 +79,28 @@ impl Connections {
             }),
             Connection::Unreachable => None,
         }
+    }
+
+    /// Takes a reading that found the core's server lost. A failure comes back only when the core
+    /// was connected, with where the reading was taken, so a run of losses writes one line.
+    pub fn lose(
+        &mut self,
+        core: &Path,
+        instance: &Path,
+        project: &str,
+        reading: Reading,
+        cause: LossCause,
+    ) -> Option<Failure> {
+        let was_connected = self.is_connected(core);
+        self.cores
+            .insert(core.to_path_buf(), Connection::Unreachable);
+        was_connected.then(|| Failure::JourneyServerLost {
+            core: core.to_path_buf(),
+            instance: Some(instance.to_path_buf()),
+            project: Some(project.to_string()),
+            reading: Some(reading),
+            cause,
+        })
     }
 }
 

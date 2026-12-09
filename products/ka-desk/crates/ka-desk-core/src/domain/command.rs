@@ -47,6 +47,11 @@ pub enum Command {
     },
     #[serde(rename = "open_kensaiapp_help")]
     OpenKensaiappHelp {},
+    /// Opens the project the owner named, exactly as typed, under a listed instance (CP-65).
+    OpenProject {
+        instance: PathBuf,
+        project: String,
+    },
 }
 
 /// How a command that gives no view ended.

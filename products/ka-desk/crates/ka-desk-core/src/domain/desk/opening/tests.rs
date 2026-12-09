@@ -70,9 +70,11 @@ fn connect(desk: &Desk) {
     });
 }
 
+type ReadFn = Box<dyn Fn(&ReadingAt) -> Answer<Journey> + Send + Sync>;
+
 /// A reading port a test writes by hand, for a read that calls the desk while it runs.
 struct Fake {
-    read: Box<dyn Fn(&ReadingAt) -> Answer<Journey> + Send + Sync>,
+    read: ReadFn,
 }
 
 impl JourneyServer for Fake {

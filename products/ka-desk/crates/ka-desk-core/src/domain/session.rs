@@ -190,6 +190,13 @@ impl Session {
             .retain(|listed| listed.entry.folder != folder);
         let removed = self.instances.len() != before;
         if removed {
+            if self
+                .project
+                .as_ref()
+                .is_some_and(|open| open.instance == folder)
+            {
+                self.project = None;
+            }
             self.openings.drop_instance(folder);
         }
         removed

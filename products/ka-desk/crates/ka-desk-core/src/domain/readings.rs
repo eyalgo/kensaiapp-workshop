@@ -75,6 +75,18 @@ pub enum Answer<T> {
     },
 }
 
+impl<T> Answer<T> {
+    /// The server process the answer came from, when it came from one.
+    pub fn generation(&self) -> Option<Generation> {
+        match self {
+            Self::Read { generation, .. }
+            | Self::Refused { generation, .. }
+            | Self::Unusable { generation, .. } => Some(*generation),
+            Self::NotOffered | Self::Lost { .. } => None,
+        }
+    }
+}
+
 /// One of the three readings, with a stable name for a log line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reading {

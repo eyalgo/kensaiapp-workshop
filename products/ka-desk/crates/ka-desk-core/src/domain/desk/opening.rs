@@ -1,4 +1,143 @@
-//! Opening a named project and reopening the last one (CP-62 to CP-71).
+//! Opening a named project (CP-62 to CP-69, CP-77, CP-78, CP-93).
+//!
+//! The reading runs with the session lock released. When it returns, one check under the lock
+//! drops an answer whose opening was replaced or whose instance was removed, before anything of
+//! it is applied.
+
+use std::path::{Path, PathBuf};
+
+use super::Desk;
+use crate::domain::command::Outcome;
+use crate::domain::failure::Failure;
+use crate::domain::project::{Arrival, OpenProject};
+use crate::domain::readings::{Answer, Journey, Reading, ReadingAt};
+use crate::domain::session::{Presence, Session};
+use crate::ports::Moment;
+
+/// What an answer to an opening did to the session.
+enum Landed {
+    /// The opening was replaced or its instance removed: nothing was applied.
+    Dropped,
+    /// A project opened, and the last-open selection is set.
+    Opened,
+    /// No project opened. The failure, if the answer earns one, is still to be logged.
+    Ended(Option<Failure>),
+}
+
+impl Desk {
+    /// Reads the journey of the project the owner named, as typed, and opens it when the server
+    /// answers with it. A name that is only spaces, and an instance that cannot read a project
+    /// now, are refused with no reading. Returns `Done` once the answer is applied or dropped.
+    pub fn open_project(&self, instance: &Path, name: &str) -> Outcome {
+        if name.chars().all(|character| character == ' ') {
+            return Outcome::Refused;
+        }
+        let Some(core) = self.adjust(|session| core_that_can_read(session, instance)) else {
+            return Outcome::Refused;
+        };
+        let token =
+            self.update(|session| session.begin_opening(instance.to_path_buf(), name.to_string()));
+        let at = ReadingAt {
+            core,
+            instance: instance.to_path_buf(),
+            project: name.to_string(),
+        };
+        let answer = self.ports.journey.read_journey(&at);
+        let now = self.ports.clock.now();
+        match self.adjust(|session| land(session, token, &at, answer, &now)) {
+            Landed::Dropped => {}
+            Landed::Opened => {
+                self.save();
+                self.publish();
+            }
+            Landed::Ended(failure) => {
+                if let Some(failure) = failure {
+                    self.ports.log.failure(&failure);
+                }
+                self.publish();
+            }
+        }
+        Outcome::Done
+    }
+}
+
+/// The instance's core, when the instance is listed and present and its core is connected and
+/// offers `read_journey` (CP-61, CP-63).
+fn core_that_can_read(session: &Session, instance: &Path) -> Option<PathBuf> {
+    let listed = session
+        .instances()
+        .iter()
+        .find(|listed| listed.entry.folder == instance)?;
+    let core = listed.found_core.clone()?;
+    (listed.presence == Presence::Present && session.connections.offers_read_journey(&core))
+        .then_some(core)
+}
+
+/// Applies the answer to the opening `token` asked for, if that opening is still the one in
+/// flight (CP-65, CP-78).
+fn land(
+    session: &mut Session,
+    token: u64,
+    at: &ReadingAt,
+    answer: Answer<Journey>,
+    now: &Moment,
+) -> Landed {
+    if !session.opening_is_current(token) || !session.is_listed(&at.instance) {
+        return Landed::Dropped;
+    }
+    let current = session.connections.generation(&at.core);
+    if let (Some(from), Some(current)) = (answer.generation(), current)
+        && from < current
+    {
+        session.end_opening(token);
+        return Landed::Dropped;
+    }
+    match answer {
+        Answer::Read { generation, .. } => {
+            let arrival = Arrival {
+                open_serial: token,
+                core_generation: current.unwrap_or(generation),
+            };
+            let mut project = OpenProject::new(token, at.instance.clone(), at.project.clone());
+            project.apply_journey(&answer, arrival, now);
+            session.end_opening(token);
+            session.project = Some(project);
+            session.set_last_open(&at.instance, &at.project);
+            Landed::Opened
+        }
+        Answer::Refused { text, .. } => {
+            session.refuse_opening(token, text);
+            Landed::Ended(Some(Failure::ProjectRefused {
+                instance: at.instance.clone(),
+                project: at.project.clone(),
+            }))
+        }
+        Answer::Unusable { kind, .. } => {
+            session.opening_unusable(token);
+            Landed::Ended(Some(Failure::AnswerUnusable {
+                instance: at.instance.clone(),
+                project: at.project.clone(),
+                reading: Reading::Journey,
+                kind,
+            }))
+        }
+        Answer::Lost { cause } => {
+            session.end_opening(token);
+            let failure = session.connections.lose(
+                &at.core,
+                &at.instance,
+                &at.project,
+                Reading::Journey,
+                cause,
+            );
+            Landed::Ended(failure)
+        }
+        Answer::NotOffered => {
+            session.end_opening(token);
+            Landed::Ended(None)
+        }
+    }
+}
 
 #[cfg(test)]
 mod tests;
