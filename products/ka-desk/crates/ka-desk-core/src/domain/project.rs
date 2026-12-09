@@ -83,6 +83,14 @@ pub struct Arrival {
     pub core_generation: Generation,
 }
 
+/// The last time the journey reading stopped being offered, or came back and was shown (CP-439),
+/// with the moment it happened.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum JourneyChange {
+    Withdrawn(Moment),
+    Back(Moment),
+}
+
 /// The project that is open, with what the three readings last gave.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OpenProject {
@@ -96,6 +104,14 @@ pub struct OpenProject {
     pub lost_since: Option<Moment>,
     /// The time since the clock began at which "Reading again" ends.
     pub reading_again_until: Option<Duration>,
+    /// Whether the project's server lists `read_journey`, as last asked while connected.
+    pub journey_offered: bool,
+    /// The reading is offered again and no answer has been taken since.
+    pub journey_returning: bool,
+    /// The last withdrawal or return the parts showed.
+    pub journey_change: Option<JourneyChange>,
+    /// The latest moment the project was given, so a change's age can be told.
+    pub seen_at: Option<Moment>,
 }
 
 impl OpenProject {
@@ -109,7 +125,16 @@ impl OpenProject {
             walk_states: Held::default(),
             lost_since: None,
             reading_again_until: None,
+            journey_offered: true,
+            journey_returning: false,
+            journey_change: None,
+            seen_at: None,
         }
+    }
+
+    /// Takes whether the project's server lists `read_journey`.
+    pub fn see_offers(&mut self, journey: bool, now: &Moment) {
+        let _ = (journey, now);
     }
 
     pub fn apply_journey(&mut self, answer: &Answer<Journey>, arrival: Arrival, now: &Moment) {
