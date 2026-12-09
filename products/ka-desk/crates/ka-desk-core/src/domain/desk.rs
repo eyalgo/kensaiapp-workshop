@@ -19,6 +19,7 @@ use crate::ports::{
 
 mod environment;
 mod instances;
+mod opening;
 mod requests;
 
 /// The eleven ports a desk works through.

@@ -16,22 +16,22 @@ use crate::ports::{
 };
 
 /// The eleven ports as mocks, each with no expectation until a test gives it one.
-struct Mocks {
-    settings: MockSettingsStore,
-    cores: MockInstanceCores,
-    login: MockLoginEnvironment,
-    finder: MockToolFinder,
-    chooser: MockFolderChooser,
-    clipboard: MockClipboard,
-    help: MockKensaiAppHelp,
-    title: MockWindowTitle,
-    journey: MockJourneyServer,
-    clock: MockClock,
-    log: MockLog,
+pub(super) struct Mocks {
+    pub(super) settings: MockSettingsStore,
+    pub(super) cores: MockInstanceCores,
+    pub(super) login: MockLoginEnvironment,
+    pub(super) finder: MockToolFinder,
+    pub(super) chooser: MockFolderChooser,
+    pub(super) clipboard: MockClipboard,
+    pub(super) help: MockKensaiAppHelp,
+    pub(super) title: MockWindowTitle,
+    pub(super) journey: MockJourneyServer,
+    pub(super) clock: MockClock,
+    pub(super) log: MockLog,
 }
 
 impl Mocks {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         Self {
             settings: MockSettingsStore::new(),
             cores: MockInstanceCores::new(),
@@ -48,13 +48,13 @@ impl Mocks {
     }
 
     /// The store reads this, and a title is set any number of times.
-    fn reading(mut self, read: SettingRead) -> Self {
+    pub(super) fn reading(mut self, read: SettingRead) -> Self {
         self.settings.expect_read().return_once(move || read);
         self.title.expect_set_title().returning(|_| ());
         self
     }
 
-    fn ports(self) -> DeskPorts {
+    pub(super) fn ports(self) -> DeskPorts {
         DeskPorts {
             settings: Box::new(self.settings),
             cores: Box::new(self.cores),
@@ -70,17 +70,17 @@ impl Mocks {
         }
     }
 
-    fn open(self) -> Desk {
+    pub(super) fn open(self) -> Desk {
         Desk::open(self.ports(), SearchPath::default())
     }
 
-    fn open_on(self, folders: &[&str]) -> Desk {
+    pub(super) fn open_on(self, folders: &[&str]) -> Desk {
         let path = SearchPath::new(folders.iter().map(PathBuf::from).collect());
         Desk::open(self.ports(), path)
     }
 
     /// The login shell gives this `PATH`, once.
-    fn login_taking(&mut self, folders: &[&str]) {
+    pub(super) fn login_taking(&mut self, folders: &[&str]) {
         let path = SearchPath::new(folders.iter().map(PathBuf::from).collect());
         self.login
             .expect_login_path()
@@ -90,7 +90,7 @@ impl Mocks {
 
     /// The finder finds every program, except that `missing` is not found on its first
     /// `times_missing` looks.
-    fn finder_missing(&mut self, missing: &'static str, times_missing: usize) {
+    pub(super) fn finder_missing(&mut self, missing: &'static str, times_missing: usize) {
         let looks = AtomicUsize::new(0);
         self.finder
             .expect_executables_named()
@@ -104,14 +104,14 @@ impl Mocks {
     }
 
     /// Each instance in `present` is there, the others are not.
-    fn instances_present(&mut self, present: &'static [&'static str]) {
+    pub(super) fn instances_present(&mut self, present: &'static [&'static str]) {
         self.cores
             .expect_instance_present()
             .returning(move |folder| present.iter().any(|name| folder == Path::new(name)));
     }
 
     /// The chooser is opened once, with this title, and answers `answer`; `None` is a cancel.
-    fn choosing(&mut self, title: &str, answer: Option<&str>) {
+    pub(super) fn choosing(&mut self, title: &str, answer: Option<&str>) {
         let title = title.to_string();
         let answer = answer.map(PathBuf::from);
         self.chooser
@@ -122,7 +122,7 @@ impl Mocks {
     }
 
     /// Every instance is there, and its `CORE=` line names a core that serves.
-    fn cores_serving(&mut self, core: &'static str) {
+    pub(super) fn cores_serving(&mut self, core: &'static str) {
         self.cores.expect_instance_present().return_const(true);
         self.cores
             .expect_core_line()
@@ -133,14 +133,18 @@ impl Mocks {
     }
 
     /// Every folder is its own canonical one.
-    fn canonical_is_the_folder_itself(&mut self) {
+    pub(super) fn canonical_is_the_folder_itself(&mut self) {
         self.cores
             .expect_canonical_folder()
             .returning(|folder| folder.to_path_buf());
     }
 
     /// `given` resolves to `real`, and any other folder is its own canonical one.
-    fn canonical_resolving(&mut self, given: &'static [&'static str], real: &'static str) {
+    pub(super) fn canonical_resolving(
+        &mut self,
+        given: &'static [&'static str],
+        real: &'static str,
+    ) {
         self.cores
             .expect_canonical_folder()
             .returning(move |folder| {
@@ -153,7 +157,7 @@ impl Mocks {
     }
 
     /// The store is asked to save this list, once, and does.
-    fn saving(&mut self, instances: Vec<InstanceEntry>) {
+    pub(super) fn saving(&mut self, instances: Vec<InstanceEntry>) {
         self.settings
             .expect_save()
             .withf(move |setting| setting.instances == instances)
@@ -162,7 +166,7 @@ impl Mocks {
     }
 
     /// The log is told this failure once.
-    fn logs(&mut self, expected: Failure) {
+    pub(super) fn logs(&mut self, expected: Failure) {
         self.log
             .expect_failure()
             .withf(move |failure| *failure == expected)
@@ -172,7 +176,7 @@ impl Mocks {
 }
 
 /// A desk whose first look has ended with every listed instance there and no core found.
-fn settled(mocks: Mocks, read: SettingRead) -> Desk {
+pub(super) fn settled(mocks: Mocks, read: SettingRead) -> Desk {
     let desk = mocks.reading(read).open();
     desk.update(|session| {
         session.first_look_ended = true;
@@ -183,14 +187,14 @@ fn settled(mocks: Mocks, read: SettingRead) -> Desk {
     desk
 }
 
-fn loaded(folders: &[&str]) -> SettingRead {
+pub(super) fn loaded(folders: &[&str]) -> SettingRead {
     SettingRead::Loaded(Setting {
         instances: folders.iter().map(|folder| entry(folder, None)).collect(),
         last_open: None,
     })
 }
 
-fn entry(folder: &str, core: Option<&str>) -> InstanceEntry {
+pub(super) fn entry(folder: &str, core: Option<&str>) -> InstanceEntry {
     InstanceEntry {
         folder: PathBuf::from(folder),
         chosen_core: core.map(PathBuf::from),
@@ -664,7 +668,7 @@ fn core_title(instance: &str) -> String {
     words::with_instance(words::CHOOSER_CORE_TITLE, instance)
 }
 
-fn save_failure() -> SaveFailure {
+pub(super) fn save_failure() -> SaveFailure {
     SaveFailure {
         path: PathBuf::from("/support/settings.json"),
         failure: std::io::ErrorKind::StorageFull,

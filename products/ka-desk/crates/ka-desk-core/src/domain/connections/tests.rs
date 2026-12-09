@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use super::{Connection, Connections};
-use crate::domain::{Failure, Generation, LossCause, Offered, Offers};
+use crate::domain::{Failure, Generation, LossCause, Offered, Offers, Reading};
 
 fn core() -> PathBuf {
     PathBuf::from("/work/kensai/core")
@@ -127,4 +127,37 @@ fn a_core_with_no_attempt_yet_offers_no_reading() {
     assert!(!connections.is_connected(other));
     assert!(!connections.offers_read_journey(other));
     assert_eq!(connections.generation(other), None);
+}
+
+#[test]
+fn a_reading_lost_while_connected_returns_one_lost_failure_with_its_context() {
+    let mut connections = Connections::default();
+    connections.record(&core(), &connected(1, true));
+    let instance = Path::new("/work/inst");
+    let failure = connections.lose(
+        &core(),
+        instance,
+        "tracker18",
+        Reading::Journey,
+        LossCause::NoAnswer,
+    );
+    assert_eq!(
+        failure,
+        Some(Failure::JourneyServerLost {
+            core: core(),
+            instance: Some(PathBuf::from("/work/inst")),
+            project: Some("tracker18".into()),
+            reading: Some(Reading::Journey),
+            cause: LossCause::NoAnswer,
+        })
+    );
+    assert_eq!(connections.state(&core()), Connection::Unreachable);
+    let again = connections.lose(
+        &core(),
+        instance,
+        "tracker18",
+        Reading::Journey,
+        LossCause::NoAnswer,
+    );
+    assert_eq!(again, None, "one line for a run of losses");
 }
