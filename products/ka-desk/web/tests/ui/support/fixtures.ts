@@ -67,3 +67,32 @@ export function viewOf(body: Body, extra: Partial<View> = {}): View {
     ...extra,
   };
 }
+
+export const MISSING_TOOLS = {
+  screen: "missing_tools",
+  message: "KensaiApp needs tools this Mac does not have.",
+  tools: [
+    { name: "Claude Code", how_to_get: "To get Claude Code, start at the repository." },
+    { name: "uv", how_to_get: "To get uv, start at the repository." },
+  ],
+  check_again: "Check again",
+} as const satisfies Body;
+
+export const CHECKING = {
+  screen: "checking_tools",
+  message: "Checking for tools",
+} as const satisfies Body;
+
+export const LOOKING = {
+  screen: "looking_for_core",
+  instance_name: "alpha",
+  message: "Looking for this instance's KensaiApp",
+} as const satisfies Body;
+
+export const CORE_CHOOSING = {
+  screen: "core_choosing",
+  instance: { id: "/work/alpha", name: "alpha" },
+  message: "ka-desk cannot find KensaiApp for alpha.",
+  choose: "Choose KensaiApp's folder…",
+  removal: REMOVAL,
+} as const satisfies Body;
