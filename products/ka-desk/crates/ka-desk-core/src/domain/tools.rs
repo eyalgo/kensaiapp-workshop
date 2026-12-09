@@ -20,6 +20,12 @@ impl Tool {
     pub const ALL: [Tool; 3] = [Tool::Claude, Tool::Git, Tool::Uv];
 
     /// The program's name as the finder is asked for it.
+    ///
+    /// ```
+    /// use ka_desk_core::Tool;
+    /// let names: Vec<_> = Tool::ALL.into_iter().map(Tool::program).collect();
+    /// assert_eq!(names, ["claude", "git", "uv"]);
+    /// ```
     pub fn program(self) -> &'static str {
         match self {
             Tool::Claude => "claude",

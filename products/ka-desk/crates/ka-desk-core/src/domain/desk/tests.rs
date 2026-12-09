@@ -473,6 +473,55 @@ fn check_again_shows_the_checking_line_while_it_looks_then_follows_cp_2() {
     assert!(matches!(after.body, Body::FirstUse { .. }));
 }
 
+// CP-11: "each time ka-desk's window comes to the front, ka-desk looks for each tool again… While
+// it looks, the screen says it is checking", and change_text.md gives the line for both triggers.
+#[test]
+fn coming_to_the_front_shows_the_checking_line_while_it_looks_then_follows_cp_2() {
+    let (entered_tx, entered_rx) = mpsc::channel();
+    let (release_tx, release_rx) = mpsc::channel::<()>();
+    let looks = AtomicUsize::new(0);
+    let mut mocks = Mocks::new().reading(SettingRead::Absent);
+    mocks.login_taking(&["/bin"]);
+    mocks.logs(Failure::ToolMissing { tool: "uv".into() });
+    mocks
+        .finder
+        .expect_executables_named()
+        .returning(move |_, program| {
+            if program != "uv" {
+                return vec![PathBuf::from(format!("/bin/{program}"))];
+            }
+            match looks.fetch_add(1, Ordering::SeqCst) {
+                0 => Vec::new(),
+                _ => {
+                    entered_tx.send(()).ok();
+                    release_rx.recv().ok();
+                    vec![PathBuf::from("/bin/uv")]
+                }
+            }
+        });
+    let desk = mocks.open();
+    desk.first_look();
+    let before = desk.wait_for_view(None).revision;
+    std::thread::scope(|scope| {
+        // Owned here, so a failed assertion drops it and the waiting look ends with the scope.
+        let release_tx = release_tx;
+        let front = scope.spawn(|| desk.window_came_to_front());
+        entered_rx.recv().expect("the second look began");
+        // The checking line is published before the look starts, so it is the view now.
+        let during = desk.wait_for_view(None);
+        assert_eq!(during.revision, before + 1);
+        let Body::MissingTools { looking, .. } = during.body else {
+            panic!("the screen stays while it looks");
+        };
+        assert_eq!(looking.as_deref(), Some(words::CHECKING_AGAIN));
+        release_tx.send(()).expect("the look is waiting");
+        front.join().expect("the look ended");
+    });
+    let after = desk.wait_for_view(None);
+    assert_eq!(after.revision, before + 2);
+    assert!(matches!(after.body, Body::FirstUse { .. }));
+}
+
 #[test]
 fn coming_to_the_front_looks_again_only_while_a_tool_is_missing() {
     let mut nothing_missing = Mocks::new().reading(SettingRead::Absent);

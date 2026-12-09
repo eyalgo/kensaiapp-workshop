@@ -9,11 +9,27 @@ pub const INSTANCE_NAME: &str = "{instance name}";
 pub const TOOL_NAME: &str = "{tool name}";
 
 /// Fills a string's `{instance name}` placeholder.
+///
+/// ```
+/// use ka_desk_core::words::{REMOVED_ANNOUNCEMENT, with_instance};
+/// assert_eq!(
+///     with_instance(REMOVED_ANNOUNCEMENT, "alpha"),
+///     "You removed \"alpha\" from the list."
+/// );
+/// ```
 pub fn with_instance(template: &str, name: &str) -> String {
     template.replace(INSTANCE_NAME, name)
 }
 
 /// Fills a string's `{tool name}` placeholder.
+///
+/// ```
+/// use ka_desk_core::words::{HOW_TO_GET_TOOL, with_tool};
+/// assert_eq!(
+///     with_tool(HOW_TO_GET_TOOL, "uv"),
+///     "To get uv, start at KensaiApp's repository."
+/// );
+/// ```
 pub fn with_tool(template: &str, name: &str) -> String {
     template.replace(TOOL_NAME, name)
 }

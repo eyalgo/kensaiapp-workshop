@@ -119,6 +119,15 @@ impl Session {
     }
 
     /// Whether this folder is a listed instance.
+    ///
+    /// ```
+    /// use std::path::{Path, PathBuf};
+    /// use ka_desk_core::{SaveMode, Session, Setting};
+    /// let mut session = Session::new(Setting::default(), SaveMode::Normal, None);
+    /// session.add_instance(PathBuf::from("/work/alpha"));
+    /// assert!(session.is_listed(Path::new("/work/alpha")));
+    /// assert!(!session.is_listed(Path::new("/work/beta")));
+    /// ```
     pub fn is_listed(&self, folder: &Path) -> bool {
         self.instances
             .iter()
@@ -126,6 +135,15 @@ impl Session {
     }
 
     /// Appends an instance with no kept core. A folder already listed is left as it was.
+    ///
+    /// ```
+    /// use std::path::PathBuf;
+    /// use ka_desk_core::{SaveMode, Session, Setting};
+    /// let mut session = Session::new(Setting::default(), SaveMode::Normal, None);
+    /// assert!(session.add_instance(PathBuf::from("/work/alpha")));
+    /// assert!(!session.add_instance(PathBuf::from("/work/alpha")));
+    /// assert_eq!(session.instances().len(), 1);
+    /// ```
     pub fn add_instance(&mut self, folder: PathBuf) -> bool {
         if self
             .instances
@@ -142,6 +160,15 @@ impl Session {
     }
 
     /// Drops an instance with its kept core. False when it was not listed.
+    ///
+    /// ```
+    /// use std::path::{Path, PathBuf};
+    /// use ka_desk_core::{SaveMode, Session, Setting};
+    /// let mut session = Session::new(Setting::default(), SaveMode::Normal, None);
+    /// session.add_instance(PathBuf::from("/work/alpha"));
+    /// assert!(session.remove_instance(Path::new("/work/alpha")));
+    /// assert!(!session.remove_instance(Path::new("/work/alpha")));
+    /// ```
     pub fn remove_instance(&mut self, folder: &Path) -> bool {
         let before = self.instances.len();
         self.instances

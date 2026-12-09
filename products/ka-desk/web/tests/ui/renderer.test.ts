@@ -6,10 +6,12 @@ import {
   FIRST_USE,
   MISSING_TOOLS,
   REMOVAL,
+  fakeBridge,
   rowOf,
   viewOf,
 } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
+import { createRenderer } from "../../src/view/renderer";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -118,6 +120,20 @@ describe("focus", () => {
 
   it("removing_the_first_row_focuses_the_next_one", async () => {
     const { root, renderer } = mountRenderer();
+    renderer.draw(listView([rowOf("alpha"), rowOf("beta")]));
+    await removeRow(root, "alpha");
+
+    renderer.draw(listView([rowOf("beta")], { revision: 2 }));
+
+    const [beta] = root.querySelectorAll<HTMLElement>(".instance-row");
+    expect(document.activeElement).toBe(beta && buttonLabelled(beta, "Copy path"));
+  });
+
+  // CP-27 holds on the real page, where main.ts draws on the document body itself: hiding the
+  // confirmation drops focus to the body, and the body is inside that root.
+  it("removing_the_first_row_focuses_the_next_one_when_the_renderer_draws_on_the_body", async () => {
+    const root = document.body;
+    const renderer = createRenderer(root, fakeBridge());
     renderer.draw(listView([rowOf("alpha"), rowOf("beta")]));
     await removeRow(root, "alpha");
 
