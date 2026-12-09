@@ -16,6 +16,7 @@ mod warning;
 pub mod words;
 
 pub use command::{Command, CopyTarget, Outcome, Reply, Revision, ViewAsk};
+pub use connections::{Connection, Connections};
 pub use core_order::{CoreDecision, FoundBy, decide_core};
 pub use desk::{Desk, DeskPorts};
 pub use failure::Failure;

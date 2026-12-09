@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
+use super::connections::Connections;
 use super::project::OpenProject;
 use super::setting::{InstanceEntry, LastOpen, Setting};
 use super::tools::Tool;
@@ -82,6 +83,8 @@ pub struct Session {
     pub chooser_open: bool,
     /// The project that is open, with what its readings last gave (CP-59).
     pub project: Option<OpenProject>,
+    /// Each core's journey server, as the last tick found it (CP-63, CP-73).
+    pub connections: Connections,
 }
 
 impl Session {
@@ -100,6 +103,7 @@ impl Session {
             checking_core: None,
             chooser_open: false,
             project: None,
+            connections: Connections::default(),
         }
     }
 
