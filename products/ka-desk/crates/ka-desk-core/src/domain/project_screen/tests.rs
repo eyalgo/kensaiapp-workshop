@@ -1278,11 +1278,92 @@ fn the_same_unanswered_return_keeps_the_withdrawn_words() {
     project.journey_offered = true;
     project.journey_returning = true;
     let screen = project_screen(&project, everything_offered());
-    for key in [PartKey::Stands, PartKey::Walked] {
+    for (key, template) in [
+        (PartKey::Stands, words::STANDS_WITHDRAWN),
+        (PartKey::Walked, words::WALKED_WITHDRAWN),
+    ] {
         let lines = part_lines(&screen, key);
         let changed = lines.iter().find(|line| line.key == "changed").unwrap();
-        assert!(changed.text.starts_with("No longer given"));
+        assert_eq!(
+            changed.text,
+            words::fill(template, &[(words::AGE, words::AGE_JUST_NOW)])
+        );
     }
+}
+
+/// The text of the `changed` line in the part `key`, when it is drawn.
+fn change_text(screen: &ProjectScreen, key: PartKey) -> Option<String> {
+    part_lines(screen, key)
+        .into_iter()
+        .find(|line| line.key == "changed")
+        .map(|line| line.text)
+}
+
+// CP-110, CP-112 and CP-439, Examples 1 to 3, 9 and 10, driven through the open project's own
+// state changes rather than set by hand: withdrawn at 100 s, offered again three minutes later,
+// and answered one second after that with two open stations and 80 trail entries.
+#[test]
+fn a_withdrawal_then_a_return_answered_with_two_open_stations_draws_both_parts_from_that_answer() {
+    let mut project = stands_and_walked_project();
+    project.see_offers(false, &at(100, "14:05"));
+    let withdrawn = project_screen(&project, without_journey());
+    assert_eq!(
+        keys_of(&part_lines(&withdrawn, PartKey::Stands)),
+        ["journey-unavailable", "changed", "finish"]
+    );
+    assert_eq!(
+        keys_of(&part_lines(&withdrawn, PartKey::Walked)),
+        ["count-unavailable", "changed", "seeds", "changes"]
+    );
+
+    project.see_offers(true, &at(280, "14:08"));
+    let offered_again = project_screen(&project, everything_offered());
+    assert_eq!(
+        keys_of(&part_lines(&offered_again, PartKey::Stands)),
+        ["journey-unavailable", "changed", "finish"],
+        "nothing held from before the withdrawal is drawn until the answer lands"
+    );
+    assert_eq!(
+        change_text(&offered_again, PartKey::Stands),
+        Some(withdrawn_words(&age_in_minutes("3")))
+    );
+
+    let answer = crate::domain::Answer::Read {
+        generation: crate::domain::Generation(1),
+        value: Journey {
+            seed: picked(Some(SEED), vec![seed_station("Look", false, "/p/look.md")]),
+            trail_entries: 80,
+            open_stations: vec![
+                station("Look", "/p/look.md", None),
+                station("Read", "/p/read.md", None),
+            ],
+        },
+    };
+    let arrival = crate::domain::Arrival {
+        open_serial: project.open_serial,
+        core_generation: crate::domain::Generation(1),
+    };
+    project.apply_journey(&answer, arrival, &at(281, "14:08"));
+    let back = project_screen(&project, everything_offered());
+    let stands = part_lines(&back, PartKey::Stands);
+    assert_eq!(
+        keys_of(&stands),
+        ["open-0", "open-1", "seed", "changed", "finish"]
+    );
+    assert_eq!(stands[0].path.as_deref(), Some("/p/look.md"));
+    assert_eq!(stands[1].path.as_deref(), Some("/p/read.md"));
+    assert!(stands.iter().all(|line| line.old.is_none()));
+    assert_eq!(
+        stands[3].text,
+        words::fill(words::STANDS_BACK, &[(words::AGE, words::AGE_JUST_NOW)])
+    );
+    let walked = part_lines(&back, PartKey::Walked);
+    assert_eq!(keys_of(&walked), ["count", "changed", "seeds", "changes"]);
+    assert_eq!(walked[0].text, "80 stations");
+    assert_eq!(
+        walked[1].text,
+        words::fill(words::WALKED_BACK, &[(words::AGE, words::AGE_JUST_NOW)])
+    );
 }
 
 #[test]
