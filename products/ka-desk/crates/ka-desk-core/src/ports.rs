@@ -11,6 +11,9 @@ pub use environment::{
 };
 #[cfg(any(test, feature = "testing"))]
 pub use environment::{MockInstanceCores, MockLoginEnvironment, MockToolFinder};
+pub use journey::JourneyServer;
+#[cfg(any(test, feature = "testing"))]
+pub use journey::MockJourneyServer;
 pub use native::{
     Clipboard, FolderChooser, KENSAIAPP_ADDRESS, KensaiAppHelp, Log, NativeFailure, WindowTitle,
 };
