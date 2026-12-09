@@ -56,6 +56,10 @@ pub const SEED_FILE_NAME: &str = "{seed file name}";
 pub const TICKED_COUNT: &str = "{ticked count}";
 pub const STATION_COUNT: &str = "{station count}";
 
+/// The placeholders of a change line's relative age: the age's words, and the whole number in them.
+pub const AGE: &str = "{age}";
+pub const AGE_COUNT: &str = "{age count}";
+
 /// The placeholder for a refusal's reason, as the server gave it.
 pub const REASON: &str = "{reason}";
 
@@ -239,6 +243,10 @@ pub const SEED_COUNT_ONE: &str = "{ticked count} of 1 station ticked";
 pub const SEED_NO_STATIONS: &str = "This seed lists no stations.";
 pub const NO_SEED_PICKED: &str = "No seed is picked.";
 pub const FINISH_LINE_CANNOT_BE_SHOWN: &str = "The finish line can't be shown yet.";
+pub const STANDS_CANNOT_BE_SHOWN: &str =
+    "Which stations are open and which seed is picked can't be shown yet.";
+pub const STANDS_WITHDRAWN: &str = "No longer given by KensaiApp's journey server · {age}";
+pub const STANDS_BACK: &str = "Open stations and picked seed shown again · {age}";
 
 // Seeds not yet picked.
 pub const NEXT_CANNOT_BE_SHOWN: &str = "The seeds not yet picked can't be shown yet.";
@@ -248,6 +256,16 @@ pub const WALKED_STATIONS: &str = "{trail count} stations";
 pub const WALKED_ONE_STATION: &str = "1 station";
 pub const WALKED_SEEDS_CANNOT_BE_SHOWN: &str = "Seeds walked so far can't be shown yet.";
 pub const WALKED_CHANGES_CANNOT_BE_SHOWN: &str = "Changes walked so far can't be shown yet.";
+pub const WALKED_COUNT_CANNOT_BE_SHOWN: &str = "Stations walked so far can't be shown yet.";
+pub const WALKED_WITHDRAWN: &str = "No longer given by KensaiApp's journey server · {age}";
+pub const WALKED_BACK: &str = "Stations walked so far shown again · {age}";
+
+// How long ago a part changed: each is the whole of `{age}`, chosen by the time that has passed.
+pub const AGE_JUST_NOW: &str = "just now";
+pub const AGE_MINUTES: &str = "{age count} min ago";
+pub const AGE_HOURS: &str = "{age count} hr ago";
+pub const AGE_ONE_DAY: &str = "1 day ago";
+pub const AGE_DAYS: &str = "{age count} days ago";
 
 // The header's state and its old mark.
 pub const STATE_WALK_RUNNING: &str = "Walk running";
