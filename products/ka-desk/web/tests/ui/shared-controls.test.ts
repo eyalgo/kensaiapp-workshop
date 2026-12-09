@@ -1,29 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createAnnouncer } from "../../src/view/announcer";
 import {
   createAddress,
   createListStatus,
   createNotice,
   createPathLine,
 } from "../../src/view/shared-controls";
-import { ADDRESS, CONTROLS, FIRST_USE, fakeBridge, viewOf } from "./support/fixtures";
-
-function mount() {
-  const bridge = fakeBridge();
-  const announcer = createAnnouncer(document);
-  const surface = { bridge, announcer };
-  document.body.replaceChildren(announcer.element);
-  return { bridge, announcer, surface };
-}
-
-function press(element: Element | null): HTMLButtonElement {
-  if (!(element instanceof HTMLButtonElement)) throw new Error("no button there");
-  element.focus();
-  element.click();
-  return element;
-}
-
-const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+import { mount, press, settle } from "./support/dom";
+import { ADDRESS, CONTROLS, FIRST_USE, viewOf } from "./support/fixtures";
 
 afterEach(() => document.body.replaceChildren());
 
