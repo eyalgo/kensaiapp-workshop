@@ -52,7 +52,11 @@ afterEach(() => {
 
 describe("the view feed", () => {
   it("delivers views in revision order", async () => {
-    const { bridge } = scriptedBridge([{ view: viewAt(1) }, { view: viewAt(2) }, { view: viewAt(3) }]);
+    const { bridge } = scriptedBridge([
+      { view: viewAt(1) },
+      { view: viewAt(2) },
+      { view: viewAt(3) },
+    ]);
     const delivered: number[] = [];
 
     feed = startViewFeed(bridge, (view) => delivered.push(view.revision), vi.fn());
