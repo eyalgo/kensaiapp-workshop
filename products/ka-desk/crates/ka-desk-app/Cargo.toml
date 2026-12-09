@@ -10,6 +10,7 @@ ka-desk-core = { path = "../ka-desk-core" }
 anyhow = "1.0.104"
 serde_json = "1.0.157"
 nix = { version = "0.32.0", features = ["user", "signal"] }
+oslog = "0.2.0"
 
 [features]
 default = []
