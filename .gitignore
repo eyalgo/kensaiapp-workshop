@@ -118,3 +118,6 @@ system/logs/
 # and an untracked folder here refuses shukuba-open (its scripts/open.py clean-tree check)
 .codex/
 .agents/
+
+# A product's bundled code-quality program is source, not byte-compiled Python.
+!products/*/tools/*.pyz
