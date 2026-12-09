@@ -1,4 +1,4 @@
-import type { Row } from "../bridge";
+import type { ProjectField, Row } from "../bridge";
 import { arrange, createStatusMessage, makeElement } from "./element";
 import { reportFailure, type Surface } from "./shared-controls";
 
@@ -10,18 +10,28 @@ export type FieldControl = {
   update: (row: Row) => void;
 };
 
+/** The elements of one field, made once and kept for as long as its row lives. */
+type Parts = {
+  element: HTMLElement;
+  openNow: HTMLElement;
+  labelText: HTMLElement;
+  input: HTMLInputElement;
+  open: HTMLButtonElement;
+  withdrawnHolder: HTMLElement;
+  status: HTMLElement;
+};
+
 /** The control is offered when the core offers it and the text holds a character other than a space. */
 function holdsAName(text: string): boolean {
   return /[^ ]/.test(text);
 }
 
 /**
- * Draws the open-now line, the labelled text field with its control, the withdrawn line, and the
- * being-read, refusal and unusable lines in a live region. The page keeps what the owner types and
- * never fills the field from a view; it decides only whether the control is there to use.
+ * The elements in their order: the open-now line (put in when the row has one), the label with
+ * its text and the control, the withdrawn line as plain text, and the live region that holds the
+ * being-read, refusal and unusable lines, which are announced.
  */
-export function createProjectField(surface: Surface, instance: string): FieldControl {
-  const doc = surface.announcer.element.ownerDocument;
+function buildParts(doc: Document): Parts {
   const element = makeElement(doc, "div", "project-field");
   const openNow = makeElement(doc, "p", "open-now");
   openNow.tabIndex = -1;
@@ -37,14 +47,56 @@ export function createProjectField(surface: Surface, instance: string): FieldCon
   const open = makeElement(doc, "button", "field-open");
   open.type = "button";
   entry.append(label, open);
+  const withdrawnHolder = makeElement(doc, "div", "field-withdrawn-holder");
   const status = makeElement(doc, "div", "field-status");
   status.setAttribute("role", "status");
+  element.append(entry, withdrawnHolder, status);
+  return { element, openNow, labelText, input, open, withdrawnHolder, status };
+}
+
+/** The words of the label and the control, and the screen-reader names the core gives them. */
+function showWords(parts: Parts, field: ProjectField): void {
+  parts.labelText.textContent = field.label;
+  parts.open.textContent = field.open;
+  for (const [element, name] of [
+    [parts.input, field.label_name],
+    [parts.open, field.open_name],
+  ] as const) {
+    if (name === undefined) element.removeAttribute("aria-label");
+    else element.setAttribute("aria-label", name);
+  }
+}
+
+/** The lines under the field: each keeps its node while its words stay, so each is said once. */
+function createLines(doc: Document, parts: Parts): (field: ProjectField) => void {
   const withdrawn = createStatusMessage(doc, "field-withdrawn");
   const reading = createStatusMessage(doc, "field-reading");
   const refusal = createStatusMessage(doc, "field-refusal");
   const unusable = createStatusMessage(doc, "field-unusable");
+  return (field) => {
+    withdrawn(parts.withdrawnHolder, field.withdrawn);
+    reading(parts.status, field.reading);
+    refusal(parts.status, field.refusal);
+    unusable(parts.status, field.unusable);
+    const inOrder = [".field-reading", ".field-refusal", ".field-unusable"].flatMap((selector) => {
+      const found = parts.status.querySelector<HTMLElement>(`:scope > ${selector}`);
+      return found === null ? [] : [found];
+    });
+    arrange(parts.status, inOrder);
+  };
+}
+
+/**
+ * Draws the open-now line, the labelled text field with its control, the withdrawn line, and the
+ * being-read, refusal and unusable lines in a live region. The page keeps what the owner types and
+ * never fills the field from a view; it decides only whether the control is there to use.
+ */
+export function createProjectField(surface: Surface, instance: string): FieldControl {
+  const parts = buildParts(surface.announcer.element.ownerDocument);
+  const { element, input, open } = parts;
+  const showLines = createLines(surface.announcer.element.ownerDocument, parts);
   let offered = false;
-  let shownOpenNow = false;
+  let drawn = false;
   let answered = "";
 
   const canOpen = (): boolean => offered && holdsAName(input.value);
@@ -65,52 +117,25 @@ export function createProjectField(surface: Surface, instance: string): FieldCon
   });
   open.addEventListener("click", openIt);
 
-  // The withdrawn line is plain text; the other three are announced, so they live in the region.
-  const withdrawnHolder = makeElement(doc, "div", "field-withdrawn-holder");
-  element.append(entry, withdrawnHolder, status);
-
   const update = (row: Row): void => {
     const field = row.field;
     if (field === undefined) return;
-    labelText.textContent = field.label;
-    open.textContent = field.open;
-    if (field.label_name !== undefined) input.setAttribute("aria-label", field.label_name);
-    if (field.label_name === undefined) input.removeAttribute("aria-label");
-    if (field.open_name === undefined) open.removeAttribute("aria-label");
-    else open.setAttribute("aria-label", field.open_name);
+    showWords(parts, field);
     offered = field.offered;
     showControl();
-    if (row.open_now === undefined) {
-      openNow.remove();
-      shownOpenNow = false;
-    } else {
-      openNow.textContent = row.open_now.text;
-      if (!shownOpenNow) element.prepend(openNow);
-      shownOpenNow = true;
+    if (row.open_now === undefined) parts.openNow.remove();
+    else {
+      parts.openNow.textContent = row.open_now.text;
+      if (parts.openNow.parentElement === null) element.prepend(parts.openNow);
     }
-    withdrawn(withdrawnHolder, field.withdrawn);
-    reading(status, field.reading);
-    refusal(status, field.refusal);
-    unusable(status, field.unusable);
-    arrange(
-      status,
-      [".field-reading", ".field-refusal", ".field-unusable"].flatMap((selector) => {
-        const found = status.querySelector<HTMLElement>(`:scope > ${selector}`);
-        return found === null ? [] : [found];
-      }),
-    );
+    showLines(field);
+    // A refusal or an unusable line that is new takes focus into this row's field, but not on the
+    // first draw, when the list opening already decides where focus goes.
     const said = `${field.refusal ?? ""}\n${field.unusable ?? ""}`;
     const fresh = said !== answered && said !== "\n";
     answered = said;
-    if (fresh && created) input.focus();
+    if (fresh && drawn) input.focus();
+    drawn = true;
   };
-  let created = false;
-  return {
-    element,
-    input,
-    update(row) {
-      update(row);
-      created = true;
-    },
-  };
+  return { element, input, update };
 }

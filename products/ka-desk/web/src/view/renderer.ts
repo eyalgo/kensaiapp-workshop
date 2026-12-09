@@ -65,6 +65,12 @@ function noticeDrawer(surface: Surface, slot: HTMLElement): (view: View) => void
   };
 }
 
+/** The line above the body that says a save did not hold: in the slot when the view carries one. */
+function drawListStatus(surface: Surface, slot: HTMLElement, view: View): void {
+  const status = createListStatus(surface, view);
+  slot.replaceChildren(...(status === null ? [] : [status]));
+}
+
 /**
  * The page's renderer: it draws a view into `root` and changes only what the view changed. A body is
  * rebuilt only when its screen changes, so focus, an open confirmation and a "Copied" label survive a
@@ -88,7 +94,6 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
   const statusSlot = makeElement(doc, "div", "list-status-slot");
   const bodySlot = makeElement(doc, "main", "body-slot");
   root.append(header.element, layer.element, noticeSlot, statusSlot, bodySlot, announcer.element);
-
   let shown: Shown | null = null;
   const drawNotice = noticeDrawer(surface, noticeSlot);
 
@@ -115,8 +120,7 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
       doc.title = view.title;
       header.update(view);
       drawNotice(view);
-      const status = createListStatus(surface, view);
-      statusSlot.replaceChildren(...(status === null ? [] : [status]));
+      drawListStatus(surface, statusSlot, view);
       drawBody(view);
       layer.update(view);
     },

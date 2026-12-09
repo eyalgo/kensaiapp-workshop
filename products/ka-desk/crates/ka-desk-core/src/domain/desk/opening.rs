@@ -10,7 +10,7 @@ use super::Desk;
 use crate::domain::command::Outcome;
 use crate::domain::failure::Failure;
 use crate::domain::project::{Arrival, OpenProject};
-use crate::domain::readings::{Answer, Journey, Reading, ReadingAt};
+use crate::domain::readings::{Answer, Generation, Journey, LossCause, Reading, ReadingAt};
 use crate::domain::session::{Presence, Session};
 use crate::ports::Moment;
 
@@ -165,9 +165,7 @@ fn land(
         return Landed::Dropped;
     }
     let current = session.connections.generation(&at.core);
-    if let (Some(from), Some(current)) = (answer.generation(), current)
-        && from < current
-    {
+    if is_from_an_older_process(&answer, current) {
         session.end_opening(token);
         return Landed::Dropped;
     }
@@ -177,11 +175,7 @@ fn land(
                 open_serial: token,
                 core_generation: current.unwrap_or(generation),
             };
-            let mut project = OpenProject::new(token, at.instance.clone(), at.project.clone());
-            project.apply_journey(&answer, arrival, now);
-            session.end_opening(token);
-            session.project = Some(project);
-            session.set_last_open(&at.instance, &at.project);
+            open(session, at, &answer, arrival, now);
             Landed::Opened
         }
         Answer::Refused { text, .. } => {
@@ -202,20 +196,42 @@ fn land(
         }
         Answer::Lost { cause } => {
             session.end_opening(token);
-            let failure = session.connections.lose(
-                &at.core,
-                &at.instance,
-                &at.project,
-                Reading::Journey,
-                cause,
-            );
-            Landed::Retry(failure)
+            Landed::Retry(lose(session, at, cause))
         }
         Answer::NotOffered => {
             session.end_opening(token);
             Landed::Retry(None)
         }
     }
+}
+
+/// Whether the answer came from a server process older than the core's current one (CP-78).
+fn is_from_an_older_process(answer: &Answer<Journey>, current: Option<Generation>) -> bool {
+    matches!((answer.generation(), current), (Some(from), Some(current)) if from < current)
+}
+
+/// Opens the project the answer read: the opening ends, the project is held and the last-open
+/// selection names it (CP-69).
+fn open(
+    session: &mut Session,
+    at: &ReadingAt,
+    answer: &Answer<Journey>,
+    arrival: Arrival,
+    now: &Moment,
+) {
+    let token = arrival.open_serial;
+    let mut project = OpenProject::new(token, at.instance.clone(), at.project.clone());
+    project.apply_journey(answer, arrival, now);
+    session.end_opening(token);
+    session.project = Some(project);
+    session.set_last_open(&at.instance, &at.project);
+}
+
+/// Notes the loss of the core's server and returns the failure line it earns, when it earns one.
+fn lose(session: &mut Session, at: &ReadingAt, cause: LossCause) -> Option<Failure> {
+    session
+        .connections
+        .lose(&at.core, &at.instance, &at.project, Reading::Journey, cause)
 }
 
 #[cfg(test)]
