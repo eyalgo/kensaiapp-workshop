@@ -6,6 +6,7 @@ mod core_order;
 mod desk;
 mod failure;
 mod project;
+mod project_screen;
 mod readings;
 mod screen;
 mod session;
