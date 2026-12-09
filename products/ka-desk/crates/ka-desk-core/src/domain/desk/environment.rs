@@ -7,16 +7,27 @@ use std::sync::PoisonError;
 use super::Desk;
 use crate::domain::core_order::decide_core;
 use crate::domain::failure::Failure;
-use crate::domain::session::Presence;
+use crate::domain::session::{Presence, Session};
 use crate::domain::tools::{Tool, missing_tools};
 use crate::ports::{LoginPath, SearchPath};
 
-/// What the first look found about one listed instance.
-struct Looked {
+/// What a look found about one listed instance.
+pub(super) struct Looked {
     folder: PathBuf,
     presence: Presence,
     found_core: Option<PathBuf>,
     kept_unusable: bool,
+}
+
+impl Looked {
+    /// Records what was found on the instance, when it is still listed.
+    pub(super) fn apply(self, session: &mut Session) {
+        if let Some(listed) = session.find_mut(&self.folder) {
+            listed.presence = self.presence;
+            listed.found_core = self.found_core;
+            listed.kept_unusable = self.kept_unusable;
+        }
+    }
 }
 
 impl Desk {
@@ -33,11 +44,7 @@ impl Desk {
             .unwrap_or_else(PoisonError::into_inner) = path;
         self.update(|session| {
             for found in looked {
-                if let Some(listed) = session.find_mut(&found.folder) {
-                    listed.presence = found.presence;
-                    listed.found_core = found.found_core;
-                    listed.kept_unusable = found.kept_unusable;
-                }
+                found.apply(session);
             }
             session.missing_tools = missing;
             session.first_look_ended = true;
@@ -118,7 +125,7 @@ impl Desk {
             .collect()
     }
 
-    fn look_at(&self, folder: PathBuf, kept: Option<PathBuf>) -> Looked {
+    pub(super) fn look_at(&self, folder: PathBuf, kept: Option<PathBuf>) -> Looked {
         if !self.ports.cores.instance_present(&folder) {
             return Looked {
                 folder,

@@ -18,6 +18,7 @@ use crate::ports::{
 };
 
 mod environment;
+mod instances;
 
 /// The nine ports a desk works through.
 pub struct DeskPorts {
@@ -87,6 +88,11 @@ impl Desk {
     /// Rebuilds and publishes the view of the session as it stands.
     fn publish(&self) {
         self.update(|_| ());
+    }
+
+    /// Changes the session without publishing; a publish follows once the change is saved.
+    fn adjust<R>(&self, change: impl FnOnce(&mut Session) -> R) -> R {
+        change(&mut self.lock().session)
     }
 
     /// Changes the session and publishes the new view, in one hold of the lock. The window's

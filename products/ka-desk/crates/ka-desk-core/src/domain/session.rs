@@ -118,6 +118,13 @@ impl Session {
             .find(|listed| listed.entry.folder == folder)
     }
 
+    /// Whether this folder is a listed instance.
+    pub fn is_listed(&self, folder: &Path) -> bool {
+        self.instances
+            .iter()
+            .any(|listed| listed.entry.folder == folder)
+    }
+
     /// Appends an instance with no kept core. A folder already listed is left as it was.
     pub fn add_instance(&mut self, folder: PathBuf) -> bool {
         if self

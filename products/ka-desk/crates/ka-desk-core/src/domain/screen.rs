@@ -184,7 +184,7 @@ fn controls() -> Controls {
 }
 
 /// An instance's name: the last component of its folder, exactly as the folder is named.
-fn name_of(folder: &Path) -> String {
+pub(super) fn name_of(folder: &Path) -> String {
     folder.file_name().map_or_else(
         || path_text(folder),
         |name| name.to_string_lossy().into_owned(),
