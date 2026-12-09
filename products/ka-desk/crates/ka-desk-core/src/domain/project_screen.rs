@@ -42,10 +42,39 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
         parts: vec![
             waits_part(),
             running_part(project, offers),
-            stands_part(&project.journey),
+            stands_part(project, offers),
             next_part(),
             walked_part(project),
         ],
+    }
+}
+
+/// Where one reading stands.
+pub(super) enum Status<'a, T> {
+    Value(&'a T),
+    /// Offered, and no answer yet.
+    Unread,
+    /// Not offered, or its answer could not be used and nothing was held before it.
+    CannotBeShown,
+    Unreachable,
+}
+
+/// While the server is lost a held value stays (CP-91). While it is connected, a reading it does
+/// not offer shows nothing it held (CP-73).
+pub(super) fn status<T>(held: &Held<T>, offered: bool, lost: bool) -> Status<'_, T> {
+    if lost {
+        return held
+            .value
+            .as_ref()
+            .map_or(Status::Unreachable, Status::Value);
+    }
+    if !offered {
+        return Status::CannotBeShown;
+    }
+    match &held.value {
+        Some(value) => Status::Value(value),
+        None if held.unusable => Status::CannotBeShown,
+        None => Status::Unread,
     }
 }
 
