@@ -169,7 +169,10 @@ fn open_publishes_revision_one_with_the_checking_body() {
 #[test]
 fn the_window_title_is_set_when_it_changes_and_not_otherwise() {
     let mut mocks = Mocks::new();
-    mocks.settings.expect_read().return_once(|| SettingRead::Absent);
+    mocks
+        .settings
+        .expect_read()
+        .return_once(|| SettingRead::Absent);
     mocks
         .title
         .expect_set_title()

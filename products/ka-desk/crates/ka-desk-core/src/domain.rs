@@ -13,6 +13,7 @@ pub mod words;
 
 pub use command::{Command, CopyTarget, Outcome, Revision, ViewAsk};
 pub use core_order::{CoreDecision, FoundBy, decide_core};
+pub use desk::{Desk, DeskPorts};
 pub use failure::Failure;
 pub use screen::screen;
 pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};
