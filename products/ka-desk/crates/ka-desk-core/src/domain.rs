@@ -4,6 +4,7 @@ mod core_order;
 mod failure;
 mod setting;
 mod tools;
+pub mod words;
 
 pub use core_order::{CoreDecision, FoundBy, decide_core};
 pub use failure::Failure;
