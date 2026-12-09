@@ -434,6 +434,40 @@ fn a_reopening_for_an_unlisted_or_missing_instance_makes_no_reading() {
 }
 
 #[test]
+fn a_reopening_waits_while_tools_are_missing_and_reads_once_the_list_would_show() {
+    // CP-71: "once the body would be the project list by CP-59, ka-desk reads that project".
+    // While a tool is missing the body is the missing-tools screen (CP-59), so nothing is read.
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    mocks
+        .journey
+        .expect_offers()
+        .returning(|_, _| all_offered(1));
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(1)
+        .withf(|call| at(call, "/a", "tracker18"))
+        .returning(|_| read(1, journey()));
+    let desk = reopening(mocks, &["/a"], Some(last_open("/a", "tracker18")));
+    desk.update(|session| session.missing_tools = vec![crate::domain::Tool::Uv]);
+
+    desk.follow_once();
+    assert!(
+        project_of(&desk).is_none(),
+        "nothing is read behind the tools screen"
+    );
+    assert_eq!(desk.lock().session.pending_reopening(), None);
+
+    desk.update(|session| session.missing_tools.clear());
+    desk.follow_once();
+    assert_eq!(
+        project_of(&desk).map(|project| project.name),
+        Some("tracker18".to_string())
+    );
+}
+
+#[test]
 fn a_reopening_while_the_server_cannot_be_reached_retries_each_tick_then_opens() {
     let mut mocks = Mocks::new();
     counting_clock(&mut mocks);

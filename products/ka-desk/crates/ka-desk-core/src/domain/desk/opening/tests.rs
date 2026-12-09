@@ -1,15 +1,15 @@
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, OnceLock, mpsc};
+use std::sync::{Arc, OnceLock, Weak, mpsc};
 use std::time::Duration;
 
 use super::super::Desk;
 use super::super::tests::{Mocks, entry, loaded, save_failure, settled};
+use crate::domain::SaveMode;
 use crate::domain::{
     Answer, Body, Failure, Generation, Journey, LastOpen, LossCause, Offered, Offers, Outcome,
-    Presence, Reading, ReadingAt, SeedState, UnusableKind, WalkStates, words,
+    Presence, Reading, SeedState, UnusableKind, words,
 };
-use crate::domain::{ChangeStep, SaveMode};
-use crate::ports::{JourneyServer, Moment, SearchPath, SettingRead};
+use crate::ports::{Moment, SearchPath, SettingRead};
 
 const CORE: &str = "/core";
 
@@ -70,47 +70,30 @@ fn connect(desk: &Desk) {
     });
 }
 
-type ReadFn = Box<dyn Fn(&ReadingAt) -> Answer<Journey> + Send + Sync>;
+/// Where a test's reading expectation finds the desk it calls into while the read runs. The desk
+/// is held weakly, so dropping the test's desk drops the mock and checks its expectations.
+type DeskSlot = Arc<OnceLock<Weak<Desk>>>;
 
-/// A reading port a test writes by hand, for a read that calls the desk while it runs.
-struct Fake {
-    read: ReadFn,
+fn desk_slot() -> DeskSlot {
+    Arc::new(OnceLock::new())
 }
 
-impl JourneyServer for Fake {
-    fn offers(&self, _: &Path, _: &SearchPath) -> Offered {
-        unreachable!("an opening makes no offers call")
-    }
-    fn read_journey(&self, at: &ReadingAt) -> Answer<Journey> {
-        (self.read)(at)
-    }
-    fn read_change_step(&self, _: &ReadingAt) -> Answer<ChangeStep> {
-        unreachable!("an opening reads only the journey")
-    }
-    fn read_walk_states(&self, _: &ReadingAt) -> Answer<WalkStates> {
-        unreachable!("an opening reads only the journey")
-    }
+fn desk_in(slot: &DeskSlot) -> Arc<Desk> {
+    slot.get()
+        .and_then(Weak::upgrade)
+        .expect("the desk is set and alive")
 }
 
-/// A desk over a hand-written reading port, with the desk handed to it once it exists.
-fn ready_over(
-    mut mocks: Mocks,
-    folders: &[&str],
-    read: impl Fn(&Desk, &ReadingAt) -> Answer<Journey> + Send + Sync + 'static,
-) -> Arc<Desk> {
+/// A desk over the mocks' own reading port, whose expectations may call the desk through
+/// `slot` while a read runs (each expectation is its own, so a call into another one is served).
+fn ready_with_slot(mut mocks: Mocks, folders: &[&str], slot: &DeskSlot) -> Arc<Desk> {
     mocks.clock.expect_now().returning(moment);
-    let slot: Arc<OnceLock<Arc<Desk>>> = Arc::new(OnceLock::new());
-    let inner = Arc::clone(&slot);
-    let fake = Fake {
-        read: Box::new(move |at| read(inner.get().expect("the desk is set"), at)),
-    };
-    let mut ports = mocks
+    let ports = mocks
         .reading(SettingRead::Loaded(crate::domain::Setting {
             instances: folders.iter().map(|folder| entry(folder, None)).collect(),
             last_open: None,
         }))
         .ports();
-    ports.journey = Box::new(fake);
     let desk = Arc::new(Desk::open(ports, SearchPath::default()));
     desk.update(|session| {
         session.first_look_ended = true;
@@ -119,7 +102,7 @@ fn ready_over(
         }
     });
     connect(&desk);
-    slot.set(Arc::clone(&desk)).ok();
+    slot.set(Arc::downgrade(&desk)).ok();
     desk
 }
 
@@ -276,17 +259,28 @@ fn opening_alpha_then_beta_opens_only_beta_and_never_shows_alphas_answer_or_refu
         .times(1)
         .withf(|setting| setting.last_open == Some(last_open("/a", "beta")))
         .returning(|_| Ok(()));
-    let desk = ready_over(mocks, &["/a"], |desk, at| {
-        if at.project == "alpha" {
+    let slot = desk_slot();
+    let inner = Arc::clone(&slot);
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(1)
+        .withf(|at| at.project == "alpha")
+        .returning(move |_| {
+            let desk = desk_in(&inner);
             assert_eq!(desk.open_project(Path::new("/a"), "beta"), Outcome::Done);
             Answer::Refused {
                 generation: Generation(1),
                 text: "alpha was refused".into(),
             }
-        } else {
-            read_ok()
-        }
-    });
+        });
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(1)
+        .withf(|at| at.project == "beta")
+        .returning(|_| read_ok());
+    let desk = ready_with_slot(mocks, &["/a"], &slot);
     assert_eq!(desk.open_project(Path::new("/a"), "alpha"), Outcome::Done);
     let state = desk.lock();
     assert_eq!(
@@ -305,13 +299,21 @@ fn opening_alpha_then_beta_opens_only_beta_and_never_shows_alphas_answer_or_refu
 fn removing_the_instance_inside_the_read_opens_nothing_and_shows_no_refusal() {
     let mut mocks = Mocks::new();
     mocks.settings.expect_save().times(1).returning(|_| Ok(()));
-    let desk = ready_over(mocks, &["/a"], |desk, _| {
-        assert_eq!(desk.remove_instance(Path::new("/a")), Outcome::Done);
-        Answer::Refused {
-            generation: Generation(1),
-            text: "late".into(),
-        }
-    });
+    let slot = desk_slot();
+    let inner = Arc::clone(&slot);
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(1)
+        .returning(move |_| {
+            let desk = desk_in(&inner);
+            assert_eq!(desk.remove_instance(Path::new("/a")), Outcome::Done);
+            Answer::Refused {
+                generation: Generation(1),
+                text: "late".into(),
+            }
+        });
+    let desk = ready_with_slot(mocks, &["/a"], &slot);
     assert_eq!(
         desk.open_project(Path::new("/a"), "tracker18"),
         Outcome::Done
@@ -320,6 +322,48 @@ fn removing_the_instance_inside_the_read_opens_nothing_and_shows_no_refusal() {
     assert!(state.session.project.is_none());
     assert_eq!(state.session.refusal_of(Path::new("/a")), None);
     assert!(matches!(state.view.body, Body::FirstUse { .. }));
+}
+
+#[test]
+fn a_project_that_opens_clears_every_instances_refusal_as_the_list_closes() {
+    // CP-68: a refusal "shows until the next opening under that instance, or until the list
+    // closes", and CP-67: when a project opens, "the list closes".
+    let mut mocks = Mocks::new();
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(1)
+        .withf(|at| at.instance == Path::new("/b"))
+        .returning(|_| Answer::Refused {
+            generation: Generation(1),
+            text: "No journey folder for project 'nope'".into(),
+        });
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(1)
+        .withf(|at| at.instance == Path::new("/a"))
+        .returning(|_| read_ok());
+    mocks.log.expect_failure().times(1).return_const(());
+    mocks.settings.expect_save().times(1).returning(|_| Ok(()));
+    let desk = ready(mocks, &["/a", "/b"]);
+
+    desk.open_project(Path::new("/b"), "nope");
+    assert!(desk.lock().session.refusal_of(Path::new("/b")).is_some());
+    desk.open_project(Path::new("/a"), "tracker18");
+
+    let Body::ProjectView { list, .. } = desk.wait_for_view(None).body else {
+        panic!("the project opened");
+    };
+    let refusals: Vec<Option<String>> = list
+        .iter()
+        .map(|row| row.field.as_ref().and_then(|field| field.refusal.clone()))
+        .collect();
+    assert_eq!(
+        refusals,
+        [None, None],
+        "the list the layer reopens is clean"
+    );
 }
 
 #[test]

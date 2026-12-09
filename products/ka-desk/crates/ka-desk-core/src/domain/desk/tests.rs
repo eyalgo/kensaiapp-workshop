@@ -1,12 +1,12 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, PoisonError, mpsc};
+use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use super::{Desk, DeskPorts};
 use crate::domain::{
     Body, Command, CopyTarget, Failure, InstanceEntry, LastOpen, Notice, Outcome, Presence, Reply,
-    SaveMode, Setting, ViewAsk, Warning, words,
+    SaveMode, Setting, ViewAsk, words,
 };
 use crate::ports::{
     CoreCheck, CoreLine, Log, LoginFailure, LoginPath, MockClipboard, MockClock, MockFolderChooser,
@@ -421,34 +421,26 @@ fn the_first_look_ends_with_the_body_that_cp_2_gives() {
     assert_eq!(view.title, words::TITLE_CORE_CHOOSING);
 }
 
-/// A log the test shares with the desk: both hold the same one through an `Arc`.
-#[derive(Default)]
-struct SharedLog(Mutex<Vec<&'static str>>);
-
-impl Log for SharedLog {
-    fn failure(&self, failure: &Failure) {
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .push(failure.what());
-    }
-
-    fn warning(&self, _warning: &Warning) {}
-}
-
 #[test]
 fn a_desk_built_with_a_shared_log_writes_a_failure_through_it() {
-    let log = Arc::new(SharedLog::default());
     let mut mocks = Mocks::new().reading(SettingRead::Absent);
     mocks.login_taking(&["/bin"]);
     mocks.finder_missing("uv", usize::MAX);
+    let mut log = MockLog::new();
+    log.expect_failure()
+        .withf(|failure| failure.what() == "tool_missing")
+        .times(1)
+        .return_const(());
+    let shared: Arc<dyn Log> = Arc::new(log);
     let mut ports = mocks.ports();
-    ports.log = Arc::clone(&log) as Arc<dyn Log>;
+    ports.log = Arc::clone(&shared);
 
-    Desk::open(ports, SearchPath::default()).first_look();
+    let desk = Desk::open(ports, SearchPath::default());
+    desk.first_look();
+    drop(desk);
 
-    let written = log.0.lock().unwrap_or_else(PoisonError::into_inner).clone();
-    assert_eq!(written, ["tool_missing"]);
+    // The test now holds the one log the desk wrote through; dropping it checks the expectation.
+    assert_eq!(Arc::strong_count(&shared), 1);
 }
 
 #[test]

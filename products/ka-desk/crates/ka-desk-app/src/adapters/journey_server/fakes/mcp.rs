@@ -1,7 +1,7 @@
 //! A scripted MCP server: it answers the handshake, lists the tools it is given and answers each
 //! `tools/call` as it was told to, recording the calls it received.
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, PoisonError};
 
 use serde_json::{Value, json};
 
@@ -32,6 +32,12 @@ pub enum Reply {
 struct McpState {
     tools: Mutex<Vec<String>>,
     calls: Mutex<Vec<Value>>,
+    /// Signalled each time a call is recorded.
+    called: Condvar,
+    /// Whether the test released the replies a holding server keeps back.
+    released: Mutex<bool>,
+    /// Signalled when the test releases them.
+    on_release: Condvar,
 }
 
 /// The test's hold on a running scripted server.
@@ -48,6 +54,28 @@ impl McpHandle {
             .clone()
     }
 
+    /// Waits until the server has received a `tools/call`: the test waits on the call itself,
+    /// with no deadline of its own (`testing_doctrine.md`, layer 2).
+    pub fn wait_for_a_call(&self) {
+        let calls = self.0.calls.lock().unwrap_or_else(PoisonError::into_inner);
+        drop(
+            self.0
+                .called
+                .wait_while(calls, |calls| calls.is_empty())
+                .unwrap_or_else(PoisonError::into_inner),
+        );
+    }
+
+    /// Lets a server made with `holding_each_reply_until_released` give its replies.
+    pub fn release(&self) {
+        *self
+            .0
+            .released
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = true;
+        self.0.on_release.notify_all();
+    }
+
     /// The tools the next `tools/list` gives.
     pub fn set_tools(&self, tools: &[&str]) {
         *self.0.tools.lock().unwrap_or_else(PoisonError::into_inner) =
@@ -60,6 +88,7 @@ pub struct ScriptedMcp {
     state: Arc<McpState>,
     replies: Vec<(String, Reply)>,
     notifies: bool,
+    holds: bool,
 }
 
 impl ScriptedMcp {
@@ -69,6 +98,7 @@ impl ScriptedMcp {
             state: Arc::new(McpState::default()),
             replies: Vec::new(),
             notifies: false,
+            holds: false,
         };
         McpHandle(Arc::clone(&mcp.state)).set_tools(tools);
         mcp
@@ -84,6 +114,13 @@ impl ScriptedMcp {
     /// Writes a notification line, which has no `id`, before each reply to a call.
     pub fn with_a_notification_before_each_reply(mut self) -> Self {
         self.notifies = true;
+        self
+    }
+
+    /// Keeps back the reply to each call until the test calls `McpHandle::release`, so a test
+    /// can act while a call is in flight and end it on an event of its own.
+    pub fn holding_each_reply_until_released(mut self) -> Self {
+        self.holds = true;
         self
     }
 
@@ -130,6 +167,20 @@ impl ScriptedMcp {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .push(params.clone());
+        self.state.called.notify_all();
+        if self.holds {
+            let released = self
+                .state
+                .released
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            drop(
+                self.state
+                    .on_release
+                    .wait_while(released, |released| !*released)
+                    .unwrap_or_else(PoisonError::into_inner),
+            );
+        }
         let name = params["name"].as_str().unwrap_or_default();
         let reply = self
             .replies

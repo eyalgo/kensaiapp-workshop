@@ -105,12 +105,11 @@ fn the_state_cannot_be_shown_before_an_answer_while_not_offered_and_when_no_walk
     let before_an_answer = screen_of(&project());
     assert_eq!(before_an_answer.state, words::STATE_CANNOT_BE_SHOWN);
 
+    // CP-88: "That includes ... the time while the server does not offer it". A connected
+    // server that stops offering `read_walk_states` leaves nothing standing in for it (CP-73).
     let not_offered = project_screen(&running_walk(), Offers::default());
-    assert_eq!(
-        not_offered.state,
-        words::STATE_WALK_RUNNING,
-        "what was read stays, whatever is offered now"
-    );
+    assert_eq!(not_offered.state, words::STATE_CANNOT_BE_SHOWN);
+    assert_eq!(not_offered.old, None);
     let never = project_screen(&project(), Offers::default());
     assert_eq!(never.state, words::STATE_CANNOT_BE_SHOWN);
 
@@ -554,6 +553,89 @@ fn a_reading_not_offered_says_so_and_never_says_nothing_is_running() {
     assert_eq!(
         words_of(&lines),
         [words::CHANGE_CANNOT_BE_SHOWN, words::WALKS_CANNOT_BE_SHOWN]
+    );
+}
+
+#[test]
+fn a_lost_server_keeps_the_state_it_last_read_marked_old() {
+    // CP-89 and CP-91: while the server is lost nothing is offered, and the state keeps its
+    // words, marked old.
+    let mut lost = running_walk();
+    lost.walk_states.old = true;
+    lost.lost_since = Some(at(30, "14:09"));
+    let screen = project_screen(&lost, Offers::default());
+    assert_eq!(screen.state, words::STATE_WALK_RUNNING);
+    assert_eq!(screen.old.as_deref(), Some(words::OLD));
+}
+
+#[test]
+fn a_reading_no_longer_offered_shows_nothing_it_held_and_says_it_cannot_be_shown_yet() {
+    // CP-73: "A reading the server does not offer leaves each part that needs it saying it
+    // cannot be shown yet, and nothing stands in for it." The server is connected, not lost.
+    let running = change(
+        ChangeStatus::Running,
+        Some("2026-12-09_a"),
+        &[("plan", "r1")],
+    );
+    let project = answered(running, vec![walk(WalkKind::Walk, WalkCase::Running)]);
+    let journey_only = Offers {
+        journey: true,
+        change_step: false,
+        walk_states: false,
+    };
+    let screen = project_screen(&project, journey_only);
+    let lines = &screen.parts[1].lines;
+    assert_eq!(
+        words_of(lines),
+        [words::CHANGE_CANNOT_BE_SHOWN, words::WALKS_CANNOT_BE_SHOWN]
+    );
+    assert_eq!(screen.state, words::STATE_CANNOT_BE_SHOWN);
+}
+
+#[test]
+fn while_lost_every_line_drawn_from_a_held_reading_carries_its_old_mark() {
+    // CP-91: "Every part keeps its last reading, marked "old" in words with the time it was
+    // read." The lines that say what a reading found absent are drawn from that reading too.
+    let mut project = answered(nothing_in_flight(), vec![]);
+    project.change_step.read_at = Some(at(10, "14:05"));
+    project.walk_states.read_at = Some(at(12, "14:07"));
+    project.journey = held(journey_of(0), 11, "14:06");
+    for old in [
+        &mut project.journey.old,
+        &mut project.change_step.old,
+        &mut project.walk_states.old,
+    ] {
+        *old = true;
+    }
+    project.lost_since = Some(at(30, "14:09"));
+    let screen = project_screen(&project, Offers::default());
+    let mark = |clock: &str| {
+        Some(words::fill(
+            words::OLD_READ_AT,
+            &[(words::TIME_READ, clock)],
+        ))
+    };
+
+    let running = &screen.parts[1].lines;
+    assert_eq!(words_of(running), [words::NOTHING_RUNNING]);
+    assert_eq!(
+        running[0].old,
+        mark("14:05"),
+        "the older of the two readings it draws on"
+    );
+
+    let stands = &screen.parts[2].lines;
+    let marks: Vec<(&str, Option<String>)> = stands
+        .iter()
+        .map(|line| (line.text.as_str(), line.old.clone()))
+        .collect();
+    assert_eq!(
+        marks,
+        [
+            (words::NO_STATION_OPEN, mark("14:06")),
+            (words::NO_SEED_PICKED, mark("14:06")),
+            (words::FINISH_LINE_CANNOT_BE_SHOWN, None),
+        ]
     );
 }
 

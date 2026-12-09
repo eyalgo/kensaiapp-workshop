@@ -228,6 +228,25 @@ describe("a newer view", () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it("when_the_control_with_focus_is_withdrawn_focus_goes_to_the_field_and_never_to_the_page", () => {
+    // CP-79: "When a reading removes the control that has focus, focus goes to what takes its
+    // place, and nowhere else"; FDR R-124: focus never falls to the page itself.
+    const { panel, update } = listWith([rowOf("alpha", { field: fieldOf() })]);
+    const input = inputOf(panel.element);
+    type(input, "tracker18");
+    open(panel.element)?.focus();
+    expect(document.activeElement).toBe(open(panel.element));
+
+    update([
+      rowOf("alpha", {
+        field: fieldOf({ offered: false, withdrawn: "The server is not reachable" }),
+      }),
+    ]);
+
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("tracker18");
+  });
+
   it("the_text_typed_in_a_row_stays_with_that_row", () => {
     const { panel, update } = listWith([
       rowOf("alpha", { field: fieldOf() }),

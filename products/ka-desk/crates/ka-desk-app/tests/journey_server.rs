@@ -155,6 +155,70 @@ fn a_reading_with_a_value_of_the_wrong_type_is_unusable_of_that_kind() {
     }
 }
 
+/// `read_walk_states`' valid answer with its first walk's first step replaced.
+fn walk_states_with_step(step: Value) -> Value {
+    let mut answer = valid(WALK_STATES);
+    answer["walks"][0]["steps"] = json!([step]);
+    answer
+}
+
+#[test]
+fn a_walk_step_with_null_where_the_server_declares_a_string_is_unusable_wrong_type() {
+    // CP-77 checks the answer whole against the declared shape: a step's `step`, `run`, `row`
+    // and `document` are strings, and only `move` may be null.
+    for key in ["step", "run", "row", "document"] {
+        let broken = walk_states_with_step(json!({ key: null }));
+        let servers = servers_over(&launcher_of(answering(
+            WALK_STATES,
+            Reply::Structured(broken),
+        )));
+        assert_eq!(
+            connect_and_read(&servers, WALK_STATES),
+            Outcome::Unusable(Generation(1), UnusableKind::WrongType),
+            "{key}"
+        );
+    }
+    let moved = walk_states_with_step(json!({"row": "3", "move": null}));
+    let servers = servers_over(&launcher_of(answering(
+        WALK_STATES,
+        Reply::Structured(moved),
+    )));
+    assert_eq!(
+        connect_and_read(&servers, WALK_STATES),
+        Outcome::Read(Generation(1))
+    );
+}
+
+#[test]
+fn a_latest_report_of_a_kind_outside_its_closed_set_is_unusable_wrong_type() {
+    let report = |kind: &str| {
+        with(
+            valid(WALK_STATES),
+            "latest_report",
+            json!({"path": "/work/r.md", "kind": kind, "written_at": null, "readable": true}),
+        )
+    };
+    let servers = servers_over(&launcher_of(answering(
+        WALK_STATES,
+        Reply::Structured(report("a-guess")),
+    )));
+    assert_eq!(
+        connect_and_read(&servers, WALK_STATES),
+        Outcome::Unusable(Generation(1), UnusableKind::WrongType)
+    );
+    for kind in ["shukuba-refine", "nemawashi-refine"] {
+        let servers = servers_over(&launcher_of(answering(
+            WALK_STATES,
+            Reply::Structured(report(kind)),
+        )));
+        assert_eq!(
+            connect_and_read(&servers, WALK_STATES),
+            Outcome::Read(Generation(1)),
+            "{kind}"
+        );
+    }
+}
+
 #[test]
 fn a_line_that_is_not_json_is_unusable_not_json() {
     for tool in READINGS {
