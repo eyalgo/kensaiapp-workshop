@@ -9,8 +9,12 @@ workspace = true
 ka-desk-core = { path = "../ka-desk-core" }
 anyhow = "1.0.104"
 serde_json = "1.0.157"
+nix = { version = "0.32.0", features = ["user", "signal"] }
 
 [features]
 default = []
 # The test build: a loopback way in for the page and scripted native services. Never on by default.
 test-bridge = []
+
+[dev-dependencies]
+ka-desk-core = { path = "../ka-desk-core", features = ["testing"] }
