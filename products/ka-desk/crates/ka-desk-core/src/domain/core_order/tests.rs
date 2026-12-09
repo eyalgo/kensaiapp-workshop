@@ -13,7 +13,8 @@ fn cores(line: CoreLine, own: Option<&str>, checks: &[(&str, CoreCheck)]) -> Moc
     let table: Vec<(PathBuf, CoreCheck)> =
         checks.iter().map(|(p, c)| (PathBuf::from(p), *c)).collect();
     mock.expect_core_line().return_const(line);
-    mock.expect_own_core_folder().returning(move |_| own.clone());
+    mock.expect_own_core_folder()
+        .returning(move |_| own.clone());
     mock.expect_check_core().returning(move |folder| {
         table
             .iter()
@@ -28,11 +29,17 @@ fn names(path: &str) -> CoreLine {
 }
 
 fn found(path: &str, by: FoundBy) -> CoreDecision {
-    CoreDecision { found: Some((PathBuf::from(path), by)), kept_unusable: false }
+    CoreDecision {
+        found: Some((PathBuf::from(path), by)),
+        kept_unusable: false,
+    }
 }
 
 fn not_found(kept_unusable: bool) -> CoreDecision {
-    CoreDecision { found: None, kept_unusable }
+    CoreDecision {
+        found: None,
+        kept_unusable,
+    }
 }
 
 fn decide(mock: &MockInstanceCores, kept: Option<&str>) -> CoreDecision {
@@ -54,25 +61,49 @@ fn a_core_line_naming_a_gone_folder_is_not_found_and_never_falls_back_to_core_di
     mock.expect_core_line().return_const(names("/core/gone"));
     mock.expect_own_core_folder().never();
     mock.expect_check_core().returning(|folder| {
-        if folder == Path::new("/kept") { CoreCheck::Usable } else { CoreCheck::Gone }
+        if folder == Path::new("/kept") {
+            CoreCheck::Usable
+        } else {
+            CoreCheck::Gone
+        }
     });
-    assert_eq!(decide(&mock, Some("/kept")), found("/kept", FoundBy::KeptFolder));
+    assert_eq!(
+        decide(&mock, Some("/kept")),
+        found("/kept", FoundBy::KeptFolder)
+    );
 
-    let none_kept = cores(names("/core/gone"), Some("/work/inst/core"), &[("/work/inst/core", CoreCheck::Usable)]);
+    let none_kept = cores(
+        names("/core/gone"),
+        Some("/work/inst/core"),
+        &[("/work/inst/core", CoreCheck::Usable)],
+    );
     assert_eq!(decide(&none_kept, None), not_found(false));
 }
 
 #[test]
 fn an_empty_or_commented_line_gives_the_core_dir() {
-    let mock = cores(CoreLine::Absent, Some("/work/inst/core"), &[("/work/inst/core", CoreCheck::Usable)]);
-    assert_eq!(decide(&mock, None), found("/work/inst/core", FoundBy::CoreDir));
+    let mock = cores(
+        CoreLine::Absent,
+        Some("/work/inst/core"),
+        &[("/work/inst/core", CoreCheck::Usable)],
+    );
+    assert_eq!(
+        decide(&mock, None),
+        found("/work/inst/core", FoundBy::CoreDir)
+    );
 }
 
 #[test]
 fn a_core_dir_lacking_an_entry_gives_the_kept_folder_else_not_found() {
-    let checks = [("/work/inst/core", CoreCheck::LacksEntries), ("/kept", CoreCheck::Usable)];
+    let checks = [
+        ("/work/inst/core", CoreCheck::LacksEntries),
+        ("/kept", CoreCheck::Usable),
+    ];
     let mock = cores(CoreLine::Absent, Some("/work/inst/core"), &checks);
-    assert_eq!(decide(&mock, Some("/kept")), found("/kept", FoundBy::KeptFolder));
+    assert_eq!(
+        decide(&mock, Some("/kept")),
+        found("/kept", FoundBy::KeptFolder)
+    );
     assert_eq!(decide(&mock, None), not_found(false));
 }
 
@@ -88,7 +119,12 @@ fn a_found_core_is_used_while_a_kept_one_exists_and_the_kept_one_is_unchanged() 
 
 #[test]
 fn a_kept_folder_that_fails_gives_not_found_marked_unusable() {
-    for failure in [CoreCheck::Gone, CoreCheck::NotAFolder, CoreCheck::LacksEntries, CoreCheck::Relative] {
+    for failure in [
+        CoreCheck::Gone,
+        CoreCheck::NotAFolder,
+        CoreCheck::LacksEntries,
+        CoreCheck::Relative,
+    ] {
         let mock = cores(CoreLine::Absent, None, &[("/kept", failure)]);
         assert_eq!(decide(&mock, Some("/kept")), not_found(true), "{failure:?}");
     }

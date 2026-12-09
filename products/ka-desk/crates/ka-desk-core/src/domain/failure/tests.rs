@@ -11,7 +11,9 @@ fn every_variant() -> Vec<Failure> {
     vec![
         Failure::LoginShellFailed(LoginFailure::TimedOut),
         Failure::ToolMissing { tool: "uv".into() },
-        Failure::CoreNotFound { instance: PathBuf::from("/work/inst") },
+        Failure::CoreNotFound {
+            instance: PathBuf::from("/work/inst"),
+        },
         Failure::ChosenCoreRefused {
             instance: PathBuf::from("/work/inst"),
             check: CoreCheck::LacksEntries,
@@ -29,8 +31,12 @@ fn every_variant() -> Vec<Failure> {
             path: PathBuf::from("/s/settings.json"),
             failure: ErrorKind::StorageFull,
         },
-        Failure::CopyFailed { failure: NativeFailure::Refused },
-        Failure::HelpHandoffFailed { failure: NativeFailure::Unavailable },
+        Failure::CopyFailed {
+            failure: NativeFailure::Refused,
+        },
+        Failure::HelpHandoffFailed {
+            failure: NativeFailure::Unavailable,
+        },
     ]
 }
 
@@ -63,7 +69,10 @@ fn a_set_aside_failure_names_the_file_and_the_error_category() {
     };
     let keys: Vec<&str> = failure.fields().iter().map(|(key, _)| *key).collect();
     assert_eq!(keys, vec!["path", "category"]);
-    assert_eq!(value_of(&failure, "path").as_deref(), Some("/s/settings.json"));
+    assert_eq!(
+        value_of(&failure, "path").as_deref(),
+        Some("/s/settings.json")
+    );
     assert_eq!(
         value_of(&failure, "category").as_deref(),
         Some("permission denied")
@@ -73,7 +82,10 @@ fn a_set_aside_failure_names_the_file_and_the_error_category() {
 #[test]
 fn the_login_failure_names_its_kind_and_nothing_of_the_shell_output() {
     let kinds = [
-        (LoginFailure::CouldNotStart(ErrorKind::NotFound), "could_not_start"),
+        (
+            LoginFailure::CouldNotStart(ErrorKind::NotFound),
+            "could_not_start",
+        ),
         (LoginFailure::Exited(Some(3)), "exited"),
         (LoginFailure::PrintedNoPath, "printed_no_path"),
         (LoginFailure::TimedOut, "timed_out"),

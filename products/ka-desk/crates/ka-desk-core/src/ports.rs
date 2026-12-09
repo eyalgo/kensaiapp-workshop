@@ -15,6 +15,6 @@ pub use native::{
 };
 #[cfg(any(test, feature = "testing"))]
 pub use native::{MockClipboard, MockFolderChooser, MockKensaiAppHelp, MockLog, MockWindowTitle};
-pub use settings::{SaveFailure, SettingRead, SettingsStore, Unreadable};
 #[cfg(any(test, feature = "testing"))]
 pub use settings::MockSettingsStore;
+pub use settings::{SaveFailure, SettingRead, SettingsStore, Unreadable};

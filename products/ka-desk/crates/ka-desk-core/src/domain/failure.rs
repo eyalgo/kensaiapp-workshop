@@ -9,14 +9,35 @@ use crate::ports::{CoreCheck, LoginFailure, NativeFailure, Unreadable};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Failure {
     LoginShellFailed(LoginFailure),
-    ToolMissing { tool: String },
-    CoreNotFound { instance: PathBuf },
-    ChosenCoreRefused { instance: PathBuf, check: CoreCheck },
-    SettingUnreadable { set_aside_to: PathBuf, why: Unreadable },
-    SetAsideFailed { path: PathBuf, why: Unreadable, failure: ErrorKind },
-    SaveFailed { path: PathBuf, failure: ErrorKind },
-    CopyFailed { failure: NativeFailure },
-    HelpHandoffFailed { failure: NativeFailure },
+    ToolMissing {
+        tool: String,
+    },
+    CoreNotFound {
+        instance: PathBuf,
+    },
+    ChosenCoreRefused {
+        instance: PathBuf,
+        check: CoreCheck,
+    },
+    SettingUnreadable {
+        set_aside_to: PathBuf,
+        why: Unreadable,
+    },
+    SetAsideFailed {
+        path: PathBuf,
+        why: Unreadable,
+        failure: ErrorKind,
+    },
+    SaveFailed {
+        path: PathBuf,
+        failure: ErrorKind,
+    },
+    CopyFailed {
+        failure: NativeFailure,
+    },
+    HelpHandoffFailed {
+        failure: NativeFailure,
+    },
 }
 
 impl Failure {
