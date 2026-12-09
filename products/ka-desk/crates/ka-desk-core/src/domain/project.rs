@@ -21,6 +21,8 @@ pub struct Held<T> {
     pub read_at: Option<Moment>,
     pub old: bool,
     pub generation: Option<Generation>,
+    /// The latest answer came and could not be used. A part never answered is not this.
+    pub unusable: bool,
 }
 
 impl<T> Default for Held<T> {
@@ -30,6 +32,7 @@ impl<T> Default for Held<T> {
             read_at: None,
             old: false,
             generation: None,
+            unusable: false,
         }
     }
 }
@@ -51,6 +54,7 @@ impl<T: Clone> Held<T> {
                     read_at: Some(now.clone()),
                     old: false,
                     generation: Some(*generation),
+                    unusable: false,
                 };
                 Landed::Valid
             }
@@ -58,6 +62,7 @@ impl<T: Clone> Held<T> {
                 if *generation >= current =>
             {
                 self.old = self.value.is_some();
+                self.unusable = true;
                 Landed::Unusable
             }
             Answer::Lost { .. } => Landed::Lost,

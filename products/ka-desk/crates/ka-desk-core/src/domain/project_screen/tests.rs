@@ -134,7 +134,12 @@ fn the_state_never_reads_resting() {
     lost.walk_states.old = true;
     states.push(screen_of(&lost));
     for screen in states {
-        for banned in ["Resting", "waiting on you", "No journey yet", "Not read yet"] {
+        for banned in [
+            "Resting",
+            "waiting on you",
+            "No journey yet",
+            "Not read yet",
+        ] {
             assert!(!screen.state.contains(banned), "{}", screen.state);
             assert!(!screen.title.contains(banned), "{}", screen.title);
         }
@@ -147,7 +152,11 @@ fn the_old_mark_shows_beside_the_state_while_the_reading_is_old() {
     assert_eq!(screen_of(&project).old, None);
     project.walk_states.old = true;
     let screen = screen_of(&project);
-    assert_eq!(screen.state, words::STATE_WALK_RUNNING, "the state keeps its words");
+    assert_eq!(
+        screen.state,
+        words::STATE_WALK_RUNNING,
+        "the state keeps its words"
+    );
     assert_eq!(screen.old.as_deref(), Some(words::OLD));
 }
 
@@ -191,7 +200,11 @@ fn waits_leads_with_the_fixed_words_above_four_lines_and_no_count() {
             words::WAITS_DOCUMENTS,
         ]
     );
-    assert!(lines.iter().all(|text| !text.chars().any(|c| c.is_ascii_digit())));
+    assert!(
+        lines
+            .iter()
+            .all(|text| !text.chars().any(|c| c.is_ascii_digit()))
+    );
 }
 
 #[test]
@@ -230,7 +243,11 @@ fn walked_shows_zero_stations_with_the_two_lines_and_never_nothing_walked_yet() 
             words::WALKED_CHANGES_CANNOT_BE_SHOWN,
         ]
     );
-    assert!(lines.iter().all(|text| !text.contains("Nothing has been walked")));
+    assert!(
+        lines
+            .iter()
+            .all(|text| !text.contains("Nothing has been walked"))
+    );
 }
 
 #[test]
@@ -283,7 +300,11 @@ fn a_recovered_server_shows_reading_again_and_no_lost_line() {
 
 #[test]
 fn five_parts_come_in_the_fixed_order_and_none_is_hidden() {
-    let keys: Vec<PartKey> = screen_of(&project()).parts.iter().map(|part| part.key).collect();
+    let keys: Vec<PartKey> = screen_of(&project())
+        .parts
+        .iter()
+        .map(|part| part.key)
+        .collect();
     assert_eq!(
         keys,
         [
@@ -295,7 +316,11 @@ fn five_parts_come_in_the_fixed_order_and_none_is_hidden() {
         ]
     );
     let screen = screen_of(&project());
-    let headings: Vec<&str> = screen.parts.iter().map(|part| part.heading.as_str()).collect();
+    let headings: Vec<&str> = screen
+        .parts
+        .iter()
+        .map(|part| part.heading.as_str())
+        .collect();
     assert_eq!(
         headings,
         [

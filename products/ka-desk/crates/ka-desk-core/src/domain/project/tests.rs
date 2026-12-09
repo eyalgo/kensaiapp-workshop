@@ -91,7 +91,10 @@ fn an_unusable_answer_with_no_previous_value_leaves_the_part_unavailable() {
     assert_eq!(project.change_step.read_at, None);
     assert_eq!(project.change_step.generation, None);
     assert!(!project.change_step.old);
-    assert!(project.change_step.unusable, "the answer came and could not be used");
+    assert!(
+        project.change_step.unusable,
+        "the answer came and could not be used"
+    );
     project.apply_change_step(&read(1, change_step()), arrival(1), &at(30));
     assert!(!project.change_step.unusable, "a valid answer clears it");
 }

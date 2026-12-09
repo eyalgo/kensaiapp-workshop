@@ -34,6 +34,40 @@ pub fn with_tool(template: &str, name: &str) -> String {
     template.replace(TOOL_NAME, name)
 }
 
+/// The placeholder for the open project's name, as typed.
+pub const PROJECT_NAME: &str = "{project name}";
+/// The placeholder for the time of day a reading was made.
+pub const TIME_READ: &str = "{time read}";
+/// The placeholder for the trail's count of stations.
+pub const TRAIL_COUNT: &str = "{trail count}";
+
+/// Fills a string's placeholders in one pass. A value is never read for a placeholder again, so a
+/// project named `{time read}` shows as typed.
+///
+/// ```
+/// use ka_desk_core::words::{PROJECT_NAME, TIME_READ, fill};
+/// assert_eq!(
+///     fill("{project name} at {time read}", &[(TIME_READ, "{project name}"), (PROJECT_NAME, "a")]),
+///     "a at {project name}"
+/// );
+/// ```
+pub fn fill(template: &str, values: &[(&str, &str)]) -> String {
+    let mut shown = String::with_capacity(template.len());
+    let mut rest = template;
+    'scan: while let Some(next) = rest.chars().next() {
+        for (placeholder, value) in values {
+            if let Some(after) = rest.strip_prefix(placeholder) {
+                shown.push_str(value);
+                rest = after;
+                continue 'scan;
+            }
+        }
+        shown.push(next);
+        rest = &rest[next.len_utf8()..];
+    }
+    shown
+}
+
 // The window's title on each screen.
 pub const TITLE_CHECKING: &str = "Checking for tools";
 pub const TITLE_MISSING_TOOLS: &str = "Missing tools";
@@ -112,3 +146,49 @@ pub const ADDRESS_COPIED: &str = "KensaiApp's address copied";
 // The title of macOS's folder chooser on each of its two uses.
 pub const CHOOSER_INSTANCE_TITLE: &str = "Choose a KensaiApp instance folder";
 pub const CHOOSER_CORE_TITLE: &str = "Choose KensaiApp's folder for \"{instance name}\"";
+
+// The project view's five parts.
+pub const HEADING_WAITS: &str = "What waits on you";
+pub const HEADING_RUNNING: &str = "Running now";
+pub const HEADING_STANDS: &str = "Where the project stands";
+pub const HEADING_NEXT: &str = "Seeds not yet picked";
+pub const HEADING_WALKED: &str = "Walked so far";
+
+/// The mark on a line that keeps an earlier reading.
+pub const OLD_READ_AT: &str = "Old · read at {time read}";
+
+// What waits on you.
+pub const WAITS_LEAD: &str = "Nothing waits on you that ka-desk can show.";
+pub const WAITS_STOPPED: &str = "Stopped questions can't be shown yet.";
+pub const WAITS_GONE: &str = "Walks KensaiApp reports as gone can't be shown yet.";
+pub const WAITS_CHOICES: &str = "Choices only you can make can't be shown yet.";
+pub const WAITS_DOCUMENTS: &str = "Open questions in the product documents can't be shown yet.";
+
+// Running now, when the journey server cannot be reached and a reading was never taken.
+pub const CHANGE_UNREACHABLE: &str = "Whether a change is in flight can't be shown, because ka-desk can't reach KensaiApp's journey server.";
+pub const WALKS_UNREACHABLE: &str = "Which walks are running can't be shown, because ka-desk can't reach KensaiApp's journey server.";
+
+// Seeds not yet picked.
+pub const NEXT_CANNOT_BE_SHOWN: &str = "The seeds not yet picked can't be shown yet.";
+
+// Walked so far.
+pub const WALKED_STATIONS: &str = "{trail count} stations";
+pub const WALKED_ONE_STATION: &str = "1 station";
+pub const WALKED_SEEDS_CANNOT_BE_SHOWN: &str = "Seeds walked so far can't be shown yet.";
+pub const WALKED_CHANGES_CANNOT_BE_SHOWN: &str = "Changes walked so far can't be shown yet.";
+
+// The header's state and its old mark.
+pub const STATE_WALK_RUNNING: &str = "Walk running";
+pub const STATE_CANNOT_BE_SHOWN: &str = "State cannot be shown yet";
+pub const OLD: &str = "Old";
+
+// The line under the header.
+pub const LOST_LINE: &str = "ka-desk can't reach KensaiApp's journey server, the program it reads this instance's journeys from. This screen was last read at {time read}.";
+pub const READING_AGAIN: &str = "Reading again";
+
+// The window's title on the project view.
+pub const TITLE_PROJECT_WALK_RUNNING: &str = "{project name} — Walk running";
+pub const TITLE_PROJECT_CANNOT_BE_SHOWN: &str = "{project name} — State cannot be shown yet";
+pub const TITLE_PROJECT_WALK_RUNNING_OLD: &str = "{project name} — Walk running · Old";
+pub const TITLE_PROJECT_CANNOT_BE_SHOWN_OLD: &str =
+    "{project name} — State cannot be shown yet · Old";
