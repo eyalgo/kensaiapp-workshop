@@ -5,8 +5,8 @@ use super::{ProjectScreen, project_screen};
 use crate::domain::project::{Held, OpenProject};
 use crate::domain::words;
 use crate::domain::{
-    ChangeStatus, ChangeStep, Journey, Offers, PartKey, SeedState, Walk, WalkCase, WalkKind,
-    WalkStates,
+    ChangeStatus, ChangeStep, Journey, Line, Offers, PartKey, SeedState, StepRun, Walk, WalkCase,
+    WalkKind, WalkStates, WalkStep,
 };
 use crate::ports::Moment;
 
@@ -331,4 +331,233 @@ fn five_parts_come_in_the_fixed_order_and_none_is_hidden() {
             words::HEADING_WALKED
         ]
     );
+}
+
+fn change(status: ChangeStatus, key: Option<&str>, steps: &[(&str, &str)]) -> ChangeStep {
+    ChangeStep {
+        state_file: "/work/inst/change.json".into(),
+        status,
+        change: key.map(str::to_string),
+        steps: steps
+            .iter()
+            .map(|(step, run)| StepRun {
+                step: (*step).into(),
+                run: (*run).into(),
+            })
+            .collect(),
+    }
+}
+
+/// A project whose two readings have both answered.
+fn answered(change_step: ChangeStep, walk_list: Vec<Walk>) -> OpenProject {
+    let mut project = project();
+    project.change_step = held(change_step, 10, "14:05");
+    project.walk_states = held(walks(walk_list), 10, "14:05");
+    project
+}
+
+fn nothing_in_flight() -> ChangeStep {
+    change(ChangeStatus::NothingPending, None, &[])
+}
+
+fn running_lines(project: &OpenProject) -> Vec<Line> {
+    screen_of(project)
+        .parts
+        .into_iter()
+        .find(|part| part.key == PartKey::Running)
+        .expect("the running part is always there")
+        .lines
+}
+
+fn words_of(lines: &[Line]) -> Vec<&str> {
+    lines.iter().map(|line| line.text.as_str()).collect()
+}
+
+fn step_walk(kind: WalkKind, steps: Vec<WalkStep>) -> Walk {
+    Walk {
+        kind,
+        state_file: "/work/inst/walk.json".into(),
+        case: WalkCase::Running,
+        steps,
+    }
+}
+
+#[test]
+fn a_running_change_names_its_key_and_its_step_and_says_the_place_cannot_be_shown_and_names_no_role() {
+    let project = answered(
+        change(ChangeStatus::Running, Some("2026-12-09_x"), &[("specs", "run-1")]),
+        vec![],
+    );
+    let lines = running_lines(&project);
+    assert_eq!(lines.len(), 1);
+    let expected = words::fill(
+        words::CHANGE_IN_FLIGHT,
+        &[(words::CHANGE_KEY, "2026-12-09_x")],
+    );
+    assert_eq!(lines[0].text, expected);
+    let steps = &lines[0].lines;
+    assert_eq!(words_of(steps), ["Step: specs"]);
+    assert_eq!(words_of(&steps[0].lines), [words::STEP_PLACE]);
+    for role in ["Developer", "Architect", "Tech Lead", "QA"] {
+        assert!(!format!("{lines:?}").contains(role));
+    }
+}
+
+#[test]
+fn a_running_change_with_no_key_says_the_change_cannot_be_shown_and_still_lists_its_steps() {
+    let project = answered(
+        change(ChangeStatus::Running, None, &[("specs", "run-1")]),
+        vec![],
+    );
+    let lines = running_lines(&project);
+    assert_eq!(words_of(&lines), [words::CHANGE_IN_FLIGHT_NO_KEY]);
+    assert_eq!(words_of(&lines[0].lines), ["Step: specs"]);
+}
+
+#[test]
+fn two_steps_named_audit_each_show_their_run() {
+    let project = answered(
+        change(
+            ChangeStatus::Running,
+            Some("k"),
+            &[("audit", "run-a"), ("audit", "run-b"), ("merge", "run-c")],
+        ),
+        vec![],
+    );
+    let steps = &running_lines(&project)[0].lines;
+    assert_eq!(words_of(&steps[0].lines), ["Run: run-a", words::STEP_PLACE]);
+    assert_eq!(words_of(&steps[1].lines), ["Run: run-b", words::STEP_PLACE]);
+    assert_eq!(words_of(&steps[2].lines), [words::STEP_PLACE], "a name alone needs no run");
+}
+
+#[test]
+fn a_running_build_idea_queue_waiting_on_row_three_with_no_move_shows_row_three() {
+    let row = WalkStep {
+        row: Some("3".into()),
+        ..WalkStep::default()
+    };
+    let project = answered(
+        nothing_in_flight(),
+        vec![step_walk(WalkKind::BuildIdea, vec![row])],
+    );
+    let lines = running_lines(&project);
+    assert_eq!(words_of(&lines), [words::OWED_RUNNING]);
+    assert_eq!(words_of(&lines[0].lines), ["Owed move 3"]);
+}
+
+#[test]
+fn a_running_build_idea_queue_with_a_move_shows_the_move() {
+    let row = WalkStep {
+        row: Some("3".into()),
+        move_name: Some("audit-pass".into()),
+        ..WalkStep::default()
+    };
+    let project = answered(
+        nothing_in_flight(),
+        vec![step_walk(WalkKind::BuildIdea, vec![row])],
+    );
+    assert_eq!(
+        words_of(&running_lines(&project)[0].lines),
+        ["Owed move 3: audit-pass"]
+    );
+}
+
+#[test]
+fn a_running_product_docs_walk_shows_its_document() {
+    let document = WalkStep {
+        document: Some("SRS".into()),
+        ..WalkStep::default()
+    };
+    let project = answered(
+        nothing_in_flight(),
+        vec![step_walk(WalkKind::ProductDocs, vec![document])],
+    );
+    let lines = running_lines(&project);
+    assert_eq!(words_of(&lines), [words::DOCUMENTS_RUNNING]);
+    assert_eq!(words_of(&lines[0].lines), ["Document: SRS"]);
+}
+
+#[test]
+fn a_running_walk_waiting_on_no_step_says_so() {
+    let project = answered(
+        nothing_in_flight(),
+        vec![step_walk(WalkKind::Change, vec![])],
+    );
+    let lines = running_lines(&project);
+    assert_eq!(words_of(&lines), [words::CHANGE_WALK_RUNNING]);
+    assert_eq!(words_of(&lines[0].lines), [words::NO_STEP]);
+}
+
+#[test]
+fn an_unreadable_change_state_and_a_not_a_change_walk_state_show_the_state_file_path() {
+    for status in [ChangeStatus::Unreadable, ChangeStatus::NotAChangeWalk] {
+        let project = answered(change(status, None, &[]), vec![]);
+        let lines = running_lines(&project);
+        assert_eq!(words_of(&lines), [words::CHANGE_STATE_FILE]);
+        assert_eq!(lines[0].path.as_deref(), Some("/work/inst/change.json"));
+    }
+}
+
+#[test]
+fn a_walk_whose_case_is_unreadable_or_not_a_walk_of_its_kind_says_that_walks_state_cannot_be_shown_with_its_path() {
+    for case in [WalkCase::Unreadable, WalkCase::NotAWalkOfItsKind] {
+        let mut walk = step_walk(WalkKind::BuildIdea, vec![]);
+        walk.case = case;
+        let project = answered(nothing_in_flight(), vec![walk]);
+        let lines = running_lines(&project);
+        assert_eq!(words_of(&lines), [words::OWED_STATE_FILE]);
+        assert_eq!(lines[0].path.as_deref(), Some("/work/inst/walk.json"));
+    }
+}
+
+#[test]
+fn before_an_answer_the_part_says_it_is_being_read_never_nothing_is_running() {
+    let lines = running_lines(&project());
+    assert_eq!(words_of(&lines), [words::READING_JOURNEY]);
+
+    let mut half = project();
+    half.walk_states = held(walks(vec![]), 10, "14:05");
+    let lines = running_lines(&half);
+    assert_eq!(words_of(&lines), [words::READING_JOURNEY]);
+}
+
+#[test]
+fn nothing_is_running_shows_once_both_readings_answered_with_nothing_running() {
+    let ended = walk(WalkKind::Walk, WalkCase::Ended);
+    let project = answered(nothing_in_flight(), vec![ended]);
+    assert_eq!(words_of(&running_lines(&project)), [words::NOTHING_RUNNING]);
+}
+
+#[test]
+fn a_reading_not_offered_says_so_and_never_says_nothing_is_running() {
+    let none = project_screen(&project(), Offers::default());
+    let running = &none.parts[1].lines;
+    assert_eq!(
+        words_of(running),
+        [words::CHANGE_CANNOT_BE_SHOWN, words::WALKS_CANNOT_BE_SHOWN]
+    );
+
+    let mut unusable = project();
+    unusable.change_step.unusable = true;
+    unusable.walk_states.unusable = true;
+    let lines = running_lines(&unusable);
+    assert_eq!(
+        words_of(&lines),
+        [words::CHANGE_CANNOT_BE_SHOWN, words::WALKS_CANNOT_BE_SHOWN]
+    );
+}
+
+#[test]
+fn a_walk_that_reads_as_running_shows_as_running_with_no_launch_check() {
+    let step = WalkStep {
+        step: Some("audit".into()),
+        ..WalkStep::default()
+    };
+    let project = answered(
+        nothing_in_flight(),
+        vec![step_walk(WalkKind::Walk, vec![step])],
+    );
+    let lines = running_lines(&project);
+    assert_eq!(words_of(&lines), [words::WALK_RUNNING]);
+    assert_eq!(words_of(&lines[0].lines), ["Step: audit"]);
 }
