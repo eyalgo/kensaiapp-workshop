@@ -24,10 +24,13 @@ pub struct ProjectScreen {
     pub parts: Vec<Part>,
 }
 
-/// The project view's contents. `offers` is what the project's core lists now.
+/// The project view's contents. `offers` is what the project's core lists now. While the server
+/// is lost every held reading stays, marked old (CP-91). While it is connected, a reading it no
+/// longer offers shows nothing it held (CP-73).
 pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
-    let running = walk_is_running(project);
-    let old = project.walk_states.old;
+    let walks_shown = offers.walk_states || project.lost_since.is_some();
+    let running = walks_shown && walk_is_running(project);
+    let old = walks_shown && project.walk_states.old;
     ProjectScreen {
         title: title_of(&project.name, running, old),
         state: state_words(running).to_string(),
@@ -59,13 +62,20 @@ pub(super) fn plain(key: &str, text: &str) -> Line {
 
 /// The mark a line carries while the reading it draws on is old.
 pub(super) fn old_mark<T>(held: &Held<T>) -> Option<String> {
-    let read_at = held.read_at.as_ref()?;
-    held.old.then(|| {
-        words::fill(
-            words::OLD_READ_AT,
-            &[(words::TIME_READ, &read_at.clock_time)],
-        )
-    })
+    old_since(held).map(read_at_mark)
+}
+
+/// When an old reading was read; nothing while the reading is not old.
+pub(super) fn old_since<T>(held: &Held<T>) -> Option<&Moment> {
+    held.read_at.as_ref().filter(|_| held.old)
+}
+
+/// The old mark, with the time the reading was read.
+pub(super) fn read_at_mark(read_at: &Moment) -> String {
+    words::fill(
+        words::OLD_READ_AT,
+        &[(words::TIME_READ, &read_at.clock_time)],
+    )
 }
 
 fn walk_is_running(project: &OpenProject) -> bool {

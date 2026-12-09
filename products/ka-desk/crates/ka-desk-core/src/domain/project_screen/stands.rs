@@ -25,7 +25,9 @@ pub(super) fn stands_part(held: &Held<Journey>) -> Part {
 
 fn open_station_lines(stations: &[OpenStation], old: &Option<String>) -> Vec<Line> {
     if stations.is_empty() {
-        return vec![plain("no-station", words::NO_STATION_OPEN)];
+        let mut line = plain("no-station", words::NO_STATION_OPEN);
+        line.old.clone_from(old);
+        return vec![line];
     }
     stations
         .iter()
@@ -53,7 +55,9 @@ fn reached_when_line(station: &OpenStation) -> Line {
 
 fn seed_line(journey: &Journey, old: Option<String>) -> Line {
     let SeedState::Picked { path, stations } = &journey.seed else {
-        return plain("seed", words::NO_SEED_PICKED);
+        let mut line = plain("seed", words::NO_SEED_PICKED);
+        line.old = old;
+        return line;
     };
     let mut line = match path {
         Some(path) => {

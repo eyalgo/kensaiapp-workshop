@@ -100,8 +100,12 @@ export function createProjectField(surface: Surface, instance: string): FieldCon
   let answered = "";
 
   const canOpen = (): boolean => offered && holdsAName(input.value);
+  // A control that is withdrawn while it holds focus hands focus to the field it opens, so focus
+  // never falls back to the page.
   const showControl = (): void => {
+    const hadFocus = open.ownerDocument.activeElement === open;
     open.hidden = !canOpen();
+    if (open.hidden && hadFocus) input.focus();
   };
   const openIt = (): void => {
     if (!canOpen()) return;

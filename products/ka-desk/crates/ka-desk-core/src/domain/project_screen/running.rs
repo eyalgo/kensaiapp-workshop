@@ -2,7 +2,7 @@
 //! lines, and neither waits for the other. A reading that cannot fill its lines says why, and
 //! "Nothing is running" shows only when both readings answered and nothing else applies.
 
-use super::{old_mark, plain};
+use super::{old_mark, old_since, plain, read_at_mark};
 use crate::domain::project::{Held, OpenProject};
 use crate::domain::readings::{
     ChangeStatus, ChangeStep, Offers, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
@@ -20,11 +20,21 @@ enum Status<'a, T> {
     Unreachable,
 }
 
+/// While the server is lost a held value stays (CP-91). While it is connected, a reading it does
+/// not offer shows nothing it held (CP-73).
 fn status<T>(held: &Held<T>, offered: bool, lost: bool) -> Status<'_, T> {
+    if lost {
+        return held
+            .value
+            .as_ref()
+            .map_or(Status::Unreachable, Status::Value);
+    }
+    if !offered {
+        return Status::CannotBeShown;
+    }
     match &held.value {
         Some(value) => Status::Value(value),
-        None if lost => Status::Unreachable,
-        None if !offered || held.unusable => Status::CannotBeShown,
+        None if held.unusable => Status::CannotBeShown,
         None => Status::Unread,
     }
 }
@@ -43,13 +53,28 @@ pub(super) fn running_part(project: &OpenProject, offers: Offers) -> Part {
     lines.extend(change_lines(change, &project.change_step));
     lines.extend(walk_lines(walks, &project.walk_states));
     if both_read && lines.is_empty() {
-        lines.push(plain("nothing", words::NOTHING_RUNNING));
+        lines.push(nothing_line(project));
     }
     Part {
         key: PartKey::Running,
         heading: words::HEADING_RUNNING.into(),
         lines,
     }
+}
+
+/// "Nothing is running", marked old with the older read time while either reading it draws on is
+/// old (CP-91).
+fn nothing_line(project: &OpenProject) -> Line {
+    let mut line = plain("nothing", words::NOTHING_RUNNING);
+    line.old = [
+        old_since(&project.change_step),
+        old_since(&project.walk_states),
+    ]
+    .into_iter()
+    .flatten()
+    .min_by_key(|read_at| read_at.since_start)
+    .map(read_at_mark);
+    line
 }
 
 fn change_lines(status: Status<'_, ChangeStep>, held: &Held<ChangeStep>) -> Vec<Line> {

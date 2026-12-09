@@ -211,7 +211,8 @@ fn is_from_an_older_process(answer: &Answer<Journey>, current: Option<Generation
 }
 
 /// Opens the project the answer read: the opening ends, the project is held and the last-open
-/// selection names it (CP-69).
+/// selection names it (CP-69). The list closes as it opens (CP-67), so every instance's refusal
+/// and unusable line goes with it (CP-68).
 fn open(
     session: &mut Session,
     at: &ReadingAt,
@@ -223,6 +224,7 @@ fn open(
     let mut project = OpenProject::new(token, at.instance.clone(), at.project.clone());
     project.apply_journey(answer, arrival, now);
     session.end_opening(token);
+    session.clear_project_lines();
     session.project = Some(project);
     session.set_last_open(&at.instance, &at.project);
 }

@@ -242,22 +242,26 @@ fn parse_walk(walk: &Fields) -> Parsed<Walk> {
     })
 }
 
-/// A step is one of three shapes, so each property is optional, and a property that is there is
-/// a string.
+/// A step is one of three shapes, so each property is optional. A property that is there is a
+/// string, and only `move` may also be null.
 fn parse_step(step: &Fields) -> Parsed<WalkStep> {
-    let optional = |key: &str| match step.get(key) {
-        None | Some(Value::Null) => Ok(None),
+    let optional = |key: &str, nullable: bool| match step.get(key) {
+        None => Ok(None),
+        Some(Value::Null) if nullable => Ok(None),
         Some(Value::String(text)) => Ok(Some(text.clone())),
         Some(_) => Err(UnusableKind::WrongType),
     };
     Ok(WalkStep {
-        step: optional("step")?,
-        run: optional("run")?,
-        row: optional("row")?,
-        move_name: optional("move")?,
-        document: optional("document")?,
+        step: optional("step", false)?,
+        run: optional("run", false)?,
+        row: optional("row", false)?,
+        move_name: optional("move", true)?,
+        document: optional("document", false)?,
     })
 }
+
+/// The kinds a latest report may be; nothing is held of which one it is.
+const REPORT_KINDS: [(&str, ()); 2] = [("shukuba-refine", ()), ("nemawashi-refine", ())];
 
 /// The latest report is null or a closed object; nothing of it is held.
 fn check_report(report: &Value) -> Parsed<()> {
@@ -266,7 +270,7 @@ fn check_report(report: &Value) -> Parsed<()> {
     }
     let report = object(report)?;
     string(report, "path")?;
-    string(report, "kind")?;
+    word(report, "kind", &REPORT_KINDS)?;
     nullable_string(report, "written_at")?;
     boolean(report, "readable")?;
     Ok(())

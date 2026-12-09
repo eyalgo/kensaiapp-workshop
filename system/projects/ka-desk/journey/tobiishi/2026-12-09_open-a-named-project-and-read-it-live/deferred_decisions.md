@@ -38,3 +38,10 @@ What this change held back, for `shukuba-refine` to place after the unit lands. 
 **Why not this change:** no reading gives it, and the request's guardrail forbids a guess. The station's *Reached when* cannot be met as written until the server gives a chain, so the route, or the station's bar, needs placing.
 **Owner:** none — for shukuba-refine
 **Status:** open
+
+## A journey reading withdrawn while a project is open — record gap, handed on by development-code-integrity (2026-12-09)
+**Record:** this change's `change_spec.md` CP-73 ("A reading the server does not offer leaves each part that needs it saying it cannot be shown yet, and nothing stands in for it"), CP-83; `change_text.md`
+**Product today:** `crates/ka-desk-core/src/domain/project_screen/stands.rs` draws *Where the project stands* from the held journey reading whatever the server offers (5006a5e1), so a server that stops offering `read_journey` while a project is open leaves the open stations and the seed on screen, unmarked. `change_text.md` holds no line saying the open stations or the seed cannot be shown yet. The change-step and walk-state readings are held to CP-73 in this review, because their "cannot be shown yet" lines exist.
+**Why not this change:** the fix needs words the text record does not have, and the words are the content seat's, not the reviewer's. A line ka-desk writes itself would be a guess, which the request's guardrail forbids.
+**Owner:** none — for shukuba-refine
+**Status:** open

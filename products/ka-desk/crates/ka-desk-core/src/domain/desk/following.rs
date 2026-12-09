@@ -68,13 +68,19 @@ impl Desk {
         self.publish_if_changed();
     }
 
-    /// Once, after the first look: the last project is reopened when its instance is listed,
-    /// present and has a core (CP-71).
+    /// Once, when the body would first be the project list after the first look (CP-59): the
+    /// last project is reopened when its instance is listed, present and has a core (CP-71).
+    /// While a tool is missing, or a core is being looked for, an earlier screen is the body and
+    /// nothing is decided yet.
     fn decide_reopening(&self) {
         self.adjust(|session| {
-            if std::mem::replace(&mut session.reopening_decided, true) {
+            if session.reopening_decided
+                || !session.missing_tools.is_empty()
+                || session.looking_for.is_some()
+            {
                 return;
             }
+            session.reopening_decided = true;
             let Some(last) = session.last_open().cloned() else {
                 return;
             };
@@ -250,7 +256,6 @@ fn settle(
             reading,
             &answer,
             current,
-            now,
             |project, arrival| {
                 project.apply_journey(&answer, arrival, now);
             },
@@ -261,7 +266,6 @@ fn settle(
             reading,
             &answer,
             current,
-            now,
             |project, arrival| {
                 project.apply_change_step(&answer, arrival, now);
             },
@@ -272,7 +276,6 @@ fn settle(
             reading,
             &answer,
             current,
-            now,
             |project, arrival| {
                 project.apply_walk_states(&answer, arrival, now);
             },
@@ -286,7 +289,6 @@ fn land<T>(
     reading: Reading,
     answer: &Answer<T>,
     current: Option<Generation>,
-    _now: &Moment,
     apply: impl FnOnce(&mut crate::domain::OpenProject, Arrival),
 ) -> Option<Failure> {
     let stale = answer
