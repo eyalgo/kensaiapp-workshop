@@ -71,11 +71,12 @@ impl Desk {
         });
         match self.ports.cores.check_core(&core) {
             CoreCheck::Usable => {
+                let canonical = self.ports.cores.canonical_folder(&core);
                 self.adjust(|session| {
                     session.checking_core = None;
                     if let Some(listed) = session.find_mut(instance) {
                         listed.entry.chosen_core = Some(core.clone());
-                        listed.found_core = Some(core);
+                        listed.found_core = Some(canonical);
                         listed.kept_unusable = false;
                     }
                 });

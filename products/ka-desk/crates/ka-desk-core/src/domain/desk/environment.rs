@@ -148,7 +148,9 @@ impl Desk {
         Looked {
             folder,
             presence: Presence::Present,
-            found_core: decision.found.map(|(core, _)| core),
+            found_core: decision
+                .found
+                .map(|(core, _)| self.ports.cores.canonical_folder(&core)),
             kept_unusable: decision.kept_unusable,
         }
     }

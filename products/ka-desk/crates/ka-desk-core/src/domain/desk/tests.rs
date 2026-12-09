@@ -711,6 +711,12 @@ fn the_save_comes_before_every_core_lookup() {
         .times(1)
         .in_sequence(&mut sequence)
         .return_const(CoreCheck::Usable);
+    mocks
+        .cores
+        .expect_canonical_folder()
+        .times(1)
+        .in_sequence(&mut sequence)
+        .returning(|folder| folder.to_path_buf());
     let desk = settled(mocks, SettingRead::Absent);
     assert_eq!(desk.add_instance(), Outcome::Done);
 }
@@ -721,6 +727,7 @@ fn a_found_core_is_never_in_a_saved_setting() {
     mocks.choosing(INSTANCE_TITLE, Some("/new"));
     mocks.saving(vec![entry("/new", None)]);
     mocks.cores_serving("/core");
+    mocks.canonical_is_the_folder_itself();
     let desk = settled(mocks, SettingRead::Absent);
     assert_eq!(desk.add_instance(), Outcome::Done);
     let state = desk.lock();
@@ -741,6 +748,7 @@ fn adding_an_instance_closes_the_notice() {
     mocks.choosing(INSTANCE_TITLE, Some("/new"));
     mocks.saving(vec![entry("/new", None)]);
     mocks.cores_serving("/core");
+    mocks.canonical_is_the_folder_itself();
     let read = SettingRead::SetAside {
         set_aside_to: PathBuf::from("/support/settings.unreadable-1.json"),
         why: Unreadable::NotParseable,
@@ -833,6 +841,7 @@ fn a_usable_chosen_core_is_saved_in_place_of_the_kept_one() {
         .cores
         .expect_check_core()
         .return_const(CoreCheck::Usable);
+    mocks.canonical_is_the_folder_itself();
     mocks.saving(vec![entry("/a", Some("/new-core"))]);
     let read = SettingRead::Loaded(Setting {
         instances: vec![entry("/a", Some("/old-core"))],
@@ -895,6 +904,7 @@ fn a_failed_save_shows_the_line_logs_once_and_keeps_the_change_for_the_session()
     let mut mocks = Mocks::new();
     mocks.choosing(INSTANCE_TITLE, Some("/b"));
     mocks.cores_serving("/core");
+    mocks.canonical_is_the_folder_itself();
     mocks
         .settings
         .expect_save()
@@ -938,6 +948,7 @@ fn in_refusing_mode_no_save_reaches_the_store_and_the_screen_says_changes_will_n
     mocks.log.expect_failure().times(1).return_const(());
     mocks.choosing(INSTANCE_TITLE, Some("/a"));
     mocks.cores_serving("/core");
+    mocks.canonical_is_the_folder_itself();
     mocks.settings.expect_save().never();
     let read = SettingRead::NotSetAside {
         path: PathBuf::from("/support/settings.json"),
@@ -961,6 +972,7 @@ fn every_save_carries_the_last_open_selection_as_read() {
     let mut mocks = Mocks::new();
     mocks.choosing(INSTANCE_TITLE, Some("/b"));
     mocks.cores_serving("/core");
+    mocks.canonical_is_the_folder_itself();
     mocks
         .settings
         .expect_save()
