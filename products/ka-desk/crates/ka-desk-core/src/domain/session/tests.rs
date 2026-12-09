@@ -91,3 +91,94 @@ fn a_session_in_refusing_mode_reports_it() {
     assert_eq!(refusing.save_mode(), SaveMode::Refusing);
     assert_eq!(session_of(vec![], None).save_mode(), SaveMode::Normal);
 }
+
+#[test]
+fn opening_a_project_sets_the_last_open_selection() {
+    let mut session = session_of(vec![entry("/a", None)], Some(last_open("/b", "old")));
+    session.set_last_open(Path::new("/a"), "walk");
+    assert_eq!(session.setting().last_open, Some(last_open("/a", "walk")));
+    assert_eq!(session.last_open(), Some(&last_open("/a", "walk")));
+}
+
+#[test]
+fn a_refused_opening_leaves_the_last_open_selection_as_it_is() {
+    let mut session = session_of(vec![entry("/a", None)], Some(last_open("/b", "old")));
+    let token = session.begin_opening(PathBuf::from("/a"), "nope".into());
+    assert!(session.refuse_opening(token, "No such project".into()));
+    assert_eq!(session.setting().last_open, Some(last_open("/b", "old")));
+
+    let token = session.begin_opening(PathBuf::from("/a"), "odd".into());
+    assert!(session.opening_unusable(token));
+    assert_eq!(session.setting().last_open, Some(last_open("/b", "old")));
+}
+
+#[test]
+fn a_second_opening_replaces_the_first_and_the_first_tokens_answer_no_longer_counts() {
+    let mut session = session_of(vec![entry("/a", None), entry("/b", None)], None);
+    let first = session.begin_opening(PathBuf::from("/a"), "one".into());
+    assert!(session.is_reading(Path::new("/a")));
+    let second = session.begin_opening(PathBuf::from("/b"), "two".into());
+
+    assert!(!session.opening_is_current(first));
+    assert!(session.opening_is_current(second));
+    assert!(!session.is_reading(Path::new("/a")), "the first is replaced");
+    assert!(session.is_reading(Path::new("/b")));
+    assert!(!session.refuse_opening(first, "late".into()));
+    assert_eq!(session.refusal_of(Path::new("/a")), None);
+    assert!(!session.end_opening(first));
+    assert!(session.end_opening(second));
+    assert!(!session.is_reading(Path::new("/b")));
+}
+
+#[test]
+fn removing_an_instance_drops_its_opening_and_its_pending_reopening() {
+    let mut session = session_of(vec![entry("/a", None), entry("/b", None)], None);
+    let token = session.begin_opening(PathBuf::from("/a"), "one".into());
+    session.start_reopening(PathBuf::from("/a"));
+    assert_eq!(session.pending_reopening(), Some(Path::new("/a")));
+
+    session.remove_instance(Path::new("/a"));
+    assert!(!session.opening_is_current(token));
+    assert!(!session.is_reading(Path::new("/a")));
+    assert_eq!(session.pending_reopening(), None);
+
+    let other = session.begin_opening(PathBuf::from("/b"), "two".into());
+    session.start_reopening(PathBuf::from("/b"));
+    session.remove_instance(Path::new("/a"));
+    assert!(session.opening_is_current(other), "another instance is untouched");
+    assert_eq!(session.pending_reopening(), Some(Path::new("/b")));
+}
+
+#[test]
+fn a_refusal_shows_until_the_next_opening_under_that_instance_or_the_list_closes() {
+    let mut session = session_of(vec![entry("/a", None), entry("/b", None)], None);
+    let token = session.begin_opening(PathBuf::from("/a"), "nope".into());
+    session.refuse_opening(token, "No such project".into());
+    assert_eq!(session.refusal_of(Path::new("/a")), Some("No such project"));
+    assert!(!session.is_reading(Path::new("/a")), "a refusal ends the opening");
+
+    let other = session.begin_opening(PathBuf::from("/b"), "x".into());
+    session.end_opening(other);
+    assert_eq!(
+        session.refusal_of(Path::new("/a")),
+        Some("No such project"),
+        "an opening under another instance leaves it"
+    );
+
+    session.begin_opening(PathBuf::from("/a"), "again".into());
+    assert_eq!(session.refusal_of(Path::new("/a")), None);
+}
+
+#[test]
+fn clearing_on_close_clears_every_instances_refusal_and_unusable_line() {
+    let mut session = session_of(vec![entry("/a", None), entry("/b", None)], None);
+    let first = session.begin_opening(PathBuf::from("/a"), "nope".into());
+    session.refuse_opening(first, "No such project".into());
+    let second = session.begin_opening(PathBuf::from("/b"), "odd".into());
+    session.opening_unusable(second);
+    assert!(session.unusable_of(Path::new("/b")));
+
+    session.clear_project_lines();
+    assert_eq!(session.refusal_of(Path::new("/a")), None);
+    assert!(!session.unusable_of(Path::new("/b")));
+}
