@@ -524,3 +524,9 @@ button[hidden] {
   padding: var(--column) var(--window-inline);
   background: var(--sky);
 }
+
+/* A withdrawn control is hidden. The `display` the element rules above give a button or a link
+   would otherwise draw it anyway (CP-62, CP-63). */
+[hidden] {
+  display: none !important;
+}
