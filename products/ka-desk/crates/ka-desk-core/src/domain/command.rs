@@ -4,6 +4,8 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
+use super::view::View;
+
 /// A view's revision; each publish gives the next one.
 pub type Revision = u64;
 
@@ -55,6 +57,14 @@ pub enum Outcome {
     Cancelled,
     Refused,
     Busy,
+}
+
+/// What the core answers a command with: the view, or how the command ended.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Reply {
+    View(Box<View>),
+    Outcome(Outcome),
 }
 
 #[cfg(test)]

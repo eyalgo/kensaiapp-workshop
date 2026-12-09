@@ -905,7 +905,7 @@ fn read(after: Option<u64>, ask: Option<ViewAsk>) -> Command {
 
 fn view_of(reply: Reply) -> crate::domain::View {
     match reply {
-        Reply::View(view) => view,
+        Reply::View(view) => *view,
         other => panic!("expected a view, got {other:?}"),
     }
 }

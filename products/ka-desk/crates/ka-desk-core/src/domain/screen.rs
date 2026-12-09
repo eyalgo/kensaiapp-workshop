@@ -191,7 +191,7 @@ pub(super) fn name_of(folder: &Path) -> String {
     )
 }
 
-fn path_text(path: &Path) -> String {
+pub(super) fn path_text(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
 
