@@ -13,3 +13,4 @@ pub use core_order::{CoreDecision, FoundBy, decide_core};
 pub use failure::Failure;
 pub use setting::{InstanceEntry, LastOpen, Setting};
 pub use tools::{Tool, missing_tools};
+pub use view::{Body, Controls, InstanceRef, Notice, Removal, Row, ToolEntry, View};

@@ -56,11 +56,19 @@ fn json_of(view: &View) -> Value {
 
 fn every_body() -> Vec<(Body, &'static str)> {
     vec![
-        (Body::CheckingTools { message: "Checking".into() }, "checking_tools"),
+        (
+            Body::CheckingTools {
+                message: "Checking".into(),
+            },
+            "checking_tools",
+        ),
         (
             Body::MissingTools {
                 message: "Missing".into(),
-                tools: vec![ToolEntry { name: "uv".into(), how_to_get: "Start there".into() }],
+                tools: vec![ToolEntry {
+                    name: "uv".into(),
+                    how_to_get: "Start there".into(),
+                }],
                 check_again: "Check again".into(),
                 looking: None,
             },
@@ -76,29 +84,45 @@ fn every_body() -> Vec<(Body, &'static str)> {
             "first_use",
         ),
         (
-            Body::LookingForCore { instance_name: "inst".into(), message: "Looking".into() },
+            Body::LookingForCore {
+                instance_name: "inst".into(),
+                message: "Looking".into(),
+            },
             "looking_for_core",
         ),
         (
             Body::CoreChoosing {
-                instance: InstanceRef { id: "/work/inst".into(), name: "inst".into() },
+                instance: InstanceRef {
+                    id: "/work/inst".into(),
+                    name: "inst".into(),
+                },
                 message: "Can't find".into(),
                 kept_unusable: None,
                 refusal: None,
                 checking: None,
                 choose: "Choose".into(),
-                removal: removal(),
+                removal: Box::new(removal()),
             },
             "core_choosing",
         ),
-        (Body::ProjectList { instances: vec![row(None)] }, "project_list"),
+        (
+            Body::ProjectList {
+                instances: vec![row(None)],
+            },
+            "project_list",
+        ),
     ]
 }
 
 #[test]
 fn a_view_serializes_to_the_contract_field_names() {
-    let mut view = view_with(Body::ProjectList { instances: vec![row(Some("Missing"))] });
-    view.notice = Some(Notice { message: "Moved aside".into(), path: "/s/old.json".into() });
+    let mut view = view_with(Body::ProjectList {
+        instances: vec![row(Some("Missing"))],
+    });
+    view.notice = Some(Notice {
+        message: "Moved aside".into(),
+        path: "/s/old.json".into(),
+    });
     view.list_status = Some("Not saved".into());
     let expected = json!({
         "revision": 3,
@@ -148,7 +172,9 @@ fn each_body_carries_its_screen_tag() {
 
 #[test]
 fn optional_fields_are_absent_not_null_when_unset() {
-    let value = json_of(&view_with(Body::ProjectList { instances: vec![row(None)] }));
+    let value = json_of(&view_with(Body::ProjectList {
+        instances: vec![row(None)],
+    }));
     assert!(value.get("notice").is_none());
     assert!(value.get("list_status").is_none());
     let first = &value["body"]["instances"][0];
