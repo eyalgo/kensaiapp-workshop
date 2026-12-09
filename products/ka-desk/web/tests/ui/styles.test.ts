@@ -19,15 +19,18 @@ function actionable(root: HTMLElement): HTMLElement[] {
 
 describe("targets", () => {
   it("every_actionable_target_is_at_least_44_by_44_css_pixels_on_every_body", () => {
+    let seen = 0;
     eachBody((root) => {
+      // The checking body offers no control at all (CP-12), so only the bodies together must hold some.
       const targets = actionable(root);
-      expect(targets.length).toBeGreaterThan(0);
+      seen += targets.length;
       for (const target of targets) {
         const { width, height } = target.getBoundingClientRect();
         expect(width, target.textContent ?? "").toBeGreaterThanOrEqual(44);
         expect(height, target.textContent ?? "").toBeGreaterThanOrEqual(44);
       }
     });
+    expect(seen).toBeGreaterThan(0);
   });
 
   it("a_long_label_wraps_and_makes_its_target_taller", async () => {

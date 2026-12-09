@@ -1,0 +1,323 @@
+/*
+ * ka-desk's page styles. Every font stack ends in a typeface already on the computer, so a font
+ * service that never answers blocks nothing (CP-36); each is written out in full where it is used.
+ * The tokens are docs/DESIGN.md's. Nothing here moves: there is no animation,
+ * no transition, and no colour is reserved for a state the owner must answer (QC-13, CP-41, CP-58).
+ * Type sizes are in rem so that enlarged text reflows; target sizes are in pixels because the
+ * 44 by 44 minimum is a size on the screen, not a size of the text (CP-44).
+ */
+
+:root {
+  --primary: #1f3fd1;
+  --ink: #15171a;
+  --paper: #fbfbf6;
+  --white: #ffffff;
+  --sky: #dce5fb;
+  --muted: #4d5258;
+  --finish: #ffc83d;
+
+  --window-inline: 24px;
+  --column: 14px;
+  --content: 10px;
+  --compact: 8px;
+  --panel-block: 15px;
+  --panel-inline: 17px;
+  --outline: 1.5px solid var(--ink);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  animation: none;
+  transition: none;
+}
+
+html {
+  background: var(--sky);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--sky);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 959px) {
+  :root {
+    --window-inline: 16px;
+  }
+}
+
+/* The header, then the notice, the list status line and the body, in the order the page reads. */
+.header {
+  margin: 0;
+  padding: var(--column) var(--window-inline);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.notice-slot,
+.list-status-slot,
+.body-slot {
+  display: block;
+  padding: 0 var(--window-inline);
+}
+
+.body-slot {
+  padding-top: var(--column);
+  padding-bottom: var(--column);
+}
+
+.notice-slot:not(:empty),
+.list-status-slot:not(:empty) {
+  padding-top: var(--column);
+}
+
+/* A reading surface: opaque paper with the ink outline and hard shadow of a panel. */
+.setup-panel,
+.project-list,
+.notice,
+.list-status {
+  display: block;
+  margin: 0;
+  padding: var(--panel-block) var(--panel-inline);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.setup-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--content);
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.project-list {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.notice,
+.list-status {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+}
+
+.setup-panel > *,
+.notice > *,
+.row-head > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.heading,
+.instance-name {
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.22;
+}
+
+.heading {
+  font-size: 1.3125rem;
+  line-height: 1.2;
+}
+
+.instance-name {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.message,
+.explanation,
+.no-kensaiapp,
+.tool-how,
+.projects-line,
+.notice-message,
+.status-line {
+  margin: 0;
+}
+
+.status-line {
+  color: var(--muted);
+}
+
+.tools,
+.instances {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tool-name {
+  font-weight: 600;
+}
+
+.instance-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  min-width: 0;
+  padding: var(--content) 0;
+  border-top: var(--outline);
+}
+
+.instance-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--compact);
+}
+
+/* "Missing" is a word in a chip with an outline; the colour of nothing says it (CP-43). */
+.missing {
+  display: inline-block;
+  padding: 3px 9px;
+  background: var(--white);
+  color: var(--muted);
+  border: var(--outline);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.path-line,
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--compact);
+  min-width: 0;
+}
+
+.path {
+  min-width: 0;
+  color: var(--muted);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.78125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.removal,
+.removal-confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--compact);
+  min-width: 0;
+}
+
+.removal-confirmation {
+  flex-basis: 100%;
+}
+
+.removal-sentence {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Every control is the ordinary action: paper, ink text, ink outline, 44 by 44 at least; a long
+   label wraps and makes the target taller. */
+button,
+a[href] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+button {
+  padding-block: 6px;
+}
+
+a[href] {
+  padding-block: 6px;
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+button:hover,
+a[href]:hover {
+  background: var(--finish);
+  color: var(--ink);
+}
+
+button:active,
+a[href]:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+/* The ring is immediate and sits outside a paper separator, so it shows on every ground. */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
