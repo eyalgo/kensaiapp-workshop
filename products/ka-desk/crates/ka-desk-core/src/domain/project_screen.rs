@@ -2,9 +2,11 @@
 //! held readings (CP-80 to CP-92). Only what the readings give is drawn, and a part the readings
 //! cannot fill says so in words and never shows as empty.
 
+mod changed;
 mod running;
 mod stands;
 
+use self::changed::changed_line;
 use self::running::running_part;
 use self::stands::stands_part;
 use super::project::{Held, OpenProject};
@@ -204,6 +206,7 @@ fn walked_part(project: &OpenProject, offers: Offers) -> Part {
         }
         Status::Unread | Status::Unreachable => {}
     }
+    lines.extend(changed_line(project, PartKey::Walked));
     lines.push(plain("seeds", words::WALKED_SEEDS_CANNOT_BE_SHOWN));
     lines.push(plain("changes", words::WALKED_CHANGES_CANNOT_BE_SHOWN));
     Part {

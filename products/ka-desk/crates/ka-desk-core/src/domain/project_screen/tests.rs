@@ -5,8 +5,8 @@ use super::{ProjectScreen, project_screen};
 use crate::domain::project::{Held, OpenProject};
 use crate::domain::words;
 use crate::domain::{
-    ChangeStatus, ChangeStep, Journey, Line, Offers, OpenStation, PartKey, SeedState, SeedStation,
-    StepRun, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
+    ChangeStatus, ChangeStep, Journey, JourneyChange, Line, Offers, OpenStation, PartKey,
+    SeedState, SeedStation, StepRun, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
 };
 use crate::ports::Moment;
 
@@ -1126,4 +1126,208 @@ fn a_journey_answer_that_failed_its_check_with_nothing_held_says_the_count_canno
     project.journey.unusable = true;
     let lines = walked_lines(&project, everything_offered());
     assert_eq!(keys_of(&lines), ["count-unavailable", "seeds", "changes"]);
+}
+
+/// The project after the journey reading was withdrawn at 100 seconds, with the latest moment
+/// given `elapsed` seconds later.
+fn withdrawn_at_100(elapsed: u64) -> OpenProject {
+    let mut project = stands_and_walked_project();
+    project.journey_offered = false;
+    project.journey_change = Some(JourneyChange::Withdrawn(at(100, "14:05")));
+    project.seen_at = Some(at(100 + elapsed, "14:06"));
+    project
+}
+
+fn returned_at_100(elapsed: u64) -> OpenProject {
+    let mut project = stands_and_walked_project();
+    project.journey_change = Some(JourneyChange::Back(at(100, "14:05")));
+    project.seen_at = Some(at(100 + elapsed, "14:06"));
+    project
+}
+
+fn age_in_minutes(count: &str) -> String {
+    words::fill(words::AGE_MINUTES, &[(words::AGE_COUNT, count)])
+}
+
+fn age_in_hours(count: &str) -> String {
+    words::fill(words::AGE_HOURS, &[(words::AGE_COUNT, count)])
+}
+
+fn age_in_days(count: &str) -> String {
+    words::fill(words::AGE_DAYS, &[(words::AGE_COUNT, count)])
+}
+
+fn withdrawn_words(age: &str) -> String {
+    words::fill(words::STANDS_WITHDRAWN, &[(words::AGE, age)])
+}
+
+/// The words of *Where the project stands*' change line, with `elapsed` seconds since the
+/// withdrawal.
+fn stands_change_words(elapsed: u64) -> String {
+    let lines = part_lines(
+        &project_screen(&withdrawn_at_100(elapsed), without_journey()),
+        PartKey::Stands,
+    );
+    lines
+        .iter()
+        .find(|line| line.key == "changed")
+        .map(|line| line.text.clone())
+        .expect("the change line is drawn")
+}
+
+#[test]
+fn the_change_line_reads_just_now_at_zero_and_at_fifty_nine_seconds() {
+    for elapsed in [0, 59] {
+        assert_eq!(
+            stands_change_words(elapsed),
+            withdrawn_words(words::AGE_JUST_NOW)
+        );
+    }
+}
+
+#[test]
+fn the_change_line_counts_whole_minutes_and_never_rounds_up() {
+    assert_eq!(
+        stands_change_words(60),
+        withdrawn_words(&age_in_minutes("1"))
+    );
+    assert_eq!(
+        stands_change_words(3_599),
+        withdrawn_words(&age_in_minutes("59"))
+    );
+}
+
+#[test]
+fn the_change_line_counts_whole_hours_and_never_rounds_up() {
+    assert_eq!(
+        stands_change_words(3_600),
+        withdrawn_words(&age_in_hours("1"))
+    );
+    assert_eq!(
+        stands_change_words(86_399),
+        withdrawn_words(&age_in_hours("23"))
+    );
+}
+
+#[test]
+fn the_change_line_counts_whole_days() {
+    assert_eq!(
+        stands_change_words(86_400),
+        withdrawn_words(words::AGE_ONE_DAY)
+    );
+    assert_eq!(
+        stands_change_words(172_800),
+        withdrawn_words(&age_in_days("2"))
+    );
+}
+
+#[test]
+fn a_change_later_than_the_latest_moment_seen_reads_just_now() {
+    let mut project = withdrawn_at_100(0);
+    project.seen_at = Some(at(40, "14:04"));
+    let lines = part_lines(
+        &project_screen(&project, without_journey()),
+        PartKey::Stands,
+    );
+    let changed = lines.iter().find(|line| line.key == "changed").unwrap();
+    assert_eq!(changed.text, withdrawn_words(words::AGE_JUST_NOW));
+}
+
+#[test]
+fn with_nothing_seen_after_the_change_the_age_reads_the_changes_own_moment() {
+    let mut project = withdrawn_at_100(0);
+    project.seen_at = None;
+    let lines = part_lines(
+        &project_screen(&project, without_journey()),
+        PartKey::Stands,
+    );
+    let changed = lines.iter().find(|line| line.key == "changed").unwrap();
+    assert_eq!(changed.text, withdrawn_words(words::AGE_JUST_NOW));
+}
+
+#[test]
+fn a_withdrawal_adds_the_change_line_beside_each_part() {
+    let screen = project_screen(&withdrawn_at_100(0), without_journey());
+    let stands = part_lines(&screen, PartKey::Stands);
+    assert_eq!(
+        keys_of(&stands),
+        ["journey-unavailable", "changed", "finish"]
+    );
+    let walked = part_lines(&screen, PartKey::Walked);
+    assert_eq!(
+        keys_of(&walked),
+        ["count-unavailable", "changed", "seeds", "changes"]
+    );
+    assert_eq!(stands[1].text, withdrawn_words(words::AGE_JUST_NOW));
+    assert_eq!(
+        walked[1].text,
+        words::fill(
+            words::WALKED_WITHDRAWN,
+            &[(words::AGE, words::AGE_JUST_NOW)]
+        )
+    );
+    for line in [&stands[1], &walked[1]] {
+        assert_eq!(line.path, None);
+        assert_eq!(line.old, None);
+    }
+}
+
+#[test]
+fn the_same_unanswered_return_keeps_the_withdrawn_words() {
+    let mut project = withdrawn_at_100(5);
+    project.journey_offered = true;
+    project.journey_returning = true;
+    let screen = project_screen(&project, everything_offered());
+    for key in [PartKey::Stands, PartKey::Walked] {
+        let lines = part_lines(&screen, key);
+        let changed = lines.iter().find(|line| line.key == "changed").unwrap();
+        assert!(changed.text.starts_with("No longer given"));
+    }
+}
+
+#[test]
+fn a_return_replaces_the_words_and_keeps_the_key() {
+    let screen = project_screen(&returned_at_100(90), everything_offered());
+    let stands = part_lines(&screen, PartKey::Stands);
+    assert_eq!(keys_of(&stands), ["open-0", "seed", "changed", "finish"]);
+    assert_eq!(
+        stands[2].text,
+        words::fill(words::STANDS_BACK, &[(words::AGE, &age_in_minutes("1"))])
+    );
+    let walked = part_lines(&screen, PartKey::Walked);
+    assert_eq!(keys_of(&walked), ["count", "changed", "seeds", "changes"]);
+    assert_eq!(
+        walked[1].text,
+        words::fill(words::WALKED_BACK, &[(words::AGE, &age_in_minutes("1"))])
+    );
+}
+
+#[test]
+fn no_change_line_shows_while_the_server_is_lost() {
+    for mut project in [withdrawn_at_100(5), returned_at_100(5)] {
+        project.lost_since = Some(at(110, "14:07"));
+        let screen = project_screen(&project, Offers::default());
+        for key in [PartKey::Stands, PartKey::Walked] {
+            assert!(!keys_of(&part_lines(&screen, key)).contains(&"changed"));
+        }
+        project.lost_since = None;
+        let found = project_screen(&project, everything_offered());
+        assert!(keys_of(&part_lines(&found, PartKey::Stands)).contains(&"changed"));
+    }
+}
+
+#[test]
+fn an_offered_project_that_never_changed_has_no_change_line() {
+    let screen = project_screen(&stands_and_walked_project(), everything_offered());
+    for key in [PartKey::Stands, PartKey::Walked] {
+        assert!(!keys_of(&part_lines(&screen, key)).contains(&"changed"));
+    }
+}
+
+#[test]
+fn no_other_part_has_a_change_line() {
+    let project = withdrawn_at_100(0);
+    for key in [PartKey::Waits, PartKey::Running, PartKey::Next] {
+        assert_eq!(super::changed::changed_line(&project, key), None);
+    }
 }

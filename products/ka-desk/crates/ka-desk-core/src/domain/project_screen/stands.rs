@@ -2,6 +2,7 @@
 //! seed with its stations and count, and the finish line's place. Every name, path and
 //! reached-when text is the server's, as given.
 
+use super::changed::changed_line;
 use super::{Status, old_mark, plain, status};
 use crate::domain::project::OpenProject;
 use crate::domain::readings::{Journey, Offers, OpenStation, SeedState, SeedStation};
@@ -23,6 +24,7 @@ pub(super) fn stands_part(project: &OpenProject, offers: Offers) -> Part {
         }
         Status::Unread | Status::Unreachable => {}
     }
+    lines.extend(changed_line(project, PartKey::Stands));
     lines.push(plain("finish", words::FINISH_LINE_CANNOT_BE_SHOWN));
     Part {
         key: PartKey::Stands,
