@@ -11,17 +11,16 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`2026-12-09_open-a-named-project-and-read-it-live` — the second change unit toward the open station
-`look-and-read` (SDD § 6 S-1). It connects ka-desk to the instance's journey server and lets the owner
-name one project in the "Project name" field, open it on `read_journey` alone, and see its parts from the
-three readings kept live within 2 seconds: running now, where it stands, the places the server cannot fill
-saying so, the trail's counts, what waits, header and window title words, copy controls, the lost server
-marked old and recovering, and reopening on the last-open project, with scripted servers and a timing test.
-Scope boundary: no scene with depth, no motion or pause, no focus-start, reflow or offline-typeface work,
-no `look-and-read.spec.ts`, no QC-36 warn lines for the first unit's adapters, and no sign-off; those are
-the next units on the same station. FDR fit: in-scope; it delivers part of the behaviour
-`products/ka-desk/docs/fdr.md` binds through S-1's *Traces to* and moves no FDR line. Product fit: a
-refused reading is shown in the server's words and judged as neither a wrong name nor a folder that is not
-an instance, because today's server cannot tell the two apart (SDD § 3, RN-18, RN-20).
+`2026-12-09_keep-the-project-view-truthful` — the third change unit toward the open station
+`look-and-read` (SDD § 6 S-1). It repairs the two defects the second unit shipped in the project view, which
+the station's refine of 2026-12-09 handed on: *Where the project stands* stops drawing the open stations and
+the seed from a held journey reading once the server no longer offers `read_journey`, and says they cannot
+be shown yet instead; and the step line "Run: {run name}" loses the word "run", which `CONTENT.md` rejects.
+The new words are the content seat's. Scope boundary: no scene with depth, no motion or pause, no
+focus-start, reflow or offline-typeface work, no `look-and-read.spec.ts`, no QC-36 warn lines for the first
+unit's adapters, and no sign-off; those are the next units on the same station. FDR fit: in-scope; it holds
+the view to FDR R-21/R-68 (a part the server does not give says it cannot be shown) and moves no FDR line.
+Product fit: the place-in-the-chain line already says it cannot be shown yet, as SDD v9 asks (RN-21), so it
+is not this change's.
