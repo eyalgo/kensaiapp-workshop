@@ -25,3 +25,13 @@ impl WindowTitle for TauriWindowTitle {
         }
     }
 }
+
+/// The test build's window title: it sets nothing, since the test build opens no window.
+#[cfg(feature = "test-bridge")]
+#[derive(Debug, Clone, Copy, Default)]
+pub struct AbsentWindowTitle;
+
+#[cfg(feature = "test-bridge")]
+impl WindowTitle for AbsentWindowTitle {
+    fn set_title(&self, _title: &str) {}
+}

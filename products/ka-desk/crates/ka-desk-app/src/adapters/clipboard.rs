@@ -1,8 +1,14 @@
 //! Writes text to the system clipboard through the clipboard plugin, called from Rust only.
 
+#[cfg(feature = "test-bridge")]
+mod held;
+
 use ka_desk_core::{Clipboard, NativeFailure};
 use tauri::AppHandle;
 use tauri_plugin_clipboard_manager::ClipboardExt;
+
+#[cfg(feature = "test-bridge")]
+pub use held::HeldClipboard;
 
 /// The system clipboard.
 pub struct NativeClipboard {

@@ -2,11 +2,17 @@
 //! on the worker thread the desk runs on, never the main thread, where a blocking chooser would
 //! wait on itself.
 
+#[cfg(feature = "test-bridge")]
+mod scripted;
+
 use std::path::PathBuf;
 
 use ka_desk_core::FolderChooser;
 use tauri::AppHandle;
 use tauri_plugin_dialog::DialogExt;
+
+#[cfg(feature = "test-bridge")]
+pub use scripted::ScriptedFolderChooser;
 
 /// The system's folder chooser.
 pub struct NativeFolderDialog {
