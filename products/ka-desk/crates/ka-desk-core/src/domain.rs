@@ -3,6 +3,7 @@
 mod command;
 mod core_order;
 mod failure;
+mod session;
 mod setting;
 mod tools;
 mod view;
