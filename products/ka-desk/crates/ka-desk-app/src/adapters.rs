@@ -5,6 +5,7 @@ pub mod clipboard;
 pub mod folder_dialog;
 pub mod help;
 pub mod instance_core;
+pub mod journey_server;
 pub mod logger;
 pub mod login_environment;
 pub mod settings_file;

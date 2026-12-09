@@ -190,7 +190,11 @@ fn no_environment_is_set_or_removed_but_path() {
     assert_eq!(child.get("PATH").map(String::as_str), Some(GIVEN_PATH));
     // What this process has, the child has too: nothing is removed. The shell adds its own.
     for (name, value) in std::env::vars().filter(|(name, _)| name != "PATH") {
-        if value.contains('\n') {
+        // The shell drops `DYLD_*` variables and resets these four itself, and a value that
+        // holds a newline is printed over several lines.
+        let shell_managed =
+            name.starts_with("DYLD_") || ["PWD", "OLDPWD", "SHLVL", "_"].contains(&name.as_str());
+        if shell_managed || value.contains('\n') {
             continue;
         }
         assert_eq!(

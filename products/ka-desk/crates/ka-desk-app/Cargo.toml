@@ -27,6 +27,9 @@ tauri-build = "2"
 default = []
 # The test build: a loopback way in for the page and scripted native services. Never on by default.
 test-bridge = ["dep:tiny_http", "dep:include_dir"]
+# The journey adapter's scripted servers, for layer 2. Never on by default.
+testing = []
 
 [dev-dependencies]
 ka-desk-core = { path = "../ka-desk-core", features = ["testing"] }
+ka-desk-app = { path = ".", features = ["testing"] }
