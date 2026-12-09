@@ -97,11 +97,16 @@ fn opened_with() -> Result<(PathBuf, SearchPath)> {
 }
 
 /// Opens the desk and starts its first look on a thread of its own: the look waits on the login
-/// shell, so the window or the bridge is up before it ends.
+/// shell, so the window or the bridge is up before it ends. A second thread follows the open
+/// project; its ticks do nothing until the first look has ended.
 fn open_and_look(ports: DeskPorts, start_path: SearchPath) -> Arc<Desk> {
     let desk = Arc::new(Desk::open(ports, start_path));
     let looking = Arc::clone(&desk);
     thread::spawn(move || looking.first_look());
+    let following = Arc::clone(&desk);
+    thread::spawn(move || {
+        following.follow();
+    });
     desk
 }
 
