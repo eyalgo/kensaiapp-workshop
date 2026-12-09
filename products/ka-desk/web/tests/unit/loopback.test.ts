@@ -12,8 +12,8 @@ function answering(reply: Reply) {
 }
 
 function posted(fetcher: ReturnType<typeof answering>, call = 0): unknown {
-  const init = fetcher.mock.calls[call]?.[1];
-  return JSON.parse(String(init?.body));
+  const body = fetcher.mock.calls[call]?.[1].body;
+  return JSON.parse(typeof body === "string" ? body : "null");
 }
 
 describe("the loopback bridge", () => {
@@ -65,6 +65,12 @@ describe("the loopback bridge", () => {
 
     await expect(failure).rejects.toBeInstanceOf(Error);
     await expect(failure).rejects.toThrow("500");
+  });
+
+  it("rejects with an Error when the reply is neither a view nor an outcome", async () => {
+    const fetcher = vi.fn(() => Promise.resolve(new Response('{"other":1}', { status: 200 })));
+
+    await expect(new LoopbackBridge(fetcher).addInstance()).rejects.toBeInstanceOf(Error);
   });
 
   it("rejects with an Error when the network fails", async () => {
