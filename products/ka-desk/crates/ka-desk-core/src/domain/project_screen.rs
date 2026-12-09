@@ -2,9 +2,11 @@
 //! held readings (CP-80 to CP-92). Only what the readings give is drawn, and a part the readings
 //! cannot fill says so in words and never shows as empty.
 
+mod changed;
 mod running;
 mod stands;
 
+use self::changed::changed_line;
 use self::running::running_part;
 use self::stands::stands_part;
 use super::project::{Held, OpenProject};
@@ -42,10 +44,39 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
         parts: vec![
             waits_part(),
             running_part(project, offers),
-            stands_part(&project.journey),
+            stands_part(project, offers),
             next_part(),
-            walked_part(project),
+            walked_part(project, offers),
         ],
+    }
+}
+
+/// Where one reading stands.
+pub(super) enum Status<'a, T> {
+    Value(&'a T),
+    /// Offered, and no answer yet.
+    Unread,
+    /// Not offered, or its answer could not be used and nothing was held before it.
+    CannotBeShown,
+    Unreachable,
+}
+
+/// While the server is lost a held value stays (CP-91). While it is connected, a reading it does
+/// not offer shows nothing it held (CP-73).
+pub(super) fn status<T>(held: &Held<T>, offered: bool, lost: bool) -> Status<'_, T> {
+    if lost {
+        return held
+            .value
+            .as_ref()
+            .map_or(Status::Unreachable, Status::Value);
+    }
+    if !offered {
+        return Status::CannotBeShown;
+    }
+    match &held.value {
+        Some(value) => Status::Value(value),
+        None if held.unusable => Status::CannotBeShown,
+        None => Status::Unread,
     }
 }
 
@@ -149,20 +180,33 @@ fn next_part() -> Part {
     }
 }
 
-fn walked_part(project: &OpenProject) -> Part {
+/// *Walked so far*: the station count through the journey reading's status, then the two lines
+/// on seeds and changes (CP-111).
+fn walked_part(project: &OpenProject, offers: Offers) -> Part {
     let mut lines = Vec::new();
-    if let Some(journey) = &project.journey.value {
-        let count = match journey.trail_entries {
-            1 => words::WALKED_ONE_STATION.to_string(),
-            many => words::fill(
-                words::WALKED_STATIONS,
-                &[(words::TRAIL_COUNT, &many.to_string())],
-            ),
-        };
-        let mut line = plain("count", &count);
-        line.old = old_mark(&project.journey);
-        lines.push(line);
+    let offered = offers.journey && !project.journey_returning;
+    match status(&project.journey, offered, project.lost_since.is_some()) {
+        Status::Value(journey) => {
+            let count = match journey.trail_entries {
+                1 => words::WALKED_ONE_STATION.to_string(),
+                many => words::fill(
+                    words::WALKED_STATIONS,
+                    &[(words::TRAIL_COUNT, &many.to_string())],
+                ),
+            };
+            let mut line = plain("count", &count);
+            line.old = old_mark(&project.journey);
+            lines.push(line);
+        }
+        Status::CannotBeShown => {
+            lines.push(plain(
+                "count-unavailable",
+                words::WALKED_COUNT_CANNOT_BE_SHOWN,
+            ));
+        }
+        Status::Unread | Status::Unreachable => {}
     }
+    lines.extend(changed_line(project, PartKey::Walked));
     lines.push(plain("seeds", words::WALKED_SEEDS_CANNOT_BE_SHOWN));
     lines.push(plain("changes", words::WALKED_CHANGES_CANNOT_BE_SHOWN));
     Part {

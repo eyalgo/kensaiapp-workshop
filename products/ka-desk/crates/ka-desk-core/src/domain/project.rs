@@ -38,6 +38,7 @@ impl<T> Default for Held<T> {
 }
 
 /// What an answer did to its slot, for the project to settle what follows from it.
+#[derive(Clone, Copy)]
 enum Landed {
     Valid,
     Unusable,
@@ -83,6 +84,21 @@ pub struct Arrival {
     pub core_generation: Generation,
 }
 
+/// The last time the journey reading stopped being offered, or came back and was shown (CP-439),
+/// with the moment it happened.
+///
+/// ```
+/// use ka_desk_core::{JourneyChange, Moment};
+/// use std::time::Duration;
+/// let moment = Moment { since_start: Duration::from_secs(3), clock_time: "14:05".into() };
+/// assert_eq!(JourneyChange::Back(moment.clone()), JourneyChange::Back(moment));
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum JourneyChange {
+    Withdrawn(Moment),
+    Back(Moment),
+}
+
 /// The project that is open, with what the three readings last gave.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OpenProject {
@@ -96,6 +112,14 @@ pub struct OpenProject {
     pub lost_since: Option<Moment>,
     /// The time since the clock began at which "Reading again" ends.
     pub reading_again_until: Option<Duration>,
+    /// Whether the project's server lists `read_journey`, as last asked while connected.
+    pub journey_offered: bool,
+    /// The reading is offered again and no answer has been taken since.
+    pub journey_returning: bool,
+    /// The last withdrawal or return the parts showed.
+    pub journey_change: Option<JourneyChange>,
+    /// The latest moment the project was given, so a change's age can be told.
+    pub seen_at: Option<Moment>,
 }
 
 impl OpenProject {
@@ -109,11 +133,53 @@ impl OpenProject {
             walk_states: Held::default(),
             lost_since: None,
             reading_again_until: None,
+            journey_offered: true,
+            journey_returning: false,
+            journey_change: None,
+            seen_at: None,
+        }
+    }
+
+    /// Takes whether the project's server lists `read_journey`, asked while it is connected.
+    /// A listing that drops the reading marks the withdrawal. One that brings it back waits for
+    /// the first answer before the reading shows, so a value held from before is never drawn as
+    /// current (CP-110, CP-112, CP-439).
+    ///
+    /// ```
+    /// use ka_desk_core::{JourneyChange, Moment, OpenProject};
+    /// use std::time::Duration;
+    /// let at = |seconds| Moment { since_start: Duration::from_secs(seconds), clock_time: "14:05".into() };
+    /// let mut project = OpenProject::new(1, "/work/inst".into(), "tracker18".into());
+    /// project.see_offers(false, &at(10));
+    /// assert!(!project.journey_offered);
+    /// assert_eq!(project.journey_change, Some(JourneyChange::Withdrawn(at(10))));
+    /// project.see_offers(true, &at(20));
+    /// assert!(project.journey_offered && project.journey_returning);
+    /// ```
+    pub fn see_offers(&mut self, journey: bool, now: &Moment) {
+        self.see(now);
+        match (self.journey_offered, journey) {
+            (true, false) => {
+                if !self.journey_returning {
+                    self.journey_change = Some(JourneyChange::Withdrawn(now.clone()));
+                }
+                self.journey_offered = false;
+                self.journey_returning = false;
+            }
+            (false, true) => {
+                self.journey_offered = true;
+                self.journey_returning = true;
+            }
+            _ => {}
         }
     }
 
     pub fn apply_journey(&mut self, answer: &Answer<Journey>, arrival: Arrival, now: &Moment) {
-        self.apply(|project| &mut project.journey, answer, arrival, now);
+        let landed = self.apply(|project| &mut project.journey, answer, arrival, now);
+        if self.journey_returning && matches!(landed, Landed::Valid | Landed::Unusable) {
+            self.journey_returning = false;
+            self.journey_change = Some(JourneyChange::Back(now.clone()));
+        }
     }
 
     pub fn apply_change_step(
@@ -141,6 +207,7 @@ impl OpenProject {
 
     /// Ends "Reading again" once `now` reaches its time. True when it ended.
     pub fn end_reading_again(&mut self, now: &Moment) -> bool {
+        self.see(now);
         match self.reading_again_until {
             Some(until) if now.since_start >= until => {
                 self.reading_again_until = None;
@@ -156,14 +223,31 @@ impl OpenProject {
         answer: &Answer<T>,
         arrival: Arrival,
         now: &Moment,
-    ) {
+    ) -> Landed {
         if arrival.open_serial != self.open_serial {
-            return;
+            return Landed::Nothing;
         }
-        match slot(self).take(answer, arrival.core_generation, now) {
-            Landed::Valid => self.recover(now),
+        let landed = slot(self).take(answer, arrival.core_generation, now);
+        match landed {
+            Landed::Valid => {
+                self.see(now);
+                self.recover(now);
+            }
+            Landed::Unusable => self.see(now),
             Landed::Lost => self.lose(now),
-            Landed::Unusable | Landed::Nothing => {}
+            Landed::Nothing => {}
+        }
+        landed
+    }
+
+    /// Keeps the latest moment the project was given.
+    fn see(&mut self, now: &Moment) {
+        if self
+            .seen_at
+            .as_ref()
+            .is_none_or(|seen| now.since_start > seen.since_start)
+        {
+            self.seen_at = Some(now.clone());
         }
     }
 
@@ -176,6 +260,7 @@ impl OpenProject {
 
     /// A loss marks every held part old, and records when it began.
     pub fn lose(&mut self, now: &Moment) {
+        self.see(now);
         self.journey.mark_old_if_held();
         self.change_step.mark_old_if_held();
         self.walk_states.mark_old_if_held();

@@ -26,3 +26,5 @@ Not in this change, and left for the next units on the same station: the scene w
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station's guardrail 3 ("What the server does not give is never shown as empty or as a guess") and `CONTENT.md` line 99 are contracts the shipped view violates (`stands.rs` lines 11–16, `words.rs` line 208), so this answers a violated contract, `bug`; what the view shows changes (a withdrawn journey reading now says it cannot be shown, and a shown line's words change), so it is `changing`. It is full because the new words are left to the content seat (small-lane clause 2) and SDD § 4's truthful-waiting conditions and FDR R-21/R-68 apply to the place the request names (clause 6).
+
+**Sealed:** 2026-12-10 — accepted; merged to `main` via `--no-ff`.

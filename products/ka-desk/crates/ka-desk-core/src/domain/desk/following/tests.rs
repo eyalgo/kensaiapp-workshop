@@ -8,8 +8,8 @@ use super::super::tests::{Mocks, loaded, settled};
 use super::FOLLOW_INTERVAL;
 use crate::domain::{
     Answer, Body, ChangeStatus, ChangeStep, Command, CopyTarget, Failure, Generation, Journey,
-    LastOpen, LossCause, Offered, Offers, OpenProject, Outcome, Presence, Reading, Reply,
-    SeedState, Setting, WalkStates,
+    JourneyChange, LastOpen, LossCause, Offered, Offers, OpenProject, Outcome, PartKey, Presence,
+    Reading, Reply, SeedState, Setting, WalkStates, words,
 };
 use crate::ports::{Moment, SettingRead};
 
@@ -322,7 +322,8 @@ fn an_unchanged_view_is_not_published_again() {
 #[test]
 fn a_reading_again_ends_after_its_time_on_a_later_tick() {
     let mut mocks = Mocks::new();
-    let times = [5u64, 7];
+    // Each tick asks the clock twice: once for the offers, once for the reading again.
+    let times = [5u64, 5, 7, 7];
     let calls = AtomicU64::new(0);
     mocks.clock.expect_now().returning(move || {
         let index = calls.fetch_add(1, Ordering::SeqCst) as usize;
@@ -688,4 +689,294 @@ fn a_server_that_cannot_be_asked_marks_the_open_project_lost_and_the_next_answer
     desk.follow_once();
     let back = project_of(&desk).expect("open");
     assert!(back.lost_since.is_none() && back.is_reading_again());
+}
+
+/// The three readings answer as they always do, `times` times each, and `read_journey` only when
+/// the test says how often it is called.
+fn answer_every_reading(mocks: &mut Mocks, journey_times: usize, others_times: usize) {
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(journey_times)
+        .returning(|_| read(1, journey()));
+    mocks
+        .journey
+        .expect_read_change_step()
+        .times(others_times)
+        .returning(|_| read(1, change_step()));
+    mocks
+        .journey
+        .expect_read_walk_states()
+        .times(others_times)
+        .returning(|_| read(1, walk_states()));
+}
+
+#[test]
+fn a_tick_whose_offers_drop_read_journey_sends_no_read_journey_call_and_marks_the_project_withdrawn()
+ {
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| all_offered(1));
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| connected(1, false, true, true));
+    answer_every_reading(&mut mocks, 1, 2);
+    let desk = with_open_project(mocks, &["/a"]);
+    desk.follow_once();
+    desk.follow_once();
+    let project = project_of(&desk).expect("the project stays open");
+    assert!(!project.journey_offered);
+    let Some(JourneyChange::Withdrawn(moment)) = project.journey_change else {
+        panic!("the project is marked withdrawn");
+    };
+    // The first tick looks at the clock four times (the offers, then each reading), so the
+    // second tick's offers are asked at the fifth moment.
+    assert_eq!(moment, self::moment(5), "at that tick's moment");
+}
+
+#[test]
+fn a_later_tick_that_lists_read_journey_again_reads_it_in_the_same_tick_and_marks_the_project_back()
+{
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    for journey in [true, false, true] {
+        mocks
+            .journey
+            .expect_offers()
+            .times(1)
+            .returning(move |_, _| connected(1, journey, true, true));
+    }
+    answer_every_reading(&mut mocks, 2, 3);
+    let desk = with_open_project(mocks, &["/a"]);
+    for _ in 0..3 {
+        desk.follow_once();
+    }
+    let project = project_of(&desk).expect("the project stays open");
+    assert!(project.journey_offered && !project.journey_returning);
+    assert!(matches!(
+        project.journey_change,
+        Some(JourneyChange::Back(_))
+    ));
+    assert_eq!(project.journey.value, Some(journey()));
+}
+
+#[test]
+fn a_server_that_cannot_be_asked_and_then_lists_read_journey_marks_no_change() {
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| all_offered(1));
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| Offered::Unreachable {
+            cause: LossCause::NoAnswer,
+        });
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| all_offered(2));
+    answer_every_reading(&mut mocks, 2, 2);
+    mocks.logs(Failure::JourneyServerLost {
+        core: PathBuf::from(CORE),
+        instance: None,
+        project: None,
+        reading: None,
+        cause: LossCause::NoAnswer,
+    });
+    let desk = with_open_project(mocks, &["/a"]);
+    for _ in 0..3 {
+        desk.follow_once();
+    }
+    let project = project_of(&desk).expect("the project stays open");
+    assert_eq!(project.journey_change, None);
+    assert!(project.journey_offered && !project.journey_returning);
+}
+
+#[test]
+fn a_tick_with_no_project_open_makes_no_clock_call_for_the_offers() {
+    let mut mocks = Mocks::new();
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| all_offered(1));
+    let desk = looked(mocks, loaded(&["/a"]));
+    desk.follow_once();
+    assert!(project_of(&desk).is_none());
+}
+
+#[test]
+fn an_offers_answer_from_another_core_leaves_the_open_project_untouched() {
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .withf(|core, _| core == Path::new("/other"))
+        .returning(|_, _| connected(1, false, true, true));
+    let desk = with_open_project(mocks, &["/a", "/b"]);
+    desk.update(|session| {
+        for listed in session.instances_mut() {
+            let core = (listed.entry.folder == Path::new("/b")).then(|| PathBuf::from("/other"));
+            listed.found_core = core;
+        }
+    });
+    desk.follow_once();
+    let project = project_of(&desk).expect("the project stays open");
+    assert!(project.journey_offered);
+    assert_eq!(project.journey_change, None);
+    assert_eq!(project.seen_at, None);
+}
+
+/// A clock that reads whatever second the test last set, however often it is asked.
+fn set_clock(mocks: &mut Mocks) -> Arc<AtomicU64> {
+    let seconds = Arc::new(AtomicU64::new(0));
+    let read = Arc::clone(&seconds);
+    mocks
+        .clock
+        .expect_now()
+        .returning(move || moment(read.load(Ordering::SeqCst)));
+    seconds
+}
+
+/// The words of the published view's change line in *Where the project stands*.
+fn stands_change_words(desk: &Desk) -> Option<String> {
+    let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+        panic!("the project view stays the body");
+    };
+    parts
+        .iter()
+        .find(|part| part.key == PartKey::Stands)
+        .and_then(|part| part.lines.iter().find(|line| line.key == "changed"))
+        .map(|line| line.text.clone())
+}
+
+// CP-439: "The time in them updates as a clock, and that update is not a change of state". The
+// tick is what moves the time the change line is aged against, so the words move with it and are
+// published, while the withdrawal keeps its own moment. The server offers no reading at all, so no
+// answer lands to move that time: asking for the offers is what moves it (design § 3, Sub-job C).
+#[test]
+fn a_withdrawal_ages_as_the_ticks_pass_and_keeps_its_own_moment() {
+    let mut mocks = Mocks::new();
+    let clock = set_clock(&mut mocks);
+    mocks
+        .journey
+        .expect_offers()
+        .times(3)
+        .returning(|_, _| connected(1, false, false, false));
+    answer_every_reading(&mut mocks, 0, 0);
+    let desk = with_open_project(mocks, &["/a"]);
+    let aged = |seconds: u64, age: &str| {
+        clock.store(seconds, Ordering::SeqCst);
+        desk.follow_once();
+        assert_eq!(
+            stands_change_words(&desk),
+            Some(words::fill(words::STANDS_WITHDRAWN, &[(words::AGE, age)])),
+            "at {seconds} s"
+        );
+        assert_eq!(
+            project_of(&desk).expect("open").journey_change,
+            Some(JourneyChange::Withdrawn(moment(10))),
+            "the change keeps the moment it happened"
+        );
+    };
+    aged(10, words::AGE_JUST_NOW);
+    aged(69, words::AGE_JUST_NOW);
+    let revision = desk.lock().revision;
+    aged(
+        75,
+        &words::fill(words::AGE_MINUTES, &[(words::AGE_COUNT, "1")]),
+    );
+    assert!(
+        desk.lock().revision > revision,
+        "the new words are published"
+    );
+}
+
+// The design's Architect Review Notes: when the server is found again "the line comes back with
+// its true age, or is replaced if the offer changed while the server was lost". A loss neither
+// makes nor clears a mark (CP-439, Example 11), and a return is marked once its answer lands.
+#[test]
+fn a_server_lost_after_a_withdrawal_and_found_listing_read_journey_marks_the_return_once_answered()
+{
+    let mut mocks = Mocks::new();
+    let clock = set_clock(&mut mocks);
+    let generation = Arc::new(AtomicU64::new(1));
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| connected(1, false, true, true));
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| Offered::Unreachable {
+            cause: LossCause::NoAnswer,
+        });
+    mocks
+        .journey
+        .expect_offers()
+        .times(1)
+        .returning(|_, _| all_offered(2));
+    let journey_generation = Arc::clone(&generation);
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(1)
+        .returning(move |_| read(journey_generation.load(Ordering::SeqCst), journey()));
+    let step_generation = Arc::clone(&generation);
+    mocks
+        .journey
+        .expect_read_change_step()
+        .times(2)
+        .returning(move |_| read(step_generation.load(Ordering::SeqCst), change_step()));
+    let walks_generation = Arc::clone(&generation);
+    mocks
+        .journey
+        .expect_read_walk_states()
+        .times(2)
+        .returning(move |_| read(walks_generation.load(Ordering::SeqCst), walk_states()));
+    mocks.logs(Failure::JourneyServerLost {
+        core: PathBuf::from(CORE),
+        instance: None,
+        project: None,
+        reading: None,
+        cause: LossCause::NoAnswer,
+    });
+    let desk = with_open_project(mocks, &["/a"]);
+
+    clock.store(10, Ordering::SeqCst);
+    desk.follow_once();
+    clock.store(20, Ordering::SeqCst);
+    desk.follow_once();
+    let lost = project_of(&desk).expect("the project stays open");
+    assert!(lost.lost_since.is_some());
+    assert_eq!(
+        lost.journey_change,
+        Some(JourneyChange::Withdrawn(moment(10))),
+        "a loss neither makes nor clears a mark"
+    );
+
+    generation.store(2, Ordering::SeqCst);
+    clock.store(30, Ordering::SeqCst);
+    desk.follow_once();
+    let found = project_of(&desk).expect("the project stays open");
+    assert!(found.lost_since.is_none());
+    assert!(found.journey_offered && !found.journey_returning);
+    assert_eq!(found.journey_change, Some(JourneyChange::Back(moment(30))));
+    assert_eq!(found.journey.value, Some(journey()));
 }

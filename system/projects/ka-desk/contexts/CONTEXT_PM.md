@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `2026-12-09_keep-the-project-view-truthful` — the third change unit toward the open station
 `look-and-read` (SDD § 6 S-1). It repairs the two defects the second unit shipped in the project view, which

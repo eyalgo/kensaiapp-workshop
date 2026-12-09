@@ -2,19 +2,29 @@
 //! seed with its stations and count, and the finish line's place. Every name, path and
 //! reached-when text is the server's, as given.
 
-use super::{old_mark, plain};
-use crate::domain::project::Held;
-use crate::domain::readings::{Journey, OpenStation, SeedState, SeedStation};
+use super::changed::changed_line;
+use super::{Status, old_mark, plain, status};
+use crate::domain::project::OpenProject;
+use crate::domain::readings::{Journey, Offers, OpenStation, SeedState, SeedStation};
 use crate::domain::view::{Line, Part, PartKey};
 use crate::domain::words;
 
-pub(super) fn stands_part(held: &Held<Journey>) -> Part {
+pub(super) fn stands_part(project: &OpenProject, offers: Offers) -> Part {
+    let held = &project.journey;
+    let offered = offers.journey && !project.journey_returning;
     let mut lines = Vec::new();
-    if let Some(journey) = &held.value {
-        let old = old_mark(held);
-        lines.extend(open_station_lines(&journey.open_stations, &old));
-        lines.push(seed_line(journey, old));
+    match status(held, offered, project.lost_since.is_some()) {
+        Status::Value(journey) => {
+            let old = old_mark(held);
+            lines.extend(open_station_lines(&journey.open_stations, &old));
+            lines.push(seed_line(journey, old));
+        }
+        Status::CannotBeShown => {
+            lines.push(plain("journey-unavailable", words::STANDS_CANNOT_BE_SHOWN));
+        }
+        Status::Unread | Status::Unreachable => {}
     }
+    lines.extend(changed_line(project, PartKey::Stands));
     lines.push(plain("finish", words::FINISH_LINE_CANNOT_BE_SHOWN));
     Part {
         key: PartKey::Stands,
