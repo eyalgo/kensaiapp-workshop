@@ -10,9 +10,10 @@ folder.
 
 ## Status
 
-ka-desk is defined, and none of it is built yet. Its definition and foundation documents are settled.
-The code comes next, one workflow at a time, starting with asking the PM to pick a seed and seeing
-what was picked.
+ka-desk is defined, and it is being built one workflow at a time. Its definition and foundation
+documents are settled. The first workflow is under way: it shows the approved look, with one real
+project read live. Asking the PM to pick a seed and seeing what was picked comes after it, once the
+app is installed from a checked disk image. ka-desk is not ready to use yet.
 
 ka-desk is done when every bar in the product requirements document's § Success Metrics passes. Until
 KensaiApp's journey server gives everything that document's § Gates & External Dependencies names,
