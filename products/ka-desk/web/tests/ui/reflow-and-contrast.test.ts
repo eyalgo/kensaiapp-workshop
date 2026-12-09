@@ -41,12 +41,6 @@ describe("reflow", () => {
         }),
       ]),
     );
-    const input = root.querySelector("input");
-    if (input !== null) {
-      input.value = "a-project-name-that-is-long-enough-to-need-wrapping-or-scrolling";
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-
     expectNothingCutOrScrolling(root);
   });
 

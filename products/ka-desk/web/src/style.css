@@ -444,3 +444,67 @@ a[href]:active {
   border-radius: 999px;
   font-size: 0.75rem;
 }
+
+/* A row's "Project name" field: the label above the text, the control beside it, and its lines
+   below. The text and the lines wrap; nothing here scrolls sideways. */
+.project-field,
+.field-entry,
+.field-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  min-width: 0;
+}
+
+.field-status:empty,
+.field-withdrawn-holder:empty {
+  display: none;
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.field-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--white);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 9px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.field-open[hidden],
+button[hidden] {
+  display: none;
+}
+
+.open-now,
+.field-withdrawn,
+.field-reading,
+.field-refusal,
+.field-unusable {
+  margin: 0;
+  min-width: 0;
+}
+
+.field-withdrawn {
+  color: var(--muted);
+}
+
+.field-refusal,
+.field-unusable {
+  padding: var(--compact) var(--content);
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 9px;
+}

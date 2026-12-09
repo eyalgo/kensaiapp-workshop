@@ -1,5 +1,5 @@
 import type { Line, Part, View } from "../bridge";
-import { arrange, makeElement } from "./element";
+import { arrange, createStatusMessage, makeElement } from "./element";
 import type { BodyPanel } from "./panel";
 import { createPathLine, type Surface } from "./shared-controls";
 
@@ -116,21 +116,6 @@ function createPart(surface: Surface, view: View, part: Part): PartControl {
   return { element, update };
 }
 
-/** One message of the live region: it keeps its node while its words stay, so it is said once. */
-function createStatusLine(doc: Document, className: string) {
-  let element: HTMLElement | null = null;
-  return (region: HTMLElement, text: string | undefined): void => {
-    if (text === undefined) {
-      element?.remove();
-      element = null;
-      return;
-    }
-    if (element === null) element = makeElement(doc, "p", className);
-    if (element.textContent !== text) element.textContent = text;
-    if (element.parentElement === null) region.append(element);
-  };
-}
-
 /**
  * Draws an open project: its five parts with their nested lines, as the view gives them, and the
  * lost line and "Reading again" inside a live region so each is announced. The page decides
@@ -146,8 +131,8 @@ export function createProjectView(surface: Surface, view: View): BodyPanel | nul
   region.setAttribute("role", "status");
   const partsList = makeElement(doc, "div", "parts");
   element.append(region, partsList);
-  const lost = createStatusLine(doc, "lost");
-  const again = createStatusLine(doc, "reading-again");
+  const lost = createStatusMessage(doc, "lost");
+  const again = createStatusMessage(doc, "reading-again");
   const parts = new Map<string, PartControl>();
 
   const draw = (next: View): void => {

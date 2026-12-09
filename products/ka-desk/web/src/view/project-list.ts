@@ -1,6 +1,7 @@
 import type { Row, View } from "../bridge";
 import { arrange, drawStatusLines, makeElement } from "./element";
 import type { BodyPanel } from "./panel";
+import { createProjectField } from "./project-field";
 import { createRemoval, type RemovalControl } from "./removal";
 import { createPathLine, type Surface } from "./shared-controls";
 
@@ -34,6 +35,7 @@ function createRow(surface: Surface, view: View, row: Row): RowControl {
     row.copy_path_name,
   );
   const removal: RemovalControl = createRemoval(surface, row.id, row.removal);
+  const field = createProjectField(surface, row.id);
   head.append(name);
   element.append(head, path, projects, removal.element);
 
@@ -41,6 +43,11 @@ function createRow(surface: Surface, view: View, row: Row): RowControl {
     name.textContent = next.name;
     projects.textContent = next.projects_line;
     removal.update(next.removal);
+    if (next.field === undefined) field.element.remove();
+    else {
+      field.update(next);
+      if (field.element.parentElement === null) element.insertBefore(field.element, projects.nextSibling);
+    }
     drawStatusLines(head, null, [["missing", next.missing]]);
     drawStatusLines(element, removal.element, [["no-core", next.no_core]]);
   };
@@ -83,7 +90,8 @@ export function createProjectList(surface: Surface, view: View): ProjectListPane
   draw(view);
   return {
     element,
-    firstControl: () => list.querySelector<HTMLElement>("button"),
+    firstControl: () =>
+      list.querySelector<HTMLElement>(".field-input") ?? list.querySelector<HTMLElement>("button"),
     update: draw,
     rowControl: (id) => rows.get(id)?.element.querySelector<HTMLElement>("button") ?? null,
   };
