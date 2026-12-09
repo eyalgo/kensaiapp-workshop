@@ -78,3 +78,6 @@ pub trait LoginEnvironment: Send + Sync {
 pub trait ToolFinder: Send + Sync {
     fn executables_named(&self, path: &SearchPath, program: &str) -> Vec<PathBuf>;
 }
+
+#[cfg(test)]
+mod tests;
