@@ -17,6 +17,8 @@ use crate::ports::{
     SettingRead, SettingsStore, ToolFinder, WindowTitle,
 };
 
+mod environment;
+
 /// The nine ports a desk works through.
 pub struct DeskPorts {
     pub settings: Box<dyn SettingsStore>,
@@ -42,11 +44,8 @@ struct State {
 /// The session service.
 pub struct Desk {
     ports: DeskPorts,
-    #[expect(
-        dead_code,
-        reason = "the first look falls back to it when the login shell fails"
-    )]
-    start_path: SearchPath,
+    /// The `PATH` the tools are looked for on: the start path until the login shell gives one.
+    looked_on: Mutex<SearchPath>,
     state: Mutex<State>,
     published: Condvar,
 }
@@ -60,7 +59,7 @@ impl Desk {
         let view = screen(&session, 0);
         let desk = Self {
             ports,
-            start_path,
+            looked_on: Mutex::new(start_path),
             state: Mutex::new(State {
                 session,
                 revision: 0,

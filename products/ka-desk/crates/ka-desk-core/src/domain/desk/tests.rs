@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::time::Duration;
@@ -97,7 +97,7 @@ impl Mocks {
     fn instances_present(&mut self, present: &'static [&'static str]) {
         self.cores
             .expect_instance_present()
-            .returning(move |folder| present.iter().any(|name| folder == PathBuf::from(name)));
+            .returning(move |folder| present.iter().any(|name| folder == Path::new(name)));
     }
 
     /// The log is told this failure once.
