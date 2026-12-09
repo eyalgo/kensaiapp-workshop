@@ -52,13 +52,13 @@ impl Desk {
     }
 
     /// Looks for the tools again, but only while one is missing, and only once the first look has
-    /// ended: the first look is already running before that.
+    /// ended: the first look is already running before that. The checking line shows while it
+    /// looks (CP-11).
     pub fn window_came_to_front(&self) {
         if !self.tools_are_owed() {
             return;
         }
-        let missing = self.look_for_tools(&self.path_in_use());
-        self.update(|session| session.missing_tools = missing);
+        self.look_again();
     }
 
     /// Looks again on the same `PATH`, showing the checking line while it looks. The login shell
@@ -67,6 +67,11 @@ impl Desk {
         if !self.lock().session.first_look_ended {
             return;
         }
+        self.look_again();
+    }
+
+    /// The second look both triggers share: the checking line, the look, then its result.
+    fn look_again(&self) {
         self.update(|session| session.looking_again = true);
         let missing = self.look_for_tools(&self.path_in_use());
         self.update(|session| {

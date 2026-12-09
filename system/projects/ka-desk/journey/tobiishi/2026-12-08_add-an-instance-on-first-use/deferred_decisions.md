@@ -52,3 +52,15 @@ What this change held back, for `shukuba-refine` to place after the unit lands. 
 **Reading taken:** the architecture test asserts the confinement over every module, with the scripted chooser (`src/adapters/folder_dialog/scripted.rs`) and the recorded help service (`src/adapters/help/recorded.rs`) the only other places that name `std::fs`, and asserts that both sit behind `#[cfg(feature = "test-bridge")]` (QC-28), so a release build still holds the confinement whole. It delivers the request and keeps QA's red as committed. `change_design.md` lists the QC-12 and QC-20 sentences under *Records this change makes false*.
 **Owner:** none — for shukuba-refine
 **Status:** open
+
+## Errors the app's adapters drop without a log line — packet departure, handed on by development-code-integrity (2026-12-09)
+**Packet line:** the Rust packet's `errors_logging.md`: "An error is never discarded. `let _ = fallible();` and a `match` arm that returns `Ok(())` on the error path both turn a failure into behaviour nobody can find. Where continuing really is correct, the error is logged at `warn` and the line says why continuing is correct."
+**Product today:** the app crate drops these errors with `.ok()` or `let _`, and logs none of them:
+- `crates/ka-desk-app/src/adapters/settings_file.rs` lines 63, 82 and 98: removing the second name or the temporary file after an earlier failure. That earlier failure is the one returned and logged.
+- `crates/ka-desk-app/src/adapters/login_environment.rs` lines 100, 103, 115 and 117: the two event sends, the kill of the timed-out shell's group, and the join of its waiter. The time-out itself is returned and logged.
+- `crates/ka-desk-app/src/adapters/folder_dialog.rs` line 37: a picked item that is not a file path is read as a cancel.
+- `crates/ka-desk-app/src/adapters/test_bridge.rs` line 45: a request the test build could not answer. This is test build only.
+- `crates/ka-desk-app/src/adapters/window_title.rs` line 24 and `logger.rs` line 46 also drop an error, each with a comment saying why continuing is correct, but neither writes a log line.
+**Why not this change:** the app has one log. It is the core's `Log` port, which takes only a core `Failure`, so these adapters have no log to write to. Logging them needs a changed interface: a new `Failure` variant, a `Log` handed to each adapter's constructor, or a log line format NFDR § 7 (QC-36) does not list. The code-integrity step does not redesign the change.
+**Owner:** none — for shukuba-refine (the Architect holds NFDR § 7)
+**Status:** open

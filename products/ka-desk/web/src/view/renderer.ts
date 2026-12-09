@@ -24,6 +24,7 @@ function rowIdsOf(view: View): readonly string[] {
 /**
  * After a removal, focus goes to the next row, else the previous row. It moves only when focus fell
  * out of the page with the row, so a row that leaves while the owner is elsewhere takes nothing.
+ * Focus that fell lands on the document's body, which is the root itself when the page draws there.
  */
 function focusAfterRemoval(
   root: HTMLElement,
@@ -32,7 +33,8 @@ function focusAfterRemoval(
   after: readonly string[],
 ): void {
   const active = root.ownerDocument.activeElement;
-  if (active !== null && root.contains(active)) return;
+  const fell = active === null || active === root.ownerDocument.body;
+  if (!fell && root.contains(active)) return;
   const gone = before.findIndex((id) => !after.includes(id));
   if (gone < 0) return;
   const next = before.slice(gone + 1).find((id) => after.includes(id));
