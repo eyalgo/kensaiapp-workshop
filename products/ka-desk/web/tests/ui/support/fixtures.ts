@@ -21,7 +21,7 @@ export const REMOVAL = {
   removed_announcement: "Removed from the list",
 } as const satisfies Removal;
 
-/** A bridge whose six members are checked mocks, each answering `done` unless a test says otherwise. */
+/** A bridge whose seven members are checked mocks, each answering `done` unless a test says otherwise. */
 export function fakeBridge(): {
   [Member in keyof DeskBridge]: ReturnType<typeof vi.fn<DeskBridge[Member]>>;
 } {
@@ -33,6 +33,7 @@ export function fakeBridge(): {
     removeInstance: vi.fn<DeskBridge["removeInstance"]>().mockResolvedValue(done),
     copyPath: vi.fn<DeskBridge["copyPath"]>().mockResolvedValue(done),
     openKensaiAppHelp: vi.fn<DeskBridge["openKensaiAppHelp"]>().mockResolvedValue(done),
+    openProject: vi.fn<DeskBridge["openProject"]>().mockResolvedValue(done),
   } satisfies DeskBridge;
 }
 

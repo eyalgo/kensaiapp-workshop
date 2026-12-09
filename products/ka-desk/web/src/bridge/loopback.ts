@@ -30,6 +30,9 @@ export class LoopbackBridge implements DeskBridge {
 
   openKensaiAppHelp = (): Promise<Reply> => this.#send({ command: "open_kensaiapp_help" });
 
+  openProject = (instance: string, project: string): Promise<Reply> =>
+    this.#send({ command: "open_project", instance, project });
+
   async #send(command: Record<string, unknown>): Promise<Reply> {
     try {
       const response = await this.#fetcher(COMMAND_PATH, {
