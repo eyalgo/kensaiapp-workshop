@@ -2,8 +2,10 @@
 
 **Status:** Settled
 **Owner:** Principal Architect
-**Version:** 6 — QC-41 takes an instance's core in KensaiApp's own order: the `CORE=` line first, then `core/`, then the chosen folder, with no fall-back to `core/` when the named core cannot be used. ADR-0010 supersedes ADR-0010 to carry that order, and the entries that traced to ADR-0010 now trace to ADR-0010. Closes the companion.
-**Inputs read:** NFDR Settled (5, baseline), whole · ADR-0003 Accepted at intake, whole, superseded by this run · ADR-0001–0002 and ADR-0004–0009 Accepted, searched for the core order and found not to state it · `architecture_decisions.md` no document Status line, D-1 · architecture companion no Status line, preserved in `trail/architecture/cycle-5.md` · `trail/architecture/self_answer-4.md` no Status line · FDR Settled (14): R-39, R-68, R-73, R-79 to R-83, R-94, R-96, R-110, PD-1 · SRS Settled (6): FR-13, DR-9, NFR-9, AC-3 · SDD Settled (8), searched for the core order, `instance_core`, QC-41 and ADR-0010 · PRD Settled (8), the note on hosts and satellites and § Core Features, *Finding KensaiApp* · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · KensaiApp's `.claude/hooks/resolve_core.py` and `<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py` no Status line, re-read 2026-12-08 · product-architecture skill and prompt, commit-via-builder doctrine no Status line
+**Version:** 7 — QC-35's no-network check draws every screen the delivered workflows have, with both font hosts blocked twice (refused, then left unanswered), asserts each is drawn in a typeface on the computer and each control it offers works, and makes each move the screen offers; a build that offers no move makes none and does not fail for that. QC-35's trace gains SRS NFR-17 and AC-25 (version 7, RN-28); its obligation and every ADR stay as they were (RN-23). Version 6 took an instance's core in KensaiApp's own order in QC-41, with ADR-0010 superseding ADR-0003 and the entries that traced to ADR-0003 tracing to ADR-0010 (RN-22). Closes the companion.
+**Inputs read:** NFDR Settled (6, baseline), whole · ADR-0001–0002 and ADR-0004–0010 Accepted and ADR-0003 Superseded by ADR-0010, searched for the no-network check and found not to state how it is checked (ADR-0004 states only that the page reaches no network but the two typefaces) · `architecture_decisions.md` no document Status line, searched for the same · architecture companion no Status line, preserved in `trail/architecture/cycle-6.md` · `trail/architecture/self_answer-5.md` no Status line · SRS Settled (7): NFR-6, NFR-17, AC-2, AC-25, RN-28, and the change from version 6 read from its diff · `trail/srs/cycle-6.md` no Status line · FDR Settled (14): R-67, R-92 · SDD Settled (8): § 3 and RC-2, § 6 S-1 and S-2 · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · product-architecture skill and prompt, commit-via-builder doctrine no Status line
+
+**Version 6 input snapshot (historical):** NFDR Settled (5, baseline), whole · ADR-0003 Accepted at intake, whole, superseded by this run · ADR-0001–0002 and ADR-0004–0009 Accepted, searched for the core order and found not to state it · `architecture_decisions.md` no document Status line, D-1 · architecture companion no Status line, preserved in `trail/architecture/cycle-5.md` · `trail/architecture/self_answer-4.md` no Status line · FDR Settled (14): R-39, R-68, R-73, R-79 to R-83, R-94, R-96, R-110, PD-1 · SRS Settled (6): FR-13, DR-9, NFR-9, AC-3 · SDD Settled (8), searched for the core order, `instance_core`, QC-41 and ADR-0010 · PRD Settled (8), the note on hosts and satellites and § Core Features, *Finding KensaiApp* · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · KensaiApp's `.claude/hooks/resolve_core.py` and `<CORE>/mcp/kensai_mcp/entrypoints/kensaiapp/server.py` no Status line, re-read 2026-12-08 · product-architecture skill and prompt, commit-via-builder doctrine no Status line
 
 **Version 5 input snapshot (historical):** SDD Settled (8): § 6 S-1, S-2 and S-3, RN-10 and RN-14 read in full, and § 7 with its other changes since its version 5 read from their diff, for entries they would conflict with · NFDR Settled (4, baseline) · ADR-0001–0009 Accepted and `architecture_decisions.md` no document Status line, searched for slice names · architecture companion no Status line, preserved in `trail/architecture/cycle-4.md` · `trail/architecture/self_answer-3.md` no Status line · FDR Settled (14) · SRS Settled (6) · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · project card and finish line no Status line · product-architecture skill and prompt, commit-via-builder doctrine no Status line
 
@@ -373,8 +375,11 @@ bind. The owner confirmed this reading (`trail/architecture/cycle-1.md` § 2.11)
 - **QC-35:** With no network, every part of the screen works, drawn in fallback typefaces: the font
   stylesheet is loaded so that its failure blocks nothing, and every font stack in the tokens ends in a
   typeface on the computer. — *verified by:* test layer 5, `pnpm --dir web exec playwright test`, a
-  run with both font hosts blocked that makes a move and asserts it is offered and asked *(traces to:
-  FDR R-67)*
+  run with both font hosts blocked, once refusing their requests and once leaving them unanswered, that
+  draws every screen the delivered workflows have, asserts each is drawn in a typeface on the computer
+  and that each control it offers works, and makes each move the screen offers and asserts it is
+  offered and asked. On a build that offers no move, the run makes none and does not fail for that
+  *(traces to: FDR R-67; SRS NFR-17, AC-25 (version 7, RN-28))*
 
 ## 7. Observability & monitoring
 
@@ -611,7 +616,7 @@ under QC-23's existing exception policy, and the secrets scan retains its change
 | QC-32 | 2 seconds, at both sizes | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-33 | isolated server recovery preserves old readings and does not clear unreconciled requests | `cargo test -p ka-desk-app` (layer 2); `cargo test -p ka-desk-core` (layer 1) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-34 | no server call, shell run or `PATH` look on the event loop | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
-| QC-35 | usable with no network | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-35 | with both font hosts refused and unanswered: every delivered screen drawn in a typeface on the computer, each control it offers working, each move it offers made (NFR-17, AC-25) | `pnpm --dir web exec playwright test` (layer 5) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-36 | safe readable failure fields in both sinks; no secrets or question/answer bodies; no stack trace in view | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; actual OS-log visibility remains QC-36's release review; CI before installer (QC-45) |
 | QC-37 | request fields, exact actor/outcome, no invented observed request, no secrets or bodies | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; actual OS-log visibility remains QC-36's release review; CI before installer (QC-45) |
 | QC-39 | supported start, one process per core, explicit roots, unchanged seat environment, capability refresh and eligibility | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
@@ -807,3 +812,27 @@ under QC-23's existing exception policy, and the secrets scan retains its change
   R-110, which fix no order and agree with this one. No FDR, SRS or SDD change is owed
   *(re: QC-1, QC-12, QC-21, QC-22, QC-27, QC-33, QC-39, QC-41, QC-42 and § 10; source: ADR-0010;
   SRS DR-9; `trail/architecture/cycle-5.md` § 3.1)*
+- **RN-23:** *(added in version 7)* QC-35's obligation is unchanged: with no network, every part of
+  the screen works in fallback typefaces. Its *verified by:* changes. Version 6 checked it only by
+  making a move, so it could not pass on a build that offers none, which is what the first slice is
+  (SDD § 6 S-1: "No move control and no answer field is shown"), while QC-35's gate at
+  `development-implementation` and CI before installer (QC-45) bound that slice. The check now draws
+  every screen the delivered workflows have, asserts each is drawn in a typeface on the computer and
+  each control it offers works, and makes each move the screen offers. It names no slice and lists no
+  control, so a move joins the check when a delivered workflow first offers one, and no further NFDR
+  change is owed; that follows QC-45's own rule that applicability follows the delivered SDD
+  workflows. The run blocks the font hosts both by refusing their requests and by leaving them
+  unanswered, because "its failure blocks nothing" covers a host that never answers as well as one
+  that refuses; that is the existing words checked fully, not a new obligation. QC-35 realized SRS
+  NFR-17 and AC-25 in substance but traced only to FDR R-67, so its trace and its § 10 row now name
+  them. The authorization is SRS version 7, whose AC-25 reads "each move the screen offers can be
+  made" and whose RN-28 says a build with no move is checked by every part drawn and working, and the
+  stand-in's answer, not the owner's, in `trail/architecture/cycle-6.md` § 3.1, reasoning in
+  `trail/architecture/self_answer-5.md`. A move still meets the network in AC-2's check and NFR-6's
+  single destination, which QC-19 and QC-30 realize, and they do not change. QC-45, its required
+  browser check and every ADR stay as they were: no record states how the no-network case is checked.
+  Version 6's `Version:` line read "ADR-0010 supersedes ADR-0010" where it meant ADR-0003, as RN-22
+  states; this revision's `Version:` line restates version 6 correctly, and the version 6 input
+  snapshot is kept as it was read
+  *(re: QC-35 and § 10; source: SRS NFR-17, AC-25, RN-28; FDR R-67; SDD § 6 S-1;
+  `trail/architecture/cycle-6.md` § 3.1)*
