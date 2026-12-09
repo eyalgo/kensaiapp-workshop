@@ -1,21 +1,14 @@
 import type { Body, ToolEntry, View } from "../bridge";
-import { makeElement } from "./element";
+import { drawStatusLines, makeElement } from "./element";
+import type { BodyPanel } from "./panel";
 import { createRemoval } from "./removal";
 import { endedWith } from "./reply-outcome";
 import { createAddress, reportFailure, type Surface } from "./shared-controls";
 
-/** One setup body drawn into the window; a newer view of the same screen updates it in place. */
-export type SetupPanel = {
-  element: HTMLElement;
-  /** Where focus lands when this body appears, or null when the body offers no control. */
-  firstControl: () => HTMLElement | null;
-  /** Takes a newer view of the same screen; its controls, focus and an open confirmation stay. */
-  update: (view: View) => void;
-};
+/** A setup body is a body panel; the project list is the other kind. */
+export type SetupPanel = BodyPanel;
 
 type BodyOf<Screen extends Body["screen"]> = Extract<Body, { screen: Screen }>;
-
-type StatusLine = readonly [className: string, text: string | undefined];
 
 function documentOf(surface: Surface): Document {
   return surface.announcer.element.ownerDocument;
@@ -35,21 +28,6 @@ function createButton(
   button.type = "button";
   button.addEventListener("click", onPress);
   return button;
-}
-
-/** Puts one paragraph per status line the view carries just before `anchor`, in the order given. */
-function drawStatusLines(
-  surface: Surface,
-  parent: HTMLElement,
-  anchor: Node,
-  lines: readonly StatusLine[],
-): void {
-  for (const stale of parent.querySelectorAll(":scope > .status-line")) stale.remove();
-  for (const [className, text] of lines) {
-    if (text === undefined) continue;
-    const line = makeElement(documentOf(surface), "p", `status-line ${className}`, text);
-    parent.insertBefore(line, anchor);
-  }
 }
 
 function createChecking(surface: Surface, body: BodyOf<"checking_tools">): SetupPanel {
@@ -104,7 +82,7 @@ function createMissingTools(
       drawnTools = tools;
       list.replaceChildren(...nextBody.tools.map((tool) => createToolItem(surface, next, tool)));
     }
-    drawStatusLines(surface, element, checkAgain, [["looking", nextBody.looking]]);
+    drawStatusLines(element, checkAgain, [["looking", nextBody.looking]]);
   };
   draw(view, body);
   return {
@@ -199,7 +177,7 @@ function createCoreChoosing(
       removal = other;
     }
     removal.update(nextBody.removal);
-    drawStatusLines(surface, element, choose, [
+    drawStatusLines(element, choose, [
       ["kept-unusable", nextBody.kept_unusable],
       ["refusal", nextBody.refusal],
       ["checking", nextBody.checking],
