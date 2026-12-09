@@ -296,3 +296,13 @@ fn no_module_starts_git_claude_or_uv() {
         assert!(started.is_empty(), "{started:?} name {quoted}");
     }
 }
+
+#[test]
+fn the_clock_is_named_only_in_system_clock() {
+    let sources = sources();
+    for needle in ["SystemTime::now", "Instant::now", "NSDate"] {
+        for file in files_naming(&sources, needle) {
+            assert_eq!(file, "adapters/system_clock.rs", "{file} names {needle}");
+        }
+    }
+}
