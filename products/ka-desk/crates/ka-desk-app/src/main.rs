@@ -198,6 +198,7 @@ fn main() -> Result<()> {
             commands::remove_instance,
             commands::copy_path,
             commands::open_kensaiapp_help,
+            commands::open_project,
         ])
         .run(tauri::generate_context!())
         .context("the window could not run")

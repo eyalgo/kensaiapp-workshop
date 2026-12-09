@@ -1,4 +1,4 @@
-//! The six commands the page may call. Each only delegates to `Desk::handle` on a blocking
+//! The seven commands the page may call. Each only delegates to `Desk::handle` on a blocking
 //! worker, so a command that waits (the chooser, a held `read_view`) never holds the event loop.
 
 use std::path::PathBuf;
@@ -9,13 +9,14 @@ use tauri::State;
 use tauri::async_runtime::spawn_blocking;
 
 /// The names of the commands the page may call: the whole of the page's reach (QC-26).
-pub const REGISTERED: [&str; 6] = [
+pub const REGISTERED: [&str; 7] = [
     "read_view",
     "add_instance",
     "choose_instance_core",
     "remove_instance",
     "copy_path",
     "open_kensaiapp_help",
+    "open_project",
 ];
 
 /// Runs the command on a blocking worker and hands back the core's reply.
@@ -64,4 +65,13 @@ pub async fn copy_path(desk: State<'_, Arc<Desk>>, target: CopyTarget) -> Result
 #[tauri::command]
 pub async fn open_kensaiapp_help(desk: State<'_, Arc<Desk>>) -> Result<Reply, String> {
     delegate(desk, Command::OpenKensaiappHelp {}).await
+}
+
+#[tauri::command]
+pub async fn open_project(
+    desk: State<'_, Arc<Desk>>,
+    instance: PathBuf,
+    project: String,
+) -> Result<Reply, String> {
+    delegate(desk, Command::OpenProject { instance, project }).await
 }

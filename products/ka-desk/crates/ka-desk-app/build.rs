@@ -1,17 +1,18 @@
-//! Builds the page, then the Tauri context with an app manifest that names exactly the six
+//! Builds the page, then the Tauri context with an app manifest that names exactly the seven
 //! commands the page may call (QC-26).
 
 use std::path::PathBuf;
 use std::process::Command;
 
 /// The page's whole reach into the core.
-const COMMANDS: [&str; 6] = [
+const COMMANDS: [&str; 7] = [
     "read_view",
     "add_instance",
     "choose_instance_core",
     "remove_instance",
     "copy_path",
     "open_kensaiapp_help",
+    "open_project",
 ];
 
 /// The web package's folder, beside the crates folder.
