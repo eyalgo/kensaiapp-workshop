@@ -27,6 +27,8 @@ pub trait InstanceCores: Send + Sync {
     fn core_line(&self, instance: &Path) -> CoreLine;
     fn own_core_folder(&self, instance: &Path) -> Option<PathBuf>;
     fn check_core(&self, folder: &Path) -> CoreCheck;
+    /// The folder with its links resolved, or as given when it cannot be resolved (CP-72).
+    fn canonical_folder(&self, folder: &Path) -> PathBuf;
 }
 
 /// An ordered list of folders to look for programs in.

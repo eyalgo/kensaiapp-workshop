@@ -54,6 +54,10 @@ impl InstanceCores for InstanceCoreFiles {
             CoreCheck::LacksEntries
         }
     }
+
+    fn canonical_folder(&self, folder: &Path) -> PathBuf {
+        fs::canonicalize(folder).unwrap_or_else(|_| folder.to_path_buf())
+    }
 }
 
 /// The value of the first line that is not blank, not a comment, holds `=` and whose key is
