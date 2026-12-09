@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::mpsc;
+use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use super::super::Desk;
@@ -322,7 +322,7 @@ fn an_unchanged_view_is_not_published_again() {
 #[test]
 fn a_reading_again_ends_after_its_time_on_a_later_tick() {
     let mut mocks = Mocks::new();
-    let times = [5u64, 5, 7, 7];
+    let times = [5u64, 7];
     let calls = AtomicU64::new(0);
     mocks.clock.expect_now().returning(move || {
         let index = calls.fetch_add(1, Ordering::SeqCst) as usize;
@@ -360,16 +360,6 @@ fn a_reopening_opens_the_last_project_with_no_press() {
         .times(1)
         .withf(|call| at(call, "/a", "tracker18"))
         .returning(|_| read(1, journey()));
-    mocks
-        .journey
-        .expect_read_change_step()
-        .times(1)
-        .returning(|_| read(1, change_step()));
-    mocks
-        .journey
-        .expect_read_walk_states()
-        .times(1)
-        .returning(|_| read(1, walk_states()));
     let desk = reopening(mocks, &["/a"], Some(last_open("/a", "tracker18")));
     desk.follow_once();
     let project = project_of(&desk).expect("the last project opened");
@@ -464,16 +454,6 @@ fn a_reopening_while_the_server_cannot_be_reached_retries_each_tick_then_opens()
         .expect_read_journey()
         .times(1)
         .returning(|_| read(1, journey()));
-    mocks
-        .journey
-        .expect_read_change_step()
-        .times(1)
-        .returning(|_| read(1, change_step()));
-    mocks
-        .journey
-        .expect_read_walk_states()
-        .times(1)
-        .returning(|_| read(1, walk_states()));
     mocks.logs(Failure::JourneyServerDidNotStart {
         core: PathBuf::from(CORE),
         cause: LossCause::DidNotStart,
@@ -593,17 +573,26 @@ fn follow_pauses_for_the_interval_after_each_tick() {
     assert_eq!(FOLLOW_INTERVAL, Duration::from_millis(500));
     let mut mocks = Mocks::new();
     counting_clock(&mut mocks);
-    mocks
-        .clock
-        .expect_pause()
-        .withf(|length| *length == FOLLOW_INTERVAL)
-        .times(1)
-        .returning(|_| ());
+    let pauses = Arc::new(AtomicU64::new(0));
+    let counted = Arc::clone(&pauses);
+    mocks.clock.expect_pause().returning(move |length| {
+        assert_eq!(length, FOLLOW_INTERVAL, "each pause is the interval");
+        // `follow` never returns, so the second pause is the way out: it unwinds.
+        assert!(
+            counted.fetch_add(1, Ordering::SeqCst) < 1,
+            "a second pause ends the test"
+        );
+    });
     let desk = looked(mocks, loaded(&[]));
     let ended = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| desk.follow()));
     assert!(
         ended.is_err(),
-        "follow ends only by the mock refusing a second pause"
+        "follow ends only by the second pause unwinding"
+    );
+    assert_eq!(
+        pauses.load(Ordering::SeqCst),
+        2,
+        "one tick, then a pause, twice"
     );
 }
 

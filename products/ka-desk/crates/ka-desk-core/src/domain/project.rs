@@ -175,7 +175,7 @@ impl OpenProject {
     }
 
     /// A loss marks every held part old, and records when it began.
-    fn lose(&mut self, now: &Moment) {
+    pub fn lose(&mut self, now: &Moment) {
         self.journey.mark_old_if_held();
         self.change_step.mark_old_if_held();
         self.walk_states.mark_old_if_held();

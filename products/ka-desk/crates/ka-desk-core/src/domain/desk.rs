@@ -2,7 +2,8 @@
 //!
 //! Every method may be called from any thread at the same time as any other. A method takes the
 //! lock to read or change the session and drops it before it calls a port, so a slow port never
-//! holds the lock. There is no timeout and no clock: a wait ends when a publish passes it.
+//! holds the lock. A wait has no timeout and ends when a publish passes it; the clock port is used
+//! only by `follow`, to pause between ticks, and to time what a reading was read at.
 
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
@@ -94,6 +95,18 @@ impl Desk {
     /// Rebuilds and publishes the view of the session as it stands.
     fn publish(&self) {
         self.update(|_| ());
+    }
+
+    /// Publishes only when the view built from the session differs from the last one, ignoring
+    /// the revision, so a tick that changes nothing wakes no waiting page.
+    fn publish_if_changed(&self) {
+        let unchanged = {
+            let state = self.lock();
+            screen(&state.session, state.revision) == state.view
+        };
+        if !unchanged {
+            self.publish();
+        }
     }
 
     /// Changes the session without publishing; a publish follows once the change is saved.

@@ -9,6 +9,7 @@ use opening::Openings;
 
 use super::connections::Connections;
 use super::project::OpenProject;
+use super::readings::Reading;
 use super::setting::{InstanceEntry, LastOpen, Setting};
 use super::tools::Tool;
 
@@ -91,6 +92,10 @@ pub struct Session {
     /// Each core's journey server, as the last tick found it (CP-63, CP-73).
     pub connections: Connections,
     openings: Openings,
+    /// Readings of a project asked for and not yet answered: instance, name, reading.
+    reading_now: Vec<(PathBuf, String, Reading)>,
+    /// Whether the last project's reopening has been decided, which happens once.
+    pub reopening_decided: bool,
 }
 
 impl Session {
@@ -111,6 +116,8 @@ impl Session {
             project: None,
             connections: Connections::default(),
             openings: Openings::default(),
+            reading_now: Vec::new(),
+            reopening_decided: false,
         }
     }
 
@@ -265,6 +272,30 @@ impl Session {
     /// Clears every instance's refusal and unusable line, as the list closing does (CP-68).
     pub fn clear_project_lines(&mut self) {
         self.openings.clear_lines();
+    }
+
+    /// Notes that a reading of this project has been asked for and not yet answered.
+    pub fn start_reading(&mut self, instance: &Path, project: &str, reading: Reading) {
+        self.reading_now
+            .push((instance.to_path_buf(), project.to_string(), reading));
+    }
+
+    /// Notes one asked-for reading of this project as answered.
+    pub fn finish_reading(&mut self, instance: &Path, project: &str, reading: Reading) {
+        let held = self
+            .reading_now
+            .iter()
+            .position(|(at, name, taken)| at == instance && name == project && *taken == reading);
+        if let Some(index) = held {
+            self.reading_now.remove(index);
+        }
+    }
+
+    /// Whether this reading of this project is asked for and not yet answered.
+    pub fn is_reading_now(&self, instance: &Path, project: &str, reading: Reading) -> bool {
+        self.reading_now
+            .iter()
+            .any(|(at, name, taken)| at == instance && name == project && *taken == reading)
     }
 
     /// Marks the last project as waiting to be opened again on this instance (CP-71).

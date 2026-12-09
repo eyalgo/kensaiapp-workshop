@@ -88,7 +88,7 @@ impl<T> Answer<T> {
 }
 
 /// One of the three readings, with a stable name for a log line.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Reading {
     Journey,
     ChangeStep,

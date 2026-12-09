@@ -22,6 +22,21 @@ enum Landed {
     Opened,
     /// No project opened. The failure, if the answer earns one, is still to be logged.
     Ended(Option<Failure>),
+    /// No project opened because the server was lost or did not offer the reading. A reopening
+    /// stays pending and asks again on the next tick.
+    Retry(Option<Failure>),
+}
+
+/// Where a pending reopening stands.
+enum Reopening {
+    /// Its instance is no longer listed, present or with a core, so it is dropped.
+    Gone,
+    /// Its server cannot read a project yet; the next tick asks again.
+    Waiting,
+    Ready {
+        name: String,
+        core: PathBuf,
+    },
 }
 
 impl Desk {
@@ -35,29 +50,93 @@ impl Desk {
         let Some(core) = self.adjust(|session| core_that_can_read(session, instance)) else {
             return Outcome::Refused;
         };
-        let token =
-            self.update(|session| session.begin_opening(instance.to_path_buf(), name.to_string()));
+        let token = self.update(|session| {
+            session.end_reopening();
+            session.begin_opening(instance.to_path_buf(), name.to_string())
+        });
         let at = ReadingAt {
             core,
             instance: instance.to_path_buf(),
             project: name.to_string(),
         };
-        let answer = self.ports.journey.read_journey(&at);
+        self.ask_and_apply(token, &at, true);
+        Outcome::Done
+    }
+
+    /// Reopens the last project when a reopening is pending (CP-71) and the instance's server can
+    /// read it now. True while a reopening is pending, so the tick reads nothing else for it.
+    pub(super) fn reopen_pending(&self) -> bool {
+        let Some(instance) =
+            self.adjust(|session| session.pending_reopening().map(Path::to_path_buf))
+        else {
+            return false;
+        };
+        match self.adjust(|session| reopening_of(session, &instance)) {
+            Reopening::Gone => self.adjust(Session::end_reopening),
+            Reopening::Waiting => {}
+            Reopening::Ready { name, core } => {
+                let token =
+                    self.update(|session| session.begin_opening(instance.clone(), name.clone()));
+                let at = ReadingAt {
+                    core,
+                    instance,
+                    project: name,
+                };
+                if !matches!(self.ask_and_apply(token, &at, false), Landed::Retry(_)) {
+                    self.adjust(Session::end_reopening);
+                }
+            }
+        }
+        true
+    }
+
+    /// Asks `read_journey` with the lock released, then applies the answer under the token and
+    /// does what it calls for: save and publish a project that opened, or log and publish an
+    /// opening that ended. A reopening saves nothing, since the selection is already kept.
+    fn ask_and_apply(&self, token: u64, at: &ReadingAt, save: bool) -> Landed {
+        self.adjust(|session| session.start_reading(&at.instance, &at.project, Reading::Journey));
+        let answer = self.ports.journey.read_journey(at);
         let now = self.ports.clock.now();
-        match self.adjust(|session| land(session, token, &at, answer, &now)) {
+        let landed = self.adjust(|session| {
+            session.finish_reading(&at.instance, &at.project, Reading::Journey);
+            land(session, token, at, answer, &now)
+        });
+        match &landed {
             Landed::Dropped => {}
             Landed::Opened => {
-                self.save();
+                if save {
+                    self.save();
+                }
                 self.publish();
             }
-            Landed::Ended(failure) => {
+            Landed::Ended(failure) | Landed::Retry(failure) => {
                 if let Some(failure) = failure {
-                    self.ports.log.failure(&failure);
+                    self.ports.log.failure(failure);
                 }
                 self.publish();
             }
         }
-        Outcome::Done
+        landed
+    }
+}
+
+fn reopening_of(session: &Session, instance: &Path) -> Reopening {
+    let kept = session.last_open().filter(|last| last.instance == instance);
+    let core = session
+        .instances()
+        .iter()
+        .find(|listed| listed.entry.folder == instance && listed.presence == Presence::Present)
+        .and_then(|listed| listed.found_core.clone());
+    let (Some(kept), Some(core)) = (kept, core) else {
+        return Reopening::Gone;
+    };
+    if session.connections.offers_read_journey(&core) {
+        Reopening::Ready {
+            name: kept.project.clone(),
+            core,
+        }
+    } else {
+        Reopening::Waiting
     }
 }
 
@@ -130,11 +209,11 @@ fn land(
                 Reading::Journey,
                 cause,
             );
-            Landed::Ended(failure)
+            Landed::Retry(failure)
         }
         Answer::NotOffered => {
             session.end_opening(token);
-            Landed::Ended(None)
+            Landed::Retry(None)
         }
     }
 }
