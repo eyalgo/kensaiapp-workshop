@@ -1,0 +1,109 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
+import "../../src/style.css";
+import { FIRST_USE, rowOf, viewOf } from "./support/fixtures";
+import { shownElements } from "./support/measure";
+import { listView, mountRenderer } from "./support/renderer";
+import { eachBody } from "./support/screens";
+
+afterEach(async () => {
+  document.body.replaceChildren();
+  await page.viewport(414, 896);
+});
+
+const WAITING = /d2330f|b32a0c|rgb\(210, 51, 15\)|rgb\(179, 42, 12\)/i;
+
+function actionable(root: HTMLElement): HTMLElement[] {
+  return shownElements(root).filter((element) => element.matches("button, a[href]"));
+}
+
+describe("targets", () => {
+  it("every_actionable_target_is_at_least_44_by_44_css_pixels_on_every_body", () => {
+    eachBody((root) => {
+      const targets = actionable(root);
+      expect(targets.length).toBeGreaterThan(0);
+      for (const target of targets) {
+        const { width, height } = target.getBoundingClientRect();
+        expect(width, target.textContent ?? "").toBeGreaterThanOrEqual(44);
+        expect(height, target.textContent ?? "").toBeGreaterThanOrEqual(44);
+      }
+    });
+  });
+
+  it("a_long_label_wraps_and_makes_its_target_taller", async () => {
+    await page.viewport(320, 700);
+    const { root, renderer } = mountRenderer();
+    const long =
+      "Choose an instance folder somewhere on this computer where a KensaiApp instance lives…";
+    renderer.draw(viewOf({ ...FIRST_USE, choose: long }));
+
+    const button = root.querySelector<HTMLElement>(".choose-instance");
+    const rect = button?.getBoundingClientRect();
+    expect(rect?.height ?? 0).toBeGreaterThan(44);
+    expect(button?.scrollWidth ?? 0).toBeLessThanOrEqual((button?.clientWidth ?? 0) + 1);
+    expect(getComputedStyle(button as Element).whiteSpace).not.toBe("nowrap");
+  });
+});
+
+describe("layout", () => {
+  it("each_setup_panel_is_at_most_560px_wide_and_centred_below_the_header", async () => {
+    await page.viewport(1200, 800);
+    eachBody((root) => {
+      const header = root.querySelector("h1")?.getBoundingClientRect();
+      for (const panel of root.querySelectorAll<HTMLElement>(".setup-panel")) {
+        const rect = panel.getBoundingClientRect();
+        expect(rect.width).toBeLessThanOrEqual(560);
+        expect(Math.abs(rect.left - (window.innerWidth - rect.right))).toBeLessThanOrEqual(1);
+        expect(rect.top).toBeGreaterThanOrEqual(header?.bottom ?? Infinity);
+      }
+    });
+  });
+});
+
+describe("fonts", () => {
+  it("every_font_stack_ends_in_a_typeface_on_the_computer", () => {
+    const stacks = [...document.styleSheets]
+      .flatMap((sheet) => [...sheet.cssRules])
+      .flatMap((rule) => (rule instanceof CSSStyleRule ? [rule.style] : []))
+      .flatMap((style) => [style.fontFamily, style.getPropertyValue("--font")])
+      .filter((value) => value !== "");
+
+    expect(stacks.length).toBeGreaterThan(0);
+    for (const stack of stacks) {
+      const last = stack.split(",").at(-1)?.trim();
+      expect(["sans-serif", "serif", "monospace"]).toContain(last);
+    }
+  });
+});
+
+describe("colour", () => {
+  it("no_screen_draws_in_either_waiting_colour_including_the_removal_confirmation_buttons", () => {
+    for (const sheet of document.styleSheets) {
+      for (const rule of sheet.cssRules) expect(rule.cssText).not.toMatch(WAITING);
+    }
+    eachBody((root) => {
+      for (const element of shownElements(root)) {
+        const style = getComputedStyle(element);
+        for (const value of [
+          style.color,
+          style.backgroundColor,
+          style.borderTopColor,
+          style.outlineColor,
+          style.boxShadow,
+        ]) {
+          expect(value).not.toMatch(WAITING);
+        }
+      }
+    });
+  });
+
+  it("missing_is_never_conveyed_by_colour_alone", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(listView([rowOf("alpha", { missing: "Missing" }), rowOf("beta")]));
+
+    const missing = root.querySelector<HTMLElement>(".missing");
+    expect(missing?.textContent).toBe("Missing");
+    expect(missing?.getBoundingClientRect().height ?? 0).toBeGreaterThan(0);
+    expect(getComputedStyle(missing as Element).borderTopWidth).not.toBe("0px");
+  });
+});
