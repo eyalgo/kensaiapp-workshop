@@ -1894,6 +1894,7 @@ version = "0.0.0"
 dependencies = [
  "anyhow",
  "include_dir",
+ "ka-desk-app",
  "ka-desk-core",
  "nix",
  "objc2",
