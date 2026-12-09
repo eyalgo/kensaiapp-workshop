@@ -237,3 +237,27 @@ fn a_fake_token_beside_the_core_line_appears_in_no_returned_value() {
 
     assert!(!returned.contains("fake-token"), "{returned}");
 }
+
+#[test]
+fn a_symlinked_core_resolves_to_the_same_path_as_its_target() {
+    let root = TempDir::new("canonical");
+    let target = root.path().join("real-core");
+    make_core(&target);
+    let link = root.path().join("linked-core");
+    std::os::unix::fs::symlink(&target, &link).expect("the link is made");
+
+    let cores = InstanceCoreFiles;
+
+    assert_eq!(
+        cores.canonical_folder(&link),
+        cores.canonical_folder(&target)
+    );
+}
+
+#[test]
+fn a_folder_that_cannot_be_resolved_is_returned_as_given() {
+    let root = TempDir::new("unresolved");
+    let nowhere = root.path().join("no-folder-behind-this");
+
+    assert_eq!(InstanceCoreFiles.canonical_folder(&nowhere), nowhere);
+}
