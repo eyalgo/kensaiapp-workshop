@@ -28,12 +28,13 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 afterEach(() => document.body.replaceChildren());
 
 describe("the notice", () => {
-  const noticeView = viewOf(FIRST_USE, {
+  const noticeView = {
+    ...viewOf(FIRST_USE),
     notice: {
       message: "Could not read the saved list.",
       path: "/home/old/settings.unreadable-1.json",
     },
-  });
+  };
 
   it("the_notice_leads_with_its_message_its_path_and_copy_path", () => {
     const { surface } = mount();
@@ -169,9 +170,13 @@ describe("the address", () => {
 
 describe("the list status line", () => {
   it("the_list_status_line_shows_when_the_view_carries_one", () => {
-    expect(createListStatus(viewOf(FIRST_USE))).toBeNull();
+    const { surface } = mount();
+    expect(createListStatus(surface, viewOf(FIRST_USE))).toBeNull();
 
-    const line = createListStatus(viewOf(FIRST_USE, { list_status: "Could not save the change." }));
+    const line = createListStatus(
+      surface,
+      viewOf(FIRST_USE, { list_status: "Could not save the change." }),
+    );
     expect(line?.textContent).toBe("Could not save the change.");
   });
 });
