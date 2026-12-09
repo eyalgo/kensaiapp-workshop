@@ -53,11 +53,13 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
   const doc = root.ownerDocument;
   const announcer = createAnnouncer(doc);
   const surface: Surface = { bridge, announcer };
+  const banner = makeElement(doc, "header", "banner");
   const header = makeElement(doc, "h1", "header");
+  banner.append(header);
   const noticeSlot = makeElement(doc, "div", "notice-slot");
   const statusSlot = makeElement(doc, "div", "list-status-slot");
   const bodySlot = makeElement(doc, "main", "body-slot");
-  root.append(header, noticeSlot, statusSlot, bodySlot, announcer.element);
+  root.append(banner, noticeSlot, statusSlot, bodySlot, announcer.element);
 
   let shown: Shown | null = null;
   let noticeKey: string | null = null;
