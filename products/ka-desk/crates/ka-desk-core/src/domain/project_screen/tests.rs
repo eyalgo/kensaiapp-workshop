@@ -418,24 +418,62 @@ fn a_running_change_with_no_key_says_the_change_cannot_be_shown_and_still_lists_
     assert_eq!(words_of(&lines[0].lines), ["Step: specs"]);
 }
 
+/// What a run line says once the run name the server gave is taken out.
+fn own_words_of_the_run_line(text: &str, run_name: &str) -> String {
+    text.replace(run_name, "")
+}
+
+fn holds_no_form_of_run(own_words: &str) -> bool {
+    let lower = own_words.to_lowercase();
+    !lower.contains("run") && !lower.contains("ran")
+}
+
 #[test]
 fn two_steps_named_audit_each_show_their_run() {
     let project = answered(
         change(
             ChangeStatus::Running,
             Some("k"),
-            &[("audit", "run-a"), ("audit", "run-b"), ("merge", "run-c")],
+            &[
+                ("audit", "audit-a"),
+                ("audit", "audit-b"),
+                ("merge", "audit-c"),
+            ],
         ),
         vec![],
     );
     let steps = &running_lines(&project)[0].lines;
-    assert_eq!(words_of(&steps[0].lines), ["Run: run-a", words::STEP_PLACE]);
-    assert_eq!(words_of(&steps[1].lines), ["Run: run-b", words::STEP_PLACE]);
+    for (step, name) in [(&steps[0], "audit-a"), (&steps[1], "audit-b")] {
+        let lines = words_of(&step.lines);
+        let expected = words::fill(words::STEP_RUN, &[(words::RUN_NAME, name)]);
+        assert_eq!(lines, [expected.as_str(), words::STEP_PLACE]);
+        let own = own_words_of_the_run_line(lines[0], name);
+        assert!(holds_no_form_of_run(&own), "the line's own words: {own}");
+    }
     assert_eq!(
         words_of(&steps[2].lines),
         [words::STEP_PLACE],
         "a name alone needs no run"
     );
+}
+
+#[test]
+fn a_run_name_that_itself_holds_run_is_shown_as_given() {
+    let project = answered(
+        change(
+            ChangeStatus::Running,
+            Some("k"),
+            &[("plan", "run-1"), ("plan", "run-2")],
+        ),
+        vec![],
+    );
+    let steps = &running_lines(&project)[0].lines;
+    for (step, name) in [(&steps[0], "run-1"), (&steps[1], "run-2")] {
+        let line = words_of(&step.lines)[0];
+        assert!(line.contains(name), "the server's name is shown as given");
+        let own = own_words_of_the_run_line(line, name);
+        assert!(holds_no_form_of_run(&own), "the line's own words: {own}");
+    }
 }
 
 #[test]
