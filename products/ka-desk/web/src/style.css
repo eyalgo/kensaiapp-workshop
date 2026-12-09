@@ -508,3 +508,19 @@ button[hidden] {
   border: var(--outline);
   border-radius: 9px;
 }
+
+/* The project list as a layer: it sits just below the banner and over the project view, opaque, so
+   what is under it is not read through it. It is shown or not shown; it does not move in. */
+.layer-slot {
+  position: relative;
+  z-index: 2;
+}
+
+.list-layer {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  min-height: 100vh;
+  padding: var(--column) var(--window-inline);
+  background: var(--sky);
+}

@@ -16,12 +16,13 @@ type ProjectControls = {
   old: HTMLElement | null;
 };
 
-function createControls(doc: Document): ProjectControls {
+function createControls(doc: Document, onOpen: (button: HTMLButtonElement) => void): ProjectControls {
   const element = makeElement(doc, "div", "header-project");
   const instance = makeElement(doc, "button", "header-instance");
   const project = makeElement(doc, "button", "header-project-name");
   instance.type = "button";
   project.type = "button";
+  for (const button of [instance, project]) button.addEventListener("click", () => onOpen(button));
   const state = makeElement(doc, "span", "header-state");
   element.append(instance, project, state);
   return { element, instance, project, state, old: null };
@@ -29,10 +30,13 @@ function createControls(doc: Document): ProjectControls {
 
 /**
  * Draws the banner. On the project view it names the instance and the project as two buttons,
- * followed by the state and its old mark, in the words the view gives. The buttons are inert here:
- * what they open is the list layer's to attach. On any other screen the banner is its heading alone.
+ * followed by the state and its old mark, in the words the view gives. Pressing either button is
+ * `onOpen`'s to answer. On any other screen the banner is its heading alone.
  */
-export function createHeader(doc: Document): Header {
+export function createHeader(
+  doc: Document,
+  onOpen: (button: HTMLButtonElement) => void,
+): Header {
   const element = makeElement(doc, "header", "banner");
   const heading = makeElement(doc, "h1", "header");
   element.append(heading);
@@ -49,7 +53,7 @@ export function createHeader(doc: Document): Header {
       }
       const body = view.body;
       if (controls === null) {
-        controls = createControls(doc);
+        controls = createControls(doc, onOpen);
         element.append(controls.element);
       }
       controls.instance.textContent = body.instance.name;

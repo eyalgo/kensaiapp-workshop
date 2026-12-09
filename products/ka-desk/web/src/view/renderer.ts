@@ -1,6 +1,7 @@
 import type { DeskBridge, View } from "../bridge";
 import { createAnnouncer } from "./announcer";
 import { createHeader } from "./header";
+import { createListLayer } from "./list-layer";
 import { makeElement } from "./element";
 import type { BodyPanel } from "./panel";
 import { createProjectList, type ProjectListPanel } from "./project-list";
@@ -73,11 +74,20 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
   const doc = root.ownerDocument;
   const announcer = createAnnouncer(doc);
   const surface: Surface = { bridge, announcer };
-  const header = createHeader(doc);
+  let latest: View | null = null;
+  const layer = createListLayer(root, surface, {
+    covering: (covered) => {
+      for (const slot of [noticeSlot, statusSlot, bodySlot]) slot.inert = covered;
+    },
+    focusProject: () => (shown?.panel.firstControl() ?? bodySlot).focus(),
+  });
+  const header = createHeader(doc, (button) => {
+    if (latest !== null) layer.open(latest, button);
+  });
   const noticeSlot = makeElement(doc, "div", "notice-slot");
   const statusSlot = makeElement(doc, "div", "list-status-slot");
   const bodySlot = makeElement(doc, "main", "body-slot");
-  root.append(header.element, noticeSlot, statusSlot, bodySlot, announcer.element);
+  root.append(header.element, layer.element, noticeSlot, statusSlot, bodySlot, announcer.element);
 
   let shown: Shown | null = null;
   const drawNotice = noticeDrawer(surface, noticeSlot);
@@ -101,12 +111,14 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
 
   return {
     draw(view) {
+      latest = view;
       doc.title = view.title;
       header.update(view);
       drawNotice(view);
       const status = createListStatus(surface, view);
       statusSlot.replaceChildren(...(status === null ? [] : [status]));
       drawBody(view);
+      layer.update(view);
     },
   };
 }
