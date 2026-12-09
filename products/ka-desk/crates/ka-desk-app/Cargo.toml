@@ -17,6 +17,8 @@ objc2-app-kit = { version = "0.3.2", features = ["NSWorkspace"] }
 tauri = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-clipboard-manager = "2"
+tiny_http = { version = "0.12", optional = true }
+include_dir = { version = "0.7", optional = true }
 
 [build-dependencies]
 tauri-build = "2"
@@ -24,7 +26,7 @@ tauri-build = "2"
 [features]
 default = []
 # The test build: a loopback way in for the page and scripted native services. Never on by default.
-test-bridge = []
+test-bridge = ["dep:tiny_http", "dep:include_dir"]
 
 [dev-dependencies]
 ka-desk-core = { path = "../ka-desk-core", features = ["testing"] }

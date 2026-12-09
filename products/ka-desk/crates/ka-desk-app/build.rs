@@ -37,6 +37,22 @@ fn main() {
         println!("cargo:rerun-if-changed={}", web.join(watched).display());
     }
     pnpm(&web, &["exec", "vite", "build"]);
+    // The test build embeds its own page, so it exists before the crate compiles.
+    if std::env::var_os("CARGO_FEATURE_TEST_BRIDGE").is_some() {
+        pnpm(
+            &web,
+            &[
+                "exec",
+                "vite",
+                "build",
+                "--mode",
+                "test-bridge",
+                "--outDir",
+                "dist-test-bridge",
+                "--emptyOutDir",
+            ],
+        );
+    }
 
     let manifest = tauri_build::AppManifest::new().commands(&COMMANDS);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
