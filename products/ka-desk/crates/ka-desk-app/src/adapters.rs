@@ -2,6 +2,7 @@
 //! adds its own `pub mod` line here, and the test build's under `#[cfg(feature = "test-bridge")]`.
 
 pub mod instance_core;
+pub mod logger;
 pub mod login_environment;
 pub mod settings_file;
 pub mod tool_finder;
