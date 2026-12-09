@@ -6,15 +6,19 @@ use crate::ports::{DeveloperTools, MockLoginEnvironment, MockToolFinder, SearchP
 
 const STUB_GIT: &str = "/usr/bin/git";
 
-fn finder_with(present: &'static [(&'static str, &'static [&'static str])]) -> MockToolFinder {
+type Table = &'static [(&'static str, &'static [&'static str])];
+
+fn finder_with(present: Table) -> MockToolFinder {
     let mut finder = MockToolFinder::new();
-    finder.expect_executables_named().returning(move |_, program| {
-        present
-            .iter()
-            .find(|(name, _)| *name == program)
-            .map(|(_, matches)| matches.iter().map(PathBuf::from).collect())
-            .unwrap_or_default()
-    });
+    finder
+        .expect_executables_named()
+        .returning(move |_, program| {
+            present
+                .iter()
+                .find(|(name, _)| *name == program)
+                .map(|(_, matches)| matches.iter().map(PathBuf::from).collect())
+                .unwrap_or_default()
+        });
     finder
 }
 
@@ -38,10 +42,19 @@ fn missing(finder: &MockToolFinder, login: &MockLoginEnvironment) -> Vec<Tool> {
 
 #[test]
 fn each_tool_missing_in_turn_is_named_alone() {
-    let tables: [(&'static [(&'static str, &'static [&'static str])], Tool); 3] = [
-        (&[("git", &["/opt/git"]), ("uv", &["/bin/uv"])], Tool::Claude),
-        (&[("claude", &["/bin/claude"]), ("uv", &["/bin/uv"])], Tool::Git),
-        (&[("claude", &["/bin/claude"]), ("git", &["/opt/git"])], Tool::Uv),
+    let tables: [(Table, Tool); 3] = [
+        (
+            &[("git", &["/opt/git"]), ("uv", &["/bin/uv"])],
+            Tool::Claude,
+        ),
+        (
+            &[("claude", &["/bin/claude"]), ("uv", &["/bin/uv"])],
+            Tool::Git,
+        ),
+        (
+            &[("claude", &["/bin/claude"]), ("git", &["/opt/git"])],
+            Tool::Uv,
+        ),
     ];
     for (table, expected) in tables {
         let finder = finder_with(table);
@@ -52,13 +65,13 @@ fn each_tool_missing_in_turn_is_named_alone() {
 
 #[test]
 fn all_tools_present_names_none() {
-    let table: &'static [(&'static str, &'static [&'static str])] = Vec::leak(all_present());
+    let table: Table = Vec::leak(all_present());
     assert!(missing(&finder_with(table), &login_with(DeveloperTools::Present)).is_empty());
 }
 
 #[test]
 fn only_the_stub_git_with_developer_tools_absent_names_git() {
-    let table: &'static [(&'static str, &'static [&'static str])] = &[
+    let table: Table = &[
         ("claude", &["/bin/claude"]),
         ("git", &[STUB_GIT]),
         ("uv", &["/bin/uv"]),
@@ -69,7 +82,7 @@ fn only_the_stub_git_with_developer_tools_absent_names_git() {
 
 #[test]
 fn only_the_stub_git_with_developer_tools_present_names_none() {
-    let table: &'static [(&'static str, &'static [&'static str])] = &[
+    let table: Table = &[
         ("claude", &["/bin/claude"]),
         ("git", &[STUB_GIT]),
         ("uv", &["/bin/uv"]),
@@ -79,7 +92,7 @@ fn only_the_stub_git_with_developer_tools_present_names_none() {
 
 #[test]
 fn the_stub_git_with_a_second_git_never_asks_for_developer_tools() {
-    let table: &'static [(&'static str, &'static [&'static str])] = &[
+    let table: Table = &[
         ("claude", &["/bin/claude"]),
         ("git", &[STUB_GIT, "/opt/git"]),
         ("uv", &["/bin/uv"]),
@@ -94,10 +107,15 @@ fn only_claude_git_and_uv_are_asked_for() {
     let asked = Arc::new(Mutex::new(Vec::<String>::new()));
     let record = Arc::clone(&asked);
     let mut finder = MockToolFinder::new();
-    finder.expect_executables_named().returning(move |_, program| {
-        record.lock().expect("the test's own lock").push(program.to_string());
-        vec![PathBuf::from("/opt/tool")]
-    });
+    finder
+        .expect_executables_named()
+        .returning(move |_, program| {
+            record
+                .lock()
+                .expect("the test's own lock")
+                .push(program.to_string());
+            vec![PathBuf::from("/opt/tool")]
+        });
     let _ = missing(&finder, &login_with(DeveloperTools::Present));
     let mut names = asked.lock().expect("the test's own lock").clone();
     names.sort();
