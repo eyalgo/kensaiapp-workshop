@@ -42,7 +42,13 @@ pub struct Part {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProjectField {
     pub label: String,
+    /// The field's name for a screen reader while several instances are listed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label_name: Option<String>,
     pub open: String,
+    /// The control's name for a screen reader while several instances are listed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_name: Option<String>,
     pub offered: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub withdrawn: Option<String>,

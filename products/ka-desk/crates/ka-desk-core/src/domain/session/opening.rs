@@ -17,8 +17,8 @@ pub struct Opening {
 /// What an instance's project-name line shows after an opening ended without a project.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Ended {
-    Refused(String),
-    Unusable,
+    Refused { name: String, text: String },
+    Unusable { name: String },
 }
 
 /// The opening in flight, the lines each instance shows, and a reopening waiting its turn.
@@ -68,23 +68,30 @@ impl Openings {
 
     /// Ends the opening with the server's refusal, shown under its instance.
     pub fn refuse(&mut self, token: u64, text: String) -> bool {
-        self.end_with(token, Ended::Refused(text))
+        self.end_with(token, |name| Ended::Refused { name, text })
     }
 
     /// Ends the opening with "could not use the answer", shown under its instance.
     pub fn unusable(&mut self, token: u64) -> bool {
-        self.end_with(token, Ended::Unusable)
+        self.end_with(token, |name| Ended::Unusable { name })
     }
 
     pub fn refusal_of(&self, instance: &Path) -> Option<&str> {
         match self.ended.get(instance) {
-            Some(Ended::Refused(text)) => Some(text),
+            Some(Ended::Refused { text, .. }) => Some(text),
             _ => None,
         }
     }
 
+    /// The name the instance's last ended opening asked for, while its line shows.
+    pub fn asked_name_of(&self, instance: &Path) -> Option<&str> {
+        match self.ended.get(instance)? {
+            Ended::Refused { name, .. } | Ended::Unusable { name } => Some(name),
+        }
+    }
+
     pub fn unusable_of(&self, instance: &Path) -> bool {
-        matches!(self.ended.get(instance), Some(Ended::Unusable))
+        matches!(self.ended.get(instance), Some(Ended::Unusable { .. }))
     }
 
     /// Clears every instance's refusal and unusable line (CP-68).
@@ -123,10 +130,10 @@ impl Openings {
         }
     }
 
-    fn end_with(&mut self, token: u64, ended: Ended) -> bool {
+    fn end_with(&mut self, token: u64, ended: impl FnOnce(String) -> Ended) -> bool {
         match self.finish(token) {
             Some(open) => {
-                self.ended.insert(open.instance, ended);
+                self.ended.insert(open.instance, ended(open.name));
                 true
             }
             None => false,

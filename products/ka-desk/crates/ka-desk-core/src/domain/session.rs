@@ -246,6 +246,11 @@ impl Session {
         self.openings.refusal_of(instance)
     }
 
+    /// The name the instance's refused or unusable opening asked for, while its line shows.
+    pub fn asked_name_of(&self, instance: &Path) -> Option<&str> {
+        self.openings.asked_name_of(instance)
+    }
+
     pub fn unusable_of(&self, instance: &Path) -> bool {
         self.openings.unusable_of(instance)
     }

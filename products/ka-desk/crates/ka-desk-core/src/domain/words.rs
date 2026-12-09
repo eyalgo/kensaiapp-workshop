@@ -56,6 +56,9 @@ pub const SEED_FILE_NAME: &str = "{seed file name}";
 pub const TICKED_COUNT: &str = "{ticked count}";
 pub const STATION_COUNT: &str = "{station count}";
 
+/// The placeholder for a refusal's reason, as the server gave it.
+pub const REASON: &str = "{reason}";
+
 /// Fills a string's placeholders in one pass. A value is never read for a placeholder again, so a
 /// project named `{time read}` shows as typed.
 ///
@@ -161,6 +164,19 @@ pub const ADDRESS_COPIED: &str = "KensaiApp's address copied";
 // The title of macOS's folder chooser on each of its two uses.
 pub const CHOOSER_INSTANCE_TITLE: &str = "Choose a KensaiApp instance folder";
 pub const CHOOSER_CORE_TITLE: &str = "Choose KensaiApp's folder for \"{instance name}\"";
+
+// The project list's "Project name" field and "Open the project" control.
+pub const FIELD_LABEL: &str = "Project name";
+pub const FIELD_LABEL_FOR: &str = "Project name for {instance name}";
+pub const OPEN_CONTROL: &str = "Open the project";
+pub const OPEN_CONTROL_FOR: &str = "Open the project for {instance name}";
+pub const READING_PROJECT: &str = "Reading the journey of \"{project name}\"";
+pub const WITHDRAWN_UNREACHABLE: &str = "ka-desk can't reach KensaiApp's journey server, the program it reads this instance's journeys from. You can open a project once it answers.";
+pub const WITHDRAWN_NOT_OFFERED: &str = "This instance's KensaiApp can't read a project yet.";
+pub const REFUSAL: &str =
+    "KensaiApp's journey server refused to read \"{project name}\". It answered: {reason}";
+pub const UNUSABLE: &str = "ka-desk couldn't use KensaiApp's answer for \"{project name}\".";
+pub const OPEN_NOW: &str = "\"{project name}\" is open now.";
 
 // The project view's five parts.
 pub const HEADING_WAITS: &str = "What waits on you";
