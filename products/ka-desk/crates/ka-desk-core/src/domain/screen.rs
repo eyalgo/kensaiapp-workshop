@@ -137,6 +137,8 @@ fn row(listed: &Listed, several: bool) -> Row {
         projects_line: words::PROJECTS_LINE.into(),
         no_core: no_core.then(|| words::NO_CORE.to_string()),
         copy_path_name: several.then(|| words::with_instance(words::COPY_PATH_FOR, &name)),
+        field: None,
+        open_now: None,
         removal: removal(&name, several),
         name,
     }

@@ -248,7 +248,10 @@ fn a_project_view_body_serializes_with_its_wire_names() {
     let value = json_of(&view_with(project_view()));
     let body = &value["body"];
     assert_eq!(body["screen"], "project_view");
-    assert_eq!(body["instance"], json!({"id": "/work/inst", "name": "inst"}));
+    assert_eq!(
+        body["instance"],
+        json!({"id": "/work/inst", "name": "inst"})
+    );
     assert_eq!(body["project"], "demo");
     assert_eq!(body["state"], "Read just now");
     let keys: Vec<&str> = body["parts"]
@@ -259,7 +262,10 @@ fn a_project_view_body_serializes_with_its_wire_names() {
         .collect();
     assert_eq!(keys, ["waits", "running", "stands", "next", "walked"]);
     assert_eq!(body["parts"][0]["heading"], "Waits");
-    assert_eq!(body["parts"][0]["lines"][0], json!({"key": "a", "text": "A line"}));
+    assert_eq!(
+        body["parts"][0]["lines"][0],
+        json!({"key": "a", "text": "A line"})
+    );
     assert_eq!(body["list"][0]["id"], "/work/inst");
 }
 
@@ -342,7 +348,10 @@ fn a_row_with_a_field_and_an_open_now_line_serializes_them_and_a_row_without_the
             "unusable": "Could not use"
         })
     );
-    assert_eq!(value["open_now"], json!({"project": "demo", "text": "Open now"}));
+    assert_eq!(
+        value["open_now"],
+        json!({"project": "demo", "text": "Open now"})
+    );
 
     let mut bare = row(None);
     bare.field = Some(ProjectField {

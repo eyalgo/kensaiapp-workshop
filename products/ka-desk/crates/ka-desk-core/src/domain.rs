@@ -26,5 +26,8 @@ pub use screen::screen;
 pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};
 pub use setting::{InstanceEntry, LastOpen, Setting};
 pub use tools::{Tool, missing_tools};
-pub use view::{Body, Controls, InstanceRef, Notice, Removal, Row, ToolEntry, View};
+pub use view::{
+    Body, Controls, InstanceRef, Line, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Row,
+    ToolEntry, View,
+};
 pub use warning::Warning;

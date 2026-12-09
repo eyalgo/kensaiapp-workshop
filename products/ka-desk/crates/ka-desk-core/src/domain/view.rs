@@ -7,6 +7,10 @@ use serde::{Deserialize, Serialize};
 
 use super::command::Revision;
 
+mod project;
+
+pub use project::{Line, OpenNow, Part, PartKey, ProjectField};
+
 /// One revision of everything the page shows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -82,6 +86,10 @@ pub struct Row {
     pub no_core: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub copy_path_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub field: Option<ProjectField>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_now: Option<OpenNow>,
     pub removal: Removal,
 }
 
@@ -123,6 +131,20 @@ pub enum Body {
     },
     ProjectList {
         instances: Vec<Row>,
+    },
+    /// An open project, read live. `list` is the project list the layer shows over it.
+    ProjectView {
+        instance: InstanceRef,
+        project: String,
+        state: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        old: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        lost: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reading_again: Option<String>,
+        parts: Vec<Part>,
+        list: Vec<Row>,
     },
 }
 
