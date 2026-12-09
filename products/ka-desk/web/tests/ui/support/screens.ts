@@ -4,6 +4,7 @@ import {
   CHECKING,
   CORE_CHOOSING,
   FIRST_USE,
+  fieldOf,
   LOOKING,
   MISSING_TOOLS,
   projectViewOf,
@@ -36,6 +37,15 @@ export function everyBody(): View[] {
     listView(
       [
         rowOf("alpha", { missing: "Missing", no_core: "ka-desk cannot find KensaiApp for alpha" }),
+        rowOf("with-a-field", {
+          field: fieldOf({
+            label_name: "Project name for with-a-field",
+            refusal: "That project could not be opened here, which is a long sentence that wraps",
+            reading: "Reading a project with a rather long name",
+            withdrawn: "The server cannot be reached right now",
+          }),
+          open_now: { project: "tracker18", text: "Open now: tracker18" },
+        }),
         rowOf("a-folder-with-a-very-long-name-that-will-not-fit-on-one-line-at-any-width"),
       ],
       { notice: NOTICE, list_status: "The change could not be saved." },

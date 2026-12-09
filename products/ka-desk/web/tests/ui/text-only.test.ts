@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { CORE_CHOOSING, projectViewOf, viewOf } from "./support/fixtures";
+import { CORE_CHOOSING, fieldOf, projectViewOf, viewOf } from "./support/fixtures";
 import { rowOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 
@@ -58,5 +58,23 @@ describe("the page draws text and never markup", () => {
     expect(root.querySelector(".line-old")?.textContent).toBe(MARKUP);
     expect(root.querySelector(".part-heading")?.textContent).toBe(MARKUP);
     expect(root.querySelector(".header-state")?.textContent).toBe(MARKUP);
+  });
+
+  it("a_refusal_that_holds_markup_shows_those_characters_and_adds_no_element", () => {
+    const { root, renderer } = mountRenderer();
+
+    renderer.draw(
+      listView([
+        rowOf("alpha", {
+          field: fieldOf({ refusal: MARKUP, unusable: MARKUP, reading: MARKUP, withdrawn: MARKUP }),
+          open_now: { project: MARKUP, text: MARKUP },
+        }),
+      ]),
+    );
+
+    expect(root.querySelector("img")).toBeNull();
+    for (const selector of [".field-refusal", ".field-unusable", ".field-reading", ".field-withdrawn", ".open-now"]) {
+      expect(root.querySelector(selector)?.textContent, selector).toBe(MARKUP);
+    }
   });
 });

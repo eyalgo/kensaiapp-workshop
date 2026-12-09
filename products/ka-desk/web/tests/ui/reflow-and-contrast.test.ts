@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
 import { contrast, groundOf, ownText, readColour, shownElements } from "./support/measure";
+import { fieldOf, rowOf } from "./support/fixtures";
+import { listView, mountRenderer } from "./support/renderer";
 import { eachBody } from "./support/screens";
 
 afterEach(async () => {
@@ -25,6 +27,27 @@ describe("reflow", () => {
   it("at_320px_wide_no_body_scrolls_horizontally_and_every_control_and_line_is_visible_and_uncut", async () => {
     await page.viewport(320, 700);
     eachBody((root) => expectNothingCutOrScrolling(root));
+  });
+
+  it("the_list_with_its_field_is_uncut_at_320_pixels_and_200_percent_text", async () => {
+    await page.viewport(320, 700);
+    document.documentElement.style.fontSize = "200%";
+    const { root, renderer } = mountRenderer();
+    renderer.draw(
+      listView([
+        rowOf("alpha", {
+          field: fieldOf({ refusal: "That project could not be opened here", offered: true }),
+          open_now: { project: "tracker18", text: "Open now: tracker18" },
+        }),
+      ]),
+    );
+    const input = root.querySelector("input");
+    if (input !== null) {
+      input.value = "a-project-name-that-is-long-enough-to-need-wrapping-or-scrolling";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    expectNothingCutOrScrolling(root);
   });
 
   it("at_200_percent_text_the_same_holds", async () => {
