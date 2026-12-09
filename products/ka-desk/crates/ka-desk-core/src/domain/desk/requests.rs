@@ -4,6 +4,7 @@ use super::Desk;
 use crate::domain::command::{Command, CopyTarget, Outcome, Reply, Revision, ViewAsk};
 use crate::domain::failure::Failure;
 use crate::domain::screen::path_text;
+use crate::domain::session::Session;
 use crate::domain::view::View;
 use crate::ports::KENSAIAPP_ADDRESS;
 
@@ -32,6 +33,7 @@ impl Desk {
             match ask {
                 ViewAsk::CheckToolsAgain => self.check_tools_again(),
                 ViewAsk::CloseNotice => self.adjust(|session| session.notice = None),
+                ViewAsk::CloseList => self.adjust(Session::clear_project_lines),
             }
             if self.lock().revision == before {
                 self.publish();
@@ -40,7 +42,8 @@ impl Desk {
         self.wait_for_view(after)
     }
 
-    /// Copies the notice's path, KensaiApp's address or a listed instance's folder. A target
+    /// Copies the notice's path, KensaiApp's address, a listed instance's folder or a path the
+    /// open project's body shows. A target
     /// that names nothing is refused and copies nothing.
     fn copy_path(&self, target: &CopyTarget) -> Outcome {
         let text = match target {
@@ -51,6 +54,9 @@ impl Desk {
                 .as_ref()
                 .map(|notice| path_text(&notice.path)),
             CopyTarget::KensaiappAddress => Some(KENSAIAPP_ADDRESS.to_string()),
+            CopyTarget::ShownPath(path) => {
+                self.lock().view.body.shows_path(path).then(|| path.clone())
+            }
             CopyTarget::InstancePath(folder) => self
                 .lock()
                 .session

@@ -15,6 +15,8 @@ pub type Revision = u64;
 pub enum ViewAsk {
     CheckToolsAgain,
     CloseNotice,
+    /// The project list closed: every instance's refusal and unusable line goes (CP-68).
+    CloseList,
 }
 
 /// What `copy_path` copies: the page names a target, never a path or an address of its own.
@@ -25,6 +27,8 @@ pub enum CopyTarget {
     #[serde(rename = "kensaiapp_address")]
     KensaiappAddress,
     InstancePath(PathBuf),
+    /// A path the open project's current body shows, and no other (CP-87).
+    ShownPath(String),
 }
 
 /// What the page can ask for. A field a command does not name is refused at the boundary.

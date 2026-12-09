@@ -148,5 +148,21 @@ pub enum Body {
     },
 }
 
+impl Body {
+    /// Whether this body shows `path` on a line of the project view, and so may be copied.
+    pub fn shows_path(&self, path: &str) -> bool {
+        let Self::ProjectView { parts, .. } = self else {
+            return false;
+        };
+        parts.iter().any(|part| lines_show(&part.lines, path))
+    }
+}
+
+fn lines_show(lines: &[Line], path: &str) -> bool {
+    lines
+        .iter()
+        .any(|line| line.path.as_deref() == Some(path) || lines_show(&line.lines, path))
+}
+
 #[cfg(test)]
 mod tests;
