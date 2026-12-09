@@ -75,4 +75,6 @@ None.
   S-1 asks only that the step's place says it cannot be shown yet until the journey server gives a
   chain, as R-21 and R-68 require. Two: S-1 keeps the place in the chain, and the journey server's
   missing chain becomes a gate in § 7, outside this product, that S-1 waits on.
-- **Answer:** <the owner fills this in>
+- **Answer:** No gates. The first reading: S-1 asks only that the running step's place in the
+  chain says it cannot be shown yet until the journey server gives a chain, as R-21 and R-68
+  require. S-1 waits on nothing outside the product, and § 7 gains no gate for it. (owner's answer)
