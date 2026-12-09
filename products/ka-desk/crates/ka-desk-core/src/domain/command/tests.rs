@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use super::{Command, CopyTarget, Outcome, ViewAsk};
+use super::{Command, CopyTarget, Outcome, Reply, ViewAsk};
 
 fn parse(json: &str) -> Result<Command, serde_json::Error> {
     serde_json::from_str(json)
@@ -99,4 +99,10 @@ fn an_outcome_serializes_to_its_snake_case_word() {
             json
         );
     }
+}
+
+#[test]
+fn a_reply_serializes_as_a_view_or_an_outcome() {
+    let outcome = serde_json::to_string(&Reply::Outcome(Outcome::Busy)).expect("serializes");
+    assert_eq!(outcome, r#"{"outcome":"busy"}"#);
 }

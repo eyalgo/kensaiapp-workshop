@@ -5,12 +5,14 @@ use std::time::Duration;
 
 use super::{Desk, DeskPorts};
 use crate::domain::{
-    Body, Failure, InstanceEntry, LastOpen, Notice, Outcome, Presence, SaveMode, Setting, words,
+    Body, Command, CopyTarget, Failure, InstanceEntry, LastOpen, Notice, Outcome, Presence, Reply,
+    SaveMode, Setting, ViewAsk, words,
 };
 use crate::ports::{
     CoreCheck, CoreLine, LoginFailure, LoginPath, MockClipboard, MockFolderChooser,
     MockInstanceCores, MockKensaiAppHelp, MockLog, MockLoginEnvironment, MockSettingsStore,
-    MockToolFinder, MockWindowTitle, SaveFailure, SearchPath, SettingRead, Unreadable,
+    MockToolFinder, MockWindowTitle, NativeFailure, SaveFailure, SearchPath, SettingRead,
+    Unreadable,
 };
 
 /// The nine ports as mocks, each with no expectation until a test gives it one.
@@ -519,14 +521,29 @@ fn while_the_first_look_waits_in_the_login_port_other_commands_are_served() {
             LoginPath::Taken(SearchPath::new(vec![PathBuf::from("/bin")]))
         });
     mocks.finder_missing("claude", 0);
+    mocks
+        .clipboard
+        .expect_copy_text()
+        .times(1)
+        .returning(|_| Ok(()));
     let desk = mocks.open();
     std::thread::scope(|scope| {
         let look = scope.spawn(|| desk.first_look());
         entered_rx
             .recv()
             .expect("the first look reached the login port");
-        let view = desk.wait_for_view(None);
+        let read = desk.handle(Command::ReadView {
+            after: None,
+            ask: None,
+        });
+        let Reply::View(view) = read else {
+            panic!("read_view answers with the view");
+        };
         assert!(matches!(view.body, Body::CheckingTools { .. }));
+        let copy = desk.handle(Command::CopyPath {
+            target: CopyTarget::KensaiappAddress,
+        });
+        assert_eq!(copy, Reply::Outcome(Outcome::Done));
         release_tx.send(()).expect("the login port is waiting");
         look.join().expect("the first look ended");
     });
@@ -880,4 +897,220 @@ fn a_second_chooser_request_while_one_is_open_replies_busy() {
             Outcome::Cancelled
         );
     });
+}
+
+fn read(after: Option<u64>, ask: Option<ViewAsk>) -> Command {
+    Command::ReadView { after, ask }
+}
+
+fn view_of(reply: Reply) -> crate::domain::View {
+    match reply {
+        Reply::View(view) => view,
+        other => panic!("expected a view, got {other:?}"),
+    }
+}
+
+fn copying(target: CopyTarget) -> Command {
+    Command::CopyPath { target }
+}
+
+fn set_aside() -> SettingRead {
+    SettingRead::SetAside {
+        set_aside_to: PathBuf::from("/support/settings.unreadable-1.json"),
+        why: Unreadable::NotParseable,
+    }
+}
+
+#[test]
+fn each_command_reaches_its_intent_and_nothing_else() {
+    let desk = settled(Mocks::new(), SettingRead::Absent);
+    assert!(matches!(desk.handle(read(None, None)), Reply::View(_)));
+
+    let mut mocks = Mocks::new();
+    mocks.choosing(INSTANCE_TITLE, None);
+    let desk = settled(mocks, SettingRead::Absent);
+    assert_eq!(
+        desk.handle(Command::AddInstance {}),
+        Reply::Outcome(Outcome::Cancelled)
+    );
+
+    let mut mocks = Mocks::new();
+    mocks.choosing(&core_title("a"), None);
+    let desk = settled(mocks, loaded(&["/a"]));
+    let choose = Command::ChooseInstanceCore {
+        instance: PathBuf::from("/a"),
+    };
+    assert_eq!(desk.handle(choose), Reply::Outcome(Outcome::Cancelled));
+
+    let mut mocks = Mocks::new();
+    mocks.saving(Vec::new());
+    let desk = settled(mocks, loaded(&["/a"]));
+    let remove = Command::RemoveInstance {
+        instance: PathBuf::from("/a"),
+    };
+    assert_eq!(desk.handle(remove), Reply::Outcome(Outcome::Done));
+
+    let mut mocks = Mocks::new();
+    mocks
+        .clipboard
+        .expect_copy_text()
+        .times(1)
+        .returning(|_| Ok(()));
+    let desk = settled(mocks, SettingRead::Absent);
+    let reply = desk.handle(copying(CopyTarget::KensaiappAddress));
+    assert_eq!(reply, Reply::Outcome(Outcome::Done));
+
+    let mut mocks = Mocks::new();
+    mocks
+        .help
+        .expect_hand_address_to_browser()
+        .times(1)
+        .returning(|| Ok(()));
+    let desk = settled(mocks, SettingRead::Absent);
+    let reply = desk.handle(Command::OpenKensaiappHelp {});
+    assert_eq!(reply, Reply::Outcome(Outcome::Done));
+}
+
+#[test]
+fn read_view_with_check_tools_again_looks_again() {
+    let mut mocks = Mocks::new().reading(SettingRead::Absent);
+    mocks.login_taking(&["/bin"]);
+    mocks.finder_missing("uv", 1);
+    mocks.logs(Failure::ToolMissing { tool: "uv".into() });
+    let desk = mocks.open();
+    desk.first_look();
+    let before = desk.wait_for_view(None);
+    assert!(matches!(before.body, Body::MissingTools { .. }));
+    let asked = read(Some(before.revision), Some(ViewAsk::CheckToolsAgain));
+    let view = view_of(desk.handle(asked));
+    assert!(matches!(view.body, Body::FirstUse { .. }));
+    assert!(view.revision > before.revision);
+}
+
+#[test]
+fn read_view_with_close_notice_closes_it_and_returns_with_a_new_revision() {
+    let mut mocks = Mocks::new();
+    mocks.log.expect_failure().times(1).return_const(());
+    let desk = settled(mocks, set_aside());
+    let before = desk.wait_for_view(None);
+    assert!(before.notice.is_some());
+    let closed = view_of(desk.handle(read(Some(before.revision), Some(ViewAsk::CloseNotice))));
+    assert!(closed.notice.is_none());
+    assert!(closed.revision > before.revision);
+    let again = view_of(desk.handle(read(Some(closed.revision), Some(ViewAsk::CloseNotice))));
+    assert!(again.revision > closed.revision);
+}
+
+#[test]
+fn read_view_returns_only_after_the_asked_revision() {
+    let desk = Mocks::new().reading(SettingRead::Absent).open();
+    let (sender, receiver) = mpsc::channel();
+    std::thread::scope(|scope| {
+        scope.spawn(|| sender.send(view_of(desk.handle(read(Some(1), None))).revision));
+        assert!(receiver.recv_timeout(Duration::from_millis(100)).is_err());
+        desk.publish();
+        assert_eq!(receiver.recv(), Ok(2));
+    });
+    assert_eq!(view_of(desk.handle(read(Some(0), None))).revision, 2);
+}
+
+#[test]
+fn copy_path_of_the_notice_copies_its_path() {
+    let mut mocks = Mocks::new();
+    mocks.log.expect_failure().times(1).return_const(());
+    mocks
+        .clipboard
+        .expect_copy_text()
+        .withf(|text| text == "/support/settings.unreadable-1.json")
+        .times(1)
+        .returning(|_| Ok(()));
+    let desk = settled(mocks, set_aside());
+    let reply = desk.handle(copying(CopyTarget::NoticePath));
+    assert_eq!(reply, Reply::Outcome(Outcome::Done));
+}
+
+#[test]
+fn copy_path_of_the_address_copies_the_fixed_address() {
+    let mut mocks = Mocks::new();
+    mocks
+        .clipboard
+        .expect_copy_text()
+        .withf(|text| text == crate::ports::KENSAIAPP_ADDRESS)
+        .times(1)
+        .returning(|_| Ok(()));
+    let desk = settled(mocks, SettingRead::Absent);
+    let reply = desk.handle(copying(CopyTarget::KensaiappAddress));
+    assert_eq!(reply, Reply::Outcome(Outcome::Done));
+}
+
+#[test]
+fn copy_path_of_a_listed_instance_copies_its_folder_and_of_an_unlisted_one_nothing() {
+    let mut mocks = Mocks::new();
+    mocks
+        .clipboard
+        .expect_copy_text()
+        .withf(|text| text == "/a")
+        .times(1)
+        .returning(|_| Ok(()));
+    let desk = settled(mocks, loaded(&["/a"]));
+    let listed = desk.handle(copying(CopyTarget::InstancePath(PathBuf::from("/a"))));
+    assert_eq!(listed, Reply::Outcome(Outcome::Done));
+    let unlisted = desk.handle(copying(CopyTarget::InstancePath(PathBuf::from("/other"))));
+    assert_eq!(unlisted, Reply::Outcome(Outcome::Refused));
+}
+
+#[test]
+fn copy_path_of_an_unlisted_instance_replies_refused_and_copies_nothing() {
+    let mut mocks = Mocks::new();
+    mocks.clipboard.expect_copy_text().never();
+    let desk = settled(mocks, loaded(&["/a"]));
+    let reply = desk.handle(copying(CopyTarget::InstancePath(PathBuf::from("/other"))));
+    assert_eq!(reply, Reply::Outcome(Outcome::Refused));
+    let no_notice = desk.handle(copying(CopyTarget::NoticePath));
+    assert_eq!(no_notice, Reply::Outcome(Outcome::Refused));
+}
+
+#[test]
+fn a_failed_copy_logs_one_line_and_replies_refused() {
+    let mut mocks = Mocks::new();
+    mocks
+        .clipboard
+        .expect_copy_text()
+        .times(1)
+        .returning(|_| Err(NativeFailure::Unavailable));
+    mocks.logs(Failure::CopyFailed {
+        failure: NativeFailure::Unavailable,
+    });
+    let desk = settled(mocks, SettingRead::Absent);
+    let reply = desk.handle(copying(CopyTarget::KensaiappAddress));
+    assert_eq!(reply, Reply::Outcome(Outcome::Refused));
+}
+
+#[test]
+fn open_help_calls_the_help_port_once_with_no_destination() {
+    let mut mocks = Mocks::new();
+    mocks
+        .help
+        .expect_hand_address_to_browser()
+        .times(1)
+        .returning(|| Ok(()));
+    let desk = settled(mocks, SettingRead::Absent);
+    let reply = desk.handle(Command::OpenKensaiappHelp {});
+    assert_eq!(reply, Reply::Outcome(Outcome::Done));
+}
+
+#[test]
+fn a_failed_help_handoff_logs_one_line() {
+    let mut mocks = Mocks::new();
+    mocks
+        .help
+        .expect_hand_address_to_browser()
+        .times(1)
+        .returning(|| Err(NativeFailure::Refused));
+    mocks.logs(Failure::HelpHandoffFailed {
+        failure: NativeFailure::Refused,
+    });
+    let desk = settled(mocks, SettingRead::Absent);
+    let reply = desk.handle(Command::OpenKensaiappHelp {});
+    assert_eq!(reply, Reply::Outcome(Outcome::Refused));
 }
