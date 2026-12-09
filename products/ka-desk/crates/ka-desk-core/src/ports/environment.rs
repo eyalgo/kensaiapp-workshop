@@ -38,6 +38,22 @@ impl SearchPath {
         Self(folders)
     }
 
+    /// Splits a colon-separated `PATH` value, keeping the order and dropping empty entries.
+    ///
+    /// ```
+    /// use ka_desk_core::SearchPath;
+    /// assert_eq!(SearchPath::from_path_value("a::b:").folders().len(), 2);
+    /// ```
+    pub fn from_path_value(value: &str) -> Self {
+        Self(
+            value
+                .split(':')
+                .filter(|entry| !entry.is_empty())
+                .map(PathBuf::from)
+                .collect(),
+        )
+    }
+
     pub fn folders(&self) -> &[PathBuf] {
         &self.0
     }
