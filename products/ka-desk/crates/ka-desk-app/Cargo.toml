@@ -18,6 +18,9 @@ tauri = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-clipboard-manager = "2"
 
+[build-dependencies]
+tauri-build = "2"
+
 [features]
 default = []
 # The test build: a loopback way in for the page and scripted native services. Never on by default.
