@@ -8,6 +8,8 @@ All of SDD § 6 S-1 (`products/ka-desk/docs/SDD.md`), built on the existing skel
 
 It is one station, not four, because on a product with an SDD a station takes a whole slice and each smaller cut delivered only part of S-1. It takes several change units; their number and order is the PM's at `tobiishi-open`.
 
+*Refine 2026-12-09, after the second unit: the station also carries two defects that unit left in what it built, for a later unit here to fix. (1) "Where the project stands" keeps drawing the open stations and the seed from the held journey reading after the server stops offering `read_journey`, unmarked (`products/ka-desk/crates/ka-desk-core/src/domain/project_screen/stands.rs` lines 11–16). Guardrail 3 forbids that, and the line saying they cannot be shown yet is the content seat's to write. (2) "Run: {run name}" (`products/ka-desk/crates/ka-desk-core/src/domain/words.rs` line 208) uses "run", which `products/ka-desk/docs/CONTENT.md` line 99 rejects for a change's work. Item 5's "its place in the chain" waits on an item raised on the SDD's companion, because none of the three readings gives a chain or a position. The bar is unchanged.*
+
 ## Reached when
 
 The bar is S-1's *Reached when* in `products/ka-desk/docs/SDD.md` § 6, read whole. Where this list and the SDD differ, the SDD's words govern. Every item below holds, and a fresh session checks each against the code, the tests or the owner's sign-off line.
