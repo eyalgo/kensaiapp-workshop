@@ -132,6 +132,26 @@ impl Mocks {
             .return_const(CoreCheck::Usable);
     }
 
+    /// Every folder is its own canonical one.
+    fn canonical_is_the_folder_itself(&mut self) {
+        self.cores
+            .expect_canonical_folder()
+            .returning(|folder| folder.to_path_buf());
+    }
+
+    /// `given` resolves to `real`, and any other folder is its own canonical one.
+    fn canonical_resolving(&mut self, given: &'static [&'static str], real: &'static str) {
+        self.cores
+            .expect_canonical_folder()
+            .returning(move |folder| {
+                if given.iter().any(|name| folder == Path::new(name)) {
+                    PathBuf::from(real)
+                } else {
+                    folder.to_path_buf()
+                }
+            });
+    }
+
     /// The store is asked to save this list, once, and does.
     fn saving(&mut self, instances: Vec<InstanceEntry>) {
         self.settings
@@ -1198,4 +1218,75 @@ fn a_failed_help_handoff_logs_one_line() {
     let desk = settled(mocks, SettingRead::Absent);
     let reply = desk.handle(Command::OpenKensaiappHelp {});
     assert_eq!(reply, Reply::Outcome(Outcome::Refused));
+}
+
+#[test]
+fn found_core_holds_what_canonical_folder_returns_after_the_look() {
+    let mut mocks = Mocks::new().reading(loaded(&["/here"]));
+    mocks.login_taking(&["/bin"]);
+    mocks.finder_missing("claude", 0);
+    mocks.cores_serving("/core-link");
+    mocks.canonical_resolving(&["/core-link"], "/real/core");
+    let desk = mocks.open();
+    desk.first_look();
+    let state = desk.lock();
+    assert_eq!(
+        state.session.instances()[0].found_core,
+        Some(PathBuf::from("/real/core"))
+    );
+}
+
+#[test]
+fn found_core_holds_what_canonical_folder_returns_after_choosing_a_core() {
+    let mut mocks = Mocks::new();
+    mocks.choosing(&core_title("a"), Some("/new-core"));
+    mocks
+        .cores
+        .expect_check_core()
+        .return_const(CoreCheck::Usable);
+    mocks.canonical_resolving(&["/new-core"], "/real/core");
+    mocks.saving(vec![entry("/a", Some("/new-core"))]);
+    let desk = settled(mocks, loaded(&["/a"]));
+    assert_eq!(desk.choose_instance_core(Path::new("/a")), Outcome::Done);
+    let state = desk.lock();
+    assert_eq!(
+        state.session.instances()[0].found_core,
+        Some(PathBuf::from("/real/core"))
+    );
+    assert_eq!(
+        state.session.setting().instances,
+        vec![entry("/a", Some("/new-core"))],
+        "the kept core is the folder as chosen"
+    );
+}
+
+#[test]
+fn two_instances_with_cores_that_share_a_canonical_path_hold_the_same_found_core() {
+    let mut mocks = Mocks::new().reading(loaded(&["/a", "/b"]));
+    mocks.login_taking(&["/bin"]);
+    mocks.finder_missing("claude", 0);
+    mocks.cores.expect_instance_present().return_const(true);
+    mocks.cores.expect_core_line().returning(|instance| {
+        let core = if instance == Path::new("/a") {
+            "/link/core"
+        } else {
+            "/other/link/core"
+        };
+        CoreLine::Names(PathBuf::from(core))
+    });
+    mocks
+        .cores
+        .expect_check_core()
+        .return_const(CoreCheck::Usable);
+    mocks.canonical_resolving(&["/link/core", "/other/link/core"], "/real/core");
+    let desk = mocks.open();
+    desk.first_look();
+    let state = desk.lock();
+    let found: Vec<_> = state
+        .session
+        .instances()
+        .iter()
+        .map(|listed| listed.found_core.clone())
+        .collect();
+    assert_eq!(found, vec![Some(PathBuf::from("/real/core")); 2]);
 }
