@@ -344,6 +344,15 @@ fn a_valid_answer_with_no_return_pending_marks_no_change() {
 }
 
 #[test]
+fn an_answer_the_slot_ignores_does_not_move_seen_at() {
+    let mut project = project();
+    project.apply_journey(&read(2, journey()), arrival(2), &at(10));
+    project.apply_journey(&read(1, journey()), arrival(2), &at(20));
+    project.apply_journey(&Answer::NotOffered, arrival(2), &at(30));
+    assert_eq!(project.seen_at, Some(at(10)));
+}
+
+#[test]
 fn a_loss_leaves_the_offer_state_and_the_change_as_they_were() {
     let mut withdrawn = withdrawn_at(10);
     withdrawn.lose(&at(20));
