@@ -43,7 +43,7 @@ The bar is S-1's *Reached when* in `products/ka-desk/docs/SDD.md` § 6, read who
 - Nothing on the screen asks for a move or sends an answer, and the app writes no journey file.
 - No project list is worked out from folders, and no state is judged from a folder's files.
 - What the server does not give is never shown as empty or as a guess.
-- The NFDR's Behave layer is not added: the project card has not made that call, and it is the Principal Architect's to settle.
+- The Behave layer is in: the project card's call is `behave` (`products/ka-desk/docs/nfdr.md` RN-5), and each change's close runs every committed Behave scenario through the test build. *(Refine 2026-12-09: the earlier line said the card had not made the call; the card made it on 2026-12-08.)*
 - **Not here:** `ka-desk · nemawashi · 2026-12-08_pick-a-seed-and-see-the-result` (any move or pick control), `ka-desk · nemawashi · 2026-11-25_install-ka-desk-from-a-disk-image` (the installer and CI), and the later slices `run-and-stop`, `answer-and-follow`, `advance-journey`, `find-and-copy` (full lists and the find field) and `switch-and-continue` (server-listed projects and several instances), each as SDD § 6 names them.
 
 ## Sign-off

@@ -24,7 +24,9 @@ Divergence from the proposal: the four proposed stations (`first-use-and-the-nam
 
 Review fold, 2026-12-08: the bar now lists every S-1 clause the first cut dropped (the approved look, header and title words, the field and its behaviour, the refusal's details, removal touching no folder, step and chain place, one line per unshowable kind, no reload and no focus moved, where focus starts, reopening on a refused project, the machine bar passing, the scripted servers and timing test), because a closing run checks the list, not the reference; the sign-off now has a place, a dated line in the station file, because a fresh `shukuba-retire` could not otherwise check it; the SDD § 4 OS-log, font-only-network and no-socket conditions are named, because the seed carries §§ 2–4 and S-1 does not name them.
 
-Left open, not settled here: the NFDR's Behave layer (the project card has not made the Behave call, so the bar adds no Behave run; the Principal Architect's to settle); "trail counts" is worded to hold under both readings (the stations' count from `read_journey`, and each kind the readings do not give saying so); the timing is proved both ways, scripted and real; the number and order of change units stays the PM's at `tobiishi-open`, not the bar's.
+Left open, not settled here: "trail counts" is worded to hold under both readings (the stations' count from `read_journey`, and each kind the readings do not give saying so); the timing is proved both ways, scripted and real; the number and order of change units stays the PM's at `tobiishi-open`, not the bar's.
+
+Refine, 2026-12-09: the Behave layer is no longer left open, because the card's Behave call is `behave` (made 2026-12-08, before this cut) and the first unit's close ran every Behave scenario; the bar is unchanged, since S-1's machine bar already supplements the applicable NFDR checks, Behave included (`products/ka-desk/docs/SDD.md` § 6).
 
 ## Relation to existing work
 

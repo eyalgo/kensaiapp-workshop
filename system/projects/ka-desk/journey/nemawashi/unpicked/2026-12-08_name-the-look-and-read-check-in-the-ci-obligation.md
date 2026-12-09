@@ -8,6 +8,8 @@ Serves the Way `show-it-real`: the enforcement record names the check CI really 
 
 **Raised on** `products/ka-desk/docs/architecture_open_issues.md` § 3.1, by this seat, 2026-12-08. The seed's reached-when is that the item is folded into `products/ka-desk/docs/nfdr.md` and the companion is gone.
 
+Refine, 2026-12-09: the fold has landed. `products/ka-desk/docs/nfdr.md` QC-45 now names `tests/e2e/look-and-read.spec.ts` (line 630; NFDR v5, 2276ba34), and `architecture_open_issues.md` § 3.1 was folded and the companion closed. The QC-45 wording quoted below is the wording at the cut, no longer the NFDR's. This seed's reached-when holds, and nothing blocks `ka-desk · nemawashi · 2026-11-25_install-ka-desk-from-a-disk-image` on its account.
+
 ## Source
 
 Cut from `products/ka-desk/docs/nfdr.md` QC-45 ("`pnpm --dir web exec playwright test tests/e2e/pick-and-see.spec.ts`", measured 2026-12-08 with `grep -n "pick-and-see.spec" products/ka-desk/docs/nfdr.md`) against `products/ka-desk/docs/SDD.md` § 6 S-2 *Reached when* ("`pnpm --dir web exec playwright test tests/e2e/look-and-read.spec.ts`") and RN-14. Two settled documents disagree, which is the upstream kind.
