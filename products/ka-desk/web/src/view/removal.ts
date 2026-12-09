@@ -1,7 +1,7 @@
 import type { Removal } from "../bridge";
-import { logger } from "../logger";
 import { makeElement } from "./element";
-import type { Surface } from "./shared-controls";
+import { endedWith } from "./reply-outcome";
+import { reportFailure, type Surface } from "./shared-controls";
 
 /** One instance's "Remove from the list" with its confirmation in place. */
 export type RemovalControl = {
@@ -56,14 +56,9 @@ export function createRemoval(surface: Surface, id: string, removal: Removal): R
     close();
     surface.bridge.removeInstance(id).then(
       (reply) => {
-        if ("outcome" in reply && reply.outcome === "done")
-          surface.announcer.announce(announcement);
+        if (endedWith(reply, "done")) surface.announcer.announce(announcement);
       },
-      (error: unknown) => {
-        logger.error("removing an instance failed", {
-          reason: error instanceof Error ? error.message : String(error),
-        });
-      },
+      (error: unknown) => reportFailure("removing an instance failed", error),
     );
   });
 

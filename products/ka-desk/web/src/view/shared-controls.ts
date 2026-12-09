@@ -2,6 +2,7 @@ import type { Controls, CopyTarget, DeskBridge, Notice, View } from "../bridge";
 import { logger } from "../logger";
 import type { Announcer } from "./announcer";
 import { makeElement } from "./element";
+import { endedWith } from "./reply-outcome";
 
 /** What every control here talks to: the core through the bridge, and the live region. */
 export type Surface = { bridge: DeskBridge; announcer: Announcer };
@@ -44,7 +45,7 @@ function createCopyControl(surface: Surface, spec: CopySpec): HTMLButtonElement 
   button.addEventListener("click", () => {
     surface.bridge.copyPath(spec.target).then(
       (reply) => {
-        if (!("outcome" in reply) || reply.outcome !== "done") return;
+        if (!endedWith(reply, "done")) return;
         button.textContent = spec.copied;
         button.removeAttribute("aria-label");
         surface.announcer.announce(spec.announcement);
