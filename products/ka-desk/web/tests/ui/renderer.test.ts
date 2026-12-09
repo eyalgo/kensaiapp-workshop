@@ -34,6 +34,15 @@ describe("the title and the header", () => {
     renderer.draw(viewOf(CHECKING, { header: "KensaiApp" }));
     expect(root.querySelector("h1")?.textContent).toBe("KensaiApp");
   });
+
+  it("the_header_is_the_pages_banner_landmark_and_holds_the_heading", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(viewOf(CHECKING, { header: "KensaiApp" }));
+    // A `header` that is no descendant of `main` or a sectioning element is the page's banner.
+    expect(root.querySelector(":scope > header")?.querySelector("h1")?.textContent).toBe(
+      "KensaiApp",
+    );
+  });
 });
 
 describe("focus", () => {

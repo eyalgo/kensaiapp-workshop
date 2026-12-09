@@ -48,6 +48,20 @@ describe("targets", () => {
   });
 });
 
+describe("a closed removal confirmation", () => {
+  it("a_closed_removal_confirmation_draws_nothing_and_none_of_its_choices_has_a_box", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(listView([rowOf("alpha")]));
+
+    const confirmation = root.querySelector<HTMLElement>(".removal-confirmation");
+    expect(confirmation?.hidden).toBe(true);
+    expect(getComputedStyle(confirmation as Element).display).toBe("none");
+    for (const choice of confirmation?.querySelectorAll("button") ?? []) {
+      expect(choice.getClientRects().length).toBe(0);
+    }
+  });
+});
+
 describe("layout", () => {
   it("each_setup_panel_is_at_most_560px_wide_and_centred_below_the_header", async () => {
     await page.viewport(1200, 800);
