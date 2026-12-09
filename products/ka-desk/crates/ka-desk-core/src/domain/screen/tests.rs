@@ -1,0 +1,258 @@
+use std::collections::HashSet;
+use std::path::PathBuf;
+
+use super::screen;
+use crate::domain::words;
+use crate::domain::{
+    Body, InstanceEntry, NoticeKind, Presence, SaveMode, Session, SessionNotice, Setting, Tool,
+    View,
+};
+use crate::ports::KENSAIAPP_ADDRESS;
+
+fn session(folders: &[&str]) -> Session {
+    let instances = folders
+        .iter()
+        .map(|folder| InstanceEntry { folder: PathBuf::from(folder), chosen_core: None })
+        .collect();
+    let mut session =
+        Session::new(Setting { instances, last_open: None }, SaveMode::Normal, None);
+    session.first_look_ended = true;
+    for listed in session.instances_mut() {
+        listed.presence = Presence::Present;
+    }
+    session
+}
+
+fn view_of(session: &Session) -> View {
+    screen(session, 7)
+}
+
+fn tag(view: &View) -> String {
+    let value = serde_json::to_value(&view.body).expect("a body serializes");
+    value["screen"].as_str().expect("a screen tag").to_string()
+}
+
+fn rows(view: &View) -> &[crate::domain::Row] {
+    match &view.body {
+        Body::ProjectList { instances } => instances,
+        other => panic!("expected the list, found {other:?}"),
+    }
+}
+
+fn with_core(mut session: Session) -> Session {
+    for listed in session.instances_mut() {
+        listed.found_core = Some(PathBuf::from("/core"));
+    }
+    session
+}
+
+#[test]
+fn the_checking_body_shows_until_the_first_look_ends() {
+    let mut session = session(&["/a"]);
+    session.first_look_ended = false;
+    session.missing_tools = vec![Tool::Uv];
+    let view = view_of(&session);
+    assert_eq!(tag(&view), "checking_tools");
+    assert_eq!(view.title, words::TITLE_CHECKING);
+    assert!(matches!(&view.body, Body::CheckingTools { message } if message == words::CHECKING_BODY));
+}
+
+#[test]
+fn missing_tools_come_first_and_name_each_missing_tool_only() {
+    let mut session = session(&["/a"]);
+    session.missing_tools = vec![Tool::Claude, Tool::Uv];
+    let view = view_of(&session);
+    let Body::MissingTools { tools, check_again, looking, .. } = &view.body else {
+        panic!("expected missing tools");
+    };
+    let names: Vec<&str> = tools.iter().map(|tool| tool.name.as_str()).collect();
+    assert_eq!(names, vec!["Claude Code", "uv"]);
+    assert_eq!(tools[1].how_to_get, "To get uv, start at KensaiApp's repository.");
+    assert_eq!(check_again, words::CHECK_AGAIN);
+    assert_eq!(*looking, None);
+    session.looking_again = true;
+    let again = view_of(&session);
+    assert!(matches!(&again.body, Body::MissingTools { looking: Some(line), .. } if line == words::CHECKING_AGAIN));
+    assert_eq!(again.title, words::TITLE_MISSING_TOOLS);
+}
+
+#[test]
+fn no_instance_gives_first_use_with_the_address_in_full() {
+    let view = view_of(&session(&[]));
+    assert_eq!(tag(&view), "first_use");
+    assert_eq!(view.kensaiapp_address, KENSAIAPP_ADDRESS);
+    assert_eq!(view.title, words::TITLE_FIRST_USE);
+    assert!(matches!(&view.body, Body::FirstUse { choose, .. } if choose == words::CHOOSE_INSTANCE_FOLDER));
+}
+
+#[test]
+fn one_present_instance_with_no_core_gives_core_choosing() {
+    let view = view_of(&session(&["/work/inst"]));
+    assert_eq!(tag(&view), "core_choosing");
+    let Body::CoreChoosing { instance, message, choose, removal, .. } = &view.body else {
+        panic!("expected core choosing");
+    };
+    assert_eq!(instance.id, "/work/inst");
+    assert_eq!(instance.name, "inst");
+    assert!(message.contains("\"inst\""));
+    assert_eq!(choose, words::CHOOSE_KENSAIAPP_FOLDER);
+    assert_eq!(removal.label, words::REMOVE_FROM_LIST);
+}
+
+#[test]
+fn one_missing_instance_gives_the_list() {
+    let mut session = session(&["/a"]);
+    session.instances_mut()[0].presence = Presence::Missing;
+    assert_eq!(tag(&view_of(&session)), "project_list");
+    assert_eq!(tag(&view_of(&with_core(super::tests::session(&["/a"])))), "project_list");
+}
+
+#[test]
+fn two_instances_one_without_a_core_give_the_list_with_the_no_core_line() {
+    let mut session = session(&["/a", "/b"]);
+    session.instances_mut()[0].found_core = Some(PathBuf::from("/core"));
+    let view = view_of(&session);
+    let rows = rows(&view);
+    assert_eq!(rows[0].no_core, None);
+    assert_eq!(rows[1].no_core.as_deref(), Some(words::NO_CORE));
+    assert_eq!(rows[0].copy_path_name.as_deref(), Some("Copy path for a"));
+    assert_eq!(rows[1].removal.label_name.as_deref(), Some("Remove from the list for b"));
+}
+
+#[test]
+fn a_just_added_instance_shows_the_looking_body() {
+    let mut session = session(&["/work/inst"]);
+    session.looking_for = Some(PathBuf::from("/work/inst"));
+    let view = view_of(&session);
+    assert_eq!(tag(&view), "looking_for_core");
+    assert_eq!(view.title, words::TITLE_LOOKING);
+    assert!(matches!(&view.body, Body::LookingForCore { instance_name, message }
+        if instance_name == "inst" && message == words::LOOKING_STATUS));
+}
+
+#[test]
+fn core_choosing_while_a_chosen_folder_is_checked_says_so() {
+    let mut session = session(&["/a"]);
+    session.checking_core = Some(PathBuf::from("/chosen"));
+    let view = view_of(&session);
+    assert!(matches!(&view.body, Body::CoreChoosing { checking: Some(line), .. }
+        if line == words::CHECKING_CHOSEN_FOLDER));
+    assert_eq!(view.title, words::TITLE_CORE_CHOOSING);
+}
+
+#[test]
+fn a_kept_core_that_can_no_longer_be_used_says_so_on_core_choosing() {
+    let mut session = session(&["/a"]);
+    session.instances_mut()[0].kept_unusable = true;
+    assert!(matches!(&view_of(&session).body, Body::CoreChoosing { kept_unusable: Some(line), .. }
+        if line == words::KEPT_UNUSABLE));
+}
+
+#[test]
+fn a_refused_chosen_folder_says_it_cannot_serve_and_asks_again() {
+    let mut session = session(&["/a"]);
+    session.instances_mut()[0].refused_choice = true;
+    assert!(matches!(&view_of(&session).body,
+        Body::CoreChoosing { refusal: Some(line), choose, .. }
+            if line == words::CHOSEN_FOLDER_REFUSED && choose == words::CHOOSE_KENSAIAPP_FOLDER));
+}
+
+#[test]
+fn the_notice_leads_every_body_the_missing_tools_and_checking_bodies_included() {
+    let notice = SessionNotice { kind: NoticeKind::SetAside, path: PathBuf::from("/s/old.json") };
+    let mut states = Vec::new();
+    let mut checking = session(&[]);
+    checking.first_look_ended = false;
+    states.push(checking);
+    let mut missing = session(&[]);
+    missing.missing_tools = vec![Tool::Git];
+    states.push(missing);
+    states.push(session(&[]));
+    states.push(session(&["/a"]));
+    states.push(with_core(session(&["/a", "/b"])));
+    for mut state in states {
+        state.notice = Some(notice.clone());
+        let view = view_of(&state);
+        let shown = view.notice.expect("every body shows the notice");
+        assert_eq!(shown.path, "/s/old.json");
+        assert_eq!(shown.message, words::NOTICE_SET_ASIDE);
+    }
+    let mut unmoved = session(&[]);
+    unmoved.notice = Some(SessionNotice { kind: NoticeKind::NotSetAside, path: PathBuf::from("/s/settings.json") });
+    assert_eq!(view_of(&unmoved).notice.expect("a notice").message, words::NOTICE_NOT_SET_ASIDE);
+}
+
+#[test]
+fn the_failed_save_and_blocked_save_lines_show() {
+    let mut failed = session(&["/a"]);
+    failed.save_failed = true;
+    assert_eq!(view_of(&failed).list_status.as_deref(), Some(words::SAVE_FAILED));
+    let refusing = Session::new(Setting::default(), SaveMode::Refusing, None);
+    assert_eq!(view_of(&refusing).list_status.as_deref(), Some(words::SAVES_BLOCKED));
+    assert_eq!(view_of(&session(&["/a"])).list_status, None);
+}
+
+#[test]
+fn the_six_bodies_have_six_titles_and_none_names_a_project_or_state_word() {
+    let mut views = Vec::new();
+    let mut checking = session(&[]);
+    checking.first_look_ended = false;
+    views.push(view_of(&checking));
+    let mut missing = session(&[]);
+    missing.missing_tools = vec![Tool::Uv];
+    views.push(view_of(&missing));
+    views.push(view_of(&session(&[])));
+    let mut looking = session(&["/a"]);
+    looking.looking_for = Some(PathBuf::from("/a"));
+    views.push(view_of(&looking));
+    views.push(view_of(&session(&["/a"])));
+    views.push(view_of(&with_core(session(&["/a"]))));
+    let titles: HashSet<&str> = views.iter().map(|view| view.title.as_str()).collect();
+    assert_eq!(titles.len(), 6);
+    for view in &views {
+        assert_eq!(view.header, words::HEADER);
+        let lowered = view.title.to_lowercase();
+        for state_word in ["waiting", "running", "walk", "idle", "done"] {
+            assert!(!lowered.contains(state_word), "{} holds {state_word}", view.title);
+        }
+    }
+}
+
+#[test]
+fn a_row_is_named_by_the_folders_last_component_with_the_whole_path_below() {
+    let view = view_of(&with_core(session(&["/Users/o/work/kensai-main"])));
+    let row = &rows(&view)[0];
+    assert_eq!(row.name, "kensai-main");
+    assert_eq!(row.path, "/Users/o/work/kensai-main");
+    assert_eq!(row.id, "/Users/o/work/kensai-main");
+    assert_eq!(row.projects_line, words::PROJECTS_LINE);
+    assert_eq!(row.copy_path_name, None);
+}
+
+#[test]
+fn a_missing_instance_is_marked_in_words_and_offers_removal() {
+    let mut session = session(&["/a", "/b"]);
+    session.instances_mut()[1].presence = Presence::Missing;
+    let view = view_of(&with_core_except_missing(session));
+    let rows = rows(&view);
+    assert_eq!(rows[0].missing, None);
+    assert_eq!(rows[1].missing.as_deref(), Some(words::MISSING));
+    assert_eq!(rows[1].no_core, None);
+    assert_eq!(rows[1].removal.label, words::REMOVE_FROM_LIST);
+}
+
+fn with_core_except_missing(session: Session) -> Session {
+    with_core(session)
+}
+
+#[test]
+fn no_view_holds_a_move_control_or_an_answer_field() {
+    let mut views = vec![view_of(&session(&[])), view_of(&session(&["/a"]))];
+    views.push(view_of(&with_core(session(&["/a", "/b"]))));
+    for view in views {
+        let text = serde_json::to_string(&view).expect("a view serializes").to_lowercase();
+        for forbidden in ["\"move\"", "answer", "approve", "reject", "send"] {
+            assert!(!text.contains(forbidden), "the view holds {forbidden}");
+        }
+    }
+}

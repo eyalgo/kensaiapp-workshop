@@ -3,6 +3,7 @@
 mod command;
 mod core_order;
 mod failure;
+mod screen;
 mod session;
 mod setting;
 mod tools;
