@@ -19,6 +19,7 @@ use ka_desk_core::{
 use serde_json::{Value, json};
 
 use common::RecordingLog;
+use common::composed::valid;
 
 const JOURNEY: &str = "read_journey";
 const CHANGE_STEP: &str = "read_change_step";
@@ -52,44 +53,6 @@ fn read(servers: &JourneyServers, tool: &str, at: &ReadingAt) -> Outcome {
         JOURNEY => outcome(servers.read_journey(at)),
         CHANGE_STEP => outcome(servers.read_change_step(at)),
         WALK_STATES => outcome(servers.read_walk_states(at)),
-        other => panic!("{other} is not a reading"),
-    }
-}
-
-fn valid(tool: &str) -> Value {
-    match tool {
-        JOURNEY => json!({
-            "project": "tracker18",
-            "instance_root": "/work/kensai",
-            "journey": "/work/kensai/journeys/tracker18",
-            "seed_picked": true,
-            "seed_path": "/work/kensai/seed.md",
-            "stations": [{"name": "Route cut", "ticked": true, "path": "/work/kensai/s1.md"}],
-            "trail": [{"name": "entry", "path": "/work/kensai/t1.md"}],
-            "open_stations": [{"name": "Open", "path": "/work/kensai/o1.md", "reached_when": null}],
-        }),
-        CHANGE_STEP => json!({
-            "project": "tracker18",
-            "instance_root": "/work/kensai",
-            "state_file": "/work/kensai/system/logs/chain-change-tracker18-state.json",
-            "status": "running",
-            "change": "2026-12-09_a-change",
-            "steps": [{"step": "plan", "run": "run-1"}],
-        }),
-        WALK_STATES => json!({
-            "project": "tracker18",
-            "instance_root": "/work/kensai",
-            "walks": [{
-                "kind": "walk",
-                "state_file": "/work/kensai/system/logs/chain-walk-tracker18-state.json",
-                "case": "running",
-                "end": null,
-                "reason": null,
-                "steps": [{"step": "go", "run": "run-2", "move": null}],
-            }],
-            "latest_report": null,
-            "next_moves": [],
-        }),
         other => panic!("{other} is not a reading"),
     }
 }

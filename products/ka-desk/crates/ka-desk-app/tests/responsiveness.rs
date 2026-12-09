@@ -17,6 +17,7 @@ use ka_desk_core::{
 
 mod common;
 
+use common::composed::{compose, settings_with};
 use common::{RecordingLog, TempDir};
 
 fn desk_over(login: LoginShell) -> Desk {
@@ -102,4 +103,73 @@ fn while_first_look_waits_on_the_real_shell_other_commands_are_served() {
         assert_eq!(copy, Reply::Outcome(Outcome::Done));
         look.join().expect("the first look ended at the limit");
     });
+}
+
+#[test]
+fn while_an_opening_waits_on_a_server_that_never_answers_a_second_command_is_served() {
+    use ka_desk_app::adapters::journey_server::fakes::{McpHandle, ScriptedMcp};
+    use std::path::Path;
+    use std::sync::Mutex;
+
+    let readings = ["read_journey", "read_change_step", "read_walk_states"];
+    let handle: Arc<Mutex<Option<McpHandle>>> = Arc::default();
+    let slot = Arc::clone(&handle);
+    let composed = compose(
+        &[("/work/kensai", "/work/core")],
+        settings_with(&["/work/kensai"]),
+        move |_| {
+            // The server lists the readings and never answers one.
+            let server = ScriptedMcp::new(&readings);
+            *slot.lock().expect("the slot") = Some(server.handle());
+            server.script()
+        },
+        Deadlines {
+            reading: Duration::from_secs(2),
+            handshake: Duration::from_secs(5),
+        },
+    );
+    let desk = &composed.desk;
+    desk.follow_once();
+
+    std::thread::scope(|scope| {
+        let opening = scope.spawn(|| desk.open_project(Path::new("/work/kensai"), "tracker18"));
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while handle
+            .lock()
+            .expect("the slot")
+            .as_ref()
+            .is_none_or(|server| server.calls().is_empty())
+        {
+            assert!(Instant::now() < deadline, "the server was never asked");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+
+        let asked = Instant::now();
+        let copy = desk.handle(Command::CopyPath {
+            target: CopyTarget::KensaiappAddress,
+        });
+        let read = desk.handle(Command::ReadView {
+            after: None,
+            ask: None,
+        });
+        assert_eq!(copy, Reply::Outcome(Outcome::Done));
+        assert!(matches!(read, Reply::View(_)));
+        assert!(
+            !opening.is_finished(),
+            "the opening still waits on the server"
+        );
+        assert!(
+            asked.elapsed() < Duration::from_secs(1),
+            "the commands waited for it"
+        );
+        assert_eq!(opening.join().expect("the opening ended"), Outcome::Done);
+    });
+    let Body::ProjectList { instances } = desk.wait_for_view(None).body else {
+        panic!("no project opened");
+    };
+    let field = instances[0].field.as_ref().expect("the field");
+    assert!(
+        !field.offered,
+        "the control is withdrawn once the server is lost"
+    );
 }

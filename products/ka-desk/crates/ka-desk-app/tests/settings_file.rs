@@ -12,6 +12,7 @@ use ka_desk_core::{
     InstanceEntry, LastOpen, Setting, SettingRead, SettingsStore, Unreadable, Warning,
 };
 
+use common::composed::{compose, healthy_server};
 use common::{RecordingLog, TempDir};
 
 /// The real disk, except that the first call of one method fails, or every call of each method in
@@ -429,4 +430,67 @@ fn each_of_the_three_settings_removal_failures_writes_a_warn_line() {
             "{site}"
         );
     }
+}
+
+#[test]
+fn after_a_project_opens_the_settings_file_holds_exactly_instances_and_last_open_with_that_project()
+{
+    use ka_desk_app::adapters::journey_server::Deadlines;
+    use ka_desk_core::Outcome;
+
+    let folder = TempDir::new("opened");
+    let store = SettingsFile::new(
+        folder.path().to_path_buf(),
+        Box::new(StdDisk),
+        Arc::new(RecordingLog::default()),
+    );
+    let listed = InstanceEntry {
+        folder: PathBuf::from("/work/kensai"),
+        chosen_core: None,
+    };
+    store
+        .save(&Setting {
+            instances: vec![listed.clone()],
+            last_open: None,
+        })
+        .expect("the setting is seeded");
+    let composed = compose(
+        &[("/work/kensai", "/work/core")],
+        Box::new(store),
+        |_| healthy_server(),
+        Deadlines::default(),
+    );
+    composed.desk.follow_once();
+    assert_eq!(
+        composed
+            .desk
+            .open_project(Path::new("/work/kensai"), "tracker18"),
+        Outcome::Done
+    );
+
+    let text = std::fs::read_to_string(folder.path().join("settings.json")).expect("it is saved");
+    let value: serde_json::Value = serde_json::from_str(&text).expect("it is JSON");
+    let mut keys: Vec<&str> = value
+        .as_object()
+        .expect("an object")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    keys.sort_unstable();
+    assert_eq!(keys, ["instances", "last_open"]);
+    let reread = SettingsFile::new(
+        folder.path().to_path_buf(),
+        Box::new(StdDisk),
+        Arc::new(RecordingLog::default()),
+    );
+    assert_eq!(
+        reread.read(),
+        SettingRead::Loaded(Setting {
+            instances: vec![listed],
+            last_open: Some(LastOpen {
+                instance: PathBuf::from("/work/kensai"),
+                project: "tracker18".into(),
+            }),
+        })
+    );
 }
