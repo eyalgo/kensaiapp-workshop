@@ -1,4 +1,4 @@
-import type { DeskBridge, View } from "../bridge";
+import type { View } from "../bridge";
 import { makeElement } from "./element";
 import { createProjectList, type ProjectListPanel } from "./project-list";
 import { reportFailure, type Surface } from "./shared-controls";
@@ -37,7 +37,9 @@ function identityOf(body: ProjectBody): string {
  * Draws the layer, which exists only while it is open: its rows (and so each row's field and
  * open-now line) are built when it opens, so each field starts empty. Escape closes it, returns
  * focus to the button that opened it, and tells the core the list closed; opening it sends nothing
- * and changes nothing the core shows.
+ * and changes nothing the core shows. A command that opens a project answers `done` for a refusal
+ * too, so the layer reads what the core shows: when the open project is another one, the layer
+ * goes and focus moves into the project view.
  */
 export function createListLayer(root: HTMLElement, surface: Surface, hooks: LayerHooks): ListLayer {
   const doc = root.ownerDocument;
@@ -49,20 +51,6 @@ export function createListLayer(root: HTMLElement, surface: Surface, hooks: Laye
     current = null;
     hooks.covering(false);
   };
-
-  // A project that opened from the layer closes it, and focus goes into the project view.
-  const bridge: DeskBridge = {
-    ...surface.bridge,
-    openProject: async (instance, project) => {
-      const reply = await surface.bridge.openProject(instance, project);
-      if (current !== null && "outcome" in reply && reply.outcome === "done") {
-        dismiss();
-        hooks.focusProject();
-      }
-      return reply;
-    },
-  };
-  const layered: Surface = { ...surface, bridge };
 
   root.addEventListener("keydown", (event) => {
     if (current === null || event.key !== "Escape" || event.defaultPrevented) return;
@@ -79,7 +67,7 @@ export function createListLayer(root: HTMLElement, surface: Surface, hooks: Laye
     element,
     open(view, opener) {
       if (current !== null || view.body.screen !== "project_view") return;
-      const panel = createProjectList(layered, asList(view, view.body));
+      const panel = createProjectList(surface, asList(view, view.body));
       if (panel === null) return;
       const layer = makeElement(doc, "section", "list-layer");
       layer.append(panel.element);

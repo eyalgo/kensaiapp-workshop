@@ -9,18 +9,20 @@
 
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
   realpathSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { test as base } from "@playwright/test";
 
 const APP_PACKAGE = "ka-desk-app";
@@ -30,6 +32,9 @@ const PROGRAM_VARIABLE = "KA_DESK_TEST_PROGRAM";
 
 /** The folder that holds `Cargo.toml`: the product's, two levels above this file's folder under `web/`. */
 const PRODUCT_FOLDER = resolve(dirname(new URL(import.meta.url).pathname), "../../../..");
+
+/** The scripted journey server, a Node script that stands in for KensaiApp's own. */
+const SCRIPTED_SERVER = join(dirname(new URL(import.meta.url).pathname), "scripted-journey-server.mjs");
 
 /** The program names of the three tools KensaiApp needs. */
 const TOOLS = ["claude", "git", "uv"] as const;
@@ -77,6 +82,8 @@ export default function buildTestProgram(): void {
 function write(path: string, text: string, mode = 0o644): void {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text, { mode });
+  // A file that was there keeps the mode it had; the caller's mode is what it asked for.
+  chmodSync(path, mode);
 }
 
 function lines(path: string): string[] {
@@ -85,6 +92,58 @@ function lines(path: string): string[] {
         .split("\n")
         .filter((line) => line !== "")
     : [];
+}
+
+/** What the scripted server is told to do; it reads this afresh at each message. */
+export type Control = {
+  answers: Record<string, Record<string, unknown>>;
+  refusals: Record<string, string>;
+  exit: boolean;
+  down: boolean;
+};
+
+/** One call the scripted server received, and when (milliseconds since the epoch). */
+export type Call = { tool: string; arguments: { instance_root: string; project: string }; at: number };
+
+/** The test's hold on one scripted journey server: what it answers, and what it was asked. */
+export class ScriptedServer {
+  readonly #folder: string;
+  #control: Control = { answers: {}, refusals: {}, exit: false, down: false };
+
+  constructor(folder: string) {
+    this.#folder = folder;
+    mkdirSync(folder, { recursive: true });
+    this.#write();
+  }
+
+  /** Changes what the server says, from the next message on; returns the moment it took effect. */
+  set(change: Partial<Control>): number {
+    this.#control = { ...this.#control, ...change };
+    this.#write();
+    return Date.now();
+  }
+
+  /** Sets what one reading answers. */
+  answer(tool: string, answer: Record<string, unknown>): number {
+    return this.set({ answers: { ...this.#control.answers, [tool]: answer } });
+  }
+
+  /** How many times a server process was started. */
+  starts(): number {
+    return lines(join(this.#folder, "starts.log")).length;
+  }
+
+  /** Each call the server received. */
+  calls(): Call[] {
+    return lines(join(this.#folder, "calls.log")).map((line) => JSON.parse(line) as Call);
+  }
+
+  #write(): void {
+    // Written whole and moved into place, so the server never reads half a file.
+    const file = join(this.#folder, "control.json");
+    writeFileSync(`${file}.tmp`, JSON.stringify(this.#control));
+    renameSync(`${file}.tmp`, file);
+  }
 }
 
 /** One test's Mac, and the ka-desk running on it. */
@@ -117,6 +176,22 @@ export class Desk {
     write(join(folder, ".env"), "# an instance's own settings\n");
     if (options.core) this.core(join(folder, "core"));
     return folder;
+  }
+
+  /**
+   * Makes the core of this instance start the scripted journey server, and returns the hold on it.
+   * The core's locked Python is a script that runs the server with this Node, named by its full
+   * path because the server is started with nothing but the login shell's `PATH`.
+   */
+  scriptedServer(instance: string): ScriptedServer {
+    const control = join(this.scratch, "records", `journey-server-${basename(instance)}`);
+    const server = new ScriptedServer(control);
+    write(
+      join(instance, "core", "tools/locked_python.sh"),
+      `#!/bin/sh\nexec '${process.execPath}' '${SCRIPTED_SERVER}' '${control}'\n`,
+      0o755,
+    );
+    return server;
   }
 
   /** A folder that holds both entries of a KensaiApp core. */
