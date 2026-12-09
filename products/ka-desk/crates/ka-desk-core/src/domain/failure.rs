@@ -18,3 +18,6 @@ pub enum Failure {
     CopyFailed { failure: NativeFailure },
     HelpHandoffFailed { failure: NativeFailure },
 }
+
+#[cfg(test)]
+mod tests;
