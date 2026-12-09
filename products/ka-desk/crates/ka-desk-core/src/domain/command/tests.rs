@@ -123,3 +123,23 @@ fn open_project_round_trips_on_the_wire_and_a_field_it_does_not_name_is_refused(
     let missing = r#"{"command":"open_project","instance":"/work/inst"}"#;
     assert!(parse(missing).is_err());
 }
+
+#[test]
+fn shown_path_and_close_list_round_trip_on_the_wire() {
+    let copy = Command::CopyPath {
+        target: CopyTarget::ShownPath("/p/specs.md".into()),
+    };
+    let json = r#"{"command":"copy_path","target":{"shown_path":"/p/specs.md"}}"#;
+    assert_eq!(parse(json).expect("shown_path parses"), copy);
+    let written = serde_json::to_string(&copy).expect("a command serializes");
+    assert_eq!(parse(&written).expect("it round-trips"), copy);
+
+    let close = Command::ReadView {
+        after: None,
+        ask: Some(ViewAsk::CloseList),
+    };
+    let json = r#"{"command":"read_view","after":null,"ask":"close_list"}"#;
+    assert_eq!(parse(json).expect("close_list parses"), close);
+    let written = serde_json::to_string(&close).expect("a command serializes");
+    assert_eq!(parse(&written).expect("it round-trips"), close);
+}
