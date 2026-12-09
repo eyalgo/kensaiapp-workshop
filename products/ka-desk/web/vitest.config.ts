@@ -25,7 +25,7 @@ export default defineConfig({
           include: ["tests/ui/**/*.test.ts"],
           browser: {
             enabled: true,
-            provider: playwright(),
+            provider: playwright({ contextOptions: { reducedMotion: "reduce" } }),
             instances: [{ browser: "chromium" }],
           },
         },

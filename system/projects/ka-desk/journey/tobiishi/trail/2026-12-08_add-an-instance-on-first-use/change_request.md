@@ -30,3 +30,5 @@ Not in this change, and left for the next units on the same station: the "Projec
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station's reached-when items 1, 4 and 9 add screens, controls and a saved setting the app does not have today ("an instance is added through the folder chooser and joins the list before any reading", "Remove from the list asks first", "a damaged setting is set aside and the screen says where"), which adds to the FDR-level contract; it is full because the request leaves the design of the ports, the core-discovery rule's code and the screen layout to the spec and design (small-lane clause 2).
+
+**Sealed:** 2026-12-09 — accepted; merged to `main` via `--no-ff`.

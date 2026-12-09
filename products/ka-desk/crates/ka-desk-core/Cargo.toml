@@ -6,4 +6,14 @@ edition = "2024"
 workspace = true
 
 [dependencies]
+mockall = { version = "0.15.0", optional = true }
+serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.20"
+
+[features]
+# The ports' checked mocks, for layer 1 and for layer 2's composed tests.
+testing = ["dep:mockall"]
+
+[dev-dependencies]
+ka-desk-core = { path = ".", features = ["testing"] }
+serde_json = "1.0.157"

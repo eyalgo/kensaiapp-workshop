@@ -1,0 +1,61 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
+import "../../src/style.css";
+import { contrast, groundOf, ownText, readColour, shownElements } from "./support/measure";
+import { eachBody } from "./support/screens";
+
+afterEach(async () => {
+  document.documentElement.style.removeProperty("font-size");
+  document.body.replaceChildren();
+  await page.viewport(414, 896);
+});
+
+function expectNothingCutOrScrolling(root: HTMLElement): void {
+  const scroller = document.scrollingElement;
+  expect(scroller?.scrollWidth ?? 0).toBeLessThanOrEqual(window.innerWidth);
+  for (const element of shownElements(root)) {
+    const rect = element.getBoundingClientRect();
+    expect(rect.left, element.className).toBeGreaterThanOrEqual(-0.5);
+    expect(rect.right, element.className).toBeLessThanOrEqual(window.innerWidth + 0.5);
+    expect(element.scrollWidth, element.className).toBeLessThanOrEqual(element.clientWidth + 1);
+  }
+}
+
+describe("reflow", () => {
+  it("at_320px_wide_no_body_scrolls_horizontally_and_every_control_and_line_is_visible_and_uncut", async () => {
+    await page.viewport(320, 700);
+    eachBody((root) => expectNothingCutOrScrolling(root));
+  });
+
+  it("at_200_percent_text_the_same_holds", async () => {
+    await page.viewport(320, 700);
+    document.documentElement.style.fontSize = "200%";
+    eachBody((root) => expectNothingCutOrScrolling(root));
+  });
+});
+
+describe("contrast", () => {
+  it("text_contrast_is_at_least_4_5_to_1_and_large_text_and_controls_3_to_1_from_computed_colours", () => {
+    eachBody((root) => {
+      for (const element of shownElements(root)) {
+        const style = getComputedStyle(element);
+        const ground = groundOf(element);
+        if (ownText(element) !== "") {
+          const size = Number.parseFloat(style.fontSize);
+          const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+          const ratio = contrast(readColour(style.color), ground);
+          expect(ratio, `${element.className} "${ownText(element)}"`).toBeGreaterThanOrEqual(
+            large ? 3 : 4.5,
+          );
+        }
+        if (element.matches("button")) {
+          const edge =
+            Number.parseFloat(style.borderTopWidth) > 0
+              ? style.borderTopColor
+              : style.backgroundColor;
+          expect(contrast(readColour(edge), ground), element.className).toBeGreaterThanOrEqual(3);
+        }
+      }
+    });
+  });
+});

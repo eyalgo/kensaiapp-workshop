@@ -1,0 +1,41 @@
+# CP-46: the core reaches nothing of the machine.
+#
+# Clippy resolves each entry as a path to one kind of item. A module (`std::fs`, `std::process`,
+# `std::net`) is no function and no type, and a function (`std::env::var`) is no type, so an entry
+# that cannot resolve in a list is marked `allow-invalid`: it stays as the record of what the core
+# may not reach, and it acts nowhere. The concrete items named after the eight carry the effect
+# the module entries cannot (a scratch use of each is flagged).
+disallowed-methods = [
+    { path = "std::fs", allow-invalid = true },
+    { path = "std::process", allow-invalid = true },
+    { path = "std::net", allow-invalid = true },
+    "std::env::var",
+    "std::env::vars",
+    "std::thread::sleep",
+    "std::time::SystemTime::now",
+    "std::time::Instant::now",
+    "std::fs::read",
+    "std::fs::read_to_string",
+    "std::fs::write",
+    "std::fs::File::open",
+    "std::fs::File::create",
+    "std::process::Command::new",
+    "std::net::TcpStream::connect",
+    "std::net::TcpListener::bind",
+    "std::net::UdpSocket::bind",
+]
+disallowed-types = [
+    { path = "std::fs", allow-invalid = true },
+    { path = "std::process", allow-invalid = true },
+    { path = "std::net", allow-invalid = true },
+    { path = "std::env::var", allow-invalid = true },
+    { path = "std::env::vars", allow-invalid = true },
+    { path = "std::thread::sleep", allow-invalid = true },
+    "std::time::SystemTime",
+    "std::time::Instant",
+    "std::fs::File",
+    "std::process::Command",
+    "std::net::TcpStream",
+    "std::net::TcpListener",
+    "std::net::UdpSocket",
+]

@@ -12,7 +12,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 
 ## Current change — PM view
 
-**Status:** Open
+**Status:** Sealed
 
 `2026-12-08_add-an-instance-on-first-use` — the first change unit toward the open station `look-and-read`
 (SDD § 6 S-1). It wires the Tauri window and lets the owner get one instance onto ka-desk's list on first

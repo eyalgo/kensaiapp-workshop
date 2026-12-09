@@ -1,0 +1,22 @@
+//! The core's domain: values and, as later modules land, the rules over them.
+
+mod command;
+mod core_order;
+mod desk;
+mod failure;
+mod screen;
+mod session;
+mod setting;
+mod tools;
+mod view;
+pub mod words;
+
+pub use command::{Command, CopyTarget, Outcome, Reply, Revision, ViewAsk};
+pub use core_order::{CoreDecision, FoundBy, decide_core};
+pub use desk::{Desk, DeskPorts};
+pub use failure::Failure;
+pub use screen::screen;
+pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};
+pub use setting::{InstanceEntry, LastOpen, Setting};
+pub use tools::{Tool, missing_tools};
+pub use view::{Body, Controls, InstanceRef, Notice, Removal, Row, ToolEntry, View};
