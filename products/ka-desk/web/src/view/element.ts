@@ -29,3 +29,11 @@ export function drawStatusLines(
     );
   }
 }
+
+/** Puts each child at its place under `parent`, moving only a child that is out of place. */
+export function arrange(parent: HTMLElement, children: readonly HTMLElement[]): void {
+  children.forEach((child, index) => {
+    const current = parent.children[index];
+    if (current !== child) parent.insertBefore(child, current ?? null);
+  });
+}

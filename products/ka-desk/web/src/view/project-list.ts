@@ -1,5 +1,5 @@
 import type { Row, View } from "../bridge";
-import { drawStatusLines, makeElement } from "./element";
+import { arrange, drawStatusLines, makeElement } from "./element";
 import type { BodyPanel } from "./panel";
 import { createRemoval, type RemovalControl } from "./removal";
 import { createPathLine, type Surface } from "./shared-controls";
@@ -46,14 +46,6 @@ function createRow(surface: Surface, view: View, row: Row): RowControl {
   };
   update(row);
   return { element, update };
-}
-
-/** Puts each row at its place in the list, moving only a row that is out of place. */
-function arrange(list: HTMLElement, rows: readonly HTMLElement[]): void {
-  rows.forEach((row, index) => {
-    const current = list.children[index];
-    if (current !== row) list.insertBefore(row, current ?? null);
-  });
 }
 
 /**

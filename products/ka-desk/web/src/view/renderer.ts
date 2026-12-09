@@ -1,8 +1,10 @@
 import type { DeskBridge, View } from "../bridge";
 import { createAnnouncer } from "./announcer";
+import { createHeader } from "./header";
 import { makeElement } from "./element";
 import type { BodyPanel } from "./panel";
 import { createProjectList, type ProjectListPanel } from "./project-list";
+import { createProjectView } from "./project-view";
 import { createSetupPanel } from "./setup-screens";
 import { createListStatus, createNotice, type Surface } from "./shared-controls";
 
@@ -71,13 +73,11 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
   const doc = root.ownerDocument;
   const announcer = createAnnouncer(doc);
   const surface: Surface = { bridge, announcer };
-  const banner = makeElement(doc, "header", "banner");
-  const header = makeElement(doc, "h1", "header");
-  banner.append(header);
+  const header = createHeader(doc);
   const noticeSlot = makeElement(doc, "div", "notice-slot");
   const statusSlot = makeElement(doc, "div", "list-status-slot");
   const bodySlot = makeElement(doc, "main", "body-slot");
-  root.append(banner, noticeSlot, statusSlot, bodySlot, announcer.element);
+  root.append(header.element, noticeSlot, statusSlot, bodySlot, announcer.element);
 
   let shown: Shown | null = null;
   const drawNotice = noticeDrawer(surface, noticeSlot);
@@ -92,7 +92,7 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
       return;
     }
     const list = createProjectList(surface, view);
-    const panel = list ?? createSetupPanel(surface, view);
+    const panel = list ?? createProjectView(surface, view) ?? createSetupPanel(surface, view);
     if (panel === null) return;
     bodySlot.replaceChildren(panel.element);
     shown = { screen, panel, list, rowIds: rowIdsOf(view) };
@@ -102,7 +102,7 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
   return {
     draw(view) {
       doc.title = view.title;
-      header.textContent = view.header;
+      header.update(view);
       drawNotice(view);
       const status = createListStatus(surface, view);
       statusSlot.replaceChildren(...(status === null ? [] : [status]));
