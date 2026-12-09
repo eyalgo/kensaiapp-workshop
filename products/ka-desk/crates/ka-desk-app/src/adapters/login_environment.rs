@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 use std::sync::mpsc;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use ka_desk_core::{DeveloperTools, LoginEnvironment, LoginFailure, LoginPath, SearchPath};
 use nix::sys::signal::{Signal, killpg};
@@ -76,13 +76,14 @@ struct Finished {
     stdout: Vec<u8>,
 }
 
-enum Event {
-    Output(Vec<u8>),
-    Exited(io::Result<ExitStatus>),
-}
+/// What the one worker thread reports: the output it read, then how the child ended.
+type Event = (Vec<u8>, io::Result<ExitStatus>);
 
 /// Runs the program with no input, in a process group of its own, and ends the whole group when
 /// it has not finished within `limit`. Its error output is dropped.
+///
+/// One thread reads the output and then waits on the child, so the caller waits on a single
+/// event for the whole limit and reads no clock (QC-12).
 fn run_limited(program: &Path, args: &[&str], limit: Duration) -> Result<Finished, LoginFailure> {
     let mut child = Command::new(program)
         .args(args)
@@ -94,37 +95,31 @@ fn run_limited(program: &Path, args: &[&str], limit: Duration) -> Result<Finishe
         .map_err(|error| LoginFailure::CouldNotStart(error.kind()))?;
     let group = i32::try_from(child.id()).ok().map(Pid::from_raw);
     let stdout = child.stdout.take().expect("the output was piped");
-    let (events, arrived) = mpsc::channel();
-    let output_events = events.clone();
-    thread::spawn(move || {
-        output_events.send(Event::Output(read_kept(stdout))).ok();
-    });
-    let waiter = thread::spawn(move || {
-        events.send(Event::Exited(child.wait())).ok();
+    let (events, arrived) = mpsc::channel::<Event>();
+    let worker = thread::spawn(move || {
+        let output = read_kept(stdout);
+        events.send((output, child.wait())).ok();
     });
 
-    let deadline = Instant::now() + limit;
-    let (mut output, mut status) = (None, None);
-    while output.is_none() || status.is_none() {
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        match arrived.recv_timeout(remaining) {
-            Ok(Event::Output(bytes)) => output = Some(bytes),
-            Ok(Event::Exited(result)) => status = Some(result),
-            Err(_) => {
-                if let Some(group) = group {
-                    killpg(group, Signal::SIGKILL).ok();
-                }
-                waiter.join().ok();
-                return Err(LoginFailure::TimedOut);
-            }
+    match arrived.recv_timeout(limit) {
+        Ok((output, Ok(status))) => {
+            worker.join().ok();
+            Ok(Finished {
+                status,
+                stdout: output,
+            })
         }
-    }
-    match status {
-        Some(Ok(status)) => Ok(Finished {
-            status,
-            stdout: output.unwrap_or_default(),
-        }),
-        _ => Err(LoginFailure::Exited(None)),
+        Ok((_, Err(_))) => {
+            worker.join().ok();
+            Err(LoginFailure::Exited(None))
+        }
+        Err(_) => {
+            if let Some(group) = group {
+                killpg(group, Signal::SIGKILL).ok();
+            }
+            worker.join().ok();
+            Err(LoginFailure::TimedOut)
+        }
     }
 }
 
