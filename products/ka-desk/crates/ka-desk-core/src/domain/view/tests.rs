@@ -324,7 +324,9 @@ fn a_row_with_a_field_and_an_open_now_line_serializes_them_and_a_row_without_the
     let mut full = row(None);
     full.field = Some(ProjectField {
         label: "Project name".into(),
+        label_name: Some("Project name for inst".into()),
         open: "Open".into(),
+        open_name: Some("Open for inst".into()),
         offered: true,
         withdrawn: Some("Not offered".into()),
         reading: Some("Reading".into()),
@@ -340,7 +342,9 @@ fn a_row_with_a_field_and_an_open_now_line_serializes_them_and_a_row_without_the
         value["field"],
         json!({
             "label": "Project name",
+            "label_name": "Project name for inst",
             "open": "Open",
+            "open_name": "Open for inst",
             "offered": true,
             "withdrawn": "Not offered",
             "reading": "Reading",
@@ -356,7 +360,9 @@ fn a_row_with_a_field_and_an_open_now_line_serializes_them_and_a_row_without_the
     let mut bare = row(None);
     bare.field = Some(ProjectField {
         label: "Project name".into(),
+        label_name: None,
         open: "Open".into(),
+        open_name: None,
         offered: false,
         withdrawn: None,
         reading: None,

@@ -191,3 +191,18 @@ fn clearing_on_close_clears_every_instances_refusal_and_unusable_line() {
     assert_eq!(session.refusal_of(Path::new("/a")), None);
     assert!(!session.unusable_of(Path::new("/b")));
 }
+
+#[test]
+fn an_ended_opening_remembers_the_name_that_was_asked_for() {
+    let mut session = session_of(vec![entry("/a", None)], None);
+    let token = session.begin_opening(PathBuf::from("/a"), "trakcer18".into());
+    session.refuse_opening(token, "No such project".into());
+    assert_eq!(session.asked_name_of(Path::new("/a")), Some("trakcer18"));
+
+    let token = session.begin_opening(PathBuf::from("/a"), "odd".into());
+    session.opening_unusable(token);
+    assert_eq!(session.asked_name_of(Path::new("/a")), Some("odd"));
+
+    session.clear_project_lines();
+    assert_eq!(session.asked_name_of(Path::new("/a")), None);
+}
