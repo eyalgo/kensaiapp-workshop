@@ -4,25 +4,69 @@ mod disk;
 mod format;
 
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 pub use disk::{Disk, StdDisk};
-use ka_desk_core::{SaveFailure, Setting, SettingRead, SettingsStore, Unreadable};
+use ka_desk_core::{Log, SaveFailure, Setting, SettingRead, SettingsStore, Unreadable, Warning};
 
 /// The file's name inside the settings folder.
 const FILE_NAME: &str = "settings.json";
 /// How many names a set-aside or a temporary file tries before giving up.
 const NAMES_TRIED: u32 = 1000;
 
+/// The name this adapter gives its warnings.
+const ADAPTER: &str = "settings_file";
+
+/// A file a failed step leaves behind when removing it fails too: what failed, and why the step
+/// goes on to report its own failure.
+struct Leftover {
+    failed: &'static str,
+    continuing_because: &'static str,
+}
+
+/// The set-aside's second name, after the original could not be removed.
+const SECOND_NAME: Leftover = Leftover {
+    failed: "remove_second_name",
+    continuing_because: "the original stays where it was and the read reports the set-aside as failed",
+};
+/// A new temporary file whose write failed.
+const TEMPORARY_AFTER_WRITE: Leftover = Leftover {
+    failed: "remove_temporary_after_write",
+    continuing_because: "the setting is untouched and the save reports its own failure",
+};
+/// A written temporary file whose sync or rename failed.
+const TEMPORARY_AFTER_REPLACE: Leftover = Leftover {
+    failed: "remove_temporary_after_replace",
+    continuing_because: "the setting is untouched and the save reports its own failure",
+};
+
 /// The settings file `<folder>/settings.json`, reached through a [`Disk`].
 pub struct SettingsFile {
     folder: PathBuf,
     disk: Box<dyn Disk>,
+    log: Arc<dyn Log>,
 }
 
 impl SettingsFile {
-    pub fn new(folder: PathBuf, disk: Box<dyn Disk>) -> Self {
-        Self { folder, disk }
+    pub fn new(folder: PathBuf, disk: Box<dyn Disk>, log: Arc<dyn Log>) -> Self {
+        Self { folder, disk, log }
+    }
+
+    /// Removes a file a failed step left behind. When that fails the step's own failure is still
+    /// the one reported, so this one is logged and the step goes on (CP-94).
+    fn discard(&self, path: &Path, leftover: &Leftover) {
+        if let Err(error) = self.disk.remove_file(path) {
+            self.log.warning(&Warning {
+                adapter: ADAPTER,
+                failed: leftover.failed,
+                continuing_because: leftover.continuing_because,
+                context: vec![
+                    ("path", path.display().to_string()),
+                    ("category", error.kind().to_string()),
+                ],
+            });
+        }
     }
 
     fn path(&self) -> PathBuf {
@@ -60,7 +104,7 @@ impl SettingsFile {
                 why,
             },
             Err(error) => {
-                self.disk.remove_file(&aside).ok();
+                self.discard(&aside, &SECOND_NAME);
                 SettingRead::NotSetAside {
                     path: self.path(),
                     why,
@@ -79,7 +123,7 @@ impl SettingsFile {
                 Ok(()) => return Ok(temporary),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
                 Err(error) => {
-                    self.disk.remove_file(&temporary).ok();
+                    self.discard(&temporary, &TEMPORARY_AFTER_WRITE);
                     return Err(error);
                 }
             }
@@ -95,7 +139,7 @@ impl SettingsFile {
             .sync(&temporary)
             .and_then(|()| self.disk.rename(&temporary, &self.path()));
         if renamed.is_err() {
-            self.disk.remove_file(&temporary).ok();
+            self.discard(&temporary, &TEMPORARY_AFTER_REPLACE);
         }
         renamed
     }

@@ -4,7 +4,7 @@
 //! lock to read or change the session and drops it before it calls a port, so a slow port never
 //! holds the lock. There is no timeout and no clock: a wait ends when a publish passes it.
 
-use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use super::command::Revision;
 use super::failure::Failure;
@@ -31,7 +31,8 @@ pub struct DeskPorts {
     pub clipboard: Box<dyn Clipboard>,
     pub help: Box<dyn KensaiAppHelp>,
     pub title: Box<dyn WindowTitle>,
-    pub log: Box<dyn Log>,
+    /// Shared: the composition root hands the one log to every adapter that warns.
+    pub log: Arc<dyn Log>,
 }
 
 /// What the lock guards: the session, and the last view published from it.

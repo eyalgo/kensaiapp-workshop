@@ -6,8 +6,9 @@
 mod scripted;
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
-use ka_desk_core::FolderChooser;
+use ka_desk_core::{FolderChooser, Log, Warning};
 use tauri::AppHandle;
 use tauri_plugin_dialog::DialogExt;
 
@@ -17,11 +18,12 @@ pub use scripted::ScriptedFolderChooser;
 /// The system's folder chooser.
 pub struct NativeFolderDialog {
     app: AppHandle,
+    log: Arc<dyn Log>,
 }
 
 impl NativeFolderDialog {
-    pub fn new(app: AppHandle) -> Self {
-        Self { app }
+    pub fn new(app: AppHandle, log: Arc<dyn Log>) -> Self {
+        Self { app, log }
     }
 }
 
@@ -34,6 +36,17 @@ impl FolderChooser for NativeFolderDialog {
             .file()
             .set_title(title)
             .blocking_pick_folder()?;
-        picked.into_path().ok()
+        match picked.into_path() {
+            Ok(folder) => Some(folder),
+            Err(_) => {
+                self.log.warning(&Warning {
+                    adapter: "folder_dialog",
+                    failed: "take_the_choice_as_a_path",
+                    continuing_because: "a choice that is no folder path is treated as a cancel",
+                    context: vec![("category", "not_a_path".to_owned())],
+                });
+                None
+            }
+        }
     }
 }

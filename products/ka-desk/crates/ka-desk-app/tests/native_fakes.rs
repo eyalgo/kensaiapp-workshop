@@ -30,7 +30,8 @@ fn the_scripted_chooser_answers_the_answer_files_first_line() {
     let answer = root.path().join("answer");
     fs::write(&answer, "/work/kensai\n/work/second\n").expect("answer is written");
 
-    let chosen = ScriptedFolderChooser::new(answer).choose_folder("Choose an instance folder");
+    let chosen = ScriptedFolderChooser::new(answer, Arc::new(RecordingLog::default()))
+        .choose_folder("Choose an instance folder");
 
     assert_eq!(chosen, Some(PathBuf::from("/work/kensai")));
 }
@@ -39,7 +40,7 @@ fn the_scripted_chooser_answers_the_answer_files_first_line() {
 fn the_scripted_chooser_re_reads_the_file_each_time() {
     let root = TempDir::new("chooser-re-reads");
     let answer = root.path().join("answer");
-    let chooser = ScriptedFolderChooser::new(answer.clone());
+    let chooser = ScriptedFolderChooser::new(answer.clone(), Arc::new(RecordingLog::default()));
 
     fs::write(&answer, "/work/one\n").expect("answer is written");
     assert_eq!(
@@ -59,7 +60,7 @@ fn the_scripted_chooser_re_reads_the_file_each_time() {
 fn the_scripted_chooser_cancels_when_the_file_is_absent_or_empty() {
     let root = TempDir::new("chooser-cancels");
     let answer = root.path().join("answer");
-    let chooser = ScriptedFolderChooser::new(answer.clone());
+    let chooser = ScriptedFolderChooser::new(answer.clone(), Arc::new(RecordingLog::default()));
 
     assert_eq!(chooser.choose_folder("title"), None);
     fs::write(&answer, "").expect("answer is written");
@@ -177,4 +178,23 @@ fn the_test_bridges_failed_respond_writes_a_warn_line() {
             .iter()
             .any(|(key, _)| *key == "category")
     );
+}
+
+#[test]
+fn an_answer_file_that_cannot_be_read_cancels_with_a_warn_line_and_an_absent_one_does_not() {
+    let root = TempDir::new("chooser-warns");
+    let log = RecordingLog::default();
+    // A folder where the file should be: it exists, and reading it fails.
+    let unreadable = root.path().join("answer");
+    fs::create_dir(&unreadable).expect("the folder is made");
+
+    let unreadable_chooser = ScriptedFolderChooser::new(unreadable, Arc::new(log.clone()));
+    let absent_chooser =
+        ScriptedFolderChooser::new(root.path().join("absent"), Arc::new(log.clone()));
+
+    assert_eq!(unreadable_chooser.choose_folder("title"), None);
+    assert_eq!(log.warnings().len(), 1, "{:?}", log.warnings());
+    assert_eq!(log.warnings()[0].adapter, "folder_dialog");
+    assert_eq!(absent_chooser.choose_folder("title"), None);
+    assert_eq!(log.warnings().len(), 1, "{:?}", log.warnings());
 }

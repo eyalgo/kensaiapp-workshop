@@ -88,7 +88,7 @@ impl Failure {
     /// output.
     pub fn fields(&self) -> Vec<(&'static str, String)> {
         match self {
-            Self::LoginShellFailed(login) => vec![("category", login_category(login).into())],
+            Self::LoginShellFailed(login) => vec![("category", login.category().into())],
             Self::ToolMissing { tool } => vec![("tool", tool.clone())],
             Self::CoreNotFound { instance } => vec![("folder", shown(instance))],
             Self::ChosenCoreRefused { instance, check } => vec![
@@ -175,15 +175,6 @@ fn unusable_category(kind: UnusableKind) -> &'static str {
 
 fn shown(path: &Path) -> String {
     path.display().to_string()
-}
-
-fn login_category(login: &LoginFailure) -> &'static str {
-    match login {
-        LoginFailure::CouldNotStart(_) => "could_not_start",
-        LoginFailure::Exited(_) => "exited",
-        LoginFailure::PrintedNoPath => "printed_no_path",
-        LoginFailure::TimedOut => "timed_out",
-    }
 }
 
 fn check_category(check: &CoreCheck) -> &'static str {

@@ -70,6 +70,18 @@ pub enum LoginFailure {
     TimedOut,
 }
 
+impl LoginFailure {
+    /// The failure's kind as a log line names it, without the exit code or the error's words.
+    pub fn category(&self) -> &'static str {
+        match self {
+            Self::CouldNotStart(_) => "could_not_start",
+            Self::Exited(_) => "exited",
+            Self::PrintedNoPath => "printed_no_path",
+            Self::TimedOut => "timed_out",
+        }
+    }
+}
+
 /// What asking the login shell for `PATH` gave.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LoginPath {

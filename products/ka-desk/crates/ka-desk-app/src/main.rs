@@ -53,14 +53,19 @@ fn settings_folder(home: &Path) -> PathBuf {
 /// The settings store, the instance reader, the tool finder and the log: the ports both builds
 /// make the same way.
 fn shared_ports(home: &Path) -> SharedPorts {
+    let log: Arc<dyn Log> = Arc::new(Logger::new(
+        Box::new(SystemLogSink::new(BUNDLE_IDENTIFIER)),
+        Box::new(StandardErrorSink),
+    ));
     SharedPorts {
-        settings: Box::new(SettingsFile::new(settings_folder(home), Box::new(StdDisk))),
+        settings: Box::new(SettingsFile::new(
+            settings_folder(home),
+            Box::new(StdDisk),
+            Arc::clone(&log),
+        )),
         cores: Box::new(InstanceCoreFiles),
         finder: Box::new(PathToolFinder),
-        log: Box::new(Logger::new(
-            Box::new(SystemLogSink::new(BUNDLE_IDENTIFIER)),
-            Box::new(StandardErrorSink),
-        )),
+        log,
     }
 }
 
@@ -68,7 +73,7 @@ struct SharedPorts {
     settings: Box<dyn SettingsStore>,
     cores: Box<dyn InstanceCores>,
     finder: Box<dyn ToolFinder>,
-    log: Box<dyn Log>,
+    log: Arc<dyn Log>,
 }
 
 /// The `HOME` and `PATH` the program was opened with.
@@ -91,8 +96,9 @@ fn open_and_look(ports: DeskPorts, start_path: SearchPath) -> Arc<Desk> {
 /// provides.
 #[cfg(not(feature = "test-bridge"))]
 fn build_desk(app: &tauri::AppHandle, home: &Path, start_path: SearchPath) -> Arc<Desk> {
-    let shell = LoginShell::account_shell().unwrap_or_else(|| PathBuf::from(FALLBACK_SHELL));
     let shared = shared_ports(home);
+    let shell = LoginShell::account_shell(shared.log.as_ref())
+        .unwrap_or_else(|| PathBuf::from(FALLBACK_SHELL));
     open_and_look(
         DeskPorts {
             settings: shared.settings,
@@ -101,12 +107,16 @@ fn build_desk(app: &tauri::AppHandle, home: &Path, start_path: SearchPath) -> Ar
                 shell,
                 PathBuf::from(XCODE_SELECT),
                 LOGIN_SHELL_LIMIT,
+                Arc::clone(&shared.log),
             )),
             finder: shared.finder,
-            chooser: Box::new(NativeFolderDialog::new(app.clone())),
+            chooser: Box::new(NativeFolderDialog::new(
+                app.clone(),
+                Arc::clone(&shared.log),
+            )),
             clipboard: Box::new(NativeClipboard::new(app.clone())),
             help: Box::new(Help::new(Box::new(WorkspaceBrowser))),
-            title: Box::new(TauriWindowTitle::new(app.clone())),
+            title: Box::new(TauriWindowTitle::new(app.clone(), Arc::clone(&shared.log))),
             log: shared.log,
         },
         start_path,
@@ -126,6 +136,7 @@ fn test_variable(name: &str) -> Result<PathBuf> {
 fn main() -> Result<()> {
     let (home, start_path) = opened_with()?;
     let shared = shared_ports(&home);
+    let log = Arc::clone(&shared.log);
     let ports = DeskPorts {
         settings: shared.settings,
         cores: shared.cores,
@@ -133,11 +144,13 @@ fn main() -> Result<()> {
             test_variable("KA_DESK_TEST_LOGIN_SHELL")?,
             PathBuf::from(XCODE_SELECT),
             LOGIN_SHELL_LIMIT,
+            Arc::clone(&shared.log),
         )),
         finder: shared.finder,
-        chooser: Box::new(ScriptedFolderChooser::new(test_variable(
-            "KA_DESK_TEST_FOLDER_CHOICE",
-        )?)),
+        chooser: Box::new(ScriptedFolderChooser::new(
+            test_variable("KA_DESK_TEST_FOLDER_CHOICE")?,
+            Arc::clone(&shared.log),
+        )),
         clipboard: Box::new(HeldClipboard::default()),
         help: Box::new(Help::new(Box::new(RecordedHelp::new(test_variable(
             "KA_DESK_TEST_HELP_RECORD",
@@ -146,7 +159,7 @@ fn main() -> Result<()> {
         log: shared.log,
     };
     let desk = open_and_look(ports, start_path);
-    test_bridge::serve(desk).context("the test bridge stopped")
+    test_bridge::serve(desk, log).context("the test bridge stopped")
 }
 
 /// The release build: the Tauri window.
