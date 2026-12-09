@@ -45,3 +45,10 @@ What this change held back, for `shukuba-refine` to place after the unit lands. 
 **Why not this change:** the request asks for this change to "let the owner get one KensaiApp instance onto its list", and SDD § 6 S-1, *Not in this slice*, gives several instances to `switch-and-continue`. Adding a second instance therefore waits for the unit that takes on several instances. The first-use screen adds the first one (CP-13), and every instance in a valid setting is listed (CP-25).
 **Owner:** none — for shukuba-refine
 **Status:** open
+
+## CP-45's QC-12 and QC-20 confinement of `std::fs` — reading set aside by development-design (2026-12-09)
+**Spec lines:** CP-45, where it asserts QC-20 and QC-12 "each as that entry's *verified by* states it": QC-20's "QC-12 confines `std::fs` to `settings_file`, `instance_core` and `tool_finder`"
+**Conflict:** CP-50 and CP-52 run the test build with a fake folder chooser and a fake native help service, and the scenarios QA committed as the red hand their answers through files: `.behave/features/ka_desk.py`, item 2 (`KA_DESK_TEST_FOLDER_CHOICE`, re-read each time the chooser opens; `KA_DESK_TEST_HELP_RECORD`, appended to on each handoff). Those services read and write files, so they name `std::fs` outside the three owners.
+**Reading taken:** the architecture test asserts the confinement over every module, with the scripted chooser (`src/adapters/folder_dialog/scripted.rs`) and the recorded help service (`src/adapters/help/recorded.rs`) the only other places that name `std::fs`, and asserts that both sit behind `#[cfg(feature = "test-bridge")]` (QC-28), so a release build still holds the confinement whole. It delivers the request and keeps QA's red as committed. `change_design.md` lists the QC-12 and QC-20 sentences under *Records this change makes false*.
+**Owner:** none — for shukuba-refine
+**Status:** open
