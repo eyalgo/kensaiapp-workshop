@@ -1304,6 +1304,18 @@ fn showing_a_station(mocks: Mocks) -> Desk {
     let desk = settled(mocks, loaded(&["/a"]));
     desk.update(|session| {
         session.instances_mut()[0].found_core = Some(PathBuf::from("/core"));
+        // The journey is drawn only while its server offers `read_journey` (CP-110).
+        session.connections.record(
+            Path::new("/core"),
+            &crate::domain::Offered::Connected {
+                generation: crate::domain::Generation(1),
+                offers: crate::domain::Offers {
+                    journey: true,
+                    change_step: true,
+                    walk_states: true,
+                },
+            },
+        );
         let mut project =
             crate::domain::OpenProject::new(1, PathBuf::from("/a"), "tracker18".into());
         project.journey.value = Some(crate::domain::Journey {
