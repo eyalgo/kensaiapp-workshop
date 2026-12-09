@@ -44,7 +44,7 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
             running_part(project, offers),
             stands_part(project, offers),
             next_part(),
-            walked_part(project),
+            walked_part(project, offers),
         ],
     }
 }
@@ -178,19 +178,31 @@ fn next_part() -> Part {
     }
 }
 
-fn walked_part(project: &OpenProject) -> Part {
+/// *Walked so far*: the station count through the journey reading's status, then the two lines
+/// on seeds and changes (CP-111).
+fn walked_part(project: &OpenProject, offers: Offers) -> Part {
     let mut lines = Vec::new();
-    if let Some(journey) = &project.journey.value {
-        let count = match journey.trail_entries {
-            1 => words::WALKED_ONE_STATION.to_string(),
-            many => words::fill(
-                words::WALKED_STATIONS,
-                &[(words::TRAIL_COUNT, &many.to_string())],
-            ),
-        };
-        let mut line = plain("count", &count);
-        line.old = old_mark(&project.journey);
-        lines.push(line);
+    let offered = offers.journey && !project.journey_returning;
+    match status(&project.journey, offered, project.lost_since.is_some()) {
+        Status::Value(journey) => {
+            let count = match journey.trail_entries {
+                1 => words::WALKED_ONE_STATION.to_string(),
+                many => words::fill(
+                    words::WALKED_STATIONS,
+                    &[(words::TRAIL_COUNT, &many.to_string())],
+                ),
+            };
+            let mut line = plain("count", &count);
+            line.old = old_mark(&project.journey);
+            lines.push(line);
+        }
+        Status::CannotBeShown => {
+            lines.push(plain(
+                "count-unavailable",
+                words::WALKED_COUNT_CANNOT_BE_SHOWN,
+            ));
+        }
+        Status::Unread | Status::Unreachable => {}
     }
     lines.push(plain("seeds", words::WALKED_SEEDS_CANNOT_BE_SHOWN));
     lines.push(plain("changes", words::WALKED_CHANGES_CANNOT_BE_SHOWN));
