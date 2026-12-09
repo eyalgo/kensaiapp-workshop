@@ -28,7 +28,7 @@ function make<Tag extends keyof HTMLElementTagNameMap>(
 }
 
 /** Runs a call whose answer the page does not read; a rejection is logged once and goes no further. */
-function reportFailure(what: string, error: unknown): void {
+export function reportFailure(what: string, error: unknown): void {
   logger.error(what, { reason: error instanceof Error ? error.message : String(error) });
 }
 

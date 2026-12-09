@@ -70,6 +70,41 @@ describe("the checking and missing-tools bodies", () => {
   });
 });
 
+describe("a new view of the same screen", () => {
+  it("a_new_view_with_the_same_missing_tools_keeps_focus_on_a_tools_address_control", () => {
+    const { panel } = panelOf(viewOf(MISSING_TOOLS));
+    const copy = press(panel.element.querySelector("li button"));
+
+    panel.update(viewOf(MISSING_TOOLS, { revision: 2 }));
+
+    expect(document.activeElement).toBe(copy);
+    expect(panel.element.contains(copy)).toBe(true);
+  });
+
+  it("a_new_view_with_other_missing_tools_lists_exactly_those", () => {
+    const { panel } = panelOf(viewOf(MISSING_TOOLS));
+    const [first] = MISSING_TOOLS.tools;
+
+    panel.update(viewOf({ ...MISSING_TOOLS, tools: [first] }, { revision: 2 }));
+
+    const names = [...panel.element.querySelectorAll(".tool-name")].map((n) => n.textContent);
+    expect(names).toEqual(["Claude Code"]);
+  });
+
+  it("a_core_choosing_view_of_another_instance_acts_on_that_instance", () => {
+    const { bridge, panel } = panelOf(viewOf(CORE_CHOOSING));
+    const beta = { id: "/work/beta", name: "beta" };
+
+    panel.update(viewOf({ ...CORE_CHOOSING, instance: beta }, { revision: 2 }));
+    press(buttonLabelled(panel.element, CORE_CHOOSING.choose));
+    press(buttonLabelled(panel.element, CORE_CHOOSING.removal.label));
+    press(buttonLabelled(panel.element, CORE_CHOOSING.removal.remove));
+
+    expect(bridge.chooseInstanceCore).toHaveBeenCalledExactlyOnceWith("/work/beta");
+    expect(bridge.removeInstance).toHaveBeenCalledExactlyOnceWith("/work/beta");
+  });
+});
+
 describe("the first-use body", () => {
   it("first_use_has_its_heading_choose_control_and_address_in_full", () => {
     const { panel } = panelOf(viewOf(FIRST_USE));
