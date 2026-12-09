@@ -49,6 +49,13 @@ pub const ROW_NUMBER: &str = "{row number}";
 pub const MOVE: &str = "{move}";
 pub const DOCUMENT: &str = "{document}";
 
+/// The placeholders of *Where the project stands*.
+pub const STATION_NAME: &str = "{station name}";
+pub const REACHED_WHEN_TEXT: &str = "{reached-when text}";
+pub const SEED_FILE_NAME: &str = "{seed file name}";
+pub const TICKED_COUNT: &str = "{ticked count}";
+pub const STATION_COUNT: &str = "{station count}";
+
 /// Fills a string's placeholders in one pass. A value is never read for a placeholder again, so a
 /// project named `{time read}` shows as typed.
 ///
@@ -199,6 +206,23 @@ pub const DOCUMENTS_STATE_FILE: &str =
     "The state of writing the product documents can't be shown from this file:";
 pub const CHANGE_CANNOT_BE_SHOWN: &str = "Whether a change is in flight can't be shown yet.";
 pub const WALKS_CANNOT_BE_SHOWN: &str = "Which walks are running can't be shown yet.";
+
+// Where the project stands.
+pub const OPEN_STATION: &str = "Open station: {station name}";
+pub const REACHED_WHEN: &str = "Reached when: {reached-when text}";
+pub const NO_REACHED_WHEN: &str = "This station doesn't say when it's reached.";
+pub const NO_STATION_OPEN: &str = "No station is open.";
+pub const PICKED_SEED: &str = "Picked seed: {seed file name}";
+pub const SEED_NO_NAME: &str = "A seed is picked, but its name can't be shown.";
+pub const SEED_STATION_TICKED: &str = "{station name} · ticked";
+pub const SEED_STATION_NOT_TICKED: &str = "{station name} · not ticked";
+pub const SEED_STATION_OPEN_TICKED: &str = "{station name} · open · ticked";
+pub const SEED_STATION_OPEN_NOT_TICKED: &str = "{station name} · open · not ticked";
+pub const SEED_COUNT: &str = "{ticked count} of {station count} stations ticked";
+pub const SEED_COUNT_ONE: &str = "{ticked count} of 1 station ticked";
+pub const SEED_NO_STATIONS: &str = "This seed lists no stations.";
+pub const NO_SEED_PICKED: &str = "No seed is picked.";
+pub const FINISH_LINE_CANNOT_BE_SHOWN: &str = "The finish line can't be shown yet.";
 
 // Seeds not yet picked.
 pub const NEXT_CANNOT_BE_SHOWN: &str = "The seeds not yet picked can't be shown yet.";

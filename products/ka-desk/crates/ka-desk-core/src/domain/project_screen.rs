@@ -3,8 +3,10 @@
 //! cannot fill says so in words and never shows as empty.
 
 mod running;
+mod stands;
 
 use self::running::running_part;
+use self::stands::stands_part;
 use super::project::{Held, OpenProject};
 use super::readings::{Offers, WalkCase};
 use super::view::{Line, Part, PartKey};
@@ -37,7 +39,7 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
         parts: vec![
             waits_part(),
             running_part(project, offers),
-            stands_part(),
+            stands_part(&project.journey),
             next_part(),
             walked_part(project),
         ],
@@ -126,14 +128,6 @@ fn waits_part() -> Part {
             plain("choices", words::WAITS_CHOICES),
             plain("documents", words::WAITS_DOCUMENTS),
         ],
-    }
-}
-
-fn stands_part() -> Part {
-    Part {
-        key: PartKey::Stands,
-        heading: words::HEADING_STANDS.into(),
-        lines: Vec::new(),
     }
 }
 

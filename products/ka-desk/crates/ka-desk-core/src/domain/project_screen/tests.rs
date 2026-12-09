@@ -647,7 +647,8 @@ fn an_open_station_with_a_null_reached_when_says_it_has_none() {
 }
 
 #[test]
-fn a_picked_seed_with_five_stations_two_ticked_the_third_open_shows_two_of_five_and_marks_the_third_open() {
+fn a_picked_seed_with_five_stations_two_ticked_the_third_open_shows_two_of_five_and_marks_the_third_open()
+ {
     let stations = vec![
         seed_station("one", true, "/p/one.md"),
         seed_station("two", true, "/p/two.md"),
@@ -660,7 +661,10 @@ fn a_picked_seed_with_five_stations_two_ticked_the_third_open_shows_two_of_five_
         picked(Some(SEED), stations),
     );
     let lines = stands_lines(&project);
-    let seed = lines.iter().find(|line| line.key == "seed").expect("the seed line");
+    let seed = lines
+        .iter()
+        .find(|line| line.key == "seed")
+        .expect("the seed line");
     assert_eq!(
         words_of(&seed.lines),
         [
@@ -678,7 +682,10 @@ fn a_picked_seed_with_five_stations_two_ticked_the_third_open_shows_two_of_five_
 fn a_seed_is_named_by_the_last_part_of_its_path() {
     let project = journey_with(vec![], picked(Some(SEED), vec![]));
     let lines = stands_lines(&project);
-    let seed = lines.iter().find(|line| line.key == "seed").expect("the seed line");
+    let seed = lines
+        .iter()
+        .find(|line| line.key == "seed")
+        .expect("the seed line");
     assert_eq!(seed.text, "Picked seed: seed-a.md");
 }
 
@@ -689,7 +696,10 @@ fn a_seed_station_whose_path_matches_no_open_station_is_not_marked() {
         picked(Some(SEED), vec![seed_station("one", false, "/p/one.md")]),
     );
     let lines = stands_lines(&project);
-    let seed = lines.iter().find(|line| line.key == "seed").expect("the seed line");
+    let seed = lines
+        .iter()
+        .find(|line| line.key == "seed")
+        .expect("the seed line");
     assert_eq!(seed.lines[0].text, "one · not ticked");
 }
 
@@ -700,7 +710,10 @@ fn a_picked_seed_with_a_null_path_says_its_name_cannot_be_shown_and_lists_its_st
         picked(None, vec![seed_station("one", true, "/p/one.md")]),
     );
     let lines = stands_lines(&project);
-    let seed = lines.iter().find(|line| line.key == "seed").expect("the seed line");
+    let seed = lines
+        .iter()
+        .find(|line| line.key == "seed")
+        .expect("the seed line");
     assert_eq!(seed.text, words::SEED_NO_NAME);
     assert_eq!(seed.path, None, "no path, so nothing to copy");
     assert_eq!(
@@ -726,7 +739,10 @@ fn no_open_station_and_no_picked_seed_say_so_and_the_finish_line_cannot_be_shown
 fn a_picked_seed_with_no_stations_says_so_and_shows_no_count() {
     let project = journey_with(vec![], picked(Some(SEED), vec![]));
     let lines = stands_lines(&project);
-    let seed = lines.iter().find(|line| line.key == "seed").expect("the seed line");
+    let seed = lines
+        .iter()
+        .find(|line| line.key == "seed")
+        .expect("the seed line");
     assert_eq!(words_of(&seed.lines), [words::SEED_NO_STATIONS]);
 }
 
@@ -741,8 +757,5 @@ fn each_path_the_part_shows_carries_its_copy_target() {
     );
     let lines = stands_lines(&project);
     let paths: Vec<Option<&str>> = lines.iter().map(|line| line.path.as_deref()).collect();
-    assert_eq!(
-        paths,
-        [Some("/p/a.md"), Some("/p/b.md"), Some(SEED), None]
-    );
+    assert_eq!(paths, [Some("/p/a.md"), Some("/p/b.md"), Some(SEED), None]);
 }
