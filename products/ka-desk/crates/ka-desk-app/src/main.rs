@@ -10,9 +10,11 @@ use std::thread;
 use anyhow::{Context, Result};
 use ka_desk_app::adapters::help::Help;
 use ka_desk_app::adapters::instance_core::InstanceCoreFiles;
+use ka_desk_app::adapters::journey_server::{ChildLauncher, Deadlines, JourneyServers};
 use ka_desk_app::adapters::logger::{BUNDLE_IDENTIFIER, Logger, StandardErrorSink, SystemLogSink};
 use ka_desk_app::adapters::login_environment::{LOGIN_SHELL_LIMIT, LoginShell, XCODE_SELECT};
 use ka_desk_app::adapters::settings_file::{SettingsFile, StdDisk};
+use ka_desk_app::adapters::system_clock::SystemClock;
 use ka_desk_app::adapters::tool_finder::PathToolFinder;
 
 #[cfg(not(feature = "test-bridge"))]
@@ -25,7 +27,10 @@ use ka_desk_app::adapters::help::WorkspaceBrowser;
 use ka_desk_app::adapters::window_title::TauriWindowTitle;
 #[cfg(not(feature = "test-bridge"))]
 use ka_desk_app::entrypoints::{commands, window_events};
-use ka_desk_core::{Desk, DeskPorts, InstanceCores, Log, SearchPath, SettingsStore, ToolFinder};
+use ka_desk_core::{
+    Clock, Desk, DeskPorts, InstanceCores, JourneyServer, Log, SearchPath, SettingsStore,
+    ToolFinder,
+};
 #[cfg(not(feature = "test-bridge"))]
 use tauri::Manager;
 
@@ -50,8 +55,8 @@ fn settings_folder(home: &Path) -> PathBuf {
         .join(BUNDLE_IDENTIFIER)
 }
 
-/// The settings store, the instance reader, the tool finder and the log: the ports both builds
-/// make the same way.
+/// The settings store, the instance reader, the tool finder, the journey server, the clock and
+/// the log: the ports both builds make the same way. The log is one `Arc` every adapter shares.
 fn shared_ports(home: &Path) -> SharedPorts {
     let log: Arc<dyn Log> = Arc::new(Logger::new(
         Box::new(SystemLogSink::new(BUNDLE_IDENTIFIER)),
@@ -65,6 +70,12 @@ fn shared_ports(home: &Path) -> SharedPorts {
         )),
         cores: Box::new(InstanceCoreFiles),
         finder: Box::new(PathToolFinder),
+        journey: Box::new(JourneyServers::new(
+            Box::new(ChildLauncher),
+            Arc::clone(&log),
+            Deadlines::default(),
+        )),
+        clock: Box::new(SystemClock::new()),
         log,
     }
 }
@@ -73,6 +84,8 @@ struct SharedPorts {
     settings: Box<dyn SettingsStore>,
     cores: Box<dyn InstanceCores>,
     finder: Box<dyn ToolFinder>,
+    journey: Box<dyn JourneyServer>,
+    clock: Box<dyn Clock>,
     log: Arc<dyn Log>,
 }
 
@@ -117,6 +130,8 @@ fn build_desk(app: &tauri::AppHandle, home: &Path, start_path: SearchPath) -> Ar
             clipboard: Box::new(NativeClipboard::new(app.clone())),
             help: Box::new(Help::new(Box::new(WorkspaceBrowser))),
             title: Box::new(TauriWindowTitle::new(app.clone(), Arc::clone(&shared.log))),
+            journey: shared.journey,
+            clock: shared.clock,
             log: shared.log,
         },
         start_path,
@@ -156,6 +171,8 @@ fn main() -> Result<()> {
             "KA_DESK_TEST_HELP_RECORD",
         )?)))),
         title: Box::new(AbsentWindowTitle),
+        journey: shared.journey,
+        clock: shared.clock,
         log: shared.log,
     };
     let desk = open_and_look(ports, start_path);

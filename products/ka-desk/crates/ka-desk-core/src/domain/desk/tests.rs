@@ -9,13 +9,13 @@ use crate::domain::{
     SaveMode, Setting, ViewAsk, Warning, words,
 };
 use crate::ports::{
-    CoreCheck, CoreLine, Log, LoginFailure, LoginPath, MockClipboard, MockFolderChooser,
-    MockInstanceCores, MockKensaiAppHelp, MockLog, MockLoginEnvironment, MockSettingsStore,
-    MockToolFinder, MockWindowTitle, NativeFailure, SaveFailure, SearchPath, SettingRead,
-    Unreadable,
+    CoreCheck, CoreLine, Log, LoginFailure, LoginPath, MockClipboard, MockClock, MockFolderChooser,
+    MockInstanceCores, MockJourneyServer, MockKensaiAppHelp, MockLog, MockLoginEnvironment,
+    MockSettingsStore, MockToolFinder, MockWindowTitle, NativeFailure, SaveFailure, SearchPath,
+    SettingRead, Unreadable,
 };
 
-/// The nine ports as mocks, each with no expectation until a test gives it one.
+/// The eleven ports as mocks, each with no expectation until a test gives it one.
 struct Mocks {
     settings: MockSettingsStore,
     cores: MockInstanceCores,
@@ -25,6 +25,8 @@ struct Mocks {
     clipboard: MockClipboard,
     help: MockKensaiAppHelp,
     title: MockWindowTitle,
+    journey: MockJourneyServer,
+    clock: MockClock,
     log: MockLog,
 }
 
@@ -39,6 +41,8 @@ impl Mocks {
             clipboard: MockClipboard::new(),
             help: MockKensaiAppHelp::new(),
             title: MockWindowTitle::new(),
+            journey: MockJourneyServer::new(),
+            clock: MockClock::new(),
             log: MockLog::new(),
         }
     }
@@ -60,6 +64,8 @@ impl Mocks {
             clipboard: Box::new(self.clipboard),
             help: Box::new(self.help),
             title: Box::new(self.title),
+            journey: Box::new(self.journey),
+            clock: Box::new(self.clock),
             log: Arc::new(self.log),
         }
     }

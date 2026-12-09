@@ -6,9 +6,11 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use ka_desk_app::adapters::journey_server::fakes::RecordingLauncher;
+use ka_desk_app::adapters::journey_server::{Deadlines, JourneyServers};
 use ka_desk_app::adapters::login_environment::LoginShell;
 use ka_desk_core::{
-    Body, Command, CopyTarget, Desk, DeskPorts, MockClipboard, MockFolderChooser,
+    Body, Command, CopyTarget, Desk, DeskPorts, MockClipboard, MockClock, MockFolderChooser,
     MockInstanceCores, MockKensaiAppHelp, MockLog, MockSettingsStore, MockToolFinder,
     MockWindowTitle, Outcome, Reply, SearchPath, SettingRead,
 };
@@ -40,6 +42,12 @@ fn desk_over(login: LoginShell) -> Desk {
             clipboard: Box::new(clipboard),
             help: Box::new(MockKensaiAppHelp::new()),
             title: Box::new(title),
+            journey: Box::new(JourneyServers::new(
+                Box::new(RecordingLauncher::echoing()),
+                Arc::new(RecordingLog::default()),
+                Deadlines::default(),
+            )),
+            clock: Box::new(MockClock::new()),
             log: Arc::new(log),
         },
         SearchPath::default(),

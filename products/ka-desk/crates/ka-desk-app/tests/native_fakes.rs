@@ -18,8 +18,9 @@ use ka_desk_app::adapters::test_bridge;
 use ka_desk_app::adapters::window_title::AbsentWindowTitle;
 use ka_desk_core::{
     Clipboard, Desk, DeskPorts, FolderChooser, KENSAIAPP_ADDRESS, KensaiAppHelp, MockClipboard,
-    MockFolderChooser, MockInstanceCores, MockKensaiAppHelp, MockLog, MockLoginEnvironment,
-    MockSettingsStore, MockToolFinder, MockWindowTitle, SearchPath, SettingRead, WindowTitle,
+    MockClock, MockFolderChooser, MockInstanceCores, MockJourneyServer, MockKensaiAppHelp, MockLog,
+    MockLoginEnvironment, MockSettingsStore, MockToolFinder, MockWindowTitle, SearchPath,
+    SettingRead, WindowTitle,
 };
 
 use common::{RecordingLog, TempDir};
@@ -133,6 +134,8 @@ fn quiet_desk() -> Arc<Desk> {
             clipboard: Box::new(MockClipboard::new()),
             help: Box::new(MockKensaiAppHelp::new()),
             title: Box::new(title),
+            journey: Box::new(MockJourneyServer::new()),
+            clock: Box::new(MockClock::new()),
             log: Arc::new(MockLog::new()),
         },
         SearchPath::default(),

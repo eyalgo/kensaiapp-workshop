@@ -1,4 +1,4 @@
-//! The session service: the session behind one lock, the nine ports, and the revisioned view.
+//! The session service: the session behind one lock, the eleven ports, and the revisioned view.
 //!
 //! Every method may be called from any thread at the same time as any other. A method takes the
 //! lock to read or change the session and drops it before it calls a port, so a slow port never
@@ -13,15 +13,15 @@ use super::session::{NoticeKind, SaveMode, Session, SessionNotice};
 use super::setting::Setting;
 use super::view::View;
 use crate::ports::{
-    Clipboard, FolderChooser, InstanceCores, KensaiAppHelp, Log, LoginEnvironment, SearchPath,
-    SettingRead, SettingsStore, ToolFinder, WindowTitle,
+    Clipboard, Clock, FolderChooser, InstanceCores, JourneyServer, KensaiAppHelp, Log,
+    LoginEnvironment, SearchPath, SettingRead, SettingsStore, ToolFinder, WindowTitle,
 };
 
 mod environment;
 mod instances;
 mod requests;
 
-/// The nine ports a desk works through.
+/// The eleven ports a desk works through.
 pub struct DeskPorts {
     pub settings: Box<dyn SettingsStore>,
     pub cores: Box<dyn InstanceCores>,
@@ -31,6 +31,8 @@ pub struct DeskPorts {
     pub clipboard: Box<dyn Clipboard>,
     pub help: Box<dyn KensaiAppHelp>,
     pub title: Box<dyn WindowTitle>,
+    pub journey: Box<dyn JourneyServer>,
+    pub clock: Box<dyn Clock>,
     /// Shared: the composition root hands the one log to every adapter that warns.
     pub log: Arc<dyn Log>,
 }
