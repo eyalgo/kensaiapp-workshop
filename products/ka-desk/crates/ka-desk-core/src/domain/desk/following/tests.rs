@@ -322,7 +322,8 @@ fn an_unchanged_view_is_not_published_again() {
 #[test]
 fn a_reading_again_ends_after_its_time_on_a_later_tick() {
     let mut mocks = Mocks::new();
-    let times = [5u64, 7];
+    // Each tick asks the clock twice: once for the offers, once for the reading again.
+    let times = [5u64, 5, 7, 7];
     let calls = AtomicU64::new(0);
     mocks.clock.expect_now().returning(move || {
         let index = calls.fetch_add(1, Ordering::SeqCst) as usize;
@@ -734,7 +735,9 @@ fn a_tick_whose_offers_drop_read_journey_sends_no_read_journey_call_and_marks_th
     let Some(JourneyChange::Withdrawn(moment)) = project.journey_change else {
         panic!("the project is marked withdrawn");
     };
-    assert_eq!(Some(moment), project.seen_at, "at that tick's moment");
+    // The first tick looks at the clock four times (the offers, then each reading), so the
+    // second tick's offers are asked at the fifth moment.
+    assert_eq!(moment, self::moment(5), "at that tick's moment");
 }
 
 #[test]

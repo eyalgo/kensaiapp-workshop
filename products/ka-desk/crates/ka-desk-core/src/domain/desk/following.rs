@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use super::Desk;
 use crate::domain::failure::Failure;
-use crate::domain::project::Arrival;
+use crate::domain::project::{Arrival, OpenProject};
 use crate::domain::readings::{
     Answer, ChangeStep, Generation, Journey, Offered, Offers, Reading, ReadingAt, WalkStates,
 };
@@ -96,17 +96,25 @@ impl Desk {
     }
 
     /// Asks each distinct core once what it offers and records the outcome. A core that cannot
-    /// be asked marks the open project on it lost.
+    /// be asked marks the open project on it lost; one that answers hands the open project on it
+    /// whether `read_journey` is listed (CP-110, CP-112). Both happen in the hold that records the
+    /// connection, so no publish sees one without the other.
     fn ask_offers(&self) {
         let path = self.path_in_use();
+        let project_open = self.adjust(|session| session.project.is_some());
         for core in self.adjust(distinct_cores) {
             let offered = self.ports.journey.offers(&core, &path);
             let unreachable = matches!(offered, Offered::Unreachable { .. });
-            let now = unreachable.then(|| self.ports.clock.now());
+            let now = (unreachable || project_open).then(|| self.ports.clock.now());
             let failure = self.adjust(|session| {
                 let failure = session.connections.record(&core, &offered);
-                if let Some(now) = &now {
-                    lose_project_on(session, &core, now);
+                if let (Some(now), Some(project)) = (&now, project_on(session, &core)) {
+                    match &offered {
+                        Offered::Unreachable { .. } => project.lose(now),
+                        Offered::Connected { offers, .. } => {
+                            project.see_offers(offers.journey, now);
+                        }
+                    }
                 }
                 failure
             });
@@ -223,15 +231,17 @@ fn plan_reads(session: &mut Session) -> Option<Plan> {
     })
 }
 
-/// Marks the open project lost when its core is the one that could not be asked.
-fn lose_project_on(session: &mut Session, core: &Path, now: &Moment) {
+/// The open project, when its instance is listed on `core`.
+fn project_on<'a>(session: &'a mut Session, core: &Path) -> Option<&'a mut OpenProject> {
     let on_core = session.project.as_ref().is_some_and(|project| {
         session.instances().iter().any(|listed| {
             listed.entry.folder == project.instance && listed.found_core.as_deref() == Some(core)
         })
     });
-    if on_core && let Some(project) = session.project.as_mut() {
-        project.lose(now);
+    if on_core {
+        session.project.as_mut()
+    } else {
+        None
     }
 }
 
@@ -289,7 +299,7 @@ fn land<T>(
     reading: Reading,
     answer: &Answer<T>,
     current: Option<Generation>,
-    apply: impl FnOnce(&mut crate::domain::OpenProject, Arrival),
+    apply: impl FnOnce(&mut OpenProject, Arrival),
 ) -> Option<Failure> {
     let stale = answer
         .generation()
