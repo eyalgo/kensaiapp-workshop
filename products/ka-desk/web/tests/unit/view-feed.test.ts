@@ -38,6 +38,7 @@ function scriptedBridge(script: (Reply | Error)[]) {
     removeInstance: vi.fn(),
     copyPath: vi.fn(),
     openKensaiAppHelp: vi.fn(),
+    openProject: vi.fn(),
   } satisfies DeskBridge;
   return { bridge, readView };
 }

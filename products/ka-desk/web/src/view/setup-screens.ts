@@ -195,7 +195,7 @@ function createCoreChoosing(
 
 /**
  * Draws a setup body: checking, missing tools, first use, looking, or core choosing. The words all
- * come from the view; this module holds none of its own. The project list is not a setup body, so
+ * come from the view; this module holds none of its own. The project list and the project view are not setup bodies, so
  * it gets no panel here.
  */
 export function createSetupPanel(surface: Surface, view: View): SetupPanel | null {
@@ -212,6 +212,7 @@ export function createSetupPanel(surface: Surface, view: View): SetupPanel | nul
     case "core_choosing":
       return createCoreChoosing(surface, view, body);
     case "project_list":
+    case "project_view":
       return null;
   }
 }

@@ -4,8 +4,8 @@ use std::path::PathBuf;
 use super::screen;
 use crate::domain::words;
 use crate::domain::{
-    Body, InstanceEntry, NoticeKind, Presence, SaveMode, Session, SessionNotice, Setting, Tool,
-    View,
+    Body, Generation, InstanceEntry, LossCause, NoticeKind, Offered, Offers, OpenProject, PartKey,
+    Presence, Row, SaveMode, Session, SessionNotice, Setting, Tool, View,
 };
 use crate::ports::KENSAIAPP_ADDRESS;
 
@@ -311,4 +311,244 @@ fn no_view_holds_a_move_control_or_an_answer_field() {
             assert!(!text.contains(forbidden), "the view holds {forbidden}");
         }
     }
+}
+
+const CORE: &str = "/core";
+
+fn connect(session: &mut Session, offered: Offered) {
+    session
+        .connections
+        .record(std::path::Path::new(CORE), &offered);
+}
+
+fn connected(journey: bool) -> Offered {
+    Offered::Connected {
+        generation: Generation(1),
+        offers: Offers {
+            journey,
+            change_step: true,
+            walk_states: true,
+        },
+    }
+}
+
+fn list_of(view: &View) -> &[Row] {
+    match &view.body {
+        Body::ProjectList { instances } => instances,
+        Body::ProjectView { list, .. } => list,
+        other => panic!("expected a list of rows, found {other:?}"),
+    }
+}
+
+fn open_project(session: &mut Session, instance: &str, name: &str) {
+    session.project = Some(OpenProject::new(1, PathBuf::from(instance), name.into()));
+}
+
+fn field_of(view: &View, index: usize) -> Option<&crate::domain::ProjectField> {
+    list_of(view)[index].field.as_ref()
+}
+
+#[test]
+fn the_project_view_comes_after_core_choosing_and_before_the_list() {
+    let mut choosing = session(&["/a"]);
+    open_project(&mut choosing, "/a", "tracker18");
+    assert_eq!(tag(&view_of(&choosing)), "core_choosing");
+
+    let mut open = with_core(session(&["/a"]));
+    open_project(&mut open, "/a", "tracker18");
+    assert_eq!(tag(&view_of(&open)), "project_view");
+
+    assert_eq!(tag(&view_of(&with_core(session(&["/a"])))), "project_list");
+}
+
+#[test]
+fn a_row_gets_a_field_only_when_it_is_present_and_has_a_core() {
+    let mut session = session(&["/a", "/b", "/c"]);
+    session.instances_mut()[0].found_core = Some(PathBuf::from(CORE));
+    session.instances_mut()[1].found_core = Some(PathBuf::from(CORE));
+    session.instances_mut()[1].presence = Presence::Missing;
+    let view = view_of(&session);
+    let field = field_of(&view, 0).expect("a present instance with a core has the field");
+    assert_eq!(field.label, words::FIELD_LABEL);
+    assert_eq!(field.open, words::OPEN_CONTROL);
+    assert_eq!(
+        field.label_name.as_deref(),
+        Some("Project name for a"),
+        "several instances name the field for a screen reader"
+    );
+    assert_eq!(field.open_name.as_deref(), Some("Open the project for a"));
+    assert!(field_of(&view, 1).is_none(), "a Missing row has none");
+    assert!(field_of(&view, 2).is_none(), "a row with no core has none");
+
+    let alone = view_of(&with_core(session_of_one()));
+    let field = field_of(&alone, 0).expect("the field");
+    assert_eq!((&field.label_name, &field.open_name), (&None, &None));
+}
+
+fn session_of_one() -> Session {
+    session(&["/a"])
+}
+
+#[test]
+fn the_field_is_withdrawn_with_each_line_of_cp_63_and_not_offered_while_the_core_is_not_yet() {
+    let mut not_yet = with_core(session(&["/a"]));
+    let view = view_of(&not_yet);
+    let field = field_of(&view, 0).expect("the field");
+    assert!(!field.offered);
+    assert_eq!(field.withdrawn, None);
+
+    connect(
+        &mut not_yet,
+        Offered::Unreachable {
+            cause: LossCause::DidNotStart,
+        },
+    );
+    let view = view_of(&not_yet);
+    let field = field_of(&view, 0).expect("the field");
+    assert!(!field.offered);
+    assert_eq!(
+        field.withdrawn.as_deref(),
+        Some(words::WITHDRAWN_UNREACHABLE)
+    );
+
+    connect(&mut not_yet, connected(false));
+    let view = view_of(&not_yet);
+    let field = field_of(&view, 0).expect("the field");
+    assert!(!field.offered);
+    assert_eq!(
+        field.withdrawn.as_deref(),
+        Some(words::WITHDRAWN_NOT_OFFERED)
+    );
+}
+
+#[test]
+fn the_control_is_offered_only_while_the_core_is_connected_and_offers_read_journey() {
+    let mut session = with_core(session(&["/a"]));
+    connect(&mut session, connected(true));
+    let view = view_of(&session);
+    let field = field_of(&view, 0).expect("the field");
+    assert!(field.offered);
+    assert_eq!(field.withdrawn, None);
+}
+
+#[test]
+fn the_being_read_line_names_the_project_for_an_opening_and_for_a_reopening() {
+    let expected = words::fill(
+        words::READING_PROJECT,
+        &[(words::PROJECT_NAME, "tracker18")],
+    );
+    let mut opening = with_core(session(&["/a"]));
+    connect(&mut opening, connected(true));
+    let token = opening.begin_opening(PathBuf::from("/a"), "tracker18".into());
+    let view = view_of(&opening);
+    assert_eq!(
+        field_of(&view, 0).expect("the field").reading,
+        Some(expected.clone())
+    );
+
+    opening.end_opening(token);
+    assert_eq!(
+        field_of(&view_of(&opening), 0).expect("the field").reading,
+        None
+    );
+
+    let mut reopening = with_core(session(&["/a"]));
+    reopening.set_last_open(std::path::Path::new("/a"), "tracker18");
+    reopening.start_reopening(PathBuf::from("/a"));
+    let view = view_of(&reopening);
+    assert_eq!(
+        field_of(&view, 0).expect("the field").reading,
+        Some(expected)
+    );
+}
+
+#[test]
+fn the_open_now_line_shows_above_the_field_for_the_open_projects_instance_only() {
+    let mut session = with_core(session(&["/a", "/b"]));
+    open_project(&mut session, "/a", "tracker18");
+    let view = view_of(&session);
+    let rows = list_of(&view);
+    let open_now = rows[0]
+        .open_now
+        .as_ref()
+        .expect("the open project's instance");
+    assert_eq!(open_now.project, "tracker18");
+    assert_eq!(
+        open_now.text,
+        words::fill(words::OPEN_NOW, &[(words::PROJECT_NAME, "tracker18")])
+    );
+    assert!(rows[1].open_now.is_none());
+}
+
+#[test]
+fn a_refusal_and_an_unusable_line_show_under_their_instance_as_given() {
+    let mut session = with_core(session(&["/a", "/b"]));
+    let token = session.begin_opening(PathBuf::from("/a"), "trakcer18".into());
+    session.refuse_opening(token, "No journey folder <b>here</b>".into());
+    let token = session.begin_opening(PathBuf::from("/b"), "odd".into());
+    session.opening_unusable(token);
+    let view = view_of(&session);
+    assert_eq!(
+        field_of(&view, 0).expect("the field").refusal,
+        Some(words::fill(
+            words::REFUSAL,
+            &[
+                (words::PROJECT_NAME, "trakcer18"),
+                (words::REASON, "No journey folder <b>here</b>"),
+            ]
+        ))
+    );
+    assert_eq!(
+        field_of(&view, 1).expect("the field").unusable,
+        Some(words::fill(
+            words::UNUSABLE,
+            &[(words::PROJECT_NAME, "odd")]
+        ))
+    );
+    assert_eq!(
+        list_of(&view)[0].missing,
+        None,
+        "a refusal marks nothing missing"
+    );
+}
+
+#[test]
+fn the_project_view_body_carries_the_project_name_the_list_and_the_five_parts() {
+    let mut session = with_core(session(&["/a", "/b"]));
+    open_project(&mut session, "/a", "tracker18");
+    session.set_last_open(std::path::Path::new("/a"), "tracker18");
+    let view = view_of(&session);
+    let Body::ProjectView {
+        instance,
+        project,
+        state,
+        parts,
+        list,
+        ..
+    } = &view.body
+    else {
+        panic!("expected the project view, found {:?}", view.body);
+    };
+    assert_eq!(instance.name, "a");
+    assert_eq!(instance.id, "/a");
+    assert_eq!(project, "tracker18");
+    assert_eq!(state, words::STATE_CANNOT_BE_SHOWN);
+    assert_eq!(
+        parts.iter().map(|part| part.key).collect::<Vec<_>>(),
+        [
+            PartKey::Waits,
+            PartKey::Running,
+            PartKey::Stands,
+            PartKey::Next,
+            PartKey::Walked
+        ]
+    );
+    assert_eq!(list.len(), 2);
+    assert_eq!(
+        view.title,
+        words::fill(
+            words::TITLE_PROJECT_CANNOT_BE_SHOWN,
+            &[(words::PROJECT_NAME, "tracker18")]
+        )
+    );
 }

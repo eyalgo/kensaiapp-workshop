@@ -106,3 +106,40 @@ fn a_reply_serializes_as_a_view_or_an_outcome() {
     let outcome = serde_json::to_string(&Reply::Outcome(Outcome::Busy)).expect("serializes");
     assert_eq!(outcome, r#"{"outcome":"busy"}"#);
 }
+
+#[test]
+fn open_project_round_trips_on_the_wire_and_a_field_it_does_not_name_is_refused() {
+    let command = Command::OpenProject {
+        instance: PathBuf::from("/work/inst"),
+        project: "tracker18".into(),
+    };
+    let json = r#"{"command":"open_project","instance":"/work/inst","project":"tracker18"}"#;
+    assert_eq!(parse(json).expect("open_project parses"), command);
+    let written = serde_json::to_string(&command).expect("a command serializes");
+    assert_eq!(parse(&written).expect("it round-trips"), command);
+
+    let extra = r#"{"command":"open_project","instance":"/work/inst","project":"x","path":"/etc"}"#;
+    assert!(parse(extra).is_err(), "a field it does not name is refused");
+    let missing = r#"{"command":"open_project","instance":"/work/inst"}"#;
+    assert!(parse(missing).is_err());
+}
+
+#[test]
+fn shown_path_and_close_list_round_trip_on_the_wire() {
+    let copy = Command::CopyPath {
+        target: CopyTarget::ShownPath("/p/specs.md".into()),
+    };
+    let json = r#"{"command":"copy_path","target":{"shown_path":"/p/specs.md"}}"#;
+    assert_eq!(parse(json).expect("shown_path parses"), copy);
+    let written = serde_json::to_string(&copy).expect("a command serializes");
+    assert_eq!(parse(&written).expect("it round-trips"), copy);
+
+    let close = Command::ReadView {
+        after: None,
+        ask: Some(ViewAsk::CloseList),
+    };
+    let json = r#"{"command":"read_view","after":null,"ask":"close_list"}"#;
+    assert_eq!(parse(json).expect("close_list parses"), close);
+    let written = serde_json::to_string(&close).expect("a command serializes");
+    assert_eq!(parse(&written).expect("it round-trips"), close);
+}

@@ -8,10 +8,18 @@
 export type Revision = number;
 
 /** What a `readView` asks the core to do before it answers. */
-export type ViewAsk = "check_tools_again" | "close_notice";
+export type ViewAsk = "check_tools_again" | "close_notice" | "close_list";
 
-/** What `copyPath` copies: the page names a target, never a path or an address of its own. */
-export type CopyTarget = "notice_path" | "kensaiapp_address" | { instance_path: string };
+/**
+ * What `copyPath` copies: the page names a target, never a path or an address of its own. A
+ * `shown_path` is a path the project view shows on one of its lines; the core copies it only when
+ * the view does show it.
+ */
+export type CopyTarget =
+  | "notice_path"
+  | "kensaiapp_address"
+  | { instance_path: string }
+  | { shown_path: string };
 
 /** How a command that gives no view ended. */
 export type Outcome = "done" | "cancelled" | "refused" | "busy";
@@ -45,6 +53,40 @@ export type Removal = {
   removed_announcement: string;
 };
 
+/** The parts of a project view, a closed set in the order the view lists them. */
+export type PartKey = "waits" | "running" | "stands" | "next" | "walked";
+
+/** One line of a part, with the lines nested under it; `path` is the path the line names. */
+export type Line = {
+  key: string;
+  text: string;
+  path?: string;
+  old?: string;
+  lines?: Line[];
+};
+
+/** One part of a project view: its heading and its lines. */
+export type Part = { key: PartKey; heading: string; lines: Line[] };
+
+/**
+ * The "Project name" field of an instance's row and the words its states show. `offered` says
+ * whether the control is there to use; `withdrawn` is the line shown when it is not.
+ */
+export type ProjectField = {
+  label: string;
+  label_name?: string;
+  open: string;
+  open_name?: string;
+  offered: boolean;
+  withdrawn?: string;
+  reading?: string;
+  refusal?: string;
+  unusable?: string;
+};
+
+/** The line that says which project is open now, on the instance it was opened under. */
+export type OpenNow = { project: string; text: string };
+
 /** One listed instance. */
 export type Row = {
   id: string;
@@ -55,6 +97,8 @@ export type Row = {
   no_core?: string;
   copy_path_name?: string;
   removal: Removal;
+  field?: ProjectField;
+  open_now?: OpenNow;
 };
 
 /** What the window's body shows, tagged by screen. */
@@ -85,7 +129,18 @@ export type Body =
       choose: string;
       removal: Removal;
     }
-  | { screen: "project_list"; instances: Row[] };
+  | { screen: "project_list"; instances: Row[] }
+  | {
+      screen: "project_view";
+      instance: InstanceRef;
+      project: string;
+      state: string;
+      old?: string;
+      lost?: string;
+      reading_again?: string;
+      parts: Part[];
+      list: Row[];
+    };
 
 /** One revision of everything the page shows. */
 export type View = {
@@ -102,7 +157,7 @@ export type View = {
 /** What the core answers a command with: the view, or how the command ended. */
 export type Reply = { view: View } | { outcome: Outcome };
 
-/** The six things the page may ask of the core, and nothing else (QC-26). */
+/** The seven things the page may ask of the core, and nothing else (QC-26). */
 export type DeskBridge = {
   readView: (after: Revision | null, ask: ViewAsk | null) => Promise<Reply>;
   addInstance: () => Promise<Reply>;
@@ -110,4 +165,5 @@ export type DeskBridge = {
   removeInstance: (instance: string) => Promise<Reply>;
   copyPath: (target: CopyTarget) => Promise<Reply>;
   openKensaiAppHelp: () => Promise<Reply>;
+  openProject: (instance: string, project: string) => Promise<Reply>;
 };

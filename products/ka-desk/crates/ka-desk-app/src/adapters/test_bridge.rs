@@ -7,7 +7,7 @@ use std::sync::Arc;
 use std::thread;
 
 use include_dir::{Dir, include_dir};
-use ka_desk_core::{Command, Desk};
+use ka_desk_core::{Command, Desk, Log, Warning};
 use tiny_http::{Header, Method, Request, Response, Server};
 
 /// The test page, embedded when the crate compiles, so the bridge reads no file at run time.
@@ -24,28 +24,66 @@ const ADDRESS_LINE: &str = "ka-desk test bridge: ";
 
 type Failure = Box<dyn std::error::Error + Send + Sync>;
 
-/// Serves the page and the command endpoint until the process ends.
-pub fn serve(desk: Arc<Desk>) -> std::io::Result<()> {
+/// The bridge's bound listener, before it serves.
+pub struct Listener {
+    server: Server,
+    port: u16,
+}
+
+/// Binds the loopback address the bridge listens on.
+pub fn listen() -> std::io::Result<Listener> {
     let server = Server::http(LISTEN_ON).map_err(std::io::Error::other)?;
     let port = server
         .server_addr()
         .to_ip()
         .map(|address| address.port())
         .ok_or_else(|| std::io::Error::other("the bridge did not bind an address"))?;
-    // Printed and flushed only now that the listener is bound.
+    Ok(Listener { server, port })
+}
+
+impl Listener {
+    /// The port the system chose.
+    pub fn port(&self) -> u16 {
+        self.port
+    }
+
+    /// Serves the page and the command endpoint until the process ends. A request that fails
+    /// writes a `warn` line and leaves the next requests unaffected (CP-94).
+    pub fn serve(self, desk: Arc<Desk>, log: Arc<dyn Log>) -> std::io::Result<()> {
+        // One thread per request: a `read_view` that carries an `after` is held until the view
+        // moves.
+        for request in self.server.incoming_requests() {
+            let (desk, log) = (Arc::clone(&desk), Arc::clone(&log));
+            thread::spawn(move || {
+                if let Err(failure) = answer(&desk, request) {
+                    log.warning(&Warning {
+                        adapter: "test_bridge",
+                        failed: "answer_a_request",
+                        continuing_because: "each request is answered on its own thread, so the next is unaffected",
+                        context: vec![("category", category_of(failure.as_ref()))],
+                    });
+                }
+            });
+        }
+        Ok(())
+    }
+}
+
+/// Binds, prints the page's address once the listener is bound, and serves.
+pub fn serve(desk: Arc<Desk>, log: Arc<dyn Log>) -> std::io::Result<()> {
+    let listener = listen()?;
     let mut out = std::io::stdout().lock();
-    writeln!(out, "{ADDRESS_LINE}http://127.0.0.1:{port}/")?;
+    writeln!(out, "{ADDRESS_LINE}http://127.0.0.1:{}/", listener.port())?;
     out.flush()?;
     drop(out);
+    listener.serve(desk, log)
+}
 
-    // One thread per request: a `read_view` that carries an `after` is held until the view moves.
-    for request in server.incoming_requests() {
-        let desk = Arc::clone(&desk);
-        thread::spawn(move || {
-            let _ = answer(&desk, request);
-        });
-    }
-    Ok(())
+/// An error's kind when it is an I/O error, and `other` for any other.
+fn category_of(failure: &(dyn std::error::Error + 'static)) -> String {
+    failure
+        .downcast_ref::<std::io::Error>()
+        .map_or_else(|| "other".to_owned(), |error| error.kind().to_string())
 }
 
 /// Answers one request: a command, or a file of the page.

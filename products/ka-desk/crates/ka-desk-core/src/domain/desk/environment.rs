@@ -85,7 +85,7 @@ impl Desk {
         state.session.first_look_ended && !state.session.missing_tools.is_empty()
     }
 
-    fn path_in_use(&self) -> SearchPath {
+    pub(super) fn path_in_use(&self) -> SearchPath {
         self.looked_on
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -148,7 +148,9 @@ impl Desk {
         Looked {
             folder,
             presence: Presence::Present,
-            found_core: decision.found.map(|(core, _)| core),
+            found_core: decision
+                .found
+                .map(|(core, _)| self.ports.cores.canonical_folder(&core)),
             kept_unusable: decision.kept_unusable,
         }
     }

@@ -29,3 +29,29 @@ export function drawStatusLines(
     );
   }
 }
+
+/** Puts each child at its place under `parent`, moving only a child that is out of place. */
+export function arrange(parent: HTMLElement, children: readonly HTMLElement[]): void {
+  children.forEach((child, index) => {
+    const current = parent.children[index];
+    if (current !== child) parent.insertBefore(child, current ?? null);
+  });
+}
+
+/**
+ * One message of a live region. It keeps its node while its words stay, so a message is said once
+ * and a newer view that repeats it says nothing; call it with no text to take the message away.
+ */
+export function createStatusMessage(doc: Document, className: string) {
+  let element: HTMLElement | null = null;
+  return (region: HTMLElement, text: string | undefined): void => {
+    if (text === undefined) {
+      element?.remove();
+      element = null;
+      return;
+    }
+    element ??= makeElement(doc, "p", className);
+    if (element.textContent !== text) element.textContent = text;
+    if (element.parentElement === null) region.append(element);
+  };
+}

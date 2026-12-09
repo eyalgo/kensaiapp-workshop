@@ -1,5 +1,18 @@
 import { vi } from "vitest";
-import type { Body, Controls, DeskBridge, Removal, Reply, Row, View } from "../../../src/bridge";
+import type {
+  Body,
+  Controls,
+  DeskBridge,
+  Part,
+  ProjectField,
+  Removal,
+  Reply,
+  Row,
+  View,
+} from "../../../src/bridge";
+
+/** The project view's body, on its own. */
+export type ProjectViewBody = Extract<Body, { screen: "project_view" }>;
 
 /** The address every fixture view carries; the page shows it as the view gives it. */
 export const ADDRESS = "https://example.test/kensaiapp";
@@ -21,7 +34,7 @@ export const REMOVAL = {
   removed_announcement: "Removed from the list",
 } as const satisfies Removal;
 
-/** A bridge whose six members are checked mocks, each answering `done` unless a test says otherwise. */
+/** A bridge whose seven members are checked mocks, each answering `done` unless a test says otherwise. */
 export function fakeBridge(): {
   [Member in keyof DeskBridge]: ReturnType<typeof vi.fn<DeskBridge[Member]>>;
 } {
@@ -33,6 +46,7 @@ export function fakeBridge(): {
     removeInstance: vi.fn<DeskBridge["removeInstance"]>().mockResolvedValue(done),
     copyPath: vi.fn<DeskBridge["copyPath"]>().mockResolvedValue(done),
     openKensaiAppHelp: vi.fn<DeskBridge["openKensaiAppHelp"]>().mockResolvedValue(done),
+    openProject: vi.fn<DeskBridge["openProject"]>().mockResolvedValue(done),
   } satisfies DeskBridge;
 }
 
@@ -96,3 +110,48 @@ export const CORE_CHOOSING = {
   choose: "Choose KensaiApp's folder…",
   removal: REMOVAL,
 } as const satisfies Body;
+
+/** The five parts of a project view, each with a heading and a line or two, nested where it nests. */
+export const PARTS: readonly Part[] = [
+  { key: "waits", heading: "Waiting on you", lines: [{ key: "w1", text: "Nothing waits" }] },
+  {
+    key: "running",
+    heading: "Running now",
+    lines: [
+      {
+        key: "run:a",
+        text: "A change walk",
+        lines: [{ key: "run:a:step", text: "Step: specs", path: "/work/alpha/state/a.json" }],
+      },
+    ],
+  },
+  { key: "stands", heading: "Where it stands", lines: [{ key: "s1", text: "No station is open" }] },
+  { key: "next", heading: "What comes next", lines: [{ key: "n1", text: "Cannot be shown yet" }] },
+  { key: "walked", heading: "Walked so far", lines: [{ key: "d1", text: "79 stations" }] },
+];
+
+/** An open project's view body: its header state, its parts and the (empty) list layer rows. */
+export function projectBody(extra: Partial<ProjectViewBody> = {}): ProjectViewBody {
+  return {
+    screen: "project_view",
+    instance: { id: "/work/alpha", name: "alpha" },
+    project: "tracker18",
+    state: "Walk running",
+    parts: PARTS.map((part) => ({ ...part })),
+    list: [rowOf("alpha")],
+    ...extra,
+  };
+}
+
+/** A view of the project view body. */
+export function projectViewOf(
+  extra: Partial<ProjectViewBody> = {},
+  view: Partial<View> = {},
+): View {
+  return viewOf(projectBody(extra), view);
+}
+
+/** A row's "Project name" field as the core offers it, with the words a stub gives it. */
+export function fieldOf(extra: Partial<ProjectField> = {}): ProjectField {
+  return { label: "Project name", open: "Open the project", offered: true, ...extra };
+}

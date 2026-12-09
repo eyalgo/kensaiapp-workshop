@@ -34,6 +34,58 @@ pub fn with_tool(template: &str, name: &str) -> String {
     template.replace(TOOL_NAME, name)
 }
 
+/// The placeholder for the open project's name, as typed.
+pub const PROJECT_NAME: &str = "{project name}";
+/// The placeholder for the time of day a reading was made.
+pub const TIME_READ: &str = "{time read}";
+/// The placeholder for the trail's count of stations.
+pub const TRAIL_COUNT: &str = "{trail count}";
+
+/// The placeholders of *Running now*, each filled with the value the server gave.
+pub const CHANGE_KEY: &str = "{change key}";
+pub const STEP_NAME: &str = "{step name}";
+pub const RUN_NAME: &str = "{run name}";
+pub const ROW_NUMBER: &str = "{row number}";
+pub const MOVE: &str = "{move}";
+pub const DOCUMENT: &str = "{document}";
+
+/// The placeholders of *Where the project stands*.
+pub const STATION_NAME: &str = "{station name}";
+pub const REACHED_WHEN_TEXT: &str = "{reached-when text}";
+pub const SEED_FILE_NAME: &str = "{seed file name}";
+pub const TICKED_COUNT: &str = "{ticked count}";
+pub const STATION_COUNT: &str = "{station count}";
+
+/// The placeholder for a refusal's reason, as the server gave it.
+pub const REASON: &str = "{reason}";
+
+/// Fills a string's placeholders in one pass. A value is never read for a placeholder again, so a
+/// project named `{time read}` shows as typed.
+///
+/// ```
+/// use ka_desk_core::words::{PROJECT_NAME, TIME_READ, fill};
+/// assert_eq!(
+///     fill("{project name} at {time read}", &[(TIME_READ, "{project name}"), (PROJECT_NAME, "a")]),
+///     "a at {project name}"
+/// );
+/// ```
+pub fn fill(template: &str, values: &[(&str, &str)]) -> String {
+    let mut shown = String::with_capacity(template.len());
+    let mut rest = template;
+    'scan: while let Some(next) = rest.chars().next() {
+        for (placeholder, value) in values {
+            if let Some(after) = rest.strip_prefix(placeholder) {
+                shown.push_str(value);
+                rest = after;
+                continue 'scan;
+            }
+        }
+        shown.push(next);
+        rest = &rest[next.len_utf8()..];
+    }
+    shown
+}
+
 // The window's title on each screen.
 pub const TITLE_CHECKING: &str = "Checking for tools";
 pub const TITLE_MISSING_TOOLS: &str = "Missing tools";
@@ -112,3 +164,103 @@ pub const ADDRESS_COPIED: &str = "KensaiApp's address copied";
 // The title of macOS's folder chooser on each of its two uses.
 pub const CHOOSER_INSTANCE_TITLE: &str = "Choose a KensaiApp instance folder";
 pub const CHOOSER_CORE_TITLE: &str = "Choose KensaiApp's folder for \"{instance name}\"";
+
+// The project list's "Project name" field and "Open the project" control.
+pub const FIELD_LABEL: &str = "Project name";
+pub const FIELD_LABEL_FOR: &str = "Project name for {instance name}";
+pub const OPEN_CONTROL: &str = "Open the project";
+pub const OPEN_CONTROL_FOR: &str = "Open the project for {instance name}";
+pub const READING_PROJECT: &str = "Reading the journey of \"{project name}\"";
+pub const WITHDRAWN_UNREACHABLE: &str = "ka-desk can't reach KensaiApp's journey server, the program it reads this instance's journeys from. You can open a project once it answers.";
+pub const WITHDRAWN_NOT_OFFERED: &str = "This instance's KensaiApp can't read a project yet.";
+pub const REFUSAL: &str =
+    "KensaiApp's journey server refused to read \"{project name}\". It answered: {reason}";
+pub const UNUSABLE: &str = "ka-desk couldn't use KensaiApp's answer for \"{project name}\".";
+pub const OPEN_NOW: &str = "\"{project name}\" is open now.";
+
+// The project view's five parts.
+pub const HEADING_WAITS: &str = "What waits on you";
+pub const HEADING_RUNNING: &str = "Running now";
+pub const HEADING_STANDS: &str = "Where the project stands";
+pub const HEADING_NEXT: &str = "Seeds not yet picked";
+pub const HEADING_WALKED: &str = "Walked so far";
+
+/// The mark on a line that keeps an earlier reading.
+pub const OLD_READ_AT: &str = "Old · read at {time read}";
+
+// What waits on you.
+pub const WAITS_LEAD: &str = "Nothing waits on you that ka-desk can show.";
+pub const WAITS_STOPPED: &str = "Stopped questions can't be shown yet.";
+pub const WAITS_GONE: &str = "Walks KensaiApp reports as gone can't be shown yet.";
+pub const WAITS_CHOICES: &str = "Choices only you can make can't be shown yet.";
+pub const WAITS_DOCUMENTS: &str = "Open questions in the product documents can't be shown yet.";
+
+// Running now, when the journey server cannot be reached and a reading was never taken.
+pub const CHANGE_UNREACHABLE: &str = "Whether a change is in flight can't be shown, because ka-desk can't reach KensaiApp's journey server.";
+pub const WALKS_UNREACHABLE: &str = "Which walks are running can't be shown, because ka-desk can't reach KensaiApp's journey server.";
+
+// Running now.
+pub const READING_JOURNEY: &str = "Reading the journey";
+pub const NOTHING_RUNNING: &str = "Nothing is running.";
+pub const CHANGE_IN_FLIGHT: &str = "Change in flight: {change key}";
+pub const CHANGE_IN_FLIGHT_NO_KEY: &str = "A change is in flight, but its name can't be shown.";
+pub const STEP: &str = "Step: {step name}";
+pub const STEP_RUN: &str = "Run: {run name}";
+pub const STEP_PLACE: &str = "Its place in the chain can't be shown yet.";
+pub const WALK_RUNNING: &str = "The walk is running.";
+pub const CHANGE_WALK_RUNNING: &str = "The change is running.";
+pub const OWED_RUNNING: &str = "The owed moves are running.";
+pub const DOCUMENTS_RUNNING: &str = "Writing the product documents is running.";
+pub const OWED_MOVE: &str = "Owed move {row number}: {move}";
+pub const OWED_MOVE_NO_MOVE: &str = "Owed move {row number}";
+pub const DOCUMENT_LINE: &str = "Document: {document}";
+pub const NO_STEP: &str = "No step is under way.";
+pub const CHANGE_STATE_FILE: &str = "The change's state can't be shown from this file:";
+pub const WALK_STATE_FILE: &str = "The walk's state can't be shown from this file:";
+pub const OWED_STATE_FILE: &str = "The owed moves' state can't be shown from this file:";
+pub const DOCUMENTS_STATE_FILE: &str =
+    "The state of writing the product documents can't be shown from this file:";
+pub const CHANGE_CANNOT_BE_SHOWN: &str = "Whether a change is in flight can't be shown yet.";
+pub const WALKS_CANNOT_BE_SHOWN: &str = "Which walks are running can't be shown yet.";
+
+// Where the project stands.
+pub const OPEN_STATION: &str = "Open station: {station name}";
+pub const REACHED_WHEN: &str = "Reached when: {reached-when text}";
+pub const NO_REACHED_WHEN: &str = "This station doesn't say when it's reached.";
+pub const NO_STATION_OPEN: &str = "No station is open.";
+pub const PICKED_SEED: &str = "Picked seed: {seed file name}";
+pub const SEED_NO_NAME: &str = "A seed is picked, but its name can't be shown.";
+pub const SEED_STATION_TICKED: &str = "{station name} · ticked";
+pub const SEED_STATION_NOT_TICKED: &str = "{station name} · not ticked";
+pub const SEED_STATION_OPEN_TICKED: &str = "{station name} · open · ticked";
+pub const SEED_STATION_OPEN_NOT_TICKED: &str = "{station name} · open · not ticked";
+pub const SEED_COUNT: &str = "{ticked count} of {station count} stations ticked";
+pub const SEED_COUNT_ONE: &str = "{ticked count} of 1 station ticked";
+pub const SEED_NO_STATIONS: &str = "This seed lists no stations.";
+pub const NO_SEED_PICKED: &str = "No seed is picked.";
+pub const FINISH_LINE_CANNOT_BE_SHOWN: &str = "The finish line can't be shown yet.";
+
+// Seeds not yet picked.
+pub const NEXT_CANNOT_BE_SHOWN: &str = "The seeds not yet picked can't be shown yet.";
+
+// Walked so far.
+pub const WALKED_STATIONS: &str = "{trail count} stations";
+pub const WALKED_ONE_STATION: &str = "1 station";
+pub const WALKED_SEEDS_CANNOT_BE_SHOWN: &str = "Seeds walked so far can't be shown yet.";
+pub const WALKED_CHANGES_CANNOT_BE_SHOWN: &str = "Changes walked so far can't be shown yet.";
+
+// The header's state and its old mark.
+pub const STATE_WALK_RUNNING: &str = "Walk running";
+pub const STATE_CANNOT_BE_SHOWN: &str = "State cannot be shown yet";
+pub const OLD: &str = "Old";
+
+// The line under the header.
+pub const LOST_LINE: &str = "ka-desk can't reach KensaiApp's journey server, the program it reads this instance's journeys from. This screen was last read at {time read}.";
+pub const READING_AGAIN: &str = "Reading again";
+
+// The window's title on the project view.
+pub const TITLE_PROJECT_WALK_RUNNING: &str = "{project name} — Walk running";
+pub const TITLE_PROJECT_CANNOT_BE_SHOWN: &str = "{project name} — State cannot be shown yet";
+pub const TITLE_PROJECT_WALK_RUNNING_OLD: &str = "{project name} — Walk running · Old";
+pub const TITLE_PROJECT_CANNOT_BE_SHOWN_OLD: &str =
+    "{project name} — State cannot be shown yet · Old";

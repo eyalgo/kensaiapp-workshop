@@ -2,6 +2,14 @@
 
 use std::path::{Path, PathBuf};
 
+mod opening;
+
+pub use opening::Opening;
+use opening::Openings;
+
+use super::connections::Connections;
+use super::project::OpenProject;
+use super::readings::Reading;
 use super::setting::{InstanceEntry, LastOpen, Setting};
 use super::tools::Tool;
 
@@ -79,6 +87,15 @@ pub struct Session {
     pub checking_core: Option<PathBuf>,
     /// A folder chooser is open, so a second request is busy.
     pub chooser_open: bool,
+    /// The project that is open, with what its readings last gave (CP-59).
+    pub project: Option<OpenProject>,
+    /// Each core's journey server, as the last tick found it (CP-63, CP-73).
+    pub connections: Connections,
+    openings: Openings,
+    /// Readings of a project asked for and not yet answered: instance, name, reading.
+    reading_now: Vec<(PathBuf, String, Reading)>,
+    /// Whether the last project's reopening has been decided, which happens once.
+    pub reopening_decided: bool,
 }
 
 impl Session {
@@ -96,6 +113,11 @@ impl Session {
             looking_for: None,
             checking_core: None,
             chooser_open: false,
+            project: None,
+            connections: Connections::default(),
+            openings: Openings::default(),
+            reading_now: Vec::new(),
+            reopening_decided: false,
         }
     }
 
@@ -173,7 +195,120 @@ impl Session {
         let before = self.instances.len();
         self.instances
             .retain(|listed| listed.entry.folder != folder);
-        self.instances.len() != before
+        let removed = self.instances.len() != before;
+        if removed {
+            if self
+                .project
+                .as_ref()
+                .is_some_and(|open| open.instance == folder)
+            {
+                self.project = None;
+            }
+            self.openings.drop_instance(folder);
+        }
+        removed
+    }
+
+    /// The project last open, as the setting would keep it.
+    pub fn last_open(&self) -> Option<&LastOpen> {
+        self.last_open.as_ref()
+    }
+
+    /// Sets the last-open selection. Only an opening that found its project does (CP-69).
+    pub fn set_last_open(&mut self, instance: &Path, project: &str) {
+        self.last_open = Some(LastOpen {
+            instance: instance.to_path_buf(),
+            project: project.to_string(),
+        });
+    }
+
+    /// Starts an opening of `name` under `instance`, replacing any in flight (CP-65). The
+    /// instance's refusal and unusable lines go. Returns the opening's token.
+    pub fn begin_opening(&mut self, instance: PathBuf, name: String) -> u64 {
+        self.openings.begin(instance, name)
+    }
+
+    pub fn opening(&self) -> Option<&Opening> {
+        self.openings.current()
+    }
+
+    pub fn opening_is_current(&self, token: u64) -> bool {
+        self.openings.is_current(token)
+    }
+
+    /// Whether the instance's project name is being read now.
+    pub fn is_reading(&self, instance: &Path) -> bool {
+        self.openings.is_reading(instance)
+    }
+
+    /// Ends the opening when `token` is still current. False when a later opening replaced it.
+    pub fn end_opening(&mut self, token: u64) -> bool {
+        self.openings.end(token)
+    }
+
+    /// Ends the opening with the server's refusal (CP-66). The last-open selection stays.
+    pub fn refuse_opening(&mut self, token: u64, text: String) -> bool {
+        self.openings.refuse(token, text)
+    }
+
+    /// Ends the opening with "could not use the answer" (CP-67).
+    pub fn opening_unusable(&mut self, token: u64) -> bool {
+        self.openings.unusable(token)
+    }
+
+    pub fn refusal_of(&self, instance: &Path) -> Option<&str> {
+        self.openings.refusal_of(instance)
+    }
+
+    /// The name the instance's refused or unusable opening asked for, while its line shows.
+    pub fn asked_name_of(&self, instance: &Path) -> Option<&str> {
+        self.openings.asked_name_of(instance)
+    }
+
+    pub fn unusable_of(&self, instance: &Path) -> bool {
+        self.openings.unusable_of(instance)
+    }
+
+    /// Clears every instance's refusal and unusable line, as the list closing does (CP-68).
+    pub fn clear_project_lines(&mut self) {
+        self.openings.clear_lines();
+    }
+
+    /// Notes that a reading of this project has been asked for and not yet answered.
+    pub fn start_reading(&mut self, instance: &Path, project: &str, reading: Reading) {
+        self.reading_now
+            .push((instance.to_path_buf(), project.to_string(), reading));
+    }
+
+    /// Notes one asked-for reading of this project as answered.
+    pub fn finish_reading(&mut self, instance: &Path, project: &str, reading: Reading) {
+        let held = self
+            .reading_now
+            .iter()
+            .position(|(at, name, taken)| at == instance && name == project && *taken == reading);
+        if let Some(index) = held {
+            self.reading_now.remove(index);
+        }
+    }
+
+    /// Whether this reading of this project is asked for and not yet answered.
+    pub fn is_reading_now(&self, instance: &Path, project: &str, reading: Reading) -> bool {
+        self.reading_now
+            .iter()
+            .any(|(at, name, taken)| at == instance && name == project && *taken == reading)
+    }
+
+    /// Marks the last project as waiting to be opened again on this instance (CP-71).
+    pub fn start_reopening(&mut self, instance: PathBuf) {
+        self.openings.start_reopening(instance);
+    }
+
+    pub fn pending_reopening(&self) -> Option<&Path> {
+        self.openings.pending_reopening()
+    }
+
+    pub fn end_reopening(&mut self) {
+        self.openings.end_reopening();
     }
 
     /// The setting to save: folders, kept cores and the last-open selection as read, and nothing

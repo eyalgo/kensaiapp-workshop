@@ -1,0 +1,131 @@
+//! *Where the project stands*, from the journey reading (CP-83): the open stations, the picked
+//! seed with its stations and count, and the finish line's place. Every name, path and
+//! reached-when text is the server's, as given.
+
+use super::{old_mark, plain};
+use crate::domain::project::Held;
+use crate::domain::readings::{Journey, OpenStation, SeedState, SeedStation};
+use crate::domain::view::{Line, Part, PartKey};
+use crate::domain::words;
+
+pub(super) fn stands_part(held: &Held<Journey>) -> Part {
+    let mut lines = Vec::new();
+    if let Some(journey) = &held.value {
+        let old = old_mark(held);
+        lines.extend(open_station_lines(&journey.open_stations, &old));
+        lines.push(seed_line(journey, old));
+    }
+    lines.push(plain("finish", words::FINISH_LINE_CANNOT_BE_SHOWN));
+    Part {
+        key: PartKey::Stands,
+        heading: words::HEADING_STANDS.into(),
+        lines,
+    }
+}
+
+fn open_station_lines(stations: &[OpenStation], old: &Option<String>) -> Vec<Line> {
+    if stations.is_empty() {
+        let mut line = plain("no-station", words::NO_STATION_OPEN);
+        line.old.clone_from(old);
+        return vec![line];
+    }
+    stations
+        .iter()
+        .enumerate()
+        .map(|(index, station)| {
+            let text = words::fill(words::OPEN_STATION, &[(words::STATION_NAME, &station.name)]);
+            let mut line = plain(&format!("open-{index}"), &text);
+            line.path = Some(station.path.clone());
+            line.old = old.clone();
+            line.lines.push(reached_when_line(station));
+            line
+        })
+        .collect()
+}
+
+fn reached_when_line(station: &OpenStation) -> Line {
+    match &station.reached_when {
+        Some(text) => plain(
+            "reached-when",
+            &words::fill(words::REACHED_WHEN, &[(words::REACHED_WHEN_TEXT, text)]),
+        ),
+        None => plain("reached-when", words::NO_REACHED_WHEN),
+    }
+}
+
+fn seed_line(journey: &Journey, old: Option<String>) -> Line {
+    let SeedState::Picked { path, stations } = &journey.seed else {
+        let mut line = plain("seed", words::NO_SEED_PICKED);
+        line.old = old;
+        return line;
+    };
+    let mut line = match path {
+        Some(path) => {
+            let text = words::fill(
+                words::PICKED_SEED,
+                &[(words::SEED_FILE_NAME, file_name(path))],
+            );
+            let mut line = plain("seed", &text);
+            line.path = Some(path.clone());
+            line
+        }
+        None => plain("seed", words::SEED_NO_NAME),
+    };
+    line.old = old;
+    line.lines = seed_station_lines(stations, &journey.open_stations);
+    line
+}
+
+/// The seed's stations in the server's order, then how many are ticked.
+fn seed_station_lines(stations: &[SeedStation], open: &[OpenStation]) -> Vec<Line> {
+    if stations.is_empty() {
+        return vec![plain("none", words::SEED_NO_STATIONS)];
+    }
+    let mut lines: Vec<Line> = stations
+        .iter()
+        .enumerate()
+        .map(|(index, station)| {
+            let is_open = open.iter().any(|open| open.path == station.path);
+            let text = words::fill(
+                station_words(station.ticked, is_open),
+                &[(words::STATION_NAME, &station.name)],
+            );
+            plain(&format!("station-{index}"), &text)
+        })
+        .collect();
+    lines.push(count_line(stations));
+    lines
+}
+
+fn count_line(stations: &[SeedStation]) -> Line {
+    let ticked = stations.iter().filter(|station| station.ticked).count();
+    let template = if stations.len() == 1 {
+        words::SEED_COUNT_ONE
+    } else {
+        words::SEED_COUNT
+    };
+    let text = words::fill(
+        template,
+        &[
+            (words::TICKED_COUNT, &ticked.to_string()),
+            (words::STATION_COUNT, &stations.len().to_string()),
+        ],
+    );
+    plain("count", &text)
+}
+
+fn station_words(ticked: bool, open: bool) -> &'static str {
+    match (open, ticked) {
+        (false, true) => words::SEED_STATION_TICKED,
+        (false, false) => words::SEED_STATION_NOT_TICKED,
+        (true, true) => words::SEED_STATION_OPEN_TICKED,
+        (true, false) => words::SEED_STATION_OPEN_NOT_TICKED,
+    }
+}
+
+/// The last part of a path, as the server gives it.
+fn file_name(path: &str) -> &str {
+    path.rsplit('/')
+        .find(|part| !part.is_empty())
+        .unwrap_or(path)
+}

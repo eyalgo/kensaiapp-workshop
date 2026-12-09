@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `2026-12-09_open-a-named-project-and-read-it-live` — the second change unit toward the open station
 `look-and-read` (SDD § 6 S-1). It connects ka-desk to the instance's journey server and lets the owner

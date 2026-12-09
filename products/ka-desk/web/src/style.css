@@ -326,3 +326,207 @@ a[href]:active {
   white-space: nowrap;
   border: 0;
 }
+
+/* The banner on the project view: the instance and the project as two buttons, then the state in
+   words, and its old mark in words beside it. */
+.banner {
+  background: var(--paper);
+}
+
+.header-project {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--compact);
+  padding: 0 var(--window-inline) var(--column);
+  min-width: 0;
+}
+
+.header-state,
+.header-old {
+  min-width: 0;
+  color: var(--ink);
+}
+
+.header-old {
+  padding: 3px 9px;
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+/* The project view: one reading surface, its parts one under another, nothing in it a control but
+   the copy of a path. No colour here is reserved for a wait (CP-81). */
+.project-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--column);
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: var(--panel-block) var(--panel-inline);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.project-status,
+.parts,
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  min-width: 0;
+}
+
+.project-status:empty {
+  display: none;
+}
+
+.lost,
+.reading-again {
+  margin: 0;
+  padding: var(--compact) var(--content);
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 9px;
+}
+
+.part {
+  padding-top: var(--content);
+  border-top: var(--outline);
+}
+
+.part:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.part-heading {
+  margin: 0;
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.lines .lines {
+  padding-inline-start: var(--content);
+  border-inline-start: var(--outline);
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.line-old {
+  align-self: flex-start;
+  padding: 2px 8px;
+  background: var(--white);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+/* A row's "Project name" field: the label above the text, the control beside it, and its lines
+   below. The text and the lines wrap; nothing here scrolls sideways. */
+.project-field,
+.field-entry,
+.field-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  min-width: 0;
+}
+
+.field-status:empty,
+.field-withdrawn-holder:empty {
+  display: none;
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.field-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--white);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 9px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.field-open[hidden],
+button[hidden] {
+  display: none;
+}
+
+.open-now,
+.field-withdrawn,
+.field-reading,
+.field-refusal,
+.field-unusable {
+  margin: 0;
+  min-width: 0;
+}
+
+.field-withdrawn {
+  color: var(--muted);
+}
+
+.field-refusal,
+.field-unusable {
+  padding: var(--compact) var(--content);
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 9px;
+}
+
+/* The project list as a layer: it sits just below the banner and over the project view, opaque, so
+   what is under it is not read through it. It is shown or not shown; it does not move in. */
+.layer-slot {
+  position: relative;
+  z-index: 2;
+}
+
+.list-layer {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  min-height: 100vh;
+  padding: var(--column) var(--window-inline);
+  background: var(--sky);
+}
+
+/* A withdrawn control is hidden. The `display` the element rules above give a button or a link
+   would otherwise draw it anyway (CP-62, CP-63). */
+[hidden] {
+  display: none !important;
+}

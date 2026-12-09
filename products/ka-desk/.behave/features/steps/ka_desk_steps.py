@@ -682,7 +682,8 @@ def focus_on_a_control(context: Context) -> None:
             " ? (document.activeElement.getAttribute('role') || document.activeElement.tagName)"
             " : null"
         )
-        if tag is not None and tag.lower() in ("button", "a", "link"):
+        # A text field is a control too: the project list puts focus in its "Project name" field.
+        if tag is not None and tag.lower() in ("button", "a", "link", "input", "textbox"):
             return
         time.sleep(0.1)
     raise AssertionError(f"Focus is not on a control of the new body, but on {tag!r}.")

@@ -3,6 +3,8 @@
 
 use std::path::Path;
 
+mod project;
+
 use super::command::Revision;
 use super::session::{Listed, NoticeKind, Presence, SaveMode, Session};
 use super::tools::Tool;
@@ -15,7 +17,7 @@ pub fn screen(session: &Session, revision: Revision) -> View {
     let (title, body) = body_and_title(session);
     View {
         revision,
-        title: title.to_string(),
+        title,
         header: words::HEADER.to_string(),
         notice: notice(session),
         list_status: list_status(session),
@@ -26,36 +28,47 @@ pub fn screen(session: &Session, revision: Revision) -> View {
 }
 
 /// The body in CP-2's order, with the title that belongs to the body alone.
-fn body_and_title(session: &Session) -> (&'static str, Body) {
+fn body_and_title(session: &Session) -> (String, Body) {
     let listed = session.instances();
     if !session.first_look_ended {
         return (
-            words::TITLE_CHECKING,
+            words::TITLE_CHECKING.to_string(),
             Body::CheckingTools {
                 message: words::CHECKING_BODY.into(),
             },
         );
     }
     if !session.missing_tools.is_empty() {
-        return (words::TITLE_MISSING_TOOLS, missing_tools_body(session));
+        return (
+            words::TITLE_MISSING_TOOLS.to_string(),
+            missing_tools_body(session),
+        );
     }
     if listed.is_empty() {
-        return (words::TITLE_FIRST_USE, first_use_body());
+        return (words::TITLE_FIRST_USE.to_string(), first_use_body());
     }
     if let Some(folder) = &session.looking_for {
         let body = Body::LookingForCore {
             instance_name: name_of(folder),
             message: words::LOOKING_STATUS.into(),
         };
-        return (words::TITLE_LOOKING, body);
+        return (words::TITLE_LOOKING.to_string(), body);
     }
-    match listed {
-        [only] if only.presence == Presence::Present && only.found_core.is_none() => (
-            words::TITLE_CORE_CHOOSING,
+    if let [only] = listed
+        && only.presence == Presence::Present
+        && only.found_core.is_none()
+    {
+        return (
+            words::TITLE_CORE_CHOOSING.to_string(),
             core_choosing_body(session, only),
-        ),
-        _ => (words::TITLE_PROJECT_LIST, project_list_body(session)),
+        );
     }
+    project::project_view(session).unwrap_or_else(|| {
+        (
+            words::TITLE_PROJECT_LIST.to_string(),
+            project_list_body(session),
+        )
+    })
 }
 
 fn missing_tools_body(session: &Session) -> Body {
@@ -116,16 +129,22 @@ fn core_choosing_body(session: &Session, only: &Listed) -> Body {
 }
 
 fn project_list_body(session: &Session) -> Body {
-    let several = session.instances().len() >= 2;
-    let instances = session
-        .instances()
-        .iter()
-        .map(|listed| row(listed, several))
-        .collect();
-    Body::ProjectList { instances }
+    Body::ProjectList {
+        instances: rows(session),
+    }
 }
 
-fn row(listed: &Listed, several: bool) -> Row {
+/// Every listed instance as a row, for the list and for the layer over the project view.
+fn rows(session: &Session) -> Vec<Row> {
+    let several = session.instances().len() >= 2;
+    session
+        .instances()
+        .iter()
+        .map(|listed| row(session, listed, several))
+        .collect()
+}
+
+fn row(session: &Session, listed: &Listed, several: bool) -> Row {
     let folder = &listed.entry.folder;
     let name = name_of(folder);
     let missing = listed.presence == Presence::Missing;
@@ -137,6 +156,8 @@ fn row(listed: &Listed, several: bool) -> Row {
         projects_line: words::PROJECTS_LINE.into(),
         no_core: no_core.then(|| words::NO_CORE.to_string()),
         copy_path_name: several.then(|| words::with_instance(words::COPY_PATH_FOR, &name)),
+        field: project::field_of(session, listed, several),
+        open_now: project::open_now_of(session, listed),
         removal: removal(&name, several),
         name,
     }

@@ -41,6 +41,8 @@ declare module "node:fs" {
   export function existsSync(path: string): boolean;
   export function readdirSync(path: string, options: { recursive: true }): string[];
   export function statSync(path: string): { isFile(): boolean };
+  export function chmodSync(path: string, mode: number): void;
+  export function renameSync(from: string, to: string): void;
   export function rmSync(path: string, options: { recursive: true; force: true }): void;
 }
 
@@ -57,5 +59,6 @@ declare module "node:path" {
 
 declare const process: {
   readonly env: Record<string, string | undefined>;
+  readonly execPath: string;
   kill(pid: number, signal: string): true;
 };

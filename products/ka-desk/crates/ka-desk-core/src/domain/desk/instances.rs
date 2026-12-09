@@ -71,11 +71,12 @@ impl Desk {
         });
         match self.ports.cores.check_core(&core) {
             CoreCheck::Usable => {
+                let canonical = self.ports.cores.canonical_folder(&core);
                 self.adjust(|session| {
                     session.checking_core = None;
                     if let Some(listed) = session.find_mut(instance) {
                         listed.entry.chosen_core = Some(core.clone());
-                        listed.found_core = Some(core);
+                        listed.found_core = Some(canonical);
                         listed.kept_unusable = false;
                     }
                 });
@@ -117,7 +118,7 @@ impl Desk {
 
     /// Saves the setting the session holds, unless saves are refused for the session. A failed
     /// save is logged once and shown; the change stays for the session (CP-30, CP-33).
-    fn save(&self) {
+    pub(super) fn save(&self) {
         let (mode, setting) = self.adjust(|session| (session.save_mode(), session.setting()));
         if mode == SaveMode::Refusing {
             return;

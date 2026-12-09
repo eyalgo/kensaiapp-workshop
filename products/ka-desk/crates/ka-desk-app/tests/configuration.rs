@@ -158,7 +158,10 @@ fn the_registered_commands_are_within_qc_26s_list() {
         "remove_instance",
         "copy_path",
         "open_kensaiapp_help",
+        "open_project",
     ];
+    assert_eq!(REGISTERED.len(), 7);
+    assert!(REGISTERED.contains(&"open_project"));
     assert!(REGISTERED.iter().all(|name| allowed.contains(name)));
 
     let capability = read_json("capabilities/default.json");
@@ -178,6 +181,32 @@ fn the_registered_commands_are_within_qc_26s_list() {
             build_script.contains(&format!("\"{name}\"")),
             "{name} is not in build.rs"
         );
+    }
+}
+
+#[test]
+fn the_capability_grants_exactly_the_seven_registered_commands() {
+    let capability = read_json("capabilities/default.json");
+    let mut granted = Vec::new();
+    strings_in(&capability["permissions"], &mut granted);
+    assert_eq!(granted.len(), 7);
+    assert!(granted.contains(&"allow-open-project".to_owned()));
+    for permission in &granted {
+        assert!(
+            permission.starts_with("allow-"),
+            "{permission} is not one of the app's own commands"
+        );
+        let plugin = permission
+            .split(':')
+            .next()
+            .expect("a permission has a name");
+        for forbidden in ["shell", "fs", "http", "process", "opener", "updater"] {
+            assert_ne!(plugin, forbidden, "{permission}");
+            assert!(
+                !permission.starts_with(&format!("{forbidden}:")),
+                "{permission}"
+            );
+        }
     }
 }
 

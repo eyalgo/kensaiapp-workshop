@@ -1,8 +1,11 @@
 import type { DeskBridge, View } from "../bridge";
 import { createAnnouncer } from "./announcer";
+import { createHeader } from "./header";
+import { createListLayer } from "./list-layer";
 import { makeElement } from "./element";
 import type { BodyPanel } from "./panel";
 import { createProjectList, type ProjectListPanel } from "./project-list";
+import { createProjectView } from "./project-view";
 import { createSetupPanel } from "./setup-screens";
 import { createListStatus, createNotice, type Surface } from "./shared-controls";
 
@@ -62,6 +65,12 @@ function noticeDrawer(surface: Surface, slot: HTMLElement): (view: View) => void
   };
 }
 
+/** The line above the body that says a save did not hold: in the slot when the view carries one. */
+function drawListStatus(surface: Surface, slot: HTMLElement, view: View): void {
+  const status = createListStatus(surface, view);
+  slot.replaceChildren(...(status === null ? [] : [status]));
+}
+
 /**
  * The page's renderer: it draws a view into `root` and changes only what the view changed. A body is
  * rebuilt only when its screen changes, so focus, an open confirmation and a "Copied" label survive a
@@ -71,14 +80,20 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
   const doc = root.ownerDocument;
   const announcer = createAnnouncer(doc);
   const surface: Surface = { bridge, announcer };
-  const banner = makeElement(doc, "header", "banner");
-  const header = makeElement(doc, "h1", "header");
-  banner.append(header);
+  let latest: View | null = null;
+  const layer = createListLayer(root, surface, {
+    covering: (covered) => {
+      for (const slot of [noticeSlot, statusSlot, bodySlot]) slot.inert = covered;
+    },
+    focusProject: () => (shown?.panel.firstControl() ?? bodySlot).focus(),
+  });
+  const header = createHeader(doc, (button) => {
+    if (latest !== null) layer.open(latest, button);
+  });
   const noticeSlot = makeElement(doc, "div", "notice-slot");
   const statusSlot = makeElement(doc, "div", "list-status-slot");
   const bodySlot = makeElement(doc, "main", "body-slot");
-  root.append(banner, noticeSlot, statusSlot, bodySlot, announcer.element);
-
+  root.append(header.element, layer.element, noticeSlot, statusSlot, bodySlot, announcer.element);
   let shown: Shown | null = null;
   const drawNotice = noticeDrawer(surface, noticeSlot);
 
@@ -92,7 +107,7 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
       return;
     }
     const list = createProjectList(surface, view);
-    const panel = list ?? createSetupPanel(surface, view);
+    const panel = list ?? createProjectView(surface, view) ?? createSetupPanel(surface, view);
     if (panel === null) return;
     bodySlot.replaceChildren(panel.element);
     shown = { screen, panel, list, rowIds: rowIdsOf(view) };
@@ -101,12 +116,13 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
 
   return {
     draw(view) {
+      latest = view;
       doc.title = view.title;
-      header.textContent = view.header;
+      header.update(view);
       drawNotice(view);
-      const status = createListStatus(surface, view);
-      statusSlot.replaceChildren(...(status === null ? [] : [status]));
+      drawListStatus(surface, statusSlot, view);
       drawBody(view);
+      layer.update(view);
     },
   };
 }

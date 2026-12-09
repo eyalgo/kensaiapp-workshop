@@ -29,6 +29,9 @@ export class TauriBridge implements DeskBridge {
 
   openKensaiAppHelp = (): Promise<Reply> => this.#call("open_kensaiapp_help");
 
+  openProject = (instance: string, project: string): Promise<Reply> =>
+    this.#call("open_project", { instance, project });
+
   async #call(name: string, args?: Record<string, unknown>): Promise<Reply> {
     try {
       return readReply(await this.#invoke(name, args));

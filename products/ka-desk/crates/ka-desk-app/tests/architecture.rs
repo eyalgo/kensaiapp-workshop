@@ -86,15 +86,19 @@ fn core_dependencies() -> Vec<String> {
     names
 }
 
+/// The two adapters that start a process (QC-1), each with its submodules.
+const PROCESS_OWNERS: [&str; 2] = ["journey_server", "login_environment"];
+
 #[test]
-fn process_is_named_only_in_login_environment_and_the_env_path_only_in_instance_core() {
+fn process_is_named_only_in_journey_server_and_login_environment_and_the_env_path_only_in_instance_core()
+ {
     let sources = sources();
 
-    for file in files_naming(&sources, "std::process") {
-        assert_eq!(adapter_of(file), Some("login_environment"), "{file}");
-    }
-    for file in files_naming(&sources, "process::{") {
-        assert_eq!(adapter_of(file), Some("login_environment"), "{file}");
+    for needle in ["std::process", "process::{", "tokio::process"] {
+        for file in files_naming(&sources, needle) {
+            let owner = adapter_of(file).unwrap_or_default();
+            assert!(PROCESS_OWNERS.contains(&owner), "{file} names {needle}");
+        }
     }
     let env_path = files_naming(&sources, "\".env\"");
     assert_eq!(env_path, ["adapters/instance_core.rs"]);
@@ -294,5 +298,15 @@ fn no_module_starts_git_claude_or_uv() {
         let quoted = format!("\"{program}\"");
         let started = files_naming(&sources, &quoted);
         assert!(started.is_empty(), "{started:?} name {quoted}");
+    }
+}
+
+#[test]
+fn the_clock_is_named_only_in_system_clock() {
+    let sources = sources();
+    for needle in ["SystemTime::now", "Instant::now", "NSDate"] {
+        for file in files_naming(&sources, needle) {
+            assert_eq!(file, "adapters/system_clock.rs", "{file} names {needle}");
+        }
     }
 }

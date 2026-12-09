@@ -32,3 +32,5 @@ Not in this change, and left for the next units on the same station: the scene w
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station's reached-when items 2, 3, 5, 6 and 9 add a field, an opening, a project view, live updates and a restored selection the app does not have today ("A labelled "Project name" field…", "The project opens on `read_journey` alone", "A change on disk appears within 2 seconds", "On reopening, ka-desk returns to the same project"), which adds to the FDR-level contract; it is full because the request leaves the design of the connection's lifecycle, the reading port, the polling interval and the view records to the spec and design (small-lane clause 2).
+
+**Sealed:** 2026-12-09 — accepted; merged to `main` via `--no-ff`.

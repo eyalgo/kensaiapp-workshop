@@ -4,31 +4,50 @@ mod common;
 
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use ka_desk_app::adapters::settings_file::{Disk, SettingsFile, StdDisk};
-use ka_desk_core::{InstanceEntry, LastOpen, Setting, SettingRead, SettingsStore, Unreadable};
+use ka_desk_core::{
+    InstanceEntry, LastOpen, Setting, SettingRead, SettingsStore, Unreadable, Warning,
+};
 
-use common::TempDir;
+use common::composed::{compose, healthy_server};
+use common::{RecordingLog, TempDir};
 
-/// The real disk, except that the first call of one method fails.
+/// The real disk, except that the first call of one method fails, or every call of each method in
+/// a list.
 struct FailingDisk {
     inner: StdDisk,
-    method: &'static str,
+    methods: Vec<&'static str>,
+    every_call: bool,
     failed: AtomicBool,
 }
 
 impl FailingDisk {
     fn failing(method: &'static str) -> Box<dyn Disk> {
-        Box::new(Self {
+        Box::new(Self::new(vec![method], false))
+    }
+
+    fn failing_every_call(methods: &'static [&'static str]) -> Box<dyn Disk> {
+        Box::new(Self::new(methods.to_vec(), true))
+    }
+
+    fn new(methods: Vec<&'static str>, every_call: bool) -> Self {
+        Self {
             inner: StdDisk,
-            method,
+            methods,
+            every_call,
             failed: AtomicBool::new(false),
-        })
+        }
     }
 
     fn gate(&self, method: &str) -> io::Result<()> {
-        if method == self.method && !self.failed.swap(true, Ordering::SeqCst) {
+        if !self.methods.contains(&method) {
+            return Ok(());
+        }
+        let first_failure = !self.failed.swap(true, Ordering::SeqCst);
+        if self.every_call || first_failure {
             return Err(io::Error::from(io::ErrorKind::PermissionDenied));
         }
         Ok(())
@@ -67,7 +86,11 @@ impl Disk for FailingDisk {
 }
 
 fn store(folder: &TempDir) -> SettingsFile {
-    SettingsFile::new(folder.path().to_path_buf(), Box::new(StdDisk))
+    SettingsFile::new(
+        folder.path().to_path_buf(),
+        Box::new(StdDisk),
+        Arc::new(RecordingLog::default()),
+    )
 }
 
 fn entry(folder: &str, core: Option<&str>) -> InstanceEntry {
@@ -235,6 +258,7 @@ fn a_failed_set_aside_reads_not_set_aside_and_leaves_the_original_bytes() {
     let failing = SettingsFile::new(
         folder.path().to_path_buf(),
         FailingDisk::failing("hard_link"),
+        Arc::new(RecordingLog::default()),
     );
     let SettingRead::NotSetAside { path, why, failure } = failing.read() else {
         panic!("the set-aside failed");
@@ -253,6 +277,7 @@ fn a_failed_removal_after_the_link_removes_the_link_and_reports_not_set_aside() 
     let failing = SettingsFile::new(
         folder.path().to_path_buf(),
         FailingDisk::failing("remove_file"),
+        Arc::new(RecordingLog::default()),
     );
     assert!(matches!(failing.read(), SettingRead::NotSetAside { .. }));
     assert_eq!(names(&folder), ["settings.json"]);
@@ -267,6 +292,7 @@ fn a_pre_existing_set_aside_file_is_untouched_when_a_set_aside_fails() {
     let failing = SettingsFile::new(
         folder.path().to_path_buf(),
         FailingDisk::failing("hard_link"),
+        Arc::new(RecordingLog::default()),
     );
     assert!(matches!(failing.read(), SettingRead::NotSetAside { .. }));
     assert_eq!(read_text(&folder, "settings.unreadable-1.json"), "kept");
@@ -281,7 +307,11 @@ fn a_failed_write_sync_or_rename_leaves_the_original_bytes_and_no_temp_file() {
             .save(&setting())
             .expect("the first save lands");
         let before = read_text(&folder, "settings.json");
-        let failing = SettingsFile::new(folder.path().to_path_buf(), FailingDisk::failing(method));
+        let failing = SettingsFile::new(
+            folder.path().to_path_buf(),
+            FailingDisk::failing(method),
+            Arc::new(RecordingLog::default()),
+        );
         let failure = failing
             .save(&Setting::default())
             .expect_err("the save fails");
@@ -300,7 +330,11 @@ fn a_failed_write_sync_or_rename_leaves_the_original_bytes_and_no_temp_file() {
 fn the_first_save_creates_the_folder() {
     let root = TempDir::new("first-save");
     let nested = root.path().join("Library").join("support");
-    let store = SettingsFile::new(nested.clone(), Box::new(StdDisk));
+    let store = SettingsFile::new(
+        nested.clone(),
+        Box::new(StdDisk),
+        Arc::new(RecordingLog::default()),
+    );
     store.save(&setting()).expect("the save lands");
     assert_eq!(store.read(), SettingRead::Loaded(setting()));
     assert!(nested.join("settings.json").is_file());
@@ -332,4 +366,131 @@ fn the_setting_holds_no_window_size_no_mark_and_no_found_core() {
         serde_json::from_str(&read_text(&folder, "settings.json")).expect("json");
     assert_eq!(keys(&raw), ["instances"]);
     assert_eq!(keys(&raw["instances"][0]), ["folder"]);
+}
+
+/// The value of one context key of a warning.
+fn context_of(warning: &Warning, key: &str) -> Option<String> {
+    warning
+        .context
+        .iter()
+        .find(|(name, _)| *name == key)
+        .map(|(_, value)| value.clone())
+}
+
+/// Runs `act` on a store whose disk fails every call of `methods`, over a recording log, and
+/// returns the warnings it wrote.
+fn warnings_when_failing(
+    label: &str,
+    methods: &'static [&'static str],
+    act: impl FnOnce(&SettingsFile, &TempDir),
+) -> Vec<Warning> {
+    let folder = TempDir::new(label);
+    let log = RecordingLog::default();
+    let failing = SettingsFile::new(
+        folder.path().to_path_buf(),
+        FailingDisk::failing_every_call(methods),
+        Arc::new(log.clone()),
+    );
+    act(&failing, &folder);
+    log.warnings()
+}
+
+#[test]
+fn each_of_the_three_settings_removal_failures_writes_a_warn_line() {
+    // The set-aside's second name, then a temporary file after a failed write, and after a failed
+    // sync: each cleanup fails because the removal itself fails.
+    let set_aside = warnings_when_failing("warn-set-aside", &["remove_file"], |store, folder| {
+        write(folder, "settings.json", "damaged");
+        assert!(matches!(store.read(), SettingRead::NotSetAside { .. }));
+    });
+    let after_write =
+        warnings_when_failing("warn-write", &["write_new", "remove_file"], |store, _| {
+            store.save(&setting()).expect_err("the save fails");
+        });
+    let after_sync = warnings_when_failing("warn-sync", &["sync", "remove_file"], |store, _| {
+        store.save(&setting()).expect_err("the save fails");
+    });
+
+    for (site, warnings) in [
+        ("set-aside", set_aside),
+        ("write", after_write),
+        ("sync", after_sync),
+    ] {
+        assert_eq!(warnings.len(), 1, "{site}: {warnings:?}");
+        assert_eq!(warnings[0].adapter, "settings_file", "{site}");
+        assert!(!warnings[0].failed.is_empty(), "{site}");
+        assert!(!warnings[0].continuing_because.is_empty(), "{site}");
+        assert!(
+            context_of(&warnings[0], "path").is_some_and(|path| path.contains("settings.")),
+            "{site}: {warnings:?}"
+        );
+        assert_eq!(
+            context_of(&warnings[0], "category").as_deref(),
+            Some("permission denied"),
+            "{site}"
+        );
+    }
+}
+
+#[test]
+fn after_a_project_opens_the_settings_file_holds_exactly_instances_and_last_open_with_that_project()
+{
+    use ka_desk_app::adapters::journey_server::Deadlines;
+    use ka_desk_core::Outcome;
+
+    let folder = TempDir::new("opened");
+    let store = SettingsFile::new(
+        folder.path().to_path_buf(),
+        Box::new(StdDisk),
+        Arc::new(RecordingLog::default()),
+    );
+    let listed = InstanceEntry {
+        folder: PathBuf::from("/work/kensai"),
+        chosen_core: None,
+    };
+    store
+        .save(&Setting {
+            instances: vec![listed.clone()],
+            last_open: None,
+        })
+        .expect("the setting is seeded");
+    let composed = compose(
+        &[("/work/kensai", "/work/core")],
+        Box::new(store),
+        |_| healthy_server(),
+        Deadlines::default(),
+    );
+    composed.desk.follow_once();
+    assert_eq!(
+        composed
+            .desk
+            .open_project(Path::new("/work/kensai"), "tracker18"),
+        Outcome::Done
+    );
+
+    let text = std::fs::read_to_string(folder.path().join("settings.json")).expect("it is saved");
+    let value: serde_json::Value = serde_json::from_str(&text).expect("it is JSON");
+    let mut keys: Vec<&str> = value
+        .as_object()
+        .expect("an object")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    keys.sort_unstable();
+    assert_eq!(keys, ["instances", "last_open"]);
+    let reread = SettingsFile::new(
+        folder.path().to_path_buf(),
+        Box::new(StdDisk),
+        Arc::new(RecordingLog::default()),
+    );
+    assert_eq!(
+        reread.read(),
+        SettingRead::Loaded(Setting {
+            instances: vec![listed],
+            last_open: Some(LastOpen {
+                instance: PathBuf::from("/work/kensai"),
+                project: "tracker18".into(),
+            }),
+        })
+    );
 }

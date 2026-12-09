@@ -7,6 +7,10 @@ use serde::{Deserialize, Serialize};
 
 use super::command::Revision;
 
+mod project;
+
+pub use project::{Line, OpenNow, Part, PartKey, ProjectField};
+
 /// One revision of everything the page shows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -82,6 +86,10 @@ pub struct Row {
     pub no_core: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub copy_path_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub field: Option<ProjectField>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_now: Option<OpenNow>,
     pub removal: Removal,
 }
 
@@ -124,6 +132,36 @@ pub enum Body {
     ProjectList {
         instances: Vec<Row>,
     },
+    /// An open project, read live. `list` is the project list the layer shows over it.
+    ProjectView {
+        instance: InstanceRef,
+        project: String,
+        state: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        old: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        lost: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reading_again: Option<String>,
+        parts: Vec<Part>,
+        list: Vec<Row>,
+    },
+}
+
+impl Body {
+    /// Whether this body shows `path` on a line of the project view, and so may be copied.
+    pub fn shows_path(&self, path: &str) -> bool {
+        let Self::ProjectView { parts, .. } = self else {
+            return false;
+        };
+        parts.iter().any(|part| lines_show(&part.lines, path))
+    }
+}
+
+fn lines_show(lines: &[Line], path: &str) -> bool {
+    lines
+        .iter()
+        .any(|line| line.path.as_deref() == Some(path) || lines_show(&line.lines, path))
 }
 
 #[cfg(test)]

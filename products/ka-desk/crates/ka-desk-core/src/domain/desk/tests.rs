@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::mpsc;
+use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
 use super::{Desk, DeskPorts};
@@ -9,27 +9,29 @@ use crate::domain::{
     SaveMode, Setting, ViewAsk, words,
 };
 use crate::ports::{
-    CoreCheck, CoreLine, LoginFailure, LoginPath, MockClipboard, MockFolderChooser,
-    MockInstanceCores, MockKensaiAppHelp, MockLog, MockLoginEnvironment, MockSettingsStore,
-    MockToolFinder, MockWindowTitle, NativeFailure, SaveFailure, SearchPath, SettingRead,
-    Unreadable,
+    CoreCheck, CoreLine, Log, LoginFailure, LoginPath, MockClipboard, MockClock, MockFolderChooser,
+    MockInstanceCores, MockJourneyServer, MockKensaiAppHelp, MockLog, MockLoginEnvironment,
+    MockSettingsStore, MockToolFinder, MockWindowTitle, NativeFailure, SaveFailure, SearchPath,
+    SettingRead, Unreadable,
 };
 
-/// The nine ports as mocks, each with no expectation until a test gives it one.
-struct Mocks {
-    settings: MockSettingsStore,
-    cores: MockInstanceCores,
-    login: MockLoginEnvironment,
-    finder: MockToolFinder,
-    chooser: MockFolderChooser,
-    clipboard: MockClipboard,
-    help: MockKensaiAppHelp,
-    title: MockWindowTitle,
-    log: MockLog,
+/// The eleven ports as mocks, each with no expectation until a test gives it one.
+pub(super) struct Mocks {
+    pub(super) settings: MockSettingsStore,
+    pub(super) cores: MockInstanceCores,
+    pub(super) login: MockLoginEnvironment,
+    pub(super) finder: MockToolFinder,
+    pub(super) chooser: MockFolderChooser,
+    pub(super) clipboard: MockClipboard,
+    pub(super) help: MockKensaiAppHelp,
+    pub(super) title: MockWindowTitle,
+    pub(super) journey: MockJourneyServer,
+    pub(super) clock: MockClock,
+    pub(super) log: MockLog,
 }
 
 impl Mocks {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         Self {
             settings: MockSettingsStore::new(),
             cores: MockInstanceCores::new(),
@@ -39,18 +41,20 @@ impl Mocks {
             clipboard: MockClipboard::new(),
             help: MockKensaiAppHelp::new(),
             title: MockWindowTitle::new(),
+            journey: MockJourneyServer::new(),
+            clock: MockClock::new(),
             log: MockLog::new(),
         }
     }
 
     /// The store reads this, and a title is set any number of times.
-    fn reading(mut self, read: SettingRead) -> Self {
+    pub(super) fn reading(mut self, read: SettingRead) -> Self {
         self.settings.expect_read().return_once(move || read);
         self.title.expect_set_title().returning(|_| ());
         self
     }
 
-    fn ports(self) -> DeskPorts {
+    pub(super) fn ports(self) -> DeskPorts {
         DeskPorts {
             settings: Box::new(self.settings),
             cores: Box::new(self.cores),
@@ -60,21 +64,23 @@ impl Mocks {
             clipboard: Box::new(self.clipboard),
             help: Box::new(self.help),
             title: Box::new(self.title),
-            log: Box::new(self.log),
+            journey: Box::new(self.journey),
+            clock: Box::new(self.clock),
+            log: Arc::new(self.log),
         }
     }
 
-    fn open(self) -> Desk {
+    pub(super) fn open(self) -> Desk {
         Desk::open(self.ports(), SearchPath::default())
     }
 
-    fn open_on(self, folders: &[&str]) -> Desk {
+    pub(super) fn open_on(self, folders: &[&str]) -> Desk {
         let path = SearchPath::new(folders.iter().map(PathBuf::from).collect());
         Desk::open(self.ports(), path)
     }
 
     /// The login shell gives this `PATH`, once.
-    fn login_taking(&mut self, folders: &[&str]) {
+    pub(super) fn login_taking(&mut self, folders: &[&str]) {
         let path = SearchPath::new(folders.iter().map(PathBuf::from).collect());
         self.login
             .expect_login_path()
@@ -84,7 +90,7 @@ impl Mocks {
 
     /// The finder finds every program, except that `missing` is not found on its first
     /// `times_missing` looks.
-    fn finder_missing(&mut self, missing: &'static str, times_missing: usize) {
+    pub(super) fn finder_missing(&mut self, missing: &'static str, times_missing: usize) {
         let looks = AtomicUsize::new(0);
         self.finder
             .expect_executables_named()
@@ -98,14 +104,14 @@ impl Mocks {
     }
 
     /// Each instance in `present` is there, the others are not.
-    fn instances_present(&mut self, present: &'static [&'static str]) {
+    pub(super) fn instances_present(&mut self, present: &'static [&'static str]) {
         self.cores
             .expect_instance_present()
             .returning(move |folder| present.iter().any(|name| folder == Path::new(name)));
     }
 
     /// The chooser is opened once, with this title, and answers `answer`; `None` is a cancel.
-    fn choosing(&mut self, title: &str, answer: Option<&str>) {
+    pub(super) fn choosing(&mut self, title: &str, answer: Option<&str>) {
         let title = title.to_string();
         let answer = answer.map(PathBuf::from);
         self.chooser
@@ -116,7 +122,7 @@ impl Mocks {
     }
 
     /// Every instance is there, and its `CORE=` line names a core that serves.
-    fn cores_serving(&mut self, core: &'static str) {
+    pub(super) fn cores_serving(&mut self, core: &'static str) {
         self.cores.expect_instance_present().return_const(true);
         self.cores
             .expect_core_line()
@@ -126,8 +132,32 @@ impl Mocks {
             .return_const(CoreCheck::Usable);
     }
 
+    /// Every folder is its own canonical one.
+    pub(super) fn canonical_is_the_folder_itself(&mut self) {
+        self.cores
+            .expect_canonical_folder()
+            .returning(|folder| folder.to_path_buf());
+    }
+
+    /// `given` resolves to `real`, and any other folder is its own canonical one.
+    pub(super) fn canonical_resolving(
+        &mut self,
+        given: &'static [&'static str],
+        real: &'static str,
+    ) {
+        self.cores
+            .expect_canonical_folder()
+            .returning(move |folder| {
+                if given.iter().any(|name| folder == Path::new(name)) {
+                    PathBuf::from(real)
+                } else {
+                    folder.to_path_buf()
+                }
+            });
+    }
+
     /// The store is asked to save this list, once, and does.
-    fn saving(&mut self, instances: Vec<InstanceEntry>) {
+    pub(super) fn saving(&mut self, instances: Vec<InstanceEntry>) {
         self.settings
             .expect_save()
             .withf(move |setting| setting.instances == instances)
@@ -136,7 +166,7 @@ impl Mocks {
     }
 
     /// The log is told this failure once.
-    fn logs(&mut self, expected: Failure) {
+    pub(super) fn logs(&mut self, expected: Failure) {
         self.log
             .expect_failure()
             .withf(move |failure| *failure == expected)
@@ -146,7 +176,7 @@ impl Mocks {
 }
 
 /// A desk whose first look has ended with every listed instance there and no core found.
-fn settled(mocks: Mocks, read: SettingRead) -> Desk {
+pub(super) fn settled(mocks: Mocks, read: SettingRead) -> Desk {
     let desk = mocks.reading(read).open();
     desk.update(|session| {
         session.first_look_ended = true;
@@ -157,14 +187,14 @@ fn settled(mocks: Mocks, read: SettingRead) -> Desk {
     desk
 }
 
-fn loaded(folders: &[&str]) -> SettingRead {
+pub(super) fn loaded(folders: &[&str]) -> SettingRead {
     SettingRead::Loaded(Setting {
         instances: folders.iter().map(|folder| entry(folder, None)).collect(),
         last_open: None,
     })
 }
 
-fn entry(folder: &str, core: Option<&str>) -> InstanceEntry {
+pub(super) fn entry(folder: &str, core: Option<&str>) -> InstanceEntry {
     InstanceEntry {
         folder: PathBuf::from(folder),
         chosen_core: core.map(PathBuf::from),
@@ -392,6 +422,28 @@ fn the_first_look_ends_with_the_body_that_cp_2_gives() {
 }
 
 #[test]
+fn a_desk_built_with_a_shared_log_writes_a_failure_through_it() {
+    let mut mocks = Mocks::new().reading(SettingRead::Absent);
+    mocks.login_taking(&["/bin"]);
+    mocks.finder_missing("uv", usize::MAX);
+    let mut log = MockLog::new();
+    log.expect_failure()
+        .withf(|failure| failure.what() == "tool_missing")
+        .times(1)
+        .return_const(());
+    let shared: Arc<dyn Log> = Arc::new(log);
+    let mut ports = mocks.ports();
+    ports.log = Arc::clone(&shared);
+
+    let desk = Desk::open(ports, SearchPath::default());
+    desk.first_look();
+    drop(desk);
+
+    // The test now holds the one log the desk wrote through; dropping it checks the expectation.
+    assert_eq!(Arc::strong_count(&shared), 1);
+}
+
+#[test]
 fn a_missing_tool_is_logged_once_and_named() {
     let mut mocks = Mocks::new().reading(SettingRead::Absent);
     mocks.login_taking(&["/bin"]);
@@ -608,7 +660,7 @@ fn core_title(instance: &str) -> String {
     words::with_instance(words::CHOOSER_CORE_TITLE, instance)
 }
 
-fn save_failure() -> SaveFailure {
+pub(super) fn save_failure() -> SaveFailure {
     SaveFailure {
         path: PathBuf::from("/support/settings.json"),
         failure: std::io::ErrorKind::StorageFull,
@@ -655,6 +707,12 @@ fn the_save_comes_before_every_core_lookup() {
         .times(1)
         .in_sequence(&mut sequence)
         .return_const(CoreCheck::Usable);
+    mocks
+        .cores
+        .expect_canonical_folder()
+        .times(1)
+        .in_sequence(&mut sequence)
+        .returning(|folder| folder.to_path_buf());
     let desk = settled(mocks, SettingRead::Absent);
     assert_eq!(desk.add_instance(), Outcome::Done);
 }
@@ -665,6 +723,7 @@ fn a_found_core_is_never_in_a_saved_setting() {
     mocks.choosing(INSTANCE_TITLE, Some("/new"));
     mocks.saving(vec![entry("/new", None)]);
     mocks.cores_serving("/core");
+    mocks.canonical_is_the_folder_itself();
     let desk = settled(mocks, SettingRead::Absent);
     assert_eq!(desk.add_instance(), Outcome::Done);
     let state = desk.lock();
@@ -685,6 +744,7 @@ fn adding_an_instance_closes_the_notice() {
     mocks.choosing(INSTANCE_TITLE, Some("/new"));
     mocks.saving(vec![entry("/new", None)]);
     mocks.cores_serving("/core");
+    mocks.canonical_is_the_folder_itself();
     let read = SettingRead::SetAside {
         set_aside_to: PathBuf::from("/support/settings.unreadable-1.json"),
         why: Unreadable::NotParseable,
@@ -777,6 +837,7 @@ fn a_usable_chosen_core_is_saved_in_place_of_the_kept_one() {
         .cores
         .expect_check_core()
         .return_const(CoreCheck::Usable);
+    mocks.canonical_is_the_folder_itself();
     mocks.saving(vec![entry("/a", Some("/new-core"))]);
     let read = SettingRead::Loaded(Setting {
         instances: vec![entry("/a", Some("/old-core"))],
@@ -839,6 +900,7 @@ fn a_failed_save_shows_the_line_logs_once_and_keeps_the_change_for_the_session()
     let mut mocks = Mocks::new();
     mocks.choosing(INSTANCE_TITLE, Some("/b"));
     mocks.cores_serving("/core");
+    mocks.canonical_is_the_folder_itself();
     mocks
         .settings
         .expect_save()
@@ -882,6 +944,7 @@ fn in_refusing_mode_no_save_reaches_the_store_and_the_screen_says_changes_will_n
     mocks.log.expect_failure().times(1).return_const(());
     mocks.choosing(INSTANCE_TITLE, Some("/a"));
     mocks.cores_serving("/core");
+    mocks.canonical_is_the_folder_itself();
     mocks.settings.expect_save().never();
     let read = SettingRead::NotSetAside {
         path: PathBuf::from("/support/settings.json"),
@@ -905,6 +968,7 @@ fn every_save_carries_the_last_open_selection_as_read() {
     let mut mocks = Mocks::new();
     mocks.choosing(INSTANCE_TITLE, Some("/b"));
     mocks.cores_serving("/core");
+    mocks.canonical_is_the_folder_itself();
     mocks
         .settings
         .expect_save()
@@ -1162,4 +1226,174 @@ fn a_failed_help_handoff_logs_one_line() {
     let desk = settled(mocks, SettingRead::Absent);
     let reply = desk.handle(Command::OpenKensaiappHelp {});
     assert_eq!(reply, Reply::Outcome(Outcome::Refused));
+}
+
+#[test]
+fn found_core_holds_what_canonical_folder_returns_after_the_look() {
+    let mut mocks = Mocks::new().reading(loaded(&["/here"]));
+    mocks.login_taking(&["/bin"]);
+    mocks.finder_missing("claude", 0);
+    mocks.cores_serving("/core-link");
+    mocks.canonical_resolving(&["/core-link"], "/real/core");
+    let desk = mocks.open();
+    desk.first_look();
+    let state = desk.lock();
+    assert_eq!(
+        state.session.instances()[0].found_core,
+        Some(PathBuf::from("/real/core"))
+    );
+}
+
+#[test]
+fn found_core_holds_what_canonical_folder_returns_after_choosing_a_core() {
+    let mut mocks = Mocks::new();
+    mocks.choosing(&core_title("a"), Some("/new-core"));
+    mocks
+        .cores
+        .expect_check_core()
+        .return_const(CoreCheck::Usable);
+    mocks.canonical_resolving(&["/new-core"], "/real/core");
+    mocks.saving(vec![entry("/a", Some("/new-core"))]);
+    let desk = settled(mocks, loaded(&["/a"]));
+    assert_eq!(desk.choose_instance_core(Path::new("/a")), Outcome::Done);
+    let state = desk.lock();
+    assert_eq!(
+        state.session.instances()[0].found_core,
+        Some(PathBuf::from("/real/core"))
+    );
+    assert_eq!(
+        state.session.setting().instances,
+        vec![entry("/a", Some("/new-core"))],
+        "the kept core is the folder as chosen"
+    );
+}
+
+#[test]
+fn two_instances_with_cores_that_share_a_canonical_path_hold_the_same_found_core() {
+    let mut mocks = Mocks::new().reading(loaded(&["/a", "/b"]));
+    mocks.login_taking(&["/bin"]);
+    mocks.finder_missing("claude", 0);
+    mocks.cores.expect_instance_present().return_const(true);
+    mocks.cores.expect_core_line().returning(|instance| {
+        let core = if instance == Path::new("/a") {
+            "/link/core"
+        } else {
+            "/other/link/core"
+        };
+        CoreLine::Names(PathBuf::from(core))
+    });
+    mocks
+        .cores
+        .expect_check_core()
+        .return_const(CoreCheck::Usable);
+    mocks.canonical_resolving(&["/link/core", "/other/link/core"], "/real/core");
+    let desk = mocks.open();
+    desk.first_look();
+    let state = desk.lock();
+    let found: Vec<_> = state
+        .session
+        .instances()
+        .iter()
+        .map(|listed| listed.found_core.clone())
+        .collect();
+    assert_eq!(found, vec![Some(PathBuf::from("/real/core")); 2]);
+}
+
+/// A desk with a project open on `/a`, whose journey shows one open station at `/p/specs.md`.
+fn showing_a_station(mocks: Mocks) -> Desk {
+    let desk = settled(mocks, loaded(&["/a"]));
+    desk.update(|session| {
+        session.instances_mut()[0].found_core = Some(PathBuf::from("/core"));
+        let mut project =
+            crate::domain::OpenProject::new(1, PathBuf::from("/a"), "tracker18".into());
+        project.journey.value = Some(crate::domain::Journey {
+            seed: crate::domain::SeedState::NotPicked,
+            trail_entries: 0,
+            open_stations: vec![crate::domain::OpenStation {
+                name: "specs".into(),
+                path: "/p/specs.md".into(),
+                reached_when: None,
+            }],
+        });
+        session.project = Some(project);
+    });
+    desk
+}
+
+#[test]
+fn a_shown_path_is_copied() {
+    let mut mocks = Mocks::new();
+    mocks
+        .clipboard
+        .expect_copy_text()
+        .withf(|text| text == "/p/specs.md")
+        .times(1)
+        .returning(|_| Ok(()));
+    let desk = showing_a_station(mocks);
+    let reply = desk.handle(copying(CopyTarget::ShownPath("/p/specs.md".into())));
+    assert_eq!(reply, Reply::Outcome(Outcome::Done));
+}
+
+#[test]
+fn a_path_the_body_does_not_show_is_refused_and_copies_nothing() {
+    let mut mocks = Mocks::new();
+    mocks.clipboard.expect_copy_text().never();
+    let desk = showing_a_station(mocks);
+    let reply = desk.handle(copying(CopyTarget::ShownPath("/etc/passwd".into())));
+    assert_eq!(reply, Reply::Outcome(Outcome::Refused));
+
+    let list = settled(Mocks::new(), loaded(&["/a"]));
+    let reply = list.handle(copying(CopyTarget::ShownPath("/p/specs.md".into())));
+    assert_eq!(
+        reply,
+        Reply::Outcome(Outcome::Refused),
+        "no project is open"
+    );
+}
+
+#[test]
+fn close_list_clears_a_refusal_so_the_next_view_has_none() {
+    let mut mocks = Mocks::new();
+    mocks.clock.expect_now().returning(|| crate::ports::Moment {
+        since_start: Duration::from_secs(1),
+        clock_time: "14:05".into(),
+    });
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(1)
+        .returning(|_| crate::domain::Answer::Refused {
+            generation: crate::domain::Generation(1),
+            text: "No such project".into(),
+        });
+    mocks.log.expect_failure().return_const(());
+    let desk = settled(mocks, loaded(&["/a"]));
+    desk.update(|session| {
+        session.instances_mut()[0].found_core = Some(PathBuf::from("/core"));
+        session.connections.record(
+            Path::new("/core"),
+            &crate::domain::Offered::Connected {
+                generation: crate::domain::Generation(1),
+                offers: crate::domain::Offers {
+                    journey: true,
+                    change_step: true,
+                    walk_states: true,
+                },
+            },
+        );
+    });
+    desk.open_project(Path::new("/a"), "nope");
+    let shown = |view: crate::domain::View| match view.body {
+        Body::ProjectList { instances } => instances[0].field.clone().and_then(|f| f.refusal),
+        other => panic!("expected the list, found {other:?}"),
+    };
+    assert!(shown(desk.wait_for_view(None)).is_some());
+    let reply = desk.handle(Command::ReadView {
+        after: None,
+        ask: Some(ViewAsk::CloseList),
+    });
+    let Reply::View(view) = reply else {
+        panic!("read_view answers with the view");
+    };
+    assert!(shown(*view).is_none());
 }

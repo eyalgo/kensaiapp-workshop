@@ -1,4 +1,5 @@
 import type { Page, Route } from "@playwright/test";
+import { PROJECT, macWithProject } from "./support/project-mac";
 import { expect, test, type Desk } from "./support/test-build";
 
 const TITLES = {
@@ -144,4 +145,126 @@ test("no_screen_offers_a_move_so_none_is_made", async ({ desk, page }) => {
   // No tool ran, and nothing was asked of a host that is neither the program nor a font host.
   expect(desk.toolsRun()).toEqual([]);
   for (const host of walk.hosts) expect([...LOOPBACK_HOSTS, ...FONT_HOSTS]).toContain(host);
+});
+
+/** The reading tools a project's journey is read through; a move of KensaiApp is none of them. */
+const READING_TOOLS = ["read_journey", "read_change_step", "read_walk_states"];
+
+/**
+ * A Mac with two instances, each with a core of its own that starts a scripted journey server, both
+ * already listed. Opening ka-desk shows the project list with a field under each instance.
+ */
+function macWithTwoCores(desk: Desk) {
+  const alpha = macWithProject(desk, 14, 0, "alpha");
+  const beta = macWithProject(desk, 14, 0, "beta");
+  desk.writeSettings(
+    JSON.stringify({ instances: [{ folder: alpha.instance }, { folder: beta.instance }] }),
+  );
+  return { alpha, beta };
+}
+
+/** Opens the project from the first row's field, once the control is there to use. */
+async function openFromTheList(page: Page): Promise<void> {
+  const row = page.locator(".instance-row").first();
+  await row.locator(".field-input").fill(PROJECT);
+  await expect(row.getByRole("button", { name: /^Open the project/ })).toBeVisible();
+  await row.locator(".field-input").press("Enter");
+  await expect(page).toHaveTitle(`${PROJECT} — Walk running`);
+}
+
+test("a_session_that_opens_a_project_starts_only_the_login_shell_the_tools_check_and_one_scripted_server_per_core", async ({
+  desk,
+  page,
+}) => {
+  const { alpha, beta } = macWithTwoCores(desk);
+  await page.goto(await desk.start());
+  await expect(page).toHaveTitle(TITLES.projectList);
+  await openFromTheList(page);
+  await expect(page.locator(".project-view")).toContainText("Change in flight");
+
+  // The login shell ran once, no tool ran, and each core's server started once and was only asked
+  // to read: no call names a tool that moves KensaiApp, and none names a project that was not opened.
+  expect(desk.shellRuns()).toBe(1);
+  expect(desk.toolsRun()).toEqual([]);
+  expect(alpha.server.starts()).toBe(1);
+  expect(beta.server.starts()).toBe(1);
+  const calls = [...alpha.server.calls(), ...beta.server.calls()];
+  expect(calls.length).toBeGreaterThan(0);
+  for (const call of calls) {
+    expect(READING_TOOLS).toContain(call.tool);
+    expect(call.arguments.project).toBe(PROJECT);
+  }
+  expect(beta.server.calls()).toEqual([]);
+});
+
+test("a_session_that_opens_a_project_makes_no_network_connection_and_writes_only_the_settings_file", async ({
+  desk,
+  page,
+}) => {
+  const { alpha } = macWithTwoCores(desk);
+  const before = desk.snapshot(alpha.instance);
+  const hosts = new Set<string>();
+  page.on("request", (request) => hosts.add(new URL(request.url()).hostname));
+  await blockFontHosts(page, "refused");
+  await page.goto(await desk.start());
+  await openFromTheList(page);
+
+  for (const host of hosts) expect([...LOOPBACK_HOSTS, ...FONT_HOSTS]).toContain(host);
+  // The home holds the settings file and nothing else, and the file holds exactly the list and the
+  // project that was opened last; the instance's own folder is as it was.
+  expect(desk.homeFiles()).toEqual([
+    "Library/Application Support/app.kensaiapp.ka-desk/settings.json",
+  ]);
+  expect(Object.keys(JSON.parse(desk.readSettings()) as object).sort()).toEqual([
+    "instances",
+    "last_open",
+  ]);
+  expect(JSON.parse(desk.readSettings())).toMatchObject({
+    last_open: { instance: alpha.instance, project: PROJECT },
+  });
+  expect(desk.snapshot(alpha.instance)).toEqual(before);
+});
+
+/** The list with its field and the project view, drawn with both font hosts blocked; each control works. */
+async function projectScreensWork(desk: Desk, page: Page, how: Blocking): Promise<void> {
+  macWithTwoCores(desk);
+  await blockFontHosts(page, how);
+  await page.goto(await desk.start());
+  await expect(page).toHaveTitle(TITLES.projectList);
+  await expect(page.locator(".instance-row .field-input").first()).toBeVisible();
+  await openFromTheList(page);
+
+  // The project view's control copies a path it shows, the banner's buttons open the list over it,
+  // and Escape closes the list again.
+  await page.locator(".project-view .copy-control").first().click();
+  await expect(page.locator(".project-view .copy-control").first()).toHaveText("Copied");
+  await page.locator(".header-project-name").click();
+  await expect(page.locator(".list-layer .field-input").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".list-layer")).toHaveCount(0);
+
+  // No face from the hosts ever loaded, so the text fell to the stack's last, local, typeface.
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((face) => face.status === "loaded").length;
+  });
+  expect(fonts).toBe(0);
+  const family = await page
+    .locator(".project-view")
+    .evaluate((view) => getComputedStyle(view).fontFamily);
+  expect(family.split(",").at(-1)?.trim()).toBe("sans-serif");
+}
+
+test("with_both_font_hosts_blocked_the_project_list_with_its_field_and_the_project_view_are_drawn_in_a_system_typeface_and_each_control_works", async ({
+  desk,
+  page,
+}) => {
+  await projectScreensWork(desk, page, "refused");
+});
+
+test("with_both_font_hosts_unanswered_the_project_list_with_its_field_and_the_project_view_hold_the_same", async ({
+  desk,
+  page,
+}) => {
+  await projectScreensWork(desk, page, "unanswered");
 });

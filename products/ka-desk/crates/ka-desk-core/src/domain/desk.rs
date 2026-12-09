@@ -1,10 +1,11 @@
-//! The session service: the session behind one lock, the nine ports, and the revisioned view.
+//! The session service: the session behind one lock, the eleven ports, and the revisioned view.
 //!
 //! Every method may be called from any thread at the same time as any other. A method takes the
 //! lock to read or change the session and drops it before it calls a port, so a slow port never
-//! holds the lock. There is no timeout and no clock: a wait ends when a publish passes it.
+//! holds the lock. A wait has no timeout and ends when a publish passes it; the clock port is used
+//! only by `follow`, to pause between ticks, and to time what a reading was read at.
 
-use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use super::command::Revision;
 use super::failure::Failure;
@@ -13,15 +14,17 @@ use super::session::{NoticeKind, SaveMode, Session, SessionNotice};
 use super::setting::Setting;
 use super::view::View;
 use crate::ports::{
-    Clipboard, FolderChooser, InstanceCores, KensaiAppHelp, Log, LoginEnvironment, SearchPath,
-    SettingRead, SettingsStore, ToolFinder, WindowTitle,
+    Clipboard, Clock, FolderChooser, InstanceCores, JourneyServer, KensaiAppHelp, Log,
+    LoginEnvironment, SearchPath, SettingRead, SettingsStore, ToolFinder, WindowTitle,
 };
 
 mod environment;
+mod following;
 mod instances;
+mod opening;
 mod requests;
 
-/// The nine ports a desk works through.
+/// The eleven ports a desk works through.
 pub struct DeskPorts {
     pub settings: Box<dyn SettingsStore>,
     pub cores: Box<dyn InstanceCores>,
@@ -31,7 +34,10 @@ pub struct DeskPorts {
     pub clipboard: Box<dyn Clipboard>,
     pub help: Box<dyn KensaiAppHelp>,
     pub title: Box<dyn WindowTitle>,
-    pub log: Box<dyn Log>,
+    pub journey: Box<dyn JourneyServer>,
+    pub clock: Box<dyn Clock>,
+    /// Shared: the composition root hands the one log to every adapter that warns.
+    pub log: Arc<dyn Log>,
 }
 
 /// What the lock guards: the session, and the last view published from it.
@@ -89,6 +95,18 @@ impl Desk {
     /// Rebuilds and publishes the view of the session as it stands.
     fn publish(&self) {
         self.update(|_| ());
+    }
+
+    /// Publishes only when the view built from the session differs from the last one, ignoring
+    /// the revision, so a tick that changes nothing wakes no waiting page.
+    fn publish_if_changed(&self) {
+        let unchanged = {
+            let state = self.lock();
+            screen(&state.session, state.revision) == state.view
+        };
+        if !unchanged {
+            self.publish();
+        }
     }
 
     /// Changes the session without publishing; a publish follows once the change is saved.

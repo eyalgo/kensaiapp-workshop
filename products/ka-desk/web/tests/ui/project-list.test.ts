@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { Row, View } from "../../src/bridge";
 import { createProjectList } from "../../src/view/project-list";
 import { buttonLabelled, mount, press } from "./support/dom";
-import { CORE_CHOOSING, REMOVAL, rowOf, viewOf } from "./support/fixtures";
+import { userEvent } from "vitest/browser";
+import { CORE_CHOOSING, REMOVAL, fieldOf, rowOf, viewOf } from "./support/fixtures";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -91,6 +92,30 @@ describe("the rows", () => {
     const { panel } = listOf([rowOf("alpha"), rowOf("beta")]);
 
     expect(panel.firstControl()).toBe(buttonLabelled(rowAt(panel, 0), "Copy path"));
+  });
+
+  it("tab_reaches_name_path_field_control_and_removal_in_that_order", async () => {
+    const { panel } = listOf([rowOf("alpha", { field: fieldOf() })]);
+    const input = panel.element.querySelector("input");
+    if (input === null) throw new Error("no field");
+    input.value = "tracker18";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const row = rowAt(panel, 0);
+    const reached: (string | null)[] = [];
+
+    row.querySelector<HTMLElement>(".instance-name")?.focus();
+    buttonLabelled(row, "Copy path")?.focus();
+    for (let step = 0; step < 4; step += 1) {
+      reached.push(
+        document.activeElement instanceof HTMLElement
+          ? (document.activeElement.getAttribute("aria-label") ??
+              document.activeElement.textContent)
+          : null,
+      );
+      if (step < 3) await userEvent.tab();
+    }
+
+    expect(reached).toEqual(["Copy path", "", "Open the project", REMOVAL.label]);
   });
 
   it("another_body_gets_no_project_list", () => {

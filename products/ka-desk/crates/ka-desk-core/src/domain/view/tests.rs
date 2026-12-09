@@ -1,6 +1,9 @@
 use serde_json::{Value, json};
 
-use super::{Body, Controls, InstanceRef, Notice, Removal, Row, ToolEntry, View};
+use super::{
+    Body, Controls, InstanceRef, Line, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Row,
+    ToolEntry, View,
+};
 
 fn removal() -> Removal {
     Removal {
@@ -33,6 +36,8 @@ fn row(missing: Option<&str>) -> Row {
         projects_line: "Projects can't be shown yet.".into(),
         no_core: None,
         copy_path_name: None,
+        field: None,
+        open_now: None,
         removal: removal(),
     }
 }
@@ -111,7 +116,51 @@ fn every_body() -> Vec<(Body, &'static str)> {
             },
             "project_list",
         ),
+        (project_view(), "project_view"),
     ]
+}
+
+fn line(key: &str, text: &str) -> Line {
+    Line {
+        key: key.into(),
+        text: text.into(),
+        path: None,
+        old: None,
+        lines: vec![],
+    }
+}
+
+fn parts() -> Vec<Part> {
+    [
+        (PartKey::Waits, "Waits"),
+        (PartKey::Running, "Running"),
+        (PartKey::Stands, "Stands"),
+        (PartKey::Next, "Next"),
+        (PartKey::Walked, "Walked"),
+    ]
+    .into_iter()
+    .map(|(key, heading)| Part {
+        key,
+        heading: heading.into(),
+        lines: vec![line("a", "A line")],
+    })
+    .collect()
+}
+
+fn project_view() -> Body {
+    Body::ProjectView {
+        instance: InstanceRef {
+            id: "/work/inst".into(),
+            name: "inst".into(),
+        },
+        project: "demo".into(),
+        state: "Read just now".into(),
+        old: None,
+        lost: None,
+        reading_again: None,
+        parts: parts(),
+        list: vec![row(None)],
+    }
 }
 
 #[test]
@@ -163,7 +212,7 @@ fn a_view_serializes_to_the_contract_field_names() {
 #[test]
 fn each_body_carries_its_screen_tag() {
     let bodies = every_body();
-    assert_eq!(bodies.len(), 6);
+    assert_eq!(bodies.len(), 7);
     for (body, tag) in bodies {
         let value = json_of(&view_with(body));
         assert_eq!(value["body"]["screen"], tag);
@@ -185,11 +234,144 @@ fn optional_fields_are_absent_not_null_when_unset() {
 }
 
 #[test]
-fn a_view_round_trips() {
+fn every_view_round_trips_through_json() {
     for (body, _) in every_body() {
         let view = view_with(body);
         let text = serde_json::to_string(&view).expect("a view serializes");
         let back: View = serde_json::from_str(&text).expect("a view parses");
         assert_eq!(back, view);
     }
+}
+
+#[test]
+fn a_project_view_body_serializes_with_its_wire_names() {
+    let value = json_of(&view_with(project_view()));
+    let body = &value["body"];
+    assert_eq!(body["screen"], "project_view");
+    assert_eq!(
+        body["instance"],
+        json!({"id": "/work/inst", "name": "inst"})
+    );
+    assert_eq!(body["project"], "demo");
+    assert_eq!(body["state"], "Read just now");
+    let keys: Vec<&str> = body["parts"]
+        .as_array()
+        .expect("parts is a list")
+        .iter()
+        .map(|part| part["key"].as_str().expect("a key"))
+        .collect();
+    assert_eq!(keys, ["waits", "running", "stands", "next", "walked"]);
+    assert_eq!(body["parts"][0]["heading"], "Waits");
+    assert_eq!(
+        body["parts"][0]["lines"][0],
+        json!({"key": "a", "text": "A line"})
+    );
+    assert_eq!(body["list"][0]["id"], "/work/inst");
+}
+
+#[test]
+fn an_unset_field_of_the_project_view_is_absent() {
+    let value = json_of(&view_with(project_view()));
+    let body = &value["body"];
+    for key in ["old", "lost", "reading_again"] {
+        assert!(body.get(key).is_none(), "{key} must be absent");
+    }
+    let first = &body["parts"][0]["lines"][0];
+    for key in ["path", "old", "lines"] {
+        assert!(first.get(key).is_none(), "{key} must be absent");
+    }
+}
+
+#[test]
+fn a_project_view_with_every_field_set_carries_each_one() {
+    let mut body = project_view();
+    if let Body::ProjectView {
+        old,
+        lost,
+        reading_again,
+        parts,
+        ..
+    } = &mut body
+    {
+        *old = Some("Old since 10:02".into());
+        *lost = Some("Lost".into());
+        *reading_again = Some("Reading again".into());
+        parts[0].lines[0] = Line {
+            key: "a".into(),
+            text: "A line".into(),
+            path: Some("/work/inst/x".into()),
+            old: Some("Old".into()),
+            lines: vec![line("b", "Nested")],
+        };
+    }
+    let value = json_of(&view_with(body));
+    let body = &value["body"];
+    assert_eq!(body["old"], "Old since 10:02");
+    assert_eq!(body["lost"], "Lost");
+    assert_eq!(body["reading_again"], "Reading again");
+    let first = &body["parts"][0]["lines"][0];
+    assert_eq!(first["path"], "/work/inst/x");
+    assert_eq!(first["old"], "Old");
+    assert_eq!(first["lines"][0], json!({"key": "b", "text": "Nested"}));
+}
+
+#[test]
+fn a_row_with_a_field_and_an_open_now_line_serializes_them_and_a_row_without_them_does_not() {
+    let plain = serde_json::to_value(row(None)).expect("a row serializes");
+    assert!(plain.get("field").is_none());
+    assert!(plain.get("open_now").is_none());
+
+    let mut full = row(None);
+    full.field = Some(ProjectField {
+        label: "Project name".into(),
+        label_name: Some("Project name for inst".into()),
+        open: "Open".into(),
+        open_name: Some("Open for inst".into()),
+        offered: true,
+        withdrawn: Some("Not offered".into()),
+        reading: Some("Reading".into()),
+        refusal: Some("No such project".into()),
+        unusable: Some("Could not use".into()),
+    });
+    full.open_now = Some(OpenNow {
+        project: "demo".into(),
+        text: "Open now".into(),
+    });
+    let value = serde_json::to_value(&full).expect("a row serializes");
+    assert_eq!(
+        value["field"],
+        json!({
+            "label": "Project name",
+            "label_name": "Project name for inst",
+            "open": "Open",
+            "open_name": "Open for inst",
+            "offered": true,
+            "withdrawn": "Not offered",
+            "reading": "Reading",
+            "refusal": "No such project",
+            "unusable": "Could not use"
+        })
+    );
+    assert_eq!(
+        value["open_now"],
+        json!({"project": "demo", "text": "Open now"})
+    );
+
+    let mut bare = row(None);
+    bare.field = Some(ProjectField {
+        label: "Project name".into(),
+        label_name: None,
+        open: "Open".into(),
+        open_name: None,
+        offered: false,
+        withdrawn: None,
+        reading: None,
+        refusal: None,
+        unusable: None,
+    });
+    let value = serde_json::to_value(&bare).expect("a row serializes");
+    assert_eq!(
+        value["field"],
+        json!({"label": "Project name", "open": "Open", "offered": false})
+    );
 }

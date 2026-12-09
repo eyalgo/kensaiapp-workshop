@@ -3,7 +3,7 @@
 
 use std::io::{self, Write};
 
-use ka_desk_core::{Failure, Log};
+use ka_desk_core::{Failure, Log, Warning};
 use oslog::OsLog;
 
 /// The subsystem the system log files ka-desk's lines under.
@@ -13,7 +13,13 @@ const CATEGORY: &str = "failure";
 
 /// Where a line of the log goes.
 pub trait LogSink: Send + Sync {
+    /// A failure's line.
     fn write_line(&self, line: &str);
+
+    /// A `warn` line. A sink with no level of its own writes it as it writes any line.
+    fn write_warning_line(&self, line: &str) {
+        self.write_line(line);
+    }
 }
 
 /// The macOS unified log. Its lines are marked public, because the log hides a dynamic string as
@@ -34,6 +40,12 @@ impl LogSink for SystemLogSink {
     fn write_line(&self, line: &str) {
         self.log.error(line);
     }
+
+    /// The system log has no `warn` level, so a warning takes its default level and a failure
+    /// keeps `error`.
+    fn write_warning_line(&self, line: &str) {
+        self.log.default(line);
+    }
 }
 
 /// The process's standard error.
@@ -42,12 +54,12 @@ pub struct StandardErrorSink;
 
 impl LogSink for StandardErrorSink {
     fn write_line(&self, line: &str) {
-        // A log that cannot be written has nowhere left to report it.
+        // A sink that cannot write its own line has nowhere to report it (CP-94's one exception).
         writeln!(io::stderr().lock(), "{line}").ok();
     }
 }
 
-/// The core's [`Log`], writing one line per failure to both sinks.
+/// The core's [`Log`], writing one line per failure or warning to both sinks.
 pub struct Logger {
     system: Box<dyn LogSink>,
     standard_error: Box<dyn LogSink>,
@@ -68,6 +80,29 @@ impl Log for Logger {
         self.system.write_line(&line);
         self.standard_error.write_line(&line);
     }
+
+    fn warning(&self, warning: &Warning) {
+        let line = warning_line_of(warning);
+        self.system.write_warning_line(&line);
+        self.standard_error.write_warning_line(&line);
+    }
+}
+
+/// The word that starts a warning's line.
+const WARN: &str = "warn";
+
+/// `warn`, the adapter, what failed and `because=` why continuing is correct, then the context
+/// as `key=value`.
+fn warning_line_of(warning: &Warning) -> String {
+    let mut line = format!("{WARN} {} {} because=", warning.adapter, warning.failed);
+    push_value(&mut line, warning.continuing_because);
+    for (key, value) in &warning.context {
+        line.push(' ');
+        line.push_str(key);
+        line.push('=');
+        push_value(&mut line, value);
+    }
+    line
 }
 
 /// `what` followed by `key=value` for each field, in the order the failure gives them.
