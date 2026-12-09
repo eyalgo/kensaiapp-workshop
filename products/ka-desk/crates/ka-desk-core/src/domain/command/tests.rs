@@ -11,34 +11,53 @@ fn each_command_json_parses_to_its_variant() {
     let cases = [
         (
             r#"{"command":"read_view","after":4,"ask":"check_tools_again"}"#,
-            Command::ReadView { after: Some(4), ask: Some(ViewAsk::CheckToolsAgain) },
+            Command::ReadView {
+                after: Some(4),
+                ask: Some(ViewAsk::CheckToolsAgain),
+            },
         ),
         (
             r#"{"command":"read_view","after":null,"ask":"close_notice"}"#,
-            Command::ReadView { after: None, ask: Some(ViewAsk::CloseNotice) },
+            Command::ReadView {
+                after: None,
+                ask: Some(ViewAsk::CloseNotice),
+            },
         ),
         (r#"{"command":"add_instance"}"#, Command::AddInstance {}),
         (
             r#"{"command":"choose_instance_core","instance":"/work/inst"}"#,
-            Command::ChooseInstanceCore { instance: PathBuf::from("/work/inst") },
+            Command::ChooseInstanceCore {
+                instance: PathBuf::from("/work/inst"),
+            },
         ),
         (
             r#"{"command":"remove_instance","instance":"/work/inst"}"#,
-            Command::RemoveInstance { instance: PathBuf::from("/work/inst") },
+            Command::RemoveInstance {
+                instance: PathBuf::from("/work/inst"),
+            },
         ),
         (
             r#"{"command":"copy_path","target":"notice_path"}"#,
-            Command::CopyPath { target: CopyTarget::NoticePath },
+            Command::CopyPath {
+                target: CopyTarget::NoticePath,
+            },
         ),
         (
             r#"{"command":"copy_path","target":"kensaiapp_address"}"#,
-            Command::CopyPath { target: CopyTarget::KensaiappAddress },
+            Command::CopyPath {
+                target: CopyTarget::KensaiappAddress,
+            },
         ),
         (
             r#"{"command":"copy_path","target":{"instance_path":"/work/inst"}}"#,
-            Command::CopyPath { target: CopyTarget::InstancePath(PathBuf::from("/work/inst")) },
+            Command::CopyPath {
+                target: CopyTarget::InstancePath(PathBuf::from("/work/inst")),
+            },
         ),
-        (r#"{"command":"open_kensaiapp_help"}"#, Command::OpenKensaiappHelp {}),
+        (
+            r#"{"command":"open_kensaiapp_help"}"#,
+            Command::OpenKensaiappHelp {},
+        ),
     ];
     for (json, expected) in cases {
         assert_eq!(parse(json).expect(json), expected, "{json}");
@@ -75,6 +94,9 @@ fn an_outcome_serializes_to_its_snake_case_word() {
         (Outcome::Busy, r#""busy""#),
     ];
     for (outcome, json) in words {
-        assert_eq!(serde_json::to_string(&outcome).expect("an outcome serializes"), json);
+        assert_eq!(
+            serde_json::to_string(&outcome).expect("an outcome serializes"),
+            json
+        );
     }
 }
