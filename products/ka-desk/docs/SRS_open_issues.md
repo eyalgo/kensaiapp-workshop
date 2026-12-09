@@ -52,7 +52,17 @@ None.
   is on the screen works offline, with whatever the delivered slices offer, and so a move is part of
   it only once a slice offers one. The NFDR's QC-35 then follows it (`architecture_open_issues.md`
   § 3.1).
-- **Answer:** <the owner fills this in>
+- **Answer:** Change AC-25. Keep the move check wherever the screen offers a move, and name no slice.
+  New wording: "**No network.** With the network off, every part of the screen works in fallback
+  typefaces, and each move the screen offers can be made. Verified by a test." Its covers line stays
+  NFR-6 and NFR-17. Why: NFR-17 and the PRD's *No network* state (owner-confirmed) ask only that every
+  part stay usable, so the move was the SRS's own example of "works", not a requirement. On a build
+  that offers no move, the move clause asks for nothing, and SDD S-1's bar "offline, fallback typefaces
+  draw every part" passes. On the released app, where moves are offered, every offered move is still
+  made offline. The wording names no slice because the order of delivery is the SDD's to state, not
+  the SRS's. Add a review note saying the change follows this item. The NFDR's QC-35 follows through
+  `architecture_open_issues.md` § 3.1, which asks for the same thing. The reasoning is
+  `trail/srs/self_answer-8.md`. (stand-in answer, not the owner's)
 
 **How it closes.** `product-srs` folds it on its next run like any other item, and nothing about this
 file's lifecycle changes.
