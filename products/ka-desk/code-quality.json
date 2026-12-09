@@ -1,0 +1,42 @@
+{
+  "language_roots": {
+    "Rust": [
+      "crates/ka-desk-app",
+      "crates/ka-desk-core"
+    ],
+    "TypeScript": [
+      "web"
+    ]
+  },
+  "exclusions": [
+    "artifacts/**",
+    "tools/**",
+    ".quality-tools/**"
+  ],
+  "production_patterns": [
+    "*",
+    "!tests/**",
+    "!Tests/**",
+    "!**/tests/**",
+    "!**/Tests/**",
+    "!test_*.py",
+    "!**/test_*.py",
+    "!*.test.js",
+    "!*.test.ts",
+    "!**/*.test.js",
+    "!**/*.test.ts"
+  ],
+  "test_patterns": [
+    "tests/**",
+    "Tests/**",
+    "**/tests/**",
+    "**/Tests/**",
+    "test_*.py",
+    "**/test_*.py",
+    "*.test.js",
+    "*.test.ts",
+    "**/*.test.js",
+    "**/*.test.ts"
+  ],
+  "tools_manifest": "code-quality-tools.json"
+}
