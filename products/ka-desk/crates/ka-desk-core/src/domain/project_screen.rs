@@ -2,6 +2,9 @@
 //! held readings (CP-80 to CP-92). Only what the readings give is drawn, and a part the readings
 //! cannot fill says so in words and never shows as empty.
 
+mod running;
+
+use self::running::running_part;
 use super::project::{Held, OpenProject};
 use super::readings::{Offers, WalkCase};
 use super::view::{Line, Part, PartKey};
@@ -20,7 +23,7 @@ pub struct ProjectScreen {
 }
 
 /// The project view's contents. `offers` is what the project's core lists now.
-pub fn project_screen(project: &OpenProject, _offers: Offers) -> ProjectScreen {
+pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
     let running = walk_is_running(project);
     let old = project.walk_states.old;
     ProjectScreen {
@@ -33,7 +36,7 @@ pub fn project_screen(project: &OpenProject, _offers: Offers) -> ProjectScreen {
             .then(|| words::READING_AGAIN.to_string()),
         parts: vec![
             waits_part(),
-            running_part(project),
+            running_part(project, offers),
             stands_part(),
             next_part(),
             walked_part(project),
@@ -123,21 +126,6 @@ fn waits_part() -> Part {
             plain("choices", words::WAITS_CHOICES),
             plain("documents", words::WAITS_DOCUMENTS),
         ],
-    }
-}
-
-fn running_part(project: &OpenProject) -> Part {
-    let mut lines = Vec::new();
-    if project.change_step.value.is_none() && project.lost_since.is_some() {
-        lines.push(plain("change", words::CHANGE_UNREACHABLE));
-    }
-    if project.walk_states.value.is_none() && project.lost_since.is_some() {
-        lines.push(plain("walks", words::WALKS_UNREACHABLE));
-    }
-    Part {
-        key: PartKey::Running,
-        heading: words::HEADING_RUNNING.into(),
-        lines,
     }
 }
 

@@ -383,9 +383,14 @@ fn step_walk(kind: WalkKind, steps: Vec<WalkStep>) -> Walk {
 }
 
 #[test]
-fn a_running_change_names_its_key_and_its_step_and_says_the_place_cannot_be_shown_and_names_no_role() {
+fn a_running_change_names_its_key_and_its_step_and_says_the_place_cannot_be_shown_and_names_no_role()
+ {
     let project = answered(
-        change(ChangeStatus::Running, Some("2026-12-09_x"), &[("specs", "run-1")]),
+        change(
+            ChangeStatus::Running,
+            Some("2026-12-09_x"),
+            &[("specs", "run-1")],
+        ),
         vec![],
     );
     let lines = running_lines(&project);
@@ -427,7 +432,11 @@ fn two_steps_named_audit_each_show_their_run() {
     let steps = &running_lines(&project)[0].lines;
     assert_eq!(words_of(&steps[0].lines), ["Run: run-a", words::STEP_PLACE]);
     assert_eq!(words_of(&steps[1].lines), ["Run: run-b", words::STEP_PLACE]);
-    assert_eq!(words_of(&steps[2].lines), [words::STEP_PLACE], "a name alone needs no run");
+    assert_eq!(
+        words_of(&steps[2].lines),
+        [words::STEP_PLACE],
+        "a name alone needs no run"
+    );
 }
 
 #[test]
@@ -499,7 +508,8 @@ fn an_unreadable_change_state_and_a_not_a_change_walk_state_show_the_state_file_
 }
 
 #[test]
-fn a_walk_whose_case_is_unreadable_or_not_a_walk_of_its_kind_says_that_walks_state_cannot_be_shown_with_its_path() {
+fn a_walk_whose_case_is_unreadable_or_not_a_walk_of_its_kind_says_that_walks_state_cannot_be_shown_with_its_path()
+ {
     for case in [WalkCase::Unreadable, WalkCase::NotAWalkOfItsKind] {
         let mut walk = step_walk(WalkKind::BuildIdea, vec![]);
         walk.case = case;

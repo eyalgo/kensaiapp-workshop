@@ -41,6 +41,14 @@ pub const TIME_READ: &str = "{time read}";
 /// The placeholder for the trail's count of stations.
 pub const TRAIL_COUNT: &str = "{trail count}";
 
+/// The placeholders of *Running now*, each filled with the value the server gave.
+pub const CHANGE_KEY: &str = "{change key}";
+pub const STEP_NAME: &str = "{step name}";
+pub const RUN_NAME: &str = "{run name}";
+pub const ROW_NUMBER: &str = "{row number}";
+pub const MOVE: &str = "{move}";
+pub const DOCUMENT: &str = "{document}";
+
 /// Fills a string's placeholders in one pass. A value is never read for a placeholder again, so a
 /// project named `{time read}` shows as typed.
 ///
@@ -167,6 +175,30 @@ pub const WAITS_DOCUMENTS: &str = "Open questions in the product documents can't
 // Running now, when the journey server cannot be reached and a reading was never taken.
 pub const CHANGE_UNREACHABLE: &str = "Whether a change is in flight can't be shown, because ka-desk can't reach KensaiApp's journey server.";
 pub const WALKS_UNREACHABLE: &str = "Which walks are running can't be shown, because ka-desk can't reach KensaiApp's journey server.";
+
+// Running now.
+pub const READING_JOURNEY: &str = "Reading the journey";
+pub const NOTHING_RUNNING: &str = "Nothing is running.";
+pub const CHANGE_IN_FLIGHT: &str = "Change in flight: {change key}";
+pub const CHANGE_IN_FLIGHT_NO_KEY: &str = "A change is in flight, but its name can't be shown.";
+pub const STEP: &str = "Step: {step name}";
+pub const STEP_RUN: &str = "Run: {run name}";
+pub const STEP_PLACE: &str = "Its place in the chain can't be shown yet.";
+pub const WALK_RUNNING: &str = "The walk is running.";
+pub const CHANGE_WALK_RUNNING: &str = "The change is running.";
+pub const OWED_RUNNING: &str = "The owed moves are running.";
+pub const DOCUMENTS_RUNNING: &str = "Writing the product documents is running.";
+pub const OWED_MOVE: &str = "Owed move {row number}: {move}";
+pub const OWED_MOVE_NO_MOVE: &str = "Owed move {row number}";
+pub const DOCUMENT_LINE: &str = "Document: {document}";
+pub const NO_STEP: &str = "No step is under way.";
+pub const CHANGE_STATE_FILE: &str = "The change's state can't be shown from this file:";
+pub const WALK_STATE_FILE: &str = "The walk's state can't be shown from this file:";
+pub const OWED_STATE_FILE: &str = "The owed moves' state can't be shown from this file:";
+pub const DOCUMENTS_STATE_FILE: &str =
+    "The state of writing the product documents can't be shown from this file:";
+pub const CHANGE_CANNOT_BE_SHOWN: &str = "Whether a change is in flight can't be shown yet.";
+pub const WALKS_CANNOT_BE_SHOWN: &str = "Which walks are running can't be shown yet.";
 
 // Seeds not yet picked.
 pub const NEXT_CANNOT_BE_SHOWN: &str = "The seeds not yet picked can't be shown yet.";
