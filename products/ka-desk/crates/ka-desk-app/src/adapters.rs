@@ -3,3 +3,4 @@
 
 pub mod instance_core;
 pub mod settings_file;
+pub mod tool_finder;
