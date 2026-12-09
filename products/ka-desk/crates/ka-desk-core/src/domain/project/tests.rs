@@ -106,7 +106,11 @@ fn a_loss_marks_every_held_part_old_and_leaves_a_never_read_part_unread() {
     assert_eq!(project.lost_since, Some(at(20)));
 
     project.apply_journey(&lost(), arrival(1), &at(30));
-    assert_eq!(project.lost_since, Some(at(20)), "a loss records when it began");
+    assert_eq!(
+        project.lost_since,
+        Some(at(20)),
+        "a loss records when it began"
+    );
 }
 
 #[test]
@@ -132,12 +136,18 @@ fn another_part_clears_its_old_mark_only_on_its_own_valid_answer() {
     project.apply_journey(&lost(), arrival(1), &at(20));
     project.apply_journey(&read(2, journey()), arrival(2), &at(40));
     assert!(!project.journey.old);
-    assert!(project.change_step.old, "the part not yet answered is still old");
+    assert!(
+        project.change_step.old,
+        "the part not yet answered is still old"
+    );
     let until = project.reading_again_until;
 
     project.apply_change_step(&read(2, change_step()), arrival(2), &at(42));
     assert!(!project.change_step.old);
-    assert_eq!(project.reading_again_until, until, "it starts once per loss");
+    assert_eq!(
+        project.reading_again_until, until,
+        "it starts once per loss"
+    );
 }
 
 #[test]

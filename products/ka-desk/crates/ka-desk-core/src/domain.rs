@@ -18,6 +18,7 @@ pub use command::{Command, CopyTarget, Outcome, Reply, Revision, ViewAsk};
 pub use core_order::{CoreDecision, FoundBy, decide_core};
 pub use desk::{Desk, DeskPorts};
 pub use failure::Failure;
+pub use project::{Arrival, Held, OpenProject, READING_AGAIN_FOR};
 pub use readings::{
     Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Offered, Offers, OpenStation,
     Reading, ReadingAt, SeedState, SeedStation, StepRun, UnusableKind, Walk, WalkCase, WalkKind,

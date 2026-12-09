@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
+use super::project::OpenProject;
 use super::setting::{InstanceEntry, LastOpen, Setting};
 use super::tools::Tool;
 
@@ -79,6 +80,8 @@ pub struct Session {
     pub checking_core: Option<PathBuf>,
     /// A folder chooser is open, so a second request is busy.
     pub chooser_open: bool,
+    /// The project that is open, with what its readings last gave (CP-59).
+    pub project: Option<OpenProject>,
 }
 
 impl Session {
@@ -96,6 +99,7 @@ impl Session {
             looking_for: None,
             checking_core: None,
             chooser_open: false,
+            project: None,
         }
     }
 
