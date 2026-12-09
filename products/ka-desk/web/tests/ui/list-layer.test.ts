@@ -16,7 +16,9 @@ const ROW = rowOf("alpha", {
 
 function shown(extra: Parameters<typeof projectViewOf>[0] = {}) {
   const mounted = mountRenderer();
-  mounted.renderer.draw(projectViewOf({ list: [ROW], ...extra }, { title: "tracker18 — Walk running" }));
+  mounted.renderer.draw(
+    projectViewOf({ list: [ROW], ...extra }, { title: "tracker18 — Walk running" }),
+  );
   return mounted;
 }
 
@@ -204,7 +206,9 @@ describe("opening a project from the layer", () => {
     const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
     type(input, "tracker19");
 
-    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+    );
     await settle();
     renderer.draw(
       projectViewOf({ project: "tracker19", list: [ROW] }, { revision: 2, title: "tracker19" }),
@@ -222,7 +226,9 @@ describe("opening a project from the layer", () => {
     press(buttons(root)[0]);
     const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
     type(input, "nope");
-    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+    );
     await settle();
 
     renderer.draw(

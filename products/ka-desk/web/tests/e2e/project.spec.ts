@@ -78,7 +78,9 @@ test("the_golden_path_opens_a_project_shows_a_refusal_loses_the_server_and_recov
 
   // The server goes: the lost line shows, and every reading is marked old.
   server.set({ down: true, exit: true });
-  await expect(page.locator("[role=status] .lost")).toContainText("can't reach KensaiApp's journey server");
+  await expect(page.locator("[role=status] .lost")).toContainText(
+    "can't reach KensaiApp's journey server",
+  );
   await expect(page.locator(".header-old")).toContainText("Old");
   await expect(page).toHaveTitle(`${PROJECT} — Walk running · Old`);
 

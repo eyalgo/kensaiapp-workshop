@@ -16,7 +16,10 @@ type ProjectControls = {
   old: HTMLElement | null;
 };
 
-function createControls(doc: Document, onOpen: (button: HTMLButtonElement) => void): ProjectControls {
+function createControls(
+  doc: Document,
+  onOpen: (button: HTMLButtonElement) => void,
+): ProjectControls {
   const element = makeElement(doc, "div", "header-project");
   const instance = makeElement(doc, "button", "header-instance");
   const project = makeElement(doc, "button", "header-project-name");
@@ -33,10 +36,7 @@ function createControls(doc: Document, onOpen: (button: HTMLButtonElement) => vo
  * followed by the state and its old mark, in the words the view gives. Pressing either button is
  * `onOpen`'s to answer. On any other screen the banner is its heading alone.
  */
-export function createHeader(
-  doc: Document,
-  onOpen: (button: HTMLButtonElement) => void,
-): Header {
+export function createHeader(doc: Document, onOpen: (button: HTMLButtonElement) => void): Header {
   const element = makeElement(doc, "header", "banner");
   const heading = makeElement(doc, "h1", "header");
   element.append(heading);

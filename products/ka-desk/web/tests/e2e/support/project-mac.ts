@@ -67,4 +67,3 @@ export function macWithProject(desk: Desk, trail: number, seeds = 0, name = "alp
   desk.answerChooserWith(instance);
   return { instance, server };
 }
-

@@ -1,5 +1,15 @@
 import { vi } from "vitest";
-import type { Body, Controls, DeskBridge, Part, ProjectField, Removal, Reply, Row, View } from "../../../src/bridge";
+import type {
+  Body,
+  Controls,
+  DeskBridge,
+  Part,
+  ProjectField,
+  Removal,
+  Reply,
+  Row,
+  View,
+} from "../../../src/bridge";
 
 /** The project view's body, on its own. */
 export type ProjectViewBody = Extract<Body, { screen: "project_view" }>;
@@ -134,7 +144,10 @@ export function projectBody(extra: Partial<ProjectViewBody> = {}): ProjectViewBo
 }
 
 /** A view of the project view body. */
-export function projectViewOf(extra: Partial<ProjectViewBody> = {}, view: Partial<View> = {}): View {
+export function projectViewOf(
+  extra: Partial<ProjectViewBody> = {},
+  view: Partial<View> = {},
+): View {
   return viewOf(projectBody(extra), view);
 }
 

@@ -34,7 +34,10 @@ const PROGRAM_VARIABLE = "KA_DESK_TEST_PROGRAM";
 const PRODUCT_FOLDER = resolve(dirname(new URL(import.meta.url).pathname), "../../../..");
 
 /** The scripted journey server, a Node script that stands in for KensaiApp's own. */
-const SCRIPTED_SERVER = join(dirname(new URL(import.meta.url).pathname), "scripted-journey-server.mjs");
+const SCRIPTED_SERVER = join(
+  dirname(new URL(import.meta.url).pathname),
+  "scripted-journey-server.mjs",
+);
 
 /** The program names of the three tools KensaiApp needs. */
 const TOOLS = ["claude", "git", "uv"] as const;
@@ -103,7 +106,11 @@ export type Control = {
 };
 
 /** One call the scripted server received, and when (milliseconds since the epoch). */
-export type Call = { tool: string; arguments: { instance_root: string; project: string }; at: number };
+export type Call = {
+  tool: string;
+  arguments: { instance_root: string; project: string };
+  at: number;
+};
 
 /** The test's hold on one scripted journey server: what it answers, and what it was asked. */
 export class ScriptedServer {

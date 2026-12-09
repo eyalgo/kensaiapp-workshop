@@ -73,7 +73,13 @@ describe("the page draws text and never markup", () => {
     );
 
     expect(root.querySelector("img")).toBeNull();
-    for (const selector of [".field-refusal", ".field-unusable", ".field-reading", ".field-withdrawn", ".open-now"]) {
+    for (const selector of [
+      ".field-refusal",
+      ".field-unusable",
+      ".field-reading",
+      ".field-withdrawn",
+      ".open-now",
+    ]) {
       expect(root.querySelector(selector)?.textContent, selector).toBe(MARKUP);
     }
   });

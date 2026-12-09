@@ -249,7 +249,9 @@ async function projectScreensWork(desk: Desk, page: Page, how: Blocking): Promis
     return [...document.fonts].filter((face) => face.status === "loaded").length;
   });
   expect(fonts).toBe(0);
-  const family = await page.locator(".project-view").evaluate((view) => getComputedStyle(view).fontFamily);
+  const family = await page
+    .locator(".project-view")
+    .evaluate((view) => getComputedStyle(view).fontFamily);
   expect(family.split(",").at(-1)?.trim()).toBe("sans-serif");
 }
 

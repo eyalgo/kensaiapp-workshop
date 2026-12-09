@@ -30,7 +30,9 @@ function type(input: HTMLInputElement, text: string): void {
 }
 
 function enter(input: HTMLInputElement): void {
-  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  input.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+  );
 }
 
 const open = (root: ParentNode) => buttonLabelled(root, "Open the project");
@@ -47,7 +49,10 @@ describe("the field", () => {
   it("a_screen_reader_name_is_given_while_several_instances_are_listed", () => {
     const { panel } = listWith([
       rowOf("alpha", {
-        field: fieldOf({ label_name: "Project name for alpha", open_name: "Open the project in alpha" }),
+        field: fieldOf({
+          label_name: "Project name for alpha",
+          open_name: "Open the project in alpha",
+        }),
       }),
     ]);
 
@@ -127,7 +132,11 @@ describe("the lines", () => {
     const { panel, update } = listWith([rowOf("alpha", { field: fieldOf() })]);
     type(inputOf(panel.element), "tracker18");
 
-    update([rowOf("alpha", { field: fieldOf({ offered: false, withdrawn: "The server is not reachable" }) })]);
+    update([
+      rowOf("alpha", {
+        field: fieldOf({ offered: false, withdrawn: "The server is not reachable" }),
+      }),
+    ]);
 
     expect(panel.element.querySelector(".field-withdrawn")?.textContent).toBe(
       "The server is not reachable",
@@ -136,7 +145,9 @@ describe("the lines", () => {
   });
 
   it("the_being_read_line_shows_inside_the_live_region", () => {
-    const { panel } = listWith([rowOf("alpha", { field: fieldOf({ reading: "Reading tracker18" }) })]);
+    const { panel } = listWith([
+      rowOf("alpha", { field: fieldOf({ reading: "Reading tracker18" }) }),
+    ]);
 
     expect(panel.element.querySelector("[role=status] .field-reading")?.textContent).toBe(
       "Reading tracker18",
@@ -166,7 +177,7 @@ describe("the lines", () => {
   it("an_unusable_line_takes_focus_to_the_field_the_same_way", () => {
     const { panel, update } = listWith([rowOf("alpha", { field: fieldOf() })]);
     const input = inputOf(panel.element);
-    (document.body.appendChild(document.createElement("button"))).focus();
+    document.body.appendChild(document.createElement("button")).focus();
 
     update([rowOf("alpha", { field: fieldOf({ unusable: "The answer could not be used" }) })]);
 
@@ -177,7 +188,9 @@ describe("the lines", () => {
   });
 
   it("the_same_refusal_in_a_newer_view_does_not_take_focus_again", () => {
-    const { update } = listWith([rowOf("alpha", { field: fieldOf({ refusal: "No such project" }) })]);
+    const { update } = listWith([
+      rowOf("alpha", { field: fieldOf({ refusal: "No such project" }) }),
+    ]);
     const elsewhere = document.body.appendChild(document.createElement("button"));
     elsewhere.focus();
 
@@ -188,7 +201,10 @@ describe("the lines", () => {
 
   it("the_open_now_line_shows_above_the_field", () => {
     const { panel } = listWith([
-      rowOf("alpha", { field: fieldOf(), open_now: { project: "tracker18", text: "Open now: tracker18" } }),
+      rowOf("alpha", {
+        field: fieldOf(),
+        open_now: { project: "tracker18", text: "Open now: tracker18" },
+      }),
     ]);
 
     const line = panel.element.querySelector(".open-now");
@@ -228,7 +244,9 @@ describe("a newer view", () => {
   it("focus_goes_to_the_first_field_when_the_list_becomes_the_body", () => {
     const { root, renderer } = mountRenderer();
 
-    renderer.draw(listView([rowOf("alpha", { field: fieldOf() }), rowOf("beta", { field: fieldOf() })]));
+    renderer.draw(
+      listView([rowOf("alpha", { field: fieldOf() }), rowOf("beta", { field: fieldOf() })]),
+    );
 
     expect(document.activeElement).toBe(root.querySelector("input"));
   });

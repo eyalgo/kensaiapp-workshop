@@ -108,7 +108,8 @@ describe("the rows", () => {
     for (let step = 0; step < 4; step += 1) {
       reached.push(
         document.activeElement instanceof HTMLElement
-          ? (document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent)
+          ? (document.activeElement.getAttribute("aria-label") ??
+              document.activeElement.textContent)
           : null,
       );
       if (step < 3) await userEvent.tab();

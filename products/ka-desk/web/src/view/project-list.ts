@@ -46,7 +46,8 @@ function createRow(surface: Surface, view: View, row: Row): RowControl {
     if (next.field === undefined) field.element.remove();
     else {
       field.update(next);
-      if (field.element.parentElement === null) element.insertBefore(field.element, projects.nextSibling);
+      if (field.element.parentElement === null)
+        element.insertBefore(field.element, projects.nextSibling);
     }
     drawStatusLines(head, null, [["missing", next.missing]]);
     drawStatusLines(element, removal.element, [["no-core", next.no_core]]);

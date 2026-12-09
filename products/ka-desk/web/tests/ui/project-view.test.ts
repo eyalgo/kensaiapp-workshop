@@ -58,7 +58,13 @@ describe("the parts", () => {
 
   it("an_old_mark_shows_in_words", () => {
     const { panel } = opened({
-      parts: [{ key: "stands", heading: "Where it stands", lines: [line("s", "A station", { old: "Old: read 12 s ago" })] }],
+      parts: [
+        {
+          key: "stands",
+          heading: "Where it stands",
+          lines: [line("s", "A station", { old: "Old: read 12 s ago" })],
+        },
+      ],
     });
 
     expect(panel.element.querySelector(".line .line-old")?.textContent).toBe("Old: read 12 s ago");
@@ -107,7 +113,15 @@ describe("a newer view", () => {
 
     panel.update(
       projectViewOf(
-        { parts: [{ key: "stands", heading: "Where it stands", lines: [first, { ...second, text: "Second, newer" }] }] },
+        {
+          parts: [
+            {
+              key: "stands",
+              heading: "Where it stands",
+              lines: [first, { ...second, text: "Second, newer" }],
+            },
+          ],
+        },
         { revision: 2 },
       ),
     );
@@ -115,7 +129,15 @@ describe("a newer view", () => {
 
     panel.update(
       projectViewOf(
-        { parts: [{ key: "stands", heading: "Where it stands", lines: [{ ...second, text: "Second, newer" }] }] },
+        {
+          parts: [
+            {
+              key: "stands",
+              heading: "Where it stands",
+              lines: [{ ...second, text: "Second, newer" }],
+            },
+          ],
+        },
         { revision: 3 },
       ),
     );
@@ -146,7 +168,9 @@ describe("a newer view", () => {
 
     panel.update(
       projectViewOf(
-        { parts: [{ key: "waits", heading: "Waiting on you", lines: [line("w1", "Newer words")] }] },
+        {
+          parts: [{ key: "waits", heading: "Waiting on you", lines: [line("w1", "Newer words")] }],
+        },
         { revision: 2 },
       ),
     );

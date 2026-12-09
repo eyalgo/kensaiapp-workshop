@@ -22,7 +22,8 @@ const TOOLS = ["read_journey", "read_change_step", "read_walk_states"];
 
 const control = () => JSON.parse(readFileSync(join(folder, "control.json"), "utf8"));
 const note = (file, record) => appendFileSync(join(folder, file), `${JSON.stringify(record)}\n`);
-const send = (message) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
+const send = (message) =>
+  process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
 
 note("starts.log", { pid: process.pid, at: Date.now() });
 if (control().down === true) process.exit(1);
