@@ -9,6 +9,10 @@ use std::thread;
 
 use super::launcher::{ProcessLauncher, ServerProcess, StartSpec};
 
+mod mcp;
+
+pub use mcp::{McpHandle, Reply, ScriptedMcp};
+
 /// What a scripted server does after a line it was sent.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {

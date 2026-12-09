@@ -4,7 +4,7 @@
 mod common;
 
 use std::ffi::OsString;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
@@ -108,9 +108,9 @@ fn core() -> PathBuf {
     PathBuf::from("/work/core-a")
 }
 
-fn at(core: &PathBuf) -> ReadingAt {
+fn at(core: &Path) -> ReadingAt {
     ReadingAt {
-        core: core.clone(),
+        core: core.to_path_buf(),
         instance: PathBuf::from("/work/kensai"),
         project: "tracker18".into(),
     }
