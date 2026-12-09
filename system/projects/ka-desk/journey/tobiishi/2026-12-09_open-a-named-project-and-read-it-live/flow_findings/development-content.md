@@ -1,0 +1,12 @@
+# Flow Findings — development-content  (audited 2026-12-09)
+
+Findings for this step's output only, produced by the `development-audit` skill.
+Change-local findings live here; skill-general findings are also raised as kaizen items.
+
+Checked: every string in `change_text.md` against the product's `CONTENT.md` (banned lexicon, rejected terms in every inflection) and the writing bar; each block against the design's `Publishes text:` line (all places have a block, no block names another place); whole-string, identifier and unestablished-claim checks.
+
+- **[blocking · change-local · words the product can keep]** "Run: {run name}" uses "run", a term `CONTENT.md` § Terminology rejects ("task, run: confuse work with its execution"). It sits under "Change in flight: …", which is the confusion the table guards against. Where: `change_text.md` § Running now, "Under a step, when another step has the same name". The Wording decisions section does not mention it, so no reason is recorded for departing from the table. Direction: use a label that does not read as the change's execution, or record why "run" is allowed for the server's run name here.
+- **[non-blocking · change-local · divergence record]** "Old · read at {time read}" and "This screen was last read at {time read}." show a time of day with no date, "as this Mac shows a time of day". `CONTENT.md` § Formats says an absolute time is month, day, year and 24-hour time. The text's own example (`14:05`) is 24-hour, but "as this Mac shows" can give `2:05 PM`. The divergence is recorded in Findings for the Content Manager, but the convention contradicts itself. Where: `change_text.md` § Four conventions, § The mark on a line that keeps an earlier reading. Direction: state one format, so the developer has one rule to place.
+- **[non-blocking · change-local · words the product can keep]** "Its place in the chain can't be shown yet." says "chain", a word `CONTENT.md` does not define and the owner is not told elsewhere. Where: `change_text.md` § Running now, "Under every step". Direction: Content Manager to confirm the word or name the step's place in plain terms.
+
+Clean on the rest: no banned or rejected word in any other string; each string is whole; none names a file or identifier except server-given values shown as placeholders; none claims a cause the spec does not establish. The product has a `CONTENT.md`, so the writing bar was applied as a second check, not the only one. The "Copy path" clash with `CONTENT.md` is recorded with its reason in the Findings for the Content Manager.
