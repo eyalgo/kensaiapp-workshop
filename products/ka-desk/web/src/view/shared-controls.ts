@@ -1,6 +1,7 @@
 import type { Controls, CopyTarget, DeskBridge, Notice, View } from "../bridge";
 import { logger } from "../logger";
 import type { Announcer } from "./announcer";
+import { makeElement } from "./element";
 
 /** What every control here talks to: the core through the bridge, and the live region. */
 export type Surface = { bridge: DeskBridge; announcer: Announcer };
@@ -23,10 +24,7 @@ function make<Tag extends keyof HTMLElementTagNameMap>(
   className: string,
   text?: string,
 ): HTMLElementTagNameMap[Tag] {
-  const element = surface.announcer.element.ownerDocument.createElement(tag);
-  element.className = className;
-  if (text !== undefined) element.textContent = text;
-  return element;
+  return makeElement(surface.announcer.element.ownerDocument, tag, className, text);
 }
 
 /** Runs a call whose answer the page does not read; a rejection is logged once and goes no further. */
