@@ -8,6 +8,9 @@ use crate::domain::project::JourneyChange;
 use crate::domain::view::{Line, PartKey};
 use crate::domain::words;
 
+const WITHDRAWN_KEY: &str = "changed-withdrawn";
+const BACK_KEY: &str = "changed-back";
+
 const SECONDS_PER_MINUTE: u64 = 60;
 const SECONDS_PER_HOUR: u64 = 60 * SECONDS_PER_MINUTE;
 const SECONDS_PER_DAY: u64 = 24 * SECONDS_PER_HOUR;
@@ -20,18 +23,19 @@ pub(super) fn changed_line(project: &OpenProject, part: PartKey) -> Option<Line>
         return None;
     }
     let change = project.journey_change.as_ref()?;
-    let template = match (part, change) {
-        (PartKey::Stands, JourneyChange::Withdrawn(_)) => words::STANDS_WITHDRAWN,
-        (PartKey::Stands, JourneyChange::Back(_)) => words::STANDS_BACK,
-        (PartKey::Walked, JourneyChange::Withdrawn(_)) => words::WALKED_WITHDRAWN,
-        (PartKey::Walked, JourneyChange::Back(_)) => words::WALKED_BACK,
+    // Keyed by its kind, so the page draws a return as a new line and an older age as the same one.
+    let (key, template) = match (part, change) {
+        (PartKey::Stands, JourneyChange::Withdrawn(_)) => (WITHDRAWN_KEY, words::STANDS_WITHDRAWN),
+        (PartKey::Stands, JourneyChange::Back(_)) => (BACK_KEY, words::STANDS_BACK),
+        (PartKey::Walked, JourneyChange::Withdrawn(_)) => (WITHDRAWN_KEY, words::WALKED_WITHDRAWN),
+        (PartKey::Walked, JourneyChange::Back(_)) => (BACK_KEY, words::WALKED_BACK),
         _ => return None,
     };
     let age = age_words(elapsed_since(project, change));
-    Some(plain(
-        "changed",
-        &words::fill(template, &[(words::AGE, &age)]),
-    ))
+    Some(Line {
+        marks_change: true,
+        ..plain(key, &words::fill(template, &[(words::AGE, &age)]))
+    })
 }
 
 /// Time from the change to the latest moment the project was given, never below zero. With

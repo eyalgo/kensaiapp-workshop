@@ -12,7 +12,7 @@ use super::view::{Scene, SceneKind, SceneObject};
 pub(super) fn scene_of(project: &OpenProject, offers: Offers) -> Scene {
     let objects = match journey_status(project, offers) {
         Status::Value(journey) => {
-            let mut objects = objects_of(SceneKind::Stone, stones(project, offers));
+            let mut objects = running_stones(project, offers);
             objects.extend(objects_of(SceneKind::Gate, gates(journey)));
             objects.extend(objects_of(SceneKind::Post, posts(journey)));
             objects
@@ -25,13 +25,21 @@ pub(super) fn scene_of(project: &OpenProject, offers: Offers) -> Scene {
     }
 }
 
-fn stones(project: &OpenProject, offers: Offers) -> Vec<&str> {
-    match change_status(project, offers) {
+/// The stones of the running change, each marked running by the status that draws it.
+fn running_stones(project: &OpenProject, offers: Offers) -> Vec<SceneObject> {
+    let steps = match change_status(project, offers) {
         Status::Value(change) if change.status == ChangeStatus::Running => {
             change.steps.iter().map(|run| run.step.as_str()).collect()
         }
         _ => Vec::new(),
-    }
+    };
+    objects_of(SceneKind::Stone, steps)
+        .into_iter()
+        .map(|stone| SceneObject {
+            running: true,
+            ..stone
+        })
+        .collect()
 }
 
 fn gates(journey: &Journey) -> Vec<&str> {
@@ -68,6 +76,7 @@ fn objects_of(kind: SceneKind, names: Vec<&str>) -> Vec<SceneObject> {
             key: format!("{prefix}-{index}"),
             kind,
             name: name.into(),
+            running: false,
         })
         .collect()
 }
