@@ -200,6 +200,12 @@ Feature: ka-desk draws a scene behind the project view, from the three readings 
     And the scene draws these gates, from near to far
       | name    |
       | Walk it |
+    And the scene draws these stones, from near to far
+      | name   |
+      | plan   |
+      | review |
+    And the project view shows "2026-12-09_first"
+    And no part of the project view still says the journey is being read
     And the scene and everything in it are hidden from assistive technology
     And nothing in the scene can take focus
     And pressing Tab through the whole project view never stops in the scene

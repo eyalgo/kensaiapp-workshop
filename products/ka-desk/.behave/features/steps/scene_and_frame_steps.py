@@ -29,8 +29,8 @@ worked out from every transform the browser computes for it and for each element
 left or right of straight out of the screen by more than about one degree.
 
 The words a step looks for are the parts' headings, which the change keeps as they are, "Copy
-path" and "Copied", and the words the scripted server itself gives. No step names a sentence of the
-change's text.
+path" and "Copied", "Reading the journey", which a part shows until its first reading lands, and the
+words the scripted server itself gives. No step names a sentence of the change's text.
 """
 
 from __future__ import annotations
@@ -48,6 +48,8 @@ from playwright.sync_api import Locator, Page, expect
 
 COPY_PATH = "Copy path"
 COPIED = "Copied"
+# What a part says until its first reading lands (docs/CONTENT.md; UXD UX-S1). The base shows it.
+BEING_READ = "Reading the journey"
 PART_HEADINGS = (
     "What waits on you",
     "Running now",
@@ -726,6 +728,16 @@ def clicks_reach_controls(context: Context) -> None:
     )
     assert found["checked"] > 0, 'No "Copy path" is drawn in the window.'  # type: ignore[index]
     assert not found["wrong"], f'A click on a "Copy path" does not reach it: {found["wrong"]}'  # type: ignore[index]
+
+
+@then("no part of the project view still says the journey is being read")
+def every_reading_landed(context: Context) -> None:
+    on = page(context)
+    wait_until(
+        lambda: BEING_READ not in on.locator("body").inner_text(),
+        SCREEN_TIMEOUT_MS,
+        lambda: f"A part still says {BEING_READ!r}: {on.locator('body').inner_text()!r}",
+    )
 
 
 @then("the screen is as it was before the click")
