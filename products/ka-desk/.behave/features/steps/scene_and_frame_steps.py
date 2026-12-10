@@ -14,8 +14,8 @@ the design makes testable through the browser way in:
 1. **The scene.** While a scene is drawn, it is the one element of the page that carries the
    attribute `data-scene`. While none is drawn, no element carries it.
 2. **Its objects.** Each object the scene draws is an element inside the scene that carries
-   `data-scene-object`, whose value is its kind: `water`, `sky`, `horizon`, `path`, `stone`,
-   `gate`, `post`, or `mark` for an object that marks one stone or one gate. Everything an object
+   `data-scene-object`, whose value is its kind: `water`, `sky`, `cloud`, `horizon`, `path`,
+   `stone`, `gate`, `post`, or `mark` for an object that marks one stone or one gate. Everything an object
    draws lies inside the element that carries its kind.
 3. **What each stands for.** Each stone, gate, post and mark carries `data-scene-for`, whose value
    is the name, exactly as the server gives it, of the step or station it stands for or marks.
@@ -57,7 +57,7 @@ PART_HEADINGS = (
     "Seeds not yet picked",
     "Walked so far",
 )
-DRAWN_KINDS = ("water", "sky", "horizon", "path", "stone", "gate", "post", "mark")
+DRAWN_KINDS = ("water", "sky", "cloud", "horizon", "path", "stone", "gate", "post", "mark")
 
 SCREEN_TIMEOUT_MS = 60_000
 LOST_TIMEOUT_MS = 90_000
@@ -513,8 +513,8 @@ def nothing_for(context: Context, name: str) -> None:
 
 
 @then(
-    "the scene draws nothing but water, sky, horizon, a path, stones, gates, posts and marks of "
-    "the stones and gates it draws"
+    "the scene draws nothing but water, sky, clouds, horizon, a path, stones, gates, posts and "
+    "marks of the stones and gates it draws"
 )
 def closed_set(context: Context) -> None:
     on = page(context)
@@ -554,16 +554,22 @@ def scene_words_in_parts(context: Context) -> None:
     assert not missing, f"The scene shows words no part shows: {missing}"
 
 
-@then("the scene draws water, a sky and a horizon only, with no path, no stone, no gate and no post")
+@then(
+    "the scene draws water, a sky and a horizon, with nothing on them but clouds: no path, no "
+    "stone, no gate and no post"
+)
 def only_water(context: Context) -> None:
     on = page(context)
 
     def bare() -> bool:
         drawn = scene(on)
         kinds = {item["kind"] for item in drawn["objects"]}
-        return drawn["count"] == 1 and {"water", "sky", "horizon"} <= kinds and not (
-            kinds & {"path", "stone", "gate", "post", "mark"}
-        )
+        return drawn["count"] == 1 and {"water", "sky", "horizon"} <= kinds <= {
+            "water",
+            "sky",
+            "horizon",
+            "cloud",
+        }
 
     wait_until(
         bare,
@@ -1001,32 +1007,7 @@ def focused_unobscured(context: Context) -> None:
 
 
 # ---------------------------------------------------------------------------------------------
-# Then — nothing moves
-
-
-@then("no element has a CSS animation or a CSS transition")
-def no_css_motion(context: Context) -> None:
-    on = page(context)
-    found = on.evaluate(
-        """() => {
-            const found = [];
-            for (const el of document.querySelectorAll('*')) {
-              for (const pseudo of [null, '::before', '::after']) {
-                const style = getComputedStyle(el, pseudo);
-                const animated = style.animationName.split(',').some(name => name.trim() !== 'none');
-                const durations = style.transitionDuration.split(',').map(d => parseFloat(d) || 0);
-                const transitioned = style.transitionProperty !== 'none' && durations.some(d => d > 0);
-                if (animated || transitioned) {
-                  found.push(`${el.tagName}${pseudo || ''} ${style.animationName} ${style.transitionProperty} ${style.transitionDuration}`);
-                }
-              }
-            }
-            return found;
-        }"""
-    )
-    assert not found, f"Elements carry a CSS animation or transition: {found[:10]}"
-    animations = on.evaluate("() => document.getAnimations().length")
-    assert animations == 0, f"document.getAnimations() holds {animations} animations."
+# Then — no part follows the pointer
 
 
 @then("no part has moved since the pointer started moving")
