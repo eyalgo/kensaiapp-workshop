@@ -199,47 +199,56 @@ describe("closing the layer", () => {
 });
 
 describe("opening a project from the layer", () => {
-  it("opening_a_project_from_the_layer_moves_focus_into_the_project_view_and_never_to_body", async () => {
-    const { root, renderer, bridge } = shown();
-    bridge.openProject.mockResolvedValue({ outcome: "done" });
-    press(buttons(root)[0]);
-    const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
-    type(input, "tracker19");
+  it.each(["tracker18", "tracker19"])(
+    "opening_%s_from_the_layer_moves_focus_into_the_project_view_and_never_to_body",
+    async (project) => {
+      const { root, renderer, bridge } = shown();
+      bridge.openProject.mockResolvedValue({ outcome: "done" });
+      press(buttons(root)[0]);
+      const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
+      type(input, project);
 
-    input.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
-    );
-    await settle();
-    renderer.draw(
-      projectViewOf({ project: "tracker19", list: [ROW] }, { revision: 2, title: "tracker19" }),
-    );
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+      );
+      await settle();
+      renderer.draw(
+        projectViewOf(
+          { ...{ open_serial: 2 }, project, list: [ROW] },
+          { revision: 2, title: project },
+        ),
+      );
 
-    expect(bridge.openProject).toHaveBeenCalledExactlyOnceWith("/work/alpha", "tracker19");
-    expect(layerOf(root)).toBeNull();
-    expect(document.activeElement).not.toBe(document.body);
-    expect(root.querySelector(".project-view")?.contains(document.activeElement)).toBe(true);
-  });
+      expect(bridge.openProject).toHaveBeenCalledExactlyOnceWith("/work/alpha", project);
+      expect(layerOf(root)).toBeNull();
+      expect(document.activeElement).not.toBe(document.body);
+      expect(root.querySelector(".project-view")?.contains(document.activeElement)).toBe(true);
+    },
+  );
 
-  it("a_refused_opening_leaves_the_layer_open_with_focus_in_the_field", async () => {
-    const { root, renderer, bridge } = shown();
-    bridge.openProject.mockResolvedValue({ outcome: "refused" });
-    press(buttons(root)[0]);
-    const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
-    type(input, "nope");
-    input.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
-    );
-    await settle();
+  it.each(["done", "refused"] as const)(
+    "a_refused_opening_with_reply_%s_leaves_the_layer_open_with_focus_in_the_field",
+    async (outcome) => {
+      const { root, renderer, bridge } = shown();
+      bridge.openProject.mockResolvedValue({ outcome });
+      press(buttons(root)[0]);
+      const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
+      type(input, "nope");
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+      );
+      await settle();
 
-    renderer.draw(
-      projectViewOf(
-        { list: [rowOf("alpha", { field: fieldOf({ refusal: "No such project" }) })] },
-        { revision: 2 },
-      ),
-    );
+      renderer.draw(
+        projectViewOf(
+          { list: [rowOf("alpha", { field: fieldOf({ refusal: "No such project" }) })] },
+          { revision: 2 },
+        ),
+      );
 
-    expect(layerOf(root)).not.toBeNull();
-    expect(input.value).toBe("nope");
-    expect(document.activeElement).toBe(input);
-  });
+      expect(layerOf(root)).not.toBeNull();
+      expect(input.value).toBe("nope");
+      expect(document.activeElement).toBe(input);
+    },
+  );
 });

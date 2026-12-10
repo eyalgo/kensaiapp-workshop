@@ -163,8 +163,18 @@ fn the_same_project_opened_again_by_name_keeps_the_mark_with_its_age() {
     let script = Script::new();
     let desk = with_a_marked_step(&script);
 
+    let before = serde_json::to_value(desk.wait_for_view(None)).unwrap();
+    let opening = before["body"]["open_serial"]
+        .as_u64()
+        .expect("an opening serial");
+    desk.follow_once();
+    let refreshed = serde_json::to_value(desk.wait_for_view(None)).unwrap();
+    assert_eq!(refreshed["body"]["open_serial"], opening);
+
     script.time_is(140);
     open_by_name(&desk);
+    let reopened = serde_json::to_value(desk.wait_for_view(None)).unwrap();
+    assert!(reopened["body"]["open_serial"].as_u64().unwrap() > opening);
 
     assert_eq!(
         mark_on(&desk, "Step: review").as_deref(),
