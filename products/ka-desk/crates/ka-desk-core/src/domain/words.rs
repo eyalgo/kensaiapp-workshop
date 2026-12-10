@@ -165,6 +165,11 @@ pub const COPY_ADDRESS: &str = "Copy address";
 pub const PATH_COPIED: &str = "Path copied";
 pub const ADDRESS_COPIED: &str = "KensaiApp's address copied";
 
+// The header's pause control, and the line that stands beside it for each thing stopping motion.
+pub const PAUSE_MOTION: &str = "Pause motion";
+pub const MOTION_PAUSED: &str = "Motion paused";
+pub const MOTION_REDUCED: &str = "Motion reduced by macOS";
+
 // The title of macOS's folder chooser on each of its two uses.
 pub const CHOOSER_INSTANCE_TITLE: &str = "Choose a KensaiApp instance folder";
 pub const CHOOSER_CORE_TITLE: &str = "Choose KensaiApp's folder for \"{instance name}\"";

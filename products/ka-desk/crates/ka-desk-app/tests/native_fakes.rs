@@ -19,8 +19,8 @@ use ka_desk_app::adapters::window_title::AbsentWindowTitle;
 use ka_desk_core::{
     Clipboard, Desk, DeskPorts, FolderChooser, KENSAIAPP_ADDRESS, KensaiAppHelp, MockClipboard,
     MockClock, MockFolderChooser, MockInstanceCores, MockJourneyServer, MockKensaiAppHelp, MockLog,
-    MockLoginEnvironment, MockSettingsStore, MockToolFinder, MockWindowTitle, SearchPath,
-    SettingRead, WindowTitle,
+    MockLoginEnvironment, MockMotionSetting, MockSettingsStore, MockToolFinder, MockWindowTitle,
+    SearchPath, SettingRead, WindowTitle,
 };
 
 use common::{RecordingLog, TempDir};
@@ -137,6 +137,7 @@ fn quiet_desk() -> Arc<Desk> {
             journey: Box::new(MockJourneyServer::new()),
             clock: Box::new(MockClock::new()),
             log: Arc::new(MockLog::new()),
+            motion: Box::new(still_motion()),
         },
         SearchPath::default(),
     ))
@@ -200,4 +201,11 @@ fn an_answer_file_that_cannot_be_read_cancels_with_a_warn_line_and_an_absent_one
     assert_eq!(log.warnings()[0].adapter, "folder_dialog");
     assert_eq!(absent_chooser.choose_folder("title"), None);
     assert_eq!(log.warnings().len(), 1, "{:?}", log.warnings());
+}
+
+/// A motion setting that reads as off.
+fn still_motion() -> MockMotionSetting {
+    let mut motion = MockMotionSetting::new();
+    motion.expect_reduced().return_const(false);
+    motion
 }

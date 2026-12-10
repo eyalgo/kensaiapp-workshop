@@ -54,8 +54,10 @@ impl Desk {
         }
     }
 
-    /// One tick. It does nothing until the first look has ended.
+    /// One tick. It follows the reduced-motion setting on every screen, and does nothing else
+    /// until the first look has ended.
     pub fn follow_once(&self) {
+        self.follow_reduced_motion();
         if !self.lock().session.first_look_ended {
             return;
         }

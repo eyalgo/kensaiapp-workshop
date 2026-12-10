@@ -11,8 +11,8 @@ use ka_desk_app::adapters::journey_server::{Deadlines, JourneyServers};
 use ka_desk_core::{
     CoreCheck, CoreLine, Desk, DeskPorts, Failure, InstanceEntry, Log, LoginPath, MockClipboard,
     MockClock, MockFolderChooser, MockInstanceCores, MockKensaiAppHelp, MockLoginEnvironment,
-    MockSettingsStore, MockToolFinder, MockWindowTitle, Moment, SearchPath, Setting, SettingRead,
-    SettingsStore, Warning,
+    MockMotionSetting, MockSettingsStore, MockToolFinder, MockWindowTitle, Moment, SearchPath,
+    Setting, SettingRead, SettingsStore, Warning,
 };
 use serde_json::{Value, json};
 
@@ -120,6 +120,8 @@ fn ports(
         clock_time: "14:05".into(),
     });
     clock.expect_pause().returning(|_| ());
+    let mut motion = MockMotionSetting::new();
+    motion.expect_reduced().return_const(false);
     DeskPorts {
         settings,
         cores: Box::new(instance_cores),
@@ -136,6 +138,7 @@ fn ports(
         )),
         clock: Box::new(clock),
         log: Arc::new(failures.clone()),
+        motion: Box::new(motion),
     }
 }
 
