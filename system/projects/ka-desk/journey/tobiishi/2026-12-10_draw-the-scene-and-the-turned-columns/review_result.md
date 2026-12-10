@@ -37,3 +37,29 @@ Step 1b review:
 - Task 5 placement: no new logic
 - Task 6 placement: no new logic
 - Task 7 placement: no new logic
+
+## Notes for the closing record
+
+All seven tasks are committed. The run ends on an ask of QA's step (`qa_ask.md`), so it makes no
+closing commit. These are the notes the closing record needs.
+
+Checks at the end of the run: `uv run --locked behave` in `products/ka-desk/.behave` gave 114
+scenarios passed and 1 failed, the one the ask names. Task gates: vitest on task 6's seven files, 66
+passed; playwright on task 7's three specs, 15 passed. No whole-suite run was made.
+
+Cases added beyond the instruction: `several_open_stations_are_gates_in_the_servers_order`,
+`two_steps_of_one_name_are_two_stones_with_their_own_keys`, the never-read change step case in
+`only_a_running_change_draws_stones` (task 2), the path going on and off on a newer view (task 4),
+and `a_tall_part_in_one_column_does_not_push_the_other_columns_parts_apart` (task 6). Instruction
+cases not delivered: none.
+
+Developer Review Notes (vs tl_instruction.md):
+- Task 1: madge leaves skipped files and warnings out of `--json`, so the skipped-file check runs madge a second time in printed form with `--warning`.
+- Tasks 2, 4, 5, 6: each landed several rules at once. No rule was landed alone to show which case turns green for it.
+- Task 5: the water's 64 degree tilt is applied to the water strokes; the water itself is one flat colour. The upright objects are not children of the tilted plane, so they need no counter-rotation; each is moved back in depth under the scene's 1100px perspective.
+- Task 5: the objects stand on a ground line 20% above the window's bottom, so the nearest is not behind the trail band (seen in a screenshot).
+- Task 6: 6px added above the header's project line, and a line's gap raised from 4px to 6px, because the focus ring needs the room.
+- Task 6: the root reserves the scrollbar gutter on both edges, as the plan's hint says. Where scrollbars take room, the two columns therefore start a little above 960px of window width.
+- Task 7 no red (lane d) — everything the check observes was built by tasks 2 to 6, confirmed.
+- Task 7: the check's first wait was on the journey's reading only and could look before the change's reading had landed; it now waits for both.
+- Corrections owed while there: the comments in `imports.test.ts`, `project-view.ts`, `style.css` and the scripted server's header are updated. The SDD's motion-controller row is left as the plan says.
