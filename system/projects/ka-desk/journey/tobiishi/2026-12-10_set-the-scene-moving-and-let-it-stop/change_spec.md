@@ -13,6 +13,8 @@
 
 **Language resolution:** Rust — step 1, `project.md` `Languages:` — `<CORE>/doctrine/engineering/languages/rust/README.md`; TypeScript — step 1, `project.md` `Languages:` — `<CORE>/doctrine/engineering/languages/typescript/README.md`
 
+**Review folded:** 3a08aef9766b52fb
+
 ---
 
 ## Change Summary
@@ -46,11 +48,14 @@ product's location is `project.md` `Product path:`; paths below are relative to 
   the design's, within DESIGN.md. This widens CP-442's set by exactly the clouds; nothing else in
   that set changes (Locked Answers, Gap 3).
 - **CP-473:** While the scene draws a gate (an open station), it draws lanterns at that gate, and
-  draws them exactly while that gate is drawn. While the scene draws at least one stone (a step
-  of the change in flight), it draws the running ball on a stone it draws, and draws no ball while
-  it draws no stone. Both are marks CP-442 already admits: each marks a stone or gate drawn, and
-  stands for a fact a part shows at that moment. Whether one ball or one per stone, and on which
-  stone, is the design's (Locked Answers, Gap 1).
+  draws them exactly while that gate is drawn. While *Running now* shows a step as running and the scene
+  draws that step's stone, it draws the running ball on that stone. It draws no ball on any other
+  stone, and none at all while no step whose stone it draws is shown as running. Both are marks
+  CP-442 already admits: lanterns at the gate of an open station, and a ball on the stone of a step
+  *Running now* shows as running, each drawn exactly while its gate or stone is drawn and its fact
+  is shown (DESIGN.md § Components, *Motion*: the running ball "Locates running work"). Where more
+  than one step whose stone is drawn is shown as running, whether one ball or one per running step
+  is the design's (Locked Answers, Gap 1).
 - **CP-474:** The scene still draws no sun, no rays, no sun ring, no finish marker, no seed ring
   and no waiting stone, waiting ball, ripple or flag, so none of them moves. The journey server
   gives no finish line and no seed not yet picked (FDR R-68; CP-442), and in this slice ka-desk
@@ -104,13 +109,23 @@ product's location is `project.md` `Product path:`; paths below are relative to 
   turns it off. While it is on, it reads as pressed to assistive technology and the words "Motion
   paused" stand beside it; while it is off, it reads as not pressed and those words are absent.
   Its accessible name holds its visible label, its focus ring is DESIGN.md's *Focus* treatment and
-  its target meets DESIGN.md's *Action* minimum (UXD UX-I16, UX-A4, UX-A10).
+  its target meets DESIGN.md's *Action* minimum (UXD UX-I16, UX-A4, UX-A10). The header stays
+  above any open layer and may wrap to hold the control and the words beside it. Neither the
+  control nor "Motion paused" or "Motion reduced by macOS" covers any of a part, the trail band or
+  an open layer's content, and nothing in the header covers the focused control or its focus ring
+  (DESIGN.md § Layout: "The pause control remains reachable without covering the project's state.
+  No fixed header overlaps focus.").
 - **CP-483:** With the control on, nothing on the screen moves on its own (FDR R-59): no element
   has a CSS animation or a CSS transition, `document.getAnimations()` holds no animation in the
   running state, the scene is in its unturned pose, every panel and change line is at its resting
-  place and fully opaque, and moving the pointer turns nothing. Turning the control on takes
-  effect at the press: an entrance, a rise or a turn under way ends at once at its resting state,
-  never frozen part way (DESIGN.md, the paragraph on paused or reduced motion). Turning it off,
+  place and fully opaque, each cloud, the running ball, each lantern and the water lines stand at
+  the point their DESIGN row's motion starts from and returns to (a cloud with none of its lateral
+  travel, the ball on its stone with none of its hop, a lantern hanging with none of its swing, the
+  water lines with none of their forward travel), and moving the pointer turns nothing. Turning the
+  control on takes effect at the press: an entrance, a rise, a turn, a drift, a hop, a swing or the
+  water lines' travel under way ends at once at that resting state, never frozen part way
+  (DESIGN.md, the paragraph on paused or reduced motion: "every element to its readable resting
+  geometry"). Turning it off,
   with macOS's reduced-motion setting off, starts the water lines, clouds, ball, lanterns and the
   turn toward the pointer again; it replays no entrance and no rise.
 - **CP-484:** The pause state is not kept between launches. Each launch starts with the control
@@ -119,6 +134,14 @@ product's location is `project.md` `Product path:`; paths below are relative to 
 
 ### macOS's reduced-motion setting
 
+- **CP-499:** macOS's reduced-motion setting is read by the `native-services` part of
+  `crates/ka-desk-app`, the part SDD § 3 gives reduced motion, and reaches the core across the
+  Core ↔ `native-services` seam as its motion preference (SDD § 3, the `native-services` row and the
+  seams table; the request: "reads macOS's reduced-motion setting live through `native-services`").
+  On the page, `web/src/motion/` owns the pause control's state and the reduced-motion setting (NFDR
+  QC-13). The adapter that reads the setting is a new port's adapter, so it joins NFDR QC-12's list
+  (CP-495). What the adapter and its port are named, and how the setting reaches the page, are the
+  design's (Locked Answers, Gap 12).
 - **CP-485:** With macOS's reduced-motion setting on, nothing on the screen moves on its own,
   exactly as CP-483 states for the control, and the words "Motion reduced by macOS" stand beside
   the control (FDR R-60; UXD UX-I16).
@@ -143,8 +166,18 @@ product's location is `project.md` `Product path:`; paths below are relative to 
   covered by nothing at every moment of every effect, the turn toward the pointer included, and
   the ring itself does not move or animate (DESIGN.md, *Focus*). Once an effect ends, no control
   or line of text is out of the window or under another element because of it.
-- **CP-489:** Every line of text keeps a contrast of at least 4.5 to 1 against what is behind it at
-  every moment of every effect, clouds and turn included (FDR R-63; UXD UX-A2).
+- **CP-489:** Every line of text holds a contrast of at least 4.5 to 1, and large text at least 3 to
+  1, against its ground (FDR R-63; UXD UX-A2). Every control's outline, the focus ring and each
+  shape that carries a step's state hold at least 3 to 1 against theirs (UXD UX-A2; DESIGN.md
+  § Do's and Don'ts: "required outlines and focus marks to 3:1"). Where the scene is that ground or
+  shows behind it, the ratio is measured against both the lightest and the darkest colour the scene
+  reaches behind the element over the whole of every motion — each cloud's full travel and the
+  turn's full range included — and holds against each (UXD UX-A2: "against the lightest and the
+  darkest colour the scene reaches behind it").
+- **CP-500:** No animation this change adds flashes (UXD UX-A8; DESIGN.md § Components, *Motion*:
+  "No animation of luminance flashes or alternating full-panel colour is used"). None alternates an
+  element between light and dark or alternates a whole panel's colour, and nothing on the screen
+  flashes more than three times in any second while motion runs.
 - **CP-490:** The scene, with its clouds, lanterns and ball, stays hidden from assistive
   technology, holds nothing focusable, is never a keyboard stop and lets every pointer press
   through to what is in front of it, while it moves and while it turns (UXD UX-A12; CP-441).
@@ -175,9 +208,9 @@ product's location is `project.md` `Product path:`; paths below are relative to 
   `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` or `eval` (QC-18).
 - **CP-494:** The page sends the core only the commands NFDR QC-26 lists, and the core's
   registered command list matches what its layer-2 test asserts (`cargo test -p ka-desk-app`).
-- **CP-495:** Where this change adds an adapter to `ka-desk-app`, the adapter joins NFDR QC-12's
-  list as the one owner of its machine access, checked by `cargo test -p ka-desk-app --test
-  architecture`; and each failure it continues past writes one `warn` line to the system log and
+- **CP-495:** The adapter CP-499 adds to `ka-desk-app`, and any other adapter this change adds,
+  joins NFDR QC-12's list as the one owner of its machine access, checked by `cargo test -p ka-desk-app --test
+  architecture`; and each failure one of them continues past writes one `warn` line to the system log and
   to standard error, naming the adapter, what failed and why continuing is correct, with safe
   fields only, asserted in both fake sinks by its layer-2 test (NFDR QC-36).
 - **CP-496:** NFDR QC-35's no-network run, with both font hosts refused and then left unanswered,
@@ -191,8 +224,13 @@ product's location is `project.md` `Product path:`; paths below are relative to 
   `development-design`: that motion reads no journey state and the surface derives none (QC-2, for a
   change touching `web/src/view/`); that any package added to `web/package.json` or crate added to a
   `Cargo.toml` is named with its reason (QC-24); and that any point where data enters ka-desk that
-  the change adds — such as macOS's reduced-motion setting read by an adapter — is reviewed against
-  QC-25's set. Its `development-security` step screens the dependencies as QC-23 states.
+  the change adds — macOS's reduced-motion setting read by CP-499's adapter among them — is reviewed
+  against QC-25's set. Its `development-security` step screens the dependencies as QC-23 states.
+- **CP-501:** Every committed Behave scenario under `.behave/` passes through the test build at the
+  close (NFDR § 9, layer 7, `behave .behave`, and QC-45's row for it; the request: "every committed
+  Behave scenario still passes through the test build at the close"). The committed steps Locked
+  Answers Gap 11 names change as it says, each keeping what it says it keeps asserting, and no other
+  committed step changes (Locked Answers, Gap 11).
 
 ---
 
@@ -201,6 +239,7 @@ product's location is `project.md` `Product path:`; paths below are relative to 
 | Scenario | Expected behavior |
 |---|---|
 | Motion runs; tracker18 is open with the change walk running on steps `plan` and `review`, the open station "Walk it" and the post "Harbour gate". | The water lines travel and the clouds drift; at least one ball hops on a stone; lanterns swing at the "Walk it" gate; no sun, rays, sun ring or seed ring is drawn (CP-472 to CP-477, CP-474). |
+| Motion runs; the scene draws stones for the steps the walk waits on, and *Running now* shows none of them as running. | No ball is drawn on any stone (CP-473). |
 | Motion runs; the project view of a project with no journey reading. | Water, sky with clouds drifting, and horizon; the water lines travel; no path, stone, gate, post, lantern or ball (CP-472, CP-473, CP-475, CP-476). |
 | Motion runs; the owner moves the pointer from the window's left edge to its right edge, then out of the window. | The scene turns toward the pointer, never past DESIGN.md's maximum angle, and back to unturned when the pointer leaves; no part, header control or trail band moves by a pixel (CP-478). |
 | Motion runs; ka-desk launches on the project list. | Its panels enter in reading order with the capped stagger; the "Pause motion" control and "Open the project" work during it; focus lands where it lands with motion stopped (CP-479, CP-480). |
@@ -210,6 +249,8 @@ product's location is `project.md` `Product path:`; paths below are relative to 
 | Motion runs; the server stops offering the journey reading, so "Where the project stands" gains "No longer given by KensaiApp's journey server · just now". | That line's words appear with the view and the line rises once as the *Live state change* row sets, then stands still; a minute later its words read "· 1 min ago" with no movement (CP-481, CP-487). |
 | The first-use screen is open, and the project list's layer is open over the project view. | "Pause motion" is at the header's right end on both, visible and pressable (CP-482). |
 | Motion runs; the owner presses "Pause motion" during the entrance while the pointer turns the scene. | Every panel is at once at its resting place and fully opaque, the scene unturned; "Motion paused" stands beside the control, which reads as pressed; no element has a CSS animation or transition and no animation runs; moving the pointer turns nothing (CP-482, CP-483). |
+| Motion runs; the owner presses "Pause motion" while the ball is at the top of its hop, a lantern is swung out and a cloud is far along its drift. | At the press the ball sits on its stone, the lantern hangs straight, the cloud stands at its drift's starting point and the water lines at theirs (CP-483). |
+| Pause and reduced motion are both on; the header carries "Pause motion", "Motion paused" and "Motion reduced by macOS" over the project view with the project list's layer open. | The header wraps where it must; none of the three covers any part, the trail band or the layer's content, and the focused control's ring is wholly visible (CP-482). |
 | Pause is on; the server stops offering the journey reading. | The change line appears at once at its resting place with its words; nothing moves or fades (CP-483, CP-487). |
 | Pause is on; the owner quits ka-desk and opens it again. | The control is off and motion runs; the settings file holds only the instances and the project open last (CP-484). |
 | ka-desk runs with motion running; the owner turns on reduced motion in macOS. | All motion stops at once, with no restart and no input in ka-desk; "Motion reduced by macOS" stands beside the control (CP-485, CP-486). |
@@ -217,16 +258,19 @@ product's location is `project.md` `Product path:`; paths below are relative to 
 | Reduced motion is on and the control is off; the owner turns reduced motion off in macOS. | The water lines, clouds, ball, lanterns and the turn toward the pointer start again; no entrance or rise is replayed (CP-486). |
 | Motion runs, then is stopped; the screen is compared at each moment. | The same words, lines and controls, in the same order (CP-487). |
 | Motion runs; the owner presses "Copy path" while a change line rises and the scene turns. | The path is copied at the press, as with motion stopped; the focus ring on "Copy path" stays wholly visible (CP-488). |
-| Motion runs; a cloud drifts behind the header. | Every line of text holds 4.5 to 1 against what is behind it at every moment (CP-489). |
+| Motion runs; a cloud drifts behind the header and the scene turns. | Each line of header text holds 4.5 to 1, and the pause control's outline and the focus ring 3 to 1, against both the lightest and the darkest colour the scene reaches behind them over the cloud's full travel and the turn's full range (CP-489). |
+| Motion runs on the project view with every scene animation of this change running. | No element alternates between light and dark or flashes more than three times in any second (CP-500). |
 | Motion runs; the owner presses the pointer on a hopping ball, and presses Tab round every control twice. | The press reaches what is in front of the scene; no scene element ever holds focus (CP-490). |
 | A module of `web/src/view/` calls `animate(`. | The layer-6 test fails (CP-491). |
 | The motion tests of `web/tests/ui/` run. | Each of (a) to (d) runs and passes; for a project view whose waiting part holds a stopped question, the background animations keep running with motion running and none runs with pause on (CP-492). |
 | `web/src/motion/` imports a module of `web/src/view/`. | The layer-6 test fails (CP-493). |
 | The page sends the core a command not on QC-26's list. | The layer-2 command-list test fails (CP-494). |
-| The design adds an adapter that reads macOS's setting, and the read fails once. | One `warn` line naming the adapter, the failure and why continuing is correct reaches both sinks; the adapter is on QC-12's list (CP-495). |
+| ka-desk reads macOS's reduced-motion setting while motion runs. | The setting is read by `native-services`' adapter in `ka-desk-app`, which is on QC-12's list; the pause state and the setting are held in `web/src/motion/` (CP-499). |
+| The adapter that reads macOS's setting meets a failed read once. | One `warn` line naming the adapter, the failure and why continuing is correct reaches both sinks; the adapter is on QC-12's list (CP-495). |
 | Both font hosts refuse their requests; the no-network run reaches the first-use screen. | "Pause motion" turns on and off there (CP-496). |
 | The design adds the pause state to the view. | The field holds no personal data; the settings file gains no field (CP-497). |
 | The design reads macOS's setting through a new adapter and adds no package. | The design's review names the new entry point against QC-25 and states that no package or crate was added (CP-498). |
+| The change closes. | `behave .behave` passes every committed scenario through the test build, with only Gap 11's three steps changed (CP-501). |
 
 ---
 
@@ -278,11 +322,13 @@ product's location is `project.md` `Product path:`; paths below are relative to 
   fallback typefaces), **the timing proof**, **the "shown again" wording**, **the QC-36 warn lines
   of the adapters that exist today** (item 10), **`ka-desk-core`'s QC-47 test and RN-31's three
   cycles**, and **the owner's sign-off** — each the station's own later work. QC-35's no-network
-  run still covers the new control (CP-496), and QC-36 still binds an adapter this change adds
-  (CP-495).
-- **Move controls, answer fields, project lists worked out from folders, and any journey file
-  written.** This change adds none, and motion never decides what is shown or when a thing is done
-  (CP-487).
+  run still covers the new control (CP-496), and QC-36 still binds the adapter this change adds
+  (CP-495, CP-499).
+- **Move controls, answer fields, project lists worked out from folders, any state judged from a
+  folder's files, and any journey file written.** This change adds none, and motion never decides
+  what is shown or when a thing is done (CP-487). The one thing it adds that ka-desk reads from the
+  machine is macOS's reduced-motion setting (CP-499), which is no folder's files and no journey
+  state.
 - **Announcing the control's state to assistive technology as a status message.** UXD UX-A9 lists
   no such announcement; the control's pressed state is read from the control itself (CP-482).
 
@@ -291,11 +337,14 @@ product's location is `project.md` `Product path:`; paths below are relative to 
 ## Locked Answers (the divergence record — self-review 2026-12-10)
 
 - **Gap 1 — The lanterns and the running ball are drawn (b):** CP-473 draws lanterns at each gate
-  and a running ball on a stone, while their gate or stone is drawn — because the request asks for
+  while it is drawn, and a running ball on the stone of a step *Running now* shows as running, while
+  that stone is drawn and that step is shown as running — because the request asks for
   "the running ball's hop" and "the lanterns at the open station", and neither can move unless it
   is drawn; today neither is (`grep` in Verified Claims). CP-442 already admits both, as marks of a
   drawn stone or gate standing for a fact a part shows, so drawing them guesses nothing. The
-  choice is additive and reversible. How many balls and on which stone stays the design's.
+  choice is additive and reversible. A ball is never drawn on a stone whose step no part shows
+  as running, because the ball's one duty in DESIGN.md is to locate running work. How many balls,
+  where more than one step is shown as running, stays the design's.
 - **Gap 2 — The rays and sun ring get no motion (a):** the request lists "the rays and sun ring"
   among the motion "for what this slice draws", but this slice draws neither: CP-442 keeps the sun
   and its rays off the scene, because the server gives no finish line (FDR R-68), and DESIGN.md
@@ -333,7 +382,7 @@ product's location is `project.md` `Product path:`; paths below are relative to 
   defers. It can pass without the quieter treatment the request rules out: it asserts only that
   the background keeps running, on a view the test gives. The same holds for CP-491, CP-493,
   CP-494 and CP-497, which the request names only in part, and for CP-495 (NFDR QC-12, QC-36) and
-  CP-496 (NFDR QC-35), which bind the new control and any adapter this change adds although the
+  CP-496 (NFDR QC-35), which bind the new control and the adapter this change adds although the
   request puts item 8 and item 10 out, and for CP-498 (NFDR QC-2, QC-23, QC-24, QC-25), the reviews
   those entries name for a change of this shape.
 - **Gap 11 — Behave scenarios that change (f):** three committed steps assert what this change
@@ -347,9 +396,30 @@ product's location is `project.md` `Product path:`; paths below are relative to 
   no gate and no post" (line 122) meet the clouds (CP-472); each keeps asserting everything it
   asserts, with clouds added to what the scene may draw. Tests that measure geometry with motion
   running, in `web/tests/e2e/` and the Behave scenarios not opened with reduced motion, keep what
-  they assert — the resting geometry — and are not named as changing.
-- **Gap 12 — Where the pause state and the setting live is not stated (b):** the request names
-  `native-services` for the setting, NFDR QC-13 gives `web/src/motion/` the control's state and the
-  setting, QC-26 lists "set motion paused" among the page's commands, and SDD § 3 keeps pause state
-  out of `local-settings`. The rules pin what the owner sees; where each lives is the design's,
-  within those records.
+  they assert — the resting geometry — and are not named as changing. The request asks that every
+  committed Behave scenario "still passes"; CP-501 keeps that bar for every scenario, and these three
+  steps are the one departure from leaving them as committed, because the motion and the clouds the
+  request asks for make their old words false. Each changed step still passes, and still asserts
+  what is said above that it keeps.
+- **Gap 12 — Where the setting is read and what owns it (e):** the request names `native-services`
+  for the setting; SDD § 3 gives that part, in `crates/ka-desk-app`, reduced motion, and the Core ↔
+  `native-services` seam the motion preference; NFDR QC-13 gives `web/src/motion/` the pause
+  control's state and the setting. Those records leave no choice to make, so CP-499 states each,
+  citing it, and NFDR QC-12's "a new port's adapter joins it" makes CP-495 bind the adapter rather
+  than leave it optional. What the adapter and its port are named, and how the setting reaches the
+  page, stay the design's. QC-26 lists "set motion paused" among the page's commands, and SDD § 3
+  keeps pause state out of `local-settings` (CP-484).
+
+---
+
+## Review fold
+
+1. Where the reduced-motion setting is read, and which part owns it and the pause state — fixed: new CP-499; CP-495 and CP-498 bind CP-499's adapter; Out of Scope (item 10 line); Examples; Locked Answers Gap 10 and Gap 12
+2. The scene's moving objects at their resting geometry when motion stops — fixed: CP-483 (clouds, ball, lanterns and water lines at rest, and every drift, hop, swing and travel ends at once); Examples
+3. The pause control not covering the project's state — fixed: CP-482 (the header stays above any open layer, may wrap, and covers no part, trail band, layer content or focus ring); Examples
+4. Contrast of controls and focus marks while the scene moves behind them — fixed: CP-489 (controls' outlines, the focus ring and step-state shapes hold 3 to 1); Examples
+5. The flash limit on the motion this change adds — fixed: new CP-500; Examples
+6. No state judged from a folder's files — fixed: Out of Scope (the move-controls line names it)
+7. Every committed Behave scenario passing at the close — fixed: new CP-501; Examples; Locked Answers Gap 11
+8. The running ball tied to any stone, not to running work — fixed: CP-473 (the ball only on the stone of a step *Running now* shows as running); Examples; Locked Answers Gap 1
+9. Text contrast "at every moment of every effect" — fixed: CP-489 (measured against the lightest and the darkest colour the scene reaches behind the element over each motion's full range)
