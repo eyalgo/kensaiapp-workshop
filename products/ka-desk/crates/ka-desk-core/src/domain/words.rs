@@ -251,7 +251,7 @@ pub const FINISH_LINE_CANNOT_BE_SHOWN: &str = "The finish line can't be shown ye
 pub const STANDS_CANNOT_BE_SHOWN: &str =
     "Which stations are open and which seed is picked can't be shown yet.";
 pub const STANDS_WITHDRAWN: &str = "No longer given by KensaiApp's journey server · {age}";
-pub const STANDS_BACK: &str = "Open stations and picked seed shown again · {age}";
+pub const STANDS_BACK: &str = "Station and seed details shown again · {age}";
 
 // Seeds not yet picked.
 pub const NEXT_CANNOT_BE_SHOWN: &str = "The seeds not yet picked can't be shown yet.";
