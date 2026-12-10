@@ -42,5 +42,10 @@ does not say so.
 
 ## Recovery taken here
 
-On the owner's word: the two files were removed from ka-desk, `.gitignore` was given an exception for a
-product's `tools/*.pyz`, and the card launcher was re-run so the skeleton places current copies.
+On the owner's word. Removing only the two conflicting files did not work: the card launcher's skeleton
+half then refused "an incomplete support set" (`quality_support.py:25-29`), because the skeleton
+installs its five support files all or none. All five were removed (`code-quality.json`,
+`code-quality-tools.json`, `.github/workflows/code-quality.yml`, `docs/code-quality.md`,
+`tools/code_quality.pyz`), and `product-skeleton/launcher.sh ka-desk` placed the set again: the first
+three came back byte-identical, and the guide and program were committed new (`3275dbdc`). `.gitignore`
+now lets a product's `tools/*.pyz` in, so the program is committed for the first time.
