@@ -1,5 +1,5 @@
 //! The native-service ports: the chooser, the clipboard, the help handoff, the window, the clock,
-//! the log.
+//! the log, macOS's reduced-motion setting.
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -38,6 +38,13 @@ pub trait KensaiAppHelp: Send + Sync {
 #[cfg_attr(any(test, feature = "testing"), mockall::automock)]
 pub trait WindowTitle: Send + Sync {
     fn set_title(&self, title: &str);
+}
+
+/// macOS's motion preference, read afresh on each call.
+#[cfg_attr(any(test, feature = "testing"), mockall::automock)]
+pub trait MotionSetting: Send + Sync {
+    /// `true` while macOS asks for reduced motion.
+    fn reduced(&self) -> bool;
 }
 
 /// A point in time as the core shows it: a monotonic offset and the owner's time of day.
