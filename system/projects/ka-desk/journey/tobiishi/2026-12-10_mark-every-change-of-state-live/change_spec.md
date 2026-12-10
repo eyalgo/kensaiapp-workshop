@@ -26,6 +26,8 @@
 
 **Language resolution:** Rust — step 1, `project.md` `Languages:` — `<CORE>/doctrine/engineering/languages/rust/README.md`; TypeScript — step 1, `project.md` `Languages:` — `<CORE>/doctrine/engineering/languages/typescript/README.md`
 
+**Review folded:** f1ff69b8ca209449
+
 ---
 
 ## Change Summary
@@ -64,13 +66,16 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
   *Where the project stands* or *Walked so far*, a drawn-from-answer line that one view draws and
   the other does not, or that both draw with different words; and (b) the header's state words
   changing between "Walk running" and "State cannot be shown yet" where both are drawn from a
-  `read_walk_states` answer. The earlier view is the last one that drew that reading's answer,
-  marked old or not, so a newer answer after the journey server comes back is compared with the
-  answer held while it was lost. None of these is a change of state: the first answer a reading
-  gives after a project is opened; a line's age words or its "Old" mark changing; a reading
-  becoming not offered, unusable with nothing held, unreachable or offered again (the journey
-  reading's withdrawal and return keep CP-439's lines, and nothing else); the window title
-  (Locked Answers, Gaps 1, 2, 5).
+  `read_walk_states` answer. The earlier view is the last one that drew that reading's answer for
+  that project, marked old or not. So a newer answer after the journey server comes back is
+  compared with the answer held while it was lost, and the first answer after the same project is
+  opened again, or after the project view comes back to it from another screen, is compared with the
+  last answer drawn for it before (CP-508). None of these is a change of state: the first answer a
+  reading gives for a project after ka-desk starts, or after the owner switches to that project
+  from another (CP-508); a line's age words or its "Old" mark changing; a reading becoming not
+  offered, unusable with nothing held, unreachable or offered again (the journey reading's
+  withdrawal and return keep CP-439's lines, and nothing else); the window title (Locked Answers,
+  Gaps 1, 2, 5, 12).
 
 ### The mark on what changed
 
@@ -108,11 +113,16 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
   counts … updates without moving").
 - **CP-508:** A mark stays, with its age moving on, until its line changes again (the newer change
   of state replaces it with a new mark at "just now"), its line leaves (CP-504 then applies), or the
-  project view is closed or shows another project. Every project view opens with no mark: opening a
-  project, or opening it again, draws none until a change of state (UXD UX-I8: "until that item
-  changes again or the owner switches project"). A line of CP-504 stays until a later change of state
-  leaves something else out of the same part, which replaces it, or the project view is closed or
-  shows another project.
+  owner switches project: the project view opens on a project other than the one it last showed
+  (UXD UX-I8: "until that item changes again or the owner switches project"). Nothing else ends a
+  mark. The same project opened again, by choosing it or naming it in the "Project name" field, keeps
+  every mark still standing, and so does the project view giving way to another screen by UXD § 4's
+  order and then coming back to the same project. Each such mark is drawn again with its age, still
+  counted from the view that first showed the change of state (CP-507). A project the owner switches
+  to opens with no mark until a change of state, and so does a project switched back to later. ka-desk
+  starts with no mark, because no mark is kept between launches (CP-522). A line of CP-504 stays until
+  a later change of state leaves something else out of the same part, which replaces it, or the owner
+  switches project, and is kept and drawn again in the same cases as a mark (Locked Answers, Gap 12).
 - **CP-509:** While the journey server is lost, no mark of CP-503 to CP-505 and no line of CP-504 is
   drawn, as no change line is drawn today (`crates/ka-desk-core/src/domain/project_screen/changed.rs`
   lines 21–24), and every reading stays marked old as today. When the server answers again, each mark
@@ -129,9 +139,12 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
 - **CP-511:** The line *Where the project stands* draws when the journey reading comes back keeps
   everything CP-439 gives it (it is drawn exactly when and where it is today, keyed as today, and
   ends with ` · ` and the age), and changes its words before the age. Its new words say that what
-  the journey reading shows in this part is given again, and neither say nor imply that a station is
-  open or a seed is picked, so they stay true beside "No station is open." and "No seed is picked."
-  They name no station and no seed. The other three lines of CP-439 — "No longer given by
+  the journey reading shows in this part is given again. They hold the word "station" or "stations"
+  and the word "seed" or "seeds", each as a whole word in any case, so the committed Behave step
+  Locked Answers Gap 8 names passes unchanged. They hold no word that begins with "open" or with
+  "pick", in any case, and name no station and no seed, so they do not say that a station is open or
+  a seed is picked beside "No station is open." and "No seed is picked." (Locked Answers, Gap 13).
+  The other three lines of CP-439 — "No longer given by
   KensaiApp's journey server · {age}" in both parts and "Stations walked so far shown again · {age}"
   — keep their words (`crates/ka-desk-core/src/domain/words.rs` lines 253, 265 and 266).
 
@@ -186,7 +199,9 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
   answer after opening marks nothing; each kind of difference in each of the three parts is marked;
   a nested line under a new line carries no mark; a header change between the two state words is
   marked; the age moves on and an age change makes no new mark; a mark stays until its line changes
-  again; opening a project or another project starts with none; a withdrawn or returned reading
+  again; switching to another project, or back to one, starts with none; opening the same project
+  again, or the project view coming back to it from another screen, keeps each mark standing with its
+  age and compares the next answers with the last ones drawn for it; a withdrawn or returned reading
   marks nothing but CP-439's lines; nothing is drawn while lost, and marks still standing come back
   after recovery.
 - **CP-519:** The motion tests NFDR QC-13 names in `web/tests/ui/` pass under
@@ -197,11 +212,16 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
   "With motion stopped, a change of state is still marked by its word"; FDR R-57, R-61).
 - **CP-520:** The layer-6 checks under `pnpm --dir web exec vitest run tests/architecture` hold:
   `animate(` and `console.` appear only in `web/src/motion/` and `web/src/logger.ts` (QC-13); the
-  view's, motion's and the logger's imports are as QC-8, QC-9 and QC-48 state; the web package forms
-  no import cycle and its public items match its committed list (QC-47); no component framework, 3D
-  engine or WebGL context (QC-4); no `innerHTML`, `outerHTML`, `insertAdjacentHTML`,
+  view's imports are as QC-8 states, read as that check reads it today, which admits the logger in
+  `web/src/view/shared-controls.ts` alone (NFDR RN-33), and motion's are as QC-9 states; the web
+  package forms no import cycle and its public items match its committed list (QC-47); no component
+  framework, 3D engine or WebGL context (QC-4); no `innerHTML`, `outerHTML`, `insertAdjacentHTML`,
   `document.write` or `eval` (QC-18). `cargo clippy --workspace --all-targets -- -D warnings` passes,
-  so the core still reaches no clock (QC-11).
+  so the core still reaches no clock (QC-11). That command does not check NFDR QC-48, because no
+  test asserts it yet (NFDR RN-33: "no test yet asserts QC-48"). So QC-48 is held this way: on the
+  finished change `web/src/logger.ts` holds no import statement naming a module under `web/src/`, as
+  it holds no import statement today (Verified Claims), checked at review by reading that file's
+  import statements (Locked Answers, Gap 14).
 - **CP-521:** For the Rust units, NFDR QC-47 binds as RN-31 sequences it. This change adds no import
   cycle among `ka-desk-core`'s modules beyond the three RN-31 names, and none among the `ka-desk-app`
   library's: a module it adds there is imported by, and imports, no module that imports it back. The
@@ -222,8 +242,21 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
   screens the dependencies as QC-23 states.
 - **CP-524:** Every committed Behave scenario under `.behave/` passes through the test build at the
   close (NFDR § 9, layer 7, `behave .behave`; the request: "Every committed Behave scenario still
-  passes through the test build at the close"). The one committed step Locked Answers Gap 8 names
-  changes as it says, keeping what it says it keeps asserting, and no other committed step changes.
+  passes through the test build at the close"). No committed step changes, including the step
+  Locked Answers Gap 8 names, which CP-511's words keep passing.
+
+### The code-quality measurement
+
+- **CP-525:** No production file this change adds or alters fails the product's code-quality
+  measurement, `python3 tools/code_quality.pyz --config code-quality.json --output
+  artifacts/code-quality`, run from the product's location. The product's `code-quality.json` sets
+  `"size_budget": "fail"`, so a production file over its language's size budget, or one whose size
+  was not measured, fails that measurement, and the measurement exits nonzero
+  (`docs/code-quality.md`, *Choose whether a file over its size budget fails*). So each production
+  file this change adds or alters is within its language's size budget on the finished change, and
+  its size is measured. Test files have no budget there, and function size, complexity and
+  duplication never fail the measurement, so this rule asks nothing of them (Locked Answers,
+  Gap 15).
 
 ---
 
@@ -242,10 +275,12 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
 | The walk-states answer goes from a running walk to none, so the header goes from "Walk running" to "State cannot be shown yet". | The header carries a mark beside its state words ending "· just now"; the window title reads "tracker18 — State cannot be shown yet", with no mark (CP-505). |
 | The server stops listing `read_walk_states`, so the header reads "State cannot be shown yet". | No header mark, and no mark in *Running now* for the walk lines that left; *Running now* says the walks can't be shown yet (CP-502, CP-506). |
 | The server stops listing `read_journey`, then lists it again with the same answer. | Only CP-439's lines: "No longer given by KensaiApp's journey server · just now", then the reworded return line ending "· just now"; no station or seed line carries a mark (CP-502, CP-511). |
-| A seed is not picked and no station is open; `read_journey` comes back. | The return line, beside "No station is open." and "No seed is picked.", says nothing about a station being open or a seed being picked, and names none (CP-511). |
+| A seed is not picked and no station is open; `read_journey` comes back. | The return line, beside "No station is open." and "No seed is picked.", holds the words "station" and "seed", holds no word beginning "open" or "pick", and names no station and no seed (CP-511). |
 | A step's mark is two minutes old and nothing else changes. | The mark reads "… · 2 min ago"; it does not move (CP-507). |
 | A mark stands on "Step: review"; the step then changes to "Step: close". | "Step: close" carries a new mark at "just now"; the old mark is gone (CP-508, CP-503 or CP-504 by the design's reading). |
 | A mark stands; the owner opens the project list and opens another project, then tracker18 again. | Neither project view shows a mark until a change of state (CP-508). |
+| A mark stands on "Step: review"; the owner names tracker18 again in the "Project name" field, and the answers are the same. | "Step: review" still carries its mark, with its age counted from when it first showed; no new mark appears (CP-502, CP-508). |
+| A mark stands on "Step: review"; the missing-tools screen replaces the body, then the project view comes back to tracker18 with the step changed to "close". | "Step: close" carries a mark at "just now", because the answer is compared with the last one drawn for tracker18 (CP-502, CP-508). |
 | The server is lost while a mark stands, then comes back with the same answers. | While lost, no mark and no CP-504 line, every reading marked old; once back, the mark is drawn again with its age; no new mark appears (CP-509). |
 | The server is lost, then comes back with a changed step. | The changed step's line carries a mark at "just now" once the newer answer is drawn (CP-502, CP-509). |
 | Motion runs; a step changes. | The step line's mark rises once as the *Live state change* row sets and stands still; the step's own words do not move; the words are there from the first frame (CP-512). |
@@ -258,10 +293,12 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
 | The core's unit tests run. | Each case CP-518 lists is asserted and passes (CP-518). |
 | The motion tests of `web/tests/ui/` run. | With pause on and with reduced motion on, a new mark shows with its words and no animation runs; with motion running it rises once and an age change moves nothing (CP-519). |
 | A module of `web/src/view/` calls `animate(` to raise a mark. | The layer-6 test fails (CP-520). |
+| The design has `web/src/logger.ts` import a module of `web/src/view/`. | The layer-6 command still passes, so the review that reads the logger's import statements finds it and the change does not pass (CP-520). |
 | The design adds a module to `ka-desk-core`. | It imports, and is imported by, no module that imports it back; the core's QC-47 test is not added while `cargo-modules` is not installed by the card (CP-521). |
 | The design adds the marks to the view. | The new fields hold a fixed word and an age only; no personal data (CP-522). |
 | The design adds no package and no entry point. | Its review says so against QC-24 and QC-25, and its QC-2 review states that the core, not the page, decides what changed (CP-523). |
-| The change closes. | `behave .behave` passes every committed scenario through the test build, with only Gap 8's step changed (CP-524). |
+| The change closes. | `behave .behave` passes every committed scenario through the test build, with no committed step changed (CP-524). |
+| A production file the change alters ends over its language's size budget. | The code-quality measurement exits nonzero and lists the file under its size budget (CP-525). |
 
 ---
 
@@ -277,11 +314,14 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
 | CP-512 extends an existing rise: a change line that appears in a newer view rises once, an age change does not move it, and none rises while stopped. | `pnpm exec vitest run tests/ui/motion.test.ts -t "rise"`, from `web/`. | 4 passed, among them `a_change_line_that_appears_in_a_newer_view_rises_once_and_an_age_change_does_not_move_it` (48b12504). |
 | The timing tests CP-517 extends exist today at both sizes, change the change-step answer at a known moment, and keep the field's text and focus; the request's "which does not exist today" does not hold. | `pnpm --dir web exec playwright test tests/e2e/project.spec.ts -g "two_seconds"`, test build, Chromium; read `web/tests/e2e/project.spec.ts` lines 21–54 and `web/tests/e2e/support/project-mac.ts` lines 8–68. | 2 passed: `a_change_on_disk_shows_within_two_seconds_at_trackers_size` (14 trail stations) and `…_with_seventy_nine_trail_stations_and_twenty_eight_unpicked_seeds_on_its_disk`; the size is set by the fixture's answers, not by the scripted server (48b12504). |
 | tracker18's trail holds 14 stations, the size the first timing test uses (CP-517). | Listing tracker18's `journey/shukuba/trail/` in this instance. | 14 entries (2026-12-10). |
-| The Behave step Gap 8 names passes today and requires the words "station" and "seed" in the return line. | `uv run --locked behave features/ka_desk_shows_nothing_of_a_journey_reading_the_server_stops_offering.feature -n "Each part marks in words"`, from `.behave/`, test build; read `.behave/features/steps/journey_reading_steps.py` lines 566–579. | 1 scenario passed; the step calls `_names_back(context, "Where the project stands", ("station", "seed"))` (48b12504). |
+| The Behave step Gap 8 names passes today, and passes on any words of *Where the project stands* marked "just now" that hold "station" and "seed" as whole words, singular or plural, in any case, and say nothing could not be shown (CP-511, CP-524). | `uv run --locked behave features/ka_desk_shows_nothing_of_a_journey_reading_the_server_stops_offering.feature -n "Each part marks in words"`, from `.behave/`, test build; read `.behave/features/steps/journey_reading_steps.py` lines 537–571. | 1 scenario passed; the step calls `_names_back(context, "Where the project stands", ("station", "seed"))`, which matches `\b{name}s?\b` case-blind on any marked text (48b12504). |
 | CP-514 keeps today's focus and text behaviour: a live change moves no focus and keeps the page, and focus on a removed line goes to what takes its place in the part. | `uv run --locked behave features/ka_desk_keeps_an_open_project_live.feature -n "A change to the journey shows within 2 seconds"`; `uv run --locked behave features/ka_desk_shows_nothing_of_a_journey_reading_the_server_stops_offering.feature -n "Focus on a"`, from `.behave/`. | 2 scenarios passed and 1 scenario passed (48b12504). |
 | CP-505 keeps the window title's words: the timing tests open the project and assert the title "tracker18 — Walk running". | The timing tests run above; read `web/tests/e2e/project.spec.ts` line 18. | Passed with that title (48b12504). |
 | A server lost and found again with the same answers marks nothing (CP-509 keeps it). | `uv run --locked behave features/ka_desk_keeps_the_rest_of_the_project_view_while_read_journey_comes_and_goes.feature -n "A server lost and found again"`, from `.behave/`. | 1 scenario passed (48b12504). |
 | The architecture checks CP-520 names hold today. | `pnpm exec vitest run tests/architecture`, from `web/`. | 13 passed, `cycles.test.ts` among them (48b12504). |
+| The layer-6 check admits the logger in `web/src/view/shared-controls.ts` alone, and no layer-6 test asserts QC-48 (CP-520). | Read `web/tests/architecture/imports.test.ts` lines 11–15 and 41; `grep -n "logger" web/tests/architecture/*.ts`. | The comment says the check "still holds it to `view/shared-controls.ts`"; the logger appears only as an import allowed to the view and to motion and as the console's owner, never as a module whose own imports are checked (48b12504). |
+| `web/src/logger.ts` holds no import statement today (CP-520). | `grep -n "import" web/src/logger.ts`. | No line (48b12504). |
+| The product's code-quality setting fails the measurement on a production file over its size budget (CP-525). | Read `code-quality.json` line 70 and `docs/code-quality.md` lines 72–85. | `"size_budget": "fail"`; the document says a production file over its budget, or one not measured, fails the measurement (48b12504). |
 | The Rust units have no QC-47 test and `cargo-modules` is absent (CP-521). | `ls crates/ka-desk-core/tests`; `grep -n "modules\|acyclic" crates/ka-desk-app/tests/architecture.rs`; `cargo modules --version`. | No such directory; no `cargo modules` call; "error: no such command: `modules`" (48b12504). |
 | The scene redraws a newer view with no movement (the record gap in Out of Scope). | Read `web/src/view/scene.ts` lines 101–112. | Objects are removed, kept or added and re-arranged, with no effect started (48b12504). |
 | QC-31's review at `development-specs`: no field CP-503 to CP-505 adds holds personal data (CP-522). | Read `docs/nfdr.md` QC-31 and the fields CP-503 to CP-505 describe. | A fixed word and an age; none is about a person. |
@@ -366,13 +406,15 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
   gives the test to. The web package's QC-47 test exists and is held by CP-520. This is not a records
   defect: no two records contradict each other, and the check depends on the card, not on a
   behaviour this spec hands on.
-- **Gap 8 — The Behave step that changes (f):** in
+- **Gap 8 — The Behave step CP-511 must keep passing (b):** in
   `ka_desk_shows_nothing_of_a_journey_reading_the_server_stops_offering.feature`, the step "the words
   in "Where the project stands" that read "just now" name its stations and its seed, and do not say
-  that anything could not be shown" requires the words "station" and "seed" in the return line,
-  which CP-511 rewords. It keeps asserting that, once the journey reading is listed again, words in
-  *Where the project stands* read "just now" and do not say that anything could not be shown; it no
-  longer requires "station" or "seed". Its *Walked so far* twin is unchanged.
+  that anything could not be shown" requires the words "station" and "seed" in the marked words of
+  that part. CP-511 rewords the return line, and the request lists every committed Behave scenario
+  among what must not be weakened. Nothing in CP-511 needs those two words gone: the request asks only
+  that the words claim no station and no seed the reading does not give. So CP-511 keeps both words in
+  the new line and the step does not change. This narrows the content seat's choice of words by those
+  two words, which the committed step already fixed. Its *Walked so far* twin is unchanged too.
 - **Gap 9 — The core test that changes (f):** `no_other_part_has_a_change_line`
   (`crates/ka-desk-core/src/domain/project_screen/tests/change_lines.rs` lines 39–45) asserts that
   *Running now* has no change line, which CP-503 and CP-504 make false. It keeps asserting that
@@ -389,3 +431,40 @@ CP-486 define them. *The DESIGN row for X* is the row for X in the table under D
   a fixed shape to find. CP-503 to CP-505 pin only ` · ` and the age after the word, the shape every
   change line has today and the one CONTENT.md gives a state and its age, and UX-I8's own example
   "New · just now".
+- **Gap 12 — When a mark ends (b):** UXD UX-I8 ends a mark in two cases only: the item changes
+  again, or the owner switches project. CP-508 keeps exactly those, plus a line leaving, which ends its
+  mark because the line is gone. The same project opened again, and the project view coming back to
+  the same project from another screen, are not a switch, so the marks stay, and CP-502 compares the
+  next answers with the last ones drawn for that project rather than treating them as a first answer.
+  A switch is the project view opening on a project other than the one it last showed, so a project
+  switched back to later opens with no mark. Keeping a mark is the conservative pick: it only keeps a
+  word on screen that says what changed and when, and can be reversed.
+- **Gap 13 — How CP-511's words are checked (b):** the request says the new wording "must not claim a
+  station or a seed the reading does not give", and the line today, "Open stations and picked seed
+  shown again", makes that claim through "Open" and "picked". Whether words imply a claim has no
+  measure, so CP-511 states one a test can apply to the words: no word beginning "open" or "pick", no
+  station or seed named, and the words "station" and "seed" kept (Gap 8). The words themselves stay
+  the content seat's (CP-510).
+- **Gap 14 — QC-48 for this change (e):** QC-48 names the layer-6 command as its check, but the NFDR
+  says no test asserts it yet and calls that test a later change's work (RN-33). CP-520 no longer
+  names that command as QC-48's evidence. It holds QC-48 as a property of the finished change, that
+  `web/src/logger.ts` imports no module of the product, read from that file's import statements at
+  review. Adding the QC-48 test is not asked of this change, as RN-33 places it. This is not a records
+  defect: no two records contradict each other, and the check depends on no behaviour this spec hands
+  on.
+- **Gap 15 — The size budget (b):** the request does not name the product's code-quality
+  measurement. `docs/code-quality.md` says a production file over its size budget fails it, and the
+  product's setting is `"fail"`. This change adds code to the core's project screen and to the web
+  surface, which are production files, so CP-525 states that none of them fails the measurement. It
+  binds only the files this change adds or alters, because a file the change leaves as it is is not
+  this change's to fix.
+
+---
+
+## Review fold
+
+1. The code-quality measurement is named nowhere — fixed: CP-525 added under *The code-quality measurement*; Examples row; Verified Claims row; Locked Answers Gap 15
+2. The spec weakens a committed Behave step, for a reason that does not hold — fixed: CP-511 keeps the words "station" and "seed"; CP-524 changes no committed step; Locked Answers Gap 8 rewritten; Examples row for the close; Verified Claims row for the step
+3. Marks are cleared in cases where UX-I8 keeps them — fixed: CP-508 ends a mark only on its line changing or leaving or a project switch; CP-502 compares a reopened project's answers with the last ones drawn; CP-518's list; two Examples rows; Locked Answers Gap 12
+4. "Nor imply" has no measure — fixed: CP-511 states a word test in place of "nor imply"; Examples row; Locked Answers Gap 13
+5. The command CP-520 names does not check QC-48 — fixed: CP-520 no longer names the layer-6 command as QC-48's evidence and holds QC-48 by reading the logger's import statements at review; Examples row; Verified Claims rows; Locked Answers Gap 14
