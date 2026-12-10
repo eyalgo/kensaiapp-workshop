@@ -15,7 +15,7 @@ Feature: ka-desk checks that the tools KensaiApp needs are on the Mac
     Then the body is the missing-tools screen
     And the missing-tools screen names "<tool>" alone
     And the screen shows KensaiApp's address in full, as a link, with a control that copies it
-    And the screen offers no move and no answer, only "Check again" and copying
+    And the screen offers no move and no answer, only "Check again", copying and the header's "Pause motion"
     And the header names "KensaiApp", and the screen shows no project state word
 
     Examples:
