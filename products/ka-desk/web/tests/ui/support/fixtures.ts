@@ -8,6 +8,8 @@ import type {
   Removal,
   Reply,
   Row,
+  Scene,
+  SceneKind,
   View,
 } from "../../../src/bridge";
 
@@ -130,6 +132,20 @@ export const PARTS: readonly Part[] = [
   { key: "walked", heading: "Walked so far", lines: [{ key: "d1", text: "79 stations" }] },
 ];
 
+/** A scene of the named objects, near to far: the stones, then the gates, then the posts. */
+export function sceneOf(
+  names: { stones?: string[]; gates?: string[]; posts?: string[] } = {},
+): Scene {
+  const of = (kind: SceneKind, list: readonly string[] = []) =>
+    list.map((name, index) => ({ key: `${kind}-${index}`, kind, name }));
+  const objects = [
+    ...of("stone", names.stones),
+    ...of("gate", names.gates),
+    ...of("post", names.posts),
+  ];
+  return { path: objects.length > 0, objects };
+}
+
 /** An open project's view body: its header state, its parts and the (empty) list layer rows. */
 export function projectBody(extra: Partial<ProjectViewBody> = {}): ProjectViewBody {
   return {
@@ -139,6 +155,7 @@ export function projectBody(extra: Partial<ProjectViewBody> = {}): ProjectViewBo
     state: "Walk running",
     parts: PARTS.map((part) => ({ ...part })),
     list: [rowOf("alpha")],
+    scene: sceneOf(),
     ...extra,
   };
 }
