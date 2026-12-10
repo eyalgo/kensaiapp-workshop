@@ -38,6 +38,15 @@ What might close it, for KensaiApp to judge: hold a branch to the rule from the 
 landed in, or judge a commit only by the files that commit changes, or let the chain route a refused
 commit to the developer as a repair.
 
+## The commit guard and the measurement hold a file to two different rules
+
+The commit guard lets an over-budget file through when the commit leaves it smaller than at the base:
+"A file over its budget need not come within it." The code-quality measurement, with `size_budget` at
+`"fail"`, fails any production or test file over its budget, however much it shrank. So the first
+recovery below satisfied the guard, and the walk then halted at `code-quality` on the same three files
+(844, 1371 and 1409 lines, test file budget 800). A seat that follows the guard's own advice, and shrinks
+a file a piece at a time, still has its walk halted. One rule, stated once, would remove the gap.
+
 ## Recovery taken here
 
 On the owner's word, two commits on the change:
@@ -48,3 +57,6 @@ On the owner's word, two commits on the change:
   152 tests before and after, ka-desk-core's tests pass, and clippy and rustfmt are clean.
 - `64bad96d`, Role QA: the scenario fix, with its step moved out of the over-budget step file into
   `steps/missing_tools_steps.py`.
+- `ba9d1444`, Role Developer, after the measurement halted the walk: the three files keep their shared
+  helpers and hand every test, whole and unchanged and by topic, to child test files, so every Rust test
+  file ends within 800 lines (the largest 626). 152 tests before and after.
