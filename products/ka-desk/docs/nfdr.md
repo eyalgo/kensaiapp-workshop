@@ -2,8 +2,10 @@
 
 **Status:** Settled
 **Owner:** Principal Architect
-**Version:** 11 — Folds the companion's last item: QC-8's list of what `web/src/view/` may import is closed, and it now names `web/src/logger.ts` for every view module, so `app-error.ts`, `font-stylesheet.ts` and the bridge's runtime modules stay out of the view (RN-33). QC-48 is new: `web/src/logger.ts` imports nothing of the product, checked by the same layer-6 test, and QC-16's swap now rests on it as well as on QC-5, QC-8 and QC-9. § 10 follows. No other entry, no decisions-document entry and no ADR changes. Closes the companion. Version 10 — Folds the companion's last item: QC-47 states the shared doctrine's required architecture test for each unit of two or more modules, `ka-desk-core`, the `ka-desk-app` library and the web package: no import cycle among its modules, checked by `cargo-modules` or madge, and the list of its public items, with `cargo-modules` present wherever the card's `Test command:` runs (RN-31). § 9's layer-6 row and § 10 gain it. § 2 gains the line pointing at `docs/threats.md`, written by this run (RN-32). No other entry, no decisions-document entry and no ADR changes. Closes the companion. Version 9 — Folds the companion's last item: QC-23 keeps naming no window of its own for an advisory exception, so the security step's stated default decides it, as the owner ruled; the lapse of an advisory older than that window when its exception is first written is ended by the renewal written the same day (RN-30). No entry, no decisions-document entry and no ADR changes. Closes the companion. Version 8 — QC-12 and QC-20 say that, in a release build, `std::fs` is named only by its three owners, and that the test build's scripted folder chooser and recorded help service name it behind the `test-bridge` feature; QC-12 adds `window_title` as the owner of the window's title and reads as the current set of adapters (RN-24, RN-27). QC-25's entry points add ka-desk's own `PATH` and `HOME` and the test build's three variables, with a layer-6 check (RN-25). § 9's layer 5 reaches the core's command dispatch, not the Tauri handlers, which join what no automated layer reaches (RN-26). QC-36 adds one line for each failure an adapter continues past (RN-28). Every ADR stays as it was. One item stays open in the companion. Version 7 — QC-35's no-network check draws every screen the delivered workflows have, with both font hosts blocked twice (refused, then left unanswered), asserts each is drawn in a typeface on the computer and each control it offers works, and makes each move the screen offers; a build that offers no move makes none and does not fail for that. QC-35's trace gains SRS NFR-17 and AC-25 (version 7, RN-28); its obligation and every ADR stay as they were (RN-23). Version 6 took an instance's core in KensaiApp's own order in QC-41, with ADR-0010 superseding ADR-0003 and the entries that traced to ADR-0003 tracing to ADR-0010 (RN-22). Closes the companion.
-**Inputs read:** NFDR Settled (10, baseline): § 1.2, QC-13, QC-16, § 9, § 10 and the Review Notes, the rest unchanged · ADR-0004, ADR-0006 and ADR-0008 Accepted, the records QC-8, QC-9 and QC-16 trace to, searched for the logger: ADR-0008 places `src/logger.ts` beside `src/view/` and `src/motion/`, and none moves · ADR-0001–0002, ADR-0005, ADR-0007 and ADR-0009–0010 Accepted and ADR-0003 Superseded by ADR-0010, by their index rows · ADR index no Status line · `architecture_decisions.md` no document Status line, unchanged · architecture companion no Status line, one stand-in answer, preserved in `trail/architecture/cycle-10.md` · `trail/architecture/self_answer-9.md` no Status line · SDD Settled (10), its change from version 9 read from its diff: § 3's `view-renderer` and `motion-controller` rows, RN-23 and RN-24, none in conflict with this fold · FDR Settled (14) · SRS Settled (7) · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · the product's `web/src/` listing, `web/src/logger.ts`, the imports of every module of `web/src/view/` and `web/tests/architecture/imports.test.ts` no Status line, re-read 2026-12-10 · project card, its change since version 10 read from its diff, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · product-architecture skill and prompt, commit-via-builder doctrine no Status line
+**Version:** 12 — Folds the companion's two items, both on macOS's reduced-motion setting, as corrections to sets the code and its architecture test already hold. QC-12 adds `reduced_motion`, the owner of reading that setting, to the current set of adapters, names its call among what the layer-6 test asserts, and counts three test-build `std::fs` exceptions, the third the scripted setting behind `#[cfg(feature = "test-bridge")]`; § 10's QC-12 row says three. QC-20 names the same three files. QC-25's entry points add the setting and the test build's fourth variable, `KA_DESK_TEST_REDUCED_MOTION` (RN-34). § 9 names the release build's reader among what no automated layer reaches, and the owner's release check turns the setting on and off (RN-35). No other entry, no decisions-document entry and no ADR changes. `docs/threats.md` stays as this run found it. Closes the companion. Version 11 — Folds the companion's last item: QC-8's list of what `web/src/view/` may import is closed, and it now names `web/src/logger.ts` for every view module, so `app-error.ts`, `font-stylesheet.ts` and the bridge's runtime modules stay out of the view (RN-33). QC-48 is new: `web/src/logger.ts` imports nothing of the product, checked by the same layer-6 test, and QC-16's swap now rests on it as well as on QC-5, QC-8 and QC-9. § 10 follows. No other entry, no decisions-document entry and no ADR changes. Closes the companion. Version 10 — Folds the companion's last item: QC-47 states the shared doctrine's required architecture test for each unit of two or more modules, `ka-desk-core`, the `ka-desk-app` library and the web package: no import cycle among its modules, checked by `cargo-modules` or madge, and the list of its public items, with `cargo-modules` present wherever the card's `Test command:` runs (RN-31). § 9's layer-6 row and § 10 gain it. § 2 gains the line pointing at `docs/threats.md`, written by this run (RN-32). No other entry, no decisions-document entry and no ADR changes. Closes the companion. Version 9 — Folds the companion's last item: QC-23 keeps naming no window of its own for an advisory exception, so the security step's stated default decides it, as the owner ruled; the lapse of an advisory older than that window when its exception is first written is ended by the renewal written the same day (RN-30). No entry, no decisions-document entry and no ADR changes. Closes the companion. Version 8 — QC-12 and QC-20 say that, in a release build, `std::fs` is named only by its three owners, and that the test build's scripted folder chooser and recorded help service name it behind the `test-bridge` feature; QC-12 adds `window_title` as the owner of the window's title and reads as the current set of adapters (RN-24, RN-27). QC-25's entry points add ka-desk's own `PATH` and `HOME` and the test build's three variables, with a layer-6 check (RN-25). § 9's layer 5 reaches the core's command dispatch, not the Tauri handlers, which join what no automated layer reaches (RN-26). QC-36 adds one line for each failure an adapter continues past (RN-28). Every ADR stays as it was. One item stays open in the companion. Version 7 — QC-35's no-network check draws every screen the delivered workflows have, with both font hosts blocked twice (refused, then left unanswered), asserts each is drawn in a typeface on the computer and each control it offers works, and makes each move the screen offers; a build that offers no move makes none and does not fail for that. QC-35's trace gains SRS NFR-17 and AC-25 (version 7, RN-28); its obligation and every ADR stay as they were (RN-23). Version 6 took an instance's core in KensaiApp's own order in QC-41, with ADR-0010 superseding ADR-0003 and the entries that traced to ADR-0003 tracing to ADR-0010 (RN-22). Closes the companion.
+**Inputs read:** NFDR Settled (11, baseline): QC-12, QC-20, QC-25, § 9, § 10 and the Review Notes, the rest unchanged · ADR-0008 Accepted, the record QC-12 traces to, searched for the adapter set: it names the adapters it was accepted with, QC-12 holds the current set (RN-27), and it does not move · ADR-0001–0002, ADR-0004–0007 and ADR-0009–0010 Accepted and ADR-0003 Superseded by ADR-0010, by their index rows · ADR index no Status line · `architecture_decisions.md` no document Status line, unchanged · architecture companion no Status line, two stand-in answers, preserved in `trail/architecture/cycle-11.md` · `trail/architecture/self_answer-10.md` no Status line · SDD Settled (10): § 3's `native-services` row and its seam with the core, which name reduced motion · FDR Settled (14): R-60, R-126 · SRS Settled (7): AC-12 · PRD Settled (8) · UXD Settled · DESIGN Settled · CONTENT Settled, each read for its status line only, because this run folds two items and changes nothing they bear on · `docs/threats.md` no Status line, its test-build boundary read and the file left as found · the product's `crates/ka-desk-app/src/adapters/reduced_motion.rs`, `src/adapters/reduced_motion/scripted.rs`, `src/main.rs` and `tests/architecture.rs` no Status line, re-read 2026-12-10 · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · product-architecture skill and prompt, commit-via-builder doctrine no Status line
+
+**Version 11 input snapshot (historical):** NFDR Settled (10, baseline): § 1.2, QC-13, QC-16, § 9, § 10 and the Review Notes, the rest unchanged · ADR-0004, ADR-0006 and ADR-0008 Accepted, the records QC-8, QC-9 and QC-16 trace to, searched for the logger: ADR-0008 places `src/logger.ts` beside `src/view/` and `src/motion/`, and none moves · ADR-0001–0002, ADR-0005, ADR-0007 and ADR-0009–0010 Accepted and ADR-0003 Superseded by ADR-0010, by their index rows · ADR index no Status line · `architecture_decisions.md` no document Status line, unchanged · architecture companion no Status line, one stand-in answer, preserved in `trail/architecture/cycle-10.md` · `trail/architecture/self_answer-9.md` no Status line · SDD Settled (10), its change from version 9 read from its diff: § 3's `view-renderer` and `motion-controller` rows, RN-23 and RN-24, none in conflict with this fold · FDR Settled (14) · SRS Settled (7) · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · the product's `web/src/` listing, `web/src/logger.ts`, the imports of every module of `web/src/view/` and `web/tests/architecture/imports.test.ts` no Status line, re-read 2026-12-10 · project card, its change since version 10 read from its diff, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · product-architecture skill and prompt, commit-via-builder doctrine no Status line
 
 **Version 10 input snapshot (historical):** NFDR Settled (9, baseline): § 1.2, § 2, § 8, § 9, § 10 and the Review Notes, the rest unchanged · ADR-0001–0002 and ADR-0004–0010 Accepted and ADR-0003 Superseded by ADR-0010, searched for the cycle rule and found not to state it · `architecture_decisions.md` no document Status line, searched for the same, unchanged · architecture companion no Status line, preserved in `trail/architecture/cycle-9.md` · `trail/architecture/self_answer-8.md` no Status line · FDR Settled (14) · SRS Settled (7) · SDD Settled (8) · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (6) · CONTENT Settled (2), each read for its status line only, because this run folds one item and changes nothing they bear on · `arch_defaults.md`, `testing_doctrine.md`, `languages/rust/testing.md`, `languages/typescript/testing.md`, `languages/rust/environment.md` and `languages/README.md` no Status line · the product's code at the lines the companion cites, its two crates' module roots, `crates/ka-desk-app/tests/architecture.rs` and `web/vitest.config.ts` no Status line, re-read 2026-12-10 · threats template no Status line · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · product-architecture skill and prompt, commit-via-builder doctrine no Status line
 
@@ -173,20 +175,22 @@ else.
   chosen core's folder; `tool_finder` owns looking for files on the `PATH`; `system_clock` owns the
   clock; `clipboard` owns the clipboard; `folder_dialog` owns the folder chooser; `help` owns the
   fixed-destination browser handoff of QC-26; `window_title` owns setting the window's title;
-  `logger` owns the system log and standard error. This list is the current set of `ka-desk-app`'s
-  adapters, each behind one port of `ka-desk-core`, and a new port's adapter joins it. No other module
-  of the crate does any of these. In a release build, `std::fs` is named only in `settings_file`,
-  `instance_core` and `tool_finder`, and `settings_file` writes the one file ka-desk keeps. The test
-  build's scripted folder chooser and recorded help service also name `std::fs`, inside
-  `folder_dialog` and `help`, and only behind `#[cfg(feature = "test-bridge")]` (QC-28).
+  `reduced_motion` owns reading macOS's reduced-motion setting; `logger` owns the system log and
+  standard error. This list is the current set of `ka-desk-app`'s adapters, each behind one port of
+  `ka-desk-core`, and a new port's adapter joins it. No other module of the crate does any of these. In
+  a release build, `std::fs` is named only in `settings_file`, `instance_core` and `tool_finder`, and
+  `settings_file` writes the one file ka-desk keeps. The test build's scripted folder chooser, recorded
+  help service and scripted reduced-motion setting also name `std::fs`, inside `folder_dialog`, `help`
+  and `reduced_motion`, and only behind `#[cfg(feature = "test-bridge")]` (QC-28).
   — *verified by:* structural check, test layer 6, `cargo test -p ka-desk-app --test architecture`,
   which asserts where each of `std::process`, `std::fs`, `std::io::stderr`, `eprintln!`,
   `SystemTime::now`, the system-log binding, the clipboard plugin, the dialog plugin, the native
-  browser-handoff API and the window's title call is named. For `std::fs` it names the two test-build
-  files as the only exceptions, asserts that each is declared behind the feature, and fails when either
+  browser-handoff API, the window's title call and the reduced-motion call
+  (`accessibilityDisplayShouldReduceMotion`) is named. For `std::fs` it names the three test-build
+  files as the only exceptions, asserts that each is declared behind the feature, and fails when any
   stops naming `std::fs`, so an exception cannot outlive its use *(traces to: ADR-0002; ADR-0010;
   ADR-0008; SDD § 3, native-services, RN-4, and § 6 S-1, the window title;
-  `trail/architecture/cycle-7.md` §§ 3.1, 3.4)*
+  `trail/architecture/cycle-7.md` §§ 3.1, 3.4; `trail/architecture/cycle-11.md` § 3.1)*
 - **QC-13:** In the web surface, every animation is started through `web/src/motion/`, which owns the
   pause control's state and the reduced-motion setting. With either on, no animation runs: no element
   has a running CSS animation and `document.getAnimations()` holds none in the running state. With
@@ -269,12 +273,13 @@ instance's `.env` or a shell file leaking into what ka-desk shows, logs or keeps
   and ka-desk itself reads in it only what QC-41 names. A folder the owner chooses as a core is checked
   only for the two entries of QC-21. — *verified by:* structural check, test layer 6: in a release
   build, QC-12 confines `std::fs` to `settings_file`, `instance_core` and `tool_finder`, and
-  `settings_file` writes the one file ka-desk keeps. The test build's scripted folder chooser and
-  recorded help service also name `std::fs`, inside `folder_dialog` and `help`, and only behind
-  `#[cfg(feature = "test-bridge")]` (QC-28). `cargo test -p ka-desk-app --test architecture` asserts
-  that the settings adapter opens only the path it builds from the operating system's per-user config
-  folder *(traces to: FDR R-49, R-54, R-79, PD-3; `quality_defaults.md` § *Input at the boundary*, the
-  path bullet; `trail/architecture/cycle-7.md` § 3.1)*
+  `settings_file` writes the one file ka-desk keeps. The test build's scripted folder chooser,
+  recorded help service and scripted reduced-motion setting also name `std::fs`, inside
+  `folder_dialog`, `help` and `reduced_motion`, and only behind `#[cfg(feature = "test-bridge")]`
+  (QC-28). `cargo test -p ka-desk-app --test architecture` asserts that the settings adapter opens
+  only the path it builds from the operating system's per-user config folder *(traces to: FDR R-49,
+  R-54, R-79, PD-3; `quality_defaults.md` § *Input at the boundary*, the path bullet;
+  `trail/architecture/cycle-7.md` § 3.1; `trail/architecture/cycle-11.md` § 3.1)*
 - **QC-21:** A folder the owner adds as an instance reaches a server only as an absolute path to an
   existing directory; the server decides whether it is an instance. A candidate core is used only
   through the selected core's supported start contract, currently `tools/locked_python.sh` and
@@ -315,16 +320,17 @@ instance's `.env` or a shell file leaking into what ka-desk shows, logs or keeps
   whether the instance holds a `core/` folder (QC-41); the `PATH` the owner's login shell prints
   (QC-43); the files found on that `PATH` (QC-44); the commands the page sends the core (QC-26); the
   `PATH` and `HOME` of ka-desk's own environment, read only in `src/main.rs`, `HOME` to build QC-29's
-  per-user settings folder and `PATH` as QC-43's fallback; and, in the test build only, the loopback
-  bridge (QC-28) and the three `KA_DESK_TEST_*` variables naming the fake login shell, the scripted
-  chooser's answer file and the help record. ka-desk reads no argument from its start, and has no
-  other entry point. — *verified by:* structural check, test layer 6,
+  per-user settings folder and `PATH` as QC-43's fallback; macOS's reduced-motion setting, read by
+  the `reduced_motion` adapter (QC-12); and, in the test build only, the loopback bridge (QC-28) and
+  the four `KA_DESK_TEST_*` variables naming the fake login shell, the scripted chooser's answer file,
+  the help record and the scripted reduced-motion setting's file. ka-desk reads no argument from its
+  start, and has no other entry point. — *verified by:* structural check, test layer 6,
   `cargo test -p ka-desk-app --test architecture`, which asserts that `env::var`, `env::var_os`,
   `env::vars` and `env::args` are named only in `src/main.rs`, so a new environment read outside the
   composition root fails; and named review gate at `development-design`, triggered by a change that
   adds an entry point. A scanner can find a new socket or a new environment read, it cannot find a new
   trust assumption. *(traces to: `quality_defaults.md` § *The boundary set*;
-  `trail/architecture/cycle-7.md` § 3.2)*
+  `trail/architecture/cycle-7.md` § 3.2; `trail/architecture/cycle-11.md` § 3.1)*
 - **Advisory exception record:** `checks/deps/advisory_exceptions.toml`, the file `development-security`
   writes when this line names none. An entry stands until the lapse date the security step sets from
   its default window, and it is renewed by re-recording why ka-desk does not reach the advisory.
@@ -620,18 +626,26 @@ doctrine disagree on the layers, this table is the copy and is wrong.
   boundary would run the same use cases layer 1 runs with mocks and layer 5 runs through the page. It
   adds no door the other two lack.
 - **Layer 4 applies**, because ka-desk has a screen.
-- **The bridge's Tauri adapter, the Tauri command handlers, the window and the installer are reached
-  by no automated layer.** On macOS nothing drives the Tauri window (ADR-0009), and nothing here
-  installs a disk image. Layer 5's loopback bridge is an adapter, and QC-6 forbids an adapter to import
-  `src/entrypoints/`, so it hands each command to the core's dispatch that each handler delegates to.
+- **The bridge's Tauri adapter, the Tauri command handlers, the window, the release build's
+  reduced-motion reader and the installer are reached by no automated layer.** On macOS nothing
+  drives the Tauri window (ADR-0009), and nothing here installs a disk image. Layer 5's loopback
+  bridge is an adapter, and QC-6 forbids an adapter to import `src/entrypoints/`, so it hands each command to the core's dispatch that each handler delegates to.
   The handlers are acceptable outside every layer because QC-7 keeps each one to delegation and
   QC-26's layer-2 test checks the registered command list; a handler wired wrongly shows in the owner's
   release check that the window's controls work. So the
   adapter is kept to a thin mapping of the bridge port onto Tauri's command call, and the owner checks
   the native boundaries by their own use at each release: the installer installs, the app opens from
   its icon after the one first-open warning (`fdr.md` R-71 to R-73, PD-10), the window draws and its
-  controls, focus, motion, clipboard and fixed help handoff work, and the required system-log fields
-  remain readable (SDD § 4; QC-36–QC-37). The browser route does not establish these native results.
+  controls, focus, motion, clipboard and fixed help handoff work, with ka-desk running and pause off,
+  turning macOS's reduced-motion setting on stops all motion with each state's word kept and turning
+  it off resumes it (`fdr.md` R-60, R-126; SRS AC-12), and the required system-log fields remain
+  readable (SDD § 4; QC-36–QC-37). The release build's reduced-motion reader,
+  `WorkspaceReducedMotion` in the `reduced_motion` adapter, is reached only by that check: every
+  automated test runs the test build, which wires the scripted setting in its place (`src/main.rs`),
+  and no test may read the machine's own setting (the bullet below on a test reading nothing of the
+  machine). It is acceptable outside every layer because it is one call with no branch and no
+  failure, and QC-12's layer-6 test keeps that call inside the adapter. The browser route does not
+  establish these native results.
 - **Layers 6 and 7 are QA-role ATDD work**, as `testing_doctrine.md` defines. QA's place in the chain
   and the conditions for its invocation are owned by `<CORE>/doctrine/flow/development_flow.md`
   § *Stage 1a runs only where QA's step applies*. This table records the product's layers and
@@ -673,7 +687,7 @@ under QC-23's existing exception policy, and the secrets scan retains its change
 | QC-9 | motion's imports | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-10 | bridge's imports; only `main.ts` imports an adapter | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-11 | the core reaches no machine | `cargo clippy --workspace --all-targets -- -D warnings` | the tree | `development-implementation`; CI before installer (QC-45) |
-| QC-12 | one owner per kind of machine access; `std::fs`'s two test-build exceptions behind the feature and dropped when unused | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-12 | one owner per kind of machine access; `std::fs`'s three test-build exceptions behind the feature and dropped when unused | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-13 | background motion continues under attention; pause/live reduced motion stop it; effects preserve controls/focus; animations only in motion | `pnpm --dir web exec vitest run tests/ui` (layer 4); `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; visual judgment remains QC-13's release review; CI before installer (QC-45) |
 | QC-16 | the swap stops at the shell | covered by QC-5, QC-8, QC-9, QC-48 (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-17 | server answers parsed at the adapter | `cargo test -p ka-desk-app` (layer 2) | the tree | `development-implementation`; CI before installer (QC-45) |
@@ -1041,3 +1055,30 @@ under QC-23's existing exception policy, and the secrets scan retains its change
   authorization is the stand-in's answer, not the owner's, in `trail/architecture/cycle-10.md` § 3.1,
   reasoning in `trail/architecture/self_answer-9.md` *(re: QC-8, QC-16, QC-48, § 10; source:
   `trail/architecture/cycle-10.md` § 3.1)*
+- **RN-34:** *(added in version 12)* QC-12, its § 10 row, QC-20 and QC-25 stated sets the product no
+  longer matched once `ka-desk-app` began reading macOS's reduced-motion setting. QC-12 calls its list
+  the current set of adapters and QC-25 says ka-desk has no other entry point, so both were false, and
+  this fold corrects them to the set the code and its architecture test already hold:
+  `reduced_motion` joins QC-12's adapters, with its call `accessibilityDisplayShouldReduceMotion`
+  among what the layer-6 test asserts (`the_reduced_motion_call_is_named_only_in_reduced_motion`); the
+  scripted setting in `reduced_motion` becomes the third test-build `std::fs` exception in QC-12, its
+  § 10 row and QC-20 (`fs_is_confined_and_the_three_test_build_exceptions_sit_behind_the_feature`); and
+  QC-25 adds the setting and the test build's fourth variable, `KA_DESK_TEST_REDUCED_MOTION`. The new
+  owner traces to SDD § 3, whose `native-services` row already names reduced motion. It is a
+  correction, not a widening, and no ADR moves: QC-12 is where the current set of adapters is read
+  (RN-27). `docs/threats.md` still names three `KA_DESK_TEST_*` variables on its test-build boundary,
+  now one short. This run does not change it, because that file is written once and then left as it
+  stands (RN-32), so the line waits on a change that edits the threats file. The release reader needs
+  no boundary line there: it reads one yes-or-no value from macOS and carries no content ka-desk has to
+  distrust. The authorization is the stand-in's answer, not the owner's, in
+  `trail/architecture/cycle-11.md` § 3.1, reasoning in `trail/architecture/self_answer-10.md` *(re:
+  QC-12, QC-20, QC-25, § 10; source: `trail/architecture/cycle-11.md` § 3.1)*
+- **RN-35:** *(added in version 12)* § 9's paragraph on what no automated layer reaches now names the
+  release build's reduced-motion reader. Every automated test runs the test build, which wires the
+  scripted setting in its place, and § 9 forbids a test to read the machine's own setting, so the
+  owner's release check is the only check that reaches it. That check's word "motion" could be read as
+  the pause control alone, so it now names the setting, turned on and then off with ka-desk running
+  and pause off (FDR R-60, R-126; SRS AC-12, verified by a test and by the owner). No entry's
+  obligation and no ADR changes. The authorization is the stand-in's answer, not the owner's, in
+  `trail/architecture/cycle-11.md` § 3.2, reasoning in `trail/architecture/self_answer-10.md` *(re:
+  § 9; source: `trail/architecture/cycle-11.md` § 3.2)*
