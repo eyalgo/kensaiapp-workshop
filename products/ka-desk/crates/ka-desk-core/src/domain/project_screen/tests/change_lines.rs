@@ -111,3 +111,31 @@ fn no_other_line_marks_a_change() {
         }
     }
 }
+
+#[test]
+fn the_return_line_names_stations_and_a_seed_and_claims_none_open_or_picked() {
+    let lines = part_lines(
+        &project_screen(&returned_at_100(0), everything_offered()),
+        PartKey::Stands,
+    );
+    let text = &lines
+        .iter()
+        .find(|line| line.key == "changed-back")
+        .expect("the return line is drawn")
+        .text;
+
+    let words: Vec<String> = text
+        .split(|character: char| !character.is_alphanumeric())
+        .map(str::to_lowercase)
+        .collect();
+    let has = |one: &str, many: &str| words.iter().any(|word| word == one || word == many);
+    assert!(has("station", "stations"), "{text}");
+    assert!(has("seed", "seeds"), "{text}");
+    assert!(
+        !words
+            .iter()
+            .any(|word| word.starts_with("open") || word.starts_with("pick")),
+        "{text}"
+    );
+    assert!(text.ends_with(" · just now"), "{text}");
+}
