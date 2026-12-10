@@ -253,6 +253,7 @@ fn set_aside() -> SettingRead {
     }
 }
 
+mod change_marks;
 mod choosing_and_saving;
 mod commands;
 mod copying;
