@@ -130,6 +130,27 @@ fn while_lost_nothing_is_marked_and_the_ledger_does_not_move() {
 }
 
 #[test]
+fn back_from_lost_with_the_same_answers_each_standing_mark_is_drawn_again_with_its_age() {
+    let marked = draw_all(&[&plan().state(RUNNING), &review().state(CANNOT)]);
+    let lost = review().state(CANNOT).lost().at(130).draw(&marked.after);
+    assert_nothing_marked(&lost);
+
+    let back = review().state(CANNOT).at(220).draw(&lost.after);
+
+    assert_eq!(mark_texts(&back), vec!["New · 2 min ago"]);
+    assert_eq!(
+        mark_of(&back, "Step: review").map(|mark| &mark.key),
+        mark_of(&marked, "Step: review").map(|mark| &mark.key)
+    );
+    assert_eq!(state_text(&back), Some("Updated · 2 min ago"));
+    assert_eq!(
+        back.state_mark.as_ref().map(|mark| &mark.key),
+        marked.state_mark.as_ref().map(|mark| &mark.key)
+    );
+    assert!(gone_lines(&back).is_empty());
+}
+
+#[test]
 fn back_from_lost_a_changed_step_is_marked_at_just_now() {
     let before = draw_all(&[&plan(), &plan().lost()]);
 

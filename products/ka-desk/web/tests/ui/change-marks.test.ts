@@ -212,6 +212,47 @@ describe("when a line's mark moves", () => {
     expect(markOn(root, "Step: review").getAnimations()).toHaveLength(1);
   });
 
+  it("a_mark_given_while_its_panel_is_still_entering_arrives_with_the_panel", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(projectViewOf({ parts: stands([line("a", "Step: plan")]) }, MOVING));
+
+    renderer.draw(
+      projectViewOf(
+        { parts: stands([line("a", "Step: review", { mark: mark("mark-1") })]) },
+        { ...MOVING, revision: 2 },
+      ),
+    );
+    expect(markOn(root, "Step: review").getAnimations()).toEqual([]);
+
+    firstInput();
+    renderer.draw(
+      projectViewOf(
+        { parts: stands([line("a", "Step: close", { mark: mark("mark-2") })]) },
+        { ...MOVING, revision: 3 },
+      ),
+    );
+    expect(markOn(root, "Step: close").getAnimations()).toHaveLength(1);
+  });
+
+  it("a_no_longer_given_line_that_appears_or_is_replaced_rises_once", () => {
+    const gone = (key: string, age: string): Line =>
+      line(key, `Something shown here before is no longer given · ${age}`, { marks_change: true });
+    const { root, draw } = opened(stands([line("a", "Open station: Walk it")]));
+
+    draw(stands([line("b", "No station is open."), gone("changed-gone-1", "just now")]));
+    const first = itemReading(root, "Something shown here before is no longer given · just now");
+    expect(first.getAnimations()).toHaveLength(1);
+    finishAll(first);
+
+    draw(stands([line("b", "No station is open."), gone("changed-gone-1", "1 min ago")]));
+    expect(first.getAnimations()).toEqual([]);
+
+    draw(stands([line("c", "Open station: Lantern"), gone("changed-gone-2", "just now")]));
+    const replaced = itemReading(root, "Something shown here before is no longer given · just now");
+    expect(replaced).not.toBe(first);
+    expect(replaced.getAnimations()).toHaveLength(1);
+  });
+
   it("a_standing_mark_that_moves_to_another_line_does_not_rise_again", () => {
     const { root, draw } = opened(stands([line("open-0", "First station")]));
     draw(stands([line("open-0", "First station", { mark: mark("mark-1") })]));

@@ -77,7 +77,7 @@ export type Line = {
   old?: string;
   lines?: Line[];
   marks_change?: boolean;
-  mark?: Mark;
+  readonly mark?: Mark;
 };
 
 /** One part of a project view: its heading and its lines. */
@@ -167,7 +167,7 @@ export type Body =
       instance: InstanceRef;
       project: string;
       state: string;
-      state_mark?: Mark;
+      readonly state_mark?: Mark;
       old?: string;
       lost?: string;
       reading_again?: string;
