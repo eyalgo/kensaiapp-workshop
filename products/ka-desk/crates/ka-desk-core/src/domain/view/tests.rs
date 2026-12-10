@@ -1,8 +1,8 @@
 use serde_json::{Value, json};
 
 use super::{
-    Body, Controls, InstanceRef, Line, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Row,
-    Scene, SceneKind, SceneObject, ToolEntry, View,
+    Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal,
+    Row, Scene, SceneKind, SceneObject, ToolEntry, View,
 };
 
 fn removal() -> Removal {
@@ -458,4 +458,49 @@ fn running_and_marks_change_are_absent_when_false() {
 
     assert_eq!(set["body"]["parts"][0]["lines"][0]["marks_change"], true);
     assert_eq!(set["body"]["scene"]["objects"][0]["running"], true);
+}
+
+#[test]
+fn a_line_without_a_mark_and_a_view_without_a_state_mark_serialize_as_before() {
+    let value = json_of(&view_with(project_view()));
+
+    assert_eq!(value["body"].get("state_mark"), None);
+    assert_eq!(value["body"]["parts"][0]["lines"][0].get("mark"), None);
+    let read: Line = serde_json::from_value(json!({"key": "a", "text": "A line"}))
+        .expect("a line with no mark reads");
+    assert_eq!(read.mark, None);
+}
+
+#[test]
+fn a_marked_line_serializes_its_key_and_text() {
+    let mut marked = line("a", "A line");
+    marked.mark = Some(Mark {
+        key: "mark-1".into(),
+        text: "New · just now".into(),
+    });
+
+    let value = serde_json::to_value(&marked).expect("a line serializes");
+
+    assert_eq!(
+        value["mark"],
+        json!({"key": "mark-1", "text": "New · just now"})
+    );
+}
+
+#[test]
+fn a_project_view_with_a_state_mark_serializes_it() {
+    let mut body = project_view();
+    if let Body::ProjectView { state_mark, .. } = &mut body {
+        *state_mark = Some(Mark {
+            key: "mark-2".into(),
+            text: "Updated · just now".into(),
+        });
+    }
+
+    let value = json_of(&view_with(body));
+
+    assert_eq!(
+        value["body"]["state_mark"],
+        json!({"key": "mark-2", "text": "Updated · just now"})
+    );
 }
