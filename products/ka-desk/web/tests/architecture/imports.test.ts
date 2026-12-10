@@ -33,8 +33,7 @@ describe("the import graph of NFDR 1.2", () => {
         const inMotion = target.startsWith("motion/");
         const bridgeType = BRIDGE_TYPES.includes(target) && typeOnly;
         const allowedLog = target === LOGGER && file === VIEW_LOGGING_MODULE;
-        if (!inView && !inMotion && !bridgeType && !allowedLog)
-          outside.push(`${file} → ${target}`);
+        if (!inView && !inMotion && !bridgeType && !allowedLog) outside.push(`${file} → ${target}`);
       }
     }
     expect(outside).toEqual([]);

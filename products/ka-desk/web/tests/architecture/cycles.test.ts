@@ -34,12 +34,14 @@ describe("the web package's modules", () => {
 
   it("madge_reads_every_production_module_of_web_src_and_skips_none", () => {
     // A run that parsed nothing passes `--circular` too, so the tree is compared with the files.
-    const run = madge("--json", "--warning");
-    expect(run.status, run.stderr).toBe(0);
-    const tree = JSON.parse(run.stdout) as Record<string, string[]>;
+    const listed = madge("--json");
+    expect(listed.status, listed.stderr).toBe(0);
+    const tree = JSON.parse(listed.stdout) as Record<string, string[]>;
     const modules = Object.keys(sources).filter((path) => !path.endsWith(".d.ts"));
     expect(Object.keys(tree)).toEqual(expect.arrayContaining(modules));
-    expect(`${run.stdout}\n${run.stderr}`).not.toMatch(/skipped/i);
+    // madge leaves its skipped files out of `--json`, so they are asked for in its printed form.
+    const printed = madge("--warning");
+    expect(`${printed.stdout}\n${printed.stderr}`).not.toMatch(/skipped|\d+ warnings?/i);
   });
 
   it("the_web_package_exposes_no_public_item", () => {
