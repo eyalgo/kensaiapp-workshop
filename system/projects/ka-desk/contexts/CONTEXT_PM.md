@@ -11,19 +11,19 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`2026-12-10_set-the-scene-moving-and-let-it-stop` — the fifth change unit toward the open station
-`look-and-read` (SDD § 6 S-1). It creates `web/src/motion/`, the one place every animation starts, and
-moves what this slice draws as DESIGN.md § Motion sets out: clouds (drawn new, as static sky objects, and
-moved), rays and sun ring, water lines, the running ball's hop, the open station's lanterns, the scene's
-turn toward the pointer, the panel entrance finished by the first input, and the live state change's mark.
-It adds the "Pause motion" control in every screen and layer, and reads macOS reduced motion live through
-`native-services`; either stops all motion with every word kept, and reduced motion overrides the toggle.
-Pause is not saved. Scope boundary: no focus start, no reflow or offline typefaces, no timing proof, no
-"shown again" wording fix, no QC-36 warn lines, no sign-off; no waiting animations or quieter background
-motion, because nothing waits that this slice can show; no core QC-47 test, which waits on the card
-installing `cargo-modules`. FDR fit: in-scope; it delivers R-57, R-59, R-60, R-61 and R-126 as written and
-moves no FDR line. Product fit: motion never stands for a finish line, waiting item or seed the three
-readings do not give (station guardrail 3), and the renderer still draws while motion only moves (SDD v10
-RN-23).
+`2026-12-10_mark-every-change-of-state-live` — the sixth change unit toward the open station
+`look-and-read` (SDD § 6 S-1). Every change of state the three readings report gets a mark with its
+word and age in the part that changed. While motion is on it also gets the existing live-change rise, and
+under pause or reduced motion it keeps the mark and word with no movement. Examples are a step appearing in
+*Running now*, a station opening or being ticked, and the header and title words changing. Today only the
+journey reading's withdrawal and return get a line. The content seat rewords "Open stations and picked
+seed shown again", so it no longer reads as a seed being picked when none is. The change also adds the
+timing proof: the scripted servers at tracker18's size and with 79 trail stations, and a committed test
+showing a changed answer on screen within 2 seconds with no reload and no focus moved. Scope boundary: no
+focus start, reflow or offline typefaces, QC-36 warn lines, `motion/index.ts` move, missing motion-rule
+tests or sign-off. No waiting items, and no core QC-47 test, which still waits on the card installing
+`cargo-modules`. FDR fit: in-scope. It delivers R-57 and R-61 for every change of state, as written, and
+moves no FDR line. Product fit: a change line never names what the readings do not give, and nothing is
+marked changed in a part that cannot be shown yet (station guardrail 3).
