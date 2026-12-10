@@ -1,12 +1,13 @@
 // A scripted stand-in for KensaiApp's journey server, for the test build's end-to-end runs.
 //
-// It speaks MCP over standard input and output, one JSON line a message. It lists the three
-// reading tools and answers each `tools/call` from `control.json` in the control folder it is
-// given as its first argument, read afresh at each message, so a test changes what it says at a
+// It speaks MCP over standard input and output, one JSON line a message. It lists the reading
+// tools it is told to offer, of the three, and answers each `tools/call` from `control.json` in
+// the control folder it is given as its first argument, read afresh at each message, so a test changes what it says at a
 // known moment. It records each start in `starts.log` and each call in `calls.log`, one JSON line
 // each, in the same folder.
 //
 // The control file holds:
+//   tools     the names `tools/list` gives
 //   answers   the `structuredContent` each tool gives, by tool name; the server fills in the
 //             `project` and `instance_root` the call named
 //   refusals  project name -> the text it refuses that project with (an `isError` result)
@@ -18,8 +19,6 @@ import { createInterface } from "node:readline";
 import { join } from "node:path";
 
 const folder = process.argv[2];
-const TOOLS = ["read_journey", "read_change_step", "read_walk_states"];
-
 const control = () => JSON.parse(readFileSync(join(folder, "control.json"), "utf8"));
 const note = (file, record) => appendFileSync(join(folder, file), `${JSON.stringify(record)}\n`);
 const send = (message) =>
@@ -72,7 +71,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
       });
       break;
     case "tools/list":
-      send({ id: request.id, result: { tools: TOOLS.map((name) => ({ name })) } });
+      send({ id: request.id, result: { tools: control().tools.map((name) => ({ name })) } });
       break;
     case "tools/call":
       call(request.id, request.params ?? {});

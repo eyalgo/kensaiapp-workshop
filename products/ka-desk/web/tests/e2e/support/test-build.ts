@@ -97,8 +97,12 @@ function lines(path: string): string[] {
     : [];
 }
 
+/** The three reading tools, which the scripted server offers unless a test says otherwise. */
+export const READING_TOOLS = ["read_journey", "read_change_step", "read_walk_states"] as const;
+
 /** What the scripted server is told to do; it reads this afresh at each message. */
 export type Control = {
+  tools: readonly (typeof READING_TOOLS)[number][];
   answers: Record<string, Record<string, unknown>>;
   refusals: Record<string, string>;
   exit: boolean;
@@ -115,7 +119,13 @@ export type Call = {
 /** The test's hold on one scripted journey server: what it answers, and what it was asked. */
 export class ScriptedServer {
   readonly #folder: string;
-  #control: Control = { answers: {}, refusals: {}, exit: false, down: false };
+  #control: Control = {
+    tools: READING_TOOLS,
+    answers: {},
+    refusals: {},
+    exit: false,
+    down: false,
+  };
 
   constructor(folder: string) {
     this.#folder = folder;
@@ -128,6 +138,11 @@ export class ScriptedServer {
     this.#control = { ...this.#control, ...change };
     this.#write();
     return Date.now();
+  }
+
+  /** Sets which of the reading tools the server says it has. */
+  offer(tools: Control["tools"]): number {
+    return this.set({ tools });
   }
 
   /** Sets what one reading answers. */
