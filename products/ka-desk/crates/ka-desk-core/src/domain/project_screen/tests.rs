@@ -1170,7 +1170,7 @@ fn stands_change_words(elapsed: u64) -> String {
     );
     lines
         .iter()
-        .find(|line| line.key == "changed")
+        .find(|line| line.key == "changed-withdrawn")
         .map(|line| line.text.clone())
         .expect("the change line is drawn")
 }
@@ -1229,7 +1229,10 @@ fn a_change_later_than_the_latest_moment_seen_reads_just_now() {
         &project_screen(&project, without_journey()),
         PartKey::Stands,
     );
-    let changed = lines.iter().find(|line| line.key == "changed").unwrap();
+    let changed = lines
+        .iter()
+        .find(|line| line.key == "changed-withdrawn")
+        .unwrap();
     assert_eq!(changed.text, withdrawn_words(words::AGE_JUST_NOW));
 }
 
@@ -1241,7 +1244,10 @@ fn with_nothing_seen_after_the_change_the_age_reads_the_changes_own_moment() {
         &project_screen(&project, without_journey()),
         PartKey::Stands,
     );
-    let changed = lines.iter().find(|line| line.key == "changed").unwrap();
+    let changed = lines
+        .iter()
+        .find(|line| line.key == "changed-withdrawn")
+        .unwrap();
     assert_eq!(changed.text, withdrawn_words(words::AGE_JUST_NOW));
 }
 
@@ -1251,12 +1257,12 @@ fn a_withdrawal_adds_the_change_line_beside_each_part() {
     let stands = part_lines(&screen, PartKey::Stands);
     assert_eq!(
         keys_of(&stands),
-        ["journey-unavailable", "changed", "finish"]
+        ["journey-unavailable", "changed-withdrawn", "finish"]
     );
     let walked = part_lines(&screen, PartKey::Walked);
     assert_eq!(
         keys_of(&walked),
-        ["count-unavailable", "changed", "seeds", "changes"]
+        ["count-unavailable", "changed-withdrawn", "seeds", "changes"]
     );
     assert_eq!(stands[1].text, withdrawn_words(words::AGE_JUST_NOW));
     assert_eq!(
@@ -1283,7 +1289,10 @@ fn the_same_unanswered_return_keeps_the_withdrawn_words() {
         (PartKey::Walked, words::WALKED_WITHDRAWN),
     ] {
         let lines = part_lines(&screen, key);
-        let changed = lines.iter().find(|line| line.key == "changed").unwrap();
+        let changed = lines
+            .iter()
+            .find(|line| line.key == "changed-withdrawn")
+            .unwrap();
         assert_eq!(
             changed.text,
             words::fill(template, &[(words::AGE, words::AGE_JUST_NOW)])
@@ -1291,11 +1300,16 @@ fn the_same_unanswered_return_keeps_the_withdrawn_words() {
     }
 }
 
-/// The text of the `changed` line in the part `key`, when it is drawn.
+/// Whether `key` is either change line's.
+fn is_change_key(key: &str) -> bool {
+    matches!(key, "changed-withdrawn" | "changed-back")
+}
+
+/// The text of the change line in the part `key`, when it is drawn.
 fn change_text(screen: &ProjectScreen, key: PartKey) -> Option<String> {
     part_lines(screen, key)
         .into_iter()
-        .find(|line| line.key == "changed")
+        .find(|line| is_change_key(&line.key))
         .map(|line| line.text)
 }
 
@@ -1309,18 +1323,18 @@ fn a_withdrawal_then_a_return_answered_with_two_open_stations_draws_both_parts_f
     let withdrawn = project_screen(&project, without_journey());
     assert_eq!(
         keys_of(&part_lines(&withdrawn, PartKey::Stands)),
-        ["journey-unavailable", "changed", "finish"]
+        ["journey-unavailable", "changed-withdrawn", "finish"]
     );
     assert_eq!(
         keys_of(&part_lines(&withdrawn, PartKey::Walked)),
-        ["count-unavailable", "changed", "seeds", "changes"]
+        ["count-unavailable", "changed-withdrawn", "seeds", "changes"]
     );
 
     project.see_offers(true, &at(280, "14:08"));
     let offered_again = project_screen(&project, everything_offered());
     assert_eq!(
         keys_of(&part_lines(&offered_again, PartKey::Stands)),
-        ["journey-unavailable", "changed", "finish"],
+        ["journey-unavailable", "changed-withdrawn", "finish"],
         "nothing held from before the withdrawal is drawn until the answer lands"
     );
     assert_eq!(
@@ -1348,7 +1362,7 @@ fn a_withdrawal_then_a_return_answered_with_two_open_stations_draws_both_parts_f
     let stands = part_lines(&back, PartKey::Stands);
     assert_eq!(
         keys_of(&stands),
-        ["open-0", "open-1", "seed", "changed", "finish"]
+        ["open-0", "open-1", "seed", "changed-back", "finish"]
     );
     assert_eq!(stands[0].path.as_deref(), Some("/p/look.md"));
     assert_eq!(stands[1].path.as_deref(), Some("/p/read.md"));
@@ -1358,7 +1372,10 @@ fn a_withdrawal_then_a_return_answered_with_two_open_stations_draws_both_parts_f
         words::fill(words::STANDS_BACK, &[(words::AGE, words::AGE_JUST_NOW)])
     );
     let walked = part_lines(&back, PartKey::Walked);
-    assert_eq!(keys_of(&walked), ["count", "changed", "seeds", "changes"]);
+    assert_eq!(
+        keys_of(&walked),
+        ["count", "changed-back", "seeds", "changes"]
+    );
     assert_eq!(walked[0].text, "80 stations");
     assert_eq!(
         walked[1].text,
@@ -1367,16 +1384,22 @@ fn a_withdrawal_then_a_return_answered_with_two_open_stations_draws_both_parts_f
 }
 
 #[test]
-fn a_return_replaces_the_words_and_keeps_the_key() {
+fn a_return_replaces_the_words_under_its_own_key() {
     let screen = project_screen(&returned_at_100(90), everything_offered());
     let stands = part_lines(&screen, PartKey::Stands);
-    assert_eq!(keys_of(&stands), ["open-0", "seed", "changed", "finish"]);
+    assert_eq!(
+        keys_of(&stands),
+        ["open-0", "seed", "changed-back", "finish"]
+    );
     assert_eq!(
         stands[2].text,
         words::fill(words::STANDS_BACK, &[(words::AGE, &age_in_minutes("1"))])
     );
     let walked = part_lines(&screen, PartKey::Walked);
-    assert_eq!(keys_of(&walked), ["count", "changed", "seeds", "changes"]);
+    assert_eq!(
+        keys_of(&walked),
+        ["count", "changed-back", "seeds", "changes"]
+    );
     assert_eq!(
         walked[1].text,
         words::fill(words::WALKED_BACK, &[(words::AGE, &age_in_minutes("1"))])
@@ -1389,11 +1412,19 @@ fn no_change_line_shows_while_the_server_is_lost() {
         project.lost_since = Some(at(110, "14:07"));
         let screen = project_screen(&project, Offers::default());
         for key in [PartKey::Stands, PartKey::Walked] {
-            assert!(!keys_of(&part_lines(&screen, key)).contains(&"changed"));
+            assert!(
+                !keys_of(&part_lines(&screen, key))
+                    .into_iter()
+                    .any(is_change_key)
+            );
         }
         project.lost_since = None;
         let found = project_screen(&project, everything_offered());
-        assert!(keys_of(&part_lines(&found, PartKey::Stands)).contains(&"changed"));
+        assert!(
+            keys_of(&part_lines(&found, PartKey::Stands))
+                .into_iter()
+                .any(is_change_key)
+        );
     }
 }
 
@@ -1401,7 +1432,11 @@ fn no_change_line_shows_while_the_server_is_lost() {
 fn an_offered_project_that_never_changed_has_no_change_line() {
     let screen = project_screen(&stands_and_walked_project(), everything_offered());
     for key in [PartKey::Stands, PartKey::Walked] {
-        assert!(!keys_of(&part_lines(&screen, key)).contains(&"changed"));
+        assert!(
+            !keys_of(&part_lines(&screen, key))
+                .into_iter()
+                .any(is_change_key)
+        );
     }
 }
 
@@ -1417,4 +1452,66 @@ fn no_other_part_has_a_change_line() {
 fn before_the_first_journey_answer_walked_draws_no_count_line() {
     let lines = walked_lines(&project(), everything_offered());
     assert_eq!(keys_of(&lines), ["seeds", "changes"]);
+}
+
+/// Each change line of the part `key` as its key and whether it marks a change.
+fn change_marks(project: &OpenProject, offers: Offers, key: PartKey) -> Vec<(String, bool)> {
+    part_lines(&project_screen(project, offers), key)
+        .into_iter()
+        .filter(|line| is_change_key(&line.key))
+        .map(|line| (line.key, line.marks_change))
+        .collect()
+}
+
+#[test]
+fn a_change_line_is_keyed_by_its_kind_and_marks_a_change() {
+    for key in [PartKey::Stands, PartKey::Walked] {
+        // A later age changes the words and keeps the key.
+        for elapsed in [0, 90] {
+            assert_eq!(
+                change_marks(&withdrawn_at_100(elapsed), without_journey(), key),
+                [("changed-withdrawn".to_string(), true)]
+            );
+            assert_eq!(
+                change_marks(&returned_at_100(elapsed), everything_offered(), key),
+                [("changed-back".to_string(), true)]
+            );
+        }
+    }
+}
+
+/// The keys of the lines that mark a change, nested lines included.
+fn marking_keys(lines: &[Line]) -> Vec<String> {
+    lines
+        .iter()
+        .flat_map(|line| {
+            let own = line.marks_change.then(|| line.key.clone());
+            own.into_iter().chain(marking_keys(&line.lines))
+        })
+        .collect()
+}
+
+#[test]
+fn no_other_line_marks_a_change() {
+    let mut lost = withdrawn_at_100(5);
+    lost.lost_since = Some(at(110, "14:07"));
+    let screens = [
+        project_screen(&stands_and_walked_project(), everything_offered()),
+        project_screen(&running_walk(), everything_offered()),
+        project_screen(&lost, Offers::default()),
+        project_screen(&withdrawn_at_100(0), without_journey()),
+        project_screen(&returned_at_100(0), everything_offered()),
+    ];
+
+    for screen in screens {
+        for part in &screen.parts {
+            assert!(
+                marking_keys(&part.lines)
+                    .iter()
+                    .all(|key| is_change_key(key)),
+                "{:?}",
+                part.lines
+            );
+        }
+    }
 }

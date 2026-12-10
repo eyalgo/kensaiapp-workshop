@@ -131,6 +131,7 @@ fn line(key: &str, text: &str) -> Line {
         path: None,
         old: None,
         lines: vec![],
+        marks_change: false,
     }
 }
 
@@ -173,6 +174,7 @@ fn scene() -> Scene {
         key: key.into(),
         kind,
         name: name.into(),
+        running: false,
     };
     Scene {
         path: true,
@@ -352,6 +354,7 @@ fn a_project_view_with_every_field_set_carries_each_one() {
             path: Some("/work/inst/x".into()),
             old: Some("Old".into()),
             lines: vec![line("b", "Nested")],
+            marks_change: false,
         };
     }
     let value = json_of(&view_with(body));
@@ -435,4 +438,24 @@ fn reduced_motion_is_always_written() {
 
         assert_eq!(json_of(&view)["reduced_motion"], json!(reduced));
     }
+}
+
+#[test]
+fn running_and_marks_change_are_absent_when_false() {
+    let mut body = project_view();
+    let unset = json_of(&view_with(body.clone()));
+    assert_eq!(
+        unset["body"]["parts"][0]["lines"][0].get("marks_change"),
+        None
+    );
+    assert_eq!(unset["body"]["scene"]["objects"][0].get("running"), None);
+
+    if let Body::ProjectView { parts, scene, .. } = &mut body {
+        parts[0].lines[0].marks_change = true;
+        scene.objects[0].running = true;
+    }
+    let set = json_of(&view_with(body));
+
+    assert_eq!(set["body"]["parts"][0]["lines"][0]["marks_change"], true);
+    assert_eq!(set["body"]["scene"]["objects"][0]["running"], true);
 }

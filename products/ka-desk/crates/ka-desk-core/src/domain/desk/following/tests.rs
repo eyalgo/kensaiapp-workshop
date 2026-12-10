@@ -860,7 +860,11 @@ fn stands_change_words(desk: &Desk) -> Option<String> {
     parts
         .iter()
         .find(|part| part.key == PartKey::Stands)
-        .and_then(|part| part.lines.iter().find(|line| line.key == "changed"))
+        .and_then(|part| {
+            part.lines
+                .iter()
+                .find(|line| matches!(line.key.as_str(), "changed-withdrawn" | "changed-back"))
+        })
         .map(|line| line.text.clone())
 }
 

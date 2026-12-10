@@ -351,3 +351,34 @@ fn two_steps_of_one_name_are_two_stones_with_their_own_keys() {
         .collect();
     assert_eq!(keys, ["stone-0", "stone-1"]);
 }
+
+/// The names of the objects the scene marks running.
+fn marked_running(project: &OpenProject) -> Vec<String> {
+    scene_of(project, everything_offered())
+        .objects
+        .into_iter()
+        .filter(|object| object.running)
+        .map(|object| object.name)
+        .collect()
+}
+
+#[test]
+fn the_stones_of_a_running_change_are_marked_running() {
+    assert_eq!(marked_running(&in_flight()), ["plan", "review"]);
+}
+
+#[test]
+fn gates_and_posts_are_never_marked_running() {
+    for status in [ChangeStatus::Running, ChangeStatus::Ended] {
+        let project = project_with(walked_journey(), change(status, &["plan"]));
+        let scene = scene_of(&project, everything_offered());
+        assert!(
+            scene
+                .objects
+                .iter()
+                .filter(|object| object.kind != SceneKind::Stone)
+                .all(|object| !object.running),
+            "{status:?}"
+        );
+    }
+}
