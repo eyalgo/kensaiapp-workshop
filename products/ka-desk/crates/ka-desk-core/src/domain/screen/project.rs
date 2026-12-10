@@ -5,6 +5,7 @@ use super::{name_of, path_text, rows};
 use crate::domain::connections::Connection;
 use crate::domain::project_screen::project_screen;
 use crate::domain::readings::Offers;
+use crate::domain::scene::scene_of;
 use crate::domain::session::{Listed, Presence, Session};
 use crate::domain::view::{Body, InstanceRef, OpenNow, ProjectField};
 use crate::domain::words;
@@ -16,7 +17,8 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body)> {
         .instances()
         .iter()
         .find(|listed| listed.entry.folder == project.instance)?;
-    let screen = project_screen(project, offers_of(session, listed));
+    let offers = offers_of(session, listed);
+    let screen = project_screen(project, offers);
     let folder = &listed.entry.folder;
     let body = Body::ProjectView {
         instance: InstanceRef {
@@ -30,6 +32,7 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body)> {
         reading_again: screen.reading_again,
         parts: screen.parts,
         list: rows(session),
+        scene: scene_of(project, offers),
     };
     Some((screen.title, body))
 }

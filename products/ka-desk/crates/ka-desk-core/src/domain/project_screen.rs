@@ -10,7 +10,7 @@ use self::changed::changed_line;
 use self::running::running_part;
 use self::stands::stands_part;
 use super::project::{Held, OpenProject};
-use super::readings::{Offers, WalkCase};
+use super::readings::{ChangeStep, Journey, Offers, OpenStation, SeedStation, WalkCase};
 use super::view::{Line, Part, PartKey};
 use super::words;
 use crate::ports::Moment;
@@ -78,6 +78,27 @@ pub(super) fn status<T>(held: &Held<T>, offered: bool, lost: bool) -> Status<'_,
         None if held.unusable => Status::CannotBeShown,
         None => Status::Unread,
     }
+}
+
+/// Where the journey reading stands, for every part and the scene alike. A reading that came
+/// back and has no answer yet counts as not offered, so what was held before it is not drawn.
+pub(super) fn journey_status(project: &OpenProject, offers: Offers) -> Status<'_, Journey> {
+    let offered = offers.journey && !project.journey_returning;
+    status(&project.journey, offered, project.lost_since.is_some())
+}
+
+/// Where the change-step reading stands, for *Running now* and the scene alike.
+pub(super) fn change_status(project: &OpenProject, offers: Offers) -> Status<'_, ChangeStep> {
+    status(
+        &project.change_step,
+        offers.change_step,
+        project.lost_since.is_some(),
+    )
+}
+
+/// Whether a station of the seed is one the project has open: they share a path.
+pub(super) fn is_open(station: &SeedStation, open_stations: &[OpenStation]) -> bool {
+    open_stations.iter().any(|open| open.path == station.path)
 }
 
 /// A line that says only its words.
@@ -184,8 +205,7 @@ fn next_part() -> Part {
 /// on seeds and changes (CP-111).
 fn walked_part(project: &OpenProject, offers: Offers) -> Part {
     let mut lines = Vec::new();
-    let offered = offers.journey && !project.journey_returning;
-    match status(&project.journey, offered, project.lost_since.is_some()) {
+    match journey_status(project, offers) {
         Status::Value(journey) => {
             let count = match journey.trail_entries {
                 1 => words::WALKED_ONE_STATION.to_string(),

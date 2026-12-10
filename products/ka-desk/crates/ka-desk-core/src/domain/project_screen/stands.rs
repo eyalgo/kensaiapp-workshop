@@ -3,7 +3,7 @@
 //! reached-when text is the server's, as given.
 
 use super::changed::changed_line;
-use super::{Status, old_mark, plain, status};
+use super::{Status, is_open, journey_status, old_mark, plain};
 use crate::domain::project::OpenProject;
 use crate::domain::readings::{Journey, Offers, OpenStation, SeedState, SeedStation};
 use crate::domain::view::{Line, Part, PartKey};
@@ -11,9 +11,8 @@ use crate::domain::words;
 
 pub(super) fn stands_part(project: &OpenProject, offers: Offers) -> Part {
     let held = &project.journey;
-    let offered = offers.journey && !project.journey_returning;
     let mut lines = Vec::new();
-    match status(held, offered, project.lost_since.is_some()) {
+    match journey_status(project, offers) {
         Status::Value(journey) => {
             let old = old_mark(held);
             lines.extend(open_station_lines(&journey.open_stations, &old));
@@ -95,9 +94,8 @@ fn seed_station_lines(stations: &[SeedStation], open: &[OpenStation]) -> Vec<Lin
         .iter()
         .enumerate()
         .map(|(index, station)| {
-            let is_open = open.iter().any(|open| open.path == station.path);
             let text = words::fill(
-                station_words(station.ticked, is_open),
+                station_words(station.ticked, is_open(station, open)),
                 &[(words::STATION_NAME, &station.name)],
             );
             plain(&format!("station-{index}"), &text)

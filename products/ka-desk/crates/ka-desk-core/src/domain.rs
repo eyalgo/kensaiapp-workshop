@@ -35,6 +35,6 @@ pub use setting::{InstanceEntry, LastOpen, Setting};
 pub use tools::{Tool, missing_tools};
 pub use view::{
     Body, Controls, InstanceRef, Line, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Row,
-    ToolEntry, View,
+    Scene, SceneKind, SceneObject, ToolEntry, View,
 };
 pub use warning::Warning;
