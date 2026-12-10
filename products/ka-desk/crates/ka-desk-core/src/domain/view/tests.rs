@@ -2,7 +2,7 @@ use serde_json::{Value, json};
 
 use super::{
     Body, Controls, InstanceRef, Line, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Row,
-    ToolEntry, View,
+    Scene, SceneKind, SceneObject, ToolEntry, View,
 };
 
 fn removal() -> Removal {
@@ -160,7 +160,49 @@ fn project_view() -> Body {
         reading_again: None,
         parts: parts(),
         list: vec![row(None)],
+        scene: scene(),
     }
+}
+
+fn scene() -> Scene {
+    let object = |key: &str, kind, name: &str| SceneObject {
+        key: key.into(),
+        kind,
+        name: name.into(),
+    };
+    Scene {
+        path: true,
+        objects: vec![
+            object("stone-0", SceneKind::Stone, "plan"),
+            object("gate-0", SceneKind::Gate, "Walk it"),
+            object("post-0", SceneKind::Post, "Harbour gate"),
+        ],
+    }
+}
+
+#[test]
+fn a_project_view_body_serializes_its_scene_with_the_contract_names() {
+    let value = json_of(&view_with(project_view()));
+    assert_eq!(
+        value["body"]["scene"],
+        json!({"path": true, "objects": [
+            {"key": "stone-0", "kind": "stone", "name": "plan"},
+            {"key": "gate-0", "kind": "gate", "name": "Walk it"},
+            {"key": "post-0", "kind": "post", "name": "Harbour gate"}
+        ]})
+    );
+
+    let mut empty = project_view();
+    if let Body::ProjectView { scene, .. } = &mut empty {
+        *scene = Scene {
+            path: false,
+            objects: vec![],
+        };
+    }
+    assert_eq!(
+        json_of(&view_with(empty))["body"]["scene"],
+        json!({"path": false, "objects": []})
+    );
 }
 
 #[test]

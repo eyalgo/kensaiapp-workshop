@@ -9,6 +9,7 @@ import {
   MISSING_TOOLS,
   projectViewOf,
   rowOf,
+  sceneOf,
   viewOf,
 } from "./fixtures";
 import { listView, mountRenderer } from "./renderer";
@@ -54,6 +55,7 @@ export function everyBody(): View[] {
       old: "Old: read 12 s ago",
       lost: "The server cannot be reached; last read 3 s ago",
       reading_again: "Reading again",
+      scene: sceneOf({ stones: ["plan", "review"], gates: ["Walk it"], posts: ["Harbour gate"] }),
       parts: [
         {
           key: "stands",

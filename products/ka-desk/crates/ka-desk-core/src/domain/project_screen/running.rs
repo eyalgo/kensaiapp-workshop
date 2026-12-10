@@ -2,7 +2,7 @@
 //! lines, and neither waits for the other. A reading that cannot fill its lines says why, and
 //! "Nothing is running" shows only when both readings answered and nothing else applies.
 
-use super::{Status, old_mark, old_since, plain, read_at_mark, status};
+use super::{Status, change_status, old_mark, old_since, plain, read_at_mark, status};
 use crate::domain::project::{Held, OpenProject};
 use crate::domain::readings::{
     ChangeStatus, ChangeStep, Offers, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
@@ -12,7 +12,7 @@ use crate::domain::words;
 
 pub(super) fn running_part(project: &OpenProject, offers: Offers) -> Part {
     let lost = project.lost_since.is_some();
-    let change = status(&project.change_step, offers.change_step, lost);
+    let change = change_status(project, offers);
     let walks = status(&project.walk_states, offers.walk_states, lost);
     let unread = matches!(change, Status::Unread) || matches!(walks, Status::Unread);
     let both_read = matches!((&change, &walks), (Status::Value(_), Status::Value(_)));

@@ -87,6 +87,19 @@ export type ProjectField = {
 /** The line that says which project is open now, on the instance it was opened under. */
 export type OpenNow = { project: string; text: string };
 
+/** What an object of the scene stands for: a step, an open station, or a station still ahead. */
+export type SceneKind = "stone" | "gate" | "post";
+
+/** One object of the scene; `key` is unique within its scene and `name` is the server's. */
+export type SceneObject = {
+  readonly key: string;
+  readonly kind: SceneKind;
+  readonly name: string;
+};
+
+/** The scene behind the project view: its objects from near to far, and whether a path is drawn. */
+export type Scene = { readonly path: boolean; readonly objects: readonly SceneObject[] };
+
 /** One listed instance. */
 export type Row = {
   id: string;
@@ -140,6 +153,7 @@ export type Body =
       reading_again?: string;
       parts: Part[];
       list: Row[];
+      scene: Scene;
     };
 
 /** One revision of everything the page shows. */

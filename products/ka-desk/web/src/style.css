@@ -15,6 +15,9 @@
   --sky: #dce5fb;
   --muted: #4d5258;
   --finish: #ffc83d;
+  --water: #bfe3d0;
+  --water-shade: #7fb39d;
+  --water-line: rgba(31, 63, 209, 0.26);
 
   --window-inline: 24px;
   --column: 14px;
@@ -35,6 +38,10 @@
 
 html {
   background: var(--sky);
+  /* The same room on both sides, so the window's centre is the page's with or without a scrollbar. */
+  scrollbar-gutter: stable both-edges;
+  /* A control scrolled to for focus keeps its ring inside the window. */
+  scroll-padding-block: 12px;
 }
 
 body {
@@ -47,6 +54,8 @@ body {
   font-weight: 400;
   line-height: 1.45;
   overflow-wrap: anywhere;
+  /* The scene's negative layer then sits above this ground and below everything else. */
+  isolation: isolate;
 }
 
 @media (max-width: 959px) {
@@ -330,6 +339,8 @@ a[href]:active {
 /* The banner on the project view: the instance and the project as two buttons, then the state in
    words, and its old mark in words beside it. */
 .banner {
+  position: relative;
+  z-index: 3;
   background: var(--paper);
 }
 
@@ -338,7 +349,8 @@ a[href]:active {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--compact);
-  padding: 0 var(--window-inline) var(--column);
+  /* The room above is the focus ring's, so the title's box does not reach under it. */
+  padding: 6px var(--window-inline) var(--column);
   min-width: 0;
 }
 
@@ -356,25 +368,148 @@ a[href]:active {
   font-size: 0.75rem;
 }
 
-/* The project view: one reading surface, its parts one under another, nothing in it a control but
-   the copy of a path. No colour here is reserved for a wait (CP-81). */
+/* The scene: the landscape behind everything. It is sized from the window, never from what is read
+   in front of it, takes no input, and holds still. The layers from the back: the scene, the reading
+   panels, the list layer, the header, the focus ring. Every shape is one flat colour with a hard
+   edge, chosen by its kind and never by a state. */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 1100px;
+  perspective-origin: 50% 30%;
+}
+
+.scene-sky,
+.scene-horizon,
+.scene-water,
+.scene-path,
+.scene-stone,
+.scene-gate,
+.scene-post {
+  position: absolute;
+}
+
+.scene-sky {
+  inset: 0 0 70%;
+  background: var(--sky);
+}
+
+.scene-water {
+  inset: 30% 0 0;
+  overflow: hidden;
+  background: var(--water);
+}
+
+/* The water strokes lie on a plane tilted away from the viewer. The plane is half as wide as the
+   window so that its near edge, which perspective doubles, ends inside it. Their soft edge is the
+   one soft edge the design allows. */
+.scene-water::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 50%;
+  height: 600px;
+  background: repeating-linear-gradient(to bottom, transparent 0 40px, var(--water-line) 40px 46px);
+  mask-image: radial-gradient(ellipse 52% 90% at 50% 62%, #000 30%, transparent 78%);
+  transform-origin: 50% 0;
+  transform: perspective(1100px) rotateX(64deg);
+}
+
+.scene-horizon {
+  top: 30%;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--ink);
+}
+
+.scene-path {
+  top: 38%;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: min(280px, 80%);
+  margin-inline: auto;
+  background: var(--paper);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+}
+
+/* An upright object stands on one ground line, high enough that the nearest is not behind the trail
+   band, and is moved back by its place in the list, the first nearest. Perspective then draws a farther one smaller and strictly higher, however many there
+   are, and a nearer one is drawn over a farther one. */
+.scene-stone,
+.scene-gate,
+.scene-post {
+  --scene-aside: min(80px, 16vw);
+  bottom: 20%;
+  left: calc(50% - var(--scene-width) / 2);
+  width: var(--scene-width);
+  z-index: calc(var(--scene-count) - var(--scene-place));
+  transform: translate3d(
+    var(--scene-aside),
+    0,
+    calc(var(--scene-place) / var(--scene-count) * -2200px)
+  );
+}
+
+.scene > [data-scene-for]:nth-child(odd) {
+  --scene-aside: max(-80px, -16vw);
+}
+
+.scene-stone {
+  --scene-width: 150px;
+  height: 52px;
+  background: var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 12px 0 var(--water-shade);
+}
+
+.scene-gate {
+  --scene-width: 180px;
+  height: 160px;
+  border: solid var(--ink);
+  border-width: 24px 16px 0;
+  border-radius: 12px 12px 0 0;
+}
+
+.scene-post {
+  --scene-width: 28px;
+  height: 110px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 14px 14px 0 0;
+}
+
+/* The project view: the five parts, each its own reading surface, in front of the scene. The section
+   around them paints nothing and takes no click. In a wide window what waits, what runs and what
+   comes next stand in the left column, where the project stands in the right one, each turned toward
+   the centre, and the trail is a flat band between them at the bottom. The order in the document,
+   and so the order read and tabbed, stays the same. No colour here is reserved for a wait (CP-81). */
 .project-view {
   display: flex;
   flex-direction: column;
   gap: var(--column);
-  width: 100%;
-  max-width: 720px;
-  margin-inline: auto;
-  padding: var(--panel-block) var(--panel-inline);
-  background: var(--paper);
+  min-width: 0;
+  margin-inline: calc(-1 * var(--window-inline));
   color: var(--ink);
-  border: var(--outline);
-  border-radius: 12px;
-  box-shadow: 5px 5px 0 var(--ink);
+  pointer-events: none;
+}
+
+/* The project view's room above and below is the design's own, closer than a setup screen's. */
+.body-slot:has(> .project-view) {
+  padding-top: 6px;
+  padding-bottom: 20px;
+}
+
+/* The section reaches both edges of the window, so its ring is drawn inside it. */
+.project-view:focus-visible {
+  outline-offset: -5px;
 }
 
 .project-status,
-.parts,
 .part {
   display: flex;
   flex-direction: column;
@@ -382,27 +517,85 @@ a[href]:active {
   min-width: 0;
 }
 
+.project-status {
+  width: calc(100% - 2 * var(--window-inline));
+  max-width: 720px;
+  margin-inline: auto;
+}
+
 .project-status:empty {
   display: none;
 }
 
+/* The section and this grid span the whole window, the grid's outer tracks being the window's
+   margins, so that the grid's width is the window's and the container query below can read it. The query is in rem, so enlarged text
+   flattens the columns as a narrow window does: 60rem is 960 pixels at the default size. */
+.parts {
+  --side: clamp(320px, 26vw, 372px);
+
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns:
+    var(--window-inline) minmax(0, var(--side)) minmax(var(--column), 1fr)
+    minmax(0, var(--side)) var(--window-inline);
+  grid-template-rows: auto auto auto 1fr;
+  align-items: start;
+  row-gap: var(--column);
+  min-width: 0;
+}
+
+.part {
+  grid-column: 2 / -2;
+  padding: var(--panel-block) var(--panel-inline);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--ink);
+  pointer-events: auto;
+}
+
+@container (min-width: 60rem) {
+  /* Holds the two columns' rows open to most of the window's height, so the trail is at the bottom
+     of it however little there is to read. */
+  .parts::before {
+    content: "";
+    grid-column: 3;
+    grid-row: 1 / 5;
+    height: calc(100vh - 250px);
+  }
+
+  .part[data-part="waits"],
+  .part[data-part="running"],
+  .part[data-part="next"] {
+    grid-column: 2;
+    transform: perspective(1400px) rotateY(5deg);
+    transform-origin: left center;
+  }
+
+  .part[data-part="stands"] {
+    grid-column: 4;
+    grid-row: 1 / 5;
+    transform: perspective(1400px) rotateY(-5deg);
+    transform-origin: right center;
+  }
+
+  .part[data-part="walked"] {
+    grid-column: 3;
+    grid-row: 5;
+    margin-inline: 16px;
+    padding: var(--compact) var(--content);
+  }
+}
+
 .lost,
 .reading-again {
+  pointer-events: auto;
   margin: 0;
   padding: var(--compact) var(--content);
   background: var(--white);
   border: var(--outline);
   border-radius: 9px;
-}
-
-.part {
-  padding-top: var(--content);
-  border-top: var(--outline);
-}
-
-.part:first-child {
-  padding-top: 0;
-  border-top: 0;
 }
 
 .part-heading {
@@ -431,7 +624,8 @@ a[href]:active {
 .line {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  /* Room for the focus ring of a path's copy control under the line's own text. */
+  gap: 6px;
   min-width: 0;
 }
 

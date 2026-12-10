@@ -1,7 +1,7 @@
 /**
- * The few Node.js calls the layer-5 helper makes, declared here because the package carries no
- * `@types/node` (its dependency list is the design's, QC-24) and this layer is the only code that
- * runs on Node. Each declaration is only as wide as its one use in `test-build.ts`.
+ * The few Node.js calls the test code makes, declared here because the package carries no
+ * `@types/node` (its dependency list is the design's, QC-24). Layer 5's helper and the layer-6
+ * cycle test are the code that runs on Node, and each declaration is only as wide as its use there.
  */
 
 declare module "node:child_process" {
@@ -30,6 +30,15 @@ declare module "node:child_process" {
     args: string[],
     options: { cwd: string; encoding: "utf8"; maxBuffer: number },
   ): string;
+  export function spawnSync(
+    file: string,
+    args: string[],
+    options: { cwd: string; encoding: "utf8" },
+  ): { error?: Error; status: number | null; stdout: string; stderr: string };
+}
+
+declare module "node:url" {
+  export function fileURLToPath(url: URL): string;
 }
 
 declare module "node:fs" {

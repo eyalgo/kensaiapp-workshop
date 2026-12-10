@@ -66,3 +66,51 @@ pub struct OpenNow {
     pub project: String,
     pub text: String,
 }
+
+/// What an object of the scene stands for: a step of the change in flight, an open station, or a
+/// station still ahead on the picked seed.
+///
+/// ```
+/// use ka_desk_core::SceneKind;
+/// assert_eq!(serde_json::to_value(SceneKind::Gate).unwrap(), "gate");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SceneKind {
+    Stone,
+    Gate,
+    Post,
+}
+
+/// One object of the scene. `key` is unique within its scene, and `name` is the server's name of
+/// the step or station, as given.
+///
+/// ```
+/// use ka_desk_core::{SceneKind, SceneObject};
+/// let object = SceneObject {
+///     key: "stone-0".into(),
+///     kind: SceneKind::Stone,
+///     name: "plan".into(),
+/// };
+/// assert_eq!(serde_json::to_value(&object).unwrap()["kind"], "stone");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SceneObject {
+    pub key: String,
+    pub kind: SceneKind,
+    pub name: String,
+}
+
+/// The scene behind the project view: its objects from near to far, and whether a path runs
+/// through them.
+///
+/// ```
+/// use ka_desk_core::Scene;
+/// let bare = Scene { path: false, objects: Vec::new() };
+/// assert_eq!(serde_json::to_string(&bare).unwrap(), r#"{"path":false,"objects":[]}"#);
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Scene {
+    pub path: bool,
+    pub objects: Vec<SceneObject>,
+}

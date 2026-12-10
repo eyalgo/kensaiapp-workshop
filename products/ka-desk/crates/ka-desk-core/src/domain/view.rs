@@ -9,7 +9,7 @@ use super::command::Revision;
 
 mod project;
 
-pub use project::{Line, OpenNow, Part, PartKey, ProjectField};
+pub use project::{Line, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject};
 
 /// One revision of everything the page shows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -132,7 +132,8 @@ pub enum Body {
     ProjectList {
         instances: Vec<Row>,
     },
-    /// An open project, read live. `list` is the project list the layer shows over it.
+    /// An open project, read live. `scene` is drawn behind the parts, and `list` is the project
+    /// list the layer shows over them.
     ProjectView {
         instance: InstanceRef,
         project: String,
@@ -145,6 +146,7 @@ pub enum Body {
         reading_again: Option<String>,
         parts: Vec<Part>,
         list: Vec<Row>,
+        scene: Scene,
     },
 }
 

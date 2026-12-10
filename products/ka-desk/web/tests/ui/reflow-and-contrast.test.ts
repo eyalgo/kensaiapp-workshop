@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
 import { contrast, groundOf, ownText, readColour, shownElements } from "./support/measure";
-import { fieldOf, rowOf } from "./support/fixtures";
+import { fieldOf, projectViewOf, rowOf, sceneOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 import { eachBody } from "./support/screens";
 
@@ -74,5 +74,35 @@ describe("contrast", () => {
         }
       }
     });
+  });
+
+  it("every_text_of_the_project_view_stands_on_an_opaque_panel_or_plate_never_on_the_scene", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(
+      projectViewOf({
+        lost: "The server cannot be reached; last read 3 s ago",
+        reading_again: "Reading again",
+        scene: sceneOf({ stones: ["plan"], gates: ["Walk it"] }),
+      }),
+    );
+    const view = root.querySelector(".project-view") as HTMLElement;
+    expect(readColour(getComputedStyle(view).backgroundColor).a).toBe(0);
+    const opaque = ["--paper", "--white"].map((token) => {
+      const probe = document.body.appendChild(document.createElement("div"));
+      probe.style.background = `var(${token})`;
+      const colour = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return colour;
+    });
+    const texts = shownElements(view).filter((element) => ownText(element) !== "");
+    expect(texts.length).toBeGreaterThan(0);
+    for (const element of texts) {
+      let node: Element | null = element;
+      while (node !== null && readColour(getComputedStyle(node).backgroundColor).a === 0) {
+        node = node.parentElement;
+      }
+      expect(node !== null && view.contains(node) && node !== view, ownText(element)).toBe(true);
+      expect(opaque, ownText(element)).toContain(getComputedStyle(node as Element).backgroundColor);
+    }
   });
 });
