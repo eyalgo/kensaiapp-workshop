@@ -49,7 +49,7 @@ a file a piece at a time, still has its walk halted. One rule, stated once, woul
 
 ## Recovery taken here
 
-On the owner's word, two commits on the change:
+On the owner's word, three commits on the change:
 
 - `19b7da25`, Role Developer: each of the three Rust test files hands one group of its tests, whole and
   unchanged, to a child test file beside it (`desk/following/tests/withdrawal.rs`,
