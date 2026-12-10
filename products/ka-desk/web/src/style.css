@@ -1,8 +1,9 @@
 /*
  * ka-desk's page styles. Every font stack ends in a typeface already on the computer, so a font
  * service that never answers blocks nothing (CP-36); each is written out in full where it is used.
- * The tokens are docs/DESIGN.md's. Nothing here moves: there is no animation,
- * no transition, and no colour is reserved for a state the owner must answer (QC-13, CP-41, CP-58).
+ * The tokens are docs/DESIGN.md's. The stylesheet starts no motion: it has no animation and no
+ * transition, and every animation is started by `motion/` (QC-13). No colour is reserved for a state
+ * the owner must answer (CP-41, CP-58).
  * Type sizes are in rem so that enlarged text reflows; target sizes are in pixels because the
  * 44 by 44 minimum is a size on the screen, not a size of the text (CP-44).
  */
@@ -369,7 +370,7 @@ a[href]:active {
 }
 
 /* The scene: the landscape behind everything. It is sized from the window, never from what is read
-   in front of it, takes no input, and holds still. The layers from the back: the scene, the reading
+   in front of it, takes no input, and is drawn here at rest, unturned. The layers from the back: the scene, the reading
    panels, the list layer, the header, the focus ring. Every shape is one flat colour with a hard
    edge, chosen by its kind and never by a state. */
 .scene {
@@ -388,8 +389,68 @@ a[href]:active {
 .scene-path,
 .scene-stone,
 .scene-gate,
-.scene-post {
+.scene-post,
+.scene-cloud,
+.scene-mark {
   position: absolute;
+}
+
+.scene-cloud-shape,
+.scene-lantern-shape,
+.scene-ball-shape {
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--ink);
+}
+
+/* The clouds stay wholly in the sky band, above the horizon at 30%, through their sideways drift. */
+.scene-cloud {
+  top: 6%;
+  left: 10%;
+  width: 140px;
+  height: 7%;
+}
+
+.scene-cloud ~ .scene-cloud {
+  top: 18%;
+  left: 62%;
+  width: 100px;
+  height: 5%;
+}
+
+.scene-cloud-shape {
+  background: var(--white);
+  border-radius: 999px;
+}
+
+.scene-ball {
+  bottom: 60%;
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 30px;
+}
+
+.scene-ball-shape {
+  background: var(--primary);
+  border-radius: 50%;
+}
+
+.scene-lantern {
+  top: 0;
+  left: 10px;
+  width: 22px;
+  height: 34px;
+}
+
+.scene-lantern ~ .scene-lantern {
+  left: auto;
+  right: 10px;
+}
+
+.scene-lantern-shape {
+  background: var(--paper);
+  border-radius: 8px;
+  transform-origin: 50% 0;
 }
 
 .scene-sky {
@@ -406,13 +467,12 @@ a[href]:active {
 /* The water strokes lie on a plane tilted away from the viewer. The plane is half as wide as the
    window so that its near edge, which perspective doubles, ends inside it. Their soft edge is the
    one soft edge the design allows. */
-.scene-water::before {
-  content: "";
+.scene-water-lines {
   position: absolute;
   top: 0;
   left: 25%;
   width: 50%;
-  height: 600px;
+  height: 598px;
   background: repeating-linear-gradient(to bottom, transparent 0 40px, var(--water-line) 40px 46px);
   mask-image: radial-gradient(ellipse 52% 90% at 50% 62%, #000 30%, transparent 78%);
   transform-origin: 50% 0;
