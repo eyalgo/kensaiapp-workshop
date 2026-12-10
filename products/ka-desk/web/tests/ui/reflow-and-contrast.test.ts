@@ -106,3 +106,17 @@ describe("contrast", () => {
     }
   });
 });
+
+describe("the ground behind what is read", () => {
+  it("the_header_and_every_part_draw_on_opaque_paper_so_no_cloud_or_turn_is_their_ground", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(projectViewOf());
+    const surfaces = [...root.querySelectorAll<HTMLElement>("header, .project-view section")];
+
+    expect(surfaces.length).toBeGreaterThanOrEqual(6);
+    for (const surface of surfaces) {
+      const colour = getComputedStyle(surface).backgroundColor;
+      expect(colour, surface.className).toMatch(/^rgb\(/);
+    }
+  });
+});
