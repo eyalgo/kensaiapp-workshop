@@ -136,6 +136,7 @@ Feature: While motion runs, ka-desk's scene moves, its parts enter and a change 
 
   Scenario: A key press during the entrance finishes it at once, and the key does what it does with motion stopped
     Given the project "tracker18" has the open station "Walk it", with no reached-when
+    And the project "tracker18" has the open station "Lantern bridge", with no reached-when
     And ka-desk has been opened, has listed the folder "host" and has been quit
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the parts are watched from before the project opens
@@ -144,7 +145,7 @@ Feature: While motion runs, ka-desk's scene moves, its parts enter and a change 
     Then the project view is the body, on the project "tracker18" of "host"
     And a part was still entering when Tab was pressed
     And from the first frame drawn after Tab was pressed, every part stood at its resting place, fully opaque
-    And focus is inside the project view, not on the page itself
+    And Tab moved focus from the control it was on to the next control in the page's Tab order, a control of the project view
 
   Scenario: When the server stops offering the journey reading, the change line's words show at once, and the line rises once and stands still
     Given the project "tracker18" has the open station "Walk it", with no reached-when

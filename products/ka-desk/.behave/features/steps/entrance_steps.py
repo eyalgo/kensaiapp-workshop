@@ -68,7 +68,67 @@ def tab_during_entrance(context: Context) -> None:
     expect(on.get_by_role("heading", name=PART_HEADINGS[0], exact=True).first).to_be_visible(
         timeout=SCREEN_TIMEOUT_MS
     )
+    # What Tab does with motion stopped: focus moves from the focused control to the next control
+    # in document order that Tab can reach. Both are noted at the press, so the step after it can
+    # tell where Tab sends focus without leaning on how ka-desk is built.
+    on.evaluate(TAB_ORDER_NOTE)
     on.keyboard.press("Tab")
+
+
+TAB_ORDER_NOTE = """() => {
+    const reachable = [...document.querySelectorAll(
+        'a[href], button, input, select, textarea, [tabindex]'
+    )].filter((element) =>
+        !element.disabled
+        && element.tabIndex >= 0
+        && element.getClientRects().length > 0
+        && getComputedStyle(element).visibility !== 'hidden'
+        && !element.closest('[inert]')
+    );
+    const from = document.activeElement;
+    const at = reachable.indexOf(from);
+    window.__kaDeskTabFrom = from;
+    window.__kaDeskTabNext = at >= 0 ? reachable[at + 1] ?? null : null;
+}"""
+
+
+@then(
+    "Tab moved focus from the control it was on to the next control in the page's Tab order, "
+    "a control of the project view"
+)
+def tab_moved_focus_on(context: Context) -> None:
+    on = page(context)
+    found = on.evaluate(
+        """(banner) => {
+            const describe = (element) => element
+                ? (element.getAttribute('aria-label') || element.innerText || element.tagName).trim()
+                : null;
+            const from = window.__kaDeskTabFrom;
+            const next = window.__kaDeskTabNext;
+            const onPage = !from || from === document.body || from === document.documentElement;
+            return {
+                from: onPage ? null : describe(from),
+                next: describe(next),
+                nextInBanner: !!next && !!banner && banner.contains(next),
+                focused: describe(document.activeElement),
+                movedToNext: !!next && document.activeElement === next,
+            };
+        }""",
+        on.get_by_role("banner").first.element_handle(),
+    )
+    assert found["from"] is not None, "When Tab was pressed, focus was on the page itself, not on a control."
+    assert found["next"] is not None, (
+        f"Nothing follows {found['from']!r} in the page's Tab order, so the scenario's project view "
+        "gave Tab nowhere to go."
+    )
+    assert not found["nextInBanner"], (
+        f"The control after {found['from']!r} in Tab order is {found['next']!r}, in the header, not in "
+        "the project view."
+    )
+    assert found["movedToNext"], (
+        f"Tab moved focus from {found['from']!r} to {found['focused']!r}, not to the next control in "
+        f"Tab order, {found['next']!r}."
+    )
 
 
 @then(
