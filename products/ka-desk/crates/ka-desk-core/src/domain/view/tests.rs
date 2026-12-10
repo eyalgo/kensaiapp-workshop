@@ -24,6 +24,9 @@ fn controls() -> Controls {
         close_notice: "Close notice".into(),
         path_copied: "Path copied".into(),
         address_copied: "Address copied".into(),
+        pause_motion: "Pause motion".into(),
+        motion_paused: "Motion paused".into(),
+        motion_reduced: "Motion reduced by macOS".into(),
     }
 }
 
@@ -52,6 +55,7 @@ fn view_with(body: Body) -> View {
         body,
         controls: controls(),
         kensaiapp_address: "https://example.test/kensaiapp".into(),
+        reduced_motion: false,
     }
 }
 
@@ -244,9 +248,13 @@ fn a_view_serializes_to_the_contract_field_names() {
             "copy_address": "Copy address",
             "close_notice": "Close notice",
             "path_copied": "Path copied",
-            "address_copied": "Address copied"
+            "address_copied": "Address copied",
+            "pause_motion": "Pause motion",
+            "motion_paused": "Motion paused",
+            "motion_reduced": "Motion reduced by macOS"
         },
-        "kensaiapp_address": "https://example.test/kensaiapp"
+        "kensaiapp_address": "https://example.test/kensaiapp",
+        "reduced_motion": false
     });
     assert_eq!(json_of(&view), expected);
 }
@@ -416,4 +424,15 @@ fn a_row_with_a_field_and_an_open_now_line_serializes_them_and_a_row_without_the
         value["field"],
         json!({"label": "Project name", "open": "Open", "offered": false})
     );
+}
+
+#[test]
+fn reduced_motion_is_always_written() {
+    let mut view = view_with(project_view());
+
+    for reduced in [false, true] {
+        view.reduced_motion = reduced;
+
+        assert_eq!(json_of(&view)["reduced_motion"], json!(reduced));
+    }
 }

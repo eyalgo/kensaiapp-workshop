@@ -1,5 +1,5 @@
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
 
@@ -11,11 +11,12 @@ use crate::domain::{
 use crate::ports::{
     CoreCheck, CoreLine, Log, LoginFailure, LoginPath, MockClipboard, MockClock, MockFolderChooser,
     MockInstanceCores, MockJourneyServer, MockKensaiAppHelp, MockLog, MockLoginEnvironment,
-    MockSettingsStore, MockToolFinder, MockWindowTitle, NativeFailure, SaveFailure, SearchPath,
-    SettingRead, Unreadable,
+    MockMotionSetting, MockSettingsStore, MockToolFinder, MockWindowTitle, NativeFailure,
+    SaveFailure, SearchPath, SettingRead, Unreadable,
 };
 
-/// The eleven ports as mocks, each with no expectation until a test gives it one.
+/// The twelve ports as mocks, each with no expectation until a test gives it one; the motion
+/// setting alone reads as off unless a test says otherwise.
 pub(super) struct Mocks {
     pub(super) settings: MockSettingsStore,
     pub(super) cores: MockInstanceCores,
@@ -28,6 +29,7 @@ pub(super) struct Mocks {
     pub(super) journey: MockJourneyServer,
     pub(super) clock: MockClock,
     pub(super) log: MockLog,
+    pub(super) motion: MockMotionSetting,
 }
 
 impl Mocks {
@@ -44,6 +46,7 @@ impl Mocks {
             journey: MockJourneyServer::new(),
             clock: MockClock::new(),
             log: MockLog::new(),
+            motion: MockMotionSetting::new(),
         }
     }
 
@@ -54,7 +57,9 @@ impl Mocks {
         self
     }
 
-    pub(super) fn ports(self) -> DeskPorts {
+    pub(super) fn ports(mut self) -> DeskPorts {
+        // Expectations match in the order given, so a test's own comes before this default.
+        self.motion.expect_reduced().return_const(false);
         DeskPorts {
             settings: Box::new(self.settings),
             cores: Box::new(self.cores),
@@ -67,6 +72,7 @@ impl Mocks {
             journey: Box::new(self.journey),
             clock: Box::new(self.clock),
             log: Arc::new(self.log),
+            motion: Box::new(self.motion),
         }
     }
 
@@ -285,6 +291,69 @@ fn a_loaded_setting_lists_its_instances_and_keeps_the_last_open_as_read() {
         .open();
     assert_eq!(desk.lock().session.setting(), setting);
     assert!(desk.wait_for_view(None).notice.is_none());
+}
+
+/// Mocks over an absent setting whose motion setting reads whatever the returned switch holds.
+fn switched_motion(on: bool) -> (Mocks, Arc<AtomicBool>) {
+    let switch = Arc::new(AtomicBool::new(on));
+    let read = Arc::clone(&switch);
+    let mut mocks = Mocks::new().reading(SettingRead::Absent);
+    mocks
+        .motion
+        .expect_reduced()
+        .returning(move || read.load(Ordering::SeqCst));
+    (mocks, switch)
+}
+
+#[test]
+fn the_first_view_carries_the_setting_read_before_it_is_published() {
+    let (mocks, _switch) = switched_motion(true);
+
+    let view = mocks.open().wait_for_view(None);
+
+    assert_eq!(view.revision, 1);
+    assert!(view.reduced_motion);
+}
+
+#[test]
+fn a_tick_that_reads_a_changed_setting_publishes_it_before_the_first_look_ends() {
+    let (mocks, switch) = switched_motion(false);
+    let desk = mocks.open();
+
+    for (revision, on) in [(2, true), (3, false)] {
+        switch.store(on, Ordering::SeqCst);
+        desk.follow_once();
+
+        let view = desk.wait_for_view(None);
+        assert_eq!(view.revision, revision);
+        assert_eq!(view.reduced_motion, on);
+        assert!(matches!(view.body, Body::CheckingTools { .. }));
+    }
+}
+
+#[test]
+fn a_tick_after_the_first_look_follows_the_setting_too() {
+    let (mocks, switch) = switched_motion(false);
+    let desk = mocks.open();
+    desk.update(|session| session.first_look_ended = true);
+
+    switch.store(true, Ordering::SeqCst);
+    desk.follow_once();
+
+    let view = desk.wait_for_view(None);
+    assert!(view.reduced_motion);
+    assert!(matches!(view.body, Body::FirstUse { .. }));
+}
+
+#[test]
+fn a_tick_that_reads_the_same_setting_publishes_nothing() {
+    let (mocks, _switch) = switched_motion(true);
+    let desk = mocks.open();
+
+    desk.follow_once();
+    desk.follow_once();
+
+    assert_eq!(desk.wait_for_view(None).revision, 1);
 }
 
 #[test]
