@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
+import "../../src/style.css";
 import type { Scene } from "../../src/bridge";
 import { FIRST_USE, projectViewOf, rowOf, sceneOf, viewOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
@@ -150,5 +152,121 @@ describe("the scene the project view draws", () => {
     const { root } = drawScene(sceneOf({ gates: [name] }));
     expect(root.querySelector("img")).toBeNull();
     expect(objects(root).map((element) => element.dataset["sceneFor"])).toEqual([name]);
+  });
+});
+
+/** The stones, gates and posts' bottom edges, in the order the scene lists them. */
+function bottoms(root: HTMLElement): number[] {
+  return objects(root).map((element) => element.getBoundingClientRect().bottom);
+}
+
+function expectDrawnBox(element: Element): void {
+  const box = element.getBoundingClientRect();
+  expect(box.width, element.className).toBeGreaterThan(0);
+  expect(box.height, element.className).toBeGreaterThan(0);
+  expect(element.checkVisibility({ opacityProperty: true, visibilityProperty: true })).toBe(true);
+}
+
+function expectStrictlyRising(edges: readonly number[]): void {
+  edges.slice(1).forEach((edge, index) => expect(edge).toBeLessThan(edges[index] as number));
+}
+
+describe("the scene's look, in a wide window", () => {
+  beforeEach(async () => {
+    await page.viewport(1440, 900);
+  });
+
+  afterEach(async () => {
+    await page.viewport(414, 896);
+  });
+
+  it("the_scene_spans_the_window_from_the_header_to_its_bottom", () => {
+    const { root } = drawScene(IN_FLIGHT);
+    const view = root.querySelector(".project-view");
+    expect(view?.getBoundingClientRect().bottom).toBeLessThan(window.innerHeight);
+    const box = sceneElement(root).getBoundingClientRect();
+    const header = root.querySelector(".banner")?.getBoundingClientRect();
+    expect(box.left).toBeLessThanOrEqual(0.5);
+    expect(box.right).toBeGreaterThanOrEqual(window.innerWidth - 0.5);
+    expect(box.top).toBeLessThanOrEqual((header?.bottom ?? 0) + 0.5);
+    expect(box.bottom).toBeGreaterThanOrEqual(window.innerHeight - 0.5);
+  });
+
+  it("sky_horizon_and_water_each_have_a_drawn_box", () => {
+    const { root, renderer } = drawScene(IN_FLIGHT);
+    for (const kind of FIXED) expectDrawnBox(one(root, kind));
+    for (const element of objects(root)) expectDrawnBox(element);
+    renderer.draw({ ...projectViewOf({ scene: sceneOf() }), revision: 2 });
+    expect(one(root, "path").checkVisibility()).toBe(false);
+  });
+
+  it("each_object_stands_strictly_higher_than_the_one_before_it", () => {
+    const { root } = drawScene(IN_FLIGHT);
+    expect(bottoms(root)).toHaveLength(4);
+    expectStrictlyRising(bottoms(root));
+    // Every object stands on the water, below the horizon.
+    const horizon = one(root, "horizon").getBoundingClientRect().top;
+    for (const edge of bottoms(root)) expect(edge).toBeGreaterThan(horizon);
+  });
+
+  it("forty_posts_still_rise_strictly", () => {
+    const posts = Array.from({ length: 40 }, (_, index) => `Station ${index}`);
+    const { root } = drawScene(sceneOf({ posts }));
+    expect(bottoms(root)).toHaveLength(40);
+    expectStrictlyRising(bottoms(root));
+  });
+
+  it("every_drawn_element_of_the_scene_lies_inside_an_object", () => {
+    const scene = sceneElement(drawScene(IN_FLIGHT).root);
+    const leaves = [...scene.querySelectorAll("*")].filter(
+      (element) => element.children.length === 0 && element.checkVisibility(),
+    );
+    expect(leaves.length).toBeGreaterThan(0);
+    for (const leaf of leaves) {
+      expect(leaf.closest("[data-scene-object]"), leaf.className).not.toBeNull();
+    }
+  });
+
+  it("a_click_on_a_scene_object_reaches_no_scene_element_and_changes_nothing", () => {
+    const { root } = drawScene(IN_FLIGHT);
+    const scene = sceneElement(root);
+    for (const object of objects(root)) {
+      const box = object.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      expect(hit).not.toBeNull();
+      expect(scene.contains(hit)).toBe(false);
+      const text = document.body.innerText;
+      (hit as HTMLElement).click();
+      expect(document.body.innerText).toBe(text);
+    }
+  });
+
+  it("a_lost_line_and_old_marks_move_no_scene_object", () => {
+    const { root, renderer } = drawScene(IN_FLIGHT);
+    const boxes = () =>
+      [...sceneElement(root).querySelectorAll("[data-scene-object]")].map((element) =>
+        JSON.stringify(element.getBoundingClientRect()),
+      );
+    const before = boxes();
+    renderer.draw({
+      ...projectViewOf({
+        scene: IN_FLIGHT,
+        old: "Old",
+        lost: "The server cannot be reached; last read 3 s ago",
+        parts: [
+          {
+            key: "stands",
+            heading: "Where it stands",
+            lines: Array.from({ length: 40 }, (_, index) => ({
+              key: `s${index}`,
+              text: "A line",
+              old: "Old: read 12 s ago",
+            })),
+          },
+        ],
+      }),
+      revision: 2,
+    });
+    expect(boxes()).toEqual(before);
   });
 });
