@@ -1,6 +1,14 @@
 /** Layer 4: what the motion controller starts, stops and finishes on elements of a real page. */
 
 import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
+import "../../src/style.css";
+import type { Line, Part, View } from "../../src/bridge";
+import { buttonLabelled, press } from "./support/dom";
+import { CONTROLS, PARTS, projectViewOf, rowOf, sceneOf } from "./support/fixtures";
+import { shownElements } from "./support/measure";
+import { listView, mountRenderer } from "./support/renderer";
+import { everyBody } from "./support/screens";
 
 import { createMotion, type Motion } from "../../src/motion";
 
@@ -340,5 +348,296 @@ describe("no flash", () => {
         expect(frames.map((frame) => Number(frame["opacity"]))).toEqual([0, 1]);
       }
     }
+  });
+});
+
+/* The page wired to motion: the renderer, the header's control and the real controller. */
+
+const MOVING = { reduced_motion: false } as const;
+
+/** A scene with water, clouds, a running stone's ball and a gate's lanterns. */
+function busyScene() {
+  const scene = sceneOf({ stones: ["plan"], gates: ["Walk it"] });
+  return {
+    ...scene,
+    objects: scene.objects.map((object) =>
+      object.kind === "stone" ? { ...object, running: true } : object,
+    ),
+  };
+}
+
+function partsWith(key: Part["key"], lines: Line[]): Part[] {
+  return PARTS.map((part) =>
+    part.key === key ? { ...part, lines: [...part.lines, ...lines] } : part,
+  );
+}
+
+function open(view: Partial<View> = MOVING, parts: Part[] = [...PARTS]) {
+  const mounted = mountRenderer();
+  mounted.renderer.draw(projectViewOf({ parts, scene: busyScene() }, view));
+  return mounted;
+}
+
+/** Any key finishes an entrance, as the owner's first input does. */
+function firstInput(): void {
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" }));
+}
+
+function pauseControl(root: HTMLElement): HTMLButtonElement {
+  const found = buttonLabelled(root, "Pause motion");
+  if (found === null) throw new Error("no pause control");
+  return found;
+}
+
+function targetOf(animation: Animation): HTMLElement {
+  const target = (animation.effect as KeyframeEffect).target;
+  if (!(target instanceof HTMLElement)) throw new Error("an animation with no element");
+  return target;
+}
+
+/** The kinds of recurring motion now running, by the mark on the element each moves. */
+function recurringKinds(): string[] {
+  const kinds = running().map((animation) => targetOf(animation).dataset["motion"] ?? "");
+  return [...new Set(kinds)].sort();
+}
+
+const EVERY_KIND = ["drift", "hop", "swing", "travel"];
+
+function parts(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>("[data-part]")];
+}
+
+function line(root: HTMLElement, text: string): HTMLElement {
+  const found = [...root.querySelectorAll<HTMLElement>(".line")].find(
+    (each) => each.querySelector(".line-text")?.textContent === text,
+  );
+  if (found === undefined) throw new Error(`no line ${text}`);
+  return found;
+}
+
+function expectNothingMoves(root: HTMLElement): void {
+  for (const element of shownElements(root)) {
+    const style = getComputedStyle(element);
+    expect(style.animationName, element.className).toBe("none");
+    expect(style.transitionDuration, element.className).toBe("0s");
+  }
+  expect(running()).toEqual([]);
+}
+
+describe("the page wired to motion", () => {
+  afterEach(async () => {
+    await page.viewport(414, 896);
+  });
+
+  it("nothing_runs_on_any_body_with_pause_on_or_with_reduced_motion_on", () => {
+    for (const paused of [true, false]) {
+      const { root, renderer } = mountRenderer();
+      everyBody().forEach((view, index) => {
+        renderer.draw({ ...view, revision: index + 1, reduced_motion: !paused });
+        if (paused && index === 0) press(pauseControl(root));
+        expectNothingMoves(root);
+      });
+    }
+  });
+
+  it("reduced_motion_turned_on_and_off_while_running_stops_and_restarts_only_the_recurring_motions", () => {
+    const { root, renderer } = open();
+    expect(recurringKinds()).toEqual(expect.arrayContaining(EVERY_KIND));
+    const draw = (revision: number, reduced_motion: boolean) =>
+      renderer.draw(projectViewOf({ scene: busyScene() }, { revision, reduced_motion }));
+
+    draw(2, true);
+    expect(running()).toEqual([]);
+    expect(root.querySelector("header")?.textContent).toContain(CONTROLS.motion_reduced);
+
+    draw(3, false);
+    expect(recurringKinds()).toEqual(EVERY_KIND);
+
+    press(pauseControl(root));
+    draw(4, true);
+    draw(5, false);
+    expect(running()).toEqual([]);
+  });
+
+  it.each([
+    "A walk stopped on a question",
+    "A walk is gone",
+    "A choice only you make",
+    "A document waits",
+  ])(
+    "the_background_keeps_moving_for_each_of_the_four_waiting_kinds_and_stops_under_pause_or_reduced: %s",
+    (text) => {
+      const waiting = partsWith("waits", [{ key: "item", text }]);
+      const { root, renderer } = open(MOVING, waiting);
+      firstInput();
+      expect(recurringKinds()).toEqual(EVERY_KIND);
+
+      press(pauseControl(root));
+      expect(running()).toEqual([]);
+      press(pauseControl(root));
+      renderer.draw(projectViewOf({ parts: waiting, scene: busyScene() }, { revision: 2 }));
+      expect(running()).toEqual([]);
+    },
+  );
+
+  it("controls_act_and_the_focus_ring_stays_visible_during_the_entrance_a_rise_and_the_turn", async () => {
+    await page.viewport(1280, 800);
+    const { bridge, root, renderer } = open();
+    const copy = buttonLabelled(root, "Copy path");
+    if (copy === null) throw new Error("no copy control");
+    const panel = copy.closest<HTMLElement>("[data-part]");
+    if (panel === null) throw new Error("the control is in no part");
+    let calls = 0;
+    const actsWithItsRingInView = () => {
+      copy.focus({ preventScroll: true });
+      copy.click();
+      expect(bridge.copyPath).toHaveBeenCalledTimes(++calls);
+      expect(getComputedStyle(panel).opacity).toBe("1");
+      const rect = copy.getBoundingClientRect();
+      const middle = rect.top + rect.height / 2;
+      for (const x of [rect.left - 4, rect.right + 4]) {
+        const hit = document.elementFromPoint(x, middle);
+        expect(hit !== null && (hit.contains(copy) || copy.contains(hit))).toBe(true);
+      }
+    };
+
+    // Focus first, then open: the entrance is under way with focus inside its panel.
+    expect(document.activeElement).toBe(copy);
+    expect(panel.getAnimations()).toHaveLength(1);
+    expect(getComputedStyle(panel).opacity).toBe("1");
+    copy.click();
+    expect(bridge.copyPath).toHaveBeenCalledTimes(++calls);
+    firstInput();
+
+    const changed = partsWith("running", [
+      { key: "changed-back", text: "Back", marks_change: true },
+    ]);
+    renderer.draw(
+      projectViewOf({ parts: changed, scene: busyScene() }, { revision: 2, ...MOVING }),
+    );
+    expect(line(root, "Back").getAnimations()).toHaveLength(1);
+    actsWithItsRingInView();
+
+    movePointer(window.innerWidth, 0);
+    expect(root.querySelector(".scene")?.getAnimations()).toHaveLength(1);
+    actsWithItsRingInView();
+  });
+
+  it("opening_a_screen_runs_the_entrance_on_its_panels_in_reading_order", () => {
+    open({ reduced_motion: true });
+    const stillFocus = document.activeElement?.textContent;
+
+    const { root, renderer } = open();
+    expect(parts(root).map((part) => timing(part).delay)).toEqual([0, 60, 120, 180, 240]);
+    expect(document.activeElement?.textContent).toBe(stillFocus);
+
+    renderer.draw(listView([rowOf("alpha"), rowOf("beta")], { revision: 2, ...MOVING }));
+    const rows = [...root.querySelectorAll(".instance-row")];
+    expect(rows.map((row) => timing(row).delay)).toEqual([0, 60]);
+  });
+
+  it("a_newer_view_of_the_same_screen_and_project_runs_no_entrance_and_neither_does_the_list_layer", () => {
+    const { root, renderer } = open();
+    firstInput();
+    const entering = () => parts(root).flatMap((part) => part.getAnimations());
+
+    renderer.draw(projectViewOf({ state: "Idle", scene: busyScene() }, { revision: 2, ...MOVING }));
+    expect(entering()).toEqual([]);
+
+    press(root.querySelector(".header-project-name"));
+    expect(root.querySelector(".list-layer")?.getAnimations({ subtree: true })).toEqual([]);
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(root.querySelector(".list-layer")).toBeNull();
+    expect(entering()).toEqual([]);
+  });
+
+  it("switching_project_from_the_list_layer_runs_the_entrance_after_focus_has_moved", () => {
+    const { root, renderer } = open();
+    firstInput();
+    press(root.querySelector(".header-project-name"));
+
+    renderer.draw(
+      projectViewOf({ project: "another", scene: busyScene() }, { revision: 2, ...MOVING }),
+    );
+
+    expect(root.querySelector(".list-layer")).toBeNull();
+    for (const part of parts(root)) expect(only(part).playState).toBe("running");
+  });
+
+  it("a_change_line_that_appears_in_a_newer_view_rises_once_and_an_age_change_does_not_move_it", () => {
+    const withdrawn = (text: string): Line => ({
+      key: "changed-withdrawn",
+      text,
+      marks_change: true,
+    });
+    const { root, renderer } = open(MOVING, partsWith("stands", [withdrawn("Gone just now")]));
+    let revision = 1;
+    const draw = (lines: Line[]) =>
+      renderer.draw(
+        projectViewOf(
+          { parts: partsWith("stands", lines), scene: busyScene() },
+          { revision: ++revision, ...MOVING },
+        ),
+      );
+    expect(line(root, "Gone just now").getAnimations()).toEqual([]);
+    firstInput();
+
+    draw([withdrawn("Gone 1 min ago")]);
+    expect(line(root, "Gone 1 min ago").getAnimations()).toEqual([]);
+
+    const back: Line = { key: "changed-back", text: "Back just now", marks_change: true };
+    draw([back]);
+    const rise = only(line(root, "Back just now"));
+    draw([back]);
+    expect(only(line(root, "Back just now"))).toBe(rise);
+
+    press(pauseControl(root));
+    draw([withdrawn("Gone again")]);
+    expect(line(root, "Gone again").getAnimations()).toEqual([]);
+  });
+
+  it("the_turn_moves_no_part_no_header_and_no_trail_band", async () => {
+    await page.viewport(1280, 800);
+    const { root } = open();
+    firstInput();
+    const still = [...parts(root), ...root.querySelectorAll<HTMLElement>("header, header button")];
+    const boxes = () => still.map((element) => element.getBoundingClientRect().toJSON() as unknown);
+    const before = boxes();
+
+    movePointer(window.innerWidth, window.innerHeight);
+    const scene = root.querySelector(".scene");
+    if (scene === null) throw new Error("no scene");
+    await only(scene).finished;
+
+    expect(getComputedStyle(scene).transform).not.toBe("none");
+    expect(boxes()).toEqual(before);
+  });
+
+  it("pausing_mid_motion_leaves_every_element_where_reduced_motion_draws_it", async () => {
+    await page.viewport(1280, 800);
+    const boxes = (root: HTMLElement) =>
+      [...root.querySelectorAll<HTMLElement>("[data-motion], [data-part], .line")].map(
+        (element) => element.getBoundingClientRect().toJSON() as unknown,
+      );
+    const still = boxes(open({ reduced_motion: true }).root);
+
+    const { root } = open();
+    movePointer(window.innerWidth, window.innerHeight);
+    await nextFrames();
+    running().forEach(partWay);
+    press(pauseControl(root));
+
+    expect(document.getAnimations()).toEqual([]);
+    expect(boxes(root)).toEqual(still);
+  });
+
+  it("the_words_and_controls_are_the_same_with_motion_running_and_stopped", () => {
+    const read = (root: HTMLElement) => ({
+      words: root.querySelector("main")?.textContent,
+      controls: [...root.querySelectorAll("button")].map((button) => button.textContent),
+    });
+    const moving = read(open().root);
+
+    expect(read(open({ reduced_motion: true }).root)).toEqual(moving);
   });
 });

@@ -1,3 +1,4 @@
+import { createMotion } from "../../../src/motion";
 import { createAnnouncer } from "../../../src/view/announcer";
 import { fakeBridge } from "./fixtures";
 
@@ -6,7 +7,7 @@ export function mount() {
   const bridge = fakeBridge();
   const announcer = createAnnouncer(document);
   document.body.replaceChildren(announcer.element);
-  return { bridge, announcer, surface: { bridge, announcer } };
+  return { bridge, announcer, surface: { bridge, announcer, motion: createMotion(window) } };
 }
 
 /** Focuses a button and clicks it, as a person pressing it would. */

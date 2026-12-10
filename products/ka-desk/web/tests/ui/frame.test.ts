@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import "../../src/style.css";
 import type { Part } from "../../src/bridge";
-import { press } from "./support/dom";
+import { buttonLabelled, press } from "./support/dom";
 import { fieldOf, PARTS, projectViewOf, rowOf, sceneOf } from "./support/fixtures";
 import { ownText, shownElements } from "./support/measure";
 import { mountRenderer } from "./support/renderer";
@@ -344,4 +344,45 @@ describe("focus and layers", () => {
       await expectEachTabStopUncovered(layer as HTMLElement);
     },
   );
+});
+
+describe("the header with the pause control", () => {
+  it("with_pause_and_reduced_on_over_the_list_layer_the_header_wraps_covers_no_part_or_layer_content_and_hides_no_focus_ring", () => {
+    const { root } = shown();
+    const banner = root.querySelector<HTMLElement>(":scope > header");
+    const control = buttonLabelled(root, "Pause motion");
+    if (banner === null || control === null) throw new Error("no banner or no pause control");
+    press(control);
+    press(root.querySelector(".header-project-name"));
+    control.focus();
+
+    const header = banner.getBoundingClientRect();
+    const words = [...banner.querySelectorAll<HTMLElement>(".motion-word")];
+    expect(words).toHaveLength(2);
+    for (const element of [...words, control]) {
+      const rect = element.getBoundingClientRect();
+      expect(rect.left).toBeGreaterThanOrEqual(0);
+      expect(rect.right).toBeLessThanOrEqual(window.innerWidth);
+      expect(rect.top).toBeGreaterThanOrEqual(header.top);
+      expect(rect.bottom).toBeLessThanOrEqual(header.bottom);
+    }
+    for (const each of root.querySelectorAll("[data-part], .list-layer .project-list")) {
+      expect(each.getBoundingClientRect().top).toBeGreaterThanOrEqual(header.bottom);
+    }
+    const style = getComputedStyle(control);
+    const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    expect(reach).toBeGreaterThan(0);
+    const rect = control.getBoundingClientRect();
+    expect(rect.bottom + reach).toBeLessThanOrEqual(header.bottom);
+    expect(rect.right + reach).toBeLessThanOrEqual(window.innerWidth);
+    const middle = rect.top + rect.height / 2;
+    for (const [x, y] of [
+      [rect.left - reach + 1, middle],
+      [rect.right + reach - 1, middle],
+      [rect.left + rect.width / 2, rect.top - reach + 1],
+      [rect.left + rect.width / 2, rect.bottom + reach - 1],
+    ] as const) {
+      expect(banner.contains(document.elementFromPoint(x, y))).toBe(true);
+    }
+  });
 });

@@ -43,11 +43,21 @@ async function blockFontHosts(page: Page, how: Blocking): Promise<void> {
   for (const host of FONT_HOSTS) await page.route(`https://${host}/**`, handle);
 }
 
+/** Pauses motion and lets it run again, which the control does on every screen. */
+async function pauseWorks(page: Page): Promise<void> {
+  const pause = page.getByRole("button", { name: "Pause motion" });
+  await pause.click();
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  await pause.click();
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+}
+
 /** Notes what each screen shows, once it has drawn under `title`. */
 async function seen(page: Page, walk: Walk, title: string): Promise<void> {
   await expect(page).toHaveTitle(title);
   await expect(page.locator("body")).not.toBeEmpty();
   walk.texts.push(await page.locator("body").innerText());
+  await pauseWorks(page);
 }
 
 /**
@@ -170,6 +180,7 @@ async function openFromTheList(page: Page): Promise<void> {
   await expect(row.getByRole("button", { name: /^Open the project/ })).toBeVisible();
   await row.locator(".field-input").press("Enter");
   await expect(page).toHaveTitle(`${PROJECT} — Walk running`);
+  await pauseWorks(page);
 }
 
 test("a_session_that_opens_a_project_starts_only_the_login_shell_the_tools_check_and_one_scripted_server_per_core", async ({
