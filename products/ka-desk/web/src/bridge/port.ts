@@ -164,6 +164,8 @@ export type Body =
   | { screen: "project_list"; instances: Row[] }
   | {
       screen: "project_view";
+      /** Changes only when another opening succeeds, including the same project again. */
+      readonly open_serial: number;
       instance: InstanceRef;
       project: string;
       state: string;

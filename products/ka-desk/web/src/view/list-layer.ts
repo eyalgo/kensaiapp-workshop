@@ -28,7 +28,7 @@ function asList(view: View, body: ProjectBody): View {
   return { ...view, body: { screen: "project_list", instances: body.list } };
 }
 
-/** Which project this is: a project that opens from the layer is a different one. */
+/** Which project this is, independently of how many times it has opened. */
 export function identityOf(body: ProjectBody): string {
   return `${body.instance.id}\n${body.project}`;
 }
@@ -38,13 +38,18 @@ export function identityOf(body: ProjectBody): string {
  * open-now line) are built when it opens, so each field starts empty. Escape closes it, returns
  * focus to the button that opened it, and tells the core the list closed; opening it sends nothing
  * and changes nothing the core shows. A command that opens a project answers `done` for a refusal
- * too, so the layer reads what the core shows: when the open project is another one, the layer
- * goes and focus moves into the project view.
+ * too, so the layer reads the successful opening serial in the core's view. Another opening
+ * dismisses the layer and moves focus into the project view, even for the same project.
  */
 export function createListLayer(root: HTMLElement, surface: Surface, hooks: LayerHooks): ListLayer {
   const doc = root.ownerDocument;
   const element = makeElement(doc, "div", "layer-slot");
-  let current: { panel: ProjectListPanel; opener: HTMLElement; identity: string } | null = null;
+  let current: {
+    panel: ProjectListPanel;
+    opener: HTMLElement;
+    identity: string;
+    openSerial: number;
+  } | null = null;
 
   const dismiss = (): void => {
     current?.panel.element.closest(".list-layer")?.remove();
@@ -72,7 +77,12 @@ export function createListLayer(root: HTMLElement, surface: Surface, hooks: Laye
       const layer = makeElement(doc, "section", "list-layer");
       layer.append(panel.element);
       element.append(layer);
-      current = { panel, opener, identity: identityOf(view.body) };
+      current = {
+        panel,
+        opener,
+        identity: identityOf(view.body),
+        openSerial: view.body.open_serial,
+      };
       hooks.covering(true);
       (panel.element.querySelector<HTMLElement>(".open-now") ?? panel.firstControl())?.focus();
     },
@@ -82,7 +92,10 @@ export function createListLayer(root: HTMLElement, surface: Surface, hooks: Laye
         dismiss();
         return;
       }
-      if (identityOf(view.body) !== current.identity) {
+      if (
+        identityOf(view.body) !== current.identity ||
+        view.body.open_serial !== current.openSerial
+      ) {
         dismiss();
         hooks.focusProject();
         return;

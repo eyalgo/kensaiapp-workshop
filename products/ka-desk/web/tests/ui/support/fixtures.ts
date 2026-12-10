@@ -155,6 +155,7 @@ export function sceneOf(
 export function projectBody(extra: Partial<ProjectViewBody> = {}): ProjectViewBody {
   return {
     screen: "project_view",
+    open_serial: 1,
     instance: { id: "/work/alpha", name: "alpha" },
     project: "tracker18",
     state: "Walk running",

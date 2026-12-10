@@ -142,6 +142,8 @@ pub enum Body {
     /// An open project, read live. `scene` is drawn behind the parts, and `list` is the project
     /// list the layer shows over them.
     ProjectView {
+        /// Identifies this successful opening, including reopening the same project.
+        open_serial: u64,
         instance: InstanceRef,
         project: String,
         state: String,

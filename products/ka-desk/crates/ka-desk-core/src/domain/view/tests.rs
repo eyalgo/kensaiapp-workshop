@@ -155,6 +155,7 @@ fn parts() -> Vec<Part> {
 
 fn project_view() -> Body {
     Body::ProjectView {
+        open_serial: 1,
         instance: InstanceRef {
             id: "/work/inst".into(),
             name: "inst".into(),

@@ -32,6 +32,7 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body, ChangeMar
         state_from_answer: screen.state_from_answer.then_some(screen.state.as_str()),
     });
     let body = Body::ProjectView {
+        open_serial: project.open_serial,
         instance: InstanceRef {
             id: path_text(folder),
             name: name_of(folder),

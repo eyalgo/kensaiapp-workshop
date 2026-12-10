@@ -212,3 +212,37 @@ fn a_new_desk_over_the_same_setting_starts_with_no_mark() {
 
     assert_eq!(mark_on(&relaunched, "Step: review"), None);
 }
+
+#[test]
+fn pending_refused_and_superseded_openings_keep_the_published_opening_serial() {
+    let script = Script::new();
+    let desk = with_a_marked_step(&script);
+    let serial = |desk: &Desk| {
+        let Body::ProjectView { open_serial, .. } = desk.wait_for_view(None).body else {
+            panic!("expected a project view");
+        };
+        open_serial
+    };
+    let opened = serial(&desk);
+    let first =
+        desk.update(|session| session.begin_opening(PathBuf::from(INSTANCE), "tracker18".into()));
+    assert_eq!(serial(&desk), opened, "a pending request is not an opening");
+    let replacement =
+        desk.update(|session| session.begin_opening(PathBuf::from(INSTANCE), "nope".into()));
+    desk.update(|session| {
+        assert!(!session.refuse_opening(first, "late refusal".into()));
+    });
+    assert_eq!(
+        serial(&desk),
+        opened,
+        "the superseded request changes nothing"
+    );
+    desk.update(|session| {
+        assert!(session.refuse_opening(replacement, "No such project".into()));
+    });
+    assert_eq!(serial(&desk), opened, "a refusal is not an opening");
+    assert_eq!(
+        mark_on(&desk, "Step: review").as_deref(),
+        Some("Updated · just now")
+    );
+}

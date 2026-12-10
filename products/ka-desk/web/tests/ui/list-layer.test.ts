@@ -127,6 +127,7 @@ describe("opening the layer", () => {
 
     expect(layerOf(root)?.querySelector("input")).toBe(input);
     expect(input.value).toBe("tracker19");
+    expect(document.activeElement).toBe(input);
     expect(layerOf(root)?.querySelector(".field-reading")?.textContent).toBe("Reading tracker19");
   });
 });
@@ -212,11 +213,10 @@ describe("opening a project from the layer", () => {
         new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
       );
       await settle();
+      expect(layerOf(root)).not.toBeNull();
+      expect(document.activeElement).toBe(input);
       renderer.draw(
-        projectViewOf(
-          { ...{ open_serial: 2 }, project, list: [ROW] },
-          { revision: 2, title: project },
-        ),
+        projectViewOf({ open_serial: 2, project, list: [ROW] }, { revision: 2, title: project }),
       );
 
       expect(bridge.openProject).toHaveBeenCalledExactlyOnceWith("/work/alpha", project);
