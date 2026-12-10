@@ -242,8 +242,8 @@ components:
 
 **Status:** Settled
 **Owner:** CDO
-**Version:** 6 — gives the project list's "Project name" field its contract, one treatment for a control waiting on its empty field, and an ordinary remove control on every instance, following UXD version 7.
-**Inputs read:** DESIGN Settled (version 5), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-5.md` · design trail `self_answer-7.md` no Status line · UXD Settled (version 7), every change since version 5 and the sections they touch (§ 4, UX-F5, UX-F6, UX-S3a, UX-S9, UX-S10, UX-I4, UX-I6, UX-I14, UX-I15, UX-A4, UX-A9, UX-A10, RN-30, RN-31) · project card no Status line · CONTENT Settled (version 2), searched for the field's words only · visual restrictions Settled (version 2) · visual direction Settled (version 2), § Overview · earlier inputs as recorded in version 5, unchanged
+**Version:** 7 — the panel that holds focus when the entrance starts rises at full opacity, and the focus ring moves with its control during that rise.
+**Inputs read:** DESIGN Settled (version 6), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-6.md` · design trail `self_answer-8.md` no Status line · UXD Settled (version 7), unchanged since version 6 of this document; UX-I19, UX-A5 and UX-A13 re-read for this fold · product source `web/src/motion/entrance.ts` lines 44–50, no Status line · project card no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 6, unchanged
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -444,9 +444,11 @@ visible label required by UX-A10. A state chip without an action need not be 44p
 
 **Focus.** Keep a 2px paper separator around the control and a 3px ink outer ring. Allocate
 space for the entire 5px treatment; it is never clipped by a panel or list scroller. The ring
-is immediate, does not animate and stays visible on every fill. Ink against the paper
-separator has the reading contrast in RN-2. This CDO treatment extends the reference's
-3px/2px focus geometry to filled controls; the reason is RN-4.
+is immediate, does not animate and stays visible on every fill. "Does not animate" means the
+ring has no transition of its own when focus arrives or leaves; it does not hold the ring still
+while its control moves. During a panel's entrance the ring rides with its control and is never
+clipped (RN-13). Ink against the paper separator has the reading contrast in RN-2. This CDO
+treatment extends the reference's 3px/2px focus geometry to filled controls; the reason is RN-4.
 
 **Not offered and in progress.** When UXD says a move is withdrawn or not offered, replace it
 with the reason; a grey button is not a substitute. When UXD retains a temporarily unavailable
@@ -522,13 +524,19 @@ keyframes; the duty column applies them to this product. A timing is not a data-
 | Running ball | 1.1s ease-in-out, 36px hop when nothing waits | Locates running work, with its step name in the panel. |
 | Seed ring | 4.4s ease-in-out, 9px bob | Shows an available seed; count and names remain in the panel. |
 | Lanterns | 3.4s ease-in-out, 5 degrees each way | Locates the open station; its name plate stays upright. |
-| Panel entrance | 0.8s, 22px rise with opacity; cubic-bezier(0.2, 0.7, 0.2, 1) | Establishes the panel layer; focus and controls work before it begins. |
+| Panel entrance | 0.8s, 22px rise with opacity; cubic-bezier(0.2, 0.7, 0.2, 1) | Establishes the panel layer; focus and controls work before it begins. The panel holding focus rises without fading. |
 | Live state change | 240ms, 8px rise of the changed mark, then still | Points out a new state without moving a whole reading paragraph; the word and time stay. |
 | Leading waiting panel | 1.8s ease-in-out, 4px rise and return on the top-edge flag only | Makes any kind of waiting visible, including one with no corresponding stone; the question and field stay still. |
 
 The entrance uses the reference's 60ms staggering, in reading order, capped at 300ms total.
 It runs only on opening a screen, never on a poll. First input finishes the entrance
-immediately (UX-I19). A state change finishes within its duration even if later readings
+immediately (UX-I19). The panel that holds focus when the entrance starts enters at full
+opacity: it keeps the 22px rise, the 0.8s duration, the curve and its place in the stagger, and
+only the opacity change is dropped, so the focused control and its ring are visible from the
+first frame (UX-I19, UX-A5). While it waits for its turn in the stagger it sits at its starting
+point, 22px low, fully opaque. Every other panel keeps the rise with opacity. When no panel holds
+focus, every panel fades and rises. Which panel holds focus is read once, when the entrance
+starts; a focus change is first input and finishes the entrance (RN-13). A state change finishes within its duration even if later readings
 arrive; clocks update without motion (UX-I8). RN-6 grounds the new live-change and flag values.
 
 Waiting owns attention. While a waiting item exists, reduce the running ball's hop to 8px and
@@ -662,7 +670,8 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 - **RN-11 — Format check.** The owner authorizes registry access for
   `npx @google/design.md@0.4.0 lint products/ka-desk/docs/DESIGN.md`
   (`trail/design/cycle-4.md:L21-L25`, § 1.2). On 2026-12-08 that command returned
-  `summary: {errors: 0, warnings: 0, infos: 1}`, and again on version 6 the same day. The sole info, `token-summary`, counts
+  `summary: {errors: 0, warnings: 0, infos: 1}`, again on version 6 the same day, and again on
+  version 7 on 2026-12-10. The sole info, `token-summary`, counts
   14 colors, 12 typography scales, 4 rounding levels, 15 spacing tokens and 37 components.
   There are no warnings requiring acceptance. The component reading pairs expose their
   contrast to this check; rendered-screen accessibility remains the requirement in UX-A1/A2.
@@ -687,6 +696,21 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   "more motion" line may be replaced, and is replaced here for that reason. No new token is added.
   A remove button in danger red would give a red meaning other than waiting, which *Colors* and
   the Don'ts forbid, so removal is an ordinary action whose confirmation keeps the instance first.
+- **RN-13 — The focused panel's entrance.** *Motion* gave every panel a rise with opacity, and
+  *Focus* kept the ring immediate and unanimated; neither said which yields for the panel that
+  holds focus when the entrance starts. UX-I19 places focus before the entrance starts, so a panel
+  starting at opacity 0 would hide the focused control and its ring, against UX-A5 and this
+  document's own Do's. The opacity yields, and only for that panel. Dropping the panel's entrance
+  altogether would also keep focus visible, but it would take the entrance away from the panel the
+  owner reads first and break the panel layer's shared arrival; removing only the fade is the
+  smaller departure. A ring that rides with its moving control does not breach *Focus* or UX-A13,
+  which forbids moving a control out of reach once a transition ends and allows movement while it
+  runs. The entrance lasts 0.8s and any key, press or focus change ends it. This is the product's
+  existing reading (`products/ka-desk/web/src/motion/entrance.ts` lines 44–50), made the language's
+  ruling. Decided by the stand-in's answer, not the owner's
+  (`products/ka-desk/docs/trail/design/cycle-6.md` § 3.1; reasoning in
+  `products/ka-desk/docs/trail/design/self_answer-8.md`). No token changes. What would reopen it:
+  a rendered check showing a 22px moving ring is hard to follow.
 
 ## Traceability
 
@@ -704,7 +728,7 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 | § 9: design language sets no wording | Typography and component contracts apply roles to UXD-provided words; no production-copy standard is set. |
 | UX-A1/A2: WCAG 2.2 AA, text 4.5:1, required non-text 3:1 | Guardrails, measured reading pairs, ink control outlines, focus separator, opaque plates. Rendered contrast at the extremes remains required; palette arithmetic alone is not that check. |
 | UX-A3: redundant state information | Full state words stay visible across normal, old, partial and static states. |
-| UX-A4/A5: keyboard reach, visible unobscured focus | Shared target/focus contract and reading-order reflow; no scene target. |
+| UX-A4/A5: keyboard reach, visible unobscured focus | Shared target/focus contract and reading-order reflow; no scene target; the panel holding focus enters without fading (RN-13). |
 | UX-A6: target size and no dragging required | 44px minimum actions, wrapping labels, list and copy controls remain ordinary targets. |
 | UX-A7: pause and dynamic reduced motion; every control still works | Static resting geometry across all motion; pause always reachable, macOS override retained. |
 | UX-A8: no excessive flashing | No alternating whole-surface luminance effects; explicit flash ceiling in guardrails. |
@@ -715,7 +739,7 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 | UX-I15: "Remove from the list" on every instance | Ordinary {components.button} and the shared confirmation contracts, never a danger colour; RN-12. |
 | UX-A11: 200% text, reflow, one direction of scrolling | Single-column fallback, unchanged type size, wrapping controls and vertical scrolling. |
 | UX-A12: scene decorative to assistive technology | No scene focus/input; panels carry equivalent information. |
-| UX-A13: effects hide nothing and block nothing | Opaque plates, bounded pointer turn, focus above depth, immediate input and skipped entrance. |
+| UX-A13: effects hide nothing and block nothing | Opaque plates, bounded pointer turn, focus above depth, immediate input and skipped entrance; the focus ring rides with its control only while the entrance runs (RN-13). |
 
 ## Attribution
 
