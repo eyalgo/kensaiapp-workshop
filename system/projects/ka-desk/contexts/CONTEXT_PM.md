@@ -11,16 +11,16 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`2026-12-09_keep-the-project-view-truthful` — the third change unit toward the open station
-`look-and-read` (SDD § 6 S-1). It repairs the two defects the second unit shipped in the project view, which
-the station's refine of 2026-12-09 handed on: *Where the project stands* stops drawing the open stations and
-the seed from a held journey reading once the server no longer offers `read_journey`, and says they cannot
-be shown yet instead; and the step line "Run: {run name}" loses the word "run", which `CONTENT.md` rejects.
-The new words are the content seat's. Scope boundary: no scene with depth, no motion or pause, no
-focus-start, reflow or offline-typeface work, no `look-and-read.spec.ts`, no QC-36 warn lines for the first
-unit's adapters, and no sign-off; those are the next units on the same station. FDR fit: in-scope; it holds
-the view to FDR R-21/R-68 (a part the server does not give says it cannot be shown) and moves no FDR line.
-Product fit: the place-in-the-chain line already says it cannot be shown yet, as SDD v9 asks (RN-21), so it
-is not this change's.
+`2026-12-10_draw-the-scene-and-the-turned-columns` — the fourth change unit toward the open station
+`look-and-read` (SDD § 6 S-1). It gives the project view the approved look without motion: the scene with
+its depth behind the parts (water and horizon; stones for the change's steps, a gate for the open station,
+posts for the stations ahead, drawn only from the three readings), the two columns turned toward the
+centre, and the trail band at the bottom centre. It also creates `web/tests/e2e/look-and-read.spec.ts`,
+which the machine bar names. The look is the design seat's call from DESIGN.md; any new words are the
+content seat's. Scope boundary: no motion, no pause control, no reduced motion, no focus start, no offline
+typefaces, no timing proof, no QC-36 warn lines, no fix of the "shown again" wording, and no sign-off; those
+are the next units on the same station. FDR fit: in-scope; it presents what FDR already requires and moves
+no FDR line. Product fit: the finish line and the seeds not yet picked stay undrawn in the scene, because the
+server does not give them, which the station's guardrail 3 requires.
