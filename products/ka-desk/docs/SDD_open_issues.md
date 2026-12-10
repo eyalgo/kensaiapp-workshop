@@ -39,7 +39,20 @@ None.
 
 ## 2. Choices to confirm — a best-effort answer was drafted; confirm or override
 
-None.
+### 2.1 The SDD's citations into `nfdr.md`, and its claim that they follow NFDR version 9, are stale since the NFDR moved to version 10
+- **Raised by:** CTO
+- **Seat:** cto
+
+> **No `product-sdd` run wrote this item.** The stand-in's `companion-self-answer` run of 2026-12-10
+> raised it, in the CTO's seat, while answering § 5.1. Reading the SDD whole, it found a fact in the
+> SDD now false: the NFDR moved from version 9 to version 10 on 2026-12-10, inserting QC-47 at lines
+> 129–145, and every NFDR line the SDD cites after that point moved. Its reasoning is
+> `products/ka-desk/docs/trail/sdd/self_answer-12.md` § Raised on this document.
+
+- **Drafted into the SDD:** Nothing yet; this run writes no document. The change for the fold: the Version line's "NFDR version 9" and the Inputs line's "NFDR Settled (9)" read version 10, and every `products/ka-desk/docs/nfdr.md:L…` citation is refreshed to version 10's lines, with a Review Note recording the refresh as RN-22 did for version 9.
+- **Rationale:** Measured 2026-12-10 against `products/ka-desk/docs/nfdr.md` version 10: QC-3 is at line 68 (the SDD cites L66), QC-21 at line 265 (cites L241), QC-39 at line 496 (cites L472), QC-45 at line 560 (cites L536–L553), § 9 at line 589 (cites L565–L617), the launcher-attribution log entry at line 800 (cites L442). What each cited entry says is unchanged, so no design statement moves; only the pointers do.
+- **If overridden:** Nothing in the design changes either way. Left as it stands, a reader following any NFDR citation in §§ 3, 4, 6, RN-3, RN-8, RN-14 or RN-22 lands on the wrong entry.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
 ## 3. Cut calls to confirm — where the slicing could reasonably have gone another way
 
@@ -70,4 +83,4 @@ None.
   reading: `motion-controller` owns "the scene's effects, state transitions and pause/reduced-motion
   cancellation", and `view-renderer` owns "keyed DOM updates, the static scene drawn from the view's
   scene record, semantic controls, layers, focus and screen-reader announcements".
-- **Answer:** <the owner fills this in>
+- **Answer:** `view-renderer` owns the static scene, and `motion-controller` owns the scene's motion. The reading proposed above is taken, with three additions. The `motion-controller` row reads "the scene's effects, its turn toward the pointer, state transitions and pause/reduced-motion cancellation", and its *Must not own* keeps "Journey state". The `view-renderer` row reads "keyed DOM updates, the static scene drawn from the view's scene record, semantic controls, layers, focus and screen-reader announcements", and its *Must not own* gains "starting an animation". NFDR QC-9 lets `web/src/motion/` import nothing of the product but the logger, so that part cannot read the scene record. NFDR QC-8 lets `web/src/view/` import the bridge's types, so that part can. Every animation starts in `web/src/motion/` (NFDR QC-13; ADR-0006), so the renderer draws and never animates. The static scene must stay on screen with every animation stopped (UXD UX-I16; SRS FR-58), which is a second reason it cannot sit in the part that pause switches off. The seam row `view-renderer` ↔ `motion-controller` needs no change: the scene's objects are items with stable keys, and what motion needs of their state crosses as marks the renderer puts on the elements, never as the record. The reasoning is `products/ka-desk/docs/trail/sdd/self_answer-12.md` § Items worked. (stand-in answer, not the owner's)
