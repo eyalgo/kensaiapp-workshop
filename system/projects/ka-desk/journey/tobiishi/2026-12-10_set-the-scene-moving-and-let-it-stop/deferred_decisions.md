@@ -45,3 +45,10 @@ What this change held back, for `shukuba-refine` to place after the unit lands. 
 **Why not this change:** NFDR RN-31 says "the card owes that line before a change can add the test and pass its gates", and on 2026-12-10 the card's `Setup command:` and `Dependencies command:` in `system/projects/ka-desk/project.md` still do not install `cargo-modules`. The request rules the test and RN-31's three cycles out for that reason ("Also out: … `ka-desk-core`'s QC-47 architecture test with RN-31's three cycles"). The two previous units handed on the same test for the same reason (`ka-desk · tobiishi · 2026-12-09_keep-the-project-view-truthful` and `ka-desk · tobiishi · 2026-12-10_draw-the-scene-and-the-turned-columns`, each in its `deferred_decisions.md`). Once the card installs the tool, the next change that touches the core adds the test and breaks the three cycles.
 **Owner:** none — for shukuba-refine
 **Status:** open
+
+## `web/src/motion/index.ts` holds the controller's assembly — packet departure, handed on by development-plan (2026-12-10)
+**Packet line:** `<CORE>/doctrine/engineering/languages/typescript/layout.md` line 53, "**`index.ts` holds re-exports and nothing else.**", and line 57, "An area whose `index.ts` contains a function is the same defect the floor names".
+**Code:** `products/ka-desk/web/src/motion/index.ts`, new in this change, which `change_design.md` § 2 gives the job "Assembles the motion controller behind one handle" and § 3 Sub-job E has export `createMotion`.
+**Why not this change:** following the line needs a module of `web/src/motion/` for the assembly, and `change_design.md` § 2 lists none whose job is that: each of the other seven files has one job of its own, and moving `createMotion` into one of them would give it a second. The design's file list is binding on the plan. No Accepted ADR, NFDR or FDR sets the packet line aside.
+**Owner:** none — for shukuba-refine
+**Status:** open
