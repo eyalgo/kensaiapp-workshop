@@ -11,16 +11,19 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`2026-12-10_draw-the-scene-and-the-turned-columns` — the fourth change unit toward the open station
-`look-and-read` (SDD § 6 S-1). It gives the project view the approved look without motion: the scene with
-its depth behind the parts (water and horizon; stones for the change's steps, a gate for the open station,
-posts for the stations ahead, drawn only from the three readings), the two columns turned toward the
-centre, and the trail band at the bottom centre. It also creates `web/tests/e2e/look-and-read.spec.ts`,
-which the machine bar names. The look is the design seat's call from DESIGN.md; any new words are the
-content seat's. Scope boundary: no motion, no pause control, no reduced motion, no focus start, no offline
-typefaces, no timing proof, no QC-36 warn lines, no fix of the "shown again" wording, and no sign-off; those
-are the next units on the same station. FDR fit: in-scope; it presents what FDR already requires and moves
-no FDR line. Product fit: the finish line and the seeds not yet picked stay undrawn in the scene, because the
-server does not give them, which the station's guardrail 3 requires.
+`2026-12-10_set-the-scene-moving-and-let-it-stop` — the fifth change unit toward the open station
+`look-and-read` (SDD § 6 S-1). It creates `web/src/motion/`, the one place every animation starts, and
+moves what this slice draws as DESIGN.md § Motion sets out: clouds (drawn new, as static sky objects, and
+moved), rays and sun ring, water lines, the running ball's hop, the open station's lanterns, the scene's
+turn toward the pointer, the panel entrance finished by the first input, and the live state change's mark.
+It adds the "Pause motion" control in every screen and layer, and reads macOS reduced motion live through
+`native-services`; either stops all motion with every word kept, and reduced motion overrides the toggle.
+Pause is not saved. Scope boundary: no focus start, no reflow or offline typefaces, no timing proof, no
+"shown again" wording fix, no QC-36 warn lines, no sign-off; no waiting animations or quieter background
+motion, because nothing waits that this slice can show; no core QC-47 test, which waits on the card
+installing `cargo-modules`. FDR fit: in-scope; it delivers R-57, R-59, R-60, R-61 and R-126 as written and
+moves no FDR line. Product fit: motion never stands for a finish line, waiting item or seed the three
+readings do not give (station guardrail 3), and the renderer still draws while motion only moves (SDD v10
+RN-23).
