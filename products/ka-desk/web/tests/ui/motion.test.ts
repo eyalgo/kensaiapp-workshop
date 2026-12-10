@@ -5,7 +5,7 @@ import { page } from "vitest/browser";
 import "../../src/style.css";
 import type { Line, Part, View } from "../../src/bridge";
 import { buttonLabelled, press } from "./support/dom";
-import { CONTROLS, PARTS, projectViewOf, rowOf, sceneOf } from "./support/fixtures";
+import { CONTROLS, PARTS, projectViewOf, REMOVAL, rowOf, sceneOf } from "./support/fixtures";
 import { shownElements } from "./support/measure";
 import { listView, mountRenderer } from "./support/renderer";
 import { everyBody } from "./support/screens";
@@ -207,6 +207,50 @@ describe("pointer turn", () => {
     await nextFrames();
 
     expect(scene.getAnimations()).toEqual([]);
+  });
+
+  // CP-478 asks for the unturned pose whenever the pointer leaves the window, and a browser reports
+  // leaving in more than one form; a pointer passing between two elements of the page has not left.
+  it.each([
+    [
+      "a pointerleave on the root",
+      () => document.documentElement.dispatchEvent(new PointerEvent("pointerleave")),
+    ],
+    ["a mouseleave on the document", () => document.dispatchEvent(new MouseEvent("mouseleave"))],
+    [
+      "a mouseout with nothing it moved to",
+      () => document.body.dispatchEvent(new MouseEvent("mouseout", { bubbles: true })),
+    ],
+  ])("the_scene_returns_unturned_when_the_pointer_leaves_by_%s", async (_how, leave) => {
+    const motion = createMotion(window);
+    const scene = box(document.body, "turn");
+    motion.attachScene(scene);
+    movePointer(window.innerWidth, 0);
+    only(scene).finish();
+
+    leave();
+    only(scene).finish();
+    await nextFrames();
+
+    expect(scene.getAnimations()).toEqual([]);
+    expect(getComputedStyle(scene).transform).toBe("none");
+  });
+
+  it("a_pointer_passing_from_one_element_to_another_keeps_the_turn", async () => {
+    const motion = createMotion(window);
+    const scene = box(document.body, "turn");
+    motion.attachScene(scene);
+    movePointer(window.innerWidth, 0);
+    only(scene).finish();
+    const turned = turnOf(scene);
+
+    scene.dispatchEvent(
+      new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }),
+    );
+    await nextFrames();
+
+    expect(turnOf(scene)).toEqual(turned);
+    expect(turned.y).toBeCloseTo(7, 1);
   });
 
   it("a_pointer_move_while_stopped_starts_no_turn", () => {
@@ -457,6 +501,45 @@ describe("the page wired to motion", () => {
     draw(4, true);
     draw(5, false);
     expect(running()).toEqual([]);
+  });
+
+  it("with_reduced_motion_on_pressing_pause_on_and_off_starts_nothing_and_its_word_stays", () => {
+    const { root } = open({ reduced_motion: true });
+
+    for (const pressed of ["true", "false"]) {
+      press(pauseControl(root));
+      expect(pauseControl(root).getAttribute("aria-pressed")).toBe(pressed);
+      expect(root.querySelector("header")?.textContent).toContain(CONTROLS.motion_reduced);
+      expect(running()).toEqual([]);
+    }
+    movePointer(window.innerWidth, 0);
+    expect(running()).toEqual([]);
+  });
+
+  it("a_confirmation_open_over_the_project_view_runs_no_entrance_and_leaves_pause_last_and_usable", () => {
+    const { root } = open();
+    firstInput();
+    press(root.querySelector(".header-project-name"));
+    const layer = root.querySelector<HTMLElement>(".list-layer");
+    if (layer === null) throw new Error("no list layer");
+    const entering = () => [
+      ...parts(root).flatMap((part) => part.getAnimations()),
+      ...layer.getAnimations({ subtree: true }),
+    ];
+
+    press(buttonLabelled(layer, REMOVAL.label));
+    expect(layer.querySelector<HTMLElement>(".removal-confirmation")?.hidden).toBe(false);
+    expect(entering()).toEqual([]);
+    const banner = [...root.querySelectorAll(":scope > header button")];
+    expect(banner.at(-1)).toBe(pauseControl(root));
+    expect(pauseControl(root).closest("[inert]")).toBeNull();
+
+    press(pauseControl(root));
+    expect(pauseControl(root).getAttribute("aria-pressed")).toBe("true");
+    expect(running()).toEqual([]);
+    press(buttonLabelled(layer, REMOVAL.keep));
+    press(pauseControl(root));
+    expect(entering()).toEqual([]);
   });
 
   it.each([
