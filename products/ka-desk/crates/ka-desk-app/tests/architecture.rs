@@ -202,7 +202,7 @@ fn entrypoints_import_only_the_core_and_tauri_and_only_main_imports_an_adapter()
 }
 
 #[test]
-fn fs_is_confined_and_the_two_test_build_exceptions_sit_behind_the_feature() {
+fn fs_is_confined_and_the_three_test_build_exceptions_sit_behind_the_feature() {
     let sources = sources();
     let owners = ["settings_file", "instance_core", "tool_finder"];
     let exceptions = [
@@ -211,6 +211,10 @@ fn fs_is_confined_and_the_two_test_build_exceptions_sit_behind_the_feature() {
             "adapters/folder_dialog.rs",
         ),
         ("adapters/help/recorded.rs", "adapters/help.rs"),
+        (
+            "adapters/reduced_motion/scripted.rs",
+            "adapters/reduced_motion.rs",
+        ),
     ];
 
     for file in files_naming(&sources, "std::fs") {
@@ -272,6 +276,7 @@ fn the_test_build_is_behind_its_feature_and_default_lacks_it() {
         ("adapters/clipboard.rs", "held"),
         ("adapters/folder_dialog.rs", "scripted"),
         ("adapters/help.rs", "recorded"),
+        ("adapters/reduced_motion.rs", "scripted"),
     ] {
         let owner = sources
             .iter()
@@ -309,4 +314,13 @@ fn the_clock_is_named_only_in_system_clock() {
             assert_eq!(file, "adapters/system_clock.rs", "{file} names {needle}");
         }
     }
+}
+
+#[test]
+fn the_reduced_motion_call_is_named_only_in_reduced_motion() {
+    let sources = sources();
+
+    let naming = files_naming(&sources, "accessibilityDisplayShouldReduceMotion");
+
+    assert_eq!(naming, ["adapters/reduced_motion.rs"]);
 }
