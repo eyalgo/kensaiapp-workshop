@@ -19,3 +19,5 @@ Sizing (`<CORE>/prompts/pm_right_size.md`): the unit of acceptance is the PRD's 
 ---
 
 > One change = one `change_request.md`. The chain finds the single active `journey/tobiishi/<key>/` and carries it on the full lane: specs → spec-review → spec-fold → red-behaviour → design → plan (only when the design's `Needs a plan:` line reads `yes`) → content → implementation → changelog → code-integrity → security → close → audit → seal, sealed to `journey/tobiishi/trail/` on merge.
+
+**Sealed:** 2026-12-10 — accepted; merged to `main` via `--no-ff`.
