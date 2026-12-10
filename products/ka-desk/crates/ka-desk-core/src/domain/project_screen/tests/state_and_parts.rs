@@ -1,6 +1,7 @@
 //! The tests of the project state, its old mark, the title, and the five parts in order.
 
 use super::*;
+use crate::domain::{Answered, Source};
 
 #[test]
 fn the_state_reads_walk_running_when_any_walk_is_running() {
@@ -246,4 +247,119 @@ fn five_parts_come_in_the_fixed_order_and_none_is_hidden() {
             words::HEADING_WALKED
         ]
     );
+}
+
+fn group(part: PartKey, source: Source, keys: &[&str]) -> Answered {
+    Answered {
+        part,
+        source,
+        keys: keys.iter().map(|key| key.to_string()).collect(),
+    }
+}
+
+/// Every reading answered: no change in flight, the given walks and a journey with one open
+/// station.
+fn all_read(list: Vec<Walk>) -> OpenProject {
+    let mut project = project();
+    project.change_step = held(change(ChangeStatus::NothingPending, None, &[]), 10, "14:05");
+    project.walk_states = held(walks(list), 10, "14:05");
+    let mut journey = journey_of(3);
+    journey.open_stations = vec![OpenStation {
+        name: "Walk it".into(),
+        path: "/work/inst/walk-it.md".into(),
+        reached_when: None,
+    }];
+    project.journey = held(journey, 10, "14:05");
+    project
+}
+
+fn groups_of_a_walking_project() -> Vec<Answered> {
+    vec![
+        group(PartKey::Running, Source::ChangeStep, &["change"]),
+        group(PartKey::Running, Source::WalkStates, &["walk-0"]),
+        group(PartKey::Running, Source::Running, &[]),
+        group(PartKey::Stands, Source::Journey, &["open-0", "seed"]),
+        group(PartKey::Walked, Source::Journey, &["count"]),
+    ]
+}
+
+fn walking_with_a_change() -> OpenProject {
+    let mut project = all_read(vec![walk(WalkKind::Walk, WalkCase::Running)]);
+    project.change_step = held(
+        change(ChangeStatus::Running, Some("first"), &[("plan", "a")]),
+        10,
+        "14:05",
+    );
+    project
+}
+
+#[test]
+fn each_answer_names_the_lines_it_drew_in_each_part() {
+    assert_eq!(
+        screen_of(&walking_with_a_change()).answered,
+        groups_of_a_walking_project()
+    );
+}
+
+#[test]
+fn a_reading_that_answered_with_no_line_still_has_its_group() {
+    let walking = screen_of(&all_read(vec![walk(WalkKind::Walk, WalkCase::Running)]));
+    assert_eq!(
+        walking.answered[..3],
+        [
+            group(PartKey::Running, Source::ChangeStep, &[]),
+            group(PartKey::Running, Source::WalkStates, &["walk-0"]),
+            group(PartKey::Running, Source::Running, &[]),
+        ]
+    );
+}
+
+#[test]
+fn the_nothing_is_running_line_belongs_to_the_running_group() {
+    let resting = screen_of(&all_read(vec![]));
+    assert_eq!(
+        resting.answered[..3],
+        [
+            group(PartKey::Running, Source::ChangeStep, &[]),
+            group(PartKey::Running, Source::WalkStates, &[]),
+            group(PartKey::Running, Source::Running, &["nothing"]),
+        ]
+    );
+}
+
+#[test]
+fn a_reading_not_shown_unread_or_unreachable_has_no_group() {
+    assert_eq!(screen_of(&project()).answered, vec![]);
+    assert_eq!(
+        project_screen(&walking_with_a_change(), Offers::default()).answered,
+        vec![]
+    );
+
+    let mut never_reached = project();
+    never_reached.lost_since = Some(at(30, "14:09"));
+    assert_eq!(screen_of(&never_reached).answered, vec![]);
+
+    let mut returning = walking_with_a_change();
+    returning.journey_returning = true;
+    assert_eq!(
+        screen_of(&returning).answered,
+        groups_of_a_walking_project()[..3]
+    );
+}
+
+#[test]
+fn a_lost_server_with_held_answers_still_names_its_groups() {
+    let mut lost = walking_with_a_change();
+    lost.lost_since = Some(at(30, "14:09"));
+    let screen = project_screen(&lost, Offers::default());
+    assert_eq!(screen.answered, groups_of_a_walking_project());
+    assert!(screen.state_from_answer);
+}
+
+#[test]
+fn the_state_words_come_from_an_answer_only_while_walk_states_has_one() {
+    assert!(screen_of(&running_walk()).state_from_answer);
+    assert!(screen_of(&all_read(vec![])).state_from_answer);
+    assert!(!project_screen(&running_walk(), Offers::default()).state_from_answer);
+    assert!(!screen_of(&project()).state_from_answer);
 }
