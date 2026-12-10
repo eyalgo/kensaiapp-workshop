@@ -4,6 +4,7 @@ import "../../src/style.css";
 import type { Part } from "../../src/bridge";
 import { press } from "./support/dom";
 import { fieldOf, PARTS, projectViewOf, rowOf, sceneOf } from "./support/fixtures";
+import { ownText, shownElements } from "./support/measure";
 import { mountRenderer } from "./support/renderer";
 
 const LEFT = ["waits", "running", "next"] as const;
@@ -166,6 +167,26 @@ describe("the frame in a wide window", () => {
     expect(box(root, "next").top - box(root, "running").bottom).toBeLessThan(30);
   });
 
+  // CP-454: "the columns stand at the window's outer edges, with the scene's centre between them";
+  // DESIGN.md § Layout: "The columns remain at the outside edges, leaving the extra width to the
+  // landscape."
+  it("the_columns_stand_at_the_windows_outer_edges_with_the_landscape_between_them", async () => {
+    for (const width of [1440, 960]) {
+      await page.viewport(width, 900);
+      const { root } = shown();
+      const left = LEFT.map((key) => box(root, key));
+      const stands = box(root, "stands");
+      for (const each of left) {
+        expect(Math.abs(each.left - (left[0]?.left ?? 0)), `${width}`).toBeLessThanOrEqual(0.5);
+      }
+      const leftMargin = left[0]?.left ?? 0;
+      const rightMargin = window.innerWidth - stands.right;
+      expect(Math.abs(leftMargin - rightMargin), `${width}`).toBeLessThanOrEqual(1);
+      const between = stands.left - Math.max(...left.map((each) => each.right));
+      expect(leftMargin, `${width}`).toBeLessThan(between);
+    }
+  });
+
   it("two_columns_hold_at_960_pixels_wide", async () => {
     await page.viewport(960, 900);
     const { root } = shown();
@@ -245,6 +266,60 @@ describe("the frame in a narrow window or with large text", () => {
       expectFlatInOneColumn(shown().root);
     }
   });
+});
+
+/**
+ * Makes the scene answer hit tests for the rest of the test. The scene is inert and takes no
+ * pointer, so a hit test passes through it wherever it is painted; once it answers, a hit test at a
+ * point shows whether the scene is painted over what stands there.
+ */
+function letTheSceneBeHit(root: HTMLElement): void {
+  const style = document.createElement("style");
+  style.textContent = "[data-scene], [data-scene] * { pointer-events: auto !important; }";
+  root.append(style);
+  root.querySelector("[data-scene]")?.removeAttribute("inert");
+}
+
+/** Every element under `within` that shows text of its own or is a control. */
+function readOrUsed(within: HTMLElement): HTMLElement[] {
+  return shownElements(within).filter(
+    (element) =>
+      (ownText(element) !== "" || element.matches("button, a[href], input")) &&
+      element.checkVisibility(),
+  );
+}
+
+/** The scene is painted over no part of what each element shows, wherever it scrolls to. */
+function expectNothingOfTheSceneOver(elements: readonly HTMLElement[]): void {
+  const scene = document.querySelector("[data-scene]");
+  expect(elements.length).toBeGreaterThan(0);
+  for (const element of elements) {
+    element.scrollIntoView({ block: "center", inline: "nearest" });
+    const rect = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    const named = `${element.className} "${ownText(element)}"`;
+    expect(hit, named).not.toBeNull();
+    expect(scene?.contains(hit), named).toBe(false);
+  }
+}
+
+describe("the layer order", () => {
+  // CP-460 and DESIGN.md's layer order: the scene is the back layer. The hit tests above cannot
+  // show it, because an inert scene is passed through wherever it is painted.
+  it.each(SIZES)(
+    "the_scene_is_painted_under_every_line_and_control_of_the_view_and_the_list_layer: $name",
+    async (size) => {
+      await page.viewport(size.width, size.height);
+      document.documentElement.style.fontSize = size.text;
+      const { root } = shown();
+      letTheSceneBeHit(root);
+      expectNothingOfTheSceneOver(readOrUsed(root));
+      press(root.querySelector(":scope > header button") as Element);
+      const layer = root.querySelector<HTMLElement>(".list-layer");
+      expect(layer).not.toBeNull();
+      expectNothingOfTheSceneOver(readOrUsed(layer as HTMLElement));
+    },
+  );
 });
 
 describe("focus and layers", () => {

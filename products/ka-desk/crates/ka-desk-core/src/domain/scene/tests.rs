@@ -255,6 +255,31 @@ fn an_open_station_is_only_its_gate_and_a_ticked_one_that_is_not_open_is_not_dra
     );
 }
 
+/// CP-445: the posts keep the server's order, and every post is farther than every gate, even a
+/// post whose station the seed lists before the open one.
+#[test]
+fn posts_keep_the_seeds_order_and_stand_past_every_gate() {
+    let project = project_with(
+        journey(
+            vec![open("Walk it")],
+            vec![
+                station("Zeta", false),
+                station("Walk it", false),
+                station("Alpha", false),
+            ],
+        ),
+        change(ChangeStatus::Ended, &[]),
+    );
+    assert_eq!(
+        drawn(&project, everything_offered()),
+        objects(&[
+            (SceneKind::Gate, "Walk it"),
+            (SceneKind::Post, "Zeta"),
+            (SceneKind::Post, "Alpha"),
+        ])
+    );
+}
+
 #[test]
 fn with_no_seed_or_a_seed_with_no_stations_there_is_no_post() {
     for seed in [
