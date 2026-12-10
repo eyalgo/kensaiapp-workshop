@@ -5,7 +5,7 @@ import "../../src/style.css";
 import type { Line, Mark, Part, View } from "../../src/bridge";
 import { buttonLabelled, press } from "./support/dom";
 import { PARTS, projectViewOf } from "./support/fixtures";
-import { mountRenderer } from "./support/renderer";
+import { listView, mountRenderer } from "./support/renderer";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -28,15 +28,23 @@ function firstInput(): void {
   window.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" }));
 }
 
-/** An open project view past its entrance, and a way to hand it each newer view. */
-function opened(parts: Part[], view: Partial<View> = MOVING) {
+type ProjectBody = Parameters<typeof projectViewOf>[0];
+
+/** An open project view past its entrance, and a way to hand it each newer body. */
+function openedWith(body: ProjectBody, view: Partial<View> = MOVING) {
   const { root, renderer } = mountRenderer();
-  renderer.draw(projectViewOf({ parts }, view));
+  renderer.draw(projectViewOf(body, view));
   firstInput();
   let revision = 1;
-  const draw = (next: Part[]) =>
-    renderer.draw(projectViewOf({ parts: next }, { ...view, revision: ++revision }));
+  const draw = (next: ProjectBody) =>
+    renderer.draw(projectViewOf(next, { ...view, revision: ++revision }));
   return { root, draw };
+}
+
+/** The same, for a view that differs only in its parts. */
+function opened(parts: Part[], view: Partial<View> = MOVING) {
+  const { root, draw } = openedWith({ parts }, view);
+  return { root, draw: (next: Part[]) => draw({ parts: next }) };
 }
 
 function itemReading(root: HTMLElement, text: string): HTMLElement {
@@ -265,5 +273,113 @@ describe("a mark and focus", () => {
     copy?.focus();
     draw(stands([{ ...first, mark: mark("mark-3") }, second]));
     expect(document.activeElement).toBe(copy);
+  });
+});
+
+const RUNNING = { state: "Walk running" } as const;
+const CHANGED = {
+  state: "State cannot be shown yet",
+  state_mark: mark("mark-1", "Updated · just now"),
+} as const;
+
+function headerMark(root: HTMLElement): HTMLElement {
+  const found = root.querySelector<HTMLElement>(".header-mark");
+  if (found === null) throw new Error("no header mark");
+  return found;
+}
+
+function headerClasses(root: HTMLElement): string[] {
+  return [...(root.querySelector(".header-project")?.children ?? [])].map(
+    (child) => child.className,
+  );
+}
+
+describe("where the header's mark sits", () => {
+  it("the_header_mark_sits_after_the_state_words_and_before_old", () => {
+    const { root } = openedWith({ ...CHANGED, old: "Old: read 12 s ago" });
+
+    expect(headerClasses(root)).toEqual([
+      "header-instance",
+      "header-project-name",
+      "header-state",
+      "header-mark",
+      "header-old",
+    ]);
+    expect(headerMark(root).textContent).toBe("Updated · just now");
+    expect(headerMark(root).closest("button")).toBeNull();
+    expect(headerMark(root).closest("[role=status], [role=alert], [aria-live]")).toBeNull();
+  });
+
+  it("the_header_mark_stays_before_old_when_old_was_drawn_first", () => {
+    const { root, draw } = openedWith({ ...RUNNING, old: "Old: read 12 s ago" });
+
+    draw({ ...CHANGED, old: "Old: read 13 s ago" });
+
+    expect(headerClasses(root).slice(2)).toEqual(["header-state", "header-mark", "header-old"]);
+  });
+
+  it("a_header_mark_the_view_no_longer_gives_is_removed", () => {
+    const { root, draw } = openedWith(CHANGED);
+
+    draw(RUNNING);
+
+    expect(root.querySelector(".header-mark")).toBeNull();
+  });
+});
+
+describe("when the header's mark moves", () => {
+  it("a_new_header_mark_rises_once_and_the_state_words_do_not_move", () => {
+    const { root, draw } = openedWith(RUNNING);
+
+    draw(CHANGED);
+
+    const drawn = headerMark(root);
+    const words = root.querySelector(".header-state") as HTMLElement;
+    const [rise, ...others] = drawn.getAnimations();
+    expect(others).toEqual([]);
+    const effect = rise?.effect as KeyframeEffect;
+    expect(effect.getTiming().duration).toBe(240);
+    expect(effect.getKeyframes()[0]?.["translate"]).toBe("0px 8px");
+    expect(words.getAnimations()).toEqual([]);
+    const during = words.getBoundingClientRect().toJSON() as unknown;
+    draw(CHANGED);
+    expect(drawn.getAnimations()).toEqual([rise]);
+    rise?.finish();
+    expect(words.getBoundingClientRect().toJSON()).toEqual(during);
+  });
+
+  it("a_newer_age_starts_nothing_on_the_header_mark_and_a_replaced_key_rises_again", () => {
+    const { root, draw } = openedWith(RUNNING);
+    draw(CHANGED);
+    const drawn = headerMark(root);
+    finishAll(drawn);
+
+    draw({ ...CHANGED, state_mark: mark("mark-1", "Updated · 2 min ago") });
+    expect(headerMark(root)).toBe(drawn);
+    expect(drawn.textContent).toBe("Updated · 2 min ago");
+    expect(drawn.getAnimations()).toEqual([]);
+
+    draw({ ...RUNNING, state_mark: mark("mark-2", "Updated · just now") });
+    expect(headerMark(root).getAnimations()).toHaveLength(1);
+  });
+
+  it("a_header_mark_on_the_first_draw_of_the_controls_does_not_rise", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(listView([], MOVING));
+    firstInput();
+
+    renderer.draw(projectViewOf(CHANGED, { ...MOVING, revision: 2 }));
+
+    expect(headerMark(root).getAnimations()).toEqual([]);
+  });
+
+  it("with_motion_paused_a_new_header_mark_shows_its_words_and_nothing_animates", () => {
+    const { root, draw } = openedWith(RUNNING);
+    press(buttonLabelled(root, "Pause motion"));
+
+    draw(CHANGED);
+
+    expect(headerMark(root).textContent).toBe("Updated · just now");
+    expect(running()).toEqual([]);
   });
 });
