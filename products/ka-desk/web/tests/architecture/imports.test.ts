@@ -10,9 +10,11 @@ const BRIDGE_TYPES = ["bridge", "bridge/index", "bridge/port"];
 /**
  * `view/` draws failures through `logger.ts`, which QC-13 names the console's owner. QC-8 lists what
  * `view/` may import and what it must not, and does not name the logger either way; the check lets
- * it through and nothing else outside `view/` and `motion/`.
+ * it through for `view/shared-controls.ts` alone, the one view module that imports it, and no other
+ * view module may (CP-468). `motion/` may import it.
  */
 const LOGGER = "logger";
+const VIEW_LOGGING_MODULE = "view/shared-controls.ts";
 
 describe("the source tree the checks read", () => {
   it("holds the product's modules, so no check below passes by scanning nothing", () => {
@@ -30,7 +32,8 @@ describe("the import graph of NFDR 1.2", () => {
         const inView = target.startsWith("view/");
         const inMotion = target.startsWith("motion/");
         const bridgeType = BRIDGE_TYPES.includes(target) && typeOnly;
-        if (!inView && !inMotion && !bridgeType && target !== LOGGER)
+        const allowedLog = target === LOGGER && file === VIEW_LOGGING_MODULE;
+        if (!inView && !inMotion && !bridgeType && !allowedLog)
           outside.push(`${file} → ${target}`);
       }
     }
