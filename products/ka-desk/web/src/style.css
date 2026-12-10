@@ -338,7 +338,7 @@ a[href]:active {
 }
 
 /* The banner on the project view: the instance and the project as two buttons, then the state in
-   words, and its old mark in words beside it. */
+   words, with its change mark and its old mark in words beside it. */
 .banner {
   position: relative;
   z-index: 3;
@@ -386,6 +386,15 @@ a[href]:active {
 .header-old {
   min-width: 0;
   color: var(--ink);
+}
+
+/* An inline box would not take the rise's translate. */
+.header-mark {
+  display: inline-block;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .header-old {
