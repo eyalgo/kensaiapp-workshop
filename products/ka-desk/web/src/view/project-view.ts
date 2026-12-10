@@ -1,6 +1,7 @@
 import type { Line, Part, View } from "../bridge";
 import { arrange, createStatusMessage, makeElement } from "./element";
 import type { BodyPanel } from "./panel";
+import { createScene } from "./scene";
 import { createPathLine, type Surface } from "./shared-controls";
 
 type ProjectViewBody = Extract<View["body"], { screen: "project_view" }>;
@@ -117,8 +118,9 @@ function createPart(surface: Surface, view: View, part: Part): PartControl {
 }
 
 /**
- * Draws an open project: its five parts with their nested lines, as the view gives them, and the
- * lost line and "Reading again" inside a live region so each is announced. The page decides
+ * Draws an open project: the scene behind everything, its five parts with their nested lines, as
+ * the view gives them, and the lost line and "Reading again" inside a live region so each is
+ * announced. The page decides
  * nothing a journey rule decides, and draws no move control and no answer field. Returns null for a
  * view whose body is not the project view.
  */
@@ -130,7 +132,8 @@ export function createProjectView(surface: Surface, view: View): BodyPanel | nul
   const region = makeElement(doc, "div", "project-status");
   region.setAttribute("role", "status");
   const partsList = makeElement(doc, "div", "parts");
-  element.append(region, partsList);
+  const scene = createScene(doc, view.body.scene);
+  element.append(scene.element, region, partsList);
   const lost = createStatusMessage(doc, "lost");
   const again = createStatusMessage(doc, "reading-again");
   const parts = new Map<string, PartControl>();
@@ -140,6 +143,7 @@ export function createProjectView(surface: Surface, view: View): BodyPanel | nul
     const body: ProjectViewBody = next.body;
     lost(region, body.lost);
     again(region, body.reading_again);
+    scene.update(body.scene);
     const drawn: HTMLElement[] = [];
     for (const part of body.parts) {
       const existing = parts.get(part.key);
