@@ -498,6 +498,12 @@ a[href]:active {
   pointer-events: none;
 }
 
+/* The project view's room above and below is the design's own, closer than a setup screen's. */
+.body-slot:has(> .project-view) {
+  padding-top: 6px;
+  padding-bottom: 20px;
+}
+
 /* The section reaches both edges of the window, so its ring is drawn inside it. */
 .project-view:focus-visible {
   outline-offset: -5px;
@@ -578,6 +584,7 @@ a[href]:active {
     grid-column: 3;
     grid-row: 5;
     margin-inline: 16px;
+    padding: var(--compact) var(--content);
   }
 }
 
