@@ -2,7 +2,10 @@
 //! lines, and neither waits for the other. A reading that cannot fill its lines says why, and
 //! "Nothing is running" shows only when both readings answered and nothing else applies.
 
-use super::{Status, change_status, old_mark, old_since, plain, read_at_mark, status};
+use super::{
+    Status, answered_group, change_status, old_mark, old_since, plain, read_at_mark, status,
+};
+use crate::domain::change_marks::{Answered, Source};
 use crate::domain::project::{Held, OpenProject};
 use crate::domain::readings::{
     ChangeStatus, ChangeStep, Offers, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
@@ -10,27 +13,46 @@ use crate::domain::readings::{
 use crate::domain::view::{Line, Part, PartKey};
 use crate::domain::words;
 
-pub(super) fn running_part(project: &OpenProject, offers: Offers) -> Part {
+/// The part, with the lines each of its readings' answers drew. A reading that answered has its
+/// group even when it drew no line.
+pub(super) fn running_part(project: &OpenProject, offers: Offers) -> (Part, Vec<Answered>) {
     let lost = project.lost_since.is_some();
     let change = change_status(project, offers);
     let walks = status(&project.walk_states, offers.walk_states, lost);
     let unread = matches!(change, Status::Unread) || matches!(walks, Status::Unread);
-    let both_read = matches!((&change, &walks), (Status::Value(_), Status::Value(_)));
+    let change_read = matches!(change, Status::Value(_));
+    let walks_read = matches!(walks, Status::Value(_));
+    let both_read = change_read && walks_read;
 
     let mut lines = Vec::new();
     if unread {
         lines.push(plain("reading", words::READING_JOURNEY));
     }
-    lines.extend(change_lines(change, &project.change_step));
-    lines.extend(walk_lines(walks, &project.walk_states));
-    if both_read && lines.is_empty() {
-        lines.push(nothing_line(project));
-    }
-    Part {
+    let change_lines = change_lines(change, &project.change_step);
+    let walk_lines = walk_lines(walks, &project.walk_states);
+    let nothing =
+        (both_read && change_lines.is_empty() && walk_lines.is_empty() && lines.is_empty())
+            .then(|| nothing_line(project));
+
+    let answered = [
+        (change_read, Source::ChangeStep, change_lines.as_slice()),
+        (walks_read, Source::WalkStates, walk_lines.as_slice()),
+        (both_read, Source::Running, nothing.as_slice()),
+    ]
+    .into_iter()
+    .filter(|(read, ..)| *read)
+    .map(|(_, source, drawn)| answered_group(PartKey::Running, source, drawn))
+    .collect();
+
+    lines.extend(change_lines);
+    lines.extend(walk_lines);
+    lines.extend(nothing);
+    let part = Part {
         key: PartKey::Running,
         heading: words::HEADING_RUNNING.into(),
         lines,
-    }
+    };
+    (part, answered)
 }
 
 /// "Nothing is running", marked old with the older read time while either reading it draws on is

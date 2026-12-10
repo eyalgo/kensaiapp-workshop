@@ -9,6 +9,7 @@ mod stands;
 use self::changed::changed_line;
 use self::running::running_part;
 use self::stands::stands_part;
+use super::change_marks::{Answered, Source};
 use super::project::{Held, OpenProject};
 use super::readings::{ChangeStep, Journey, Offers, OpenStation, SeedStation, WalkCase};
 use super::view::{Line, Part, PartKey};
@@ -24,6 +25,10 @@ pub struct ProjectScreen {
     pub lost: Option<String>,
     pub reading_again: Option<String>,
     pub parts: Vec<Part>,
+    /// The lines each reading's answer drew, part by part, for the change marks.
+    pub answered: Vec<Answered>,
+    /// Whether the state words come from a walk-states answer.
+    pub state_from_answer: bool,
 }
 
 /// The project view's contents. `offers` is what the project's core lists now. While the server
@@ -33,6 +38,16 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
     let walks_shown = offers.walk_states || project.lost_since.is_some();
     let running = walks_shown && walk_is_running(project);
     let old = walks_shown && project.walk_states.old;
+    let walks = status(
+        &project.walk_states,
+        offers.walk_states,
+        project.lost_since.is_some(),
+    );
+    let (running_now, mut answered) = running_part(project, offers);
+    let (stands, stands_answered) = stands_part(project, offers);
+    let (walked, walked_answered) = walked_part(project, offers);
+    answered.extend(stands_answered);
+    answered.extend(walked_answered);
     ProjectScreen {
         title: title_of(&project.name, running, old),
         state: state_words(running).to_string(),
@@ -41,13 +56,9 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
         reading_again: project
             .is_reading_again()
             .then(|| words::READING_AGAIN.to_string()),
-        parts: vec![
-            waits_part(),
-            running_part(project, offers),
-            stands_part(project, offers),
-            next_part(),
-            walked_part(project, offers),
-        ],
+        parts: vec![waits_part(), running_now, stands, next_part(), walked],
+        answered,
+        state_from_answer: matches!(walks, Status::Value(_)),
     }
 }
 
@@ -111,6 +122,15 @@ pub(super) fn plain(key: &str, text: &str) -> Line {
         lines: Vec::new(),
         marks_change: false,
         mark: None,
+    }
+}
+
+/// The group of the lines one source's answer drew in one part, in drawn order.
+pub(super) fn answered_group(part: PartKey, source: Source, lines: &[Line]) -> Answered {
+    Answered {
+        part,
+        source,
+        keys: lines.iter().map(|line| line.key.clone()).collect(),
     }
 }
 
@@ -204,9 +224,10 @@ fn next_part() -> Part {
 }
 
 /// *Walked so far*: the station count through the journey reading's status, then the two lines
-/// on seeds and changes (CP-111).
-fn walked_part(project: &OpenProject, offers: Offers) -> Part {
+/// on seeds and changes (CP-111). With it, the lines the journey's answer drew.
+fn walked_part(project: &OpenProject, offers: Offers) -> (Part, Option<Answered>) {
     let mut lines = Vec::new();
+    let mut answered = None;
     match journey_status(project, offers) {
         Status::Value(journey) => {
             let count = match journey.trail_entries {
@@ -219,6 +240,7 @@ fn walked_part(project: &OpenProject, offers: Offers) -> Part {
             let mut line = plain("count", &count);
             line.old = old_mark(&project.journey);
             lines.push(line);
+            answered = Some(answered_group(PartKey::Walked, Source::Journey, &lines));
         }
         Status::CannotBeShown => {
             lines.push(plain(
@@ -231,11 +253,12 @@ fn walked_part(project: &OpenProject, offers: Offers) -> Part {
     lines.extend(changed_line(project, PartKey::Walked));
     lines.push(plain("seeds", words::WALKED_SEEDS_CANNOT_BE_SHOWN));
     lines.push(plain("changes", words::WALKED_CHANGES_CANNOT_BE_SHOWN));
-    Part {
+    let part = Part {
         key: PartKey::Walked,
         heading: words::HEADING_WALKED.into(),
         lines,
-    }
+    };
+    (part, answered)
 }
 
 #[cfg(test)]
