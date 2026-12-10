@@ -45,6 +45,20 @@ None.
   line 2, `import { logger } from "../logger";`, used at line 33 to log a failure.
 - **If a document has to be written:** None. The NFDR's owner decides whether QC-8's list is closed,
   and if it is, whether `web/src/view/` may import `web/src/logger.ts`.
-- **Answer:** <the owner fills this in>
+- **Answer:** QC-8's list is closed, and it gains `web/src/logger.ts` for every module of
+  `web/src/view/`. Closed, because § 1.2 states each module's allowed and forbidden imports together
+  "here and nowhere else", and QC-5, QC-7 and QC-9 read the same way: the "may import" clause is the
+  whole allowed set. A view module then imports only `web/src/view/`, `web/src/motion/`, the `type`
+  declarations of `web/src/bridge/` and `web/src/logger.ts`, and nothing else of the product
+  (`app-error.ts`, `font-stylesheet.ts` or the bridge's runtime modules). The logger is allowed to the
+  whole view, not to `shared-controls.ts` alone: the TypeScript packet makes `src/logger.ts` the one
+  console sink and forbids a silent catch or a floating rejection, so a view that handles a failed call
+  has to reach it; QC-9 already gives `web/src/motion/` the same; and the logger holds no journey rule
+  (QC-2) and imports nothing, so QC-16's swap still stops at the shell. To keep that last fact true,
+  the fold also states that `web/src/logger.ts` imports nothing of the product, checked by the same
+  layer-6 test, because the view's allowance would otherwise reach whatever the logger imports later.
+  Today's test, which lets only `shared-controls.ts` import the logger, is stricter than the rule and
+  still passes; widening it is a later change's work. No ADR moves. Reasoning in
+  `products/ka-desk/docs/trail/architecture/self_answer-9.md` (stand-in answer, not the owner's)
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
