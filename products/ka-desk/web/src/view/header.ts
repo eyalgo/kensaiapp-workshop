@@ -19,7 +19,7 @@ type ProjectControls = {
   instance: HTMLButtonElement;
   project: HTMLButtonElement;
   state: HTMLElement;
-  mark: ChangeMark;
+  readonly mark: ChangeMark;
   old: HTMLElement | null;
 };
 
