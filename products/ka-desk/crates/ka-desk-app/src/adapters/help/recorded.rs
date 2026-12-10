@@ -1,5 +1,5 @@
 //! The test build's browser service: it records each address in a file instead of opening a
-//! browser. One of the two places besides the three owners that name `std::fs` (QC-12, QC-20).
+//! browser. One of the three places besides the three owners that name `std::fs` (QC-12, QC-20).
 
 use std::io::Write;
 use std::path::PathBuf;

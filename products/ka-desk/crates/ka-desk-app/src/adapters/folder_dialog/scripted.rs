@@ -1,5 +1,5 @@
 //! The test build's folder chooser: it answers from a file instead of opening macOS's chooser.
-//! One of the two places besides the three owners that name `std::fs` (QC-12, QC-20).
+//! One of the three places besides the three owners that name `std::fs` (QC-12, QC-20).
 
 use std::io::ErrorKind;
 use std::path::PathBuf;
