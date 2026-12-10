@@ -168,7 +168,9 @@ describe("the frame in a wide window", () => {
 
   it("two_columns_hold_at_960_pixels_wide", async () => {
     await page.viewport(960, 900);
-    expectColumns(shown().root);
+    const { root } = shown();
+    expectColumns(root);
+    expectBandBetweenTheColumns(root);
     expectNoSidewaysScroll();
   });
 
