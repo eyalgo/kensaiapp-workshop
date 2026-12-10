@@ -716,6 +716,15 @@ a[href]:active {
   min-width: 0;
 }
 
+/* A change mark's words under its line's own. An inline box would not take the rise's translate. */
+.line-mark {
+  display: inline-block;
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .line-old {
   align-self: flex-start;
   padding: 2px 8px;
