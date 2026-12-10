@@ -1,0 +1,218 @@
+//! The header's mark, and when a mark is drawn, kept or ended.
+
+use super::*;
+
+const RUNNING: &str = "Walk running";
+const CANNOT: &str = "State cannot be shown yet";
+
+fn header(words: &str) -> Shot {
+    shot().state(words)
+}
+
+fn state_text(marked: &Marked) -> Option<&str> {
+    marked.state_mark.as_ref().map(|mark| mark.text.as_str())
+}
+
+fn plan() -> Shot {
+    running_change("first", &["plan"])
+}
+
+fn review() -> Shot {
+    running_change("first", &["plan", "review"])
+}
+
+#[test]
+fn walks_going_from_running_to_none_mark_the_header() {
+    let marked = draw_all(&[&header(RUNNING), &header(CANNOT)]);
+
+    assert_eq!(state_text(&marked), Some(UPDATED_NOW));
+}
+
+#[test]
+fn header_words_not_from_an_answer_draw_no_header_mark() {
+    let changed = draw_all(&[&header(RUNNING), &header(CANNOT)]);
+
+    let withdrawn = shot().draw(&changed.after);
+    assert_eq!(withdrawn.state_mark, None);
+
+    let back = header(CANNOT).draw(&withdrawn.after);
+    assert_eq!(back.state_mark, changed.state_mark);
+}
+
+#[test]
+fn an_older_mark_keeps_its_key_and_reads_its_age() {
+    let marked = draw_all(&[&plan(), &review()]);
+
+    let later = review().at(220).draw(&marked.after);
+
+    assert_eq!(says(&later, "Step: review"), Some("New · 2 min ago"));
+    assert_eq!(
+        mark_of(&later, "Step: review").map(|mark| &mark.key),
+        mark_of(&marked, "Step: review").map(|mark| &mark.key)
+    );
+}
+
+#[test]
+fn a_line_that_changes_again_gets_a_new_key_at_just_now_and_no_gone_line() {
+    let first = draw_all(&[&plan(), &review()]);
+    let close = running_change("first", &["plan", "close"]).at(400);
+
+    let again = close.draw(&first.after);
+
+    assert_eq!(says(&again, "Step: close"), Some(UPDATED_NOW));
+    assert_ne!(
+        mark_of(&again, "Step: close").map(|mark| &mark.key),
+        mark_of(&first, "Step: review").map(|mark| &mark.key)
+    );
+    assert!(gone_lines(&again).is_empty());
+}
+
+#[test]
+fn drawing_again_against_the_returned_ledger_changes_nothing() {
+    let marked = draw_all(&[&plan().state(RUNNING), &review().state(CANNOT)]);
+
+    let again = review().state(CANNOT).draw(&marked.after);
+
+    assert_eq!(again.parts, marked.parts);
+    assert_eq!(again.state_mark, marked.state_mark);
+    assert_eq!(again.after, marked.after);
+}
+
+#[test]
+fn another_project_or_instance_starts_with_no_mark_and_so_does_switching_back() {
+    let marked = draw_all(&[&plan().state(RUNNING), &review().state(CANNOT)]);
+    for other in [
+        review().state(RUNNING).project("other"),
+        review().state(RUNNING).instance("/work/second"),
+    ] {
+        let switched = other.draw(&marked.after);
+        assert_nothing_marked(&switched);
+
+        assert_nothing_marked(&review().state(CANNOT).draw(&switched.after));
+    }
+}
+
+#[test]
+fn a_switch_while_lost_still_drops_the_old_projects_marks() {
+    let marked = draw_all(&[&plan(), &review()]);
+
+    let switched = review().project("other").lost().draw(&marked.after);
+
+    assert_nothing_marked(&switched);
+    assert_ne!(switched.after, marked.after);
+    assert_nothing_marked(&review().draw(&switched.after));
+}
+
+#[test]
+fn the_same_project_keeps_every_mark_with_its_first_moment_and_compares_with_the_last_drawn() {
+    let marked = draw_all(&[&plan(), &review()]);
+
+    let reopened = review().at(160).draw(&marked.after);
+    assert_eq!(says(&reopened, "Step: review"), Some("New · 1 min ago"));
+
+    let next = running_change("first", &["plan", "close"])
+        .at(170)
+        .draw(&reopened.after);
+    assert_eq!(says(&next, "Step: close"), Some(UPDATED_NOW));
+}
+
+#[test]
+fn while_lost_nothing_is_marked_and_the_ledger_does_not_move() {
+    let marked = draw_all(&[&plan().state(RUNNING), &review().state(CANNOT)]);
+
+    let lost = running_change("first", &[])
+        .state(RUNNING)
+        .lost()
+        .draw(&marked.after);
+
+    assert_nothing_marked(&lost);
+    assert_eq!(lost.after, marked.after);
+}
+
+#[test]
+fn back_from_lost_a_changed_step_is_marked_at_just_now() {
+    let before = draw_all(&[&plan(), &plan().lost()]);
+
+    let back = running_change("first", &["close"])
+        .at(500)
+        .draw(&before.after);
+
+    assert_eq!(says(&back, "Step: close"), Some(UPDATED_NOW));
+}
+
+#[test]
+fn a_part_draws_one_gone_line_and_a_later_removal_replaces_it() {
+    let three = stands(open_stations(&["One", "Two", "Three"]));
+    let two = stands(open_stations(&["One", "Two"]));
+    let one = stands(open_stations(&["One"])).at(400);
+    let first = draw_all(&[&three, &two]);
+
+    let second = one.draw(&first.after);
+
+    let gone = gone_lines(&second);
+    assert_eq!(gone.len(), 1);
+    assert_eq!(gone[0].text, GONE_NOW);
+    assert_ne!(gone[0].key, gone_lines(&first)[0].key);
+}
+
+#[test]
+fn a_mark_on_a_reading_not_drawn_is_hidden_and_returns_with_its_first_moment() {
+    let marked = draw_all(&[
+        &stands(open_stations(&["One", "Two"])),
+        &stands(open_stations(&["Three"])),
+    ]);
+    assert_eq!(gone_lines(&marked).len(), 1);
+
+    let hidden = shot()
+        .fixed(
+            PartKey::Stands,
+            line("finish", "The finish line can't be shown yet."),
+        )
+        .draw(&marked.after);
+    assert_nothing_marked(&hidden);
+
+    let back = stands(open_stations(&["Three"]))
+        .at(220)
+        .draw(&hidden.after);
+    assert_eq!(
+        says(&back, "Open station: Three"),
+        Some("Updated · 2 min ago")
+    );
+    assert_eq!(gone_lines(&back)[0].key, gone_lines(&marked)[0].key);
+    assert_eq!(
+        gone_lines(&back)[0].text,
+        "Something shown here before is no longer given · 2 min ago"
+    );
+}
+
+#[test]
+fn every_mark_is_a_template_filled_with_an_age_alone() {
+    let marked = draw_all(&[
+        &stands(open_stations(&["Lantern", "Bridge"])).state(RUNNING),
+        &stands(
+            open_stations(&["Gate"])
+                .into_iter()
+                .chain([line("seed", "Picked seed: a.md")])
+                .collect(),
+        )
+        .state(CANNOT),
+    ]);
+
+    let mut shown: Vec<&str> = mark_texts(&marked);
+    shown.extend(gone_lines(&marked).iter().map(|line| line.text.as_str()));
+    shown.extend(state_text(&marked));
+
+    assert_eq!(shown, vec![UPDATED_NOW, NEW_NOW, GONE_NOW, UPDATED_NOW]);
+}
+
+#[test]
+fn each_mark_template_ends_with_the_age_and_no_period() {
+    for template in [
+        words::MARK_NEW,
+        words::MARK_CHANGED,
+        words::STATE_MARK,
+        words::PART_GONE,
+    ] {
+        assert!(template.ends_with(" · {age}"), "{template}");
+    }
+}
