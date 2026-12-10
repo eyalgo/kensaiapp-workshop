@@ -678,3 +678,37 @@ fn the_instances_row_keeps_its_project_name_field_and_names_no_project_found_in_
         assert!(list[1].open_now.is_none());
     }
 }
+
+#[test]
+fn the_project_view_body_carries_the_scene_of_the_same_readings_as_its_parts() {
+    let mut session = session_in(Reading::Offered);
+    let project = session.project.as_mut().expect("the open project");
+    project.change_step.value = Some(crate::domain::ChangeStep {
+        state_file: "/a/state.json".into(),
+        status: crate::domain::ChangeStatus::Running,
+        change: None,
+        steps: vec![crate::domain::StepRun {
+            step: "plan".into(),
+            run: "run".into(),
+        }],
+    });
+    let view = view_of(&session);
+    let Body::ProjectView { parts, scene, .. } = &view.body else {
+        panic!("expected the project view, found {:?}", view.body);
+    };
+    let offers = Offers {
+        journey: true,
+        change_step: true,
+        walk_states: true,
+    };
+    let project = session.project.as_ref().expect("the open project");
+    assert_eq!(*scene, crate::domain::scene::scene_of(project, offers));
+    let drawn = serde_json::to_string(parts).expect("parts serialize");
+    assert!(drawn.contains("Step: plan"), "{drawn}");
+    assert!(
+        scene
+            .objects
+            .iter()
+            .any(|object| object.kind == crate::domain::SceneKind::Stone && object.name == "plan")
+    );
+}

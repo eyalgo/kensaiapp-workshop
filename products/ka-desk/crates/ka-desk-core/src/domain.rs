@@ -8,6 +8,7 @@ mod failure;
 mod project;
 mod project_screen;
 mod readings;
+mod scene;
 mod screen;
 mod session;
 mod setting;
