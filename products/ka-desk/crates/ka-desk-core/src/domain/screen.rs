@@ -5,6 +5,7 @@ use std::path::Path;
 
 mod project;
 
+use super::change_marks::ChangeMarks;
 use super::command::Revision;
 use super::session::{Listed, NoticeKind, Presence, SaveMode, Session};
 use super::tools::Tool;
@@ -14,8 +15,24 @@ use crate::ports::KENSAIAPP_ADDRESS;
 
 /// The view of this session at this revision.
 pub fn screen(session: &Session, revision: Revision) -> View {
-    let (title, body) = body_and_title(session);
-    View {
+    screen_and_marks(session, revision).0
+}
+
+/// The view, and the marks as they stand once it is drawn. Only the project view moves them, so
+/// a screen that hides it leaves them as they were (CP-502, CP-508).
+pub fn screen_and_marks(session: &Session, revision: Revision) -> (View, ChangeMarks) {
+    let (title, body, marks) = match screen_before_projects(session) {
+        Some((title, body)) => (title, body, None),
+        None => match project::project_view(session) {
+            Some((title, body, marks)) => (title, body, Some(marks)),
+            None => (
+                words::TITLE_PROJECT_LIST.to_string(),
+                project_list_body(session),
+                None,
+            ),
+        },
+    };
+    let view = View {
         revision,
         title,
         header: words::HEADER.to_string(),
@@ -25,51 +42,48 @@ pub fn screen(session: &Session, revision: Revision) -> View {
         controls: controls(),
         kensaiapp_address: KENSAIAPP_ADDRESS.to_string(),
         reduced_motion: session.reduced_motion,
-    }
+    };
+    (view, marks.unwrap_or_else(|| session.marks.clone()))
 }
 
-/// The body in CP-2's order, with the title that belongs to the body alone.
-fn body_and_title(session: &Session) -> (String, Body) {
+/// The screens that come before any project in CP-2's order, each with the title that belongs to
+/// its body alone.
+fn screen_before_projects(session: &Session) -> Option<(String, Body)> {
     let listed = session.instances();
     if !session.first_look_ended {
-        return (
+        return Some((
             words::TITLE_CHECKING.to_string(),
             Body::CheckingTools {
                 message: words::CHECKING_BODY.into(),
             },
-        );
+        ));
     }
     if !session.missing_tools.is_empty() {
-        return (
+        return Some((
             words::TITLE_MISSING_TOOLS.to_string(),
             missing_tools_body(session),
-        );
+        ));
     }
     if listed.is_empty() {
-        return (words::TITLE_FIRST_USE.to_string(), first_use_body());
+        return Some((words::TITLE_FIRST_USE.to_string(), first_use_body()));
     }
     if let Some(folder) = &session.looking_for {
         let body = Body::LookingForCore {
             instance_name: name_of(folder),
             message: words::LOOKING_STATUS.into(),
         };
-        return (words::TITLE_LOOKING.to_string(), body);
+        return Some((words::TITLE_LOOKING.to_string(), body));
     }
     if let [only] = listed
         && only.presence == Presence::Present
         && only.found_core.is_none()
     {
-        return (
+        return Some((
             words::TITLE_CORE_CHOOSING.to_string(),
             core_choosing_body(session, only),
-        );
+        ));
     }
-    project::project_view(session).unwrap_or_else(|| {
-        (
-            words::TITLE_PROJECT_LIST.to_string(),
-            project_list_body(session),
-        )
-    })
+    None
 }
 
 fn missing_tools_body(session: &Session) -> Body {
