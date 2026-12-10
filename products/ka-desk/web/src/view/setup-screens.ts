@@ -8,6 +8,9 @@ import { createAddress, reportFailure, type Surface } from "./shared-controls";
 /** A setup body is a body panel; the project list is the other kind. */
 export type SetupPanel = BodyPanel;
 
+/** One setup screen as it draws itself: its whole section is its one reading panel. */
+type SetupScreen = Omit<BodyPanel, "panels">;
+
 type BodyOf<Screen extends Body["screen"]> = Extract<Body, { screen: Screen }>;
 
 function documentOf(surface: Surface): Document {
@@ -30,7 +33,7 @@ function createButton(
   return button;
 }
 
-function createChecking(surface: Surface, body: BodyOf<"checking_tools">): SetupPanel {
+function createChecking(surface: Surface, body: BodyOf<"checking_tools">): SetupScreen {
   const element = createSection(surface, "checking-tools");
   const message = makeElement(documentOf(surface), "p", "message", body.message);
   element.append(message);
@@ -58,7 +61,7 @@ function createMissingTools(
   surface: Surface,
   view: View,
   body: BodyOf<"missing_tools">,
-): SetupPanel {
+): SetupScreen {
   const doc = documentOf(surface);
   const element = createSection(surface, "missing-tools");
   const message = makeElement(doc, "p", "message");
@@ -94,7 +97,7 @@ function createMissingTools(
   };
 }
 
-function createFirstUse(surface: Surface, view: View, body: BodyOf<"first_use">): SetupPanel {
+function createFirstUse(surface: Surface, view: View, body: BodyOf<"first_use">): SetupScreen {
   const doc = documentOf(surface);
   const element = createSection(surface, "first-use");
   const heading = makeElement(doc, "h2", "heading");
@@ -126,7 +129,7 @@ function createFirstUse(surface: Surface, view: View, body: BodyOf<"first_use">)
   };
 }
 
-function createLooking(surface: Surface, body: BodyOf<"looking_for_core">): SetupPanel {
+function createLooking(surface: Surface, body: BodyOf<"looking_for_core">): SetupScreen {
   const doc = documentOf(surface);
   const element = createSection(surface, "looking-for-core");
   const instance = makeElement(doc, "p", "instance-name");
@@ -151,7 +154,7 @@ function createCoreChoosing(
   surface: Surface,
   view: View,
   body: BodyOf<"core_choosing">,
-): SetupPanel {
+): SetupScreen {
   const element = createSection(surface, "core-choosing");
   const message = makeElement(documentOf(surface), "p", "message");
   let instanceId = body.instance.id;
@@ -193,12 +196,7 @@ function createCoreChoosing(
   };
 }
 
-/**
- * Draws a setup body: checking, missing tools, first use, looking, or core choosing. The words all
- * come from the view; this module holds none of its own. The project list and the project view are not setup bodies, so
- * it gets no panel here.
- */
-export function createSetupPanel(surface: Surface, view: View): SetupPanel | null {
+function createScreen(surface: Surface, view: View): SetupScreen | null {
   const body = view.body;
   switch (body.screen) {
     case "checking_tools":
@@ -215,4 +213,14 @@ export function createSetupPanel(surface: Surface, view: View): SetupPanel | nul
     case "project_view":
       return null;
   }
+}
+
+/**
+ * Draws a setup body: checking, missing tools, first use, looking, or core choosing. The words all
+ * come from the view; this module holds none of its own. The project list and the project view are not setup bodies, so
+ * it gets no panel here.
+ */
+export function createSetupPanel(surface: Surface, view: View): SetupPanel | null {
+  const screen = createScreen(surface, view);
+  return screen === null ? null : { ...screen, panels: () => [screen.element] };
 }

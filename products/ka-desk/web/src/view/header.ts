@@ -1,7 +1,12 @@
 import type { View } from "../bridge";
+import type { Motion } from "../motion/index";
 import { makeElement } from "./element";
+import { createPauseControl } from "./pause-control";
 
-/** The page's banner: the heading always, and on the project view the open project's controls. */
+/**
+ * The page's banner: the heading and the pause control always, and on the project view the open
+ * project's controls between them.
+ */
 export type Header = {
   element: HTMLElement;
   /** Takes the words of a newer view; the buttons it drew stay in place. */
@@ -34,18 +39,25 @@ function createControls(
 /**
  * Draws the banner. On the project view it names the instance and the project as two buttons,
  * followed by the state and its old mark, in the words the view gives. Pressing either button is
- * `onOpen`'s to answer. On any other screen the banner is its heading alone.
+ * `onOpen`'s to answer. On any other screen the banner is its heading and the pause control, which
+ * is last on every screen.
  */
-export function createHeader(doc: Document, onOpen: (button: HTMLButtonElement) => void): Header {
+export function createHeader(
+  doc: Document,
+  motion: Motion,
+  onOpen: (button: HTMLButtonElement) => void,
+): Header {
   const element = makeElement(doc, "header", "banner");
   const heading = makeElement(doc, "h1", "header");
-  element.append(heading);
+  const pause = createPauseControl(doc, motion);
+  element.append(heading, pause.element);
   let controls: ProjectControls | null = null;
 
   return {
     element,
     update(view) {
       heading.textContent = view.header;
+      pause.update(view.controls);
       if (view.body.screen !== "project_view") {
         controls?.element.remove();
         controls = null;
@@ -54,7 +66,7 @@ export function createHeader(doc: Document, onOpen: (button: HTMLButtonElement) 
       const body = view.body;
       if (controls === null) {
         controls = createControls(doc, onOpen);
-        element.append(controls.element);
+        element.insertBefore(controls.element, pause.element);
       }
       controls.instance.textContent = body.instance.name;
       controls.project.textContent = body.project;

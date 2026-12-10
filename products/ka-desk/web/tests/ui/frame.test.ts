@@ -11,6 +11,7 @@ const LEFT = ["waits", "running", "next"] as const;
 
 afterEach(async () => {
   document.documentElement.style.removeProperty("font-size");
+  document.documentElement.style.removeProperty("scrollbar-width");
   window.scrollTo(0, 0);
   document.body.replaceChildren();
   await page.viewport(414, 896);
@@ -348,6 +349,9 @@ describe("focus and layers", () => {
 
 describe("the header with the pause control", () => {
   it("with_pause_and_reduced_on_over_the_list_layer_the_header_wraps_covers_no_part_or_layer_content_and_hides_no_focus_ring", () => {
+    // The layer makes the page scroll, and a drawn scrollbar answers the hit test over the last
+    // pixels of the window, which says nothing about what the header covers.
+    document.documentElement.style.setProperty("scrollbar-width", "none");
     const { root } = shown();
     const banner = root.querySelector<HTMLElement>(":scope > header");
     const control = buttonLabelled(root, "Pause motion");
@@ -359,6 +363,11 @@ describe("the header with the pause control", () => {
     const header = banner.getBoundingClientRect();
     const words = [...banner.querySelectorAll<HTMLElement>(".motion-word")];
     expect(words).toHaveLength(2);
+    // Wrapped: the control and its words stand below the project's own buttons.
+    const project = banner.querySelector(".header-project");
+    expect(control.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      project?.getBoundingClientRect().top ?? Infinity,
+    );
     for (const element of [...words, control]) {
       const rect = element.getBoundingClientRect();
       expect(rect.left).toBeGreaterThanOrEqual(0);
@@ -382,7 +391,8 @@ describe("the header with the pause control", () => {
       [rect.left + rect.width / 2, rect.top - reach + 1],
       [rect.left + rect.width / 2, rect.bottom + reach - 1],
     ] as const) {
-      expect(banner.contains(document.elementFromPoint(x, y))).toBe(true);
+      const hit = document.elementFromPoint(x, y);
+      expect(banner.contains(hit)).toBe(true);
     }
   });
 });

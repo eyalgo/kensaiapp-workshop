@@ -342,7 +342,34 @@ a[href]:active {
 .banner {
   position: relative;
   z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   background: var(--paper);
+}
+
+.banner > .header {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* On the project view the title keeps a row of its own, above the project's controls. */
+.banner:has(.header-project) > .header {
+  flex-basis: 100%;
+}
+
+/* The pause control stays at the banner's right end, wrapping onto a row of its own when it must.
+   The padding is the focus ring's room. */
+.header-motion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--compact);
+  min-width: 0;
+  margin-inline-start: auto;
+  padding: 6px var(--window-inline) var(--column);
+  color: var(--ink);
 }
 
 .header-project {

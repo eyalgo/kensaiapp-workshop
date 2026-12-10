@@ -30,11 +30,13 @@ function recurring(kind: Kind, index: number): Recurring {
         options: { duration: WATER.durationMs, iterations: Infinity, easing: "linear" },
       };
     case "drift": {
+      // Leftward, so the cloud's drawn box gains ground on its left edge: rightward, the shape
+      // would slide inside the room its still wrapper already takes and read as not moving.
       const period = CLOUD.periodsMs[index % CLOUD.periodsMs.length] ?? CLOUD.periodsMs[0];
       return {
         keyframes: [
           { translate: "0px" },
-          { translate: `${CLOUD.travelPx}px` },
+          { translate: `-${CLOUD.travelPx}px` },
           { translate: "0px" },
         ],
         options: { ...endless, duration: period, delay: -period * ((index * CLOUD.phaseStep) % 1) },

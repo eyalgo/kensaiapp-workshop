@@ -40,7 +40,8 @@ async function openTheProject(desk: Desk, page: Page) {
 
 /** Each stone, gate and post drawn, in the document's order, with where its bottom edge is. */
 function objectsOnTheWater(page: Page) {
-  return page.locator("[data-scene] [data-scene-for]").evaluateAll((elements) =>
+  const standing = "[data-scene] [data-scene-for]:not([data-scene-mark])";
+  return page.locator(standing).evaluateAll((elements) =>
     elements.map((element) => ({
       kind: element.getAttribute("data-scene-object"),
       name: element.getAttribute("data-scene-for"),
@@ -49,10 +50,10 @@ function objectsOnTheWater(page: Page) {
   );
 }
 
-/** The kinds of every object of the scene that is drawn. */
+/** The kinds of every object of the scene that is drawn, the marks on its objects left out. */
 function kindsDrawn(page: Page) {
   return page
-    .locator("[data-scene] [data-scene-object]")
+    .locator("[data-scene] [data-scene-object]:not([data-scene-mark])")
     .evaluateAll((elements) =>
       elements
         .filter((element) => element.checkVisibility())
@@ -83,6 +84,8 @@ test("the_scene_draws_the_change_in_flight_from_near_to_far", async ({ desk, pag
     "stone",
     "gate",
     "post",
+    "cloud",
+    "cloud",
   ]);
 });
 
@@ -96,7 +99,7 @@ test("with_read_journey_withdrawn_the_scene_is_water_sky_and_horizon_only", asyn
   server.offer(READING_TOOLS.filter((tool) => tool !== "read_journey"));
 
   await expect(stands).toContainText(CANNOT_BE_SHOWN);
-  expect(await kindsDrawn(page)).toEqual(["sky", "horizon", "water"]);
+  expect(await kindsDrawn(page)).toEqual(["sky", "horizon", "water", "cloud", "cloud"]);
 
   server.offer(READING_TOOLS);
 

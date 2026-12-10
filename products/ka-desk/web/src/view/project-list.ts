@@ -93,6 +93,7 @@ export function createProjectList(surface: Surface, view: View): ProjectListPane
     element,
     firstControl: () =>
       list.querySelector<HTMLElement>(".field-input") ?? list.querySelector<HTMLElement>("button"),
+    panels: () => [...list.querySelectorAll<HTMLElement>(":scope > .instance-row")],
     update: draw,
     rowControl: (id) => rows.get(id)?.element.querySelector<HTMLElement>("button") ?? null,
   };

@@ -27,7 +27,7 @@ function layerOf(root: HTMLElement): HTMLElement | null {
 }
 
 function buttons(root: HTMLElement): HTMLButtonElement[] {
-  return [...root.querySelectorAll<HTMLButtonElement>(":scope > header button")];
+  return [...root.querySelectorAll<HTMLButtonElement>(":scope > header .header-project button")];
 }
 
 function escape(): KeyboardEvent {

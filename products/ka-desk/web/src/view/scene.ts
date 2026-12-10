@@ -1,4 +1,5 @@
 import type { Scene, SceneObject } from "../bridge";
+import type { Motion } from "../motion/index";
 import { arrange, makeElement } from "./element";
 
 /** Clouds stand for nothing, so their number is the drawing's own; their places are the stylesheet's. */
@@ -73,7 +74,7 @@ function drawMarks(doc: Document, drawn: HTMLElement, object: SceneObject): void
  * `data-motion`. It sorts, filters and derives nothing. It shows no word, takes no input and is
  * hidden from assistive technology, because the parts say all it draws.
  */
-export function createScene(doc: Document, scene: Scene): SceneControl {
+export function createScene(doc: Document, scene: Scene, motion: Motion): SceneControl {
   const element = makeElement(doc, "div", "scene");
   element.dataset["scene"] = "";
   element.dataset["motion"] = "turn";
@@ -109,6 +110,7 @@ export function createScene(doc: Document, scene: Scene): SceneControl {
       drawObject(object, place, next.objects.length),
     );
     arrange(element, [...fixed, ...objects, ...clouds]);
+    motion.attachScene(element);
   };
   update(scene);
   return { element, update };

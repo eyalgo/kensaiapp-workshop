@@ -29,7 +29,7 @@ function asList(view: View, body: ProjectBody): View {
 }
 
 /** Which project this is: a project that opens from the layer is a different one. */
-function identityOf(body: ProjectBody): string {
+export function identityOf(body: ProjectBody): string {
   return `${body.instance.id}\n${body.project}`;
 }
 

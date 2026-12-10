@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { buttonLabelled, press, settle } from "./support/dom";
 import {
   CHECKING,
+  CONTROLS,
   CORE_CHOOSING,
   FIRST_USE,
   MISSING_TOOLS,
@@ -252,6 +253,7 @@ describe("what the page offers", () => {
       REMOVAL.label,
       REMOVAL.keep,
       REMOVAL.remove,
+      CONTROLS.pause_motion,
     ]);
     const views = [
       viewOf(CHECKING),

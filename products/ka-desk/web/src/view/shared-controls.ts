@@ -1,11 +1,12 @@
 import type { Controls, CopyTarget, DeskBridge, Notice, View } from "../bridge";
+import type { Motion } from "../motion/index";
 import { logger } from "../logger";
 import type { Announcer } from "./announcer";
 import { makeElement } from "./element";
 import { endedWith } from "./reply-outcome";
 
 /** What every control here talks to: the core through the bridge, and the live region. */
-export type Surface = { bridge: DeskBridge; announcer: Announcer };
+export type Surface = { bridge: DeskBridge; announcer: Announcer; motion: Motion };
 
 /** A view that carries the unreadable-setting notice. */
 export type NoticeView = View & { notice: Notice };
