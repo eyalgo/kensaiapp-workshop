@@ -27,6 +27,7 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body)> {
         },
         project: project.name.clone(),
         state: screen.state,
+        state_mark: None,
         old: screen.old,
         lost: screen.lost,
         reading_again: screen.reading_again,

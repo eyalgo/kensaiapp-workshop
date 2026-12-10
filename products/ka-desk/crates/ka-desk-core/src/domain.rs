@@ -35,7 +35,7 @@ pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice
 pub use setting::{InstanceEntry, LastOpen, Setting};
 pub use tools::{Tool, missing_tools};
 pub use view::{
-    Body, Controls, InstanceRef, Line, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Row,
-    Scene, SceneKind, SceneObject, ToolEntry, View,
+    Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal,
+    Row, Scene, SceneKind, SceneObject, ToolEntry, View,
 };
 pub use warning::Warning;

@@ -132,6 +132,7 @@ fn line(key: &str, text: &str) -> Line {
         old: None,
         lines: vec![],
         marks_change: false,
+        mark: None,
     }
 }
 
@@ -160,6 +161,7 @@ fn project_view() -> Body {
         },
         project: "demo".into(),
         state: "Read just now".into(),
+        state_mark: None,
         old: None,
         lost: None,
         reading_again: None,
@@ -355,6 +357,7 @@ fn a_project_view_with_every_field_set_carries_each_one() {
             old: Some("Old".into()),
             lines: vec![line("b", "Nested")],
             marks_change: false,
+            mark: None,
         };
     }
     let value = json_of(&view_with(body));

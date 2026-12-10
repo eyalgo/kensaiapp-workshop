@@ -9,7 +9,9 @@ use super::command::Revision;
 
 mod project;
 
-pub use project::{Line, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject};
+pub use project::{
+    Line, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject,
+};
 
 /// One revision of everything the page shows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -143,6 +145,9 @@ pub enum Body {
         instance: InstanceRef,
         project: String,
         state: String,
+        /// Present while the state words are marked as changed.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        state_mark: Option<Mark>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         old: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
