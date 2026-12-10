@@ -272,6 +272,12 @@ pub const AGE_HOURS: &str = "{age count} hr ago";
 pub const AGE_ONE_DAY: &str = "1 day ago";
 pub const AGE_DAYS: &str = "{age count} days ago";
 
+// The marks on what changed on the project view, and the line for what is no longer given.
+pub const MARK_NEW: &str = "New · {age}";
+pub const MARK_CHANGED: &str = "Updated · {age}";
+pub const STATE_MARK: &str = "Updated · {age}";
+pub const PART_GONE: &str = "Something shown here before is no longer given · {age}";
+
 // The header's state and its old mark.
 pub const STATE_WALK_RUNNING: &str = "Walk running";
 pub const STATE_CANNOT_BE_SHOWN: &str = "State cannot be shown yet";

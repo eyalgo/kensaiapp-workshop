@@ -19,6 +19,7 @@ mod view;
 mod warning;
 pub mod words;
 
+pub use change_marks::{Answered, ChangeMarks, Drawing, Marked, Source};
 pub use command::{Command, CopyTarget, Outcome, Reply, Revision, ViewAsk};
 pub use connections::{Connection, Connections};
 pub use core_order::{CoreDecision, FoundBy, decide_core};
