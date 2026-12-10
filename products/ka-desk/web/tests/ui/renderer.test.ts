@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { buttonLabelled, press, settle } from "./support/dom";
 import {
   CHECKING,
+  CONTROLS,
   CORE_CHOOSING,
   FIRST_USE,
   MISSING_TOOLS,
@@ -12,6 +13,7 @@ import {
   viewOf,
 } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
+import { createMotion } from "../../src/motion";
 import { createRenderer } from "../../src/view/renderer";
 
 afterEach(() => document.body.replaceChildren());
@@ -163,7 +165,7 @@ describe("focus", () => {
   // confirmation drops focus to the body, and the body is inside that root.
   it("removing_the_first_row_focuses_the_next_one_when_the_renderer_draws_on_the_body", async () => {
     const root = document.body;
-    const renderer = createRenderer(root, fakeBridge());
+    const renderer = createRenderer(root, fakeBridge(), createMotion(window));
     renderer.draw(listView([rowOf("alpha"), rowOf("beta")]));
     await removeRow(root, "alpha");
 
@@ -251,6 +253,7 @@ describe("what the page offers", () => {
       REMOVAL.label,
       REMOVAL.keep,
       REMOVAL.remove,
+      CONTROLS.pause_motion,
     ]);
     const views = [
       viewOf(CHECKING),

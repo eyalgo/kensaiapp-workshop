@@ -27,6 +27,9 @@ pub struct Line {
     pub old: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lines: Vec<Line>,
+    /// The line says that a part's state changed, so the page may mark its arrival.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub marks_change: bool,
 }
 
 /// One part of a project view: its heading and its lines.
@@ -91,6 +94,7 @@ pub enum SceneKind {
 ///     key: "stone-0".into(),
 ///     kind: SceneKind::Stone,
 ///     name: "plan".into(),
+///     running: true,
 /// };
 /// assert_eq!(serde_json::to_value(&object).unwrap()["kind"], "stone");
 /// ```
@@ -99,6 +103,9 @@ pub struct SceneObject {
     pub key: String,
     pub kind: SceneKind,
     pub name: String,
+    /// A step the running change waits on is shown as running on this object.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub running: bool,
 }
 
 /// The scene behind the project view: its objects from near to far, and whether a path runs

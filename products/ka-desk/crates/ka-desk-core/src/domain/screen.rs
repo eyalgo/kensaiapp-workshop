@@ -24,6 +24,7 @@ pub fn screen(session: &Session, revision: Revision) -> View {
         body,
         controls: controls(),
         kensaiapp_address: KENSAIAPP_ADDRESS.to_string(),
+        reduced_motion: session.reduced_motion,
     }
 }
 
@@ -201,6 +202,9 @@ fn controls() -> Controls {
         close_notice: words::CLOSE_NOTICE.into(),
         path_copied: words::PATH_COPIED.into(),
         address_copied: words::ADDRESS_COPIED.into(),
+        pause_motion: words::PAUSE_MOTION.into(),
+        motion_paused: words::MOTION_PAUSED.into(),
+        motion_reduced: words::MOTION_REDUCED.into(),
     }
 }
 

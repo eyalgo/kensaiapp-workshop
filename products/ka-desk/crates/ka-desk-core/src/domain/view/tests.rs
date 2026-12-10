@@ -24,6 +24,9 @@ fn controls() -> Controls {
         close_notice: "Close notice".into(),
         path_copied: "Path copied".into(),
         address_copied: "Address copied".into(),
+        pause_motion: "Pause motion".into(),
+        motion_paused: "Motion paused".into(),
+        motion_reduced: "Motion reduced by macOS".into(),
     }
 }
 
@@ -52,6 +55,7 @@ fn view_with(body: Body) -> View {
         body,
         controls: controls(),
         kensaiapp_address: "https://example.test/kensaiapp".into(),
+        reduced_motion: false,
     }
 }
 
@@ -127,6 +131,7 @@ fn line(key: &str, text: &str) -> Line {
         path: None,
         old: None,
         lines: vec![],
+        marks_change: false,
     }
 }
 
@@ -169,6 +174,7 @@ fn scene() -> Scene {
         key: key.into(),
         kind,
         name: name.into(),
+        running: false,
     };
     Scene {
         path: true,
@@ -244,9 +250,13 @@ fn a_view_serializes_to_the_contract_field_names() {
             "copy_address": "Copy address",
             "close_notice": "Close notice",
             "path_copied": "Path copied",
-            "address_copied": "Address copied"
+            "address_copied": "Address copied",
+            "pause_motion": "Pause motion",
+            "motion_paused": "Motion paused",
+            "motion_reduced": "Motion reduced by macOS"
         },
-        "kensaiapp_address": "https://example.test/kensaiapp"
+        "kensaiapp_address": "https://example.test/kensaiapp",
+        "reduced_motion": false
     });
     assert_eq!(json_of(&view), expected);
 }
@@ -344,6 +354,7 @@ fn a_project_view_with_every_field_set_carries_each_one() {
             path: Some("/work/inst/x".into()),
             old: Some("Old".into()),
             lines: vec![line("b", "Nested")],
+            marks_change: false,
         };
     }
     let value = json_of(&view_with(body));
@@ -416,4 +427,35 @@ fn a_row_with_a_field_and_an_open_now_line_serializes_them_and_a_row_without_the
         value["field"],
         json!({"label": "Project name", "open": "Open", "offered": false})
     );
+}
+
+#[test]
+fn reduced_motion_is_always_written() {
+    let mut view = view_with(project_view());
+
+    for reduced in [false, true] {
+        view.reduced_motion = reduced;
+
+        assert_eq!(json_of(&view)["reduced_motion"], json!(reduced));
+    }
+}
+
+#[test]
+fn running_and_marks_change_are_absent_when_false() {
+    let mut body = project_view();
+    let unset = json_of(&view_with(body.clone()));
+    assert_eq!(
+        unset["body"]["parts"][0]["lines"][0].get("marks_change"),
+        None
+    );
+    assert_eq!(unset["body"]["scene"]["objects"][0].get("running"), None);
+
+    if let Body::ProjectView { parts, scene, .. } = &mut body {
+        parts[0].lines[0].marks_change = true;
+        scene.objects[0].running = true;
+    }
+    let set = json_of(&view_with(body));
+
+    assert_eq!(set["body"]["parts"][0]["lines"][0]["marks_change"], true);
+    assert_eq!(set["body"]["scene"]["objects"][0]["running"], true);
 }

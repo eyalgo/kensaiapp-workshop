@@ -62,12 +62,14 @@ function createLine(surface: Surface, view: View, line: Line): LineControl {
 /**
  * Lines kept by key the way the project list keeps rows by id: a line that stays keeps its node,
  * its focus and a "Copied" label. When the line that held focus goes, focus goes to the line that
- * takes its place, and is never left on the page's body (CP-79).
+ * takes its place, and is never left on the page's body (CP-79). A change line that appears after
+ * the first drawing is handed to motion to rise.
  */
 function createLineList(surface: Surface, view: View, className: string): LineList {
   const doc = surface.announcer.element.ownerDocument;
   const element = makeElement(doc, "ul", className);
   const kept = new Map<string, LineControl>();
+  let hasDrawn = false;
 
   const update = (lines: readonly Line[]): void => {
     const present = new Set(lines.map((line) => line.key));
@@ -82,14 +84,19 @@ function createLineList(surface: Surface, view: View, className: string): LineLi
       kept.delete(key);
     }
     const drawn: HTMLElement[] = [];
+    const changes: HTMLElement[] = [];
     for (const line of lines) {
       const existing = kept.get(line.key);
       const control = existing ?? createLine(surface, view, line);
       if (existing !== undefined) existing.update(line);
+      else if (hasDrawn && line.marks_change === true) changes.push(control.element);
       kept.set(line.key, control);
       drawn.push(control.element);
     }
     arrange(element, drawn);
+    hasDrawn = true;
+    // Once in the page, so motion can tell whether the line sits in a panel still entering.
+    for (const change of changes) surface.motion.rise(change);
     if (handed !== null) {
       const takes = drawn[Math.min(handed, drawn.length - 1)];
       if (takes !== undefined) focusTarget(takes).focus();
@@ -132,7 +139,7 @@ export function createProjectView(surface: Surface, view: View): BodyPanel | nul
   const region = makeElement(doc, "div", "project-status");
   region.setAttribute("role", "status");
   const partsList = makeElement(doc, "div", "parts");
-  const scene = createScene(doc, view.body.scene);
+  const scene = createScene(doc, view.body.scene, surface.motion);
   element.append(scene.element, region, partsList);
   const lost = createStatusMessage(doc, "lost");
   const again = createStatusMessage(doc, "reading-again");
@@ -158,6 +165,7 @@ export function createProjectView(surface: Surface, view: View): BodyPanel | nul
   return {
     element,
     firstControl: () => element.querySelector<HTMLElement>("button") ?? element,
+    panels: () => [...partsList.querySelectorAll<HTMLElement>(":scope > .part")],
     update: draw,
   };
 }

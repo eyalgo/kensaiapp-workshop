@@ -25,6 +25,8 @@ pub struct View {
     pub body: Body,
     pub controls: Controls,
     pub kensaiapp_address: String,
+    /// macOS asks for reduced motion. Always written, so the page never assumes it may move.
+    pub reduced_motion: bool,
 }
 
 /// The unreadable-setting notice: what happened, and the path that follows it.
@@ -43,6 +45,9 @@ pub struct Controls {
     pub close_notice: String,
     pub path_copied: String,
     pub address_copied: String,
+    pub pause_motion: String,
+    pub motion_paused: String,
+    pub motion_reduced: String,
 }
 
 /// A needed tool that is missing, with where to start getting it.

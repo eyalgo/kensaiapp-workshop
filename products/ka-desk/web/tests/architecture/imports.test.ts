@@ -8,10 +8,9 @@ const ADAPTERS = ["bridge/tauri", "bridge/loopback"];
 const BRIDGE_TYPES = ["bridge", "bridge/index", "bridge/port"];
 
 /**
- * `view/` draws failures through `logger.ts`, which QC-13 names the console's owner. QC-8 lists what
- * `view/` may import and what it must not, and does not name the logger either way; the check lets
- * it through for `view/shared-controls.ts` alone, the one view module that imports it, and no other
- * view module may (CP-468). `motion/` may import it.
+ * `view/` draws failures through `logger.ts`, which QC-13 names the console's owner. QC-8 admits the
+ * logger for every view module; this check still holds it to `view/shared-controls.ts`, the one view
+ * module that imports it (CP-468). `motion/` may import it.
  */
 const LOGGER = "logger";
 const VIEW_LOGGING_MODULE = "view/shared-controls.ts";
@@ -40,7 +39,6 @@ describe("the import graph of NFDR 1.2", () => {
   });
 
   it("motion_imports_only_the_logger", () => {
-    // `motion/` is absent in this change, so the loop runs over nothing and the check holds vacuously.
     const outside: string[] = [];
     for (const file of filesUnder("motion/")) {
       for (const { target } of importsOf(file)) {

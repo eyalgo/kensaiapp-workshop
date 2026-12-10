@@ -96,6 +96,8 @@ pub struct Session {
     reading_now: Vec<(PathBuf, String, Reading)>,
     /// Whether the last project's reopening has been decided, which happens once.
     pub reopening_decided: bool,
+    /// Whether macOS asked for reduced motion when it was last read.
+    pub reduced_motion: bool,
 }
 
 impl Session {
@@ -118,6 +120,7 @@ impl Session {
             openings: Openings::default(),
             reading_now: Vec::new(),
             reopening_decided: false,
+            reduced_motion: false,
         }
     }
 

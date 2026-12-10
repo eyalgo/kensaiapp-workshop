@@ -1,3 +1,4 @@
+import { createMotion } from "../../../src/motion";
 import { createRenderer } from "../../../src/view/renderer";
 import type { Row, View } from "../../../src/bridge";
 import { fakeBridge, viewOf } from "./fixtures";
@@ -7,7 +8,7 @@ export function mountRenderer() {
   const bridge = fakeBridge();
   const root = document.createElement("div");
   document.body.replaceChildren(root);
-  const renderer = createRenderer(root, bridge);
+  const renderer = createRenderer(root, bridge, createMotion(window));
   return { bridge, root, renderer };
 }
 

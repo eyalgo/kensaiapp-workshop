@@ -35,6 +35,9 @@ export type Controls = {
   close_notice: string;
   path_copied: string;
   address_copied: string;
+  pause_motion: string;
+  motion_paused: string;
+  motion_reduced: string;
 };
 
 /** A needed tool that is missing, with where to start getting it. */
@@ -56,13 +59,17 @@ export type Removal = {
 /** The parts of a project view, a closed set in the order the view lists them. */
 export type PartKey = "waits" | "running" | "stands" | "next" | "walked";
 
-/** One line of a part, with the lines nested under it; `path` is the path the line names. */
+/**
+ * One line of a part, with the lines nested under it; `path` is the path the line names, and
+ * `marks_change` says the line reports that the part's state changed.
+ */
 export type Line = {
   key: string;
   text: string;
   path?: string;
   old?: string;
   lines?: Line[];
+  marks_change?: boolean;
 };
 
 /** One part of a project view: its heading and its lines. */
@@ -90,11 +97,15 @@ export type OpenNow = { project: string; text: string };
 /** What an object of the scene stands for: a step, an open station, or a station still ahead. */
 export type SceneKind = "stone" | "gate" | "post";
 
-/** One object of the scene; `key` is unique within its scene and `name` is the server's. */
+/**
+ * One object of the scene; `key` is unique within its scene, `name` is the server's, and `running`
+ * says the step it stands for is shown as running.
+ */
 export type SceneObject = {
   readonly key: string;
   readonly kind: SceneKind;
   readonly name: string;
+  readonly running?: boolean;
 };
 
 /** The scene behind the project view: its objects from near to far, and whether a path is drawn. */
@@ -166,6 +177,8 @@ export type View = {
   body: Body;
   controls: Controls;
   kensaiapp_address: string;
+  /** macOS asks for reduced motion. */
+  reduced_motion: boolean;
 };
 
 /** What the core answers a command with: the view, or how the command ended. */

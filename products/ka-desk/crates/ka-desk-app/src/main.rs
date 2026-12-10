@@ -24,6 +24,8 @@ use ka_desk_app::adapters::folder_dialog::NativeFolderDialog;
 #[cfg(not(feature = "test-bridge"))]
 use ka_desk_app::adapters::help::WorkspaceBrowser;
 #[cfg(not(feature = "test-bridge"))]
+use ka_desk_app::adapters::reduced_motion::WorkspaceReducedMotion;
+#[cfg(not(feature = "test-bridge"))]
 use ka_desk_app::adapters::window_title::TauriWindowTitle;
 #[cfg(not(feature = "test-bridge"))]
 use ka_desk_app::entrypoints::{commands, window_events};
@@ -40,6 +42,8 @@ use ka_desk_app::adapters::clipboard::HeldClipboard;
 use ka_desk_app::adapters::folder_dialog::ScriptedFolderChooser;
 #[cfg(feature = "test-bridge")]
 use ka_desk_app::adapters::help::RecordedHelp;
+#[cfg(feature = "test-bridge")]
+use ka_desk_app::adapters::reduced_motion::ScriptedReducedMotion;
 #[cfg(feature = "test-bridge")]
 use ka_desk_app::adapters::test_bridge;
 #[cfg(feature = "test-bridge")]
@@ -138,6 +142,7 @@ fn build_desk(app: &tauri::AppHandle, home: &Path, start_path: SearchPath) -> Ar
             journey: shared.journey,
             clock: shared.clock,
             log: shared.log,
+            motion: Box::new(WorkspaceReducedMotion),
         },
         start_path,
     )
@@ -178,6 +183,10 @@ fn main() -> Result<()> {
         title: Box::new(AbsentWindowTitle),
         journey: shared.journey,
         clock: shared.clock,
+        motion: Box::new(ScriptedReducedMotion::new(
+            test_variable("KA_DESK_TEST_REDUCED_MOTION")?,
+            Arc::clone(&shared.log),
+        )),
         log: shared.log,
     };
     let desk = open_and_look(ports, start_path);

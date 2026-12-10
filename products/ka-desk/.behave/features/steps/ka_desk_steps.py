@@ -601,17 +601,6 @@ def none_named(context: Context) -> None:
         assert not named(text, tool), f"{tool!r} is named: {text!r}"
 
 
-@then("the screen offers no move and no answer, only \"Check again\" and copying")
-def no_move_no_answer(context: Context) -> None:
-    on = page(context)
-    for role in ("textbox", "searchbox", "combobox", "spinbutton"):
-        expect(on.get_by_role(role)).to_have_count(0)
-    others = [
-        name for name in button_names(on) if name != CHECK_AGAIN and "copy" not in name.lower()
-    ]
-    assert not others, f"The screen offers controls beyond Check again and copying: {others}"
-
-
 @then("the screen shows KensaiApp's address in full, as a link, with a control that copies it")
 def shows_address(context: Context) -> None:
     on = page(context)

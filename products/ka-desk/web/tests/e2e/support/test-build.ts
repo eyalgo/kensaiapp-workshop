@@ -1,6 +1,7 @@
 /**
  * The layer-5 helper: builds ka-desk's test build once, and starts it for one test on a scratch Mac
- * made of a temporary home, a fake login shell, a scripted chooser answer and a help record.
+ * made of a temporary home, a fake login shell, a scripted chooser answer, a help record and a file
+ * standing for macOS's reduced-motion setting, absent, so the setting reads as off.
  *
  * The contract with the program is the one `.behave/features/ka_desk.py` states: no argument, a
  * scratch working folder, only the environment variables named here, one address line on standard
@@ -178,6 +179,7 @@ export class Desk {
   readonly #toolRuns = join(this.scratch, "records", "tool-runs");
   readonly #chooserAnswer = join(this.scratch, "records", "folder-choice");
   readonly #helpRecord = join(this.scratch, "records", "help");
+  readonly #reducedMotion = join(this.scratch, "reduced-motion");
   #process: ChildProcess | null = null;
 
   /** Puts the three tools on the login shell's `PATH`; each says so in the record if anything runs it. */
@@ -292,6 +294,7 @@ export class Desk {
         KA_DESK_TEST_LOGIN_SHELL: shell,
         KA_DESK_TEST_FOLDER_CHOICE: this.#chooserAnswer,
         KA_DESK_TEST_HELP_RECORD: this.#helpRecord,
+        KA_DESK_TEST_REDUCED_MOTION: this.#reducedMotion,
       },
       stdio: ["ignore", "pipe", "pipe"],
       detached: true,

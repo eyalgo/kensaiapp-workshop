@@ -11,8 +11,8 @@ use ka_desk_app::adapters::journey_server::{Deadlines, JourneyServers};
 use ka_desk_app::adapters::login_environment::LoginShell;
 use ka_desk_core::{
     Body, Command, CopyTarget, Desk, DeskPorts, MockClipboard, MockClock, MockFolderChooser,
-    MockInstanceCores, MockKensaiAppHelp, MockLog, MockSettingsStore, MockToolFinder,
-    MockWindowTitle, Outcome, Reply, SearchPath, SettingRead,
+    MockInstanceCores, MockKensaiAppHelp, MockLog, MockMotionSetting, MockSettingsStore,
+    MockToolFinder, MockWindowTitle, Outcome, Reply, SearchPath, SettingRead,
 };
 
 mod common;
@@ -50,6 +50,7 @@ fn desk_over(login: LoginShell) -> Desk {
             )),
             clock: Box::new(MockClock::new()),
             log: Arc::new(log),
+            motion: Box::new(still_motion()),
         },
         SearchPath::default(),
     )
@@ -177,4 +178,11 @@ fn while_an_opening_waits_on_a_server_that_never_answers_a_second_command_is_ser
         !field.offered,
         "the control is withdrawn once the server is lost"
     );
+}
+
+/// A motion setting that reads as off.
+fn still_motion() -> MockMotionSetting {
+    let mut motion = MockMotionSetting::new();
+    motion.expect_reduced().return_const(false);
+    motion
 }

@@ -37,7 +37,24 @@ function one(root: HTMLElement, kind: string): HTMLElement {
 
 /** The stones, gates and posts, in page order. */
 function objects(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>("[data-scene] [data-scene-for]")];
+  const kinds = ["stone", "gate", "post"].map((kind) => `[data-scene-object="${kind}"]`);
+  return [...root.querySelectorAll<HTMLElement>(`[data-scene] :is(${kinds.join(",")})`)];
+}
+
+function clouds(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>('[data-scene] [data-scene-object="cloud"]')];
+}
+
+function marks(root: HTMLElement, mark: "ball" | "lantern"): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(`[data-scene] [data-scene-mark="${mark}"]`)];
+}
+
+/** The scene with the named stones marked as running. */
+function running(scene: Scene, ...names: string[]): Scene {
+  const objects = scene.objects.map((object) =>
+    names.includes(object.name) ? { ...object, running: true } : object,
+  );
+  return { ...scene, objects };
 }
 
 function described(root: HTMLElement) {
@@ -103,9 +120,9 @@ describe("the scene the project view draws", () => {
     const { root } = drawScene(sceneOf());
     expect(objects(root)).toEqual([]);
     expect(
-      [...sceneElement(root).querySelectorAll<HTMLElement>("[data-scene-object]")].map(
-        (element) => element.dataset["sceneObject"],
-      ),
+      [...sceneElement(root).querySelectorAll<HTMLElement>("[data-scene-object]")]
+        .map((element) => element.dataset["sceneObject"])
+        .filter((kind) => kind !== "cloud"),
     ).toEqual([...FIXED]);
   });
 
@@ -268,5 +285,94 @@ describe("the scene's look, in a wide window", () => {
       revision: 2,
     });
     expect(boxes()).toEqual(before);
+  });
+});
+
+describe("what the scene draws for its motion", () => {
+  beforeEach(async () => {
+    await page.viewport(1280, 800);
+  });
+
+  it("every_scene_draws_at_least_one_cloud_wholly_above_the_horizon_with_no_reading_too", () => {
+    for (const scene of [IN_FLIGHT, sceneOf()]) {
+      const { root } = drawScene(scene);
+      const horizon = one(root, "horizon").getBoundingClientRect().top;
+      expect(clouds(root).length).toBeGreaterThanOrEqual(2);
+      for (const cloud of clouds(root)) {
+        expectDrawnBox(cloud);
+        for (const element of [cloud, ...cloud.querySelectorAll("*")]) {
+          expect(element.getBoundingClientRect().bottom).toBeLessThan(horizon);
+        }
+        expect(cloud.textContent).toBe("");
+      }
+      document.body.replaceChildren();
+    }
+  });
+
+  it("each_gate_carries_lantern_marks_naming_it", () => {
+    const { root } = drawScene(sceneOf({ gates: ["Walk it", "Lantern bridge"], posts: ["Far"] }));
+
+    for (const gate of objects(root).filter((e) => e.dataset["sceneObject"] === "gate")) {
+      const lanterns = marks(root, "lantern").filter((lantern) => gate.contains(lantern));
+      expect(lanterns.length).toBeGreaterThanOrEqual(1);
+      for (const lantern of lanterns) {
+        expect(lantern.dataset["sceneObject"]).toBe("mark");
+        expect(lantern.dataset["sceneFor"]).toBe(gate.dataset["sceneFor"]);
+        expectDrawnBox(lantern);
+      }
+    }
+    expect(marks(root, "lantern").every((l) => l.closest('[data-scene-object="gate"]'))).toBe(true);
+  });
+
+  it("a_ball_mark_stands_on_each_stone_marked_running_and_on_no_other", () => {
+    const { root, renderer } = drawScene(running(IN_FLIGHT, "plan"));
+    const [ball, ...others] = marks(root, "ball");
+    expect(others).toEqual([]);
+    expect(ball?.dataset["sceneObject"]).toBe("mark");
+    expect(ball?.dataset["sceneFor"]).toBe("plan");
+    expect(ball?.parentElement).toBe(objects(root)[0]);
+    expectDrawnBox(ball as HTMLElement);
+
+    renderer.draw({ ...projectViewOf({ scene: IN_FLIGHT }), revision: 2 });
+
+    expect(marks(root, "ball")).toEqual([]);
+  });
+
+  it("two_running_stones_carry_two_balls", () => {
+    const { root } = drawScene(running(IN_FLIGHT, "plan", "review"));
+
+    expect(marks(root, "ball").map((ball) => ball.dataset["sceneFor"])).toEqual(["plan", "review"]);
+  });
+
+  it("clouds_and_marks_hold_nothing_focusable_and_a_press_on_a_ball_reaches_what_is_in_front", () => {
+    const { root } = drawScene(running(IN_FLIGHT, "plan"));
+    const scene = sceneElement(root);
+    const drawn = [...clouds(root), ...marks(root, "ball"), ...marks(root, "lantern")];
+    for (const element of drawn) {
+      expect(element.querySelector("a, button, input, [tabindex]")).toBeNull();
+      expect(element.getAttribute("tabindex")).toBeNull();
+    }
+    const box = (marks(root, "ball")[0] as HTMLElement).getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    expect(hit).not.toBeNull();
+    expect(scene.contains(hit)).toBe(false);
+  });
+
+  it("each_moving_element_sits_inside_its_scene_object_and_carries_its_motion_mark", () => {
+    const { root } = drawScene(running(IN_FLIGHT, "plan"));
+    expect(sceneElement(root).dataset["motion"]).toBe("turn");
+    const expected = [
+      [one(root, "water"), "travel"],
+      ...clouds(root).map((cloud) => [cloud, "drift"] as const),
+      ...marks(root, "ball").map((ball) => [ball, "hop"] as const),
+      ...marks(root, "lantern").map((lantern) => [lantern, "swing"] as const),
+    ] as const;
+    for (const [object, motion] of expected) {
+      const holder = object as HTMLElement;
+      expect(holder.dataset["motion"]).toBeUndefined();
+      const moving = holder.querySelector<HTMLElement>(`[data-motion="${motion as string}"]`);
+      expect(moving, motion as string).not.toBeNull();
+      expectDrawnBox(moving as HTMLElement);
+    }
   });
 });

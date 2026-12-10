@@ -8,6 +8,7 @@ pub mod instance_core;
 pub mod journey_server;
 pub mod logger;
 pub mod login_environment;
+pub mod reduced_motion;
 pub mod settings_file;
 pub mod system_clock;
 #[cfg(feature = "test-bridge")]

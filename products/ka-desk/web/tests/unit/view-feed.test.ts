@@ -19,8 +19,12 @@ function viewAt(revision: number): View {
       close_notice: "Close",
       path_copied: "Path copied",
       address_copied: "Address copied",
+      pause_motion: "Pause motion",
+      motion_paused: "The pause is on",
+      motion_reduced: "macOS asks for less motion",
     },
     kensaiapp_address: "https://example.test/",
+    reduced_motion: true,
   };
 }
 

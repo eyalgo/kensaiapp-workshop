@@ -24,6 +24,12 @@ What these scenarios rely on, and nothing more — the contract with the test bu
      the file's first line names, or with a cancel when the file is absent or empty.
    - `KA_DESK_TEST_HELP_RECORD` — a file the test build's fake native help service adds a line to
      for each address it is handed, in place of the owner's browser.
+   - `KA_DESK_TEST_REDUCED_MOTION` — a file that stands for macOS's reduced-motion setting, which
+     the test build's fake native services read in place of macOS. The setting is on while the
+     file's first line reads `on`, and off while it reads `off`, is empty or is absent. ka-desk
+     follows a change to the file while it runs, as it follows the setting itself (the change's
+     spec, CP-485, CP-486 and CP-499). The page's emulated `prefers-reduced-motion` always says the
+     same as the file, as the page in a Mac's own window would.
 3. **The address.** Once it serves its page, the program prints one line on standard output that
    begins `ka-desk test bridge: ` and ends with the page's address on the loopback address.
 4. **The quit.** SIGTERM to the program's process group quits ka-desk.
@@ -34,7 +40,6 @@ on it, with cargo's own words.
 
 from __future__ import annotations
 
-import json
 import os
 import queue
 import re
@@ -57,16 +62,11 @@ from browser_way_in import (
     ChromiumMissing,
     LibrariesMissing,
 )
+from ka_desk_build import test_build
 from playwright.sync_api import Browser, Error, Page, Playwright, Request, Route, sync_playwright
 
-# features/ -> .behave/ -> the product's folder, the one that holds Cargo.toml.
-PRODUCT_FOLDER = Path(__file__).resolve().parent.parent.parent
-TEST_BUILD_FEATURE = "test-bridge"
-APP_PACKAGE = "ka-desk-app"
 BRIDGE_LINE_START = "ka-desk test bridge: "
 
-BUILD_TIMEOUT_SECONDS = 60 * 60
-INSTALL_TIMEOUT_SECONDS = 15 * 60
 ADDRESS_TIMEOUT_SECONDS = 90
 STOP_TIMEOUT_SECONDS = 10
 END_OF_OUTPUT = ""
@@ -97,97 +97,6 @@ PROJECT_STATE_WORDS = (
 WAITING_COLOURS = ("rgb(210, 51, 15)", "rgb(179, 42, 12)")
 
 CORE_ENTRIES = ("tools/locked_python.sh", "mcp/kensaiapp_server.py")
-
-
-# ---------------------------------------------------------------------------------------------
-# The build — once in a Behave run.
-
-
-@dataclass
-class _Build:
-    executable: Path | None = None
-    failure: str | None = None
-
-
-_build: _Build | None = None
-
-
-def _run(command: list[str], timeout: int) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        command,
-        cwd=PRODUCT_FOLDER,
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        check=False,
-    )
-
-
-def _executable_from(cargo_output: str) -> Path | None:
-    for line in cargo_output.splitlines():
-        try:
-            message = json.loads(line)
-        except ValueError:
-            continue
-        if message.get("reason") != "compiler-artifact":
-            continue
-        target = message.get("target", {})
-        if target.get("name") == APP_PACKAGE and "bin" in target.get("kind", []):
-            executable = message.get("executable")
-            if executable:
-                return Path(executable)
-    return None
-
-
-def test_build() -> Path:
-    """The test build's program, built once in the Behave run. Raises AssertionError, with cargo's
-    own words, when it cannot be built."""
-    global _build
-    if _build is None:
-        _build = _Build()
-        try:
-            if not (PRODUCT_FOLDER / "web" / "node_modules").is_dir():
-                installed = _run(
-                    ["pnpm", "--dir", "web", "install", "--frozen-lockfile"],
-                    INSTALL_TIMEOUT_SECONDS,
-                )
-                if installed.returncode != 0:
-                    _build.failure = (
-                        "pnpm --dir web install --frozen-lockfile failed "
-                        f"(status {installed.returncode}):\n{installed.stdout}\n{installed.stderr}"
-                    )
-            if _build.failure is None:
-                built = _run(
-                    [
-                        "cargo",
-                        "build",
-                        "-p",
-                        APP_PACKAGE,
-                        "--features",
-                        TEST_BUILD_FEATURE,
-                        "--message-format=json-render-diagnostics",
-                    ],
-                    BUILD_TIMEOUT_SECONDS,
-                )
-                if built.returncode != 0:
-                    _build.failure = (
-                        f"cargo build -p {APP_PACKAGE} --features {TEST_BUILD_FEATURE} failed "
-                        f"(status {built.returncode}):\n{built.stderr[-4000:]}"
-                    )
-                else:
-                    _build.executable = _executable_from(built.stdout)
-                    if _build.executable is None:
-                        _build.failure = (
-                            f"cargo build -p {APP_PACKAGE} --features {TEST_BUILD_FEATURE} "
-                            f"reported no {APP_PACKAGE} executable."
-                        )
-        except (OSError, subprocess.TimeoutExpired) as error:
-            _build.failure = f"The test build could not be made: {error}"
-    if _build.failure is not None:
-        raise AssertionError(_build.failure)
-    assert _build.executable is not None
-    return _build.executable
 
 
 # ---------------------------------------------------------------------------------------------
@@ -283,6 +192,10 @@ class Desk:
         return self.scratch / "records" / "help"
 
     @property
+    def reduced_motion_setting(self) -> Path:
+        return self.scratch / "records" / "reduced-motion"
+
+    @property
     def folders(self) -> Path:
         return self.scratch / "folders"
 
@@ -368,6 +281,21 @@ class Desk:
         self.folder_choice.parent.mkdir(parents=True, exist_ok=True)
         self.folder_choice.write_text("" if folder is None else f"{folder}\n", encoding="utf-8")
 
+    # --- macOS's reduced-motion setting
+
+    def _write_reduced_motion(self) -> None:
+        self.reduced_motion_setting.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.reduced_motion_setting.with_name(".reduced-motion.writing")
+        temporary.write_text("on\n" if self.reduced_motion else "off\n", encoding="utf-8")
+        os.replace(temporary, self.reduced_motion_setting)
+
+    def set_reduced_motion(self, on: bool) -> None:
+        """Turn macOS's reduced-motion setting on or off, while ka-desk runs or before it opens."""
+        self.reduced_motion = on
+        self._write_reduced_motion()
+        if self.page is not None:
+            self.page.emulate_media(reduced_motion="reduce" if on else "no-preference")
+
     def help_addresses(self) -> list[str]:
         if not self.help_record.exists():
             return []
@@ -402,6 +330,7 @@ class Desk:
         self.login_path_folder.mkdir(parents=True, exist_ok=True)
         self.home.mkdir(parents=True, exist_ok=True)
         (self.scratch / "tmp").mkdir(parents=True, exist_ok=True)
+        self._write_reduced_motion()
         environment = {
             "HOME": str(self.home),
             "PATH": str(self.start_path_folder),
@@ -410,6 +339,7 @@ class Desk:
             "KA_DESK_TEST_LOGIN_SHELL": str(self.login_shell),
             "KA_DESK_TEST_FOLDER_CHOICE": str(self.folder_choice),
             "KA_DESK_TEST_HELP_RECORD": str(self.help_record),
+            "KA_DESK_TEST_REDUCED_MOTION": str(self.reduced_motion_setting),
         }
         process = subprocess.Popen(
             [str(executable)],
@@ -467,9 +397,9 @@ class Desk:
                 if any(sign in str(error) for sign in MISSING_LIBRARIES_SIGNS):
                     raise LibrariesMissing(LIBRARIES_MISSING) from error
                 raise
-        options: dict[str, Any] = {}
-        if self.reduced_motion:
-            options["reduced_motion"] = "reduce"
+        options: dict[str, Any] = {
+            "reduced_motion": "reduce" if self.reduced_motion else "no-preference"
+        }
         if self.viewport_width is not None:
             options["viewport"] = {"width": self.viewport_width, "height": 800}
         context = self.browser.new_context(**options)

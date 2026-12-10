@@ -1,7 +1,8 @@
 import type { DeskBridge, View } from "../bridge";
+import type { Motion } from "../motion/index";
 import { createAnnouncer } from "./announcer";
 import { createHeader } from "./header";
-import { createListLayer } from "./list-layer";
+import { createListLayer, identityOf } from "./list-layer";
 import { makeElement } from "./element";
 import type { BodyPanel } from "./panel";
 import { createProjectList, type ProjectListPanel } from "./project-list";
@@ -22,6 +23,11 @@ type Shown = {
 
 function rowIdsOf(view: View): readonly string[] {
   return view.body.screen === "project_list" ? view.body.instances.map((row) => row.id) : [];
+}
+
+/** Which screen a view opens: another body, or the project view showing another project. */
+function openingOf(view: View): string {
+  return view.body.screen === "project_view" ? identityOf(view.body) : view.body.screen;
 }
 
 /**
@@ -74,12 +80,13 @@ function drawListStatus(surface: Surface, slot: HTMLElement, view: View): void {
 /**
  * The page's renderer: it draws a view into `root` and changes only what the view changed. A body is
  * rebuilt only when its screen changes, so focus, an open confirmation and a "Copied" label survive a
- * new view of the same screen. Text goes in with `textContent` only.
+ * new view of the same screen. A screen that opens has its panels enter. Text goes in with
+ * `textContent` only.
  */
-export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer {
+export function createRenderer(root: HTMLElement, bridge: DeskBridge, motion: Motion): Renderer {
   const doc = root.ownerDocument;
   const announcer = createAnnouncer(doc);
-  const surface: Surface = { bridge, announcer };
+  const surface: Surface = { bridge, announcer, motion };
   let latest: View | null = null;
   const layer = createListLayer(root, surface, {
     covering: (covered) => {
@@ -87,7 +94,7 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
     },
     focusProject: () => (shown?.panel.firstControl() ?? bodySlot).focus(),
   });
-  const header = createHeader(doc, (button) => {
+  const header = createHeader(doc, motion, (button) => {
     if (latest !== null) layer.open(latest, button);
   });
   const noticeSlot = makeElement(doc, "div", "notice-slot");
@@ -95,6 +102,7 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
   const bodySlot = makeElement(doc, "main", "body-slot");
   root.append(header.element, layer.element, noticeSlot, statusSlot, bodySlot, announcer.element);
   let shown: Shown | null = null;
+  let opened: string | null = null;
   const drawNotice = noticeDrawer(surface, noticeSlot);
 
   const drawBody = (view: View): void => {
@@ -116,6 +124,8 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
 
   return {
     draw(view) {
+      // Before anything is drawn, so a stopped page never draws a moving frame.
+      motion.setReduced(view.reduced_motion);
       latest = view;
       doc.title = view.title;
       header.update(view);
@@ -123,6 +133,11 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge): Renderer 
       drawListStatus(surface, statusSlot, view);
       drawBody(view);
       layer.update(view);
+      const opening = openingOf(view);
+      if (opening === opened) return;
+      opened = opening;
+      // Last, once focus has landed: the panel holding it enters differently.
+      motion.enter(shown?.panel.panels() ?? []);
     },
   };
 }

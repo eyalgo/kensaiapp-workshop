@@ -5,7 +5,7 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
   Both columns turn toward the centre, and the trail band does not turn. The parts are read and
   tabbed in the order they always were. In a narrow window and at 200% text no column is turned,
   the parts stand in one column, and nothing scrolls sideways. Nothing is drawn over a line or a
-  focused control, and nothing moves.
+  focused control, and no part moves with the pointer. With reduced motion on, nothing moves at all.
 
   In these scenarios the instance's KensaiApp core holds a scripted journey server. A wide window
   is 1440 by 900 CSS pixels, and a narrow one is 320 CSS pixels wide.
@@ -156,17 +156,16 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
     And every line and control of the parts lies inside the window's width, uncut
     And each control Tab reaches lies wholly inside the window, with nothing drawn over it
 
-  Scenario: Nothing moves on the project view, and nothing follows the pointer
+  Scenario: No part of the project view follows the pointer
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
     And the project view shows the path of the change walk's state file, with "Copy path"
     And the project view shows the open station "Walk it"
     And the project view shows 79 as the trail's count of stations
-    When the owner moves the pointer across the whole window
-    Then no element has a CSS animation or a CSS transition
-    And no animation is running
-    And no part has moved since the pointer started moving
+    When the parts have had 2 seconds to come to rest
+    And the owner moves the pointer across the whole window
+    Then no part has moved since the pointer started moving
 
   Scenario: With reduced motion on, nothing moves on the project view either
     When ka-desk is opened with reduced motion in a window 1440 by 900 CSS pixels

@@ -9,6 +9,7 @@ import type { DeskBridge } from "./bridge";
 import { startViewFeed } from "./bridge/view-feed";
 import { addFontStylesheet } from "./font-stylesheet";
 import { logger } from "./logger";
+import { createMotion } from "./motion";
 import { createRenderer } from "./view";
 
 /** How long the feed waits after a failed call before it asks again. */
@@ -32,7 +33,7 @@ function pause(): Promise<void> {
 /** Wires the bridge into the feed and the renderer, and hands the page over to them. */
 async function start(): Promise<void> {
   const bridge = await chooseBridge();
-  const renderer = createRenderer(document.body, bridge);
+  const renderer = createRenderer(document.body, bridge, createMotion(window));
   startViewFeed(
     bridge,
     (view) => {

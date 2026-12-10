@@ -1,10 +1,11 @@
 Feature: ka-desk draws a scene behind the project view, from the three readings and nothing else
 
   While the body is the project view, a scene of water, sky and horizon fills the window behind the
-  parts. On it the scene draws only what the readings give: the steps the change walk waits on as
+  parts, with clouds in its sky that stand for nothing. On it the scene draws only what the readings
+  give: the steps the change walk waits on as
   stones, the open stations as gates and the seed's stations still ahead as posts, each in the
   server's order from near to far, with a path through them. With no journey reading it is water,
-  sky and horizon only. While the server is lost it keeps what it drew. It shows no word a part
+  sky, clouds and horizon only. While the server is lost it keeps what it drew. It shows no word a part
   does not show, and it is hidden from assistive technology, takes no focus and lets every click
   through to the parts. No other body draws a scene.
 
@@ -58,7 +59,7 @@ Feature: ka-desk draws a scene behind the project view, from the three readings 
     And every post the scene draws is farther than every gate it draws
     And the scene draws a path
     And the scene draws nothing for "Route cut"
-    And the scene draws nothing but water, sky, horizon, a path, stones, gates, posts and marks of the stones and gates it draws
+    And the scene draws nothing but water, sky, clouds, horizon, a path, stones, gates, posts and marks of the stones and gates it draws
     And every word the scene shows is shown by a part of the project view
     And no waiting colour is used on the screen
     And the project view shows "2026-12-09_first"
@@ -99,7 +100,7 @@ Feature: ka-desk draws a scene behind the project view, from the three readings 
     And the scene draws nothing for "Lay the stones"
     And the scene draws no stone
 
-  Scenario: With no journey reading the scene is water, sky and horizon only, and its objects come back with the reading
+  Scenario: With no journey reading the scene is water, sky, clouds and horizon only, and its objects come back with the reading
     Given the scripted journey server reads the change "2026-12-09_first" as running for "tracker18", waiting on
       | step   | run    |
       | plan   | plan   |
@@ -119,7 +120,7 @@ Feature: ka-desk draws a scene behind the project view, from the three readings 
       | Walk it |
     When the scripted journey server stops listing read_journey
     Then "Where the project stands" says in one line that the open stations and the seed cannot be shown yet
-    And the scene draws water, a sky and a horizon only, with no path, no stone, no gate and no post
+    And the scene draws water, a sky and a horizon, with nothing on them but clouds: no path, no stone, no gate and no post
     And the project view shows "2026-12-09_first"
     When the scripted journey server lists read_journey again
     Then "Where the project stands" shows "Walk it"

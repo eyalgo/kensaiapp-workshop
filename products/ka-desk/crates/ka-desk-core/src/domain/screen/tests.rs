@@ -712,3 +712,36 @@ fn the_project_view_body_carries_the_scene_of_the_same_readings_as_its_parts() {
             .any(|object| object.kind == crate::domain::SceneKind::Stone && object.name == "plan")
     );
 }
+
+#[test]
+fn every_screen_carries_the_three_motion_words_and_the_setting() {
+    let mut checking = session(&["/a"]);
+    checking.first_look_ended = false;
+    let mut missing = session(&["/a"]);
+    missing.missing_tools = vec![Tool::Git];
+    let first_use = session(&[]);
+    let mut looking = session(&["/a"]);
+    looking.looking_for = Some(PathBuf::from("/a"));
+    let choosing = session(&["/a"]);
+    let list = with_core(session(&["/a", "/b"]));
+    let mut project = with_core(session(&["/a"]));
+    project.project = Some(OpenProject::new(1, PathBuf::from("/a"), "tracker18".into()));
+
+    let mut tags = HashSet::new();
+    for mut session in [
+        checking, missing, first_use, looking, choosing, list, project,
+    ] {
+        for reduced in [false, true] {
+            session.reduced_motion = reduced;
+
+            let view = view_of(&session);
+
+            tags.insert(tag(&view));
+            assert_eq!(view.reduced_motion, reduced);
+            assert_eq!(view.controls.pause_motion, "Pause motion");
+            assert_eq!(view.controls.motion_paused, "Motion paused");
+            assert_eq!(view.controls.motion_reduced, "Motion reduced by macOS");
+        }
+    }
+    assert_eq!(tags.len(), 7, "{tags:?}");
+}

@@ -1,4 +1,4 @@
-//! The session service: the session behind one lock, the eleven ports, and the revisioned view.
+//! The session service: the session behind one lock, the twelve ports, and the revisioned view.
 //!
 //! Every method may be called from any thread at the same time as any other. A method takes the
 //! lock to read or change the session and drops it before it calls a port, so a slow port never
@@ -15,16 +15,18 @@ use super::setting::Setting;
 use super::view::View;
 use crate::ports::{
     Clipboard, Clock, FolderChooser, InstanceCores, JourneyServer, KensaiAppHelp, Log,
-    LoginEnvironment, SearchPath, SettingRead, SettingsStore, ToolFinder, WindowTitle,
+    LoginEnvironment, MotionSetting, SearchPath, SettingRead, SettingsStore, ToolFinder,
+    WindowTitle,
 };
 
 mod environment;
 mod following;
 mod instances;
+mod motion;
 mod opening;
 mod requests;
 
-/// The eleven ports a desk works through.
+/// The twelve ports a desk works through.
 pub struct DeskPorts {
     pub settings: Box<dyn SettingsStore>,
     pub cores: Box<dyn InstanceCores>,
@@ -38,6 +40,7 @@ pub struct DeskPorts {
     pub clock: Box<dyn Clock>,
     /// Shared: the composition root hands the one log to every adapter that warns.
     pub log: Arc<dyn Log>,
+    pub motion: Box<dyn MotionSetting>,
 }
 
 /// What the lock guards: the session, and the last view published from it.
@@ -63,7 +66,9 @@ impl Desk {
     /// with the checking body.
     pub fn open(ports: DeskPorts, start_path: SearchPath) -> Self {
         let (setting, save_mode, notice) = read_setting(&ports);
-        let session = Session::new(setting, save_mode, notice);
+        let mut session = Session::new(setting, save_mode, notice);
+        // Read before the first view, so a launch with reduced motion on never draws it moving.
+        session.reduced_motion = ports.motion.reduced();
         let view = screen(&session, 0);
         let desk = Self {
             ports,

@@ -109,6 +109,7 @@ pub(super) fn plain(key: &str, text: &str) -> Line {
         path: None,
         old: None,
         lines: Vec::new(),
+        marks_change: false,
     }
 }
 

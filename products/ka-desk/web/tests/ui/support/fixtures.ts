@@ -26,6 +26,9 @@ export const CONTROLS = {
   close_notice: "Close notice",
   path_copied: "Path copied",
   address_copied: "Address copied",
+  pause_motion: "Pause motion",
+  motion_paused: "The pause is on",
+  motion_reduced: "macOS asks for less motion",
 } as const satisfies Controls;
 
 export const REMOVAL = {
@@ -80,6 +83,8 @@ export function viewOf(body: Body, extra: Partial<View> = {}): View {
     body,
     controls: CONTROLS,
     kensaiapp_address: ADDRESS,
+    // The `ui` project emulates reduced motion, so a fixture view says the same unless a test asks.
+    reduced_motion: true,
     ...extra,
   };
 }
