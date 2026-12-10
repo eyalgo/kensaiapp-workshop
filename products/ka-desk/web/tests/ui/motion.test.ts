@@ -504,9 +504,8 @@ describe("the page wired to motion", () => {
     // Focus first, then open: the entrance is under way with focus inside its panel.
     expect(document.activeElement).toBe(copy);
     expect(panel.getAnimations()).toHaveLength(1);
-    expect(getComputedStyle(panel).opacity).toBe("1");
-    copy.click();
-    expect(bridge.copyPath).toHaveBeenCalledTimes(++calls);
+    actsWithItsRingInView();
+    expect(only(panel).playState).toBe("running");
     firstInput();
 
     const changed = partsWith("running", [
