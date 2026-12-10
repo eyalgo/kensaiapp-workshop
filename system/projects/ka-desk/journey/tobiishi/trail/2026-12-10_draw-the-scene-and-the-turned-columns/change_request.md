@@ -30,3 +30,5 @@ Not in this change, and left for the next units on the same station: all motion,
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the station's item 5 and S-1 ask that "the project view opens in the approved look: the scene with its depth, the panels and the trail band", and none of the three exists in `products/ka-desk/web/src/` today, so the change adds behaviour the owner sees (`feature`, `changing`). It is full because it adds a new surface whose look is the design seat's call and whose words are the content seat's, and SDD § 4's CDO conditions apply to the screen it changes.
+
+**Sealed:** 2026-12-10 — accepted; merged to `main` via `--no-ff`.

@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `2026-12-10_draw-the-scene-and-the-turned-columns` — the fourth change unit toward the open station
 `look-and-read` (SDD § 6 S-1). It gives the project view the approved look without motion: the scene with
