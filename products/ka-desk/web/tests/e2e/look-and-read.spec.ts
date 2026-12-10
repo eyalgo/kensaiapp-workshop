@@ -32,7 +32,9 @@ async function openTheProject(desk: Desk, page: Page) {
   await page.getByLabel("Project name").fill(PROJECT);
   await expect(page.getByRole("button", { name: "Open the project" })).toBeVisible();
   await page.getByLabel("Project name").press("Enter");
+  // The readings land one by one: wait for the journey's, then for the change's.
   await expect(page.locator('[data-part="stands"]')).toContainText("Walk it");
+  await expect(page.locator(".project-view")).toContainText("Change in flight: 2026-12-09_first");
   return { server };
 }
 
