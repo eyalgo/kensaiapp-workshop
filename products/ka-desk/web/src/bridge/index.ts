@@ -5,6 +5,7 @@ export type {
   DeskBridge,
   InstanceRef,
   Line,
+  Mark,
   Notice,
   OpenNow,
   Outcome,
