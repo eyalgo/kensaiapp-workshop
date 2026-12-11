@@ -245,3 +245,45 @@ fn open_stations(names: &[&str]) -> Vec<Line> {
 mod header_and_ends;
 mod running_now;
 mod stands_and_walked;
+
+fn independent(steps: &[&str], stations: &[&str], seconds: u64) -> Shot {
+    running_change("first", steps)
+        .with(
+            PartKey::Running,
+            Source::WalkStates,
+            vec![line("walk-0", "The walk is running.")],
+        )
+        .with(PartKey::Stands, Source::Journey, open_stations(stations))
+        .fixed(
+            PartKey::Stands,
+            line(
+                "journey-back",
+                "Station and seed details shown again · just now",
+            ),
+        )
+        .fixed(
+            PartKey::Stands,
+            line("finish", "The finish line can't be shown yet."),
+        )
+        .at(seconds)
+}
+
+fn gone_in(marked: &Marked, key: PartKey) -> &Line {
+    let part = marked.parts.iter().find(|part| part.key == key).unwrap();
+    let gone: Vec<_> = part
+        .lines
+        .iter()
+        .filter(|line| line.key.starts_with("changed-gone-"))
+        .collect();
+    assert_eq!(gone.len(), 1);
+    gone[0]
+}
+
+fn two_stamps() -> (Marked, Marked) {
+    let removed = draw_all(&[
+        &independent(&["plan", "review"], &["One"], 100),
+        &independent(&["plan"], &["One"], 160),
+    ]);
+    let station = independent(&["plan"], &["One", "Two"], 280).draw(&removed.after);
+    (removed, station)
+}

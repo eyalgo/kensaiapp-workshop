@@ -237,3 +237,141 @@ fn each_mark_template_ends_with_the_age_and_no_period() {
         assert!(template.ends_with(" · {age}"), "{template}");
     }
 }
+
+#[test]
+fn a_journey_update_keeps_the_running_removal_stamp_with_its_original_age() {
+    let (removed, station) = two_stamps();
+    let gone = gone_in(&station, PartKey::Running);
+    assert_eq!(gone.key, gone_in(&removed, PartKey::Running).key);
+    assert_eq!(
+        gone.text,
+        "Something shown here before is no longer given · 2 min ago"
+    );
+    assert_eq!(
+        keys_in(&station, PartKey::Running).last(),
+        Some(&gone.key.as_str())
+    );
+    assert_eq!(says(&station, "Open station: Two"), Some(NEW_NOW));
+    assert_eq!(says(&station, "Step: plan"), None);
+    assert_eq!(says(&station, "Change in flight: first"), None);
+    assert_eq!(says(&station, "The walk is running."), None);
+}
+
+#[test]
+fn a_running_update_keeps_the_stations_standing_stamp_with_its_original_age() {
+    let (removed, station) = two_stamps();
+    let changed = independent(&["close"], &["One", "Two"], 460).draw(&station.after);
+    assert_eq!(
+        gone_in(&changed, PartKey::Running).key,
+        gone_in(&removed, PartKey::Running).key
+    );
+    assert_eq!(
+        gone_in(&changed, PartKey::Running).text,
+        "Something shown here before is no longer given · 5 min ago"
+    );
+    let before = mark_of(&station, "Open station: Two").unwrap();
+    let after = mark_of(&changed, "Open station: Two").unwrap();
+    assert_eq!(after.key, before.key);
+    assert_eq!(after.text, "New · 3 min ago");
+    let step = mark_of(&changed, "Step: close").unwrap();
+    assert_eq!(step.text, UPDATED_NOW);
+    assert_ne!(step.key, before.key);
+    assert_eq!(mark_texts(&changed), vec![UPDATED_NOW, "New · 3 min ago"]);
+}
+
+#[test]
+fn only_another_removal_in_the_same_part_replaces_that_parts_removal_stamp() {
+    let (_, station) = two_stamps();
+    let removed = independent(&[], &["One", "Two"], 400).draw(&station.after);
+    assert_ne!(
+        gone_in(&removed, PartKey::Running).key,
+        gone_in(&station, PartKey::Running).key
+    );
+    assert_eq!(gone_in(&removed, PartKey::Running).text, GONE_NOW);
+    let journey = independent(&[], &["Two"], 520).draw(&removed.after);
+    assert_eq!(
+        gone_in(&journey, PartKey::Running).key,
+        gone_in(&removed, PartKey::Running).key
+    );
+    assert_eq!(
+        gone_in(&journey, PartKey::Running).text,
+        "Something shown here before is no longer given · 2 min ago"
+    );
+    let gone = gone_in(&journey, PartKey::Stands);
+    assert_eq!(gone.text, GONE_NOW);
+    assert_eq!(
+        keys_in(&journey, PartKey::Stands),
+        vec!["open-0", &gone.key, "journey-back", "finish"]
+    );
+    assert_eq!(
+        mark_of(&journey, "Open station: Two").unwrap().key,
+        mark_of(&station, "Open station: Two").unwrap().key
+    );
+}
+
+#[test]
+fn empty_absent_and_unchanged_returning_groups_keep_independent_stamp_lifetimes() {
+    let (_, station) = two_stamps();
+    let empty = shot()
+        .with(PartKey::Running, Source::ChangeStep, vec![])
+        .with(
+            PartKey::Stands,
+            Source::Journey,
+            open_stations(&["One", "Two"]),
+        )
+        .at(400)
+        .draw(&station.after);
+    let again = shot()
+        .with(PartKey::Running, Source::ChangeStep, vec![])
+        .at(460)
+        .draw(&empty.after);
+    assert_eq!(
+        gone_in(&again, PartKey::Running).key,
+        gone_in(&empty, PartKey::Running).key
+    );
+    assert_eq!(
+        gone_in(&again, PartKey::Running).text,
+        "Something shown here before is no longer given · 1 min ago"
+    );
+    assert!(again.parts.iter().all(|part| part.key != PartKey::Stands));
+    let absent = shot().at(520).draw(&again.after);
+    assert_nothing_marked(&absent);
+    assert_eq!(absent.after, again.after);
+    let returned = shot()
+        .with(PartKey::Running, Source::ChangeStep, vec![])
+        .with(
+            PartKey::Stands,
+            Source::Journey,
+            open_stations(&["One", "Two"]),
+        )
+        .at(580)
+        .draw(&absent.after);
+    assert_eq!(
+        gone_in(&returned, PartKey::Running).key,
+        gone_in(&empty, PartKey::Running).key
+    );
+    assert_eq!(
+        gone_in(&returned, PartKey::Running).text,
+        "Something shown here before is no longer given · 3 min ago"
+    );
+    let mark = mark_of(&returned, "Open station: Two").unwrap();
+    assert_eq!(
+        mark.key,
+        mark_of(&station, "Open station: Two").unwrap().key
+    );
+    assert_eq!(mark.text, "New · 5 min ago");
+}
+
+#[test]
+fn drawing_the_merged_memory_again_is_idempotent() {
+    let (_, station) = two_stamps();
+    let shot = independent(&["close"], &["One", "Two"], 460).state(CANNOT);
+    let changed = shot.draw(&station.after);
+    let again = shot.draw(&changed.after);
+    assert_eq!(again, changed);
+    assert_eq!(
+        gone_in(&again, PartKey::Running).text,
+        "Something shown here before is no longer given · 5 min ago"
+    );
+    assert_eq!(says(&again, "Open station: Two"), Some("New · 3 min ago"));
+}
