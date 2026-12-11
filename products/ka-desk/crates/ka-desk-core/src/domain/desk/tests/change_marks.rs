@@ -7,8 +7,8 @@ use std::time::Duration;
 
 use super::*;
 use crate::domain::{
-    Answer, ChangeStatus, ChangeStep, Generation, Journey, Line, Offered, Offers, SeedState,
-    StepRun, Tool, WalkStates,
+    Answer, ChangeStatus, ChangeStep, Generation, Journey, Line, Mark, Offered, Offers,
+    OpenStation, PartKey, SeedState, StepRun, Tool, Walk, WalkCase, WalkKind, WalkStates,
 };
 use crate::ports::Moment;
 
@@ -17,20 +17,24 @@ const INSTANCE: &str = "/a";
 /// What the scripted server answers and what the clock reads, both moved by the test.
 #[derive(Clone)]
 struct Script {
-    step: Arc<Mutex<&'static str>>,
+    steps: Arc<Mutex<Vec<&'static str>>>,
+    stations: Arc<Mutex<Vec<&'static str>>>,
     seconds: Arc<AtomicU64>,
+    walking: Arc<AtomicBool>,
 }
 
 impl Script {
     fn new() -> Self {
         Self {
-            step: Arc::new(Mutex::new("plan")),
+            steps: Arc::new(Mutex::new(vec!["plan"])),
+            stations: Arc::new(Mutex::new(vec![])),
             seconds: Arc::new(AtomicU64::new(10)),
+            walking: Arc::new(AtomicBool::new(false)),
         }
     }
 
     fn step_is(&self, step: &'static str) {
-        *self.step.lock().unwrap() = step;
+        *self.steps.lock().unwrap() = vec![step];
     }
 
     fn time_is(&self, seconds: u64) {
@@ -63,29 +67,55 @@ fn serving(script: &Script) -> Mocks {
                 walk_states: true,
             },
         });
-    mocks.journey.expect_read_journey().returning(|_| {
+    let stations = Arc::clone(&script.stations);
+    mocks.journey.expect_read_journey().returning(move |_| {
         read(Journey {
             seed: SeedState::NotPicked,
             trail_entries: 3,
-            open_stations: vec![],
+            open_stations: stations
+                .lock()
+                .unwrap()
+                .iter()
+                .map(|name| OpenStation {
+                    name: (*name).into(),
+                    path: format!("/work/{name}.md"),
+                    reached_when: None,
+                })
+                .collect(),
         })
     });
-    let step = Arc::clone(&script.step);
+    let steps = Arc::clone(&script.steps);
     mocks.journey.expect_read_change_step().returning(move |_| {
         read(ChangeStep {
             state_file: "/work/state.json".into(),
             status: ChangeStatus::Running,
             change: Some("first".into()),
-            steps: vec![StepRun {
-                step: (*step.lock().unwrap()).into(),
-                run: "a".into(),
-            }],
+            steps: steps
+                .lock()
+                .unwrap()
+                .iter()
+                .map(|step| StepRun {
+                    step: (*step).into(),
+                    run: "a".into(),
+                })
+                .collect(),
         })
     });
-    mocks
-        .journey
-        .expect_read_walk_states()
-        .returning(|_| read(WalkStates { walks: vec![] }));
+    let walking = Arc::clone(&script.walking);
+    mocks.journey.expect_read_walk_states().returning(move |_| {
+        read(WalkStates {
+            walks: if walking.load(Ordering::SeqCst) {
+                vec![Walk {
+                    kind: WalkKind::Walk,
+                    state_file: "/work/walk.json".into(),
+                    case: WalkCase::Running,
+                    steps: vec![],
+                }]
+            } else {
+                vec![]
+            },
+        })
+    });
     mocks.settings.expect_save().returning(|_| Ok(()));
     mocks
 }
@@ -118,7 +148,7 @@ fn with_a_marked_step(script: &Script) -> Desk {
 }
 
 /// The words of the mark on the drawn line reading `text`; the line must be drawn.
-fn mark_on(desk: &Desk, text: &str) -> Option<String> {
+fn mark_record(desk: &Desk, text: &str) -> Option<Mark> {
     fn find<'a>(lines: &'a [Line], text: &str) -> Option<&'a Line> {
         lines.iter().find_map(|line| {
             if line.text == text {
@@ -137,7 +167,11 @@ fn mark_on(desk: &Desk, text: &str) -> Option<String> {
         .unwrap_or_else(|| panic!("no line reads {text}"))
         .mark
         .as_ref()
-        .map(|mark| mark.text.clone())
+        .cloned()
+}
+
+fn mark_on(desk: &Desk, text: &str) -> Option<String> {
+    mark_record(desk, text).map(|mark| mark.text)
 }
 
 #[test]
@@ -163,6 +197,7 @@ fn the_same_project_opened_again_by_name_keeps_the_mark_with_its_age() {
     let script = Script::new();
     let desk = with_a_marked_step(&script);
 
+    let standing = mark_record(&desk, "Step: review").unwrap();
     let before = serde_json::to_value(desk.wait_for_view(None)).unwrap();
     let opening = before["body"]["open_serial"]
         .as_u64()
@@ -175,6 +210,10 @@ fn the_same_project_opened_again_by_name_keeps_the_mark_with_its_age() {
     open_by_name(&desk);
     let reopened = serde_json::to_value(desk.wait_for_view(None)).unwrap();
     assert!(reopened["body"]["open_serial"].as_u64().unwrap() > opening);
+    assert_eq!(
+        mark_record(&desk, "Step: review").unwrap().key,
+        standing.key
+    );
 
     assert_eq!(
         mark_on(&desk, "Step: review").as_deref(),
@@ -245,4 +284,202 @@ fn pending_refused_and_superseded_openings_keep_the_published_opening_serial() {
         mark_on(&desk, "Step: review").as_deref(),
         Some("Updated · just now")
     );
+}
+
+fn serial(desk: &Desk) -> u64 {
+    let Body::ProjectView { open_serial, .. } = desk.wait_for_view(None).body else {
+        panic!("expected a project view");
+    };
+    open_serial
+}
+
+fn removal(desk: &Desk) -> Option<Line> {
+    let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+        panic!("expected a project view");
+    };
+    let part = parts
+        .iter()
+        .find(|part| part.key == PartKey::Running)
+        .unwrap();
+    let gone: Vec<_> = part
+        .lines
+        .iter()
+        .filter(|line| line.key.starts_with("changed-gone-"))
+        .collect();
+    assert!(gone.len() <= 1);
+    if let Some(line) = gone.first() {
+        assert_eq!(part.lines.last(), Some(*line));
+    }
+    gone.first().map(|line| (*line).clone())
+}
+
+fn independent_desk(script: &Script, instances: &[&str]) -> Desk {
+    *script.steps.lock().unwrap() = vec!["plan", "review"];
+    *script.stations.lock().unwrap() = vec!["One"];
+    let desk = settled(serving(script), loaded(instances));
+    desk.update(|session| {
+        for listed in session.instances_mut() {
+            listed.found_core = Some(PathBuf::from("/core"));
+        }
+    });
+    desk.follow_once();
+    open_by_name(&desk);
+    desk
+}
+
+fn remove_then_add(desk: &Desk, script: &Script) -> (Line, Mark) {
+    *script.steps.lock().unwrap() = vec!["plan"];
+    script.time_is(100);
+    desk.follow_once();
+    let removed = removal(desk).unwrap();
+    assert_eq!(
+        removed.text,
+        "Something shown here before is no longer given · just now"
+    );
+    *script.stations.lock().unwrap() = vec!["One", "Two"];
+    script.time_is(220);
+    desk.follow_once();
+    let station = mark_record(desk, "Open station: Two").unwrap();
+    assert_eq!(station.text, "New · just now");
+    assert_eq!(removal(desk).unwrap().key, removed.key);
+    assert_eq!(
+        removal(desk).unwrap().text,
+        "Something shown here before is no longer given · 2 min ago"
+    );
+    (removed, station)
+}
+
+fn assert_lifetimes(
+    desk: &Desk,
+    removed: &Line,
+    station: &Mark,
+    gone_age: &str,
+    station_age: &str,
+) {
+    let gone = removal(desk).unwrap();
+    assert_eq!(gone.key, removed.key);
+    assert_eq!(
+        gone.text,
+        format!("Something shown here before is no longer given · {gone_age}")
+    );
+    let standing = mark_record(desk, "Open station: Two").unwrap();
+    assert_eq!(standing.key, station.key);
+    assert_eq!(standing.text, format!("New · {station_age}"));
+    assert_eq!(mark_record(desk, "Open station: One"), None);
+    assert_eq!(mark_record(desk, "Change in flight: first"), None);
+}
+
+#[test]
+fn published_marks_keep_both_lifetimes_across_independent_readings() {
+    let script = Script::new();
+    let desk = independent_desk(&script, &[INSTANCE]);
+    let (removed, station) = remove_then_add(&desk, &script);
+    assert_eq!(mark_on(&desk, "Step: plan"), None);
+    script.step_is("close");
+    script.time_is(400);
+    desk.follow_once();
+    assert_lifetimes(&desk, &removed, &station, "5 min ago", "3 min ago");
+    let step = mark_record(&desk, "Step: close").unwrap();
+    assert_eq!(step.text, "Updated · just now");
+    assert_ne!(step.key, station.key);
+}
+
+#[test]
+fn same_project_reopening_keeps_both_stamps_through_the_journey_only_view() {
+    let script = Script::new();
+    let desk = independent_desk(&script, &[INSTANCE]);
+    let (removed, station) = remove_then_add(&desk, &script);
+    script.step_is("close");
+    script.time_is(280);
+    desk.follow_once();
+    let step = mark_record(&desk, "Step: close").unwrap();
+    let opened = serial(&desk);
+    script.time_is(400);
+    desk.open_project(Path::new(INSTANCE), "tracker18");
+    assert!(serial(&desk) > opened);
+    assert!(removal(&desk).is_none());
+    let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+        panic!("project");
+    };
+    assert!(
+        parts
+            .iter()
+            .find(|part| part.key == PartKey::Running)
+            .unwrap()
+            .lines
+            .iter()
+            .all(|line| line.mark.is_none())
+    );
+    let midway = mark_record(&desk, "Open station: Two").unwrap();
+    assert_eq!(midway.key, station.key);
+    assert_eq!(midway.text, "New · 3 min ago");
+    let successful = serial(&desk);
+    desk.follow_once();
+    assert_eq!(serial(&desk), successful);
+    assert_lifetimes(&desk, &removed, &station, "5 min ago", "3 min ago");
+    let returned = mark_record(&desk, "Step: close").unwrap();
+    assert_eq!(returned.key, step.key);
+    assert_eq!(returned.text, "Updated · 2 min ago");
+}
+
+#[test]
+fn a_newer_running_answer_after_reopening_compares_with_the_last_drawn_answer() {
+    let script = Script::new();
+    let desk = independent_desk(&script, &[INSTANCE]);
+    let (removed, station) = remove_then_add(&desk, &script);
+    script.step_is("review");
+    script.time_is(280);
+    desk.follow_once();
+    let previous = mark_record(&desk, "Step: review").unwrap();
+    script.time_is(340);
+    desk.open_project(Path::new(INSTANCE), "tracker18");
+    assert!(removal(&desk).is_none());
+    script.step_is("close");
+    script.time_is(400);
+    desk.follow_once();
+    let next = mark_record(&desk, "Step: close").unwrap();
+    assert_ne!(next.key, previous.key);
+    assert_eq!(next.text, "Updated · just now");
+    assert_lifetimes(&desk, &removed, &station, "5 min ago", "3 min ago");
+}
+
+fn assert_no_marks(desk: &Desk) {
+    fn unmarked(lines: &[Line]) -> bool {
+        lines.iter().all(|line| {
+            line.mark.is_none() && !line.key.starts_with("changed-gone-") && unmarked(&line.lines)
+        })
+    }
+    let Body::ProjectView {
+        state_mark, parts, ..
+    } = desk.wait_for_view(None).body
+    else {
+        panic!("project");
+    };
+    assert_eq!(state_mark, None);
+    assert!(parts.iter().all(|part| unmarked(&part.lines)));
+}
+
+#[test]
+fn the_same_project_name_on_another_instance_starts_without_marks() {
+    let script = Script::new();
+    script.walking.store(true, Ordering::SeqCst);
+    let desk = independent_desk(&script, &[INSTANCE, "/b"]);
+    remove_then_add(&desk, &script);
+    script.walking.store(false, Ordering::SeqCst);
+    desk.follow_once();
+    let Body::ProjectView { state_mark, .. } = desk.wait_for_view(None).body else {
+        panic!("project");
+    };
+    assert!(
+        state_mark.is_some(),
+        "switch from a genuinely marked header"
+    );
+    desk.open_project(Path::new("/b"), "tracker18");
+    assert_no_marks(&desk);
+    desk.follow_once();
+    assert_no_marks(&desk);
+    desk.open_project(Path::new(INSTANCE), "tracker18");
+    assert_no_marks(&desk);
+    desk.follow_once();
+    assert_no_marks(&desk);
 }
