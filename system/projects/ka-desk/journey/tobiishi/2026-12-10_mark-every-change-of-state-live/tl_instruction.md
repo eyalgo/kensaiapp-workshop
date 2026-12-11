@@ -48,9 +48,12 @@ products/ka-desk/
   web/src/view/change-mark.ts               ← new
   web/src/view/project-view.ts              ← modified
   web/src/view/header.ts                    ← modified
+  web/src/view/list-layer.ts                ← modified
   web/src/style.css                         ← modified
   web/tests/ui/change-marks.test.ts         ← new
   web/tests/ui/project-view.test.ts         ← modified
+  web/tests/ui/list-layer.test.ts           ← modified
+  web/tests/ui/support/fixtures.ts          ← modified
   web/tests/ui/support/screens.ts           ← modified
   web/tests/e2e/project.spec.ts             ← modified
 ```
@@ -73,6 +76,14 @@ Decisions that diverged from `change_design.md` / `change_spec.md` (each with it
 - **Behaviours added:** drawing twice against the returned ledger changes nothing (Task 2; `publish_if_changed` depends on it); "Nothing is running." that appears after a walk ends is marked, which needs the `Running` group to be present with no keys while a walk runs (Tasks 2 and 3); a station inserted before a marked one keeps that mark's key (Task 2); the page does not raise a mark that moved to another line (Task 7); the header's mark stays before "Old" when "Old" was drawn first (Task 8).
 - **Required architecture test:** no task for `ka-desk-core`. The design names it as owed and places it with a later change: NFDR RN-31 gives it to the change that first runs where the card installs `cargo-modules`, and the product's decision file outranks the doctrine default (CP-521). The no-new-cycle rule is held by the import list in Task 2 and Task 3.
 
+- **Amendment cut:** retain Tasks 1–9 and their numbers; append Tasks 10–13 for the revised design's independent-lifetime and successful-opening contracts (`change_design.md` §§ 3–5). The branch has the original implementation, including the opening serial, at `7f8fb5fea6d5f855efed133092eeeb87cdb47ece`; replaying or renumbering its tasks would obscure which additional work the revised design requires. The current tasks' paths are the amended design's § 2 files table.
+- **Already-green subjects:** the ledger clones the same project's memory, updates only the answered `(part, source)` group and replaces a removal stamp only on another removal (`crates/ka-desk-core/src/domain/change_marks.rs:175-238`). Nested removals propagate through comparison (`crates/ka-desk-core/src/domain/change_marks/compare.rs:38-62`). Publication stores the returned ledger with the view (`crates/ka-desk-core/src/domain/desk.rs:125-143`); successful opening constructs a new project without replacing the session's ledger (`crates/ka-desk-core/src/domain/desk/opening.rs:213-230`). Tasks 10 and 11 therefore use `Tests cannot go red.` and add the cross-reading evidence design § 5 asks for. These tests assert complete key and age lifetimes, rather than only checking that some mark is present.
+- **Atomic edge already supplied:** the core projects its required numeric `open_serial` (`crates/ka-desk-core/src/domain/view.rs:143-147`; `crates/ka-desk-core/src/domain/screen/project.rs:25-39`); the bridge mirrors it and the shared fixture supplies it (`web/src/bridge/port.ts:165-170`; `web/tests/ui/support/fixtures.ts:154-168`). The list layer dismisses on the successful serial, independently of project identity (`web/src/view/list-layer.ts:90-103`). Design § 3's B + C atomic-landing edge is preserved: there is no separate task introducing a required property without its callers. Tasks 12 and 13 add evidence to the already supplied contract, using the already-green lane.
+- **Standing-key rise is already supplied:** the renderer checks supplied mark keys across the previous project view (`web/src/view/project-view.ts:178-203`), with an existing positional-move test (`web/tests/ui/change-marks.test.ts:256-272`). Task 13 extends that coverage across successful same-project reopening while keeping both stamp keys. It requires no view-side comparison of journey words or ages (CP-516).
+- **Task independence:** Tasks 10–13 consume existing interfaces, not an output another appended task creates, so each says `Dependencies: None`. Their order follows value memory, published memory, wire shape and DOM lifetime. Every appended target is named by design § 2; no split is needed before these additions: `wc -l` reported 247 and 239 for the ledger support/lifetime test files, 261 and 248 for desk support/mark tests, 510 for view tests, 254 for list-layer tests, 426 for UI mark tests and 180 for the shared fixture. Keep each within its packet's 800-line test budget.
+- **Focused gate checked:** `cargo test --locked --manifest-path products/ka-desk/Cargo.toml -p ka-desk-core --lib domain::change_marks` returned `36 passed; 0 failed; 0 ignored; 0 measured; 321 filtered out`. The gate tool's `unit-tier` call exited 1 with `gate_suite: project ka-desk names no unit-tier command on its card.` Each appended gate therefore names its own narrowed test run; no whole-suite command is included.
+- **Environment evidence refreshed:** the tracked CI inventory under the product names `.github/workflows/code-quality.yml`; its runner is `ubuntu-24.04` and its Node download names `v26.10.0` (`products/ka-desk/.github/workflows/code-quality.yml:1-24`, instance-relative). The TypeScript candidate below quotes that CI version rather than `web/package.json`'s engine. `rust-toolchain.toml:1-3` names `stable`, with no numeric version to quote as a container tag, so the Rust candidate supplies no tag. This section records evidence and chooses no environment.
+
 ## Gate environment inputs
 
 ```json
@@ -84,12 +95,12 @@ Decisions that diverged from `change_design.md` / `change_spec.md` (each with it
                                  "anchor": "runs-on: ubuntu-24.04"}}]},
   "decisions": {"override": null, "amd64": null},
   "candidates": [
-    {"language": "typescript", "image": "docker.io/library/node", "tag": "24",
+    {"language": "typescript", "image": "docker.io/library/node", "tag": "26.10.0",
      "image_source": {"root": "core",
                       "file": "doctrine/engineering/languages/typescript/environment.md",
                       "anchor": "`docker.io/library/node`"},
-     "tag_source": {"file": "products/ka-desk/web/package.json",
-                    "anchor": "\"node\": \"24\""}},
+     "tag_source": {"file": "products/ka-desk/.github/workflows/code-quality.yml",
+                    "anchor": "https://nodejs.org/dist/v26.10.0/node-v26.10.0-linux-x64.tar.xz"}},
     {"language": "rust", "image": "docker.io/library/rust",
      "image_source": {"root": "core",
                       "file": "doctrine/engineering/languages/rust/environment.md",
@@ -431,3 +442,126 @@ Reason: Task 4 publishes the mark and Task 7 draws it, so the added requirement 
 Run `pnpm --dir products/ka-desk/web exec playwright test tests/e2e/project.spec.ts -g two_seconds`, then `pnpm --dir products/ka-desk/web exec tsc --noEmit` and `pnpm --dir products/ka-desk/web exec oxfmt --check`.
 
 Pass criteria: both timing tests pass and both checks are clean.
+
+
+---
+
+### Task 10: Independent ledger lifetimes (`crates/ka-desk-core/src/domain/change_marks/tests.rs`, `crates/ka-desk-core/src/domain/change_marks/tests/header_and_ends.rs`)
+
+**Dependencies:** None
+
+**What to build:** unit evidence that an unrelated reading never replaces another reading's standing mark or removal stamp (CP-504, CP-506–CP-509; design § 5's independent-lifetime row). Extend the existing in-memory `Shot` drawings to include several sources in the same view. Keep the tests with the `project-view` part's ledger; assert through `ChangeMarks::mark` and its returned drawing.
+
+#### Behaviours to verify
+
+Every case is layer 1 Unit; fakes: none — hand-built parts and answers, with explicit `Moment` values handed through `Drawing.now`. No real clock, process, file or server is involved.
+
+- `a_journey_update_keeps_the_running_removal_stamp_with_its_original_age` — layer 1 Unit — fakes: none; in-memory drawings with supplied Moments — draw a change with two nested steps and a running walk; remove one step at time A; add a journey station at later time B. The running removal line keeps its key and its age from A, remains the last line of *Running now*, and names no removed item. The station receives its own mark at B. The unchanged surviving step, change and walk receive no mark.
+- `a_running_update_keeps_the_stations_standing_stamp_with_its_original_age` — layer 1 Unit — fakes: none; in-memory drawings with supplied Moments — continue that drawing with a change to the surviving step at time C. The station retains its key and age from B; the running removal retains its key and age from A; only the changed step gets a fresh key at C. Check the distinct ages at completed-minute boundaries, not only `just now`.
+- `only_another_removal_in_the_same_part_replaces_that_parts_removal_stamp` — layer 1 Unit — fakes: none; in-memory drawings with supplied Moments — remove another nested running step after an unrelated journey update; exactly one running removal line remains, with a different key and age from the second removal. A removal in the journey part leaves the running stamp unchanged, and the journey stamp sits before the finish line and the CP-439 line.
+- `empty_absent_and_unchanged_returning_groups_keep_independent_stamp_lifetimes` — layer 1 Unit — fakes: none; in-memory drawings with supplied Moments — after creating both stamps, compare an answered empty group with the same empty answer, omit a different group, redraw only ages, then return the omitted answer unchanged. A comparison without a removal never clears or renews a stamp. An absent source draws neither its own marks nor its removal line, retains its memory, and draws both again with their original keys and moments on return. An answered empty group remains a comparison input; it is not absence.
+- `drawing_the_merged_memory_again_is_idempotent` — layer 1 Unit — fakes: none; in-memory drawings with supplied Moments — repeat the final unchanged drawing against its returned ledger: marked parts, header mark and ledger compare equal. This includes the removal line and both independent first-shown moments.
+
+#### Implement
+
+Tests cannot go red.
+
+Reason: `ChangeMarks::record` updates the matching group in a clone of the same project's ledger, and its `gone` collection is changed only when comparison reports a removal (`crates/ka-desk-core/src/domain/change_marks.rs:175-238`); `compare` propagates nested removals (`crates/ka-desk-core/src/domain/change_marks/compare.rs:38-62`). The behaviours above extend the existing lifetime evidence across independent sources; they do not prescribe a production rewrite.
+
+#### Verification gate
+
+From the change worktree root run `cargo test --locked --manifest-path products/ka-desk/Cargo.toml -p ka-desk-core --lib domain::change_marks`, then `cargo fmt --manifest-path products/ka-desk/Cargo.toml --all --check`.
+
+Pass criteria: every new lifetime case is collected and passes, the existing ledger cases pass unchanged, and formatting is clean. The new tests and support file each remain at or below 800 counted lines.
+
+---
+
+### Task 11: Independent lifetimes through real desk publication (`crates/ka-desk-core/src/domain/desk/tests.rs`, `crates/ka-desk-core/src/domain/desk/tests/change_marks.rs`)
+
+**Dependencies:** None
+
+**What to build:** desk-level evidence for the same independent lifetimes through opening and publication (CP-502, CP-504, CP-508; design A3 and § 5). Extend the existing scripted answer support in these files to vary journey stations and nested running steps independently. The subject is the real `Desk`; its ports receive checked mocks, as the existing `Mocks::ports` seam does. A ledger-only test is not a substitute for this task.
+
+#### Behaviours to verify
+
+Every case is layer 1 Unit; fakes: the existing `mockall` port mocks through `DeskPorts`, including independently scripted `JourneyServer` replies and the stepped `Clock`. Settings, native services, discovery and logging stay behind their existing mocked ports. No test starts a process, reads a real instance or waits on time.
+
+- `published_marks_keep_both_lifetimes_across_independent_readings` — layer 1 Unit — fakes: checked port mocks through DeskPorts with scripted answers and clock — open with two running steps; remove one at A; add a journey station at B; change the remaining step at C. Observe each published `View`, retaining the removal line's identity and A-based age, and the station's identity and B-based age. Exactly one running removal line is present and surviving unchanged lines stay unmarked.
+- `same_project_reopening_keeps_both_stamps_through_the_journey_only_view` — layer 1 Unit — fakes: checked port mocks through DeskPorts with scripted answers and clock — reopen that same instance/project by name. Inspect the successful opening's publication before `follow_once` supplies the remaining answers: the journey station keeps its key and original age; the unavailable running group draws no mark or removal line. After unchanged remaining answers land, the original running removal line and mark identities return with their original ages. The successful serial changes without resetting any stamp.
+- `a_newer_running_answer_after_reopening_compares_with_the_last_drawn_answer` — layer 1 Unit — fakes: checked port mocks through DeskPorts with scripted answers and clock — after the journey-only opening, supply a changed surviving step. Its mark gets a fresh key at the first view that shows it; the earlier removal and unrelated station keep their original first-shown moments.
+- `the_same_project_name_on_another_instance_starts_without_marks` — layer 1 Unit — fakes: checked port mocks through DeskPorts with scripted answers and clock — open the same name on a second listed instance through the desk's normal opening door; no old line mark, removal line or header mark crosses the instance boundary. Switch back and assert a fresh baseline there too.
+
+Keep the existing successful-opening tests in this file: refresh keeps the serial, successful same-project opening changes it, pending/refused/superseded requests keep it, and a new desk starts without marks. Add assertions of mark keys where the current test checks only mark text; preserve its other assertions.
+
+#### Implement
+
+Tests cannot go red.
+
+Reason: `Desk::update` stores the returned ledger together with the view (`crates/ka-desk-core/src/domain/desk.rs:125-143`), `screen_and_marks` keeps it for a non-project body (`crates/ka-desk-core/src/domain/screen.rs:23-46`), and successful opening replaces `OpenProject` without clearing `Session.marks` (`crates/ka-desk-core/src/domain/desk/opening.rs:213-230`). The existing same-project and serial tests already reach this wiring (`crates/ka-desk-core/src/domain/desk/tests/change_marks.rs:162-190,217-248`); this task adds the design's two-stamp interleaving evidence.
+
+#### Verification gate
+
+From the change worktree root run `cargo test --locked --manifest-path products/ka-desk/Cargo.toml -p ka-desk-core --lib domain::desk::tests::change_marks`, then `cargo clippy --locked --manifest-path products/ka-desk/Cargo.toml -p ka-desk-core --all-targets -- -D warnings` and `cargo fmt --manifest-path products/ka-desk/Cargo.toml --all --check`.
+
+Pass criteria: the new desk cases are collected and pass, existing desk mark and successful-opening cases still pass, both checks are clean, and each modified test file stays at or below 800 counted lines.
+
+---
+
+### Task 12: The successful opening's wire contract (`crates/ka-desk-core/src/domain/view/tests.rs`)
+
+**Dependencies:** None
+
+**What to build:** explicit serialization coverage of the required opening serial alongside optional marks (design A1, B and § 5). Keep the view projection in `project-view`; this task adds no request counter or persisted field.
+
+#### Behaviours to verify
+
+- `a_project_view_always_serializes_its_successful_opening_as_a_number` — layer 1 Unit — fakes: none — a project body serializes `open_serial` as the supplied numeric value, including zero, with that exact field name; it is not omitted, null or a string. Other screen variants gain no project-opening field.
+- `successful_opening_and_optional_marks_round_trip_independently` — layer 1 Unit — fakes: none — marked and unmarked project bodies preserve a non-default serial through JSON round trip; absent `mark` and `state_mark` remain absent, and present marks retain only their existing key/text shape. Preserve all existing wire-name assertions.
+
+#### Implement
+
+Tests cannot go red.
+
+Reason: the project body declares the required `u64` without an omission default (`crates/ka-desk-core/src/domain/view.rs:143-147`), and `screen::project_view` supplies the successful project's serial (`crates/ka-desk-core/src/domain/screen/project.rs:25-39`). Existing view fixtures supply `open_serial: 1` (`crates/ka-desk-core/src/domain/view/tests.rs:156-173`); the added assertions make the amended required-field contract explicit.
+
+#### Verification gate
+
+From the change worktree root run `cargo test --locked --manifest-path products/ka-desk/Cargo.toml -p ka-desk-core --lib domain::view::tests`, then `cargo fmt --manifest-path products/ka-desk/Cargo.toml --all --check`.
+
+Pass criteria: both new wire-contract cases and every existing view test pass, formatting is clean, and the test file stays at or below 800 counted lines.
+
+---
+
+### Task 13: Reopening preserves supplied marks while dismissing the list (`web/tests/ui/list-layer.test.ts`, `web/tests/ui/change-marks.test.ts`, `web/tests/ui/support/fixtures.ts`)
+
+**Dependencies:** None
+
+**What to build:** UI evidence joining successful navigation with retained DOM mark identities (design B + C and § 5). Keep the bridge's required readonly `open_serial` and its fixture together; fixture revisions alone never invent an opening. Draw only the supplied mark keys and words. Reuse the real renderer and motion controller; the application behind the bridge remains the typed checked mock handed through the existing renderer mount.
+
+#### Behaviours to verify
+
+Every case is layer 4 UI in Vitest Browser Mode; fakes: typed `vi.fn` bridge members checked against `DeskBridge`, handed through `createRenderer` by `mountRenderer`; fixture views supply marks and reduced-motion state. No module replacement or patched renderer subject.
+
+- `same_project_success_closes_the_layer_without_replacing_standing_marks` — layer 4 UI — fakes: checked DeskBridge mock through mountRenderer; supplied fixture views — in `list-layer.test.ts`, begin with a marked station and a running removal line; open the list, type the same project and return a view with the new successful serial. The layer dismisses and deliberate navigation focus enters the project view. Both supplied stamp keys and their original-age text remain; a mark does not acquire a new key just because navigation succeeded. Retain the existing same-project and other-project opening cases.
+- `refresh_pending_and_refusal_keep_the_layer_field_and_stamps` — layer 4 UI — fakes: checked DeskBridge mock through mountRenderer; supplied fixture views — in `list-layer.test.ts`, give newer revisions with the same serial while refreshes and pending/refused openings are shown. Keep the same input node, typed value, focus and scroll position; update supplied age text without renewing either key. A `done` reply that accompanies a refusal still leaves the layer open. Keep the existing refused-reply coverage for both `done` and `refused`.
+- `a_same_project_success_and_age_only_view_start_no_new_rise_for_a_standing_mark` — layer 4 UI — fakes: checked DeskBridge mock through mountRenderer; supplied fixture views — in `change-marks.test.ts`, settle the initial mark's rise with motion enabled, then supply a successful same-project reopening and later age-only views with the same keys. The mark node is retained where its line key stays, no additional rise starts, and the line words remain still. The opening serial controls the list, never mark lifetime.
+- `moving_a_standing_stamp_between_positional_lines_keeps_it_still_after_reopening` — layer 4 UI — fakes: checked DeskBridge mock through mountRenderer; supplied fixture views — retain the existing positional-move case; extend it across the successful reopening with the same stamp key. A genuinely new mark alone rises; the retained stamp stays still even when it occupies a different line element. Preserve the existing first-draw, pause, reduced-motion and header cases.
+
+The shared fixture's default serial stays stable across revision-only updates and accepts an explicit serial override. Keep all mark words verbatim from the supplied view; this task authors no published text.
+
+#### Held by review
+
+- CP-516 and design C — only core-issued mark identities and opening identity control DOM lifetime. No comparison of reading words, state words or age text infers a journey change. The tests observe retained keys and motion; reading the production diff holds the semantic boundary.
+- CP-520 — `web/src/logger.ts` holds no import of the product. Read its import statements on the finished diff; the architecture suite's result does not stand in for QC-48 (NFDR RN-33).
+
+#### Implement
+
+Tests cannot go red.
+
+Reason: `list-layer.ts` already records and compares the successful serial independently of project identity (`web/src/view/list-layer.ts:73-103`); `project-view.ts` suppresses a rise for a supplied key present anywhere in the previous view (`web/src/view/project-view.ts:178-203`). The shared fixture supplies a stable serial with explicit overrides (`web/tests/ui/support/fixtures.ts:154-168`). The new cases assert these existing behaviours together across reopening; they do not require a separate bridge schema landing.
+
+#### Verification gate
+
+From the change worktree root run `pnpm --dir products/ka-desk/web exec vitest run tests/ui/list-layer.test.ts tests/ui/change-marks.test.ts tests/architecture`, then `pnpm --dir products/ka-desk/web exec tsc --noEmit`, `pnpm --dir products/ka-desk/web exec oxlint --type-aware --deny-warnings` and `pnpm --dir products/ka-desk/web exec oxfmt --check`.
+
+Pass criteria: the new UI cases are collected and pass, existing tests in the named files and architecture checks stay green, all three static checks are clean, and each modified test/support file stays at or below 800 counted lines. Read the held-by-review lines against the diff. The two existing timing tests and QA's committed scenarios retain every assertion; they are not edited by this task.
