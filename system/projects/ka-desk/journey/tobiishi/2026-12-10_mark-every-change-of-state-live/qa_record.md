@@ -92,3 +92,44 @@ The verdict accepts this QA red; it is not the final-code close and does not dec
 ## Mark lifetime validation
 
 One approved invocation of `<CORE>/tools/locked_python.sh <CORE>/tools/chain_development.py --check-qa-red 2026-12-10_mark-every-change-of-state-live --draft --instance-root <the instance> --project ka-desk` exited 0 with `qa red: accepted` and `Base commit: 48b125042e4d48a5b5d21e6437067a3a486a0419`. The base report held 130 passed scenarios. The candidate report held 153 scenarios: 132 passed and 21 failed. All 21 declared new or changed scenarios failed, including `features/ka_desk_keeps_marks_when_another_reading_changes.feature:12`; all 10 declared kept scenarios passed. The earlier sandboxed branch command failed before opening the app and was not retried. This verdict checks the scenarios against pre-change code; it does not establish that the added scenario passes on the finished change. The red commit adds one feature file and changes no committed step definition.
+
+
+## Target measurement repair — owner-authorized QA follow-up
+
+The owner approved a 0.001 CSS pixel tolerance for the rendered target assertion. Commit
+`80070d6d` keeps the 44px requirement and visibility checks, and changes no product code or feature
+wording. Review notes: the assertion moves into
+`products/ka-desk/.behave/features/steps/ka_desk_steps_targets.py`, still imported under its old name,
+because `developer_standards.md` § One job, within a budget requires moving a piece out when an
+oversized module is touched. The helper stays beside its source module per the Python layout packet.
+Rust and TypeScript resolve from the project card (step 1); Python resolves from the edited Behave
+support's extension (step 3). Their packet routers were read.
+
+Validation ran on the host in headless Chromium, from `products/ka-desk/.behave/`, except the static
+checks. It is targeted QA evidence, not the formal complete-suite gate.
+
+1. A temporary `uv run --locked python -u -` probe called the repaired assertion against real
+   rendered buttons and links. Its section had `top:243.1875px; translate:0 0.724074px`; controls had
+   `width:44px; height:44px; padding:0; border:0; box-sizing:border-box`. Output:
+   `44px translated controls accepted`, with measured height `43.99998474121094`. Setting each
+   control's width and height independently to `43.99px` and `43px` produced eight expected
+   assertion failures. Output ended `All eight undersized controls rejected; restored 44px controls
+   accepted.` Exit 0. This probe and the repeated scenarios below preceded extracting the identical
+   assertion body into its own helper.
+2. Ten independent invocations of
+   `uv run --locked behave features/ka_desk_screens_work_for_every_owner.feature:37 --no-skipped --format plain`
+   each exited 0: `1 scenario passed, 0 failed, 4 skipped` and
+   `17 steps passed, 0 failed, 81 skipped`. The driver stopped on any failure and ended
+   `All 10 independent runs passed; no failure was retried.`
+3. After extraction, the complete feature command
+   `uv run --locked behave features/ka_desk_screens_work_for_every_owner.feature --no-skipped --format plain`
+   exited 0: `1 feature passed`, `5 scenarios passed, 0 failed, 0 skipped`, and
+   `98 steps passed, 0 failed, 0 skipped`.
+4. From the worktree root,
+   `python3 -m compileall -q products/ka-desk/.behave/features/steps/ka_desk_steps.py products/ka-desk/.behave/features/steps/ka_desk_steps_targets.py`
+   and `git diff --check` exited 0 with no output.
+
+The formal gate was not run by this repair. The complete Rust and TypeScript suite remains governed
+by `products/ka-desk/docs/nfdr.md` QC-49 on main, which selects the macOS guest. Neither the host
+browser results above nor this record establish guest readiness, full-suite success or a successful
+close. This QA run did not restart the walk or merge the branch.
