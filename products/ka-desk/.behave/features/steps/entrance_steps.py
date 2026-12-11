@@ -68,6 +68,14 @@ def tab_during_entrance(context: Context) -> None:
     expect(on.get_by_role("heading", name=PART_HEADINGS[0], exact=True).first).to_be_visible(
         timeout=SCREEN_TIMEOUT_MS
     )
+    on.wait_for_function(
+        """headings => (window.__kaDeskFrames || []).some(
+            frame => headings.every(name => name in frame.parts)
+        )""",
+        arg=list(PART_HEADINGS),
+        polling="raf",
+        timeout=SCREEN_TIMEOUT_MS,
+    )
     # What Tab does with motion stopped: focus moves from the focused control to the next control
     # in document order that Tab can reach. Both are noted at the press, so the step after it can
     # tell where Tab sends focus without leaning on how ka-desk is built.
@@ -194,7 +202,11 @@ def entering_at_tab(context: Context) -> None:
     assert keys, "No key press was seen."
     pressed = keys[-1]
     before = [frame for frame in found["frames"] if frame["t"] <= pressed]
-    assert before and not_at_rest(before[-1], found["rest"]), (
+    assert before, (
+        "No complete project frame was recorded before Tab was pressed: "
+        "entrance motion cannot be judged."
+    )
+    assert not_at_rest(before[-1], found["rest"]), (
         "Every part stood at rest, fully opaque, when Tab was pressed: no entrance was under way."
     )
 
