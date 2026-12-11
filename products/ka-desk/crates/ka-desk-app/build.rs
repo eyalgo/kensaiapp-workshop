@@ -24,8 +24,8 @@ fn web_folder() -> PathBuf {
 /// Runs one `pnpm` command in the web package and stops the build with pnpm's own words.
 fn pnpm(web: &std::path::Path, arguments: &[&str]) {
     let status = Command::new("pnpm")
-        .arg("--dir")
-        .arg(web)
+        // Corepack selects the pinned pnpm from the process's working directory.
+        .current_dir(web)
         .args(arguments)
         .status()
         .unwrap_or_else(|error| panic!("could not start pnpm: {error}"));
