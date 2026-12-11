@@ -508,3 +508,71 @@ fn a_project_view_with_a_state_mark_serializes_it() {
         json!({"key": "mark-2", "text": "Updated · just now"})
     );
 }
+
+#[test]
+fn a_project_view_always_serializes_its_successful_opening_as_a_number() {
+    for serial in [0, 42, u64::MAX] {
+        let mut body = project_view();
+        if let Body::ProjectView { open_serial, .. } = &mut body {
+            *open_serial = serial;
+        }
+        let mut value = serde_json::to_value(body).unwrap();
+        assert_eq!(value["open_serial"].as_u64(), Some(serial));
+        value.as_object_mut().unwrap().remove("open_serial");
+        assert!(
+            serde_json::from_value::<Body>(value).is_err(),
+            "the opening serial is required"
+        );
+    }
+    for (body, name) in every_body() {
+        if name != "project_view" {
+            assert!(
+                serde_json::to_value(body)
+                    .unwrap()
+                    .get("open_serial")
+                    .is_none()
+            );
+        }
+    }
+}
+
+#[test]
+fn successful_opening_and_optional_marks_round_trip_independently() {
+    for line_mark in [false, true] {
+        for header_mark in [false, true] {
+            let mut body = project_view();
+            if let Body::ProjectView {
+                open_serial,
+                parts,
+                state_mark,
+                ..
+            } = &mut body
+            {
+                *open_serial = 73;
+                parts[0].lines[0].mark = line_mark.then(|| Mark {
+                    key: "mark-1".into(),
+                    text: "New · 2 min ago".into(),
+                });
+                *state_mark = header_mark.then(|| Mark {
+                    key: "mark-2".into(),
+                    text: "Updated · 5 min ago".into(),
+                });
+            }
+            let value = serde_json::to_value(&body).unwrap();
+            let back: Body = serde_json::from_value(value.clone()).unwrap();
+            assert_eq!(back, body);
+            let round_trip = serde_json::to_value(back).unwrap();
+            assert_eq!(round_trip, value);
+            assert_eq!(round_trip["open_serial"], 73);
+            let line = &round_trip["parts"][0]["lines"][0];
+            assert_eq!(
+                line.get("mark").cloned(),
+                line_mark.then(|| json!({"key": "mark-1", "text": "New · 2 min ago"}))
+            );
+            assert_eq!(
+                round_trip.get("state_mark").cloned(),
+                header_mark.then(|| json!({"key": "mark-2", "text": "Updated · 5 min ago"}))
+            );
+        }
+    }
+}
