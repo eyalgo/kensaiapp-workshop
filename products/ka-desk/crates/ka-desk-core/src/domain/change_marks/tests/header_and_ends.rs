@@ -375,3 +375,29 @@ fn drawing_the_merged_memory_again_is_idempotent() {
     );
     assert_eq!(says(&again, "Open station: Two"), Some("New · 3 min ago"));
 }
+
+#[test]
+fn recovery_keeps_the_removal_and_station_marks_at_their_independent_ages() {
+    let (removed, station) = two_stamps();
+    let lost = independent(&["plan"], &["One", "Two"], 400)
+        .lost()
+        .draw(&station.after);
+    assert_nothing_marked(&lost);
+    assert_eq!(lost.after, station.after);
+
+    let recovered = independent(&["plan"], &["One", "Two"], 460).draw(&lost.after);
+    let gone = gone_in(&recovered, PartKey::Running);
+    assert_eq!(gone.key, gone_in(&removed, PartKey::Running).key);
+    assert_eq!(
+        gone.text,
+        "Something shown here before is no longer given · 5 min ago"
+    );
+    let standing = mark_of(&recovered, "Open station: Two").unwrap();
+    assert_eq!(
+        standing.key,
+        mark_of(&station, "Open station: Two").unwrap().key
+    );
+    assert_eq!(standing.text, "New · 3 min ago");
+    assert_eq!(mark_texts(&recovered), vec!["New · 3 min ago"]);
+    assert_eq!(says(&recovered, "Step: plan"), None);
+}

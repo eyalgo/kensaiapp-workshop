@@ -179,3 +179,19 @@ fn a_line_that_left_and_comes_back_is_marked_new() {
 
     assert_eq!(says(&marked, "Step: review"), Some(NEW_NOW));
 }
+
+#[test]
+fn a_changed_parent_and_its_changed_child_each_carry_their_own_mark() {
+    let marked = draw_all(&[
+        &running_change("first", &["plan"]),
+        &running_change("second", &["review"]),
+    ]);
+
+    let parent = mark_of(&marked, "Change in flight: second").unwrap();
+    let child = mark_of(&marked, "Step: review").unwrap();
+    assert_eq!(parent.text, UPDATED_NOW);
+    assert_eq!(child.text, UPDATED_NOW);
+    assert_ne!(parent.key, child.key);
+    assert_eq!(mark_texts(&marked), vec![UPDATED_NOW, UPDATED_NOW]);
+    assert!(gone_lines(&marked).is_empty());
+}

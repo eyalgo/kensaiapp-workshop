@@ -423,6 +423,36 @@ describe("when the header's mark moves", () => {
     expect(headerMark(root).textContent).toBe("Updated · just now");
     expect(running()).toEqual([]);
   });
+
+  it("with_reduced_motion_a_new_header_mark_shows_its_words_without_animation", () => {
+    const { root, draw } = openedWith(RUNNING, { reduced_motion: true });
+
+    draw(CHANGED);
+
+    expect(headerMark(root).textContent).toBe("Updated · just now");
+    expect(running()).toEqual([]);
+  });
+
+  it("an_age_update_during_the_header_rise_keeps_its_original_animation", () => {
+    const { root, draw } = openedWith(RUNNING);
+    draw(CHANGED);
+    const drawn = headerMark(root);
+    const [rise] = drawn.getAnimations();
+    expect(rise).toBeDefined();
+    if (rise === undefined) throw new Error("the header mark did not rise");
+    rise.pause();
+    rise.currentTime = 120;
+
+    draw({ ...CHANGED, state_mark: mark("mark-1", "Updated · 1 min ago") });
+
+    expect(headerMark(root)).toBe(drawn);
+    expect(drawn.textContent).toBe("Updated · 1 min ago");
+    expect(drawn.getAnimations()).toEqual([rise]);
+    expect(rise.currentTime).toBe(120);
+    expect((rise.effect as KeyframeEffect).getTiming().duration).toBe(240);
+    rise.finish();
+    expect(drawn.getAnimations()).toEqual([]);
+  });
 });
 
 it("a_same_project_success_and_age_only_view_start_no_new_rise_for_a_standing_mark", () => {
