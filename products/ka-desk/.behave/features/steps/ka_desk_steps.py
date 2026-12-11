@@ -29,6 +29,7 @@ from ka_desk import (
     snapshot,
 )
 from playwright.sync_api import Locator, Page, expect
+from ka_desk_steps_targets import targets_at_least_44
 
 CHOOSE_INSTANCE = "Choose an instance folder…"
 CHOOSE_CORE = "Choose KensaiApp's folder…"
@@ -142,19 +143,6 @@ def no_waiting_colour(on: Page) -> None:
         list(WAITING_COLOURS),
     )
     assert not found, f"A waiting colour is used: {found[:10]}"
-
-
-def targets_at_least_44(on: Page) -> None:
-    small = []
-    for locator in (on.get_by_role("button"), on.get_by_role("link")):
-        for index in range(locator.count()):
-            control = locator.nth(index)
-            if not control.is_visible():
-                continue
-            box = control.bounding_box()
-            if box is None or box["width"] < 44 or box["height"] < 44:
-                small.append((control.inner_text(), box))
-    assert not small, f"These targets are smaller than 44 by 44 CSS pixels: {small}"
 
 
 def no_horizontal_scroll(on: Page) -> None:
