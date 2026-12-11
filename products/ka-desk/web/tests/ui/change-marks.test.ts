@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import "../../src/style.css";
 import type { Line, Mark, Part, View } from "../../src/bridge";
 import { buttonLabelled, press } from "./support/dom";
-import { PARTS, projectViewOf } from "./support/fixtures";
+import { PARTS, partsWithStandingMarks, projectViewOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 
 afterEach(() => document.body.replaceChildren());
@@ -423,4 +423,65 @@ describe("when the header's mark moves", () => {
     expect(headerMark(root).textContent).toBe("Updated · just now");
     expect(running()).toEqual([]);
   });
+});
+
+it("a_same_project_success_and_age_only_view_start_no_new_rise_for_a_standing_mark", () => {
+  const { root, draw } = openedWith({ parts: partsWithStandingMarks() });
+  const first = partsWithStandingMarks();
+  const marked = first.map((part) =>
+    part.key === "stands"
+      ? { ...part, lines: part.lines.map((each) => ({ ...each, mark: mark("mark-13") })) }
+      : part,
+  );
+  draw({ parts: marked });
+  const station = markOn(root, "Open station: Two");
+  expect(station.getAnimations()).toHaveLength(1);
+  finishAll(station);
+  const removal = itemReading(root, "Something shown here before is no longer given · 4 min ago");
+  const words = itemReading(root, "Open station: Two").querySelector(".line-text") as HTMLElement;
+  const before = words.getBoundingClientRect().toJSON() as unknown;
+  draw({ parts: marked, open_serial: 2 });
+  expect(markOn(root, "Open station: Two")).toBe(station);
+  expect(station.getAnimations()).toEqual([]);
+  expect(removal.getAnimations()).toEqual([]);
+  const aged = partsWithStandingMarks("3 min ago", "5 min ago").map((part) =>
+    part.key === "stands"
+      ? {
+          ...part,
+          lines: part.lines.map((each) => ({ ...each, mark: mark("mark-13", "New · 3 min ago") })),
+        }
+      : part,
+  );
+  draw({ parts: aged, open_serial: 2 });
+  expect(markOn(root, "Open station: Two")).toBe(station);
+  expect(station.textContent).toBe("New · 3 min ago");
+  expect(itemReading(root, "Something shown here before is no longer given · 5 min ago")).toBe(
+    removal,
+  );
+  expect(station.getAnimations()).toEqual([]);
+  expect(removal.getAnimations()).toEqual([]);
+  expect(words.getAnimations()).toEqual([]);
+  expect(words.getBoundingClientRect().toJSON()).toEqual(before);
+});
+
+it("moving_a_standing_stamp_between_positional_lines_keeps_it_still_after_reopening", () => {
+  const { root, draw } = openedWith({ parts: stands([line("open-0", "First station")]) });
+  const standing = stands([line("open-0", "First station", { mark: mark("mark-1") })]);
+  draw({ parts: standing });
+  finishAll(markOn(root, "First station"));
+  draw({ parts: standing, open_serial: 2 });
+  expect(markOn(root, "First station").getAnimations()).toEqual([]);
+  draw({
+    parts: stands([
+      line("open-0", "Inserted station", { mark: mark("mark-2") }),
+      line("open-1", "First station", { mark: mark("mark-1", "New · 2 min ago") }),
+    ]),
+    open_serial: 2,
+  });
+  expect(markOn(root, "Inserted station").getAnimations()).toHaveLength(1);
+  expect(markOn(root, "First station").getAnimations()).toEqual([]);
+  expect(markOn(root, "First station").textContent).toBe("New · 2 min ago");
+  expect(itemReading(root, "First station").querySelector(".line-text")?.getAnimations()).toEqual(
+    [],
+  );
 });

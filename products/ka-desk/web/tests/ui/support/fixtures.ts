@@ -178,3 +178,32 @@ export function projectViewOf(
 export function fieldOf(extra: Partial<ProjectField> = {}): ProjectField {
   return { label: "Project name", open: "Open the project", offered: true, ...extra };
 }
+
+/** Independent core-supplied stamps, with ages that can advance without renewing their keys. */
+export function partsWithStandingMarks(stationAge = "2 min ago", removalAge = "4 min ago"): Part[] {
+  return [
+    {
+      key: "running",
+      heading: "Running now",
+      lines: [
+        { key: "change", text: "Change in flight: first" },
+        {
+          key: "changed-gone-11",
+          text: `Something shown here before is no longer given · ${removalAge}`,
+          marks_change: true,
+        },
+      ],
+    },
+    {
+      key: "stands",
+      heading: "Where the project stands",
+      lines: [
+        {
+          key: "open-0",
+          text: "Open station: Two",
+          mark: { key: "mark-12", text: `New · ${stationAge}` },
+        },
+      ],
+    },
+  ];
+}
