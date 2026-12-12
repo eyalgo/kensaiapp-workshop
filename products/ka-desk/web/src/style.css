@@ -39,14 +39,14 @@
 
 html {
   background: var(--sky);
-  /* The same room on both sides, so the window's centre is the page's with or without a scrollbar. */
-  scrollbar-gutter: stable both-edges;
   /* A control scrolled to for focus keeps its ring inside the window. */
   scroll-padding-block: 12px;
 }
 
 body {
   margin: 0;
+  /* Match the space taken by a native scrollbar on the other side, only when it takes space. */
+  padding-inline-start: max(0px, calc(100vw - 100%));
   min-height: 100vh;
   background: var(--sky);
   color: var(--ink);
@@ -411,7 +411,8 @@ a[href]:active {
    edge, chosen by its kind and never by a state. */
 .scene {
   position: fixed;
-  inset: 0;
+  inset: 0 auto 0 0;
+  width: 100vw;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
@@ -623,9 +624,9 @@ a[href]:active {
   display: none;
 }
 
-/* The section and this grid span the whole window, the grid's outer tracks being the window's
-   margins, so that the grid's width is the window's and the container query below can read it. The query is in rem, so enlarged text
-   flattens the columns as a narrow window does: 60rem is 960 pixels at the default size. */
+/* The grid fills the reading area. Its outer tracks are the window margins. The container query
+   uses the available width in rem, so enlarged text flattens the columns as a narrow window does:
+   60rem is 960 pixels at the default size. */
 .parts {
   --side: clamp(320px, 26vw, 372px);
 
