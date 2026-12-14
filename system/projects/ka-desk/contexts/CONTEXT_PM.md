@@ -11,19 +11,16 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`2026-12-10_mark-every-change-of-state-live` — the sixth change unit toward the open station
-`look-and-read` (SDD § 6 S-1). Every change of state the three readings report gets a mark with its
-word and age in the part that changed. While motion is on it also gets the existing live-change rise, and
-under pause or reduced motion it keeps the mark and word with no movement. Examples are a step appearing in
-*Running now*, a station opening or being ticked, and the header and title words changing. Today only the
-journey reading's withdrawal and return get a line. The content seat rewords "Open stations and picked
-seed shown again", so it no longer reads as a seed being picked when none is. The change also adds the
-timing proof: the scripted servers at tracker18's size and with 79 trail stations, and a committed test
-showing a changed answer on screen within 2 seconds with no reload and no focus moved. Scope boundary: no
-focus start, reflow or offline typefaces, QC-36 warn lines, `motion/index.ts` move, missing motion-rule
-tests or sign-off. No waiting items, and no core QC-47 test, which still waits on the card installing
-`cargo-modules`. FDR fit: in-scope. It delivers R-57 and R-61 for every change of state, as written, and
-moves no FDR line. Product fit: a change line never names what the readings do not give, and nothing is
-marked changed in a part that cannot be shown yet (station guardrail 3).
+`ka-desk · tobiishi · 2026-12-14_start-keyboard-reading-on-the-leading-line` — repair the
+keyboard opening of the read-only project view: focus starts on its leading waiting line, visible
+before and during entrance, with keyboard progression, project-list return and live-focus preservation
+proved together. Scope is this one keyboard-reading operation; preserve live mark keys and ages and
+the station's read-only/server-owned-facts guardrails. Reflow, offline fonts, state transitions,
+logging, structural cleanup, architecture checks and native sign-off remain outside this unit
+(`ka-desk · shukuba · 2026-12-08_look-and-read`, Reached when and Guardrail).
+FDR fit: in-scope under R-65/R-109, retaining R-124/R-126
+(`products/ka-desk/docs/fdr.md:188,217,224-225`). Full lane: focus representation/progression needs
+specification/design and entrance proof touches timing. Product fit: the qualified waiting line is
+readable without pretending the server supplies waiting items (`products/ka-desk/docs/UXD.md:448,458`).
