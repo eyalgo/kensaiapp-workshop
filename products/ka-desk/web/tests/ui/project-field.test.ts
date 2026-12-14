@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { Row, View } from "../../src/bridge";
 import { createProjectList } from "../../src/view/project-list";
-import { buttonLabelled, mount } from "./support/dom";
+import { buttonLabelled, mount, settle } from "./support/dom";
 import { fieldOf, rowOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 
@@ -269,4 +269,26 @@ describe("a newer view", () => {
 
     expect(document.activeElement).toBe(root.querySelector("input"));
   });
+});
+
+it("a_named_refusal_mutates_its_status_once_and_keeps_the_field", async () => {
+  const { panel, update } = listWith([rowOf("alpha", { field: fieldOf() })]);
+  const input = inputOf(panel.element);
+  type(input, "missing-project");
+  const region = panel.element.querySelector("[role=status]");
+  if (region === null) throw new Error("no field status");
+  const messages: string[] = [];
+  const observer = new MutationObserver(() => messages.push(region.textContent ?? ""));
+  observer.observe(region, { subtree: true, childList: true, characterData: true });
+  const refusal = 'Could not open "missing-project": No journey folder.';
+  update([rowOf("alpha", { field: fieldOf({ refusal }) })]);
+  await settle();
+  expect(messages).toEqual([refusal]);
+  expect(input.value).toBe("missing-project");
+  expect(document.activeElement).toBe(input);
+  update([rowOf("alpha", { field: fieldOf({ refusal }) })], { revision: 3 });
+  await settle();
+  expect(messages).toEqual([refusal]);
+  expect(document.activeElement).toBe(input);
+  observer.disconnect();
 });

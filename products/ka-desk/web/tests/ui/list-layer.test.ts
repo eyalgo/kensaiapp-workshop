@@ -233,6 +233,7 @@ describe("opening a project from the layer", () => {
       expect(layerOf(root)).toBeNull();
       expect(document.activeElement).not.toBe(document.body);
       expect(root.querySelector(".project-view")?.contains(document.activeElement)).toBe(true);
+      expect(document.activeElement).toBe(root.querySelector(".parts > .part > .lines > .line"));
     },
   );
 
