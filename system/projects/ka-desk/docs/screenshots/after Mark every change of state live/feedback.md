@@ -4,6 +4,7 @@
 
 - “It doesn't look good.” (Owner’s app trial, December 14.)
 - The owner initially saw no animation. After starting the walks, the owner saw the blue ball hopping (owner’s app trial and follow-up, December 14).
+- The owner saw the entire screen refresh (owner’s app trial follow-up, December 14).
 - The clouds are still there despite the owner’s earlier request to remove them (owner’s app trial, December 14). The outlined cloud shapes are visible in both captures. [Top of the view](<Screenshot 2026-12-14 at 09.30.28.png>) · [Lower part of the view](<Screenshot 2026-12-14 at 09.30.40.png>)
 
 ## Screenshot review
