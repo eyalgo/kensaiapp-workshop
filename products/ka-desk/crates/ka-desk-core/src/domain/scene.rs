@@ -3,7 +3,7 @@
 //! readings give is drawn: with no journey reading shown there is nothing on the water.
 
 use super::project::OpenProject;
-use super::project_screen::{Status, change_status, is_open, journey_status};
+use super::reading_view::{Status, change_status, is_open, journey_status};
 use super::readings::{ChangeStatus, Journey, Offers, SeedState};
 use super::view::{Scene, SceneKind, SceneObject};
 

@@ -9,6 +9,7 @@ mod desk;
 mod failure;
 mod project;
 mod project_screen;
+mod reading_view;
 mod readings;
 mod scene;
 mod screen;

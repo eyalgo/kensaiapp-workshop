@@ -1,9 +1,10 @@
 use super::{ProjectScreen, project_screen};
 use crate::domain::project::{Held, OpenProject};
+use crate::domain::reading_view::tests::change;
 use crate::domain::words;
 use crate::domain::{
     ChangeStatus, ChangeStep, Journey, JourneyChange, Line, Offers, OpenStation, PartKey,
-    SeedState, SeedStation, StepRun, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
+    SeedState, SeedStation, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
 };
 use crate::ports::Moment;
 use std::path::PathBuf;
@@ -83,21 +84,6 @@ fn texts(screen: &ProjectScreen, key: PartKey) -> Vec<String> {
         .iter()
         .map(|line| line.text.clone())
         .collect()
-}
-
-fn change(status: ChangeStatus, key: Option<&str>, steps: &[(&str, &str)]) -> ChangeStep {
-    ChangeStep {
-        state_file: "/work/inst/change.json".into(),
-        status,
-        change: key.map(str::to_string),
-        steps: steps
-            .iter()
-            .map(|(step, run)| StepRun {
-                step: (*step).into(),
-                run: (*run).into(),
-            })
-            .collect(),
-    }
 }
 
 /// A project whose two readings have both answered.
