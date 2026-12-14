@@ -131,7 +131,8 @@ fn a_shell_that_never_exits_gives_timed_out_within_the_limit_and_a_margin_and_it
     let root = TempDir::new("never-exits");
     let pid_file = root.path().join("grandchild.pid");
     let body = format!("sleep 1000 &\necho $! > '{}'\nwait", pid_file.display());
-    let limit = Duration::from_millis(600);
+    // Use the real start budget, rather than assuming the fixture starts within 600ms (CP-9).
+    let limit = LOGIN_SHELL_LIMIT;
     let shell = fake_program(root.path(), "fake-shell", &body);
     let login = LoginShell::new(
         shell,
