@@ -7,8 +7,8 @@ omitted: {}
 
 **Status:** Settled
 **Owner:** Content Manager
-**Version:** 2 — folds the stand-in's five confirmations, preserving their attribution and the existing wording rules.
-**Inputs read:** CONTENT Draft (version 1, baseline) · answered CONTENT companion no status line · content self-answer report no status line · PRD Settled (version 7) · UXD Settled (version 4) · SRS Settled (version 4, collision check) · DESIGN Draft (version 3, collision check) · DESIGN companion no status line · FDR Draft (version 11, collision check) · FDR companion no status line · NFDR Settled (version 2, collision check) · architecture decisions and ADRs Accepted · product answer trails no status line · finish line no status line · project card and doctrine no status line · voice direction Settled (version 2) · voice restrictions Settled (version 2) · writing bar Settled (version 1.2.1) · approved reference screens no status line
+**Version:** 3 — folds the stand-in's item-update and mark-age answers, keeping observations distinct from events on disk.
+**Inputs read:** CONTENT Settled (version 2, baseline) · answered CONTENT companion no status line · content answer trail and self-answer reports no status line · PRD Settled (version 8) · UXD Settled (version 7) · product string corpus and item-mark calculation no status line · DESIGN Settled (version 7), SRS Settled (version 7), SDD Settled (version 10), FDR Settled (version 14), NFDR Settled (version 13), searched for collisions · architecture decisions and FDR decisions no document status line, ADR index and records, code-quality and threats text searched for collisions · finish line no status line · project card and doctrine no status line · voice direction Settled (version 2) · voice restrictions Settled (version 2)
 
 This document sets the rules for everything ka-desk says to a person. Use it to write and review labels, instructions, messages and text read aloud by assistive technology.
 Examples illustrate rules; they do not specify a screen's final copy. `UXD.md` defines the experience, `PRD.md` defines product meaning, and `DESIGN.md` defines visual treatment.
@@ -79,6 +79,7 @@ The failure posture was confirmed by the stand-in, not the owner (`trail/content
 - Progress must name its unit: `step 6 of 11`, `0 of 5 stations`. Do not convert a count into a percentage or an estimate.
 - Relative event times must use `just now` below one minute, then completed whole minutes, hours or days: `4 min ago`, `2 hr ago`, `3 days ago`.
 - Never round a relative age upward. For an old reading, keep its last-read time distinct from a run's start time (`UXD.md` UX-I8, UX-I9).
+- An item-update mark's age must mean time since ka-desk first showed that marked difference in this project view. Keep it distinct from the underlying event's time, the latest reading and a run's start; qualify it as when the update was first shown wherever a bare age would imply when the event happened (`trail/content/cycle-2.md` § 3.2, stand-in's answer, not the owner's).
 - When an absolute time is needed, use an unambiguous English month, day, year and 24-hour time, such as `5 Dec 2026, 14:05`. Include the time zone when the value is not local.
 - A missing time must never become `just now`. Say that the time is not available if the state needs a time and the server gives none.
 - A middle dot may separate short independent facts, such as a state and its age. Do not use a slash to join competing state words.
@@ -113,6 +114,11 @@ The six journey terms below retain the PRD's meanings (`PRD.md` opening vocabula
 | Removing a saved instance entry | remove from the list | delete instance: suggests changing its folder | Say the folder is not touched (UX-I15). |
 | An answer transmitted to its role | sent | accepted, resolved: promise a later state | `Taken` requires the disk's evidence (UX-S3a). |
 | Work already recorded as finished | done | successful: may suggest more than completion | Do not relabel a dropped change as done. |
+| An item newly shown after an earlier reading | new | created: claims when the underlying item came into being | Does not describe a first reading or an unavailable reading alone. |
+| An observed difference in an item already shown, including the header's state | updated | changed: collides with the unit of work called a change | Does not describe an unchanged reading. |
+| Information shown before that is no longer supplied | no longer given | deleted, completed: infer an outcome the reading does not establish | Name only the observed withdrawal of information. |
+
+The three item-update terms follow the stand-in's answer, not the owner's (`trail/content/cycle-2.md` § 3.1); the unit of work remains **change**.
 
 For the owner's launchers, name the work rather than the executable: **walk**, **change**, **owed moves**, **writing the product documents**, or **writing the PRD and the finish line** (`UXD.md` UX-I1).
 Owed moves means the moves a review of the route left to do (UXD RN-25). Keep that explanation available in the action's supporting text; do not add another short name.
@@ -133,7 +139,7 @@ Do not silently edit a returned question or reason to satisfy the banned-word ta
 
 ## Message patterns
 
-The five patterns below govern recurring states. Examples are illustrative wording, using UXD states; they are not a catalogue of strings to implement.
+The patterns below govern recurring states. Examples are illustrative wording, using UXD states; they are not a catalogue of strings to implement.
 Use placeholders only for values established by the relevant reading. A missing value must use the relevant unavailable-information pattern instead of leaving a hole.
 
 ### Error
@@ -197,6 +203,24 @@ Never count those explanation lines as waiting items. Never say `Resting` while 
 - `Stopped questions can be shown now` when that waiting kind becomes available; show the items or qualified absence the reading supports (UX-S3, UX-I8).
 
 An answer becoming taken is an outcome, not a connection recovery. Use the answer progression below.
+
+### Item updates
+
+**Formula:** observed difference (`New`, `Updated`, or information no longer given) + the mark's age, qualified where needed as when ka-desk first showed that difference.
+The mark identifies its item, including the header's state; keep its words beside that item under `UXD.md` UX-I8. The pattern changes no action, mark lifetime, focus behavior or announcement rule.
+
+- Use `New` only for an item newly shown after an earlier reading, and `Updated` only for an observed difference in an item already shown. Neither says when an underlying item was created or an event occurred (`trail/content/cycle-2.md` § 3.1, stand-in's answer, not the owner's).
+- When previously supplied information is no longer given, say only that. Never infer deletion, completion or a cause from that withdrawal (the same answer, § 3.1).
+- A first reading establishes a baseline. An unavailable reading alone is not a new item or an update; retained information follows Partial's old-reading rule. An unchanged reading must not be described as a fresh update (the same answer, § 3.1).
+- Apply Grammar and mechanics' mark-age meaning to new items, updated items, the header and information no longer given. Recovery may reveal an older event for the first time: never say that event happened just now. Missing time must not become `just now` (the same answer, § 3.2).
+
+**Examples:**
+
+- The corpus's `New · <age>` describes an item newly shown after an earlier reading; it does not mean newly created. Where the age could be mistaken for creation time, an illustrative form is `New · first shown 2 min ago` (`UXD.md` UX-I8; stand-in's answer in `trail/content/cycle-2.md` §§ 3.1–3.2).
+- The corpus's `Updated · <age>` covers an observed difference in an existing item or the header. Where event time could be inferred, an illustrative form is `Update first shown 4 min ago`, never `Changed on disk 4 min ago` (the same answers).
+- The corpus's `Something shown here before is no longer given · <age>` claims only the missing information. Where the age needs clarification, an illustrative form is `Something shown here before is no longer given · update first shown 2 min ago`, never `Deleted 2 min ago` (the same answers).
+
+These examples pressure-test the wording rule; they do not prescribe replacements for the corpus's strings. The source of a mark's age and the observed-difference limit apply to every use of this pattern.
 
 **Requests, outcomes and confirmations:**
 
@@ -272,6 +296,7 @@ Each row covers the text-bearing states of its UXD screen. The rule applies to e
 | UX-I1–UX-I3 | Requests, outcomes and confirmations; attribution rules | Press, run and recorded result remain separate claims. |
 | UX-I4–UX-I6 | Confirmation and copy rules; Tone | Name what stops or is lost; session-only retention. |
 | UX-I7–UX-I10 | Accessibility of text; Partial; Recovered | Words survive effects; absence requires a complete reading. |
+| UX-I8 item updates, including the header and information no longer given | Item updates; Grammar and mechanics; new/updated terminology | Ages name first display of an observed difference, never an inferred disk-event time. |
 | UX-I11–UX-I14 | Tone; Partial; accessible announcements | No new message or focus behavior is introduced. |
 | UX-I15–UX-I18 | Removal rules; Terminology; screen-title rules | Includes pause/reduced-motion words and qualified header state. |
 | UX-I19–UX-I22 | Voice; accessible links; replacement-line rules | No effect-wait message, no network notice, no unexplained confirmation closing. |
@@ -304,3 +329,8 @@ Each row covers the text-bearing states of its UXD screen. The rule applies to e
 - **RN-9 — Attribution.** The voice behavior chart, adjacent-trait boundaries, tone maps and corpus test draw on `peterbamuhigire/design-system-skills`, the voice-tone-and-content-style-guide skill (MIT).
   That source credits Podmajersky's *Strategic Writing for UX* and Ben-David's *The Fundamentals of UX Writing*.
   The message formulas and text-accessibility lens draw on `mittuled/skill-os`, its content-design-spec skill (MIT).
+- **RN-10 — Observed item updates.** The stand-in's answers, not the owner's, in `trail/content/cycle-2.md` §§ 3.1–3.2 authorize the item-update pattern, its three terms and its age meaning.
+  The existing marks are `New · {age}`, `Updated · {age}` (also on the header), and `Something shown here before is no longer given · {age}` (`../crates/ka-desk-core/src/domain/words.rs:L275-L279`, checked 2026-12-14).
+  A first drawing establishes a baseline; a lost connection does not advance it; unchanged words retain their stamp (`../crates/ka-desk-core/src/domain/change_marks.rs:L146-L166,L190-L215`; `../crates/ka-desk-core/src/domain/change_marks/compare.rs:L43-L49`, checked 2026-12-14).
+  The age uses the drawing's supplied moment and the mark's first-shown stamp (`../crates/ka-desk-core/src/domain/change_marks.rs:L156-L166`; `../crates/ka-desk-core/src/domain/change_marks/place.rs:L66-L68`, checked 2026-12-14), so it cannot establish when an unseen disk event happened.
+  These grounds require observation wording, including after recovery, without changing the calculation or the experience's mark lifetime (`UXD.md` UX-I8).
