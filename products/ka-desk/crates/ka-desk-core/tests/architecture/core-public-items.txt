@@ -1,0 +1,380 @@
+domain.rs:pub mod words;
+domain.rs:pub use change_marks::{Answered, ChangeMarks, Drawing, Marked, Source};
+domain.rs:pub use command::{Command, CopyTarget, Outcome, Reply, Revision, ViewAsk};
+domain.rs:pub use connections::{Connection, Connections};
+domain.rs:pub use core_order::{CoreDecision, FoundBy, decide_core};
+domain.rs:pub use desk::{Desk, DeskPorts};
+domain.rs:pub use failure::Failure;
+domain.rs:pub use project::{Arrival, Held, JourneyChange, OpenProject, READING_AGAIN_FOR};
+domain.rs:pub use project_screen::{ProjectScreen, project_screen};
+domain.rs:pub use readings::{ Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Offered, Offers, OpenStation, Reading, ReadingAt, SeedState, SeedStation, StepRun, UnusableKind, Walk, WalkCase, WalkKind, WalkStates, WalkStep, };
+domain.rs:pub use screen::screen;
+domain.rs:pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};
+domain.rs:pub use setting::{InstanceEntry, LastOpen, Setting};
+domain.rs:pub use tools::{Tool, missing_tools};
+domain.rs:pub use view::{ Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Row, Scene, SceneKind, SceneObject, ToolEntry, View, };
+domain.rs:pub use warning::Warning;
+domain/change_marks.rs:pub fn mark(&self, drawing: Drawing<'_>) -> Marked
+domain/change_marks.rs:pub struct ChangeMarks { shown: Option<(PathBuf, String)>, groups: Vec<Group>, gone: Vec<Gone>, header: Option<Header>, issued: u64, }
+domain/change_marks.rs:pub struct Drawing<'a> { pub instance: &'a Path, pub project: &'a str, pub now: Option<&'a Moment>, pub lost: bool, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: Option<&'a str>, }
+domain/change_marks.rs:pub struct Marked { pub parts: Vec<Part>, pub state_mark: Option<Mark>, pub after: ChangeMarks, }
+domain/change_marks.rs:pub use snapshot::{Answered, Source};
+domain/change_marks/snapshot.rs:pub enum Source { ChangeStep, WalkStates, Running, Journey, }
+domain/change_marks/snapshot.rs:pub struct Answered { pub part: PartKey, pub source: Source, pub keys: Vec<String>, }
+domain/command.rs:pub enum Command { ReadView { after: Option<Revision>, ask: Option<ViewAsk>, }, AddInstance {}, ChooseInstanceCore { instance: PathBuf, }, RemoveInstance { instance: PathBuf, }, CopyPath { target: CopyTarget, }, #[serde(rename = "open_kensaiapp_help")] OpenKensaiappHelp {}, OpenProject { instance: PathBuf, project: String, }, }
+domain/command.rs:pub enum CopyTarget { NoticePath, #[serde(rename = "kensaiapp_address")] KensaiappAddress, InstancePath(PathBuf), ShownPath(String), }
+domain/command.rs:pub enum Outcome { Done, Cancelled, Refused, Busy, }
+domain/command.rs:pub enum Reply { View(Box<View>), Outcome(Outcome), }
+domain/command.rs:pub enum ViewAsk { CheckToolsAgain, CloseNotice, CloseList, }
+domain/command.rs:pub type Revision = u64;
+domain/connections.rs:pub enum Connection { NotYet, Connected { generation: Generation, offers: Offers, }, Unreachable, }
+domain/connections.rs:pub fn generation(&self, core: &Path) -> Option<Generation>
+domain/connections.rs:pub fn is_connected(&self, core: &Path) -> bool
+domain/connections.rs:pub fn lose( &mut self, core: &Path, instance: &Path, project: &str, reading: Reading, cause: LossCause, ) -> Option<Failure>
+domain/connections.rs:pub fn offers_read_journey(&self, core: &Path) -> bool
+domain/connections.rs:pub fn record(&mut self, core: &Path, offered: &Offered) -> Option<Failure>
+domain/connections.rs:pub fn state(&self, core: &Path) -> Connection
+domain/connections.rs:pub struct Connections { cores: HashMap<PathBuf, Connection>, }
+domain/core_order.rs:pub enum FoundBy { CoreLine, CoreDir, KeptFolder, }
+domain/core_order.rs:pub fn decide_core( cores: &dyn InstanceCores, instance: &Path, kept: Option<&Path>, ) -> CoreDecision
+domain/core_order.rs:pub struct CoreDecision { pub found: Option<(PathBuf, FoundBy)>, pub kept_unusable: bool, }
+domain/desk.rs:pub fn open(ports: DeskPorts, start_path: SearchPath) -> Self
+domain/desk.rs:pub fn wait_for_view(&self, after: Option<Revision>) -> View
+domain/desk.rs:pub struct Desk { ports: DeskPorts, looked_on: Mutex<SearchPath>, state: Mutex<State>, published: Condvar, }
+domain/desk.rs:pub struct DeskPorts { pub settings: Box<dyn SettingsStore>, pub cores: Box<dyn InstanceCores>, pub login: Box<dyn LoginEnvironment>, pub finder: Box<dyn ToolFinder>, pub chooser: Box<dyn FolderChooser>, pub clipboard: Box<dyn Clipboard>, pub help: Box<dyn KensaiAppHelp>, pub title: Box<dyn WindowTitle>, pub journey: Box<dyn JourneyServer>, pub clock: Box<dyn Clock>, pub log: Arc<dyn Log>, pub motion: Box<dyn MotionSetting>, }
+domain/desk/environment.rs:pub fn check_tools_again(&self)
+domain/desk/environment.rs:pub fn first_look(&self)
+domain/desk/environment.rs:pub fn window_came_to_front(&self)
+domain/desk/following.rs:pub const FOLLOW_INTERVAL: Duration
+domain/desk/following.rs:pub fn follow(&self) -> !
+domain/desk/following.rs:pub fn follow_once(&self)
+domain/desk/instances.rs:pub fn add_instance(&self) -> Outcome
+domain/desk/instances.rs:pub fn choose_instance_core(&self, instance: &Path) -> Outcome
+domain/desk/instances.rs:pub fn remove_instance(&self, instance: &Path) -> Outcome
+domain/desk/opening.rs:pub fn open_project(&self, instance: &Path, name: &str) -> Outcome
+domain/desk/requests.rs:pub fn handle(&self, command: Command) -> Reply
+domain/failure.rs:pub enum Failure { LoginShellFailed(LoginFailure), ToolMissing { tool: String, }, CoreNotFound { instance: PathBuf, }, ChosenCoreRefused { instance: PathBuf, check: CoreCheck, }, SettingUnreadable { set_aside_to: PathBuf, why: Unreadable, }, SetAsideFailed { path: PathBuf, why: Unreadable, failure: ErrorKind, }, SaveFailed { path: PathBuf, failure: ErrorKind, }, CopyFailed { failure: NativeFailure, }, HelpHandoffFailed { failure: NativeFailure, }, JourneyServerDidNotStart { core: PathBuf, cause: LossCause, }, JourneyServerLost { core: PathBuf, instance: Option<PathBuf>, project: Option<String>, reading: Option<Reading>, cause: LossCause, }, AnswerUnusable { instance: PathBuf, project: String, reading: Reading, kind: UnusableKind, }, ProjectRefused { instance: PathBuf, project: String, }, }
+domain/failure.rs:pub fn fields(&self) -> Vec<(&'static str, String)>
+domain/failure.rs:pub fn what(&self) -> &'static str
+domain/project.rs:pub const READING_AGAIN_FOR: Duration
+domain/project.rs:pub enum JourneyChange { Withdrawn(Moment), Back(Moment), }
+domain/project.rs:pub fn apply_change_step( &mut self, answer: &Answer<ChangeStep>, arrival: Arrival, now: &Moment, )
+domain/project.rs:pub fn apply_journey(&mut self, answer: &Answer<Journey>, arrival: Arrival, now: &Moment)
+domain/project.rs:pub fn apply_walk_states( &mut self, answer: &Answer<WalkStates>, arrival: Arrival, now: &Moment, )
+domain/project.rs:pub fn end_reading_again(&mut self, now: &Moment) -> bool
+domain/project.rs:pub fn is_reading_again(&self) -> bool
+domain/project.rs:pub fn lose(&mut self, now: &Moment)
+domain/project.rs:pub fn new(open_serial: u64, instance: PathBuf, name: String) -> Self
+domain/project.rs:pub fn see_offers(&mut self, journey: bool, now: &Moment)
+domain/project.rs:pub struct Arrival { pub open_serial: u64, pub core_generation: Generation, }
+domain/project.rs:pub struct Held<T> { pub value: Option<T>, pub read_at: Option<Moment>, pub old: bool, pub generation: Option<Generation>, pub unusable: bool, }
+domain/project.rs:pub struct OpenProject { pub instance: PathBuf, pub name: String, pub open_serial: u64, pub journey: Held<Journey>, pub change_step: Held<ChangeStep>, pub walk_states: Held<WalkStates>, pub lost_since: Option<Moment>, pub reading_again_until: Option<Duration>, pub journey_offered: bool, pub journey_returning: bool, pub journey_change: Option<JourneyChange>, pub seen_at: Option<Moment>, }
+domain/project_screen.rs:pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen
+domain/project_screen.rs:pub struct ProjectScreen { pub title: String, pub state: String, pub old: Option<String>, pub lost: Option<String>, pub reading_again: Option<String>, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: bool, }
+domain/readings.rs:pub enum Answer<T> { Read { generation: Generation, value: T, }, Refused { generation: Generation, text: String, }, Unusable { generation: Generation, kind: UnusableKind, }, NotOffered, Lost { cause: LossCause, }, }
+domain/readings.rs:pub enum ChangeStatus { Running, NoStateFile, Unreadable, NotAChangeWalk, Ended, NothingPending, }
+domain/readings.rs:pub enum LossCause { DidNotStart, Exited, NoAnswer, Unrecoverable, }
+domain/readings.rs:pub enum Offered { Connected { generation: Generation, offers: Offers, }, Unreachable { cause: LossCause, }, }
+domain/readings.rs:pub enum Reading { Journey, ChangeStep, WalkStates, }
+domain/readings.rs:pub enum SeedState { NotPicked, Picked { path: Option<String>, stations: Vec<SeedStation>, }, }
+domain/readings.rs:pub enum UnusableKind { NotJson, MissingField, WrongType, ProtocolError, }
+domain/readings.rs:pub enum WalkCase { NoStateFile, Unreadable, NotAWalkOfItsKind, Ended, Running, }
+domain/readings.rs:pub enum WalkKind { Walk, Change, BuildIdea, ProductDocs, }
+domain/readings.rs:pub fn generation(&self) -> Option<Generation>
+domain/readings.rs:pub fn name(self) -> &'static str
+domain/readings.rs:pub struct ChangeStep { pub state_file: String, pub status: ChangeStatus, pub change: Option<String>, pub steps: Vec<StepRun>, }
+domain/readings.rs:pub struct Generation(pub u64);
+domain/readings.rs:pub struct Journey { pub seed: SeedState, pub trail_entries: usize, pub open_stations: Vec<OpenStation>, }
+domain/readings.rs:pub struct Offers { pub journey: bool, pub change_step: bool, pub walk_states: bool, }
+domain/readings.rs:pub struct OpenStation { pub name: String, pub path: String, pub reached_when: Option<String>, }
+domain/readings.rs:pub struct ReadingAt { pub core: PathBuf, pub instance: PathBuf, pub project: String, }
+domain/readings.rs:pub struct SeedStation { pub name: String, pub ticked: bool, pub path: String, }
+domain/readings.rs:pub struct StepRun { pub step: String, pub run: String, }
+domain/readings.rs:pub struct Walk { pub kind: WalkKind, pub state_file: String, pub case: WalkCase, pub steps: Vec<WalkStep>, }
+domain/readings.rs:pub struct WalkStates { pub walks: Vec<Walk>, }
+domain/readings.rs:pub struct WalkStep { pub step: Option<String>, pub run: Option<String>, pub row: Option<String>, pub move_name: Option<String>, pub document: Option<String>, }
+domain/screen.rs:pub fn screen(session: &Session, revision: Revision) -> View
+domain/screen.rs:pub fn screen_and_marks(session: &Session, revision: Revision) -> (View, ChangeMarks)
+domain/session.rs:pub enum NoticeKind { SetAside, NotSetAside, }
+domain/session.rs:pub enum Presence { Unknown, Present, Missing, }
+domain/session.rs:pub enum SaveMode { Normal, Refusing, }
+domain/session.rs:pub fn add_instance(&mut self, folder: PathBuf) -> bool
+domain/session.rs:pub fn asked_name_of(&self, instance: &Path) -> Option<&str>
+domain/session.rs:pub fn begin_opening(&mut self, instance: PathBuf, name: String) -> u64
+domain/session.rs:pub fn clear_project_lines(&mut self)
+domain/session.rs:pub fn end_opening(&mut self, token: u64) -> bool
+domain/session.rs:pub fn end_reopening(&mut self)
+domain/session.rs:pub fn find_mut(&mut self, folder: &Path) -> Option<&mut Listed>
+domain/session.rs:pub fn finish_reading(&mut self, instance: &Path, project: &str, reading: Reading)
+domain/session.rs:pub fn instances(&self) -> &[Listed]
+domain/session.rs:pub fn instances_mut(&mut self) -> &mut [Listed]
+domain/session.rs:pub fn is_listed(&self, folder: &Path) -> bool
+domain/session.rs:pub fn is_reading(&self, instance: &Path) -> bool
+domain/session.rs:pub fn is_reading_now(&self, instance: &Path, project: &str, reading: Reading) -> bool
+domain/session.rs:pub fn last_open(&self) -> Option<&LastOpen>
+domain/session.rs:pub fn new(setting: Setting, save_mode: SaveMode, notice: Option<SessionNotice>) -> Self
+domain/session.rs:pub fn opening(&self) -> Option<&Opening>
+domain/session.rs:pub fn opening_is_current(&self, token: u64) -> bool
+domain/session.rs:pub fn opening_unusable(&mut self, token: u64) -> bool
+domain/session.rs:pub fn pending_reopening(&self) -> Option<&Path>
+domain/session.rs:pub fn refusal_of(&self, instance: &Path) -> Option<&str>
+domain/session.rs:pub fn refuse_opening(&mut self, token: u64, text: String) -> bool
+domain/session.rs:pub fn remove_instance(&mut self, folder: &Path) -> bool
+domain/session.rs:pub fn save_mode(&self) -> SaveMode
+domain/session.rs:pub fn set_last_open(&mut self, instance: &Path, project: &str)
+domain/session.rs:pub fn setting(&self) -> Setting
+domain/session.rs:pub fn start_reading(&mut self, instance: &Path, project: &str, reading: Reading)
+domain/session.rs:pub fn start_reopening(&mut self, instance: PathBuf)
+domain/session.rs:pub fn unusable_of(&self, instance: &Path) -> bool
+domain/session.rs:pub struct Listed { pub entry: InstanceEntry, pub presence: Presence, pub found_core: Option<PathBuf>, pub kept_unusable: bool, pub refused_choice: bool, }
+domain/session.rs:pub struct Session { instances: Vec<Listed>, last_open: Option<LastOpen>, save_mode: SaveMode, pub first_look_ended: bool, pub notice: Option<SessionNotice>, pub save_failed: bool, pub missing_tools: Vec<Tool>, pub looking_again: bool, pub looking_for: Option<PathBuf>, pub checking_core: Option<PathBuf>, pub chooser_open: bool, pub project: Option<OpenProject>, pub connections: Connections, openings: Openings, reading_now: Vec<(PathBuf, String, Reading)>, pub reopening_decided: bool, pub reduced_motion: bool, pub marks: ChangeMarks, }
+domain/session.rs:pub struct SessionNotice { pub kind: NoticeKind, pub path: PathBuf, }
+domain/session.rs:pub use opening::Opening;
+domain/session/opening.rs:pub fn asked_name_of(&self, instance: &Path) -> Option<&str>
+domain/session/opening.rs:pub fn begin(&mut self, instance: PathBuf, name: String) -> u64
+domain/session/opening.rs:pub fn clear_lines(&mut self)
+domain/session/opening.rs:pub fn current(&self) -> Option<&Opening>
+domain/session/opening.rs:pub fn drop_instance(&mut self, instance: &Path)
+domain/session/opening.rs:pub fn end(&mut self, token: u64) -> bool
+domain/session/opening.rs:pub fn end_reopening(&mut self)
+domain/session/opening.rs:pub fn is_current(&self, token: u64) -> bool
+domain/session/opening.rs:pub fn is_reading(&self, instance: &Path) -> bool
+domain/session/opening.rs:pub fn pending_reopening(&self) -> Option<&Path>
+domain/session/opening.rs:pub fn refusal_of(&self, instance: &Path) -> Option<&str>
+domain/session/opening.rs:pub fn refuse(&mut self, token: u64, text: String) -> bool
+domain/session/opening.rs:pub fn start_reopening(&mut self, instance: PathBuf)
+domain/session/opening.rs:pub fn unusable(&mut self, token: u64) -> bool
+domain/session/opening.rs:pub fn unusable_of(&self, instance: &Path) -> bool
+domain/session/opening.rs:pub struct Opening { pub instance: PathBuf, pub name: String, pub token: u64, }
+domain/session/opening.rs:pub struct Openings { last_token: u64, current: Option<Opening>, ended: HashMap<PathBuf, Ended>, reopening: Option<PathBuf>, }
+domain/setting.rs:pub struct InstanceEntry { pub folder: PathBuf, pub chosen_core: Option<PathBuf>, }
+domain/setting.rs:pub struct LastOpen { pub instance: PathBuf, pub project: String, }
+domain/setting.rs:pub struct Setting { pub instances: Vec<InstanceEntry>, pub last_open: Option<LastOpen>, }
+domain/tools.rs:pub const ALL: [Tool; 3]
+domain/tools.rs:pub enum Tool { Claude, Git, Uv, }
+domain/tools.rs:pub fn missing_tools( finder: &dyn ToolFinder, login: &dyn LoginEnvironment, path: &SearchPath, ) -> Vec<Tool>
+domain/tools.rs:pub fn program(self) -> &'static str
+domain/view.rs:pub enum Body { CheckingTools { message: String, }, MissingTools { message: String, tools: Vec<ToolEntry>, check_again: String, #[serde(default, skip_serializing_if = "Option::is_none")] looking: Option<String>, }, FirstUse { heading: String, explanation: String, choose: String, no_kensaiapp: String, }, LookingForCore { instance_name: String, message: String, }, CoreChoosing { instance: InstanceRef, message: String, #[serde(default, skip_serializing_if = "Option::is_none")] kept_unusable: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] refusal: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] checking: Option<String>, choose: String, removal: Box<Removal>, }, ProjectList { instances: Vec<Row>, }, ProjectView { open_serial: u64, instance: InstanceRef, project: String, state: String, #[serde(default, skip_serializing_if = "Option::is_none")] state_mark: Option<Mark>, #[serde(default, skip_serializing_if = "Option::is_none")] old: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] lost: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] reading_again: Option<String>, parts: Vec<Part>, list: Vec<Row>, scene: Scene, }, }
+domain/view.rs:pub fn shows_path(&self, path: &str) -> bool
+domain/view.rs:pub struct Controls { pub copy_path: String, pub copied: String, pub copy_address: String, pub close_notice: String, pub path_copied: String, pub address_copied: String, pub pause_motion: String, pub motion_paused: String, pub motion_reduced: String, }
+domain/view.rs:pub struct InstanceRef { pub id: String, pub name: String, }
+domain/view.rs:pub struct Notice { pub message: String, pub path: String, }
+domain/view.rs:pub struct Removal { pub label: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub label_name: Option<String>, pub confirmation: String, pub keep: String, pub remove: String, pub removed_announcement: String, }
+domain/view.rs:pub struct Row { pub id: String, pub name: String, pub path: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub missing: Option<String>, pub projects_line: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub no_core: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub copy_path_name: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub field: Option<ProjectField>, #[serde(default, skip_serializing_if = "Option::is_none")] pub open_now: Option<OpenNow>, pub removal: Removal, }
+domain/view.rs:pub struct ToolEntry { pub name: String, pub how_to_get: String, }
+domain/view.rs:pub struct View { pub revision: Revision, pub title: String, pub header: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub notice: Option<Notice>, #[serde(default, skip_serializing_if = "Option::is_none")] pub list_status: Option<String>, pub body: Body, pub controls: Controls, pub kensaiapp_address: String, pub reduced_motion: bool, }
+domain/view.rs:pub use project::{ Line, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject, };
+domain/view/project.rs:pub enum PartKey { Waits, Running, Stands, Next, Walked, }
+domain/view/project.rs:pub enum SceneKind { Stone, Gate, Post, }
+domain/view/project.rs:pub struct Line { pub key: String, pub text: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub path: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub old: Option<String>, #[serde(default, skip_serializing_if = "Vec::is_empty")] pub lines: Vec<Line>, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub marks_change: bool, #[serde(default, skip_serializing_if = "Option::is_none")] pub mark: Option<Mark>, }
+domain/view/project.rs:pub struct Mark { pub key: String, pub text: String, }
+domain/view/project.rs:pub struct OpenNow { pub project: String, pub text: String, }
+domain/view/project.rs:pub struct Part { pub key: PartKey, pub heading: String, pub lines: Vec<Line>, }
+domain/view/project.rs:pub struct ProjectField { pub label: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub label_name: Option<String>, pub open: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub open_name: Option<String>, pub offered: bool, #[serde(default, skip_serializing_if = "Option::is_none")] pub withdrawn: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub reading: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub refusal: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub unusable: Option<String>, }
+domain/view/project.rs:pub struct Scene { pub path: bool, pub objects: Vec<SceneObject>, }
+domain/view/project.rs:pub struct SceneObject { pub key: String, pub kind: SceneKind, pub name: String, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub running: bool, }
+domain/warning.rs:pub struct Warning { pub adapter: &'static str, pub failed: &'static str, pub continuing_because: &'static str, pub context: Vec<(&'static str, String)>, }
+domain/words.rs:pub const ADDRESS_COPIED: &str
+domain/words.rs:pub const AGE: &str
+domain/words.rs:pub const AGE_COUNT: &str
+domain/words.rs:pub const AGE_DAYS: &str
+domain/words.rs:pub const AGE_HOURS: &str
+domain/words.rs:pub const AGE_JUST_NOW: &str
+domain/words.rs:pub const AGE_MINUTES: &str
+domain/words.rs:pub const AGE_ONE_DAY: &str
+domain/words.rs:pub const CHANGE_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const CHANGE_IN_FLIGHT: &str
+domain/words.rs:pub const CHANGE_IN_FLIGHT_NO_KEY: &str
+domain/words.rs:pub const CHANGE_KEY: &str
+domain/words.rs:pub const CHANGE_STATE_FILE: &str
+domain/words.rs:pub const CHANGE_UNREACHABLE: &str
+domain/words.rs:pub const CHANGE_WALK_RUNNING: &str
+domain/words.rs:pub const CHECKING_AGAIN: &str
+domain/words.rs:pub const CHECKING_BODY: &str
+domain/words.rs:pub const CHECKING_CHOSEN_FOLDER: &str
+domain/words.rs:pub const CHECK_AGAIN: &str
+domain/words.rs:pub const CHOOSER_CORE_TITLE: &str
+domain/words.rs:pub const CHOOSER_INSTANCE_TITLE: &str
+domain/words.rs:pub const CHOOSE_INSTANCE_FOLDER: &str
+domain/words.rs:pub const CHOOSE_KENSAIAPP_FOLDER: &str
+domain/words.rs:pub const CHOSEN_FOLDER_REFUSED: &str
+domain/words.rs:pub const CLOSE_NOTICE: &str
+domain/words.rs:pub const COPIED: &str
+domain/words.rs:pub const COPY_ADDRESS: &str
+domain/words.rs:pub const COPY_PATH: &str
+domain/words.rs:pub const COPY_PATH_FOR: &str
+domain/words.rs:pub const CORE_CHOOSING_MESSAGE: &str
+domain/words.rs:pub const DOCUMENT: &str
+domain/words.rs:pub const DOCUMENTS_RUNNING: &str
+domain/words.rs:pub const DOCUMENTS_STATE_FILE: &str
+domain/words.rs:pub const DOCUMENT_LINE: &str
+domain/words.rs:pub const FIELD_LABEL: &str
+domain/words.rs:pub const FIELD_LABEL_FOR: &str
+domain/words.rs:pub const FINISH_LINE_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const FIRST_USE_EXPLANATION: &str
+domain/words.rs:pub const FIRST_USE_HEADING: &str
+domain/words.rs:pub const HEADER: &str
+domain/words.rs:pub const HEADING_NEXT: &str
+domain/words.rs:pub const HEADING_RUNNING: &str
+domain/words.rs:pub const HEADING_STANDS: &str
+domain/words.rs:pub const HEADING_WAITS: &str
+domain/words.rs:pub const HEADING_WALKED: &str
+domain/words.rs:pub const HOW_TO_GET_TOOL: &str
+domain/words.rs:pub const INSTANCE_NAME: &str
+domain/words.rs:pub const KEEP_ON_LIST: &str
+domain/words.rs:pub const KEPT_UNUSABLE: &str
+domain/words.rs:pub const LOOKING_STATUS: &str
+domain/words.rs:pub const LOST_LINE: &str
+domain/words.rs:pub const MARK_CHANGED: &str
+domain/words.rs:pub const MARK_NEW: &str
+domain/words.rs:pub const MISSING: &str
+domain/words.rs:pub const MISSING_TOOLS_MESSAGE: &str
+domain/words.rs:pub const MOTION_PAUSED: &str
+domain/words.rs:pub const MOTION_REDUCED: &str
+domain/words.rs:pub const MOVE: &str
+domain/words.rs:pub const NEXT_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const NOTHING_RUNNING: &str
+domain/words.rs:pub const NOTICE_NOT_SET_ASIDE: &str
+domain/words.rs:pub const NOTICE_SET_ASIDE: &str
+domain/words.rs:pub const NO_CORE: &str
+domain/words.rs:pub const NO_KENSAIAPP_YET: &str
+domain/words.rs:pub const NO_REACHED_WHEN: &str
+domain/words.rs:pub const NO_SEED_PICKED: &str
+domain/words.rs:pub const NO_STATION_OPEN: &str
+domain/words.rs:pub const NO_STEP: &str
+domain/words.rs:pub const OLD: &str
+domain/words.rs:pub const OLD_READ_AT: &str
+domain/words.rs:pub const OPEN_CONTROL: &str
+domain/words.rs:pub const OPEN_CONTROL_FOR: &str
+domain/words.rs:pub const OPEN_NOW: &str
+domain/words.rs:pub const OPEN_STATION: &str
+domain/words.rs:pub const OWED_MOVE: &str
+domain/words.rs:pub const OWED_MOVE_NO_MOVE: &str
+domain/words.rs:pub const OWED_RUNNING: &str
+domain/words.rs:pub const OWED_STATE_FILE: &str
+domain/words.rs:pub const PAGE_TITLE_BEFORE_VIEW: &str
+domain/words.rs:pub const PART_GONE: &str
+domain/words.rs:pub const PATH_COPIED: &str
+domain/words.rs:pub const PAUSE_MOTION: &str
+domain/words.rs:pub const PICKED_SEED: &str
+domain/words.rs:pub const PROJECTS_LINE: &str
+domain/words.rs:pub const PROJECT_NAME: &str
+domain/words.rs:pub const REACHED_WHEN: &str
+domain/words.rs:pub const REACHED_WHEN_TEXT: &str
+domain/words.rs:pub const READING_AGAIN: &str
+domain/words.rs:pub const READING_JOURNEY: &str
+domain/words.rs:pub const READING_PROJECT: &str
+domain/words.rs:pub const REASON: &str
+domain/words.rs:pub const REFUSAL: &str
+domain/words.rs:pub const REMOVAL_CONFIRMATION: &str
+domain/words.rs:pub const REMOVED_ANNOUNCEMENT: &str
+domain/words.rs:pub const REMOVE_FOR: &str
+domain/words.rs:pub const REMOVE_FROM_LIST: &str
+domain/words.rs:pub const REMOVE_IT: &str
+domain/words.rs:pub const ROW_NUMBER: &str
+domain/words.rs:pub const RUN_NAME: &str
+domain/words.rs:pub const SAVES_BLOCKED: &str
+domain/words.rs:pub const SAVE_FAILED: &str
+domain/words.rs:pub const SEED_COUNT: &str
+domain/words.rs:pub const SEED_COUNT_ONE: &str
+domain/words.rs:pub const SEED_FILE_NAME: &str
+domain/words.rs:pub const SEED_NO_NAME: &str
+domain/words.rs:pub const SEED_NO_STATIONS: &str
+domain/words.rs:pub const SEED_STATION_NOT_TICKED: &str
+domain/words.rs:pub const SEED_STATION_OPEN_NOT_TICKED: &str
+domain/words.rs:pub const SEED_STATION_OPEN_TICKED: &str
+domain/words.rs:pub const SEED_STATION_TICKED: &str
+domain/words.rs:pub const STANDS_BACK: &str
+domain/words.rs:pub const STANDS_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const STANDS_WITHDRAWN: &str
+domain/words.rs:pub const STATE_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const STATE_MARK: &str
+domain/words.rs:pub const STATE_WALK_RUNNING: &str
+domain/words.rs:pub const STATION_COUNT: &str
+domain/words.rs:pub const STATION_NAME: &str
+domain/words.rs:pub const STEP: &str
+domain/words.rs:pub const STEP_NAME: &str
+domain/words.rs:pub const STEP_PLACE: &str
+domain/words.rs:pub const STEP_RUN: &str
+domain/words.rs:pub const TICKED_COUNT: &str
+domain/words.rs:pub const TIME_READ: &str
+domain/words.rs:pub const TITLE_CHECKING: &str
+domain/words.rs:pub const TITLE_CORE_CHOOSING: &str
+domain/words.rs:pub const TITLE_FIRST_USE: &str
+domain/words.rs:pub const TITLE_LOOKING: &str
+domain/words.rs:pub const TITLE_MISSING_TOOLS: &str
+domain/words.rs:pub const TITLE_PROJECT_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const TITLE_PROJECT_CANNOT_BE_SHOWN_OLD: &str
+domain/words.rs:pub const TITLE_PROJECT_LIST: &str
+domain/words.rs:pub const TITLE_PROJECT_WALK_RUNNING: &str
+domain/words.rs:pub const TITLE_PROJECT_WALK_RUNNING_OLD: &str
+domain/words.rs:pub const TOOL_CLAUDE_CODE: &str
+domain/words.rs:pub const TOOL_GIT: &str
+domain/words.rs:pub const TOOL_NAME: &str
+domain/words.rs:pub const TOOL_UV: &str
+domain/words.rs:pub const TRAIL_COUNT: &str
+domain/words.rs:pub const UNUSABLE: &str
+domain/words.rs:pub const WAITS_CHOICES: &str
+domain/words.rs:pub const WAITS_DOCUMENTS: &str
+domain/words.rs:pub const WAITS_GONE: &str
+domain/words.rs:pub const WAITS_LEAD: &str
+domain/words.rs:pub const WAITS_STOPPED: &str
+domain/words.rs:pub const WALKED_BACK: &str
+domain/words.rs:pub const WALKED_CHANGES_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const WALKED_COUNT_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const WALKED_ONE_STATION: &str
+domain/words.rs:pub const WALKED_SEEDS_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const WALKED_STATIONS: &str
+domain/words.rs:pub const WALKED_WITHDRAWN: &str
+domain/words.rs:pub const WALKS_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const WALKS_UNREACHABLE: &str
+domain/words.rs:pub const WALK_RUNNING: &str
+domain/words.rs:pub const WALK_STATE_FILE: &str
+domain/words.rs:pub const WITHDRAWN_NOT_OFFERED: &str
+domain/words.rs:pub const WITHDRAWN_UNREACHABLE: &str
+domain/words.rs:pub fn fill(template: &str, values: &[(&str, &str)]) -> String
+domain/words.rs:pub fn with_instance(template: &str, name: &str) -> String
+domain/words.rs:pub fn with_tool(template: &str, name: &str) -> String
+error.rs:pub enum Error {}
+lib.rs:pub mod domain;
+lib.rs:pub mod error;
+lib.rs:pub mod ports;
+lib.rs:pub use domain::*;
+lib.rs:pub use error::Error;
+lib.rs:pub use ports::*;
+ports.rs:pub use environment::{ CoreCheck, CoreLine, DeveloperTools, InstanceCores, LoginEnvironment, LoginFailure, LoginPath, SearchPath, ToolFinder, };
+ports.rs:pub use environment::{MockInstanceCores, MockLoginEnvironment, MockToolFinder};
+ports.rs:pub use journey::JourneyServer;
+ports.rs:pub use journey::MockJourneyServer;
+ports.rs:pub use native::{ Clipboard, Clock, FolderChooser, KENSAIAPP_ADDRESS, KensaiAppHelp, Log, Moment, MotionSetting, NativeFailure, WindowTitle, };
+ports.rs:pub use native::{ MockClipboard, MockClock, MockFolderChooser, MockKensaiAppHelp, MockLog, MockMotionSetting, MockWindowTitle, };
+ports.rs:pub use settings::MockSettingsStore;
+ports.rs:pub use settings::{SaveFailure, SettingRead, SettingsStore, Unreadable};
+ports/environment.rs:pub enum CoreCheck { Usable, Gone, NotAFolder, LacksEntries, Relative, }
+ports/environment.rs:pub enum CoreLine { Absent, Names(PathBuf), }
+ports/environment.rs:pub enum DeveloperTools { Present, Absent, }
+ports/environment.rs:pub enum LoginFailure { CouldNotStart(ErrorKind), Exited(Option<i32>), PrintedNoPath, TimedOut, }
+ports/environment.rs:pub enum LoginPath { Taken(SearchPath), Failed(LoginFailure), }
+ports/environment.rs:pub fn category(&self) -> &'static str
+ports/environment.rs:pub fn folders(&self) -> &[PathBuf]
+ports/environment.rs:pub fn from_path_value(value: &str) -> Self
+ports/environment.rs:pub fn new(folders: Vec<PathBuf>) -> Self
+ports/environment.rs:pub struct SearchPath(Vec<PathBuf>);
+ports/environment.rs:pub trait InstanceCores: Send + Sync { fn instance_present(&self, folder: &Path) -> bool; fn core_line(&self, instance: &Path) -> CoreLine; fn own_core_folder(&self, instance: &Path) -> Option<PathBuf>; fn check_core(&self, folder: &Path) -> CoreCheck; fn canonical_folder(&self, folder: &Path) -> PathBuf; }
+ports/environment.rs:pub trait LoginEnvironment: Send + Sync { fn login_path(&self) -> LoginPath; fn developer_tools(&self) -> DeveloperTools; }
+ports/environment.rs:pub trait ToolFinder: Send + Sync { fn executables_named(&self, path: &SearchPath, program: &str) -> Vec<PathBuf>; }
+ports/journey.rs:pub trait JourneyServer: Send + Sync { fn offers(&self, core: &Path, path: &SearchPath) -> Offered; fn read_journey(&self, at: &ReadingAt) -> Answer<Journey>; fn read_change_step(&self, at: &ReadingAt) -> Answer<ChangeStep>; fn read_walk_states(&self, at: &ReadingAt) -> Answer<WalkStates>; }
+ports/native.rs:pub const KENSAIAPP_ADDRESS: &str
+ports/native.rs:pub enum NativeFailure { Unavailable, Refused, }
+ports/native.rs:pub struct Moment { pub since_start: Duration, pub clock_time: String, }
+ports/native.rs:pub trait Clipboard: Send + Sync { fn copy_text(&self, text: &str) -> Result<(), NativeFailure>; }
+ports/native.rs:pub trait Clock: Send + Sync { fn now(&self) -> Moment; fn pause(&self, length: Duration); }
+ports/native.rs:pub trait FolderChooser: Send + Sync { fn choose_folder(&self, title: &str) -> Option<PathBuf>; }
+ports/native.rs:pub trait KensaiAppHelp: Send + Sync { fn hand_address_to_browser(&self) -> Result<(), NativeFailure>; }
+ports/native.rs:pub trait Log: Send + Sync { fn failure(&self, failure: &Failure); fn warning(&self, warning: &Warning); }
+ports/native.rs:pub trait MotionSetting: Send + Sync { fn reduced(&self) -> bool; }
+ports/native.rs:pub trait WindowTitle: Send + Sync { fn set_title(&self, title: &str); }
+ports/settings.rs:pub enum SettingRead { Absent, Loaded(Setting), SetAside { set_aside_to: PathBuf, why: Unreadable, }, NotSetAside { path: PathBuf, why: Unreadable, failure: ErrorKind, }, }
+ports/settings.rs:pub enum Unreadable { NotReadable, NotParseable, UnknownKey, MissingValue, WrongKind, }
+ports/settings.rs:pub struct SaveFailure { pub path: PathBuf, pub failure: ErrorKind, }
+ports/settings.rs:pub trait SettingsStore: Send + Sync { fn read(&self) -> SettingRead; fn save(&self, setting: &Setting) -> Result<(), SaveFailure>; }
