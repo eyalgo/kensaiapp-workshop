@@ -2,7 +2,7 @@
 
 ## What it is
 
-A change asked of the NFDR, which is the Principal Architect's. QC-45 names `pnpm --dir web exec playwright test tests/e2e/pick-and-see.spec.ts` as the browser check CI must run before it builds the installer. The settled SDD now puts `look-and-read` first and `install-and-use` second, and says QC-45 "must be re-derived to `look-and-read`'s" (SDD RN-14). Until it is, the CI workflow `install-and-use` commits would either run a check that cannot exist yet or contradict the NFDR.
+This seed tracks the completed alignment of the NFDR's CI browser check with SDD S-2. QC-45 names `pnpm --dir web exec playwright test tests/e2e/look-and-read.spec.ts` (fold 2276ba34), so this seed imposes no prerequisite on the installer.
 
 Serves the Way `show-it-real`: the enforcement record names the check CI really runs. This item is tracked here until it is folded, and the seed retires then.
 
@@ -20,7 +20,9 @@ Cut from `products/ka-desk/docs/nfdr.md` QC-45 ("`pnpm --dir web exec playwright
 
 ## Relation to existing work
 
-Blocks the first station of `ka-desk · nemawashi · 2026-11-25_install-ka-desk-from-a-disk-image`. It does not block `ka-desk · nemawashi · 2026-12-08_open-a-project-and-see-it-live`.
+Does not block `ka-desk · nemawashi · 2026-11-25_install-ka-desk-from-a-disk-image` or `ka-desk · nemawashi · 2026-12-08_open-a-project-and-see-it-live`.
+
+Refine divergence, 2026-12-14: corrected the opening and relation that still described QC-45's old browser check as current and the installer as blocked; the fold is 2276ba34 and the source quotation above remains the cut's evidence. The seed's removal is recommended to the Principal PM, not performed here.
 
 ## Out (later / elsewhere)
 

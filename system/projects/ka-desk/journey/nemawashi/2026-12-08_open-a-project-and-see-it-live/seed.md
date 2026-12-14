@@ -2,7 +2,7 @@
 
 ## What it is
 
-ka-desk today is a skeleton and shows nothing of a journey. After this seed, the owner adds an instance through the folder chooser, names one project, and sees that project's journey drawn live in the approved look, with no control that asks for a move. What is shown comes only from the three readings the journey server gives today: `read_journey`, `read_change_step` and `read_walk_states`. What the server cannot give (what waits on the owner, the finish line, the seeds not yet picked) is shown as unable to be shown yet, never as empty.
+This seed delivers the owner adding an instance through the folder chooser, naming one project, and seeing that project's journey drawn live in the approved look, with no control that asks for a move. What is shown comes only from the three readings the journey server gives: `read_journey`, `read_change_step` and `read_walk_states`. What the server cannot give (what waits on the owner, the finish line, the seeds not yet picked) is shown as unable to be shown yet, never as empty.
 
 Serves the Way `show-it-real`: the window shows a real project's journey as it is on disk, and says plainly what it cannot show. It also serves `design-to-the-edge` through the scene, its depth and its stoppable motion. Rests on SDD §§ 2–4 and no earlier slice. Moves toward the PRD bars Live, Finds KensaiApp by itself, Says what is missing, Motion can be stopped and Shows the design (`system/projects/ka-desk/finish_line.md`; `products/ka-desk/docs/PRD.md` § Success Metrics).
 
@@ -31,6 +31,8 @@ Refine, 2026-12-09: the Behave layer is no longer left open, because the card's 
 Refine, 2026-12-10: the checklist line now says the running step's place in the chain says it cannot be shown yet, where it said the step is named with its place, because SDD v9 folded the owner's answer that none of the three readings gives a chain (`products/ka-desk/docs/SDD.md` line 326, RN-21; 061d85d4).
 
 ## Relation to existing work
+
+Refine divergence, 2026-12-14: removed the opening's current-state claim that the app is only a skeleton; the delivered project view and live marks are present at 05fc64f2. The seed's scope and checklist are unchanged.
 
 `ka-desk · nemawashi · 2026-12-08_pick-a-seed-and-see-the-result` and `ka-desk · nemawashi · 2026-11-25_install-ka-desk-from-a-disk-image` both rest on this seed's app, and `install-and-use` is the owner's second delivery. Each depends on this seed's working app and live reading, so neither can be walked before it. This seed depends on neither.
 
