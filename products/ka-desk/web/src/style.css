@@ -595,6 +595,11 @@ a[href]:active {
   pointer-events: none;
 }
 
+/* A connection notice above the reading must not shift the owner's scroll position (UX-I11). */
+html:has(.project-view) {
+  overflow-anchor: none;
+}
+
 /* The project view's room above and below is the design's own, closer than a setup screen's. */
 .body-slot:has(> .project-view) {
   padding-top: 6px;

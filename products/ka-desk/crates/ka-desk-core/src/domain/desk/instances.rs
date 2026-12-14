@@ -5,8 +5,8 @@ use std::path::Path;
 use super::Desk;
 use crate::domain::command::Outcome;
 use crate::domain::failure::Failure;
-use crate::domain::screen::name_of;
 use crate::domain::session::SaveMode;
+use crate::domain::setting::instance_name;
 use crate::domain::words;
 use crate::ports::CoreCheck;
 
@@ -57,7 +57,7 @@ impl Desk {
         if !self.begin_choosing() {
             return Outcome::Busy;
         }
-        let title = words::with_instance(words::CHOOSER_CORE_TITLE, &name_of(instance));
+        let title = words::with_instance(words::CHOOSER_CORE_TITLE, &instance_name(instance));
         let Some(core) = self.ports.chooser.choose_folder(&title) else {
             self.adjust(|session| session.chooser_open = false);
             return Outcome::Cancelled;

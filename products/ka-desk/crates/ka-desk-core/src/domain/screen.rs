@@ -8,6 +8,7 @@ mod project;
 use super::change_marks::ChangeMarks;
 use super::command::Revision;
 use super::session::{Listed, NoticeKind, Presence, SaveMode, Session};
+use super::setting::instance_name;
 use super::tools::Tool;
 use super::view::{Body, Controls, InstanceRef, Notice, Removal, Row, ToolEntry, View};
 use super::words;
@@ -69,7 +70,7 @@ fn screen_before_projects(session: &Session) -> Option<(String, Body)> {
     }
     if let Some(folder) = &session.looking_for {
         let body = Body::LookingForCore {
-            instance_name: name_of(folder),
+            instance_name: instance_name(folder),
             message: words::LOOKING_STATUS.into(),
         };
         return Some((words::TITLE_LOOKING.to_string(), body));
@@ -123,7 +124,7 @@ fn first_use_body() -> Body {
 }
 
 fn core_choosing_body(session: &Session, only: &Listed) -> Body {
-    let name = name_of(&only.entry.folder);
+    let name = instance_name(&only.entry.folder);
     Body::CoreChoosing {
         instance: InstanceRef {
             id: path_text(&only.entry.folder),
@@ -161,7 +162,7 @@ fn rows(session: &Session) -> Vec<Row> {
 
 fn row(session: &Session, listed: &Listed, several: bool) -> Row {
     let folder = &listed.entry.folder;
-    let name = name_of(folder);
+    let name = instance_name(folder);
     let missing = listed.presence == Presence::Missing;
     let no_core = several && !missing && listed.found_core.is_none();
     Row {
@@ -220,14 +221,6 @@ fn controls() -> Controls {
         motion_paused: words::MOTION_PAUSED.into(),
         motion_reduced: words::MOTION_REDUCED.into(),
     }
-}
-
-/// An instance's name: the last component of its folder, exactly as the folder is named.
-pub(super) fn name_of(folder: &Path) -> String {
-    folder.file_name().map_or_else(
-        || path_text(folder),
-        |name| name.to_string_lossy().into_owned(),
-    )
 }
 
 pub(super) fn path_text(path: &Path) -> String {

@@ -284,8 +284,9 @@ pub const STATE_CANNOT_BE_SHOWN: &str = "State cannot be shown yet";
 pub const OLD: &str = "Old";
 
 // The line under the header.
-pub const LOST_LINE: &str = "ka-desk can't reach KensaiApp's journey server, the program it reads this instance's journeys from. This screen was last read at {time read}.";
-pub const READING_AGAIN: &str = "Reading again";
+pub const LOST_LINE: &str = "ka-desk can't reach KensaiApp's journey server for \"{instance name}\". This screen was last read at {time read}.";
+pub const READING_AGAIN: &str =
+    "Reading again. KensaiApp's journey server for \"{instance name}\" is connected.";
 
 // The window's title on the project view.
 pub const TITLE_PROJECT_WALK_RUNNING: &str = "{project name} — Walk running";

@@ -167,7 +167,7 @@ fn walked_shows_zero_stations_with_the_two_lines_and_never_nothing_walked_yet() 
 }
 
 #[test]
-fn a_lost_server_shows_the_lost_line_with_the_last_read_time() {
+fn a_lost_server_names_the_instance_and_the_last_read_time() {
     let mut project = project();
     project.journey = held(journey_of(3), 10, "14:05");
     project.change_step = held(
@@ -185,8 +185,12 @@ fn a_lost_server_shows_the_lost_line_with_the_last_read_time() {
     project.journey.old = true;
     project.change_step.old = true;
     project.lost_since = Some(at(30, "14:09"));
-    let expected = words::fill(words::LOST_LINE, &[(words::TIME_READ, "14:07")]);
-    assert_eq!(screen_of(&project).lost, Some(expected));
+    assert_eq!(
+        screen_of(&project).lost.as_deref(),
+        Some(
+            "ka-desk can't reach KensaiApp's journey server for \"inst\". This screen was last read at 14:07."
+        )
+    );
 }
 
 #[test]
@@ -210,7 +214,10 @@ fn a_recovered_server_shows_reading_again_and_no_lost_line() {
     let mut project = running_walk();
     project.reading_again_until = Some(Duration::from_secs(15));
     let screen = screen_of(&project);
-    assert_eq!(screen.reading_again.as_deref(), Some(words::READING_AGAIN));
+    assert_eq!(
+        screen.reading_again.as_deref(),
+        Some("Reading again. KensaiApp's journey server for \"inst\" is connected.")
+    );
     assert_eq!(screen.lost, None);
 }
 

@@ -63,7 +63,8 @@ test("the_golden_path_opens_a_project_shows_a_refusal_loses_the_server_and_recov
   desk,
   page,
 }) => {
-  const { server } = macWithProject(desk, 14);
+  const instanceName = "Workshop host";
+  const { server } = macWithProject(desk, 14, 0, instanceName);
   server.set({ refusals: { nope: REFUSAL } });
   await openProject(desk, page);
   await expect(page.locator(".project-view")).toContainText("Change in flight: 2026-12-09_first");
@@ -85,7 +86,7 @@ test("the_golden_path_opens_a_project_shows_a_refusal_loses_the_server_and_recov
   // The server goes: the lost line shows, and every reading is marked old.
   server.set({ down: true, exit: true });
   await expect(page.locator("[role=status] .lost")).toContainText(
-    "can't reach KensaiApp's journey server",
+    `can't reach KensaiApp's journey server for "${instanceName}".`,
   );
   await expect(page.locator(".header-old")).toContainText("Old");
   await expect(page).toHaveTitle(`${PROJECT} — Walk running · Old`);
@@ -93,7 +94,9 @@ test("the_golden_path_opens_a_project_shows_a_refusal_loses_the_server_and_recov
   // It comes back: "Reading again" shows, the lost line and the marks clear.
   const startsBefore = server.starts();
   server.set({ down: false, exit: false });
-  await expect(page.locator("[role=status] .reading-again")).toHaveText("Reading again");
+  await expect(page.locator("[role=status] .reading-again")).toHaveText(
+    `Reading again. KensaiApp's journey server for "${instanceName}" is connected.`,
+  );
   await expect(page.locator(".lost")).toHaveCount(0);
   await expect(page.locator(".header-old")).toHaveCount(0);
   expect(server.starts()).toBeGreaterThan(startsBefore);

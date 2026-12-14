@@ -12,6 +12,7 @@ use self::stands::stands_part;
 use super::change_marks::{Answered, Source};
 use super::project::{Held, OpenProject};
 use super::readings::{ChangeStep, Journey, Offers, OpenStation, SeedStation, WalkCase};
+use super::setting::instance_name;
 use super::view::{Line, Part, PartKey};
 use super::words;
 use crate::ports::Moment;
@@ -55,7 +56,7 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
         lost: lost_line(project),
         reading_again: project
             .is_reading_again()
-            .then(|| words::READING_AGAIN.to_string()),
+            .then(|| words::with_instance(words::READING_AGAIN, &instance_name(&project.instance))),
         parts: vec![waits_part(), running_now, stands, next_part(), walked],
         answered,
         state_from_answer: matches!(walks, Status::Value(_)),
@@ -185,7 +186,10 @@ fn lost_line(project: &OpenProject) -> Option<String> {
     let latest = latest_read(project).unwrap_or(lost_at);
     Some(words::fill(
         words::LOST_LINE,
-        &[(words::TIME_READ, &latest.clock_time)],
+        &[
+            (words::INSTANCE_NAME, &instance_name(&project.instance)),
+            (words::TIME_READ, &latest.clock_time),
+        ],
     ))
 }
 
