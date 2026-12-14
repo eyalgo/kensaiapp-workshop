@@ -1,7 +1,7 @@
 //! The project view's body and what each listed instance shows about projects: the "Project name"
 //! field, its lines and the open-now line (CP-59 to CP-70, CP-90).
 
-use super::{name_of, path_text, rows};
+use super::{instance_name, path_text, rows};
 use crate::domain::change_marks::{ChangeMarks, Drawing};
 use crate::domain::connections::Connection;
 use crate::domain::project_screen::project_screen;
@@ -35,7 +35,7 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body, ChangeMar
         open_serial: project.open_serial,
         instance: InstanceRef {
             id: path_text(folder),
-            name: name_of(folder),
+            name: instance_name(folder),
         },
         project: project.name.clone(),
         state: screen.state,
@@ -68,7 +68,7 @@ pub(super) fn field_of(session: &Session, listed: &Listed, several: bool) -> Opt
         return None;
     }
     let folder = &listed.entry.folder;
-    let name = name_of(folder);
+    let name = instance_name(folder);
     let asked = session.asked_name_of(folder).unwrap_or_default();
     Some(ProjectField {
         label: words::FIELD_LABEL.into(),
