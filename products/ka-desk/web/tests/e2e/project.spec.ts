@@ -101,3 +101,124 @@ test("the_golden_path_opens_a_project_shows_a_refusal_loses_the_server_and_recov
   await expect(page.locator(".header-old")).toHaveCount(0);
   expect(server.starts()).toBeGreaterThan(startsBefore);
 });
+
+const LEAD = ".parts > .part > .lines > .line";
+function stepLine(page: Page, name: string) {
+  return page
+    .locator(".project-view li.line")
+    .filter({ has: page.locator(":scope > .line-text", { hasText: `Step: ${name}` }) });
+}
+
+test("live_core_readings_preserve_focus_scroll_and_event_announcements", async ({ desk, page }) => {
+  const { instance, server } = macWithProject(desk, 79, 28, "Workshop host");
+  await page.setViewportSize({ width: 800, height: 500 });
+  await openProject(desk, page);
+  const region = await page.locator(".project-status").evaluateHandle((node) => {
+    const messages: string[] = [];
+    const observer = new MutationObserver(() => {
+      const text = node.textContent ?? "";
+      if (text !== "") messages.push(text);
+    });
+    observer.observe(node, { subtree: true, childList: true, characterData: true });
+    return { messages, observer };
+  });
+  for (const kind of ["lead", "copy"]) {
+    const target =
+      kind === "lead" ? page.locator(LEAD).first() : page.locator(".project-view button").first();
+    await target.focus();
+    const original = await target.elementHandle();
+    await page.evaluate(() => window.scrollTo(0, 100));
+    const scroll = await page.evaluate(() => window.scrollY);
+    expect(scroll).toBeGreaterThan(0);
+    const before = server.calls().length;
+    await expect.poll(() => server.calls().length).toBeGreaterThan(before);
+    await expect(target).toBeFocused();
+    expect(await target.evaluate((node, previous) => node === previous, original)).toBe(true);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    server.answer("read_change_step", readings(instance, 79, `change-${kind}`).read_change_step);
+    await expect(page.locator(".project-view")).toContainText(`Change in flight: change-${kind}`);
+    await expect(target).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    server.set({ down: true, exit: true });
+    await expect(page.locator(".lost")).toContainText('journey server for "Workshop host"');
+    await expect(target).toBeFocused();
+    expect(await target.evaluate((node, previous) => node === previous, original)).toBe(true);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    server.set({ down: false, exit: false });
+    await expect(page.locator(".reading-again")).toContainText(
+      'journey server for "Workshop host" is connected.',
+    );
+    await expect(target).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    await original?.dispose();
+  }
+  const messages = await region.evaluate(({ messages }) => messages);
+  expect(messages.filter((text) => text.includes("can't reach"))).toHaveLength(2);
+  expect(messages.filter((text) => text.includes("is connected"))).toHaveLength(2);
+  expect(await page.locator(".parts [role=status], .parts [aria-live]").count()).toBe(0);
+  await region.evaluate(({ observer }) => observer.disconnect());
+  await region.dispose();
+  server.set({ refusals: { nope: REFUSAL } });
+  await page.locator(".header-instance").click();
+  const field = page.getByLabel("Project name");
+  await field.fill("nope");
+  await field.press("Enter");
+  await expect(page.locator(".field-refusal")).toContainText("nope");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("nope");
+});
+
+for (const stopped of ["pause", "reduced"]) {
+  test(`each_core_difference_keeps_its_own_first_shown_age_${stopped}`, async ({ desk, page }) => {
+    const { instance, server } = macWithProject(desk, 14);
+    if (stopped === "reduced") desk.setReducedMotion(true);
+    await openProject(desk, page);
+    if (stopped === "pause") await page.getByRole("button", { name: "Pause motion" }).click();
+    const changed = readings(instance, 14, "2026-12-09_first").read_change_step;
+    const step = (name: string) => ({ step: name, run: name });
+    server.answer("read_change_step", { ...changed, steps: [step("plan"), step("review")] });
+    const a = stepLine(page, "review").locator(":scope > .line-mark");
+    await expect(a).toHaveText(/ · just now$/);
+    const originalA = await a.elementHandle();
+    // Observe the real core clock reaching the threshold, with only the suite hang limit.
+    await expect(a).toHaveText(/ · 1 min ago$/, { timeout: 0 });
+    server.answer("read_change_step", {
+      ...changed,
+      steps: [step("plan"), step("review"), step("close")],
+    });
+    const b = stepLine(page, "close").locator(":scope > .line-mark");
+    await expect(b).toHaveText(/ · just now$/);
+    await expect(a).toHaveText(/ · 1 min ago$/);
+    expect(await a.evaluate((node, previous) => node === previous, originalA)).toBe(true);
+    const before = server.calls().length;
+    await expect.poll(() => server.calls().length).toBeGreaterThan(before + 2);
+    await expect(a).toHaveText(/ · 1 min ago$/);
+    await expect(b).toHaveText(/ · just now$/);
+    server.answer("read_change_step", {
+      ...changed,
+      steps: [step("plan"), step("review"), step("close-again")],
+    });
+    const newerB = stepLine(page, "close-again").locator(":scope > .line-mark");
+    await expect(newerB).toHaveText(/ · just now$/);
+    await expect(a).toHaveText(/ · 1 min ago$/);
+    server.set({ down: true, exit: true });
+    await expect(page.locator(".lost")).toBeVisible();
+    await expect(a).toHaveText(/ · 1 min ago$/);
+    server.set({ down: false, exit: false });
+    await expect(page.locator(".reading-again")).toBeVisible();
+    await expect(a).toHaveText(/ · 1 min ago$/);
+    await expect(newerB).toHaveText(/ · just now$/);
+    expect(await a.evaluate((node, previous) => node === previous, originalA)).toBe(true);
+    expect(
+      await page
+        .locator(".project-view")
+        .evaluate(
+          (root) =>
+            root
+              .getAnimations({ subtree: true })
+              .filter((animation) => animation.playState === "running").length,
+        ),
+    ).toBe(0);
+    await originalA?.dispose();
+  });
+}

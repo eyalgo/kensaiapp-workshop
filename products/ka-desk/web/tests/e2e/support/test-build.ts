@@ -229,6 +229,12 @@ export class Desk {
     write(this.#chooserAnswer, folder === null ? "" : `${folder}\n`);
   }
 
+  /** Supplies the test build's native-motion setting through its isolated file seam. */
+  setReducedMotion(on: boolean): void {
+    write(`${this.#reducedMotion}.tmp`, on ? "on\n" : "off\n");
+    renameSync(`${this.#reducedMotion}.tmp`, this.#reducedMotion);
+  }
+
   /** Writes the settings file's bytes before ka-desk starts. */
   writeSettings(text: string): void {
     write(join(this.home, SETTINGS_FOLDER, "settings.json"), text);

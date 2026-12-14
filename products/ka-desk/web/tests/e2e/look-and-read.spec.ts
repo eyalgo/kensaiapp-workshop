@@ -9,7 +9,11 @@ const CANNOT_BE_SHOWN = "Which stations are open and which seed is picked can't 
  * Opens a project whose change waits on `plan` and `review`, and whose picked seed has walked
  * "Route cut", has "Walk it" open and has "Harbour gate" ahead.
  */
-async function openTheProject(desk: Desk, page: Page) {
+async function openTheProject(
+  desk: Desk,
+  page: Page,
+  options: { pointer?: boolean; keepViewport?: boolean } = {},
+) {
   const { instance, server } = macWithProject(desk, 14);
   const { read_journey, read_change_step } = readings(instance, 14, "2026-12-09_first");
   server.answer("read_journey", {
@@ -26,12 +30,13 @@ async function openTheProject(desk: Desk, page: Page) {
       { step: "review", run: "run-3" },
     ],
   });
-  await page.setViewportSize({ width: 1440, height: 900 });
+  if (!options.keepViewport) await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(await desk.start());
   await page.getByRole("button", { name: "Choose an instance folder…" }).click();
   await page.getByLabel("Project name").fill(PROJECT);
   await expect(page.getByRole("button", { name: "Open the project" })).toBeVisible();
-  await page.getByLabel("Project name").press("Enter");
+  if (options.pointer) await page.getByRole("button", { name: "Open the project" }).click();
+  else await page.getByLabel("Project name").press("Enter");
   // The readings land one by one: wait for the journey's, then for the change's.
   await expect(page.locator('[data-part="stands"]')).toContainText("Walk it");
   await expect(page.locator(".project-view")).toContainText("Change in flight: 2026-12-09_first");
@@ -184,4 +189,173 @@ test("the_parts_stand_in_two_columns_turned_toward_the_centre_with_the_trail_ban
   expect(walked.left).toBeGreaterThan(next.right);
   expect(walked.right).toBeLessThan(stands.left);
   expect(Math.abs(walked.faces)).toBeLessThan(0.001);
+});
+
+const LEADING = "Nothing waits on you that ka-desk can show.";
+const LEAD = ".parts > .part > .lines > .line";
+
+declare global {
+  interface Window {
+    kaDeskOpeningFrames: {
+      text: string;
+      tag: string;
+      tabIndex: number;
+      outline: string;
+      offset: string;
+      shadow: string;
+      opacity: string;
+      running: boolean;
+    }[];
+  }
+}
+
+async function observeOpening(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    window.kaDeskOpeningFrames = [];
+    document.addEventListener("focusin", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.matches(".parts > .part > .lines > .line"))
+        return;
+      requestAnimationFrame(() => {
+        const style = getComputedStyle(target);
+        const panel = target.closest(".part");
+        window.kaDeskOpeningFrames.push({
+          text: target.querySelector(".line-text")?.textContent ?? "",
+          tag: target.tagName,
+          tabIndex: target.tabIndex,
+          outline: style.outlineWidth,
+          offset: style.outlineOffset,
+          shadow: style.boxShadow,
+          opacity: panel === null ? "" : getComputedStyle(panel).opacity,
+          running:
+            panel?.getAnimations().some((animation) => animation.playState === "running") ?? false,
+        });
+      });
+    });
+  });
+}
+
+for (const pointer of [true, false]) {
+  test(`the_opening_target_and_keyboard_route_survive_the_built_page_${pointer ? "pointer" : "enter"}`, async ({
+    desk,
+    page,
+  }) => {
+    await observeOpening(page);
+    const { server } = await openTheProject(desk, page, { pointer, keepViewport: true });
+    const lead = page.locator(LEAD).first();
+    await expect(lead).toBeFocused();
+    await expect
+      .poll(() => page.evaluate(() => window.kaDeskOpeningFrames.length))
+      .toBeGreaterThan(0);
+    const frame = await page.evaluate(() => window.kaDeskOpeningFrames[0]);
+    expect(frame).toMatchObject({
+      text: LEADING,
+      tag: "LI",
+      tabIndex: -1,
+      outline: "3px",
+      offset: "2px",
+      opacity: "1",
+      running: true,
+    });
+    expect(frame?.shadow).toContain("0px 0px 0px 2px");
+    const copies = page.locator(".project-view button");
+    await page.keyboard.press("Tab");
+    await expect(copies.first()).toBeFocused();
+    expect(
+      await page
+        .locator(".part")
+        .evaluateAll(
+          (parts) =>
+            parts
+              .flatMap((part) => part.getAnimations())
+              .filter((animation) => animation.playState === "running").length,
+        ),
+    ).toBe(0);
+    await page.keyboard.press("Enter");
+    await expect(copies.first()).toHaveText("Copied");
+    const controls = page.locator(".project-view button, .banner button");
+    const count = await controls.count();
+    for (let index = 1; index < count; index++) {
+      await page.keyboard.press("Tab");
+      await expect(controls.nth(index)).toBeFocused();
+    }
+    for (let index = count - 2; index >= 0; index--) {
+      await page.keyboard.press("Shift+Tab");
+      await expect(controls.nth(index)).toBeFocused();
+    }
+    for (const project of [PROJECT, "tracker19"]) {
+      await page.locator(".header-project-name").click();
+      const field = page.getByLabel("Project name");
+      await field.fill(project);
+      await page.getByRole("button", { name: "Open the project", exact: true }).click();
+      await expect(page.locator(".list-layer")).toHaveCount(0);
+      await expect(lead).toBeFocused();
+      await expect(page).toHaveTitle(`${project} — Walk running`);
+    }
+    server.set({ refusals: { nope: "No such project: nope." } });
+    const opener = page.locator(".header-project-name");
+    await opener.click();
+    const field = page.getByLabel("Project name");
+    await field.fill("nope");
+    await field.press("Enter");
+    await expect(page.locator(".field-refusal")).toContainText("nope");
+    await expect(field).toHaveValue("nope");
+    await expect(field).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+    const pause = page.getByRole("button", { name: "Pause motion" });
+    await pause.focus();
+    await page.keyboard.press(" ");
+    await expect(pause).toHaveAttribute("aria-pressed", "true");
+  });
+}
+
+test("the_leading_ring_stays_reachable_at_each_reading_size", async ({ desk, page }) => {
+  await openTheProject(desk, page, { keepViewport: true });
+  const initial = page.viewportSize();
+  if (initial === null) throw new Error("no initial viewport");
+  for (const size of [
+    { ...initial, text: "100%" },
+    { width: 320, height: initial.height, text: "100%" },
+    { ...initial, text: "200%" },
+  ]) {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.evaluate((text) => {
+      document.documentElement.style.fontSize = text;
+    }, size.text);
+    await page.locator(".header-project-name").click();
+    await page.getByLabel("Project name").fill(PROJECT);
+    await page.getByLabel("Project name").press("Enter");
+    const lead = page.locator(LEAD).first();
+    await expect(lead).toBeFocused();
+    const geometry = await lead.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      const panel = node.closest(".part");
+      const style = getComputedStyle(node);
+      return {
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+        width: innerWidth,
+        height: innerHeight,
+        outline: style.outlineWidth,
+        offset: style.outlineOffset,
+        clip: panel === null ? "" : getComputedStyle(panel).overflow,
+      };
+    });
+    expect(geometry.outline).toBe("3px");
+    expect(geometry.offset).toBe("2px");
+    expect(geometry.left - 5).toBeGreaterThanOrEqual(0);
+    expect(geometry.right + 5).toBeLessThanOrEqual(geometry.width);
+    expect(geometry.top - 5).toBeGreaterThanOrEqual(0);
+    expect(geometry.bottom + 5).toBeLessThanOrEqual(geometry.height);
+    expect(geometry.clip).toBe("visible");
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".project-view button").first()).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    expect(
+      await page.evaluate(() => document.activeElement?.closest("[data-scene]") !== null),
+    ).toBe(false);
+  }
 });
