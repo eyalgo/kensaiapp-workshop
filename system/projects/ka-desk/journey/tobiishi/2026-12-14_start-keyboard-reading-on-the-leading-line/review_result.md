@@ -1,14 +1,14 @@
-Run: codex-development-implementation-20261214-143552-15752.phases.jsonl
+Run: codex-development-implementation-20261214-182104-44517.phases.jsonl
 
 Language resolution:
 - Rust, TypeScript — declared in project.md, chain step 1.
-- rust packet: toolchain, layout, quality_gates, conventions, errors_logging, testing, environment read. No implementation written yet; clauses will be recorded against the delivered sites in the closing record.
-- typescript packet: toolchain, layout, quality_gates, conventions, errors_logging, testing, environment read. No implementation written yet; clauses will be recorded against the delivered sites in the closing record.
+- rust packet: toolchain, layout, quality_gates, conventions, errors_logging, testing, environment read. All routed concerns read in this run; inherited implementation will be checked against the resolved contract before landing.
+- typescript packet: toolchain, layout, quality_gates, conventions, errors_logging, testing, environment read. All routed concerns read in this run; inherited implementation will be checked against the resolved contract before landing.
 
 Step 1b review:
 - Design coverage: the instruction covers change_design.md, including the atomic focus/motion change and required Rust architecture repairs.
 - Cases added beyond the instruction: 0
-- Instruction cases not delivered: 0 — review only; implementation has not started.
+- Instruction cases not delivered: 0 — review contract; the resume and build checks establish delivery.
 - Task 1 — edges derived from its stated responsibility: same pin in both install fields and callable tool → review gate.
 - Task 1 placement: no new logic.
 - Task 2 — edges derived from its stated responsibility: returning journey exclusion → held_reading_presentation_keeps_each_availability_case.
@@ -31,3 +31,8 @@ Step 1b review:
 - Task 10 placement: target/order/opening focus → view-renderer.
 - Task 11 — edges derived from its stated responsibility: independent first-shown age and no owner services → each_core_difference_keeps_its_own_first_shown_age and existing isolated test build.
 - Task 11 placement: no new logic.
+
+Developer Review Notes (vs tl_instruction.md):
+- Inherited architecture inventories scan every source file rather than publicly reachable paths; verify and repair this in tasks 5 and 8.
+- The prescribed cargo-modules command has an inherited non-landing red; reproduce and inspect its output before deciding recovery or deferral.
+- Current QA scenarios preserve hidden marks during loss and original age on recovery; task 11 must follow change_spec.md CP-538 and E12 verbatim.
