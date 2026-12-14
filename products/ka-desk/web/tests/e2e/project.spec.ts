@@ -162,24 +162,57 @@ test("live_core_readings_preserve_focus_scroll_and_event_announcements", async (
   await page.locator(".header-instance").click();
   const field = page.getByLabel("Project name");
   await field.fill("nope");
+  const refusalEvents = await page.locator(".list-layer .field-status").evaluateHandle((node) => {
+    const messages: string[] = [];
+    const observer = new MutationObserver(() => messages.push(node.textContent ?? ""));
+    observer.observe(node, { subtree: true, childList: true, characterData: true });
+    return { messages, observer };
+  });
   await field.press("Enter");
   await expect(page.locator(".field-refusal")).toContainText("nope");
   await expect(field).toBeFocused();
   await expect(field).toHaveValue("nope");
+  const calls = server.calls().length;
+  await expect.poll(() => server.calls().length).toBeGreaterThan(calls + 2);
+  expect(
+    await refusalEvents.evaluate(({ messages }) =>
+      messages.filter((text) => text.includes("No such project: nope.")),
+    ),
+  ).toHaveLength(1);
+  await refusalEvents.evaluate(({ observer }) => observer.disconnect());
+  await refusalEvents.dispose();
 });
 
 for (const stopped of ["pause", "reduced"]) {
   test(`each_core_difference_keeps_its_own_first_shown_age_${stopped}`, async ({ desk, page }) => {
     const { instance, server } = macWithProject(desk, 14);
+    await page.setViewportSize({ width: 800, height: 500 });
     if (stopped === "reduced") desk.setReducedMotion(true);
     await openProject(desk, page);
     if (stopped === "pause") await page.getByRole("button", { name: "Pause motion" }).click();
+    const statusEvents = await page.locator(".project-status").evaluateHandle((node) => {
+      const messages: string[] = [];
+      const observer = new MutationObserver(() => {
+        if (node.textContent) messages.push(node.textContent);
+      });
+      observer.observe(node, { subtree: true, childList: true, characterData: true });
+      return { messages, observer };
+    });
+    const target =
+      stopped === "pause"
+        ? page.locator(LEAD).first()
+        : page.locator(".project-view button").first();
+    await target.focus();
+    await page.evaluate(() => window.scrollTo(0, 100));
+    const scroll = await page.evaluate(() => window.scrollY);
+    expect(scroll).toBeGreaterThan(0);
     const changed = readings(instance, 14, "2026-12-09_first").read_change_step;
     const step = (name: string) => ({ step: name, run: name });
     server.answer("read_change_step", { ...changed, steps: [step("plan"), step("review")] });
     const a = stepLine(page, "review").locator(":scope > .line-mark");
     await expect(a).toHaveText(/ · just now$/);
     const originalA = await a.elementHandle();
+    const originalItemA = await stepLine(page, "review").elementHandle();
     // Observe the real core clock reaching the threshold, with only the suite hang limit.
     await expect(a).toHaveText(/ · 1 min ago$/, { timeout: 0 });
     server.answer("read_change_step", {
@@ -201,14 +234,30 @@ for (const stopped of ["pause", "reduced"]) {
     const newerB = stepLine(page, "close-again").locator(":scope > .line-mark");
     await expect(newerB).toHaveText(/ · just now$/);
     await expect(a).toHaveText(/ · 1 min ago$/);
+    expect(await statusEvents.evaluate(({ messages }) => messages)).toEqual([]);
+    await expect(target).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
     server.set({ down: true, exit: true });
     await expect(page.locator(".lost")).toBeVisible();
+    await expect(target).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
     await expect(page.locator(".project-view .line-mark")).toHaveCount(0);
     await expect(stepLine(page, "review")).toBeVisible();
     server.set({ down: false, exit: false });
     await expect(page.locator(".reading-again")).toBeVisible();
     await expect(a).toHaveText(/ · 1 min ago$/);
     await expect(newerB).toHaveText(/ · just now$/);
+    await expect(target).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    expect(
+      await stepLine(page, "review").evaluate((node, previous) => node === previous, originalItemA),
+    ).toBe(true);
+    const announcements = await statusEvents.evaluate(({ messages }) => messages);
+    expect(announcements.filter((text) => text.includes("can't reach"))).toHaveLength(1);
+    expect(announcements.filter((text) => text.includes("is connected"))).toHaveLength(1);
+    await statusEvents.evaluate(({ observer }) => observer.disconnect());
+    await statusEvents.dispose();
+    await originalItemA?.dispose();
     expect(await a.evaluate((node, previous) => node === previous, originalA)).toBe(true);
     expect(
       await page

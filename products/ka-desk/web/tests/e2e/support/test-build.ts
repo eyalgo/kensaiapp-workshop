@@ -11,6 +11,7 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -49,12 +50,13 @@ const SETTINGS_FOLDER = "Library/Application Support/app.kensaiapp.ka-desk";
 /** The two entries a KensaiApp core holds (QC-42). */
 const CORE_ENTRIES = ["tools/locked_python.sh", "mcp/kensaiapp_server.py"];
 
-/** Playwright's global setup: builds the test program once, so no test waits on cargo. */
-export default function buildTestProgram(): void {
+/** Builds this run's isolated test executable and returns its cleanup for Playwright's teardown. */
+export default function buildTestProgram(): () => void {
   const output = execFileSync(
     "cargo",
     [
       "build",
+      "--locked",
       "-p",
       APP_PACKAGE,
       "--features",
@@ -76,8 +78,13 @@ export default function buildTestProgram(): void {
       message.target.kind?.includes("bin") === true &&
       typeof message.executable === "string"
     ) {
-      process.env[PROGRAM_VARIABLE] = message.executable;
-      return;
+      // Keep this build apart from Cargo's shared output: https://doc.rust-lang.org/cargo/reference/workspaces.html
+      const folder = mkdtempSync(join(tmpdir(), "ka-desk-test-program-"));
+      const program = join(folder, APP_PACKAGE);
+      copyFileSync(message.executable, program);
+      process.env[PROGRAM_VARIABLE] = program;
+      // https://playwright.dev/docs/test-global-setup-teardown#option-2-configure-globalsetup-and-globalteardown
+      return () => rmSync(folder, { recursive: true, force: true });
     }
   }
   throw new Error(`cargo build -p ${APP_PACKAGE} --features test-bridge reported no executable`);

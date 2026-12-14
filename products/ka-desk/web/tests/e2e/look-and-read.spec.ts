@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { PROJECT, macWithProject, readings } from "./support/project-mac";
 import { READING_TOOLS, expect, test, type Desk } from "./support/test-build";
 
@@ -12,7 +14,7 @@ const CANNOT_BE_SHOWN = "Which stations are open and which seed is picked can't 
 async function openTheProject(
   desk: Desk,
   page: Page,
-  options: { pointer?: boolean; keepViewport?: boolean } = {},
+  options: { pointer?: boolean; keepViewport?: boolean; openingOnly?: boolean } = {},
 ) {
   const { instance, server } = macWithProject(desk, 14);
   const { read_journey, read_change_step } = readings(instance, 14, "2026-12-09_first");
@@ -37,6 +39,7 @@ async function openTheProject(
   await expect(page.getByRole("button", { name: "Open the project" })).toBeVisible();
   if (options.pointer) await page.getByRole("button", { name: "Open the project" }).click();
   else await page.getByLabel("Project name").press("Enter");
+  if (options.openingOnly) return { server };
   // The readings land one by one: wait for the journey's, then for the change's.
   await expect(page.locator('[data-part="stands"]')).toContainText("Walk it");
   await expect(page.locator(".project-view")).toContainText("Change in flight: 2026-12-09_first");
@@ -241,7 +244,11 @@ for (const pointer of [true, false]) {
     page,
   }) => {
     await observeOpening(page);
-    const { server } = await openTheProject(desk, page, { pointer, keepViewport: true });
+    const { server } = await openTheProject(desk, page, {
+      pointer,
+      keepViewport: true,
+      openingOnly: true,
+    });
     const lead = page.locator(LEAD).first();
     await expect(lead).toBeFocused();
     await expect
@@ -259,6 +266,15 @@ for (const pointer of [true, false]) {
     });
     expect(frame?.shadow).toContain("0px 0px 0px 2px");
     const copies = page.locator(".project-view button");
+    const entrances = await page
+      .locator(".part")
+      .evaluateAll(
+        (parts) =>
+          parts
+            .flatMap((part) => part.getAnimations())
+            .filter((animation) => animation.playState === "running").length,
+      );
+    expect(entrances).toBeGreaterThan(0);
     await page.keyboard.press("Tab");
     await expect(copies.first()).toBeFocused();
     expect(
@@ -273,6 +289,7 @@ for (const pointer of [true, false]) {
     ).toBe(0);
     await page.keyboard.press("Enter");
     await expect(copies.first()).toHaveText("Copied");
+    await expect(page.locator(".project-view")).toContainText("Change in flight: 2026-12-09_first");
     const controls = page.locator(".project-view button, .banner button");
     const count = await controls.count();
     for (let index = 1; index < count; index++) {
@@ -358,4 +375,72 @@ test("the_leading_ring_stays_reachable_at_each_reading_size", async ({ desk, pag
       await page.evaluate(() => document.activeElement?.closest("[data-scene]") !== null),
     ).toBe(false);
   }
+});
+
+for (const stopped of ["pause", "reduced"] as const) {
+  test(`stopped_motion_keeps_the_built_page_opening_route_${stopped}`, async ({ desk, page }) => {
+    await observeOpening(page);
+    if (stopped === "reduced") desk.setReducedMotion(true);
+    // Pause before a project opens, using the real header control on the initial screen.
+    if (stopped === "pause") {
+      macWithProject(desk, 14);
+      await page.goto(await desk.start());
+      const pause = page.getByRole("button", { name: "Pause motion" });
+      await pause.focus();
+      await page.keyboard.press(" ");
+      await expect(pause).toHaveAttribute("aria-pressed", "true");
+      await page.getByRole("button", { name: "Choose an instance folder…" }).click();
+      await page.getByLabel("Project name").fill(PROJECT);
+      await expect(page.getByRole("button", { name: "Open the project" })).toBeVisible();
+      await page.getByLabel("Project name").press("Enter");
+    } else await openTheProject(desk, page, { keepViewport: true });
+    const lead = page.locator(LEAD).first();
+    await expect(lead).toBeFocused();
+    await expect
+      .poll(() => page.evaluate(() => window.kaDeskOpeningFrames.length))
+      .toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.kaDeskOpeningFrames[0])).toMatchObject({
+      text: LEADING,
+      outline: "3px",
+      offset: "2px",
+      opacity: "1",
+      running: false,
+    });
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".project-view button").first()).toBeFocused();
+    desk.setReducedMotion(true);
+    await expect(
+      page.locator(".motion-word").filter({ hasText: "Motion reduced by macOS" }),
+    ).toHaveText("Motion reduced by macOS");
+    const pause = page.getByRole("button", { name: "Pause motion" });
+    await pause.focus();
+    if (stopped === "reduced") await page.keyboard.press(" ");
+    await page.keyboard.press(" ");
+    await expect(pause).toHaveAttribute("aria-pressed", "false");
+    await expect(pause).toBeFocused();
+    expect(
+      await page
+        .locator(".part")
+        .evaluateAll(
+          (parts) =>
+            parts
+              .flatMap((part) => part.getAnimations())
+              .filter((animation) => animation.playState === "running").length,
+        ),
+    ).toBe(0);
+  });
+}
+
+test("another_cargo_build_cannot_replace_the_browser_fixture_program", async ({ desk, page }) => {
+  await openTheProject(desk, page, { keepViewport: true });
+  execFileSync("cargo", ["build", "--locked", "-p", "ka-desk-app"], {
+    cwd: fileURLToPath(new URL("../../../", import.meta.url)),
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  desk.stop();
+  await page.goto(await desk.start());
+  await expect(page).toHaveTitle(`${PROJECT} — Walk running`);
+  await expect(page.locator(LEAD).first()).toBeFocused();
+  await expect(page.locator(".project-view")).toContainText("Walk it");
 });
