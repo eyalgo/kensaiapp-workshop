@@ -32,3 +32,5 @@ Red at open that this change turns green: none. The machine bar is green today, 
 ---
 
 > One change = one `change_request.md`. The chain finds the single active `journey/tobiishi/<key>/` and carries it on the full lane: specs → spec-review → spec-fold → red-behaviour → design → plan (only when the design's `Needs a plan:` line reads `yes`) → content → implementation → changelog → code-integrity → security → close → audit → seal, sealed to `journey/tobiishi/trail/` on merge.
+
+**Sealed:** 2026-12-14 — accepted; merged to `main` via `--no-ff`.
