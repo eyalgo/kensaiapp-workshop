@@ -197,3 +197,20 @@ describe("a newer view", () => {
     expect(before?.isConnected).toBe(true);
   });
 });
+
+it("removing_focus_chooses_successor_then_predecessor_then_reachable_part", () => {
+  const a = line("a", "First", { path: "/fixture/a" });
+  const b = line("b", "Second", { path: "/fixture/b" });
+  const c = line("c", "Third", { path: "/fixture/c" });
+  const parts = (lines: Line[]) => [{ key: "stands" as const, heading: "Stands", lines }];
+  const { panel } = opened({ parts: parts([a, b, c]) });
+  const copies = [...panel.element.querySelectorAll<HTMLButtonElement>("button")];
+  copies[1]?.focus();
+  panel.update(projectViewOf({ parts: parts([a, c]) }, { revision: 2 }));
+  expect(document.activeElement).toBe(copies[2]);
+  panel.update(projectViewOf({ parts: parts([a]) }, { revision: 3 }));
+  expect(document.activeElement).toBe(copies[0]);
+  panel.update(projectViewOf({ parts: parts([]) }, { revision: 4 }));
+  expect(document.activeElement).toBe(panel.element.querySelector(".part"));
+  expect(document.activeElement).not.toBe(document.body);
+});

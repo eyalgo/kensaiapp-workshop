@@ -20,7 +20,10 @@ import { listView, mountRenderer } from "./support/renderer";
 import { createMotion } from "../../src/motion";
 import { createRenderer } from "../../src/view/renderer";
 
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+  document.body.replaceChildren();
+  document.body.classList.remove("project-reading-order");
+});
 
 const NOTICE = {
   message: "Could not read the saved list.",
@@ -359,7 +362,7 @@ describe("the keyboard opening operation", () => {
       renderer.draw(projectViewOf({ parts: readingParts() }));
       const lead = leadingIn(root);
       const controls = [
-        ...root.querySelectorAll<HTMLElement>(".project-view button, .header button"),
+        ...root.querySelectorAll<HTMLElement>(".project-view button, .banner button"),
       ];
       expect(controls[0]?.closest(".project-view")).not.toBeNull();
       expect(document.activeElement).toBe(lead);
@@ -389,7 +392,7 @@ describe("the keyboard opening operation", () => {
     renderer.draw(projectViewOf({ parts: readingParts().slice(0, 1) }));
     expect(document.activeElement).toBe(leadingIn(root));
     await userEvent.tab();
-    expect(document.activeElement).toBe(root.querySelector(".header button"));
+    expect(document.activeElement).toBe(root.querySelector(".banner button"));
   });
 
   it.each(["pointer", "keyboard"])(
@@ -413,9 +416,10 @@ describe("the keyboard opening operation", () => {
       if (panel === null) throw new Error("no panel");
       const [entrance] = panel.getAnimations();
       expect(entrance).toBeDefined();
-      const frames = entrance?.effect?.getKeyframes();
-      expect(frames?.map((frame) => frame["opacity"])).toEqual([1, 1]);
-      expect(frames?.[0]?.["transform"]).toBe("translateY(22px)");
+      if (!(entrance?.effect instanceof KeyframeEffect)) throw new Error("no keyframe effect");
+      const frames = entrance.effect.getKeyframes();
+      expect(frames?.map((frame) => frame["opacity"])).toEqual([undefined, undefined]);
+      expect(frames?.[0]?.["translate"]).toBe("0px 22px");
       expect(entrance?.effect?.getTiming()).toMatchObject({
         duration: 800,
         delay: 0,
@@ -434,9 +438,11 @@ describe("the keyboard opening operation", () => {
       for (const [index, next] of panels.entries()) {
         const animation = next.getAnimations()[0];
         expect(animation?.effect?.getTiming().delay).toBe(Math.min(index * 60, 300));
+        if (!(animation?.effect instanceof KeyframeEffect)) throw new Error("no panel keyframes");
         if (next !== panel)
-          expect(animation?.effect?.getKeyframes().map((frame) => frame["opacity"])).toEqual([
-            0, 1,
+          expect(animation.effect.getKeyframes().map((frame) => frame["opacity"])).toEqual([
+            "0",
+            "1",
           ]);
       }
     },
@@ -555,10 +561,10 @@ describe("the keyboard opening operation", () => {
     renderer.draw(projectViewOf({ parts }));
     const copy = root.querySelector<HTMLElement>(".project-view button");
     copy?.focus();
-    const header = root.querySelector(".header");
+    const header = root.querySelector(".banner");
     renderer.draw(projectViewOf({ parts }, { revision: 2 }));
     expect(document.activeElement).toBe(copy);
-    expect(root.querySelector(".header")).toBe(header);
+    expect(root.querySelector(".banner")).toBe(header);
     renderer.draw(projectViewOf({ parts, project: "another" }, { revision: 3 }));
     expect(document.activeElement).toBe(leadingIn(root));
     copy?.focus();
