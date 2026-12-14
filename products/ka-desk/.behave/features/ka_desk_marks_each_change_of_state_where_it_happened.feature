@@ -196,7 +196,7 @@ Feature: ka-desk marks each change of state on the project view where it happene
     And "Running now" shows "Step: review"
     And for 3 seconds, nothing in the header and no line of the project view carries a mark
 
-  Scenario: Server loss and recovery keep an existing item's mark and first-shown age without a fresh update
+  Scenario: Server loss hides marks and recovery restores a standing mark at its first-shown age
     Given the scripted journey server reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step | run  |
       | plan | plan |
@@ -215,9 +215,7 @@ Feature: ka-desk marks each change of state on the project view where it happene
     Then the mark's age went from "just now" to "1 min ago" while it was watched, and the mark did not move
     When the scripted journey server's process exits, and it cannot be started again
     Then the header reads "Walk running", marked "old" in words
-    And the line "Step: review" in "Running now" still carries its mark ending "· 1 min ago" now
-    And the line "Step: review" in "Running now" is the only thing on the project view that carries a mark
-    And no line of the project view carries a mark ending "· just now"
+    And nothing in the header and no line of the project view carries a mark
     When the scripted journey server can be started again
     Then "Reading again" shows, and no "old" mark is left
     And the line "Step: review" in "Running now" still carries its mark ending "· 1 min ago" now
