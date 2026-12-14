@@ -4,6 +4,7 @@
 
 - “It doesn't look good.” (Owner’s app trial, December 14.)
 - The owner initially saw no animation. After starting the walks, the owner saw the blue ball hopping (owner’s app trial and follow-up, December 14).
+- The owner later saw the walk still running with no blue ball visible. The owner guessed that tests might be running at the time (owner’s app trial follow-up, December 14).
 - The owner saw the entire screen refresh (owner’s app trial follow-up, December 14).
 - “there is motion of the blue faded lines.” (Owner, in a Cowork session, December 14.) The blue lines are the lines on the water.
 - “I just added a new screenshot that shows mid-walk. the previous steps are gone. when the step switched, the refresh was weird.” (Owner, in a Cowork session, December 14.) [Mid-walk](<Screenshot 2026-12-14 at 10.24.17.png>)
