@@ -547,23 +547,37 @@ it.each(["moving", "paused", "reduced"])(
     const second = markOn(root, "B");
     expect(markOn(root, "A")).toBe(first);
     expect(document.activeElement).toBe(active);
-    for (const [index, extra] of [
-      {},
-      { lost: "Journey server for alpha cannot be reached." },
-      { reading_again: "Reading alpha again." },
-    ].entries()) {
-      renderer.draw(
-        projectViewOf(
-          { ...extra, parts: part("New · 3 min ago", "Changed · 1 min ago") },
-          { revision: index + 3, reduced_motion: mode === "reduced" },
-        ),
-      );
-      expect(markOn(root, "A")).toBe(first);
-      expect(markOn(root, "B")).toBe(second);
-      expect(first.textContent).toBe("New · 3 min ago");
-      expect(second.textContent).toBe("Changed · 1 min ago");
-      expect(document.activeElement).toBe(active);
-    }
+    const standing = part("New · 3 min ago", "Changed · 1 min ago");
+    renderer.draw(
+      projectViewOf({ parts: standing }, { revision: 3, reduced_motion: mode === "reduced" }),
+    );
+    expect(markOn(root, "A")).toBe(first);
+    expect(markOn(root, "B")).toBe(second);
+    expect(first.textContent).toBe("New · 3 min ago");
+    expect(second.textContent).toBe("Changed · 1 min ago");
+    expect(document.activeElement).toBe(active);
+    renderer.draw(
+      projectViewOf(
+        {
+          lost: "Journey server for alpha cannot be reached.",
+          parts: stands([line("a", "A"), line("b", "B")]),
+        },
+        { revision: 4, reduced_motion: mode === "reduced" },
+      ),
+    );
+    expect(root.querySelector(".line-mark")).toBeNull();
+    expect(document.activeElement).toBe(active);
+    renderer.draw(
+      projectViewOf(
+        { reading_again: "Reading alpha again.", parts: standing },
+        { revision: 5, reduced_motion: mode === "reduced" },
+      ),
+    );
+    expect(markOn(root, "A")).toBe(first);
+    expect(markOn(root, "B")).toBe(second);
+    expect(first.textContent).toBe("New · 3 min ago");
+    expect(second.textContent).toBe("Changed · 1 min ago");
+    expect(document.activeElement).toBe(active);
     renderer.draw(
       projectViewOf(
         { parts: part("New · 4 min ago", "Changed · just now", "b-2") },

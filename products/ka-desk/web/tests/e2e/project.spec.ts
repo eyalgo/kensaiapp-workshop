@@ -203,7 +203,8 @@ for (const stopped of ["pause", "reduced"]) {
     await expect(a).toHaveText(/ · 1 min ago$/);
     server.set({ down: true, exit: true });
     await expect(page.locator(".lost")).toBeVisible();
-    await expect(a).toHaveText(/ · 1 min ago$/);
+    await expect(page.locator(".project-view .line-mark")).toHaveCount(0);
+    await expect(stepLine(page, "review")).toBeVisible();
     server.set({ down: false, exit: false });
     await expect(page.locator(".reading-again")).toBeVisible();
     await expect(a).toHaveText(/ · 1 min ago$/);
