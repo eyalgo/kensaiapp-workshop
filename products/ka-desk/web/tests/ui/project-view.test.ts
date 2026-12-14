@@ -150,6 +150,23 @@ describe("a newer view", () => {
     );
   });
 
+  it("focus_on_a_line_that_leaves_goes_to_the_line_in_its_place_when_a_gone_line_is_added", () => {
+    const seed = line("seed", "No seed is picked.");
+    const finish = line("finish", "The finish line can't be shown yet.");
+    const stands = (lines: Line[]) => [{ key: "stands" as const, heading: "Stands", lines }];
+    const open = line("open-0", "Open station: Walk it", { path: "/work/walk-it" });
+    const { panel } = opened({ parts: stands([open, seed, finish]) });
+    buttonLabelled(panel.element, "Copy path")?.focus();
+
+    const gone = line("changed-gone-1", "Something is no longer given", { marks_change: true });
+    const none = line("no-open", "No station is open.");
+    panel.update(projectViewOf({ parts: stands([none, seed, gone, finish]) }, { revision: 2 }));
+
+    expect(document.activeElement?.querySelector(".line-text")?.textContent).toBe(
+      "No station is open.",
+    );
+  });
+
   it("a_labelled_copied_stays_while_a_newer_view_arrives", async () => {
     const { panel } = opened();
     const button = press(buttonLabelled(panel.element, "Copy path"));

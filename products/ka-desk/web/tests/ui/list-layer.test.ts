@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { logger } from "../../src/logger";
 import { buttonLabelled, press, settle } from "./support/dom";
-import { fieldOf, projectViewOf, rowOf } from "./support/fixtures";
+import { fieldOf, partsWithStandingMarks, projectViewOf, rowOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 
 afterEach(() => {
@@ -24,6 +24,16 @@ function shown(extra: Parameters<typeof projectViewOf>[0] = {}) {
 
 function layerOf(root: HTMLElement): HTMLElement | null {
   return root.querySelector<HTMLElement>(".list-layer");
+}
+
+function removalOf(root: HTMLElement): HTMLElement {
+  const line = [...root.querySelectorAll<HTMLElement>(".line")].find((item) =>
+    item
+      .querySelector(":scope > .line-text")
+      ?.textContent?.startsWith("Something shown here before is no longer given · "),
+  );
+  if (line === undefined) throw new Error("no removal line");
+  return line;
 }
 
 function buttons(root: HTMLElement): HTMLButtonElement[] {
@@ -127,6 +137,7 @@ describe("opening the layer", () => {
 
     expect(layerOf(root)?.querySelector("input")).toBe(input);
     expect(input.value).toBe("tracker19");
+    expect(document.activeElement).toBe(input);
     expect(layerOf(root)?.querySelector(".field-reading")?.textContent).toBe("Reading tracker19");
   });
 });
@@ -199,47 +210,130 @@ describe("closing the layer", () => {
 });
 
 describe("opening a project from the layer", () => {
-  it("opening_a_project_from_the_layer_moves_focus_into_the_project_view_and_never_to_body", async () => {
-    const { root, renderer, bridge } = shown();
-    bridge.openProject.mockResolvedValue({ outcome: "done" });
-    press(buttons(root)[0]);
-    const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
-    type(input, "tracker19");
+  it.each(["tracker18", "tracker19"])(
+    "opening_%s_from_the_layer_moves_focus_into_the_project_view_and_never_to_body",
+    async (project) => {
+      const { root, renderer, bridge } = shown();
+      bridge.openProject.mockResolvedValue({ outcome: "done" });
+      press(buttons(root)[0]);
+      const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
+      type(input, project);
 
-    input.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
-    );
-    await settle();
-    renderer.draw(
-      projectViewOf({ project: "tracker19", list: [ROW] }, { revision: 2, title: "tracker19" }),
-    );
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+      );
+      await settle();
+      expect(layerOf(root)).not.toBeNull();
+      expect(document.activeElement).toBe(input);
+      renderer.draw(
+        projectViewOf({ open_serial: 2, project, list: [ROW] }, { revision: 2, title: project }),
+      );
 
-    expect(bridge.openProject).toHaveBeenCalledExactlyOnceWith("/work/alpha", "tracker19");
-    expect(layerOf(root)).toBeNull();
-    expect(document.activeElement).not.toBe(document.body);
-    expect(root.querySelector(".project-view")?.contains(document.activeElement)).toBe(true);
-  });
+      expect(bridge.openProject).toHaveBeenCalledExactlyOnceWith("/work/alpha", project);
+      expect(layerOf(root)).toBeNull();
+      expect(document.activeElement).not.toBe(document.body);
+      expect(root.querySelector(".project-view")?.contains(document.activeElement)).toBe(true);
+    },
+  );
 
-  it("a_refused_opening_leaves_the_layer_open_with_focus_in_the_field", async () => {
-    const { root, renderer, bridge } = shown();
-    bridge.openProject.mockResolvedValue({ outcome: "refused" });
-    press(buttons(root)[0]);
-    const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
-    type(input, "nope");
-    input.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
-    );
-    await settle();
+  it.each(["done", "refused"] as const)(
+    "a_refused_opening_with_reply_%s_leaves_the_layer_open_with_focus_in_the_field",
+    async (outcome) => {
+      const { root, renderer, bridge } = shown();
+      bridge.openProject.mockResolvedValue({ outcome });
+      press(buttons(root)[0]);
+      const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
+      type(input, "nope");
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+      );
+      await settle();
 
-    renderer.draw(
-      projectViewOf(
-        { list: [rowOf("alpha", { field: fieldOf({ refusal: "No such project" }) })] },
-        { revision: 2 },
-      ),
-    );
+      renderer.draw(
+        projectViewOf(
+          { list: [rowOf("alpha", { field: fieldOf({ refusal: "No such project" }) })] },
+          { revision: 2 },
+        ),
+      );
 
-    expect(layerOf(root)).not.toBeNull();
-    expect(input.value).toBe("nope");
-    expect(document.activeElement).toBe(input);
-  });
+      expect(layerOf(root)).not.toBeNull();
+      expect(input.value).toBe("nope");
+      expect(document.activeElement).toBe(input);
+    },
+  );
 });
+
+it("same_project_success_closes_the_layer_without_replacing_standing_marks", async () => {
+  const parts = partsWithStandingMarks();
+  const { root, renderer, bridge } = shown({ parts });
+  const station = root.querySelector(".line-mark");
+  const removal = removalOf(root);
+  expect(station).not.toBeNull();
+  expect(removal).not.toBeNull();
+  bridge.openProject.mockResolvedValue({ outcome: "done" });
+  press(buttons(root)[0]);
+  const input = layerOf(root)?.querySelector("input") as HTMLInputElement;
+  type(input, "tracker18");
+  input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  await settle();
+  expect(layerOf(root)).not.toBeNull();
+  renderer.draw(projectViewOf({ parts, open_serial: 2, list: [ROW] }, { revision: 2 }));
+  expect(layerOf(root)).toBeNull();
+  expect(root.querySelector(".project-view")?.contains(document.activeElement)).toBe(true);
+  expect(document.activeElement).not.toBe(document.body);
+  expect(root.querySelector(".line-mark")).toBe(station);
+  expect(removalOf(root)).toBe(removal);
+  expect(station?.textContent).toBe("New · 2 min ago");
+  expect(removal?.textContent).toBe("Something shown here before is no longer given · 4 min ago");
+  expect(bridge.openProject).toHaveBeenCalledExactlyOnceWith("/work/alpha", "tracker18");
+});
+
+it.each(["done", "refused"] as const)(
+  "refresh_pending_and_refusal_keep_the_layer_field_and_stamps_%s",
+  async (outcome) => {
+    const { root, renderer, bridge } = shown({ parts: partsWithStandingMarks() });
+    const station = root.querySelector(".line-mark");
+    const removal = removalOf(root);
+    bridge.openProject.mockResolvedValue({ outcome });
+    press(buttons(root)[0]);
+    const layer = layerOf(root) as HTMLElement;
+    const input = layer.querySelector("input") as HTMLInputElement;
+    type(input, "tracker18");
+    layer.style.maxHeight = "80px";
+    layer.style.overflow = "auto";
+    layer.scrollTop = 20;
+    expect(layer.scrollTop).toBeGreaterThan(0);
+    const scroll = layer.scrollTop;
+    let revision = 1;
+    for (const field of [
+      fieldOf(),
+      fieldOf({ reading: "Reading tracker18" }),
+      fieldOf({ refusal: "No such project" }),
+    ]) {
+      if (field.reading !== undefined) {
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        await settle();
+      }
+      renderer.draw(
+        projectViewOf(
+          {
+            parts: partsWithStandingMarks("3 min ago", "5 min ago"),
+            list: [rowOf("alpha", { field })],
+          },
+          { revision: ++revision },
+        ),
+      );
+      expect(layerOf(root)).toBe(layer);
+      expect(layer.querySelector("input")).toBe(input);
+      expect(input.value).toBe("tracker18");
+      expect(document.activeElement).toBe(input);
+      expect(layer.scrollTop).toBe(scroll);
+      expect(root.querySelector(".line-mark")).toBe(station);
+      expect(removalOf(root)).toBe(removal);
+      expect(station?.textContent).toBe("New · 3 min ago");
+      expect(removal?.textContent).toBe(
+        "Something shown here before is no longer given · 5 min ago",
+      );
+    }
+  },
+);

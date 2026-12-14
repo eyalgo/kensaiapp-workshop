@@ -7,6 +7,7 @@ mod opening;
 pub use opening::Opening;
 use opening::Openings;
 
+use super::change_marks::ChangeMarks;
 use super::connections::Connections;
 use super::project::OpenProject;
 use super::readings::Reading;
@@ -98,6 +99,8 @@ pub struct Session {
     pub reopening_decided: bool,
     /// Whether macOS asked for reduced motion when it was last read.
     pub reduced_motion: bool,
+    /// What the project view last drew, with the marks standing on it. Never kept (CP-522).
+    pub marks: ChangeMarks,
 }
 
 impl Session {
@@ -121,6 +124,7 @@ impl Session {
             reading_now: Vec::new(),
             reopening_decided: false,
             reduced_motion: false,
+            marks: ChangeMarks::default(),
         }
     }
 

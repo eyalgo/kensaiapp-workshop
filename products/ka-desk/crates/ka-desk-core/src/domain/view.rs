@@ -9,7 +9,9 @@ use super::command::Revision;
 
 mod project;
 
-pub use project::{Line, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject};
+pub use project::{
+    Line, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject,
+};
 
 /// One revision of everything the page shows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -140,9 +142,14 @@ pub enum Body {
     /// An open project, read live. `scene` is drawn behind the parts, and `list` is the project
     /// list the layer shows over them.
     ProjectView {
+        /// Identifies this successful opening, including reopening the same project.
+        open_serial: u64,
         instance: InstanceRef,
         project: String,
         state: String,
+        /// Present while the state words are marked as changed.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        state_mark: Option<Mark>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         old: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]

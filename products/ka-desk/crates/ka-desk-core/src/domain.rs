@@ -1,5 +1,7 @@
 //! The core's domain: values and, as later modules land, the rules over them.
 
+mod age;
+mod change_marks;
 mod command;
 mod connections;
 mod core_order;
@@ -17,6 +19,7 @@ mod view;
 mod warning;
 pub mod words;
 
+pub use change_marks::{Answered, ChangeMarks, Drawing, Marked, Source};
 pub use command::{Command, CopyTarget, Outcome, Reply, Revision, ViewAsk};
 pub use connections::{Connection, Connections};
 pub use core_order::{CoreDecision, FoundBy, decide_core};
@@ -34,7 +37,7 @@ pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice
 pub use setting::{InstanceEntry, LastOpen, Setting};
 pub use tools::{Tool, missing_tools};
 pub use view::{
-    Body, Controls, InstanceRef, Line, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Row,
-    Scene, SceneKind, SceneObject, ToolEntry, View,
+    Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal,
+    Row, Scene, SceneKind, SceneObject, ToolEntry, View,
 };
 pub use warning::Warning;

@@ -3,20 +3,24 @@
 //! reached-when text is the server's, as given.
 
 use super::changed::changed_line;
-use super::{Status, is_open, journey_status, old_mark, plain};
+use super::{Status, answered_group, is_open, journey_status, old_mark, plain};
+use crate::domain::change_marks::{Answered, Source};
 use crate::domain::project::OpenProject;
 use crate::domain::readings::{Journey, Offers, OpenStation, SeedState, SeedStation};
 use crate::domain::view::{Line, Part, PartKey};
 use crate::domain::words;
 
-pub(super) fn stands_part(project: &OpenProject, offers: Offers) -> Part {
+/// The part, with the lines the journey's answer drew in it.
+pub(super) fn stands_part(project: &OpenProject, offers: Offers) -> (Part, Option<Answered>) {
     let held = &project.journey;
     let mut lines = Vec::new();
+    let mut answered = None;
     match journey_status(project, offers) {
         Status::Value(journey) => {
             let old = old_mark(held);
             lines.extend(open_station_lines(&journey.open_stations, &old));
             lines.push(seed_line(journey, old));
+            answered = Some(answered_group(PartKey::Stands, Source::Journey, &lines));
         }
         Status::CannotBeShown => {
             lines.push(plain("journey-unavailable", words::STANDS_CANNOT_BE_SHOWN));
@@ -25,11 +29,12 @@ pub(super) fn stands_part(project: &OpenProject, offers: Offers) -> Part {
     }
     lines.extend(changed_line(project, PartKey::Stands));
     lines.push(plain("finish", words::FINISH_LINE_CANNOT_BE_SHOWN));
-    Part {
+    let part = Part {
         key: PartKey::Stands,
         heading: words::HEADING_STANDS.into(),
         lines,
-    }
+    };
+    (part, answered)
 }
 
 fn open_station_lines(stations: &[OpenStation], old: &Option<String>) -> Vec<Line> {

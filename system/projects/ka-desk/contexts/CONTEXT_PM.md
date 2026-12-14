@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `2026-12-10_mark-every-change-of-state-live` — the sixth change unit toward the open station
 `look-and-read` (SDD § 6 S-1). Every change of state the three readings report gets a mark with its

@@ -15,6 +15,20 @@ pub enum PartKey {
     Walked,
 }
 
+/// The words that say a line, or the header's state, is new or changed. `key` changes when the
+/// mark is replaced, not when only its age moves on, and `text` is the whole mark.
+///
+/// ```
+/// use ka_desk_core::Mark;
+/// let mark = Mark { key: "mark-1".into(), text: "New · just now".into() };
+/// assert_eq!(serde_json::to_value(&mark).unwrap()["key"], "mark-1");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Mark {
+    pub key: String,
+    pub text: String,
+}
+
 /// One line of a part, with the lines nested under it. `old` is the line's own "old" words, and
 /// `path` the path the line names, when it names one.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -30,6 +44,9 @@ pub struct Line {
     /// The line says that a part's state changed, so the page may mark its arrival.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub marks_change: bool,
+    /// Present while the line is marked as new or changed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mark: Option<Mark>,
 }
 
 /// One part of a project view: its heading and its lines.

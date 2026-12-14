@@ -2,6 +2,7 @@
 //! field, its lines and the open-now line (CP-59 to CP-70, CP-90).
 
 use super::{name_of, path_text, rows};
+use crate::domain::change_marks::{ChangeMarks, Drawing};
 use crate::domain::connections::Connection;
 use crate::domain::project_screen::project_screen;
 use crate::domain::readings::Offers;
@@ -10,8 +11,9 @@ use crate::domain::session::{Listed, Presence, Session};
 use crate::domain::view::{Body, InstanceRef, OpenNow, ProjectField};
 use crate::domain::words;
 
-/// The project view and its window title, while a project is open on a listed instance.
-pub(super) fn project_view(session: &Session) -> Option<(String, Body)> {
+/// The project view and its window title, while a project is open on a listed instance, with
+/// the marks as they stand once it is drawn.
+pub(super) fn project_view(session: &Session) -> Option<(String, Body, ChangeMarks)> {
     let project = session.project.as_ref()?;
     let listed = session
         .instances()
@@ -20,21 +22,32 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body)> {
     let offers = offers_of(session, listed);
     let screen = project_screen(project, offers);
     let folder = &listed.entry.folder;
+    let marked = session.marks.mark(Drawing {
+        instance: &project.instance,
+        project: &project.name,
+        now: project.seen_at.as_ref(),
+        lost: project.lost_since.is_some(),
+        parts: screen.parts,
+        answered: screen.answered,
+        state_from_answer: screen.state_from_answer.then_some(screen.state.as_str()),
+    });
     let body = Body::ProjectView {
+        open_serial: project.open_serial,
         instance: InstanceRef {
             id: path_text(folder),
             name: name_of(folder),
         },
         project: project.name.clone(),
         state: screen.state,
+        state_mark: marked.state_mark,
         old: screen.old,
         lost: screen.lost,
         reading_again: screen.reading_again,
-        parts: screen.parts,
+        parts: marked.parts,
         list: rows(session),
         scene: scene_of(project, offers),
     };
-    Some((screen.title, body))
+    Some((screen.title, body, marked.after))
 }
 
 /// What the instance's core lists now; nothing while it is not connected.

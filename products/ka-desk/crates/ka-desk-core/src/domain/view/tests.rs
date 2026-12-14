@@ -1,8 +1,8 @@
 use serde_json::{Value, json};
 
 use super::{
-    Body, Controls, InstanceRef, Line, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Row,
-    Scene, SceneKind, SceneObject, ToolEntry, View,
+    Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal,
+    Row, Scene, SceneKind, SceneObject, ToolEntry, View,
 };
 
 fn removal() -> Removal {
@@ -132,6 +132,7 @@ fn line(key: &str, text: &str) -> Line {
         old: None,
         lines: vec![],
         marks_change: false,
+        mark: None,
     }
 }
 
@@ -154,12 +155,14 @@ fn parts() -> Vec<Part> {
 
 fn project_view() -> Body {
     Body::ProjectView {
+        open_serial: 1,
         instance: InstanceRef {
             id: "/work/inst".into(),
             name: "inst".into(),
         },
         project: "demo".into(),
         state: "Read just now".into(),
+        state_mark: None,
         old: None,
         lost: None,
         reading_again: None,
@@ -355,6 +358,7 @@ fn a_project_view_with_every_field_set_carries_each_one() {
             old: Some("Old".into()),
             lines: vec![line("b", "Nested")],
             marks_change: false,
+            mark: None,
         };
     }
     let value = json_of(&view_with(body));
@@ -458,4 +462,117 @@ fn running_and_marks_change_are_absent_when_false() {
 
     assert_eq!(set["body"]["parts"][0]["lines"][0]["marks_change"], true);
     assert_eq!(set["body"]["scene"]["objects"][0]["running"], true);
+}
+
+#[test]
+fn a_line_without_a_mark_and_a_view_without_a_state_mark_serialize_as_before() {
+    let value = json_of(&view_with(project_view()));
+
+    assert_eq!(value["body"].get("state_mark"), None);
+    assert_eq!(value["body"]["parts"][0]["lines"][0].get("mark"), None);
+    let read: Line = serde_json::from_value(json!({"key": "a", "text": "A line"}))
+        .expect("a line with no mark reads");
+    assert_eq!(read.mark, None);
+}
+
+#[test]
+fn a_marked_line_serializes_its_key_and_text() {
+    let mut marked = line("a", "A line");
+    marked.mark = Some(Mark {
+        key: "mark-1".into(),
+        text: "New · just now".into(),
+    });
+
+    let value = serde_json::to_value(&marked).expect("a line serializes");
+
+    assert_eq!(
+        value["mark"],
+        json!({"key": "mark-1", "text": "New · just now"})
+    );
+}
+
+#[test]
+fn a_project_view_with_a_state_mark_serializes_it() {
+    let mut body = project_view();
+    if let Body::ProjectView { state_mark, .. } = &mut body {
+        *state_mark = Some(Mark {
+            key: "mark-2".into(),
+            text: "Updated · just now".into(),
+        });
+    }
+
+    let value = json_of(&view_with(body));
+
+    assert_eq!(
+        value["body"]["state_mark"],
+        json!({"key": "mark-2", "text": "Updated · just now"})
+    );
+}
+
+#[test]
+fn a_project_view_always_serializes_its_successful_opening_as_a_number() {
+    for serial in [0, 42, u64::MAX] {
+        let mut body = project_view();
+        if let Body::ProjectView { open_serial, .. } = &mut body {
+            *open_serial = serial;
+        }
+        let mut value = serde_json::to_value(body).unwrap();
+        assert_eq!(value["open_serial"].as_u64(), Some(serial));
+        value.as_object_mut().unwrap().remove("open_serial");
+        assert!(
+            serde_json::from_value::<Body>(value).is_err(),
+            "the opening serial is required"
+        );
+    }
+    for (body, name) in every_body() {
+        if name != "project_view" {
+            assert!(
+                serde_json::to_value(body)
+                    .unwrap()
+                    .get("open_serial")
+                    .is_none()
+            );
+        }
+    }
+}
+
+#[test]
+fn successful_opening_and_optional_marks_round_trip_independently() {
+    for line_mark in [false, true] {
+        for header_mark in [false, true] {
+            let mut body = project_view();
+            if let Body::ProjectView {
+                open_serial,
+                parts,
+                state_mark,
+                ..
+            } = &mut body
+            {
+                *open_serial = 73;
+                parts[0].lines[0].mark = line_mark.then(|| Mark {
+                    key: "mark-1".into(),
+                    text: "New · 2 min ago".into(),
+                });
+                *state_mark = header_mark.then(|| Mark {
+                    key: "mark-2".into(),
+                    text: "Updated · 5 min ago".into(),
+                });
+            }
+            let value = serde_json::to_value(&body).unwrap();
+            let back: Body = serde_json::from_value(value.clone()).unwrap();
+            assert_eq!(back, body);
+            let round_trip = serde_json::to_value(back).unwrap();
+            assert_eq!(round_trip, value);
+            assert_eq!(round_trip["open_serial"], 73);
+            let line = &round_trip["parts"][0]["lines"][0];
+            assert_eq!(
+                line.get("mark").cloned(),
+                line_mark.then(|| json!({"key": "mark-1", "text": "New · 2 min ago"}))
+            );
+            assert_eq!(
+                round_trip.get("state_mark").cloned(),
+                header_mark.then(|| json!({"key": "mark-2", "text": "Updated · 5 min ago"}))
+            );
+        }
+    }
 }

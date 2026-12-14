@@ -9,7 +9,7 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use super::command::Revision;
 use super::failure::Failure;
-use super::screen::screen;
+use super::screen::{screen, screen_and_marks};
 use super::session::{NoticeKind, SaveMode, Session, SessionNotice};
 use super::setting::Setting;
 use super::view::View;
@@ -119,14 +119,16 @@ impl Desk {
         change(&mut self.lock().session)
     }
 
-    /// Changes the session and publishes the new view, in one hold of the lock. The window's
+    /// Changes the session and publishes the new view, in one hold of the lock, which also
+    /// keeps the marks as that view drew them. The window's
     /// title is handed to its port after the lock is dropped, and only when it changed.
     fn update<R>(&self, change: impl FnOnce(&mut Session) -> R) -> R {
         let (result, new_title) = {
             let mut state = self.lock();
             let result = change(&mut state.session);
             state.revision += 1;
-            let view = screen(&state.session, state.revision);
+            let (view, marks) = screen_and_marks(&state.session, state.revision);
+            state.session.marks = marks;
             let new_title =
                 (state.title.as_deref() != Some(view.title.as_str())).then(|| view.title.clone());
             if let Some(title) = &new_title {

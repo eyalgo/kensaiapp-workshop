@@ -36,6 +36,12 @@ async function showsAChangeWithin(desk: Desk, page: Page, trail: number, seeds: 
   await expect(page.locator(".project-view")).toContainText("Change in flight: 2026-12-09_second", {
     timeout: WITHIN_MS,
   });
+  const changedLine = page.locator(".project-view li").filter({
+    has: page.locator(":scope > .line-text", { hasText: "Change in flight: 2026-12-09_second" }),
+  });
+  await expect(changedLine.locator(":scope > .line-mark")).toHaveText(/ · just now$/, {
+    timeout: WITHIN_MS,
+  });
   expect(Date.now() - changedAt).toBeLessThanOrEqual(WITHIN_MS);
   await expect(field).toHaveValue("a half-typed name");
   await expect(field).toBeFocused();

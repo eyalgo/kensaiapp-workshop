@@ -53,6 +53,7 @@ export function everyBody(): View[] {
     ),
     projectViewOf({
       old: "Old: read 12 s ago",
+      state_mark: { key: "mark-1", text: "Updated · 59 min ago" },
       lost: "The server cannot be reached; last read 3 s ago",
       reading_again: "Reading again",
       scene: sceneOf({ stones: ["plan", "review"], gates: ["Walk it"], posts: ["Harbour gate"] }),
@@ -66,7 +67,13 @@ export function everyBody(): View[] {
               text: "A station with a long name that will wrap at any width it is drawn at",
               old: "Old: read 12 s ago",
               path: "/work/alpha/a/very/long/path/that/must/wrap/somewhere/state.json",
+              mark: { key: "mark-2", text: "Updated · just now" },
               lines: [{ key: "s:n", text: "A nested line" }],
+            },
+            {
+              key: "changed-gone-1",
+              text: "Something shown here before is no longer given · just now",
+              marks_change: true,
             },
           ],
         },

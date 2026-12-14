@@ -60,8 +60,15 @@ export type Removal = {
 export type PartKey = "waits" | "running" | "stands" | "next" | "walked";
 
 /**
- * One line of a part, with the lines nested under it; `path` is the path the line names, and
- * `marks_change` says the line reports that the part's state changed.
+ * A change mark: the words that say something is new or updated, with their age. `key` stays the
+ * same while only the age moves on, and differs once the mark is replaced.
+ */
+export type Mark = { readonly key: string; readonly text: string };
+
+/**
+ * One line of a part, with the lines nested under it; `path` is the path the line names,
+ * `marks_change` says the line reports that the part's state changed, and `mark` is the change
+ * mark drawn beside the line's words.
  */
 export type Line = {
   key: string;
@@ -70,6 +77,7 @@ export type Line = {
   old?: string;
   lines?: Line[];
   marks_change?: boolean;
+  readonly mark?: Mark;
 };
 
 /** One part of a project view: its heading and its lines. */
@@ -156,9 +164,12 @@ export type Body =
   | { screen: "project_list"; instances: Row[] }
   | {
       screen: "project_view";
+      /** Changes only when another opening succeeds, including the same project again. */
+      readonly open_serial: number;
       instance: InstanceRef;
       project: string;
       state: string;
+      readonly state_mark?: Mark;
       old?: string;
       lost?: string;
       reading_again?: string;

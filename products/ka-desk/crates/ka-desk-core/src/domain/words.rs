@@ -251,7 +251,7 @@ pub const FINISH_LINE_CANNOT_BE_SHOWN: &str = "The finish line can't be shown ye
 pub const STANDS_CANNOT_BE_SHOWN: &str =
     "Which stations are open and which seed is picked can't be shown yet.";
 pub const STANDS_WITHDRAWN: &str = "No longer given by KensaiApp's journey server · {age}";
-pub const STANDS_BACK: &str = "Open stations and picked seed shown again · {age}";
+pub const STANDS_BACK: &str = "Station and seed details shown again · {age}";
 
 // Seeds not yet picked.
 pub const NEXT_CANNOT_BE_SHOWN: &str = "The seeds not yet picked can't be shown yet.";
@@ -271,6 +271,12 @@ pub const AGE_MINUTES: &str = "{age count} min ago";
 pub const AGE_HOURS: &str = "{age count} hr ago";
 pub const AGE_ONE_DAY: &str = "1 day ago";
 pub const AGE_DAYS: &str = "{age count} days ago";
+
+// The marks on what changed on the project view, and the line for what is no longer given.
+pub const MARK_NEW: &str = "New · {age}";
+pub const MARK_CHANGED: &str = "Updated · {age}";
+pub const STATE_MARK: &str = "Updated · {age}";
+pub const PART_GONE: &str = "Something shown here before is no longer given · {age}";
 
 // The header's state and its old mark.
 pub const STATE_WALK_RUNNING: &str = "Walk running";
