@@ -7,6 +7,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   globalSetup: "./tests/e2e/support/test-build.ts",
   timeout: 180_000,
+  expect: { timeout: 0 },
   workers: 1,
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });

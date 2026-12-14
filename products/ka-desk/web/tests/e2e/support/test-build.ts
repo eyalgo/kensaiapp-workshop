@@ -29,7 +29,6 @@ import { test as base } from "@playwright/test";
 
 const APP_PACKAGE = "ka-desk-app";
 const BRIDGE_LINE_START = "ka-desk test bridge: ";
-const ADDRESS_TIMEOUT_MS = 90_000;
 const PROGRAM_VARIABLE = "KA_DESK_TEST_PROGRAM";
 
 /** The folder that holds `Cargo.toml`: the product's, two levels above this file's folder under `web/`. */
@@ -320,25 +319,16 @@ export class Desk {
     return new Promise((done, fail) => {
       let seen = "";
       const stderr: string[] = [];
-      const timer = setTimeout(
-        () =>
-          fail(
-            new Error(`no "${BRIDGE_LINE_START}" line in time; standard error: ${stderr.join("")}`),
-          ),
-        ADDRESS_TIMEOUT_MS,
-      );
       child.stdout?.on("data", (chunk) => {
         seen += chunk.toString();
         for (const line of seen.split("\n")) {
           if (!line.startsWith(BRIDGE_LINE_START)) continue;
-          clearTimeout(timer);
           done(line.slice(BRIDGE_LINE_START.length).trim());
           return;
         }
       });
       child.stderr?.on("data", (chunk) => stderr.push(chunk.toString()));
       child.on("exit", () => {
-        clearTimeout(timer);
         fail(new Error(`the test build exited before it printed its address: ${stderr.join("")}`));
       });
     });

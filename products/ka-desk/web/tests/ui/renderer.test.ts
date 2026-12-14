@@ -589,6 +589,26 @@ describe("the keyboard opening operation", () => {
     );
     expect(document.activeElement).toBe(leadingIn(root));
   });
+
+  it("leaving_a_project_restores_setup_order_and_returning_focuses_the_leading_line", () => {
+    const { root, renderer } = mountRenderer();
+    const parts = readingParts();
+    renderer.draw(projectViewOf({ parts }));
+    const header = root.querySelector(".banner");
+    const body = root.querySelector("main");
+    if (header === null || body === null) throw new Error("missing page landmarks");
+    expect(body.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+
+    renderer.draw(viewOf(FIRST_USE, { revision: 2 }));
+    expect(root.classList.contains("project-reading-order")).toBe(false);
+    expect(header.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(document.activeElement).toBe(buttonLabelled(root, FIRST_USE.choose));
+
+    renderer.draw(projectViewOf({ parts }, { revision: 3 }));
+    expect(document.activeElement).toBe(leadingIn(root));
+    expect(root.classList.contains("project-reading-order")).toBe(true);
+    expect(body.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
 });
 
 it("status_events_announce_once_without_stealing_reading_focus", async () => {
