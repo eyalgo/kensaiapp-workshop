@@ -9,6 +9,11 @@ use ka_desk_core::{
 };
 use serde_json::{Map, Value};
 
+/// The tool names of the three readings, as the server lists them.
+pub(super) const JOURNEY: &str = "read_journey";
+pub(super) const CHANGE_STEP: &str = "read_change_step";
+pub(super) const WALK_STATES: &str = "read_walk_states";
+
 /// A part of an answer, or the kind of how it could not be used.
 type Parsed<T> = Result<T, UnusableKind>;
 type Fields = Map<String, Value>;
@@ -64,9 +69,9 @@ pub(super) fn offers_of(result: &Value) -> Parsed<Offers> {
     }
     let listed = |name: &str| names.iter().any(|listed| listed == name);
     Ok(Offers {
-        journey: listed(super::JOURNEY),
-        change_step: listed(super::CHANGE_STEP),
-        walk_states: listed(super::WALK_STATES),
+        journey: listed(JOURNEY),
+        change_step: listed(CHANGE_STEP),
+        walk_states: listed(WALK_STATES),
     })
 }
 

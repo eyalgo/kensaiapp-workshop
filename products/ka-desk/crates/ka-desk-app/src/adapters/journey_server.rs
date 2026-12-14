@@ -21,13 +21,9 @@ use serde_json::{Value, json};
 
 use launcher::StartSpec;
 pub use launcher::{ChildLauncher, ProcessLauncher};
-use shapes::ToolResult;
+use shapes::{CHANGE_STEP, JOURNEY, ToolResult, WALK_STATES};
 use transport::{Connection, Exchange};
 
-/// The tool names of the three readings, as the server lists them.
-const JOURNEY: &str = "read_journey";
-const CHANGE_STEP: &str = "read_change_step";
-const WALK_STATES: &str = "read_walk_states";
 /// How long a reading waits for its answer.
 const READING_DEADLINE: Duration = Duration::from_secs(5);
 /// How long the start's handshake waits for each answer.
