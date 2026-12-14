@@ -1,4 +1,10 @@
 //! Required core dependency boundary.
+#![expect(
+    clippy::disallowed_methods,
+    clippy::disallowed_types,
+    reason = "NFDR QC-47 requires this layer-6 test crate to inspect sources and run cargo-modules; production core stays machine-free"
+)]
+
 use std::process::Command;
 
 #[test]
