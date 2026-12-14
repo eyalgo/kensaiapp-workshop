@@ -1,0 +1,58 @@
+# CONTENT open issues — ka-desk
+
+> Companion to `CONTENT.md`. The Content Manager authored the verbal language non-interactively;
+> this file holds the calls it made and wants your sign-off on — each with the reason behind it,
+> and what moves underneath it if you override — plus the few things it genuinely could not
+> settle.
+> **Answer inline** — fill each **Answer** / **Confirm-or-override** slot — **commit this file**,
+> then re-run `product-content`. It folds your answers into `CONTENT.md` and drops the resolved
+> items. When nothing is left open, `product-content` **deletes this file**: no file = the verbal
+> language is done.
+>
+> **Commit before re-running.** The run that finishes a round removes this file, and git refuses
+> to remove a file with uncommitted edits in it — so an uncommitted answer stops that run before
+> it can commit anything, and the round's work is left on the floor.
+>
+> Your answers are never thrown away. Each time the Content Manager folds them in, it first copies
+> this file whole to `docs/trail/content/` — so what you decided, and why, stays readable and
+> citable for good.
+>
+> **§ 3 comes from outside this run.** The verbal language is read by everyone who writes a string,
+> and a seat downstream can find a pattern it has no rule for. It is recorded there, answered here,
+> and folded by the same run.
+
+> The PM opened this companion on 2026-12-14, from the product's live mark wording and age
+> calculation. No producing Content Manager run wrote it. Sections 3.1–3.2 ask for the standing
+> wording rules those marks need.
+
+---
+
+## 1. Open issues
+
+None.
+
+## 2. Choices to confirm
+
+None.
+
+## 3. Raised from downstream — an item from a seat that did not write the verbal language
+
+### 3.1 The verbal language has no pattern for an item being new, updated or no longer given
+
+- **Raised by:** PM — 2026-12-14
+- **Tracked by:** `ka-desk · nemawashi · 2026-12-08_open-a-project-and-see-it-live`
+- **What it blocks:** A standing wording rule for marks already drawn beside changed items; implementation can keep working while this is settled.
+- **Where it shows:** `CONTENT.md:134-199` defines Error, Empty, Loading, Partial and Recovered, but no item-change mark. Its terminology reserves "change" for a unit of work (`CONTENT.md:99`). The product draws "New · {age}", "Updated · {age}" and "Something shown here before is no longer given · {age}" (`crates/ka-desk-core/src/domain/words.rs:275-279`), including a header mark. UXD UX-I8 requires a persistent word beside a changed item (`UXD.md:442`). These are item updates rather than a whole screen's recovery or emptiness.
+- **If a document has to be written:** The Content Manager's `product-content` round should give `CONTENT.md` the applicable message pattern and terminology, preserving the established meaning of "change"; no new document is requested.
+- **Answer:** <the owner fills this in>
+
+### 3.2 A mark's age needs a stated meaning distinct from the time of an event on disk
+
+- **Raised by:** PM — 2026-12-14
+- **Tracked by:** `ka-desk · nemawashi · 2026-12-08_open-a-project-and-see-it-live`
+- **What it blocks:** A wording rule that prevents a mark's elapsed time from claiming when an unseen disk event happened; implementation can keep working while this is settled.
+- **Where it shows:** `CONTENT.md:80-84` defines relative time forms and separates a reading's time from a run's start, but does not state the origin of a mark's age. The same three live strings use that age (`crates/ka-desk-core/src/domain/words.rs:275-279`). The ledger stamps a newly observed difference at the drawing's supplied moment and retains its stamp across unchanged answers (`crates/ka-desk-core/src/domain/change_marks.rs:156-166,190-215`). Recovery can therefore show an older event for the first time; the mark is not a timestamp supplied for that disk event. UXD UX-I8 distinguishes state changes from clocks (`UXD.md:442`).
+- **If a document has to be written:** The Content Manager's `product-content` round should state in `CONTENT.md` how mark ages are described without implying knowledge of an event time the readings do not give; no new document is requested.
+- **Answer:** <the owner fills this in>
+
+**How it closes.** `product-content` folds it on its next run exactly as it folds §§ 1–2.
