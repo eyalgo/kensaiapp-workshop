@@ -6,7 +6,7 @@ Feature: ka-desk marks each change of state on the project view where it happene
   parent's mark. When something leaves a part, the part draws one line saying so, naming nothing
   the readings no longer give. When the header's state words change, the header carries the mark
   and the window's title keeps its words. Opening a project, a reading that stops being offered,
-  and a lost server mark nothing. A mark stays while the same project stays open, and goes when the
+  and a lost server create no new mark. A mark stays while the same project stays open, and goes when the
   owner switches project or ka-desk is opened again. Nothing moves focus, clears a field or is
   announced, and a mark lands within 2 seconds of the answer changing.
 
@@ -196,7 +196,7 @@ Feature: ka-desk marks each change of state on the project view where it happene
     And "Running now" shows "Step: review"
     And for 3 seconds, nothing in the header and no line of the project view carries a mark
 
-  Scenario: While the server is lost no mark is drawn, and a mark still standing comes back with it
+  Scenario: Server loss and recovery keep an existing item's mark and first-shown age without a fresh update
     Given the scripted journey server reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step | run  |
       | plan | plan |
@@ -211,13 +211,18 @@ Feature: ka-desk marks each change of state on the project view where it happene
       | plan   | plan   |
       | review | review |
     Then the line "Step: review" in "Running now" carries a mark ending "· just now"
+    When the mark on the line "Step: review" in "Running now" is watched until its age reads "1 min ago"
+    Then the mark's age went from "just now" to "1 min ago" while it was watched, and the mark did not move
     When the scripted journey server's process exits, and it cannot be started again
     Then the header reads "Walk running", marked "old" in words
-    And nothing in the header and no line of the project view carries a mark
+    And the line "Step: review" in "Running now" still carries its mark ending "· 1 min ago" now
+    And the line "Step: review" in "Running now" is the only thing on the project view that carries a mark
+    And no line of the project view carries a mark ending "· just now"
     When the scripted journey server can be started again
     Then "Reading again" shows, and no "old" mark is left
-    And the line "Step: review" in "Running now" carries a mark ending "· just now"
+    And the line "Step: review" in "Running now" still carries its mark ending "· 1 min ago" now
     And the line "Step: review" in "Running now" is the only thing on the project view that carries a mark
+    And no line of the project view carries a mark ending "· just now"
 
   Scenario: A step that changed while the server was lost is marked once it answers again
     Given the scripted journey server reads the change "2026-12-09_x" as running for "tracker18", waiting on
