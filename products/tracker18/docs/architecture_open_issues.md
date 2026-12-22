@@ -49,6 +49,14 @@ None.
   walk allows `selenium` in `tests/unit/test_e2e_drivers.py` and `playwright` in
   `tests/unit/test_e2e_webkit.py`, and fails on either library anywhere else outside the allowed
   folders."
-- **Answer:** <the owner fills this in>
+- **Answer:** confirmed with addition. Replace the sentence at `nfdr.md` lines 321 to 322, "As read on
+  2026-11-24 the walk allows neither unit-test module, so it changes with this entry.", with a dated
+  reading instead of the item's undated one: "As read on 2026-12-22 the walk does this, allowing each
+  unit-test module as one exact path, so a module whose name only begins like it is still a finding."
+  The item's own wording would restate the clause just before it, which already says where the walk
+  fails, and would drop the date every other reading in QC-90 carries. Nothing else moves: the class
+  walk still does not exist, every class the entry lists is still defined, so "The entry starts unmet"
+  stays as written, and RN-38's "changes with QC-90" stays as history. The reasoning is
+  `products/tracker18/docs/trail/architecture/self_answer-37.md` § 3.1 (stand-in answer, not the owner's)
 
 **How it closes.** `product-architecture` folds it on its next run like any other item here.
