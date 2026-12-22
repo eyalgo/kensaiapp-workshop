@@ -1,46 +1,48 @@
 # Security report
 
-Security: clean
+Security: reported
 
-**Change:** `2026-11-24_chrome-steps-wait-for-their-page`, tracker18. A step that loads a page waits
-until the page the press loads is the one in the browser. Reviewed on the change's branch at
-`e271d16d`, after its code-integrity pass. The product's code and the change's records are in the one
-instance worktree, so the `code_worktree` and the `pipeline_worktree` are the same checkout.
+Review at branch tip `45bf04c9434f8a049ae42c6ce97e34fe53ee5b63`, against `main...HEAD`.
+This report owns this run's security findings. Report home: instance structure § 2, the change's artifacts.
+Language resolution: project card `Languages:` (step 1) names Python, JavaScript and Shell;
+opened their packet routers. The changed code is Python with embedded constant JavaScript;
+no shell code changed.
 
 ## Why the run stopped
 none
 
 ## Left for the PM
-none
+- osv-scanner did not run: automatic approval review denied the command because it would send dependency metadata from the lockfiles to the external OSV advisory service without destination-specific authorization. The denied operation was not executed or retried.
+- No threats file: the product has no `docs/threats.md`, so the review read its threats off its artifact class.
+- Semgrep partially parsed the two image build definitions; see Not checked.
 
 ## Dependency audit
-The NFDR names two commands (`products/tracker18/docs/nfdr.md` QC-40, § 2 *Security*, its
-*verified by*): `uv audit --locked`, typed from the product root, over every package `uv.lock` fixes,
-and `uv audit --locked --project .behave` over every package `.behave/uv.lock` fixes. Both ran in the
-`code_worktree` from the product root (the second as `uv audit --locked` inside `.behave/`, the same
-project). Before the repairs: the first resolved 32 packages and found no known vulnerabilities and no
-adverse project statuses in 31 packages; the second resolved 17 and found none in 16. `normalise` read
-each output as an empty list. No repair was made, so there was no run "after": the audit's reading
-stands as the branch's. The NFDR names no *Advisory exception record* line of its own, and the product
-has no `checks/deps/advisory_exceptions.toml`; nothing needed one, so none was created.
+The NFDR names `uv audit --locked` and `uv audit --locked --project .behave`
+(`products/tracker18/docs/nfdr.md:407-415`). Both ran exactly as written from the
+product root in the change worktree. The first resolved 32 packages and printed
+"Found no known vulnerabilities and no adverse project statuses in 31 packages";
+the second resolved 17 and printed the same result for 16 packages. Both commands
+finished successfully; `security_bookkeeping.py normalise` returned `[]` for each
+pair of captured stdout/stderr files. No repairs were made, so no after-repair audit
+was needed. Neither audit output reported an advisory.
 
 ## Scanners
-- osv-scanner: 2.7.0 — found nothing
+- osv-scanner: did not run — automatic approval review denied sending lockfile dependency metadata to OSV without destination-specific authorization.
 - Semgrep CE: 1.182.0 — found nothing
 - gitleaks: 8.30.1 — found nothing
 
-`osv-scanner` read the two lockfiles that resolve the product's own dependencies, `uv.lock` (31
-packages) and `.behave/uv.lock` (16 packages), one `--lockfile` each, and `normalise` read its report
-as an empty list. Semgrep CE, with `p/default`, read the product path and the nine record files the
-change's diff touches under the change's folder: 0 findings. `gitleaks` read the product path (one
-run, ~15 MB, no leaks) and each of those nine record files (one run each, no leaks).
+The denied command was `osv-scanner scan source --format json --lockfile products/tracker18/uv.lock --lockfile products/tracker18/.behave/uv.lock`, with stdout and stderr directed to separate scratch files; its preceding version command did not execute either.
+Semgrep used `p/default`, metrics off, over the product and the change's record folder:
+222 targets scanned, 300 rules run, zero findings, exit 0. Its partial parsing and ignored
+files are recorded below. Gitleaks ran over the product and separately over each of the ten
+diff-touched files outside it; all eleven reports contain `[]` and all runs exited 0.
 
 ## Advisories
 | Advisory | Dependency | Reported by | Answer | What was done | Commit |
 |---|---|---|---|---|---|
 | none | | | | | |
 
-Neither the audit nor `osv-scanner` reported an advisory against either lockfile.
+The two audits reported no advisories; OSV scanner coverage is unavailable.
 
 ## Exceptions and upkeep rows
 none
@@ -48,7 +50,7 @@ none
 ## Holes in the code
 none.
 
-The threat lists applied, and why. The NFDR's § 2 *Security* and § 3 *Authentication & access
+The threat lists applied, and why. No threats file was present (`cat products/tracker18/docs/threats.md`: No such file or directory). The NFDR's § 2 *Security* and § 3 *Authentication & access
 control* draw the boundary: one operator, the tracker answering only its loopback address, no login.
 The change touches no code that serves (`main.py`, `domain/`, `application/`, `persistence/`, `web/`
 are unchanged on the diff), only the end-to-end harness under `tests/e2e/`, the import walk under
@@ -78,6 +80,8 @@ Semgrep CE and `gitleaks` handed the sceptical pass no candidate. Nothing on `ma
 trace passes through was found to be a hole.
 
 ## Not checked
+- OSV scanner did not run because automatic approval review denied the external metadata transfer; no scanner result or version is claimed for this run.
+- Semgrep applied its default ignore policy, skipped 141 matching files and limited its scan to tracked files. The manual review read the changed code separately.
 - Semgrep CE partially parsed two files under the product path that the change does not touch,
   `images/chrome/Dockerfile` (line 42) and `images/firefox/Dockerfile` (line 49): its Dockerfile
   parser stopped at a shell array in a `RUN` line, so the rest of each file was not matched against
