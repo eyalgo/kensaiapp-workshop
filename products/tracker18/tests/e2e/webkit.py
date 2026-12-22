@@ -48,10 +48,11 @@ from tests.e2e.pages import (
     NAMED_RESOURCES_SCRIPT,
     PROBE,
     PROPERTY_SCRIPT,
-    REPLACED_SCRIPT,
+    READING_SCRIPT,
     START_PRESS_SCRIPT,
     VISIBLE_SCRIPT,
     BrowserSession,
+    DocumentReading,
     PageLoads,
     PageReport,
     ReportedLoads,
@@ -115,6 +116,7 @@ class WebKitSession(BrowserSession):
         self._page = page
         self._release = release
         self._closed = False
+        self._marked: tuple[int, DocumentReading | None] | None = None
         self._reported = ReportedLoads()
         page.set_default_timeout(WAIT_BOUND_SECONDS * MILLISECONDS)
         page.set_default_navigation_timeout(WAIT_BOUND_SECONDS * MILLISECONDS)
@@ -209,13 +211,18 @@ class WebKitSession(BrowserSession):
         self._acting(target, lambda locator: locator.click())
 
     def mark_document(self, mark: int) -> None:
-        self._page.evaluate(_PAGE_FUNCTION.format(script=MARK_SCRIPT), mark)
+        answer = self._page.evaluate(_PAGE_FUNCTION.format(script=MARK_SCRIPT), mark)
+        self._marked = (mark, DocumentReading.from_probe(answer))
 
     def document_replaced(self, mark: int) -> bool:
+        if self._marked is None or self._marked[0] != mark or self._marked[1] is None:
+            return False
         try:
-            return bool(self._page.evaluate(_PAGE_FUNCTION.format(script=REPLACED_SCRIPT), mark))
+            answer = self._page.evaluate(_PAGE_FUNCTION.format(script=READING_SCRIPT), mark)
         except PlaywrightError:
             return False
+        reading = DocumentReading.from_probe(answer)
+        return reading is not None and reading.replaces(self._marked[1])
 
     def hold_bare_page(self) -> None:
         self._page.evaluate(_PAGE_FUNCTION.format(script=BARE_PAGE_SCRIPT))

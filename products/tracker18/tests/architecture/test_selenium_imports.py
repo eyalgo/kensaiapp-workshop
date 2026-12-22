@@ -3,8 +3,12 @@
 Checks SRS NFR-11 (a driver for each of the three browsers, Chrome, Firefox and WebKit),
 acceptance criterion AC-2 (the suite's end-to-end layer) and constraint C-8. NFDR QC-74 and QC-19
 are the rule for `selenium`: it belongs to the end-to-end harness, so a module under `tests/e2e/`
-may import it and no other module may, in the product, `tests/` or `.behave/`. The rule for
-`playwright` is the same, with `.behave/` allowed as well. NFDR QC-76 holds the setup tooling
+may import it, and so may the Selenium adapter's own unit-test module,
+`tests/unit/test_e2e_drivers.py`, which builds a checked mock of `WebDriver`; no other module may,
+in the product, `tests/` or `.behave/`. The rule for `playwright` is the same, with `.behave/`
+allowed as well and the WebKit adapter's own unit-test module, `tests/unit/test_e2e_webkit.py`,
+in place of the Selenium one. An allowed file is one exact path, so a module whose name only begins
+like it is not allowed. NFDR QC-76 holds the setup tooling
 apart from the suite. The walks read the tree from disk, and each case plants a tree under a
 temporary directory to show the walk can fail, so a walk that read nothing, or read the wrong
 files, would not pass. They touch no network and start no process.
@@ -25,6 +29,8 @@ VIRTUAL_ENVIRONMENTS = (".venv", ".behave/.venv")
 SELENIUM = "selenium"
 PLAYWRIGHT = "playwright"
 BEHAVE_FOLDER = ".behave"
+DRIVERS_UNIT_TESTS = "tests/unit/test_e2e_drivers.py"
+WEBKIT_UNIT_TESTS = "tests/unit/test_e2e_webkit.py"
 CANNOT_BE_PARSED = "module cannot be parsed"
 
 
@@ -67,12 +73,17 @@ def imports_library(node: ast.AST, library: str) -> bool:
     return False
 
 
-def is_under(relative: Path, folders: tuple[str, ...]) -> bool:
-    return any(relative.as_posix().startswith(f"{folder}/") for folder in folders)
+def is_allowed(relative: Path, allowed: tuple[str, ...]) -> bool:
+    """True for a module that is one of the allowed files, or under one of the allowed folders."""
+    path = relative.as_posix()
+    return any(path == entry or path.startswith(f"{entry}/") for entry in allowed)
 
 
 def library_importers(root: Path, library: str, allowed: tuple[str, ...]) -> list[str]:
-    """One finding for each import of `library` in a module outside the `allowed` folders.
+    """One finding for each import of `library` in a module outside the `allowed` paths.
+
+    An allowed path is a folder, which allows every module under it, or one file, which allows
+    that file alone.
 
     Reads every module under the product root, `tests/` and `.behave/` included, and skips the
     root `.venv/`, which holds the library's own modules once `uv sync` has run, and
@@ -80,7 +91,7 @@ def library_importers(root: Path, library: str, allowed: tuple[str, ...]) -> lis
     """
     findings: list[str] = []
     for relative in modules_under(root, VIRTUAL_ENVIRONMENTS):
-        if is_under(relative, allowed):
+        if is_allowed(relative, allowed):
             continue
         tree = parse(root, relative)
         if tree is None:
@@ -95,13 +106,15 @@ def library_importers(root: Path, library: str, allowed: tuple[str, ...]) -> lis
 
 
 def selenium_importers(root: Path) -> list[str]:
-    """`selenium` is allowed in `tests/e2e/` alone."""
-    return library_importers(root, SELENIUM, (END_TO_END_FOLDER,))
+    """`selenium` is allowed in `tests/e2e/` and in the Selenium adapter's unit tests."""
+    return library_importers(root, SELENIUM, (END_TO_END_FOLDER, DRIVERS_UNIT_TESTS))
 
 
 def playwright_importers(root: Path) -> list[str]:
-    """`playwright` is allowed in `tests/e2e/` and `.behave/`."""
-    return library_importers(root, PLAYWRIGHT, (END_TO_END_FOLDER, BEHAVE_FOLDER))
+    """`playwright` is allowed in `tests/e2e/`, `.behave/` and the WebKit adapter's unit tests."""
+    return library_importers(
+        root, PLAYWRIGHT, (END_TO_END_FOLDER, BEHAVE_FOLDER, WEBKIT_UNIT_TESTS)
+    )
 
 
 def plant(root: Path, relative: str, source: str) -> None:
@@ -229,3 +242,46 @@ def test_each_library_is_allowed_only_where_its_own_rule_says(tmp_path):
     plant(tmp_path, ".behave/features/steps/steps.py", "import selenium\nimport playwright\n")
     assert selenium_importers(tmp_path) == [".behave/features/steps/steps.py:1: imports selenium"]
     assert playwright_importers(tmp_path) == []
+
+
+def test_a_selenium_import_in_the_drivers_unit_tests_is_allowed(tmp_path):
+    """The Selenium adapter's own unit-test module builds a checked mock of `WebDriver`."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_e2e_drivers.py", "from selenium.webdriver import Chrome\n")
+    assert selenium_importers(tmp_path) == []
+
+
+def test_a_selenium_import_in_the_webkit_unit_tests_is_a_finding(tmp_path):
+    """The allowance is one named file: the other adapter's unit tests do not get it."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_e2e_webkit.py", "import selenium\n")
+    assert selenium_importers(tmp_path) == ["tests/unit/test_e2e_webkit.py:1: imports selenium"]
+
+
+def test_a_playwright_import_in_the_webkit_unit_tests_is_allowed(tmp_path):
+    """The WebKit adapter's own unit-test module builds checked mocks of Playwright's classes."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_e2e_webkit.py", "from playwright.sync_api import Page\n")
+    assert playwright_importers(tmp_path) == []
+
+
+def test_a_playwright_import_in_the_drivers_unit_tests_is_a_finding(tmp_path):
+    """The allowance is one named file: the other adapter's unit tests do not get it."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_e2e_drivers.py", "import playwright\n")
+    assert playwright_importers(tmp_path) == [
+        "tests/unit/test_e2e_drivers.py:1: imports playwright"
+    ]
+
+
+def test_a_module_whose_path_only_starts_like_an_allowed_file_is_still_a_finding(tmp_path):
+    """An allowed file is an exact path: a longer name that begins with it is not allowed."""
+    plant(tmp_path, "domain/clean.py", "x = 1\n")
+    plant(tmp_path, "tests/unit/test_e2e_drivers_extra.py", "import selenium\n")
+    plant(tmp_path, "tests/unit/test_e2e_webkit_extra.py", "import playwright\n")
+    assert selenium_importers(tmp_path) == [
+        "tests/unit/test_e2e_drivers_extra.py:1: imports selenium"
+    ]
+    assert playwright_importers(tmp_path) == [
+        "tests/unit/test_e2e_webkit_extra.py:1: imports playwright"
+    ]

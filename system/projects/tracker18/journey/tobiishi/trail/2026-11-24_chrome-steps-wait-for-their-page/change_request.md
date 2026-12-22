@@ -20,3 +20,5 @@ Sizing: the acceptance boundary is the station's bar 4, that `uv run --locked --
 **Behaviour:** changing
 **Lane:** full
 **Classified because:** the change rewrites the end-to-end layer's test harness, not the tracker (the station's guardrail keeps the tracker's code out), so it is `nfdr`; and it rewrites the basis on which `click_to_load` and `press_to_load` decide that the loaded page has arrived, which decides whether the end-to-end command passes, so it changes what an enforcement command reports and is `changing`. Full lane: the request says the cause is not yet known (clause 2), and the fault is one of timing under load (clause 5).
+
+**Sealed:** 2026-12-22 — accepted; merged to `main` via `--no-ff`.

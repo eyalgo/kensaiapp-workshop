@@ -57,10 +57,11 @@ from tests.e2e.pages import (
     MARK_SCRIPT,
     PROBE,
     PROPERTY_SCRIPT,
-    REPLACED_SCRIPT,
+    READING_SCRIPT,
     START_PRESS_SCRIPT,
     VISIBLE_SCRIPT,
     BrowserSession,
+    DocumentReading,
     PageLoads,
     PageReport,
 )
@@ -94,6 +95,7 @@ class Session(BrowserSession):
 
     def __init__(self, driver: Any) -> None:
         self._driver = driver
+        self._marked: tuple[int, DocumentReading | None] | None = None
         driver.set_page_load_timeout(WAIT_BOUND_SECONDS)
         driver.set_script_timeout(WAIT_BOUND_SECONDS)
 
@@ -182,13 +184,18 @@ class Session(BrowserSession):
         self._on_one(target, lambda element: element.click())
 
     def mark_document(self, mark: int) -> None:
-        self._driver.execute_script(MARK_SCRIPT, mark)
+        answer = self._driver.execute_script(MARK_SCRIPT, mark)
+        self._marked = (mark, DocumentReading.from_probe(answer))
 
     def document_replaced(self, mark: int) -> bool:
+        if self._marked is None or self._marked[0] != mark or self._marked[1] is None:
+            return False
         try:
-            return bool(self._driver.execute_script(REPLACED_SCRIPT, mark))
+            answer = self._driver.execute_script(READING_SCRIPT, mark)
         except WebDriverException:
             return False
+        reading = DocumentReading.from_probe(answer)
+        return reading is not None and reading.replaces(self._marked[1])
 
     def hold_bare_page(self) -> None:
         self._driver.execute_script(BARE_PAGE_SCRIPT)
