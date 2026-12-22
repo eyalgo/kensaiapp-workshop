@@ -1,0 +1,29 @@
+# Flow Findings — development-plan (audited 2026-12-14)
+
+Findings for this step's output only, produced by the `development-audit` skill.
+Change-local findings live here; skill-general findings are also raised as kaizen items.
+
+Change: `ka-desk · tobiishi · 2026-12-10_mark-every-change-of-state-live`.
+Audit base: `7f55fdc99cfbb3788b22a6c89f0991b530d41cf0`; plan amendment: `b8a3925ee7df65b4517e90d19d234555646e62c5`.
+Artifact citations below are within this change; product paths start at `products/ka-desk` (`system/projects/ka-desk/project.md:3`).
+Language resolution: Rust and TypeScript, step 1, project card (`system/projects/ka-desk/project.md:14`); packet routers `<CORE>/doctrine/engineering/languages/rust/README.md` and `<CORE>/doctrine/engineering/languages/typescript/README.md`.
+
+## Findings
+
+- **[non-blocking · change-local · divergence record / step-specific contract]** Task 7 silently weakens the change-mark helper's read-only return contract. Where: `tl_instruction.md §Task 7` (`tl_instruction.md:350`). The design requires read-only `element` and `update` properties (`change_design.md:173`), but the plan spells a mutable property and method while its review notes say this helper's contract is unchanged and record a read-only upgrade only for `Mark` (`tl_instruction.md:67,75`). This also conflicts with the resolved TypeScript convention for properties callers must not change (`<CORE>/doctrine/engineering/languages/typescript/conventions.md:58-60`). Preserve the input's read-only contract explicitly, or record a justified departure; the current implementation already retains it (`products/ka-desk/web/src/view/change-mark.ts:5-14`), so this is a defect in the handoff rather than an observed mutable implementation.
+
+- **[non-blocking · change-local · step-specific contract]** Task 13 puts review deliverables under an invented task subsection. Where: `tl_instruction.md §Task 13 / Held by review` (`tl_instruction.md:552-567`). The semantic boundary and logger-import checks are listed under `Held by review`, followed by the already-green test marker, rather than a review-verified task with its required marker (`tl_instruction.md:552-561`). The producing contract explicitly forbids invented gate subsections and supplies `Deliverables verified by review` / `Verified by review — no test.` with a verdict per deliverable (`<CORE>/../skills/tech-lead/.claude/skills/development-plan/prompts/plan.md:294-310,318,349`). Carry these checks through that sanctioned shape so their review record is explicit; the closing sentence asking for a reading does not provide that per-deliverable verdict contract (`tl_instruction.md:567`).
+
+## Lens review
+
+- **Coverage — Clean.** No additional dropped rule or rule-implied edge found: the core, rendering and timing tasks cover the original contract, and Tasks 10–13 explicitly carry the amended cross-reading, reopening and required-wire-field cases (`change_spec.md:64-259`; `change_design.md:220-249`; `tl_instruction.md:125-144,178-219,252-300,310-444,449-567`). The code-quality measurement is program-owned, so its absence from a task's narrowed command is not itself a missing plan task (`<CORE>/doctrine/flow/development_flow.md:49-59`).
+- **Altitude — Clean.** The plan stays within the design's core/view split and expresses build tasks without rewriting the product rules (`change_design.md:38-55`; `tl_instruction.md:152-176,242-281,348-354`).
+- **Classification propagation — Clean.** All three headers carry `Category: feature` and `Behaviour: changing` (`change_spec.md:4-5`; `change_design.md:4-5`; `tl_instruction.md:3-4`).
+- **Divergence record — finding above.** The other load-bearing amendment choices have reasons: retained task numbering, already-supplied opening identity, independent appended tasks and narrowed gates (`tl_instruction.md:79-85`).
+- **Contract realized, not coincidental — Clean.** Independent source records and distinct opening/project identities are explicit, with key-and-age assertions across interleaved answers and reopening (`change_design.md:149,161,175-176`; `tl_instruction.md:459-463,489-494,518-519,545-550`).
+- **Step-specific contract — findings above.** The amendment changes only the plan, and its added tasks use named paths, dependency declarations, sanctioned already-green markers, reasons and bounded gate commands (commit `b8a3925ee7df65b4517e90d19d234555646e62c5`; `tl_instruction.md:449-567`).
+- **Evidence that could have failed — Clean for the plan-specific review.** The already-green reasons name source sites that retain per-source memory, publish it with the view, preserve the successful opening identity and suppress repeated rises (`tl_instruction.md:80-84,469,500,525,561`; `products/ka-desk/crates/ka-desk-core/src/domain/change_marks.rs:175-238`; `products/ka-desk/crates/ka-desk-core/src/domain/desk.rs:125-143`; `products/ka-desk/crates/ka-desk-core/src/domain/screen/project.rs:25-35`; `products/ka-desk/web/src/view/list-layer.ts:73-103`; `products/ka-desk/web/src/view/project-view.ts:178-203`). This audit checks those source claims; it does not rerun or certify the historical test count quoted by the plan.
+- **Handed-down constraints — Clean.** The amendment acknowledges that the required bridge property and fixture already landed together, and keeps subsequent wire/UI evidence on the already-green lane without prescribing commit counts (`change_design.md:188-193`; `tl_instruction.md:79-83,510-567`).
+- **Lenses 9 and 10 — not applicable.** Their scope is implementation and content respectively (`development-audit` §Audit lenses).
+
+Both findings are change-local: the producing contract already requires the read-only practice and sanctioned review shape (`<CORE>/../skills/tech-lead/.claude/skills/development-plan/prompts/plan.md:294-310,318,347-354`); no skill-general finding is raised.

@@ -1,0 +1,15 @@
+# Flow Findings — development-plan  (audited 2026-12-09)
+
+Findings for this step's output only, produced by the `development-audit` skill.
+Change-local findings live here; skill-general findings are also raised as kaizen items.
+
+Lenses 3 (classification copied: `feature` / `changing`), 4 (every divergence from the design carries its reason under `## TL Review Notes`), 5, 6 and 8 held. Lenses 7, 9 and 10 do not apply to this step.
+
+- **[non-blocking · change-local · coverage]** The keyboard and accessible-name rules of CP-42 and CP-44 have no asserting case in any task. CP-42's Tab order, no keyboard trap, Enter or Space acting, no single-key shortcut and always-visible focus are not asserted. CP-44's rule that an accessible name holds its visible label is not asserted either. Where: `tl_instruction.md` Tasks 33–37 (layer-4 cases). The design maps the example "Each screen by keyboard alone" to T19 and T20, and the plan's regrouped cases keep only the focus-moves cases (CP-42's first-control and after-removal parts) and the contrast case. Task 37's `What to build` states "focus always visible", yet no case asserts it. Direction: add the cases to the screen tasks, or say plainly that Behave alone carries them.
+- **[non-blocking · change-local · coverage]** Two of CP-39's nine failures have no case asserting that the log receives them. These are an instance's core not found, and setting the damaged file aside failing. Where: `tl_instruction.md` Tasks 11, 12 and 13. The design's T4 ends with "Each CP-39 failure reaches the `Log` mock once"; the plan names a log assertion for the other seven (set aside, login shell, tool missing, refused core, failed save, failed copy, failed help handoff). Direction: add one case each to Task 11 or 12.
+- **[non-blocking · change-local · coverage]** A `choose_instance_core` naming an unlisted instance has no case. Where: `tl_instruction.md` Task 13. The design's rule-implied edges say "a command naming an unlisted instance is refused (T4)". The plan covers it for `remove_instance` and `copy_path` only, and the design's § 3 table says `refused` covers "an instance not listed" for the command.
+- **[non-blocking · change-local · contract-realized]** The task `Dependencies:` lines leave out inputs the tasks use. The plan's own note says dependencies "name what is used". Where: `tl_instruction.md` Tasks 6, 8, 25, 39, 42, 44.
+  - Tasks 6 and 8 say `None`, yet they write into `domain/`, which Task 1's `domain.rs` and manifest make, and Task 8 needs `serde` from Task 1.
+  - Task 25's `main.rs` builds every adapter and `DeskPorts` takes all nine ports. The list leaves out Task 18, the tool finder.
+  - Tasks 42, 43 and 44 run the built page against CP-36's typeface, CP-44's target and CP-4's title checks. These live in `style.css` and `index.html` (Task 37), and Tasks 39, 42 and 44 do not name Task 37.
+  - Direction: name them. Task 1's note that `domain.rs` and `ports.rs` "declare their children" is also silent on whether later tasks add their own `mod` lines, which Tasks 12 to 14 and 15 state for their own files.

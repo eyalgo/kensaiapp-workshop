@@ -1,0 +1,16 @@
+
+# Added by the product-skeleton launcher — what the Rust toolchain generates
+/target
+
+# Added by the product-skeleton launcher — what the TypeScript toolchain generates
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+
+# Added by the ka-desk app: the pages the build makes, and the browser run's output
+web/dist-test-bridge/
+test-results/
+crates/ka-desk-app/gen/
+crates/ka-desk-app/permissions/

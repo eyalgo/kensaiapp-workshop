@@ -1,6 +1,6 @@
 # ADR-0009: Reach the real core in end-to-end tests through a loopback bridge built only for tests
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-11-24
 
 ## Context
@@ -52,6 +52,7 @@ bridge and no listening socket.
 - `<CORE>/templates/behave-starter/README.md` § *The three ways in*;
   `<CORE>/doctrine/engineering/languages/typescript/testing.md`, layer 5.
 - `https://v2.tauri.app/develop/tests/webdriver/`, read 2026-11-24.
+- The owner left this choice to the architect (`trail/architecture/cycle-1.md` § 2.9, the owner's answer).
 
 ## Binds
 

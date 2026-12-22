@@ -1,0 +1,36 @@
+# Change request — 2026-12-09_open-a-named-project-and-read-it-live
+
+*The PM-minted intake for one **飛び石 Tobiishi** — the single change the chain
+(`core/launchers/change/launcher.sh <project>` → `core/tools/chain_development.py`) carries
+through the pipeline. Lives at `system/projects/<name>/journey/tobiishi/<key>/change_request.md` (`<key>` =
+`<YYYY-MM-DD>_<slug>`). The PM writes this when opening the Tobiishi, through `tobiishi-open`; `development-specs`
+reads it as the pipeline's first input — it does **not** coin the key or scan a queue. **No `Project:`
+field** — the project is implied by which project's `journey/tobiishi/` this sits in.*
+
+---
+
+**Request:** ka-desk now opens a window and keeps one instance on its list (the sealed unit `ka-desk · tobiishi · 2026-12-08_add-an-instance-on-first-use`), but it talks to no journey server and shows no project. This change lets the owner name one project of that instance, open it, and keep seeing its journey as it changes on disk. It is the second change toward the open station `look-and-read` (SDD § 6 S-1), and it builds the reading direction end to end through the parts SDD § 3 names: `journey-connection` (new), `project-view` (new), `instance-session` (the typed project name and the last-open selection), `surface-bridge`, `view-renderer`, and `native-services` for the window title and the copy control.
+
+What the owner sees after it, as S-1, UXD UX-F5 (while the server cannot list projects) and UX-S9 word it:
+
+- ka-desk starts the instance's journey server through the chosen core's own entrypoint (NFDR QC-21, QC-39): one child server per core path, `instance_root` named on every call, no role option and no seat stamp, no local copy of the server.
+- Under the instance in the project list, a line says its projects cannot be listed yet, beside a labelled "Project name" field. "Open the project", or Enter, opens the named project. The control is offered only once the field holds text, and is withdrawn with the reason while the server cannot be reached, the text kept. Focus is in the field when the list opens with no project open for that instance, and Escape closes the list.
+- The project opens on `read_journey`'s answer for the typed name, and on nothing else. When `read_journey` refuses, the server's answer shows under the instance in its words, with the typed name kept and focus in the field; the instance is not marked missing, and the refusal is not read as "has no journey yet". An answer from `read_change_step` or `read_walk_states` alone opens nothing, and is not shown as the project's state while `read_journey` is refused.
+- The project view shows the parts S-1 names, from the three readings and nothing else: what is running now, naming the running step and its place in the chain, with no role; where the project stands, with the open station and the seed being worked with its stations; the finish line's place and the seeds not yet picked, each saying they cannot be shown yet; the trail's counts, showing the station trail count `read_journey` gives and saying, for each kind the readings do not give, that it cannot be shown yet; what waits, leading with "Nothing waits on you that ka-desk can show" above one line for each kind the server cannot give. The header and the window title read "Walk running" or "State cannot be shown yet", never "Resting". Each shown path has its copy control. No move control and no answer field is shown.
+- A change on disk appears within 2 seconds, with no reload and no focus moved. Committed scripted servers answer the three readings at tracker18's size and with 79 trail stations, and a committed timing test shows a changed answer on screen within 2 seconds at both.
+- When the server is lost, every part keeps its reading marked old, the window stays responsive, and the reading returns on its own once the child server is restarted. A part whose answer fails validation keeps its previous value marked old, or stays unavailable; it never becomes empty.
+- On reopening, ka-desk returns to the same project from its one setting. When the server refuses that project, the project list is the body, with the refusal under its instance and the field empty.
+- The new connection writes its failure and request records to the OS log with readable fields, and each failure it continues past gets its warn line through the Log port (NFDR QC-36 as v8 words it). It opens no listening socket in a production build and uses no network beyond the font service (SDD § 4).
+
+What must not be weakened, from the station's guardrail: nothing on the screen asks for a move or sends an answer, and the app writes no journey file; no project list is ever worked out from folders, and no state is judged from a folder's files; what the server does not give is never shown as empty or as a guess; the Behave layer is in, so the change's close runs every committed Behave scenario through the test build, the first unit's included, and they must still pass.
+
+Not in this change, and left for the next units on the same station: the scene with its depth and the approved look's dressing of these parts, the `motion-controller`, pause and macOS reduced motion, visible focus starting on the leading line, reflow in a narrow window and at 200% text, offline fallback typefaces, the `web/tests/e2e/look-and-read.spec.ts` browser check, the warn lines the first unit's adapters still owe under QC-36, and the owner's sign-off on a real Mac.
+
+**Sizing decision.** The acceptance boundary is S-1's *Reached when* (`products/ka-desk/docs/SDD.md` § 6), read whole. The first unit delivered its first-use part. What is left spans two new Rust parts (`journey-connection`, `project-view`), the view, a new web part (`motion-controller`) and a browser check, which is too large for one flow: that delivery size is the concrete obstacle. So this change takes the smallest complete increment that leaves the product better: the owner's operation of opening one named project and keeping it read live (UX-F5 while the server cannot list projects, UX-S1 to UX-S7 and UX-S9's contents, SRS FR-12 to FR-33 as S-1 traces them), with its refusals, its lost-server recovery, its reopening, its timing proof and its log records kept together. Showing those parts in the approved look with stoppable motion is the next increment, and rests on this one. No case is red when this change opens, and it leaves none red: every check in the project card's test command passes today and must pass after it.
+
+**Category:** feature
+**Behaviour:** changing
+**Lane:** full
+**Classified because:** the station's reached-when items 2, 3, 5, 6 and 9 add a field, an opening, a project view, live updates and a restored selection the app does not have today ("A labelled "Project name" field…", "The project opens on `read_journey` alone", "A change on disk appears within 2 seconds", "On reopening, ka-desk returns to the same project"), which adds to the FDR-level contract; it is full because the request leaves the design of the connection's lifecycle, the reading port, the polling interval and the view records to the spec and design (small-lane clause 2).
+
+**Sealed:** 2026-12-09 — accepted; merged to `main` via `--no-ff`.

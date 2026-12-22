@@ -10,15 +10,17 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 
 ---
 
-> **PLACEHOLDER — lifecycle-written, not hand-edited.** Empty only before the first change ever opens for
-> this project; after that it holds the current change, marked `Open` while active and `Sealed` once
-> delivered.
-
 ## Current change — PM view
+**Status:** Open
 
-**Status:** <Open | Sealed>
-
-<The active change for this project as the PM sees it: what it is, its scope boundary, how it sits against
-the FDR, any product-fit note that isn't already in the journey. One item. `tobiishi-open` writes it
-`Open`; `tobiishi-seal` marks it done in place — retains this content and flips the status to `Sealed`,
-never empties it. Empty only before the first-ever change opens for this project.>
+`ka-desk · tobiishi · 2026-12-14_start-keyboard-reading-on-the-leading-line` — repair the
+keyboard opening of the read-only project view: focus starts on its leading waiting line, visible
+before and during entrance, with keyboard progression, project-list return and live-focus preservation
+proved together. Scope is this one keyboard-reading operation; preserve live mark keys and ages and
+the station's read-only/server-owned-facts guardrails. Reflow, offline fonts, state transitions,
+logging, structural cleanup, architecture checks and native sign-off remain outside this unit
+(`ka-desk · shukuba · 2026-12-08_look-and-read`, Reached when and Guardrail).
+FDR fit: in-scope under R-65/R-109, retaining R-124/R-126
+(`products/ka-desk/docs/fdr.md:188,217,224-225`). Full lane: focus representation/progression needs
+specification/design and entrance proof touches timing. Product fit: the qualified waiting line is
+readable without pretending the server supplies waiting items (`products/ka-desk/docs/UXD.md:448,458`).

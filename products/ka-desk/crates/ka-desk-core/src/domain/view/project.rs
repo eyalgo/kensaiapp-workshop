@@ -1,0 +1,140 @@
+//! The project view's records, and the two a project-name row carries.
+//!
+//! An unset field is absent from the JSON, as in every other record of the view.
+
+use serde::{Deserialize, Serialize};
+
+/// The five parts of a project view, in the order the page draws them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PartKey {
+    Waits,
+    Running,
+    Stands,
+    Next,
+    Walked,
+}
+
+/// The words that say a line, or the header's state, is new or changed. `key` changes when the
+/// mark is replaced, not when only its age moves on, and `text` is the whole mark.
+///
+/// ```
+/// use ka_desk_core::Mark;
+/// let mark = Mark { key: "mark-1".into(), text: "New · just now".into() };
+/// assert_eq!(serde_json::to_value(&mark).unwrap()["key"], "mark-1");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Mark {
+    pub key: String,
+    pub text: String,
+}
+
+/// One line of a part, with the lines nested under it. `old` is the line's own "old" words, and
+/// `path` the path the line names, when it names one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Line {
+    pub key: String,
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub old: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lines: Vec<Line>,
+    /// The line says that a part's state changed, so the page may mark its arrival.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub marks_change: bool,
+    /// Present while the line is marked as new or changed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mark: Option<Mark>,
+}
+
+/// One part of a project view: its heading and its lines.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Part {
+    pub key: PartKey,
+    pub heading: String,
+    pub lines: Vec<Line>,
+}
+
+/// The "Project name" field of an instance's row and the words its states show. `offered` says
+/// whether the control is there to use; `withdrawn` is the line shown when it is not.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProjectField {
+    pub label: String,
+    /// The field's name for a screen reader while several instances are listed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label_name: Option<String>,
+    pub open: String,
+    /// The control's name for a screen reader while several instances are listed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_name: Option<String>,
+    pub offered: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub withdrawn: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reading: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refusal: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unusable: Option<String>,
+}
+
+/// The line that says which project is open now, on the instance it was opened under.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OpenNow {
+    pub project: String,
+    pub text: String,
+}
+
+/// What an object of the scene stands for: a step of the change in flight, an open station, or a
+/// station still ahead on the picked seed.
+///
+/// ```
+/// use ka_desk_core::SceneKind;
+/// assert_eq!(serde_json::to_value(SceneKind::Gate).unwrap(), "gate");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SceneKind {
+    Stone,
+    Gate,
+    Post,
+}
+
+/// One object of the scene. `key` is unique within its scene, and `name` is the server's name of
+/// the step or station, as given.
+///
+/// ```
+/// use ka_desk_core::{SceneKind, SceneObject};
+/// let object = SceneObject {
+///     key: "stone-0".into(),
+///     kind: SceneKind::Stone,
+///     name: "plan".into(),
+///     running: true,
+/// };
+/// assert_eq!(serde_json::to_value(&object).unwrap()["kind"], "stone");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SceneObject {
+    pub key: String,
+    pub kind: SceneKind,
+    pub name: String,
+    /// A step the running change waits on is shown as running on this object.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub running: bool,
+}
+
+/// The scene behind the project view: its objects from near to far, and whether a path runs
+/// through them.
+///
+/// ```
+/// use ka_desk_core::Scene;
+/// let bare = Scene { path: false, objects: Vec::new() };
+/// assert_eq!(serde_json::to_string(&bare).unwrap(), r#"{"path":false,"objects":[]}"#);
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Scene {
+    pub path: bool,
+    pub objects: Vec<SceneObject>,
+}

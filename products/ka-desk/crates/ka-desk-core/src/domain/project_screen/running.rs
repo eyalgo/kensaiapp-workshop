@@ -1,0 +1,228 @@
+//! *Running now*, from the change-step and walk-states readings (CP-82). Each reading draws its own
+//! lines, and neither waits for the other. A reading that cannot fill its lines says why, and
+//! "Nothing is running" shows only when both readings answered and nothing else applies.
+
+use super::{
+    Status, answered_group, change_status, old_mark, old_since, plain, read_at_mark, status,
+};
+use crate::domain::change_marks::{Answered, Source};
+use crate::domain::project::{Held, OpenProject};
+use crate::domain::readings::{
+    ChangeStatus, ChangeStep, Offers, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
+};
+use crate::domain::view::{Line, Part, PartKey};
+use crate::domain::words;
+
+/// The part, with the lines each of its readings' answers drew. A reading that answered has its
+/// group even when it drew no line.
+pub(super) fn running_part(project: &OpenProject, offers: Offers) -> (Part, Vec<Answered>) {
+    let lost = project.lost_since.is_some();
+    let change = change_status(project, offers);
+    let walks = status(&project.walk_states, offers.walk_states, lost);
+    let unread = matches!(change, Status::Unread) || matches!(walks, Status::Unread);
+    let change_read = matches!(change, Status::Value(_));
+    let walks_read = matches!(walks, Status::Value(_));
+    let both_read = change_read && walks_read;
+
+    let mut lines = Vec::new();
+    if unread {
+        lines.push(plain("reading", words::READING_JOURNEY));
+    }
+    let change_lines = change_lines(change, &project.change_step);
+    let walk_lines = walk_lines(walks, &project.walk_states);
+    let nothing =
+        (both_read && change_lines.is_empty() && walk_lines.is_empty() && lines.is_empty())
+            .then(|| nothing_line(project));
+
+    let answered = [
+        (change_read, Source::ChangeStep, change_lines.as_slice()),
+        (walks_read, Source::WalkStates, walk_lines.as_slice()),
+        (both_read, Source::Running, nothing.as_slice()),
+    ]
+    .into_iter()
+    .filter(|(read, ..)| *read)
+    .map(|(_, source, drawn)| answered_group(PartKey::Running, source, drawn))
+    .collect();
+
+    lines.extend(change_lines);
+    lines.extend(walk_lines);
+    lines.extend(nothing);
+    let part = Part {
+        key: PartKey::Running,
+        heading: words::HEADING_RUNNING.into(),
+        lines,
+    };
+    (part, answered)
+}
+
+/// "Nothing is running", marked old with the older read time while either reading it draws on is
+/// old (CP-91).
+fn nothing_line(project: &OpenProject) -> Line {
+    let mut line = plain("nothing", words::NOTHING_RUNNING);
+    line.old = [
+        old_since(&project.change_step),
+        old_since(&project.walk_states),
+    ]
+    .into_iter()
+    .flatten()
+    .min_by_key(|read_at| read_at.since_start)
+    .map(read_at_mark);
+    line
+}
+
+fn change_lines(status: Status<'_, ChangeStep>, held: &Held<ChangeStep>) -> Vec<Line> {
+    match status {
+        Status::Value(change) => from_change(change, held),
+        Status::CannotBeShown => vec![plain("change", words::CHANGE_CANNOT_BE_SHOWN)],
+        Status::Unreachable => vec![plain("change", words::CHANGE_UNREACHABLE)],
+        Status::Unread => Vec::new(),
+    }
+}
+
+fn from_change(change: &ChangeStep, held: &Held<ChangeStep>) -> Vec<Line> {
+    match change.status {
+        ChangeStatus::Running => {
+            let mut line = match &change.change {
+                Some(key) => plain(
+                    "change",
+                    &words::fill(words::CHANGE_IN_FLIGHT, &[(words::CHANGE_KEY, key)]),
+                ),
+                None => plain("change", words::CHANGE_IN_FLIGHT_NO_KEY),
+            };
+            line.old = old_mark(held);
+            line.lines = step_lines(change);
+            vec![line]
+        }
+        ChangeStatus::Unreadable | ChangeStatus::NotAChangeWalk => vec![state_file_line(
+            "change-state",
+            words::CHANGE_STATE_FILE,
+            &change.state_file,
+            old_mark(held),
+        )],
+        ChangeStatus::NoStateFile | ChangeStatus::Ended | ChangeStatus::NothingPending => {
+            Vec::new()
+        }
+    }
+}
+
+/// Each step the change waits on, with its run where another step has the same name.
+fn step_lines(change: &ChangeStep) -> Vec<Line> {
+    change
+        .steps
+        .iter()
+        .enumerate()
+        .map(|(index, run)| {
+            let shared = change.steps.iter().filter(|s| s.step == run.step).count() > 1;
+            let mut line = plain(
+                &format!("step-{index}"),
+                &words::fill(words::STEP, &[(words::STEP_NAME, &run.step)]),
+            );
+            if shared {
+                let text = words::fill(words::STEP_RUN, &[(words::RUN_NAME, &run.run)]);
+                line.lines.push(plain("run", &text));
+            }
+            line.lines.push(plain("place", words::STEP_PLACE));
+            line
+        })
+        .collect()
+}
+
+fn walk_lines(status: Status<'_, WalkStates>, held: &Held<WalkStates>) -> Vec<Line> {
+    match status {
+        Status::Value(states) => states
+            .walks
+            .iter()
+            .enumerate()
+            .flat_map(|(index, walk)| from_walk(index, walk, held))
+            .collect(),
+        Status::CannotBeShown => vec![plain("walks", words::WALKS_CANNOT_BE_SHOWN)],
+        Status::Unreachable => vec![plain("walks", words::WALKS_UNREACHABLE)],
+        Status::Unread => Vec::new(),
+    }
+}
+
+fn from_walk(index: usize, walk: &Walk, held: &Held<WalkStates>) -> Option<Line> {
+    let key = format!("walk-{index}");
+    match walk.case {
+        WalkCase::Running => {
+            let mut line = plain(&key, running_words(walk.kind));
+            line.old = old_mark(held);
+            line.lines = walk_step_lines(walk.kind, &walk.steps);
+            Some(line)
+        }
+        WalkCase::Unreadable | WalkCase::NotAWalkOfItsKind => Some(state_file_line(
+            &key,
+            state_file_words(walk.kind),
+            &walk.state_file,
+            old_mark(held),
+        )),
+        WalkCase::NoStateFile | WalkCase::Ended => None,
+    }
+}
+
+fn running_words(kind: WalkKind) -> &'static str {
+    match kind {
+        WalkKind::Walk => words::WALK_RUNNING,
+        WalkKind::Change => words::CHANGE_WALK_RUNNING,
+        WalkKind::BuildIdea => words::OWED_RUNNING,
+        WalkKind::ProductDocs => words::DOCUMENTS_RUNNING,
+    }
+}
+
+fn state_file_words(kind: WalkKind) -> &'static str {
+    match kind {
+        WalkKind::Walk => words::WALK_STATE_FILE,
+        WalkKind::Change => words::CHANGE_STATE_FILE,
+        WalkKind::BuildIdea => words::OWED_STATE_FILE,
+        WalkKind::ProductDocs => words::DOCUMENTS_STATE_FILE,
+    }
+}
+
+/// A line that says a state can't be shown, with the state file's path to copy.
+fn state_file_line(key: &str, text: &str, path: &str, old: Option<String>) -> Line {
+    let mut line = plain(key, text);
+    line.path = Some(path.into());
+    line.old = old;
+    line
+}
+
+fn walk_step_lines(kind: WalkKind, steps: &[WalkStep]) -> Vec<Line> {
+    if steps.is_empty() {
+        return vec![plain("none", words::NO_STEP)];
+    }
+    steps
+        .iter()
+        .enumerate()
+        .filter_map(|(index, step)| {
+            let text = step_words(kind, step)?;
+            Some(plain(&format!("step-{index}"), &text))
+        })
+        .collect()
+}
+
+/// What a walk's step says: an owed move's row and move, a document, or a step's name.
+fn step_words(kind: WalkKind, step: &WalkStep) -> Option<String> {
+    match kind {
+        WalkKind::BuildIdea => {
+            let row = step.row.as_deref()?;
+            Some(match step.move_name.as_deref() {
+                Some(name) => words::fill(
+                    words::OWED_MOVE,
+                    &[(words::ROW_NUMBER, row), (words::MOVE, name)],
+                ),
+                None => words::fill(words::OWED_MOVE_NO_MOVE, &[(words::ROW_NUMBER, row)]),
+            })
+        }
+        WalkKind::ProductDocs => {
+            let document = step.document.as_deref()?;
+            Some(words::fill(
+                words::DOCUMENT_LINE,
+                &[(words::DOCUMENT, document)],
+            ))
+        }
+        WalkKind::Walk | WalkKind::Change => {
+            let name = step.step.as_deref()?;
+            Some(words::fill(words::STEP, &[(words::STEP_NAME, name)]))
+        }
+    }
+}

@@ -1,0 +1,4 @@
+# Every changelog merges by union: where both sides add entries at the same place, git keeps both
+# instead of stopping on a conflict. What this file holds and why is
+# <CORE>/doctrine/setup/kensaiapp_structure.md § The changelog.
+CHANGELOG.md merge=union

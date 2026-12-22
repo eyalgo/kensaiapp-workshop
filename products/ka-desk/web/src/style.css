@@ -1,0 +1,837 @@
+/*
+ * ka-desk's page styles. Every font stack ends in a typeface already on the computer, so a font
+ * service that never answers blocks nothing (CP-36); each is written out in full where it is used.
+ * The tokens are docs/DESIGN.md's. The stylesheet starts no motion: it has no animation and no
+ * transition, and every animation is started by `motion/` (QC-13). No colour is reserved for a state
+ * the owner must answer (CP-41, CP-58).
+ * Type sizes are in rem so that enlarged text reflows; target sizes are in pixels because the
+ * 44 by 44 minimum is a size on the screen, not a size of the text (CP-44).
+ */
+
+:root {
+  --primary: #1f3fd1;
+  --ink: #15171a;
+  --paper: #fbfbf6;
+  --white: #ffffff;
+  --sky: #dce5fb;
+  --muted: #4d5258;
+  --finish: #ffc83d;
+  --water: #bfe3d0;
+  --water-shade: #7fb39d;
+  --water-line: rgba(31, 63, 209, 0.26);
+
+  --window-inline: 24px;
+  --column: 14px;
+  --content: 10px;
+  --compact: 8px;
+  --panel-block: 15px;
+  --panel-inline: 17px;
+  --outline: 1.5px solid var(--ink);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  animation: none;
+  transition: none;
+}
+
+html {
+  background: var(--sky);
+  /* A control scrolled to for focus keeps its ring inside the window. */
+  scroll-padding-block: 12px;
+}
+
+body {
+  margin: 0;
+  /* Match the space taken by a native scrollbar on the other side, only when it takes space. */
+  padding-inline-start: max(0px, calc(100vw - 100%));
+  min-height: 100vh;
+  background: var(--sky);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  /* The scene's negative layer then sits above this ground and below everything else. */
+  isolation: isolate;
+}
+
+@media (max-width: 959px) {
+  :root {
+    --window-inline: 16px;
+  }
+}
+
+/* The header, then the notice, the list status line and the body, in the order the page reads. */
+.header {
+  margin: 0;
+  padding: var(--column) var(--window-inline);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.notice-slot,
+.list-status-slot,
+.body-slot {
+  display: block;
+  padding: 0 var(--window-inline);
+}
+
+.body-slot {
+  padding-top: var(--column);
+  padding-bottom: var(--column);
+}
+
+.notice-slot:not(:empty),
+.list-status-slot:not(:empty) {
+  padding-top: var(--column);
+}
+
+/* A reading surface: opaque paper with the ink outline and hard shadow of a panel. */
+.setup-panel,
+.project-list,
+.notice,
+.list-status {
+  display: block;
+  margin: 0;
+  padding: var(--panel-block) var(--panel-inline);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.setup-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--content);
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.project-list {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.notice,
+.list-status {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+}
+
+.setup-panel > *,
+.notice > *,
+.row-head > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.heading,
+.instance-name {
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.22;
+}
+
+.heading {
+  font-size: 1.3125rem;
+  line-height: 1.2;
+}
+
+.instance-name {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.message,
+.explanation,
+.no-kensaiapp,
+.tool-how,
+.projects-line,
+.notice-message,
+.status-line {
+  margin: 0;
+}
+
+.status-line {
+  color: var(--muted);
+}
+
+.tools,
+.instances {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tool-name {
+  font-weight: 600;
+}
+
+.instance-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  min-width: 0;
+  padding: var(--content) 0;
+  border-top: var(--outline);
+}
+
+.instance-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--compact);
+}
+
+/* "Missing" is a word in a chip with an outline; the colour of nothing says it (CP-43). */
+.missing {
+  display: inline-block;
+  padding: 3px 9px;
+  background: var(--white);
+  color: var(--muted);
+  border: var(--outline);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.path-line,
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--compact);
+  min-width: 0;
+}
+
+.path {
+  min-width: 0;
+  color: var(--muted);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.78125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.removal,
+.removal-confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--compact);
+  min-width: 0;
+}
+
+.removal-confirmation {
+  flex-basis: 100%;
+}
+
+/* The flex display above would otherwise draw a closed confirmation: `hidden` must win. */
+.removal-confirmation[hidden] {
+  display: none;
+}
+
+.removal-sentence {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Every control is the ordinary action: paper, ink text, ink outline, 44 by 44 at least; a long
+   label wraps and makes the target taller. */
+button,
+a[href] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+button {
+  padding-block: 6px;
+}
+
+a[href] {
+  padding-block: 6px;
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+button:hover,
+a[href]:hover {
+  background: var(--finish);
+  color: var(--ink);
+}
+
+button:active,
+a[href]:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+/* The ring is immediate and sits outside a paper separator, so it shows on every ground. */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The banner on the project view: the instance and the project as two buttons, then the state in
+   words, with its change mark and its old mark in words beside it. */
+.banner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--paper);
+}
+
+.banner > .header {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* On the project view the title keeps a row of its own, above the project's controls. */
+.banner:has(.header-project) > .header {
+  flex-basis: 100%;
+}
+
+/* The pause control stays at the banner's right end, wrapping onto a row of its own when it must.
+   The padding is the focus ring's room. */
+.header-motion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--compact);
+  min-width: 0;
+  margin-inline-start: auto;
+  padding: 6px var(--window-inline) var(--column);
+  color: var(--ink);
+}
+
+.header-project {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--compact);
+  /* The room above is the focus ring's, so the title's box does not reach under it. */
+  padding: 6px var(--window-inline) var(--column);
+  min-width: 0;
+}
+
+.header-state,
+.header-old {
+  min-width: 0;
+  color: var(--ink);
+}
+
+/* An inline box would not take the rise's translate. */
+.header-mark {
+  display: inline-block;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.header-old {
+  padding: 3px 9px;
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+/* The scene: the landscape behind everything. It is sized from the window, never from what is read
+   in front of it, takes no input, and is drawn here at rest, unturned. The layers from the back: the scene, the reading
+   panels, the list layer, the header, the focus ring. Every shape is one flat colour with a hard
+   edge, chosen by its kind and never by a state. */
+.scene {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 100vw;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 1100px;
+  perspective-origin: 50% 30%;
+}
+
+.scene-sky,
+.scene-horizon,
+.scene-water,
+.scene-path,
+.scene-stone,
+.scene-gate,
+.scene-post,
+.scene-cloud,
+.scene-mark {
+  position: absolute;
+}
+
+.scene-cloud-shape,
+.scene-lantern-shape,
+.scene-ball-shape {
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--ink);
+}
+
+/* The clouds stay wholly in the sky band, above the horizon at 30%, through their sideways drift. */
+.scene-cloud {
+  top: 6%;
+  left: 10%;
+  width: 140px;
+  height: 7%;
+}
+
+.scene-cloud ~ .scene-cloud {
+  top: 18%;
+  left: 62%;
+  width: 100px;
+  height: 5%;
+}
+
+.scene-cloud-shape {
+  background: var(--white);
+  border-radius: 999px;
+}
+
+.scene-ball {
+  bottom: 60%;
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 30px;
+}
+
+.scene-ball-shape {
+  background: var(--primary);
+  border-radius: 50%;
+}
+
+.scene-lantern {
+  top: 0;
+  left: 10px;
+  width: 22px;
+  height: 34px;
+}
+
+.scene-lantern ~ .scene-lantern {
+  left: auto;
+  right: 10px;
+}
+
+.scene-lantern-shape {
+  background: var(--paper);
+  border-radius: 8px;
+  transform-origin: 50% 0;
+}
+
+.scene-sky {
+  inset: 0 0 70%;
+  background: var(--sky);
+}
+
+.scene-water {
+  inset: 30% 0 0;
+  overflow: hidden;
+  background: var(--water);
+}
+
+/* The water strokes lie on a plane tilted away from the viewer. The plane is half as wide as the
+   window so that its near edge, which perspective doubles, ends inside it. Their soft edge is the
+   one soft edge the design allows. */
+.scene-water-lines {
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 50%;
+  height: 598px;
+  background: repeating-linear-gradient(to bottom, transparent 0 40px, var(--water-line) 40px 46px);
+  mask-image: radial-gradient(ellipse 52% 90% at 50% 62%, #000 30%, transparent 78%);
+  transform-origin: 50% 0;
+  transform: perspective(1100px) rotateX(64deg);
+}
+
+.scene-horizon {
+  top: 30%;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--ink);
+}
+
+.scene-path {
+  top: 38%;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: min(280px, 80%);
+  margin-inline: auto;
+  background: var(--paper);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+}
+
+/* An upright object stands on one ground line, high enough that the nearest is not behind the trail
+   band, and is moved back by its place in the list, the first nearest. Perspective then draws a farther one smaller and strictly higher, however many there
+   are, and a nearer one is drawn over a farther one. */
+.scene-stone,
+.scene-gate,
+.scene-post {
+  --scene-aside: min(80px, 16vw);
+  bottom: 20%;
+  left: calc(50% - var(--scene-width) / 2);
+  width: var(--scene-width);
+  z-index: calc(var(--scene-count) - var(--scene-place));
+  transform: translate3d(
+    var(--scene-aside),
+    0,
+    calc(var(--scene-place) / var(--scene-count) * -2200px)
+  );
+}
+
+.scene > [data-scene-for]:nth-child(odd) {
+  --scene-aside: max(-80px, -16vw);
+}
+
+.scene-stone {
+  --scene-width: 150px;
+  height: 52px;
+  background: var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 12px 0 var(--water-shade);
+}
+
+.scene-gate {
+  --scene-width: 180px;
+  height: 160px;
+  border: solid var(--ink);
+  border-width: 24px 16px 0;
+  border-radius: 12px 12px 0 0;
+}
+
+.scene-post {
+  --scene-width: 28px;
+  height: 110px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 14px 14px 0 0;
+}
+
+/* The project view: the five parts, each its own reading surface, in front of the scene. The section
+   around them paints nothing and takes no click. In a wide window what waits, what runs and what
+   comes next stand in the left column, where the project stands in the right one, each turned toward
+   the centre, and the trail is a flat band between them at the bottom. The order in the document,
+   and so the order read and tabbed, stays the same. No colour here is reserved for a wait (CP-81). */
+.project-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--column);
+  min-width: 0;
+  margin-inline: calc(-1 * var(--window-inline));
+  color: var(--ink);
+  pointer-events: none;
+}
+
+/* A connection notice above the reading must not shift the owner's scroll position (UX-I11). */
+html:has(.project-view) {
+  overflow-anchor: none;
+}
+
+/* The project view's room above and below is the design's own, closer than a setup screen's. */
+.body-slot:has(> .project-view) {
+  padding-top: 6px;
+  padding-bottom: 20px;
+}
+
+/* The section reaches both edges of the window, so its ring is drawn inside it. */
+.project-view:focus-visible {
+  outline-offset: -5px;
+}
+
+.project-status,
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  min-width: 0;
+}
+
+.project-status {
+  width: calc(100% - 2 * var(--window-inline));
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.project-status:empty {
+  display: none;
+}
+
+/* The grid fills the reading area. Its outer tracks are the window margins. The container query
+   uses the available width in rem, so enlarged text flattens the columns as a narrow window does:
+   60rem is 960 pixels at the default size. */
+.parts {
+  --side: clamp(320px, 26vw, 372px);
+
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns:
+    var(--window-inline) minmax(0, var(--side)) minmax(var(--column), 1fr)
+    minmax(0, var(--side)) var(--window-inline);
+  grid-template-rows: auto auto auto 1fr;
+  align-items: start;
+  row-gap: var(--column);
+  min-width: 0;
+}
+
+.part {
+  grid-column: 2 / -2;
+  padding: var(--panel-block) var(--panel-inline);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--ink);
+  pointer-events: auto;
+}
+
+@container (min-width: 60rem) {
+  /* Holds the two columns' rows open to most of the window's height, so the trail is at the bottom
+     of it however little there is to read. */
+  .parts::before {
+    content: "";
+    grid-column: 3;
+    grid-row: 1 / 5;
+    height: calc(100vh - 250px);
+  }
+
+  .part[data-part="waits"],
+  .part[data-part="running"],
+  .part[data-part="next"] {
+    grid-column: 2;
+    transform: perspective(1400px) rotateY(5deg);
+    transform-origin: left center;
+  }
+
+  .part[data-part="stands"] {
+    grid-column: 4;
+    grid-row: 1 / 5;
+    transform: perspective(1400px) rotateY(-5deg);
+    transform-origin: right center;
+  }
+
+  .part[data-part="walked"] {
+    grid-column: 3;
+    grid-row: 5;
+    margin-inline: 16px;
+    padding: var(--compact) var(--content);
+  }
+}
+
+.lost,
+.reading-again {
+  pointer-events: auto;
+  margin: 0;
+  padding: var(--compact) var(--content);
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 9px;
+}
+
+.part-heading {
+  margin: 0;
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.lines .lines {
+  padding-inline-start: var(--content);
+  border-inline-start: var(--outline);
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  /* Room for the focus ring of a path's copy control under the line's own text. */
+  gap: 6px;
+  min-width: 0;
+}
+
+/* A change mark's words under its line's own. An inline box would not take the rise's translate. */
+.line-mark {
+  display: inline-block;
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.line-old {
+  align-self: flex-start;
+  padding: 2px 8px;
+  background: var(--white);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+/* A row's "Project name" field: the label above the text, the control beside it, and its lines
+   below. The text and the lines wrap; nothing here scrolls sideways. */
+.project-field,
+.field-entry,
+.field-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--compact);
+  min-width: 0;
+}
+
+.field-status:empty,
+.field-withdrawn-holder:empty {
+  display: none;
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.field-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--white);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 9px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.field-open[hidden],
+button[hidden] {
+  display: none;
+}
+
+.open-now,
+.field-withdrawn,
+.field-reading,
+.field-refusal,
+.field-unusable {
+  margin: 0;
+  min-width: 0;
+}
+
+.field-withdrawn {
+  color: var(--muted);
+}
+
+.field-refusal,
+.field-unusable {
+  padding: var(--compact) var(--content);
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 9px;
+}
+
+/* The project list as a layer: it sits just below the banner and over the project view, opaque, so
+   what is under it is not read through it. It is shown or not shown; it does not move in. */
+.layer-slot {
+  position: relative;
+  z-index: 2;
+}
+
+.list-layer {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  min-height: 100vh;
+  padding: var(--column) var(--window-inline);
+  background: var(--sky);
+}
+
+/* A withdrawn control is hidden. The `display` the element rules above give a button or a link
+   would otherwise draw it anyway (CP-62, CP-63). */
+[hidden] {
+  display: none !important;
+}
