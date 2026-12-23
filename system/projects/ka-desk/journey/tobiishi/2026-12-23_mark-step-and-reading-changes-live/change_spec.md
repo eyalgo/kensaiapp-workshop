@@ -9,6 +9,8 @@
 
 **Language resolution:** Rust — step 1, project card `Languages:` — `<CORE>/doctrine/engineering/languages/rust/README.md`; TypeScript — step 1, project card `Languages:` — `<CORE>/doctrine/engineering/languages/typescript/README.md`. No rule below renders a language-level fact, so no packet line decides a rule.
 
+**Review folded:** b6e390c16be909e0
+
 ---
 
 ## Change Summary
@@ -33,7 +35,14 @@ cases. The cases this change adds start red, and the committed cases it names as
 Answers, Gap 10) change in this same change, so it ends green.
 
 **Terms used below.** *The three readings*, *a change of state*, *a mark* and *motion runs* /
-*motion is stopped* are as CP-502, CP-503 and CP-483 to CP-486 define them. *A stone's step* is the
+*motion is stopped* are as CP-502, CP-503 and CP-483 to CP-486 define them. In the records' own
+terms: the three readings are `read_journey`, `read_change_step` and `read_walk_states`; a change of
+state is what UXD UX-I8 calls one; a mark is a word and its age beside the item, one of the three
+`docs/CONTENT.md` RN-10 names ("New · {age}", "Updated · {age}" and "Something shown here before is no
+longer given · {age}"); motion is stopped while the "Pause motion" control or macOS's reduced-motion
+setting is on (FDR R-59, R-60; UXD UX-I16), and runs otherwise. Every `CP-<n>` this spec cites and
+does not define is a rule of a sealed ka-desk change spec, filed under the project's
+`journey/tobiishi/trail/`: the series is the project's, and no number is reused. *A stone's step* is the
 step that the `read_change_step` answer gives at the stone's position: the first stone is the first
 step, the second stone the second step, and so on. In *Running now* that step is drawn as the line
 "Step: {step name}" at the same position under the "Change in flight" line. *A mark first given* is a
@@ -62,16 +71,25 @@ location is `project.md` `Product path:`, and the paths below are relative to it
   - a view that draws a standing mark again, because its age moved on;
   - the same project opened again;
   - the project view coming back from another screen;
-  - the server answering again after a loss;
+  - the server answering again after a loss, where the step's lines carry only marks they carried
+    before the loss, drawn again (CP-509);
   - the first view after ka-desk starts, or after the owner switches project, because no mark is
     given there (CP-502, CP-508).
 
-  A stone moves only in a view that draws it (Locked Answers, Gap 1).
+  After a loss, the first answer the server gives is compared with the last reading before the loss,
+  because a lost connection does not advance the baseline (`docs/CONTENT.md` RN-10). So a step that
+  changed while the server was lost gets its mark in the first view after the server answers again,
+  and its stone moves in that view, as the first list says. A stone moves only in a view that draws it
+  (Locked Answers, Gap 1).
 - **CP-571:** While motion runs, each stone CP-570 names moves once. The movement starts in the view
   that first gives the mark, ends within 240 ms of that view, and then the stone stands still at the
   place CP-554 gives it. Its form and distance are the design run's, within this rule:
-  - only that stone moves, and its ball moves with it, stays on it and keeps hopping as CP-549 says;
-  - no other object moves, and CP-554 still holds every object's place;
+  - only that stone takes this movement, and its ball moves with it, stays on it and keeps hopping as
+    CP-549 says;
+  - no other object takes part in this movement or leaves its place, and CP-554 still holds every
+    object's place. The scene's recurring motions go on as the rows of the DESIGN table for them set,
+    the running ball's hop, the seed rings' bob, the lanterns' swing, the sun, the rays and the water
+    lines among them; they are not part of this movement;
   - the movement changes no colour and no opacity (DESIGN § *Elevation & Depth*: "Opacity over time
     remains limited to the approved entry and ripple motions");
   - a later view that arrives while it runs neither cuts it short nor plays it again (DESIGN
@@ -91,7 +109,8 @@ location is `project.md` `Product path:`, and the paths below are relative to it
   or when `read_change_step` or `read_journey` stops being offered. In these cases the movement on
   screen is the line *Running now* draws (CP-504, CP-575). CP-554, CP-560 and CP-561 hold as they
   stand. The scene draws only what the view's scene gives. It places each object by its kind and its
-  position among that kind. It stays hidden from assistive technology and inert (Locked Answers, Gap 3).
+  position among that kind. It stays hidden from assistive technology and inert. No stone's movement
+  and no stone leaving reloads the page (UXD UX-I11: "with no reload") (Locked Answers, Gap 3).
 
 ### *Running now* says when one of its two readings stops being offered or comes back
 
@@ -99,9 +118,10 @@ location is `project.md` `Product path:`, and the paths below are relative to it
   - **Withdrawn.** The reading is withdrawn when a listing ka-desk takes while the project is open
     does not name it, and the listing before it did. For the first listing after the project opens,
     "the listing before" is the one in force when the project opened.
-  - **Back.** The reading comes back when, after it was withdrawn during the same opening, a later
-    listing names it again. A reading that was not offered when the project opened and is then named
-    has not come back, and draws no line.
+  - **Back.** The reading comes back when a later listing names it again while its withdrawal still
+    stands: it was withdrawn during the same opening, or its withdrawal line was kept through the
+    same project opened again (CP-577). A reading that was not offered when the project opened, with
+    no withdrawal line of its own standing, and is then named has not come back, and draws no line.
   - **Lost server.** No listing is taken while the journey server is lost. The first listing after
     the server answers again is compared with the last listing before the loss.
 
@@ -137,8 +157,10 @@ location is `project.md` `Product path:`, and the paths below are relative to it
   - the project view giving way to another screen and then coming back to the same project.
 
   ka-desk starts with no such line, because none is kept between launches. While the journey server
-  is lost, no line of CP-575 is drawn. Each line still standing is drawn again, with its age, once the
-  server answers again (as CP-509 does for marks) (Locked Answers, Gap 7).
+  is lost, each line still standing stays drawn in its place, its age moving on, as part of the last
+  reading that *Running now* keeps marked old (UXD UX-I9: "the screen keeps the last reading"). Losing
+  the server neither ends a line nor replaces it. No new line is drawn while it is lost, because no
+  listing is taken (CP-574) (Locked Answers, Gap 7).
 
 ### The words
 
@@ -151,12 +173,17 @@ location is `project.md` `Product path:`, and the paths below are relative to it
   - Each line says which reading it is about: whether a change is in flight (`read_change_step`), or
     which walks are running (`read_walk_states`). So the two readings' withdrawal lines differ in
     their words, and so do their return lines.
-  - No line names a change, step, run, walk, station, seed or file.
+  - No line names a particular change, step, run, walk, station, seed or file: no name the journey
+    gives one, such as a change key, a step's name or a walk's name. The plain words for those kinds,
+    such as "change" or "walks", may stand, as the bullet above needs them.
   - No line holds any of the whole words "new", "updated", "changed", "started", "ended", "finished"
     or "done", in any case.
-  - Where a bare age would read as when the server stopped or started offering the reading, the words
-    say it is when ka-desk first showed it (`docs/CONTENT.md` § *Grammar and mechanics*, the line on
-    an item-update mark's age).
+  - The words before ` · ` say that the age is when ka-desk first showed the withdrawal or return,
+    never when the server stopped or started offering the reading. Every one of the four lines says
+    so, because any of them may first be shown on the first listing after a lost server, when the
+    withdrawal or return may be older than its age says (`docs/CONTENT.md` § *Grammar and mechanics*,
+    the line on an item-update mark's age; § *Item updates*: "Recovery may reveal an older event for
+    the first time: never say that event happened just now").
 
   The words themselves are the content seat's (Locked Answers, Gap 5, Gap 8).
 
@@ -165,22 +192,29 @@ location is `project.md` `Product path:`, and the paths below are relative to it
 - **CP-579:** While motion runs, each line of CP-575 rises once as the DESIGN row for *Live state
   change* sets, and then stands still. That applies when it first appears and when a return replaces
   a withdrawal or the reverse. Its words are on screen from the first frame it is drawn, fully
-  opaque, and stay after the rise. A later view that changes only its age moves nothing. A line inside
+  opaque, and stay after the rise. A later view that changes only its age moves nothing. A later view
+  that arrives during the rise and keeps the line, whatever else it changes, neither cuts the rise
+  short nor plays it again (DESIGN § Components, *Motion*: "A state change finishes within its
+  duration even if later readings arrive"). A later view that replaces the line with the same
+  reading's next withdrawal or return draws the new line, which rises once as above. A line inside
   a panel still entering arrives with the panel, as a change line does today (CP-481, CP-512). While
   motion is stopped, the line appears at once at its resting place with its words, and nothing moves
   or fades (FDR R-61; DESIGN § Components, *Motion*, the paragraph on paused or reduced motion).
 - **CP-580:** A line of CP-575 appearing, being replaced or leaving moves no keyboard focus, clears no
-  field, keeps the text the owner is typing and scrolls nothing. Where a withdrawal removes the line
+  field, keeps the text the owner is typing, scrolls nothing and reloads no page (UXD UX-I11). Where a
+  withdrawal removes the line
   that holds focus, focus goes to the line that takes its place in *Running now*, as it does today
   (FDR R-124; UXD UX-I11). No line of CP-575 is announced to assistive technology, because UXD UX-A9's
   list of what is announced holds none of them. Each carries its meaning in words, and its words hold
-  a contrast of at least 4.5 to 1 against what is behind them, measured as CP-489 measures (FDR R-62,
-  R-63).
+  a contrast of at least 4.5 to 1 against what is behind them, measured against the lightest and the
+  darkest colour behind them at any moment (UXD UX-A2), as CP-489 measures (FDR R-62, R-63).
 
 ### What stays as it is
 
 - **CP-581:** This change alters none of the following, and the committed tests named for each in
-  *Verified Claims* pass with every assertion unchanged:
+  *Verified Claims* pass with every assertion unchanged, except the two Behave scenarios Locked
+  Answers Gap 10 names. Those change only as Gap 10 says and keep every assertion Gap 10 lists for
+  them, the header carrying no mark among them:
   - **The journey reading's lines.** CP-439's lines are drawn when and where they are today, keyed as
     today, in the words CP-511 left them ("No longer given by KensaiApp's journey server · {age}",
     "Station and seed details shown again · {age}" and "Stations walked so far shown again ·
@@ -223,11 +257,16 @@ location is `project.md` `Product path:`, and the paths below are relative to it
   - **Stones (CP-570).** A stone is given as moving in the view whose step line, a line nested under
     it, or its change line first gets a mark. A view that redraws a standing mark gives no stone as
     moving, nor does reopening, nor coming back from another screen. A step line of a running walk
-    moves no stone.
+    moves no stone. After a loss, a step that changed while the server was lost gives its stone as
+    moving in the first view after the server answers again, and a step that did not change gives
+    none.
   - **Withdrawal and return (CP-574).** For each of the two readings: a withdrawal, then a return,
-    draws each line in its place. A reading not offered at opening and then named draws none.
-  - **Lines while lost (CP-577).** Nothing is drawn while lost, and the lines still standing come back
-    after recovery.
+    draws each line in its place. A reading not offered at opening and then named draws none. A
+    withdrawal, then the same project opened again, then a listing naming the reading draws the
+    return line in place of the kept withdrawal line.
+  - **Lines while lost (CP-577).** A line standing when the server is lost stays drawn while it is
+    lost, its age moving on. No new line is drawn while lost. The line still stands after the server
+    answers again, until a listing replaces it.
   - **Ages and lifetime (CP-576, CP-577).** The age moves on. A line stays through the same project
     reopened, and is gone after a project switch.
   - **Order (CP-575).** "Nothing is running." is still drawn beside a line of CP-575.
@@ -239,11 +278,13 @@ location is `project.md` `Product path:`, and the paths below are relative to it
     gives a stone a movement, or adds a line of CP-575, starts no animation, and the line shows its
     words.
   - **Running.** With motion running, the stone moves once and stands still within 240 ms. No other
-    scene object moves, and no keyframe of the movement holds a colour or an opacity. The line rises
-    once, and a later view that changes only an age moves nothing.
+    scene object takes part in that movement or leaves its place, while the recurring motions the
+    DESIGN table sets go on, and no keyframe of the movement holds a colour or an opacity. The line
+    rises once. A later view that changes only an age moves nothing, and a later view that arrives
+    during the rise and changes another line neither cuts the rise short nor restarts it.
   - **Controls and focus.** While a stone moves and a line rises, a control of the parts acts at the
-    press, and the focused control's whole focus ring stays visible (NFDR QC-13: "Effects neither
-    delay actions nor hide focus"; FDR R-126).
+    press, the focused control's whole focus ring stays visible, and the page is not reloaded (UXD
+    UX-I11; NFDR QC-13: "Effects neither delay actions nor hide focus"; FDR R-126).
 - **CP-586:** The layer-6 checks pass:
   - `pnpm --dir web exec vitest run tests/architecture`, holding:
     - `animate(` and `console.` only in `web/src/motion/` and `web/src/logger.ts` (QC-13);
@@ -297,14 +338,16 @@ location is `project.md` `Product path:`, and the paths below are relative to it
 
 | Scenario | Expected behavior |
 |---|---|
-| CP-570 — the change-step answer goes from step "plan" to step "review" at the first position, with motion running | "Step: review" carries a mark ending "· just now"; the first stone moves once in the same view; no other stone, gate or post moves. |
+| CP-570 — the change-step answer goes from step "plan" to step "review" at the first position, with motion running | "Step: review" carries a mark ending "· just now"; the first stone moves once in the same view; no other stone, gate or post leaves its place or takes part in the movement. |
 | CP-570 — the change-step answer adds "review" after "plan" | "Step: review" carries "New · just now"; the second stone moves as it first appears; the first stone does not move. |
 | CP-570 — the change in flight goes from "2026-12-09_a" (step "plan") to "2026-12-09_b" (step "plan") | "Change in flight: 2026-12-09_b" carries a mark; every stone moves once. |
 | CP-570 — the scripted server changes a running walk's step, with no change in flight | The walk's step line carries its mark; no stone moves. |
 | CP-570 — a mark stands on "Step: review"; its age moves on to "2 min ago" | No stone moves. |
 | CP-570 — a mark stands on "Step: review"; the owner names tracker18 again in the "Project name" field | The mark is drawn again with its age; no stone moves. |
 | CP-570 — the owner opens tracker18 for the first time since ka-desk started | No mark and no stone moves. |
-| CP-571 — the first stone moves | It stands still at its place within 240 ms; its ball stays on it and keeps hopping; no colour or opacity changes. |
+| CP-570 — the server is lost while step "plan" runs at the first position, and answers again with step "review" there | "Step: review" carries its mark in the first view after the server answers again; the first stone moves once in that view. |
+| CP-570 — the server is lost and answers again with the same steps | Each standing mark is drawn again with its age; no stone moves. |
+| CP-571 — the first stone moves | It stands still at its place within 240 ms; its ball stays on it and keeps hopping; the seed rings, the lanterns and the sun go on with their recurring motion; no colour or opacity changes. |
 | CP-571 — a newer view with only an age change arrives 100 ms into the movement | The movement neither restarts nor stops early. |
 | CP-572 — "Pause motion" is on (or macOS reduced motion is on); the step changes | The stone stands at its place at once; "Step: review" carries its mark; no animation runs. |
 | CP-572 — pause pressed 120 ms into a stone's movement | The stone stands where reduced motion draws it; unpausing plays no movement again. |
@@ -312,16 +355,19 @@ location is `project.md` `Product path:`, and the paths below are relative to it
 | CP-573 — the change ends, so no step is given | Every stone leaves at once; no stone for a finished step is drawn. |
 | CP-574 — the project opens with all three readings listed; the server then stops listing `read_walk_states` | *Running now* draws the walk-states withdrawal line ending "· just now", after "Which walks are running can't be shown yet." |
 | CP-574 — the project opens while `read_change_step` is not listed; later it is listed | No line of CP-575 is drawn for it. |
-| CP-574 — the server is lost, then answers again without `read_change_step` | Nothing while lost; on the first listing after, the change-step withdrawal line ending "· just now". |
+| CP-574 — the server is lost, then answers again without `read_change_step` | No new line while lost; on the first listing after, the change-step withdrawal line, its words saying the age is when ka-desk first showed it, ending "· just now". |
+| CP-574 — `read_walk_states` is withdrawn; the owner names tracker18 again; the server then lists `read_walk_states` again | The kept withdrawal line gives way to the walk-states return line, ending "· just now". |
 | CP-575 — both readings withdrawn | *Running now* reads: the change-step "can't be shown yet" line, its withdrawal line, the walks' "can't be shown yet" line, its withdrawal line. |
 | CP-575 — `read_change_step` comes back and answers "nothing pending"; walk-states answers no running walk | The change-step return line, then "Nothing is running." last. |
 | CP-576 — a withdrawal line is three minutes old | It ends "· 3 min ago" and does not move. |
 | CP-577 — a withdrawal line stands; the owner names tracker18 again | The line is drawn again, its age still counted from when it was first shown. |
 | CP-577 — a withdrawal line stands; the owner opens another project, then tracker18 again | Neither view shows the line. |
-| CP-578 — the content step writes the lines | Four lines in `change_text.md`, each ending " · " and the age, no final period. The two readings' lines differ. None holds "new", "updated", "changed", "started", "ended", "finished" or "done". None names a change, step, run, walk, station, seed or file. |
+| CP-577 — a withdrawal line stands at "2 min ago"; the server is lost for three minutes, then answers again with a listing that still does not name the reading | The line stays in *Running now* while it is marked old, reads "· 5 min ago" by the end, and is still there after the server answers. |
+| CP-578 — the content step writes the lines | Four lines in `change_text.md`, each ending " · " and the age, no final period. The two readings' lines differ. None holds "new", "updated", "changed", "started", "ended", "finished" or "done". None names a particular change, step, run, walk, station, seed or file. Each says its age is when ka-desk first showed it. |
 | CP-579 — motion runs; `read_walk_states` stops being listed | The line's words show in its first frame and it rises once within 240 ms; a return later rises again. |
 | CP-579 — "Pause motion" on; `read_change_step` comes back | The return line appears at once at rest; nothing moves or fades. |
-| CP-580 — the owner has typed "a half-typed name" in the "Project name" field, focus there, when `read_walk_states` stops being listed | The text stays, focus stays, nothing scrolls, nothing is announced. |
+| CP-579 — 100 ms into a walk-states withdrawal line's rise, a view arrives in which "Step: review" first gets its mark | The line's rise finishes within its 240 ms, neither restarting nor stopping early. |
+| CP-580 — the owner has typed "a half-typed name" in the "Project name" field, focus there, when `read_walk_states` stops being listed | The text stays, focus stays, nothing scrolls, nothing is announced, and the page is not reloaded. |
 | CP-581 — `read_walk_states` stops being listed while the header reads "Walk running" | The header reads "State cannot be shown yet" with no mark; the window title is "tracker18 — State cannot be shown yet". |
 | CP-581 — `read_journey` stops being listed, then comes back | Only CP-439's lines in *Where the project stands* and *Walked so far*, in today's words; no line of CP-575. |
 | CP-582 — the page is handed a view whose step line's words differ from the last view's, but no stone is given as moving | No stone moves. |
@@ -352,7 +398,7 @@ or read in the product worktree at the base commit, 7272d882.
 | A line marked as a change that appears in a newer view rises once (CP-579 extends this) | Read `web/src/view/project-view.ts` lines 110–124; `pnpm exec vitest run tests/ui/motion.test.ts`, test `a_change_line_that_appears_in_a_newer_view_rises_once_and_an_age_change_does_not_move_it` | passed — 7272d882 |
 | CP-581, the journey reading's lines, their words and keys | `cargo test -p ka-desk-core --lib -- project_screen::tests::change_lines`; read `crates/ka-desk-core/src/domain/words.rs` lines 253–254 and 265–266 | 7 passed, among them `a_change_line_is_keyed_by_its_kind_and_marks_a_change` and `no_change_line_shows_while_the_server_is_lost`; the three words as quoted — 7272d882 |
 | CP-581, the "can't be shown yet" lines of the two readings | `cargo test -p ka-desk-core --lib -- project_screen::tests::running_now` | 19 passed, among them `a_reading_not_offered_says_so_and_never_says_nothing_is_running` and `a_reading_no_longer_offered_shows_nothing_it_held_and_says_it_cannot_be_shown_yet` — 7272d882 |
-| CP-581, the header carries no mark when `read_walk_states` is withdrawn, and a standing header mark comes back with the reading | `uv run --locked behave features/ka_desk_keeps_a_header_mark_while_its_reading_is_withdrawn.feature features/ka_desk_marks_each_change_of_state_where_it_happened.feature -n "Withdrawing and restoring the walk reading" -n "A reading of the walks that stops being offered"`, from `.behave/`, test build | 2 scenarios passed — 7272d882 |
+| CP-581, the header carries no mark when `read_walk_states` is withdrawn, and a standing header mark comes back with the reading (both scenarios change under Gap 10 and keep these assertions) | `uv run --locked behave features/ka_desk_keeps_a_header_mark_while_its_reading_is_withdrawn.feature features/ka_desk_marks_each_change_of_state_where_it_happened.feature -n "Withdrawing and restoring the walk reading" -n "A reading of the walks that stops being offered"`, from `.behave/`, test build | 2 scenarios passed — 7272d882 |
 | CP-581, the header's mark is given only from answer to answer | Read `crates/ka-desk-core/src/domain/change_marks.rs` lines 163–166 and `domain/project_screen.rs` line 62 | `state_from_answer` only while the walk-states status is a value — 7272d882 |
 | CP-581, the standing marks keep their keys and independent ages | `cargo test -p ka-desk-core --lib -- domain::change_marks` and `-- desk::tests::change_marks`; `pnpm exec vitest run tests/ui/change-marks.test.ts`, from `web/` | 43 passed and 9 passed; the UI file passed whole — 7272d882 |
 | CP-573, the scene's places and what it draws | `pnpm exec vitest run tests/ui/scene.test.ts`, among them `an_object_keeps_its_box_when_objects_of_another_kind_appear`, `the_farthest_post_going_moves_no_other_post` and `a_newer_view_updates_the_objects_in_place_by_key` | passed — 7272d882 (scene, motion and change-mark files together: 97 passed) |
@@ -403,15 +449,18 @@ or read in the product worktree at the base commit, 7272d882.
   - CP-570 ties a stone's movement to the mark its step's lines in *Running now* first get. The
     scene then shows only what the parts say (UXD UX-A12).
   - The scene takes over, unchanged, the rules that already decide when a mark is given. Those are:
-    no mark on the first answer, none on reopening, none after another screen or a lost server, and a
-    new mark when a step changes again (CP-502, CP-508, CP-509).
+    no mark on the first answer, none on reopening or after another screen, a mark after a lost
+    server only for a difference from the last reading before the loss, and a new mark when a step
+    changes again (CP-502, CP-508, CP-509; `docs/CONTENT.md` RN-10: "a lost connection does not
+    advance it").
   - Stones carry no label, so a stone is matched to its step by position, which is how the scene
     places it (CP-554). A run name changing under a step counts, because the parts mark it.
   - The pick is reversible.
 - **Gap 2 — How long the stone moves (b).** DESIGN's motion table gives no row for a step's change in
   the scene. Its one row for a change of state is *Live state change*, 240 ms. CP-571 bounds the stone's
   movement by that duration and leaves the movement's form and distance to the design run, which owns
-  the aesthetic call. It also states what any form must keep: no other object moves, and no colour or
+  the aesthetic call. It also states what any form must keep: no other object takes part in it or
+  leaves its place, while the scene's recurring motions go on as DESIGN sets them, and no colour or
   opacity changes. The pick is reversible.
 - **Gap 3 — A stone that leaves goes at once (b).** A leaving movement would keep drawing, for a
   moment, a step the reading no longer gives. The request forbids that ("nothing the server does not
@@ -421,9 +470,11 @@ or read in the product worktree at the base commit, 7272d882.
   that.
 - **Gap 4 — When a reading is withdrawn or comes back (b).** The request names the server stopping
   offering and offering again. CP-574 reads both from the server's listing, as the journey reading's
-  withdrawal is read today. It counts a return only after a withdrawal in the same opening. A reading
-  that was never offered while the project was open is not given "again", and a line saying so would
-  be untrue.
+  withdrawal is read today. It counts a return only while a withdrawal stands: one made in the same
+  opening, or one whose line CP-577 kept through the same project opened again. Without the second
+  case, a withdrawal line kept through a reopening would go on saying the reading is no longer given
+  while the server gives it. A reading that was never withdrawn while its line stood is not given
+  "again", and a line saying so would be untrue.
 - **Gap 5 — The return is marked when the listing names the reading (b).** The journey reading's
   return line waits for its first answer. CP-575 instead draws the return line in the first view after
   the listing names the reading again. Three reasons:
@@ -444,16 +495,23 @@ or read in the product worktree at the base commit, 7272d882.
   (Verified Claims). UXD UX-I8 binds a word this change adds: it stays "until that item changes again
   or the owner switches project". So CP-577 follows UX-I8, as CP-508 does for marks, and reads the
   request's "just as" as the word, the age and the movement. The journey's own lines are left as they
-  are and handed on (Out of Scope).
+  are and handed on (Out of Scope). For the same reason a line stays drawn while the server is lost:
+  UX-I8 ends it only when its item changes again or the owner switches project, and UX-I9 keeps the
+  last reading, marked old. CP-509's handling of marks across a loss, and the journey's own lines,
+  which are not drawn while the server is lost (Verified Claims), stay as they are (CP-581).
 - **Gap 8 — How CP-578's words are checked (b).** The request says the word "must never claim that
   information the server does not give has changed". Whether words imply a claim has no measure. So
   CP-578 states tests that can be applied to the words:
   - no word of change or completion;
-  - no change, step, run, walk, station, seed or file named;
-  - each line says which reading it is about.
+  - no particular change, step, run, walk, station, seed or file named, while the plain words for
+    those kinds may stand;
+  - each line says which reading it is about;
+  - each line says its age is when ka-desk first showed the withdrawal or return.
 
   The last is needed because two readings feed *Running now*, and two lines with the same words would
-  not say which reading came or went. The words themselves stay the content seat's.
+  not say which reading came or went. The age's qualification is asked of every line, not only where
+  a bare age "would read as" the event's time: that test has no measure, and a line first shown after
+  a lost server may be older than its age says. The words themselves stay the content seat's.
 - **Gap 9 — Checks the records require that the request does not name (e).** Each of these binds
   what this change adds, and a check a record requires folds in whatever the request leaves out:
   - NFDR § 9's layer-1 rule tests (CP-584);
@@ -492,3 +550,16 @@ or read in the product worktree at the base commit, 7272d882.
   product's setting is `"fail"`. This change adds code to the core's project screen and to the web
   scene and motion, so CP-591 states that none of the files it adds or alters fails. It binds only
   those files.
+
+## Review fold
+
+1. A change that reloads the page — fixed: CP-573, CP-580, CP-585, Examples (CP-580)
+2. A line's rise and a later view that changes more than its age — fixed: CP-579, CP-585, Examples (CP-579)
+3. "Every assertion unchanged" against the two Behave scenarios Gap 10 changes — fixed: CP-581, Verified Claims (the header row)
+4. A withdrawal line kept through a reopening can never be replaced by a return — fixed: CP-574, CP-584, Examples (CP-574), Locked Answers Gap 4
+5. A step that changed while the server was lost — fixed: CP-570, CP-584, Examples (CP-570), Locked Answers Gap 1
+6. The lines vanish while the server is lost — fixed: CP-577, CP-584, Examples (CP-574, CP-577), Locked Answers Gap 7
+7. "No other object moves" against the scene's recurring motion — fixed: CP-571, CP-585, Examples (CP-570, CP-571), Locked Answers Gap 2
+8. "Names a change … walk" against saying which reading it is about — fixed: CP-578, Examples (CP-578), Locked Answers Gap 8
+9. "Where a bare age would read as …" — fixed: CP-578, Examples (CP-574, CP-578), Locked Answers Gap 8
+10. Sixteen outside rule numbers that the spec does not locate — fixed: Terms used below, CP-580
