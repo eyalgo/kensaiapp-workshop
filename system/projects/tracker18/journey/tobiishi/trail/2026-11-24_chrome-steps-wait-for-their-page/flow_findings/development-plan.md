@@ -1,0 +1,9 @@
+# Flow Findings — development-plan  (audited 2026-11-25)
+
+Findings for this step's output only, produced by the `development-audit` skill.
+Change-local findings live here; skill-general findings are also raised as kaizen items.
+
+Read cold: `tl_instruction.md` against `change_design.md` and `change_spec.md`. Category `nfdr` and Behaviour `changing` are copied verbatim from the design. Every design sub-job (A–F) and every §5 test row maps to a task. The divergences (task cut, reorder, SHA override, three added behaviours) are each recorded with a reason. No `adr/` or `nfdr.md` finding is raised from this audit's read; the plan's one nfdr-record correction is below.
+
+- **[non-blocking · change-local · divergence-record]** The correction owed to `docs/nfdr.md` QC-90 (*verified by* goes false once Task 2 lands) is filed as "owed outside this change's reach" with no reason why it is out of reach. The design lists it under *Records this change makes false* and gives the replacement text. Where: `tl_instruction.md §Corrections owed while there`, last bullet. A reader cannot tell whether the record is Locked, belongs to another seat, or was simply not assigned to a task. Direction: state the reason, or hand the line to a task.
+- **[non-blocking · change-local · step-specific contract]** Tasks 1–3 gate on the card's full `Test command:`, which ends in the whole `tests/e2e/` layer. The design and spec say that layer fails intermittently under load at the base, and CP-865 forbids reruns. Where: `tl_instruction.md §Task 1–3 Verification gate`. The pass criterion "no new failures elsewhere" does not say how a developer should read a Chrome `NotOnPage` failure during Task 2 or Task 3, before the fix has landed. Direction: state that such a failure is recorded as it came and is neither rerun nor counted as a regression.

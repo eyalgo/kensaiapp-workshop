@@ -2,8 +2,10 @@
 
 **Status:** Settled
 **Owner:** Principal Architect
-**Version:** 13 — Records the answered macOS guest environment for the complete Rust and TypeScript gate suite as QC-49, with its verification-map row and provenance (RN-36). Preserves the card-owned commands and toolchains, CI installer obligations and separate native owner checks. Closes the companion. Version 12 — Folds the companion's two items, both on macOS's reduced-motion setting, as corrections to sets the code and its architecture test already hold. QC-12 adds `reduced_motion`, the owner of reading that setting, to the current set of adapters, names its call among what the layer-6 test asserts, and counts three test-build `std::fs` exceptions, the third the scripted setting behind `#[cfg(feature = "test-bridge")]`; § 10's QC-12 row says three. QC-20 names the same three files. QC-25's entry points add the setting and the test build's fourth variable, `KA_DESK_TEST_REDUCED_MOTION` (RN-34). § 9 names the release build's reader among what no automated layer reaches, and the owner's release check turns the setting on and off (RN-35). No other entry, no decisions-document entry and no ADR changes. `docs/threats.md` stays as this run found it. Closes the companion. Version 11 — Folds the companion's last item: QC-8's list of what `web/src/view/` may import is closed, and it now names `web/src/logger.ts` for every view module, so `app-error.ts`, `font-stylesheet.ts` and the bridge's runtime modules stay out of the view (RN-33). QC-48 is new: `web/src/logger.ts` imports nothing of the product, checked by the same layer-6 test, and QC-16's swap now rests on it as well as on QC-5, QC-8 and QC-9. § 10 follows. No other entry, no decisions-document entry and no ADR changes. Closes the companion. Version 10 — Folds the companion's last item: QC-47 states the shared doctrine's required architecture test for each unit of two or more modules, `ka-desk-core`, the `ka-desk-app` library and the web package: no import cycle among its modules, checked by `cargo-modules` or madge, and the list of its public items, with `cargo-modules` present wherever the card's `Test command:` runs (RN-31). § 9's layer-6 row and § 10 gain it. § 2 gains the line pointing at `docs/threats.md`, written by this run (RN-32). No other entry, no decisions-document entry and no ADR changes. Closes the companion. Version 9 — Folds the companion's last item: QC-23 keeps naming no window of its own for an advisory exception, so the security step's stated default decides it, as the owner ruled; the lapse of an advisory older than that window when its exception is first written is ended by the renewal written the same day (RN-30). No entry, no decisions-document entry and no ADR changes. Closes the companion. Version 8 — QC-12 and QC-20 say that, in a release build, `std::fs` is named only by its three owners, and that the test build's scripted folder chooser and recorded help service name it behind the `test-bridge` feature; QC-12 adds `window_title` as the owner of the window's title and reads as the current set of adapters (RN-24, RN-27). QC-25's entry points add ka-desk's own `PATH` and `HOME` and the test build's three variables, with a layer-6 check (RN-25). § 9's layer 5 reaches the core's command dispatch, not the Tauri handlers, which join what no automated layer reaches (RN-26). QC-36 adds one line for each failure an adapter continues past (RN-28). Every ADR stays as it was. One item stays open in the companion. Version 7 — QC-35's no-network check draws every screen the delivered workflows have, with both font hosts blocked twice (refused, then left unanswered), asserts each is drawn in a typeface on the computer and each control it offers works, and makes each move the screen offers; a build that offers no move makes none and does not fail for that. QC-35's trace gains SRS NFR-17 and AC-25 (version 7, RN-28); its obligation and every ADR stay as they were (RN-23). Version 6 took an instance's core in KensaiApp's own order in QC-41, with ADR-0010 superseding ADR-0003 and the entries that traced to ADR-0003 tracing to ADR-0010 (RN-22). Closes the companion.
-**Inputs read:** NFDR Settled (12, baseline) · FDR Settled (14) · SRS Settled (7) · SDD Settled (10) · PRD Settled (8) · ADR-0001–0002 and ADR-0004–0010 Accepted, ADR-0003 Superseded by ADR-0010 · ADR index, architecture_decisions.md and fdr_decisions.md no document Status line · architecture companion no Status line, one stand-in answer preserved in trail/architecture/cycle-12.md · architecture answer trail cycles 1–11 and self_answer-1 through self_answer-11 no Status line · UXD Settled (7), selected sections; DESIGN Settled (7) and CONTENT Settled (2), read for collisions with this fold · threats.md and code-quality.md no Status line · project card, finish line and project doctrine no Status line · Source material: docs/PRD_open_issues.md and docs/trail/prd/cycle-1.md absent at the instance-relative paths the card names; docs/proposals/2026-11-19_kensaiapp-management-app/brief.md Proposed, material README and tokens no Status line · committed product CI workflow, rust-toolchain.toml and web/package.json no Status line · product-architecture skill, authoring prompt and templates; gate-suite prompt, Rust and TypeScript environment packets; task-map, setup, governance and commit doctrine no Status line
+**Version:** 14 — Folds the companion's two items, both raised by the PM. QC-47's Rust half names crawk, the tool the Rust language guide now requires, in place of `cargo-modules`: a hand-written `crawk.toml` in each crate folder, one run per crate, and a test that fails on any non-zero exit or on a crawk that cannot start; § 9's layer-6 row and § 10 follow, and RN-31 names the loops that stand instead of counting three (RN-37). QC-5 states the one-way edge inside `ka-desk-core`, `ports` importing nothing of `domain`, checked by the core's layer-6 test; § 10 follows. ADR-0008 stays as written, and RN-38 records that one of its reasons no longer holds. No decisions-document entry and no ADR changes. `docs/threats.md` stays as this run found it. Closes the companion. Version 13 — Records the answered macOS guest environment for the complete Rust and TypeScript gate suite as QC-49, with its verification-map row and provenance (RN-36). Preserves the card-owned commands and toolchains, CI installer obligations and separate native owner checks. Closes the companion. Version 12 — Folds the companion's two items, both on macOS's reduced-motion setting, as corrections to sets the code and its architecture test already hold. QC-12 adds `reduced_motion`, the owner of reading that setting, to the current set of adapters, names its call among what the layer-6 test asserts, and counts three test-build `std::fs` exceptions, the third the scripted setting behind `#[cfg(feature = "test-bridge")]`; § 10's QC-12 row says three. QC-20 names the same three files. QC-25's entry points add the setting and the test build's fourth variable, `KA_DESK_TEST_REDUCED_MOTION` (RN-34). § 9 names the release build's reader among what no automated layer reaches, and the owner's release check turns the setting on and off (RN-35). No other entry, no decisions-document entry and no ADR changes. `docs/threats.md` stays as this run found it. Closes the companion. Version 11 — Folds the companion's last item: QC-8's list of what `web/src/view/` may import is closed, and it now names `web/src/logger.ts` for every view module, so `app-error.ts`, `font-stylesheet.ts` and the bridge's runtime modules stay out of the view (RN-33). QC-48 is new: `web/src/logger.ts` imports nothing of the product, checked by the same layer-6 test, and QC-16's swap now rests on it as well as on QC-5, QC-8 and QC-9. § 10 follows. No other entry, no decisions-document entry and no ADR changes. Closes the companion. Version 10 — Folds the companion's last item: QC-47 states the shared doctrine's required architecture test for each unit of two or more modules, `ka-desk-core`, the `ka-desk-app` library and the web package: no import cycle among its modules, checked by `cargo-modules` or madge, and the list of its public items, with `cargo-modules` present wherever the card's `Test command:` runs (RN-31). § 9's layer-6 row and § 10 gain it. § 2 gains the line pointing at `docs/threats.md`, written by this run (RN-32). No other entry, no decisions-document entry and no ADR changes. Closes the companion. Version 9 — Folds the companion's last item: QC-23 keeps naming no window of its own for an advisory exception, so the security step's stated default decides it, as the owner ruled; the lapse of an advisory older than that window when its exception is first written is ended by the renewal written the same day (RN-30). No entry, no decisions-document entry and no ADR changes. Closes the companion. Version 8 — QC-12 and QC-20 say that, in a release build, `std::fs` is named only by its three owners, and that the test build's scripted folder chooser and recorded help service name it behind the `test-bridge` feature; QC-12 adds `window_title` as the owner of the window's title and reads as the current set of adapters (RN-24, RN-27). QC-25's entry points add ka-desk's own `PATH` and `HOME` and the test build's three variables, with a layer-6 check (RN-25). § 9's layer 5 reaches the core's command dispatch, not the Tauri handlers, which join what no automated layer reaches (RN-26). QC-36 adds one line for each failure an adapter continues past (RN-28). Every ADR stays as it was. One item stays open in the companion. Version 7 — QC-35's no-network check draws every screen the delivered workflows have, with both font hosts blocked twice (refused, then left unanswered), asserts each is drawn in a typeface on the computer and each control it offers works, and makes each move the screen offers; a build that offers no move makes none and does not fail for that. QC-35's trace gains SRS NFR-17 and AC-25 (version 7, RN-28); its obligation and every ADR stay as they were (RN-23). Version 6 took an instance's core in KensaiApp's own order in QC-41, with ADR-0010 superseding ADR-0003 and the entries that traced to ADR-0003 tracing to ADR-0010 (RN-22). Closes the companion.
+**Inputs read:** NFDR Settled (13, baseline): QC-5, QC-47, § 9, § 10 and the Review Notes, the rest unchanged · ADR-0008 Accepted, read whole for item 3.2 and left as written · ADR-0001–0002, ADR-0004–0007 and ADR-0009–0010 Accepted and ADR-0003 Superseded by ADR-0010, by their index rows · ADR index no Status line · `architecture_decisions.md` no document Status line, unchanged · architecture companion no Status line, two stand-in answers, preserved in `trail/architecture/cycle-13.md` · `trail/architecture/self_answer-12.md` no Status line · FDR Settled (14) · SRS Settled (7) · SDD Settled (10), its § 2 shape row read for item 3.2 · PRD Settled (8) · UXD Settled (7) · DESIGN Settled (7) · CONTENT Settled (3), each read for its status line only, because this run folds two items and changes nothing they bear on · `docs/threats.md` no Status line, left as found · `arch_defaults.md` § *The four layers*, `languages/rust/testing.md` § *The cycle rule (layer 6)* and `languages/rust/conventions.md` no Status line · the product's `crates/ka-desk-core/src/lib.rs`, the `ports/` and `domain/` lines the companion cites, `domain/project_screen.rs` and its three child modules, `crates/ka-desk-app/src/adapters/help.rs` and `help/recorded.rs` no Status line, re-read 2026-12-23 · project card, finish line and project doctrine no Status line · Source material: docs/PRD_open_issues.md and docs/trail/prd/cycle-1.md absent at the instance-relative paths the card names; docs/proposals/2026-11-19_kensaiapp-management-app/brief.md Proposed, read for its status line only · product-architecture skill and prompt, commit-via-builder doctrine no Status line
+
+**Version 13 input snapshot (historical):** NFDR Settled (12, baseline) · FDR Settled (14) · SRS Settled (7) · SDD Settled (10) · PRD Settled (8) · ADR-0001–0002 and ADR-0004–0010 Accepted, ADR-0003 Superseded by ADR-0010 · ADR index, architecture_decisions.md and fdr_decisions.md no document Status line · architecture companion no Status line, one stand-in answer preserved in trail/architecture/cycle-12.md · architecture answer trail cycles 1–11 and self_answer-1 through self_answer-11 no Status line · UXD Settled (7), selected sections; DESIGN Settled (7) and CONTENT Settled (2), read for collisions with this fold · threats.md and code-quality.md no Status line · project card, finish line and project doctrine no Status line · Source material: docs/PRD_open_issues.md and docs/trail/prd/cycle-1.md absent at the instance-relative paths the card names; docs/proposals/2026-11-19_kensaiapp-management-app/brief.md Proposed, material README and tokens no Status line · committed product CI workflow, rust-toolchain.toml and web/package.json no Status line · product-architecture skill, authoring prompt and templates; gate-suite prompt, Rust and TypeScript environment packets; task-map, setup, governance and commit doctrine no Status line
 
 **Version 12 input snapshot (historical):** NFDR Settled (11, baseline): QC-12, QC-20, QC-25, § 9, § 10 and the Review Notes, the rest unchanged · ADR-0008 Accepted, the record QC-12 traces to, searched for the adapter set: it names the adapters it was accepted with, QC-12 holds the current set (RN-27), and it does not move · ADR-0001–0002, ADR-0004–0007 and ADR-0009–0010 Accepted and ADR-0003 Superseded by ADR-0010, by their index rows · ADR index no Status line · `architecture_decisions.md` no document Status line, unchanged · architecture companion no Status line, two stand-in answers, preserved in `trail/architecture/cycle-11.md` · `trail/architecture/self_answer-10.md` no Status line · SDD Settled (10): § 3's `native-services` row and its seam with the core, which name reduced motion · FDR Settled (14): R-60, R-126 · SRS Settled (7): AC-12 · PRD Settled (8) · UXD Settled · DESIGN Settled · CONTENT Settled, each read for its status line only, because this run folds two items and changes nothing they bear on · `docs/threats.md` no Status line, its test-build boundary read and the file left as found · the product's `crates/ka-desk-app/src/adapters/reduced_motion.rs`, `src/adapters/reduced_motion/scripted.rs`, `src/main.rs` and `tests/architecture.rs` no Status line, re-read 2026-12-10 · project card, finish line and project doctrine no Status line · proposal brief Proposed, read for its status line only · product-architecture skill and prompt, commit-via-builder doctrine no Status line
 
@@ -101,11 +103,20 @@ else.
 - **QC-5:** `crates/ka-desk-core` (the `domain` and `ports` layers) may import only itself and the
   standard library's `core`, `alloc` and the parts of `std` that reach no machine, plus `serde` for
   the shapes of the view. It must not import from: `ka-desk-app`, `tauri` or any `tauri-*` crate,
-  `tokio`, any HTTP, process, file-dialog, clipboard or system-log crate, or any adapter.
+  `tokio`, any HTTP, process, file-dialog, clipboard or system-log crate, or any adapter. Inside the
+  crate the edge between its two layers runs one way: `domain` may import `ports`, and `ports` imports
+  nothing of `domain`, whether through `crate::domain`, `super::domain` or a `domain` item re-exported
+  at the crate root. A value a port's own signature carries is declared in `ports`, beside the port;
+  an abstraction whose signature has to carry a `domain` type is declared in `domain`, beside the code
+  it is handed to.
   — *verified by:* the build: `crates/ka-desk-core/Cargo.toml` names none of them, so an import fails
-  `cargo build --workspace`; and structural check, test layer 6,
-  `cargo test -p ka-desk-app --test architecture`, which reads that manifest's dependency list
-  *(traces to: ADR-0008; `<CORE>/doctrine/engineering/arch_defaults.md` § *The four layers*)*
+  `cargo build --workspace`; structural check, test layer 6,
+  `cargo test -p ka-desk-app --test architecture`, which reads that manifest's dependency list; and
+  structural check, test layer 6, `cargo test -p ka-desk-core --test architecture`, which fails when a
+  file under `crates/ka-desk-core/src/ports/` names a `domain` item by any of those three paths.
+  QC-47's cycle check alone does not catch a one-way edge from `ports` to `domain`
+  *(traces to: ADR-0008; `<CORE>/doctrine/engineering/arch_defaults.md` § *The four layers*;
+  `trail/architecture/cycle-13.md` § 3.2)*
 - **QC-6:** `crates/ka-desk-app/src/adapters/` may import `ka-desk-core`'s `domain` types and `ports`,
   and the libraries that reach the machine. It must not import from `src/entrypoints/` or from
   `src/main.rs`, and no adapter imports another adapter.
@@ -137,23 +148,30 @@ else.
 
 - **QC-47:** The modules inside each unit of two or more modules form no import cycle, and each such
   unit's public items are held in a list its architecture test keeps. The units are `ka-desk-core`, the
-  `ka-desk-app` library and the web package; the `ka-desk-app` binary declares no module of its own, so
-  it needs no such test. A unit, a module, one import edge and a unit's public items are what the
-  language guide's `testing.md` § *The cycle rule (layer 6)* states them to be. `cargo-modules` is
-  present, at the version the product pins, wherever the card's `Test command:` runs: the card's
-  `Setup command:` installs it on the host and its `Dependencies command:` in each gate environment,
-  and the CI workflow of QC-45 installs it the same way. madge comes in through `web/package.json`.
-  A missing tool fails the test; it never skips it. — *verified by:* structural check, test layer 6:
+  `ka-desk-app` library and the web package; the `ka-desk-app` binary declares no module of its own,
+  and the one crawk run over its crate folder reads it with the library. A unit, a module, one import
+  edge and a unit's public items are what the language guide's `testing.md` § *The cycle rule
+  (layer 6)* states them to be; where crawk, reading source text only, misses that definition (macro
+  output, a `#[path]` module, an item-level `#[cfg(test)]`), the definition governs. Each crate folder
+  commits a hand-written `crawk.toml` holding one `[check]` table with `deny-cycles = true` and
+  `deny-parent-child-cycles = true` and no `[[check.allow-cycle]]` entry. crawk is present, at the
+  version the product pins, wherever the card's `Test command:` runs: the card's `Setup command:`
+  installs it on the host and its `Dependencies command:` in each gate environment, and the CI
+  workflow of QC-45 installs it the same way. madge comes in through `web/package.json`. A missing
+  tool fails the test; it never skips it. — *verified by:* structural check, test layer 6:
   `cargo test -p ka-desk-core --test architecture` runs
-  `cargo modules dependencies --lib --acyclic -p ka-desk-core` from
-  `crates/ka-desk-core/tests/architecture.rs`, and `cargo test -p ka-desk-app --test architecture`
-  runs it for `-p ka-desk-app`, each failing on the command's error; `pnpm --dir web exec vitest run
-  tests/architecture` runs `madge --circular` over `web/src/` and fails on its exit of `1`. Each test
-  also compares its unit's public items with its committed list and fails when they differ *(traces
-  to: `<CORE>/doctrine/engineering/arch_defaults.md` § *The modules inside one unit form no import
+  `crawk -p <crate root> check -c <crate root>/crawk.toml`, `<crate root>` being
+  `crates/ka-desk-core`, as a child process from `crates/ka-desk-core/tests/architecture.rs`, and
+  `cargo test -p ka-desk-app --test architecture` runs it once for `crates/ka-desk-app`, reading the
+  crate's library and binary targets together; neither is given `-t` or `--include-tests`, and each
+  test fails on any non-zero exit (`1` a cycle, `2` a missing or invalid configuration) and when crawk
+  cannot be started. `pnpm --dir web exec vitest run tests/architecture` runs `madge --circular` over
+  `web/src/` and fails on its exit of `1`. Each test also compares its unit's public items with its
+  committed list and fails when they differ *(traces to:
+  `<CORE>/doctrine/engineering/arch_defaults.md` § *The modules inside one unit form no import
   cycle*; `<CORE>/doctrine/engineering/testing_doctrine.md` § *The required architecture test*;
   `languages/rust/testing.md` and `languages/typescript/testing.md` § *The cycle rule (layer 6)*;
-  `trail/architecture/cycle-9.md` § 3.1)*
+  `trail/architecture/cycle-9.md` § 3.1; `trail/architecture/cycle-13.md` § 3.1)*
 - **QC-48:** `web/src/logger.ts` imports nothing of the product: no module of `web/src/view/`,
   `web/src/motion/` or `web/src/bridge/`, and not `web/src/main.ts` or any other file under
   `web/src/`. QC-8 and QC-9 let the view and the motion module import it, so whatever it imported
@@ -631,7 +649,7 @@ doctrine disagree on the layers, this table is the copy and is wrong.
 | 3 — Application | omitted | — | — |
 | 4 — UI | `web/src/view/` draws a given view truthfully; `web/src/motion/` preserves continuing motion under attention and stops it under pause/reduced motion; effects preserve control response and focus | Vitest Browser Mode | `web/tests/ui/` |
 | 5 — End-to-End | the test build, its page in Chromium through the bridge's loopback adapter, the core's command dispatch that each Tauri command handler delegates to, the real core, a fake login shell and scripted journey servers: golden path, the waiting, running and resting states, a refused move, the server gone, first use, a missing tool, a core asked for, no network, the 2-second timing | Playwright | `web/tests/e2e/` |
-| 6 — Architecture | the import graph of § 1.2, the isolation of § 1.3, QC-1, QC-4, QC-18, QC-20, QC-22, QC-25, QC-28, QC-44; for each unit of two or more modules (`ka-desk-core`, the `ka-desk-app` library, the web package), no import cycle among its modules and the list of its public items (QC-47) | `cargo test` with `cargo-modules`, Vitest with madge | `crates/ka-desk-core/tests/architecture.rs`; `crates/ka-desk-app/tests/architecture.rs`; `web/tests/architecture/` |
+| 6 — Architecture | the import graph of § 1.2, the isolation of § 1.3, QC-1, QC-4, QC-18, QC-20, QC-22, QC-25, QC-28, QC-44; for each unit of two or more modules (`ka-desk-core`, the `ka-desk-app` library, the web package), no import cycle among its modules and the list of its public items (QC-47) | `cargo test` with crawk, Vitest with madge | `crates/ka-desk-core/tests/architecture.rs`; `crates/ka-desk-app/tests/architecture.rs`; `web/tests/architecture/` |
 | 7 — Specification | the FDR's rules as Behave scenarios | Behave | `.behave/` |
 
 - **Layer 3 is omitted.** The command handlers carry no logic (QC-7), so a layer that enters inside the
@@ -692,7 +710,7 @@ under QC-23's existing exception policy, and the secrets scan retains its change
 | QC-1 | only two adapters start a process; only one reads an instance | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-3 | one dispatch; ordered authoritative reconciliation; late replies revive nothing; exact role/owner/unknown attribution | `cargo test -p ka-desk-core` (layer 1) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-4 | no component framework, no 3D engine, no WebGL context | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
-| QC-5 | `ka-desk-core` manifest and imports | `cargo build --workspace`; `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-5 | `ka-desk-core` manifest and imports; `ports` imports nothing of `domain` | `cargo build --workspace`; `cargo test -p ka-desk-app --test architecture`; `cargo test -p ka-desk-core --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-6 | adapters' imports | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-7 | entrypoints import no adapter | `cargo test -p ka-desk-app --test architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-8 | view's imports: a closed list, the logger in it | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
@@ -732,7 +750,7 @@ under QC-23's existing exception policy, and the secrets scan retains its change
 | QC-45 | the first workflow, `look-and-read` | `pnpm --dir web exec playwright test tests/e2e/look-and-read.spec.ts` (layer 5) | committed fixtures and test build | CI before installer |
 | QC-45 | universal disk image after required checks | `cargo tauri build --target universal-apple-darwin --bundles dmg` | checked checkout; QC-40 release configuration | CI after required checks |
 | QC-46 | same checked commit; retained results and artifact; downloaded bytes match; missing or mismatched evidence fails | CI artifact-provenance contract tests (layer 2); artifact metadata and digest comparison | fixture results and artifacts; required results, built image and download | contract tests: CI before installer; artifact comparison: CI before offering the image as checked |
-| QC-47 | no import cycle inside `ka-desk-core`, the `ka-desk-app` library or the web package; each unit's public items match its list; a missing `cargo-modules` fails | `cargo test -p ka-desk-core --test architecture`; `cargo test -p ka-desk-app --test architecture`; `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
+| QC-47 | no import cycle inside `ka-desk-core`, the `ka-desk-app` library or the web package; each unit's public items match its list; a missing crawk or `crawk.toml` fails | `cargo test -p ka-desk-core --test architecture`; `cargo test -p ka-desk-app --test architecture`; `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-48 | the logger imports nothing of the product | `pnpm --dir web exec vitest run tests/architecture` (layer 6) | the tree | `development-implementation`; CI before installer (QC-45) |
 | QC-49 | the recorded whole-suite environment resolves | `python3 <CORE>/tools/gate_suite.py check`, with the context and fresh decision record required by the gate-suite prompt | the tree: committed decision on `main` and sourced CI, language and toolchain evidence | after committing an environment decision; before a gate uses it; resolution only, not readiness or suite success |
 
@@ -1027,21 +1045,23 @@ under QC-23's existing exception policy, and the secrets scan retains its change
   The authorization is the stand-in's answer, not the owner's, in `trail/architecture/cycle-8.md`
   § 3.5, reasoning in `trail/architecture/self_answer-7.md` *(re: QC-23; source:
   `architecture_decisions.md` D-8; `trail/architecture/cycle-8.md` § 3.5)*
-- **RN-31:** *(added in version 10)* QC-47 is new. The cycle rule binds without being chosen
+- **RN-31:** *(added in version 10; changed in version 14, RN-37)* QC-47 is new. The cycle rule binds without being chosen
   (`arch_defaults.md` § *The modules inside one unit form no import cycle*) and the test is required
   (`testing_doctrine.md` § *The required architecture test*), so § 9's layer-6 row, the doctrine's
   copy, was short of it; it is stated for every unit of two or more modules, so the row does not
   disagree with the doctrine on the `ka-desk-app` library or the web package. The `ka-desk-app` binary
   declares no module in `src/main.rs`, so it is a unit of one module and needs no test. This document
-  names no `cargo-modules` version: § 8 leaves tool versions to committed files, and the version is
+  names no crawk version: § 8 leaves tool versions to committed files, and the version is
   pinned where the tool is installed. The Rust packet installs nothing in a container or the macOS
   guest (`languages/rust/environment.md`, `**Container install:** none`) and on the owner's Mac the gate
   installs nothing (`languages/README.md`), so the card's `Setup command:` and `Dependencies command:`
-  are where QC-47's install is met; on 2026-12-10 neither names it, so the card owes that line before a
-  change can add the test and pass its gates. The rule is broken today: `ka-desk-core`'s
-  `domain/project_screen.rs` imports from its three child modules and each of `running.rs`, `stands.rs`
-  and `changed.rs` imports back from it, three cycles in all. All four modules lie inside the domain,
-  so breaking them is the developer's, in the change that adds the core's test (`arch_defaults.md`,
+  are where QC-47's install is met; on 2026-12-23 neither names a cycle tool, so the card owes that
+  line before a change can add either Rust test and pass its gates. The rule is broken today, and
+  these are the loops that stand, not a count: in `ka-desk-core`, `domain/project_screen.rs` imports
+  from its three child modules and each of `running.rs`, `stands.rs` and `changed.rs` imports back from
+  it, and `domain/view.rs` and `domain/command.rs` import each other; in the `ka-desk-app` library,
+  `adapters/help.rs` and `adapters/help/recorded.rs` import each other. Each loop lies inside one part,
+  so breaking it is the developer's, in the change that adds that crate's test (`arch_defaults.md`,
   the same section). No ADR moves. The authorization is the stand-in's answer, not the owner's, in
   `trail/architecture/cycle-9.md` § 3.1, reasoning in `trail/architecture/self_answer-8.md` *(re:
   QC-47, § 9, § 10; source: `trail/architecture/cycle-9.md` § 3.1)*
@@ -1110,3 +1130,49 @@ under QC-23's existing exception policy, and the secrets scan retains its change
   proves resolution only and makes no claim that a guest is ready or that a test passed
   *(re: QC-49, § 8, § 10; source: `trail/architecture/cycle-12.md` § 3.1;
   `<CORE>/prompts/gate_suite.md` § *The check*, § *The environment entry*)*
+- **RN-37:** *(added in version 14)* QC-47's Rust half names crawk in place of `cargo-modules`,
+  because the guide it traces to replaced the tool: `languages/rust/testing.md` § *The cycle rule
+  (layer 6)* now says crawk "is the required tool for the cycle rule, not one standing option among
+  others". The two `crawk.toml` keys, the absent `[[check.allow-cycle]]` entry and the absent `-t`
+  follow the same section; an allow entry or `-t` would move the verdict off the definition, and
+  `deny-parent-child-cycles` is what makes crawk count a loop between a module and its own submodule,
+  which the definition counts. Each test fails on any non-zero exit, not only on `1`, because `2` is a
+  missing or invalid configuration, and on a crawk that cannot be started, which keeps QC-47's rule
+  that a missing tool fails and never skips. One run per crate folder reads its library and binary
+  targets together, so `ka-desk-app` takes one run and QC-47's sentence on the binary no longer
+  decides anything. Nothing in the product moves: on 2026-12-23 no crate holds a `crawk.toml`,
+  `crates/ka-desk-core/tests/` does not exist, and nothing under `crates/` or `.github/` names
+  `cargo-modules`, so the Rust half of QC-47 is unrealized and only the record changes. The card still
+  installs no cycle tool, so it owes crawk's install at a pinned version on its `Setup command:` and
+  `Dependencies command:` before a change can add either Rust test and pass its gates. RN-31 is
+  corrected in place: it named `cargo-modules`, and its "three cycles in all" was short. It now names
+  the loops that stand and gives no count, because a count goes stale with the next file. The web
+  half, madge, does not change. No ADR moves. The authorization is the stand-in's answer, not the
+  owner's, in `trail/architecture/cycle-13.md` § 3.1, reasoning in
+  `trail/architecture/self_answer-12.md` *(re: QC-47, § 9, § 10, RN-31; source:
+  `trail/architecture/cycle-13.md` § 3.1)*
+- **RN-38:** *(added in version 14)* QC-5 now states the direction between `ka-desk-core`'s two
+  layers: `domain` may import `ports`, and `ports` imports nothing of `domain`. `arch_defaults.md`
+  § *The four layers* says so, and it binds here because ADR-0008 and the SDD's chosen shape ("Rust
+  application core with narrow ports, native adapters", § 2) draw those layers; QC-5 named the two
+  layers and stated no direction. The direction needs its own check, because QC-47's cycle check
+  catches the two layers importing each other but not a one-way edge from `ports` to `domain` once the
+  back edge is gone. `src/lib.rs` re-exports both layers at the crate root (`pub use domain::*;`,
+  `pub use ports::*;`), so the check covers a path through the root as well as `crate::domain` and
+  `super::domain`. The code breaks the direction today: `ports/journey.rs` line 6, `ports/native.rs`
+  line 7 and `ports/settings.rs` line 6 import from `domain`, and `domain/project.rs` line 11 imports
+  `ports::Moment`, so the two layers also form a cycle QC-47 forbids. The change that adds the check
+  moves each type a port carries into `ports`, or an abstraction into `domain` where its signature has
+  to carry a `domain` type; which, for each type, is that change's design. ADR-0008 is not superseded:
+  its decision, two crates and one web package with `domain` and `ports` in `ka-desk-core`, still
+  holds. What no longer holds is one of its reasons, in its Context and under *Alternatives ruled
+  out*: that `domain` and `ports` "import each other and cannot be two crates". The current
+  `arch_defaults.md` forbids that back edge and says each layer may be its own unit, "Rust's crates
+  … included". The one-crate placement rests instead on the Rust guide's own placement
+  (`languages/rust/conventions.md`, the four-layers bullet: "with `domain` and `ports` in one") and on
+  ADR-0008's other reason, "more units than seams". ADR-0008 stays as written, the record of why the
+  split was decided then, and its `Binds` already names QC-5. A superseding record is owed only if the
+  split itself moves, for example `ports` taking a crate of its own. The authorization is the
+  stand-in's answer, not the owner's, in `trail/architecture/cycle-13.md` § 3.2, reasoning in
+  `trail/architecture/self_answer-12.md` *(re: QC-5, § 10, ADR-0008; source:
+  `trail/architecture/cycle-13.md` § 3.2)*

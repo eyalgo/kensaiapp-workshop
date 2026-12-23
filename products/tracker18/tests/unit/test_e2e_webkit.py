@@ -4,22 +4,29 @@ Checks SRS NFR-11 (the end-to-end run drives each of the three browsers) and acc
 AC-2 (the suite's end-to-end layer). NFDR QC-74 (the harness is replaceable behind its own seams),
 QC-76 (a leg never fetches what it lacks) and QC-82 (a leg that cannot start errors, never skips)
 are the rules. Every case hands the adapter a hand-written stand-in for Playwright's entry point,
-so no real browser starts, no real process runs and nothing is read from the machine. The stand-ins
-import nothing from Playwright, which only `tests/e2e/webkit.py` may import.
+or, in the cases of the answer page, checked mocks of Playwright's own classes, so no real browser
+starts, no real process runs and nothing is read from the machine. The six hand-written stand-ins
+import nothing from Playwright. The import walk allows this module to import it, besides
+`tests/e2e/webkit.py`, to build the checked mocks.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+from unittest.mock import create_autospec
 
 import pytest
+from playwright.sync_api import Browser, Page, Playwright
+from playwright.sync_api import Error as PlaywrightError
 
 from tests.e2e.failures import BrowserDidNotStart, NotOnPage, WaitedPastBound, WebKitNotInstalled
 from tests.e2e.pages import (
     BARE_PAGE_SCRIPT,
     FILL_SCRIPT,
+    MARK_SCRIPT,
     PROBE,
+    READING_SCRIPT,
     START_PRESS_SCRIPT,
     BrowserSession,
     PageReport,
@@ -445,3 +452,102 @@ def test_click_calls_the_locators_click_with_no_arguments():
     session.click(css("#go"))
     assert locator.clicked_with == [((), {})]
     assert locator.calls == ["click"]
+
+
+ADDRESS = "http://127.0.0.1:41234/"
+OLD_PAGE = [ADDRESS, 1000.5, True, True, True]
+OLD_PAGE_TORN_DOWN = [ADDRESS, 1000.5, True, True, False]
+ERROR_DOCUMENT = ["chrome-error://chromewebdata/", 1500.5, True, True, False]
+BLANK_DOCUMENT = ["about:blank", 1500.5, True, True, False]
+ANSWER_PAGE = [f"{ADDRESS}projects/1?created", 2000.5, True, True, False]
+THIRD_DOCUMENT = [f"{ADDRESS}tasks/1?added", 3000.5, True, True, False]
+
+
+def a_session(*answers):
+    """A session over checked mocks of Playwright's classes; the page answers in the order given."""
+    page = create_autospec(Page, spec_set=True, instance=True)
+    page.evaluate.side_effect = list(answers)
+    session = WebKitSession(
+        library=create_autospec(Playwright, spec_set=True, instance=True),
+        browser=create_autospec(Browser, spec_set=True, instance=True),
+        page=page,
+        release=LIBRARY_RELEASE,
+    )
+    return session, page
+
+
+def evaluated(page, position=-1):
+    """The function the page evaluated at the position, and the argument it was handed."""
+    function, argument = page.evaluate.call_args_list[position].args
+    return function, argument
+
+
+def test_mark_document_evaluates_the_mark_script_with_the_mark():
+    session, page = a_session(OLD_PAGE)
+    session.mark_document(3)
+    function, argument = evaluated(page)
+    assert MARK_SCRIPT in function
+    assert argument == 3
+    assert page.evaluate.call_count == 1
+
+
+def test_document_replaced_evaluates_the_reading_script_with_the_mark():
+    session, page = a_session(OLD_PAGE, ANSWER_PAGE)
+    session.mark_document(3)
+    session.document_replaced(3)
+    function, argument = evaluated(page)
+    assert READING_SCRIPT in function
+    assert argument == 3
+
+
+@pytest.mark.parametrize(
+    "state",
+    [ERROR_DOCUMENT, OLD_PAGE_TORN_DOWN, BLANK_DOCUMENT],
+    ids=["error-document", "old-page-torn-down", "blank-document"],
+)
+def test_the_state_the_cause_names_is_not_the_answer_page(state):
+    session, _ = a_session(OLD_PAGE, state, ANSWER_PAGE)
+    session.mark_document(3)
+    assert session.document_replaced(3) is False
+    assert session.document_replaced(3) is True
+
+
+def test_a_library_error_on_a_poll_is_not_yet_and_the_next_answer_page_is_true():
+    session, _ = a_session(OLD_PAGE, PlaywrightError("gone"), ANSWER_PAGE)
+    session.mark_document(3)
+    assert session.document_replaced(3) is False
+    assert session.document_replaced(3) is True
+
+
+def test_an_answer_that_is_not_a_reading_is_not_yet():
+    session, _ = a_session(OLD_PAGE, None)
+    session.mark_document(3)
+    assert session.document_replaced(3) is False
+
+
+def test_a_mark_other_than_the_last_one_handed_is_not_yet():
+    session, _ = a_session(OLD_PAGE, ANSWER_PAGE)
+    session.mark_document(3)
+    assert session.document_replaced(4) is False
+
+
+def test_a_marking_answer_that_is_not_a_reading_leaves_every_poll_for_that_mark_false():
+    session, _ = a_session(None, ANSWER_PAGE, ANSWER_PAGE)
+    session.mark_document(3)
+    assert session.document_replaced(3) is False
+    assert session.document_replaced(3) is False
+
+
+def test_a_second_mark_is_not_satisfied_by_the_first_answer_page():
+    session, _ = a_session(OLD_PAGE, ANSWER_PAGE, ANSWER_PAGE, ANSWER_PAGE, THIRD_DOCUMENT)
+    session.mark_document(1)
+    assert session.document_replaced(1) is True
+    session.mark_document(2)
+    assert session.document_replaced(2) is False
+    assert session.document_replaced(2) is True
+
+
+def test_a_library_error_while_marking_propagates():
+    session, _ = a_session(PlaywrightError("gone"))
+    with pytest.raises(PlaywrightError):
+        session.mark_document(3)
