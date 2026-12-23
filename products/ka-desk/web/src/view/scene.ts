@@ -1,9 +1,7 @@
 import type { Scene, SceneObject } from "../bridge";
 import type { Motion } from "../motion/index";
 import { arrange, makeElement } from "./element";
-
-/** Clouds stand for nothing, so their number is the drawing's own; their places are the stylesheet's. */
-const CLOUD_COUNT = 2;
+import { placeOf } from "./scene-place";
 
 /** Lanterns hang as a pair, one at each side of a gate. */
 const LANTERNS_PER_GATE = 2;
@@ -29,16 +27,32 @@ function makeMoving(doc: Document, className: string, motion: string): HTMLEleme
   return element;
 }
 
-function makeCloud(doc: Document): HTMLElement {
-  const cloud = makeObject(doc, "cloud");
-  cloud.append(makeMoving(doc, "scene-cloud-shape", "drift"));
-  return cloud;
-}
-
 function makeWater(doc: Document): HTMLElement {
   const water = makeObject(doc, "water");
   water.append(makeMoving(doc, "scene-water-lines", "travel"));
   return water;
+}
+
+/** The sun, its rays or its ring: an object holding the one element that motion turns or swells. */
+function makeSky(doc: Document, kind: string, motion: string): HTMLElement {
+  const element = makeObject(doc, kind);
+  element.append(makeMoving(doc, `scene-${kind}-shape`, motion));
+  return element;
+}
+
+/** The parts a gate and a post are built of, which the view's record does not vary. */
+function makeFurniture(doc: Document, kind: string): HTMLElement[] {
+  const part = (className: string) => makeElement(doc, "div", className);
+  if (kind === "post") return [part("scene-post-cap")];
+  if (kind !== "gate") return [];
+  const plate = makeObject(doc, "plate");
+  return [
+    part("scene-gate-leg"),
+    part("scene-gate-leg"),
+    part("scene-gate-beam"),
+    part("scene-gate-bar"),
+    plate,
+  ];
 }
 
 function makeMark(doc: Document, mark: Mark): HTMLElement {
@@ -66,13 +80,23 @@ function drawMarks(doc: Document, drawn: HTMLElement, object: SceneObject): void
   for (const mark of marks) mark.dataset["sceneFor"] = object.name;
 }
 
+/** The gate's plate, which shows the gate's name as text and nothing else. */
+function drawPlate(drawn: HTMLElement, object: SceneObject): void {
+  const plate = drawn.querySelector<HTMLElement>('[data-scene-object="plate"]');
+  if (plate === null) return;
+  plate.dataset["sceneFor"] = object.name;
+  if (plate.textContent !== object.name) plate.textContent = object.name;
+}
+
 /**
- * Draws the scene behind the project view: sky, horizon, water, the path when the view says there
- * is one, the view's objects in the order given, each told its place in that order so the
- * stylesheet can set its depth, and the clouds. A gate carries lanterns and a stone the view marks
- * running carries a ball. Everything is drawn still, with what motion may move marked
- * `data-motion`. It sorts, filters and derives nothing. It shows no word, takes no input and is
- * hidden from assistive technology, because the parts say all it draws.
+ * Draws the scene behind the project view, back to front: sky; while the view holds an object, the
+ * sun's rays, its ring and the sun; water; the horizon; and then, in one tilted water plane, the
+ * view's objects in the order given. Each object is placed by its kind and its position among the
+ * objects of that kind alone, so one coming or going moves no other. A gate carries lanterns and
+ * one plate with its name, a post its cap, and a stone the view marks running a ball. Everything is
+ * drawn still, with what motion may move marked `data-motion`. It sorts, filters and derives
+ * nothing, shows no word but the gates' names, takes no input and is hidden from assistive
+ * technology, because the parts say all it draws.
  */
 export function createScene(doc: Document, scene: Scene, motion: Motion): SceneControl {
   const element = makeElement(doc, "div", "scene");
@@ -80,19 +104,30 @@ export function createScene(doc: Document, scene: Scene, motion: Motion): SceneC
   element.dataset["motion"] = "turn";
   element.setAttribute("aria-hidden", "true");
   element.setAttribute("inert", "");
-  const path = makeObject(doc, "path");
-  const fixed = [makeObject(doc, "sky"), makeObject(doc, "horizon"), makeWater(doc), path];
-  // Drawn after the objects, whose places among the scene's children set their side in the CSS.
-  const clouds = Array.from({ length: CLOUD_COUNT }, () => makeCloud(doc));
+  const sky = makeObject(doc, "sky");
+  const sunGroup = [
+    makeSky(doc, "rays", "sweep"),
+    makeSky(doc, "ring", "spin"),
+    makeSky(doc, "sun", "swell"),
+  ];
+  const behind = [makeWater(doc), makeObject(doc, "horizon")];
+  const plane = makeElement(doc, "div", "scene-plane");
   const kept = new Map<string, HTMLElement>();
 
-  const drawObject = (object: SceneObject, place: number, count: number): HTMLElement => {
+  const drawObject = (object: SceneObject, position: number): HTMLElement => {
     const drawn = kept.get(object.key) ?? makeObject(doc, object.kind);
+    if (!kept.has(object.key)) drawn.append(...makeFurniture(doc, object.kind));
     // Through `dataset`, so a name holding markup stays an attribute's text.
     drawn.dataset["sceneFor"] = object.name;
+    drawn.classList.toggle(
+      "scene-stone-running",
+      object.kind === "stone" && object.running === true,
+    );
     // Through the CSSOM: the content security policy allows no `style` attribute written as text.
-    drawn.style.setProperty("--scene-place", String(place));
-    drawn.style.setProperty("--scene-count", String(count));
+    const place = placeOf(object.kind, position);
+    drawn.style.setProperty("--scene-x", String(place.x));
+    drawn.style.setProperty("--scene-y", String(place.y));
+    drawPlate(drawn, object);
     drawMarks(doc, drawn, object);
     kept.set(object.key, drawn);
     return drawn;
@@ -105,11 +140,23 @@ export function createScene(doc: Document, scene: Scene, motion: Motion): SceneC
       drawn.remove();
       kept.delete(key);
     }
-    path.hidden = !next.path;
-    const objects = next.objects.map((object, place) =>
-      drawObject(object, place, next.objects.length),
-    );
-    arrange(element, [...fixed, ...objects, ...clouds]);
+    const seen = new Map<string, number>();
+    const objects = next.objects.map((object) => {
+      const position = seen.get(object.kind) ?? 0;
+      seen.set(object.kind, position + 1);
+      return drawObject(object, position);
+    });
+    // `arrange` moves children into place and takes none out, so the group the scene no longer
+    // draws is removed here.
+    const holdsObject = objects.length > 0;
+    if (!holdsObject) for (const gone of [...sunGroup, plane]) gone.remove();
+    arrange(plane, objects);
+    arrange(element, [
+      sky,
+      ...(holdsObject ? sunGroup : []),
+      ...behind,
+      ...(holdsObject ? [plane] : []),
+    ]);
     motion.attachScene(element);
   };
   update(scene);

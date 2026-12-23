@@ -20,7 +20,7 @@ export type Motion = {
   readonly onState: (listener: (state: MotionState) => void) => void;
   /**
    * Called after every draw of the scene. The element given is the one that turns; the recurring
-   * motions are the elements inside it marked `data-motion` = `travel`, `drift`, `hop` or `swing`.
+   * motions are the elements inside it marked `data-motion` = `travel`, `swell`, `sweep`, `spin`, `hop` or `swing`.
    */
   readonly attachScene: (scene: HTMLElement) => void;
   /** A screen opened; its panels in reading order. */

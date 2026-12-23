@@ -2,13 +2,14 @@
 
 export const WATER = { travelPx: 46, durationMs: 9_000 } as const;
 
-/** Each cloud takes the next period, so no two near each other drift together. */
-export const CLOUD = {
-  travelPx: 90,
-  periodsMs: [38_000, 60_000, 47_000, 53_000],
-  // The share of its own period each next cloud starts ahead by.
-  phaseStep: 0.37,
-} as const;
+/** The sun swells from scale 1 to `scale` and back. */
+export const SUN_SWELL = { scale: 1.035, durationMs: 6_000 } as const;
+
+/** The rays make one full turn about the sun's centre. */
+export const RAYS_SWEEP = { durationMs: 140_000 } as const;
+
+/** The sun ring makes one full turn about the same centre. */
+export const RING_SPIN = { durationMs: 90_000 } as const;
 
 export const BALL_HOP = { heightPx: 36, durationMs: 1_100 } as const;
 
