@@ -242,8 +242,8 @@ components:
 
 **Status:** Settled
 **Owner:** CDO
-**Version:** 7 — the panel that holds focus when the entrance starts rises at full opacity, and the focus ring moves with its control during that rise.
-**Inputs read:** DESIGN Settled (version 6), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-6.md` · design trail `self_answer-8.md` no Status line · UXD Settled (version 7), unchanged since version 6 of this document; UX-I19, UX-A5 and UX-A13 re-read for this fold · product source `web/src/motion/entrance.ts` lines 44–50, no Status line · project card no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 6, unchanged
+**Version:** 8 — the scene has no clouds: their row leaves the motion table and drift leaves the paused-state list, and nothing replaces them.
+**Inputs read:** DESIGN Settled (version 7), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-7.md` · design trail `self_answer-9.md` no Status line · the project's feedback record of the 2026-12-14 app trial (`system/projects/ka-desk/docs/feedbacks/after Mark every change of state live/feedback.md` line 11 as committed), no Status line · UXD Settled (version 7), unchanged since version 6 of this document; UX-S14 re-read for this fold · project card no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 7, unchanged
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -516,7 +516,6 @@ keyframes; the duty column applies them to this product. A timing is not a data-
 |---|---|---|
 | Rays | 140s linear turn; dashed sun ring 90s linear turn | Marks the horizon; all words remain on opaque plates. |
 | Sun | 6s ease-in-out, scale 1 to 1.035 and back | Holds the finish landmark; finish text does not swell. |
-| Clouds | 38–60s ease-in-out, up to 90px lateral travel and back | Establishes the sky plane; never enters a panel. |
 | Water lines | 9s linear, 46px forward travel | Shows the depth plane; no text is laid on the lines. |
 | Waiting stone | 1.8s ease-in-out, scale 1 to 1.08 and back | Locates the waiting step; its state is also in the panel. |
 | Waiting ripples | Three rings, 3.6s ease-out, staggered 1.2s; scale 1 to 5.5 while fading out | Locates the waiting step without moving its words. |
@@ -548,7 +547,7 @@ waiting alone never pauses them. Pause and reduced motion still stop all motion.
 confirmed this attention treatment, including the departure from the reference's unqualified
 amplitudes (`trail/design/cycle-3.md:L22-L34`; PRD § UX Notes, version 8; RN-6).
 
-Paused or reduced motion is static, with no entrance, hop, ripple, drift, pointer turn or
+Paused or reduced motion is static, with no entrance, hop, ripple, pointer turn or
 transition. Set the scene to its unturned resting pose and every element to its readable
 resting geometry; no partly transparent entrance is frozen halfway. New states appear at
 once with their persistent words. This stricter static choice fits UX-A7 and NFDR QC-13's
@@ -670,8 +669,8 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 - **RN-11 — Format check.** The owner authorizes registry access for
   `npx @google/design.md@0.4.0 lint products/ka-desk/docs/DESIGN.md`
   (`trail/design/cycle-4.md:L21-L25`, § 1.2). On 2026-12-08 that command returned
-  `summary: {errors: 0, warnings: 0, infos: 1}`, again on version 6 the same day, and again on
-  version 7 on 2026-12-10. The sole info, `token-summary`, counts
+  `summary: {errors: 0, warnings: 0, infos: 1}`, again on version 6 the same day, again on
+  version 7 on 2026-12-10, and again on version 8 on 2026-12-23. The sole info, `token-summary`, counts
   14 colors, 12 typography scales, 4 rounding levels, 15 spacing tokens and 37 components.
   There are no warnings requiring acceptance. The component reading pairs expose their
   contrast to this check; rendered-screen accessibility remains the requirement in UX-A1/A2.
@@ -711,6 +710,22 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   (`products/ka-desk/docs/trail/design/cycle-6.md` § 3.1; reasoning in
   `products/ka-desk/docs/trail/design/self_answer-8.md`). No token changes. What would reopen it:
   a rendered check showing a 22px moving ring is hard to follow.
+- **RN-14 — No clouds.** The scene draws no clouds. The owner, trying the app on 2026-12-14,
+  said the clouds were still there despite an earlier request to remove them (the project's
+  feedback record, `system/projects/ka-desk/docs/feedbacks/after Mark every change of state live/feedback.md`
+  line 11 as committed). The ruling that writes this into the design language is the stand-in's answer, not
+  the owner's (`products/ka-desk/docs/trail/design/cycle-7.md` § 3.1; reasoning in
+  `products/ka-desk/docs/trail/design/self_answer-9.md`); it records the owner's stated wish
+  rather than making a new call. This departs from the approved reference screens, which draw
+  four drifting clouds, on this one element only; every other part of the reference baseline
+  stands (UXD § 9). Nothing replaces them: the flat {colors.sky} plane above the horizon holds
+  the sky, and the sun and its turning rays mark it, as the *Sun* and *Rays* rows of *Motion*
+  already say. Drift leaves the paused-state list because no remaining motion drifts. The
+  waiting rule's quarter amplitudes still govern the water lines and the seed bob. An empty
+  scene is water and horizon only (UX-S14), which is now true of the drawing as well. No token
+  changes. A run that reads the reference screens must not put the clouds back from them: this
+  note outranks the reference on clouds. What would reopen it: the owner asking for clouds, or
+  for something else in the sky.
 
 ## Traceability
 
@@ -718,7 +733,7 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 |---|---|
 | § 9: custom approved poster system, own primitives, no third-party system | Overview names one system; all values derive from the approved material or stated CDO additions. |
 | § 9: a shape's solid colour, dark outline, hard shadow; no glow/blur/colour fade except soft water-stroke edges | Colors and Elevation retain the construction and the water mask. RN-8 records the owner's answer in `trail/design/cycle-3.md:L10-L18`; UXD version 5 and PRD version 8 carry the same exception. |
-| § 9: preserve the reference baseline; improvements preserving it are welcome, including quieter continuing background motion | Observed palette, type, corners, depth and periods are retained. The owner confirms the attention-amplitude change in `trail/design/cycle-3.md:L22-L34`; RN-6 and the conditional motion contract apply it without stopping background animations while motion is enabled. |
+| § 9: preserve the reference baseline; improvements preserving it are welcome, including quieter continuing background motion | Observed palette, type, corners, depth and periods are retained. The owner confirms the attention-amplitude change in `trail/design/cycle-3.md:L22-L34`; RN-6 and the conditional motion contract apply it without stopping background animations while motion is enabled. The reference's clouds are left out at the owner's request, the one departure from its drawn elements (RN-14). |
 | § 9: one theme, no following macOS dark appearance | Colors specifies one day theme for every screen. |
 | § 9: waiting colour only for waiting; most prominent motion; missing kinds get neither | Waiting variants, neutral unavailable state, conditional attention contract; RN-5 and RN-6. |
 | § 9: words accompany meaning; text pairs satisfy UX-A2 including moving grounds | Component pairs, RN-2 calculations, opaque scene plates, persistent state words and two-colour focus. |
