@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-14_start-keyboard-reading-on-the-leading-line` — repair the
 keyboard opening of the read-only project view: focus starts on its leading waiting line, visible
