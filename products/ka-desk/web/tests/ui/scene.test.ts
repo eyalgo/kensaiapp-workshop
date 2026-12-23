@@ -510,6 +510,30 @@ describe("the scene's drawing of the approved reference", () => {
     }
   });
 
+  it("the_beam_spans_both_legs_and_a_lantern_hangs_below_it_toward_each_leg", () => {
+    const [gate] = objects(withGate()) as [HTMLElement];
+    const [left, right] = [...gate.querySelectorAll<HTMLElement>(".scene-gate-leg")];
+    const beam = gate.querySelector<HTMLElement>(".scene-gate-beam") as HTMLElement;
+    expect(beam.offsetLeft).toBeLessThanOrEqual(left?.offsetLeft ?? -1);
+    expect(beam.offsetLeft + beam.offsetWidth).toBeGreaterThanOrEqual(
+      (right?.offsetLeft ?? 0) + (right?.offsetWidth ?? Infinity),
+    );
+    const middles = marks(gate, "lantern").map((lantern) => {
+      expect(lantern.offsetTop).toBeGreaterThanOrEqual(beam.offsetTop + beam.offsetHeight);
+      return lantern.offsetLeft + lantern.offsetWidth / 2 < gate.clientWidth / 2;
+    });
+    expect(middles).toEqual([true, false]);
+  });
+
+  it("no_plate_and_not_the_horizon_moves_with_a_lantern_or_the_sun", () => {
+    const root = drawScene(IN_FLIGHT).root;
+    for (const still of [...plates(root), one(root, "horizon")]) {
+      // The one motion over each is the scene's own pointer turn (CP-551, CP-558).
+      expect(still.parentElement?.closest("[data-motion]")).toBe(sceneElement(root));
+      expect(still.querySelector("[data-motion]")).toBeNull();
+    }
+  });
+
   it("a_long_name_wraps_whole_at_the_same_text_size", () => {
     const name = "A very long station name ".repeat(11).slice(0, 255);
     expect(name).toHaveLength(255);
@@ -585,6 +609,18 @@ describe("the scene's drawing of the approved reference", () => {
     ]);
   });
 
+  it("the_ball_stands_upright_with_its_foot_30px_farther_than_its_stones_centre", () => {
+    const root = drawScene(running(sceneOf({ stones: ["plan"] }), "plan")).root;
+    const [stone] = objects(root) as [HTMLElement];
+    const [ball] = marks(root, "ball") as [HTMLElement];
+    // On the plane before its tilt, where farther is up (design § 4, the reference's running ball).
+    expect(ball.offsetParent).toBe(stone);
+    expect(ball.offsetTop + ball.offsetHeight).toBe(stone.clientHeight / 2 - 30);
+    expect(ball.offsetLeft + ball.offsetWidth / 2).toBe(stone.clientWidth / 2);
+    const matrix = new DOMMatrix(getComputedStyle(ball).transform);
+    expect(Math.atan2(matrix.m23, matrix.m22) * (180 / Math.PI)).toBeCloseTo(-64, 0);
+  });
+
   it("the_post_and_its_cap_have_the_reference_sizes", () => {
     const [post] = objects(drawScene(sceneOf({ posts: ["Far"] })).root);
     const cap = post?.querySelector<HTMLElement>(".scene-post-cap");
@@ -617,6 +653,8 @@ describe("the scene's drawing of the approved reference", () => {
     ).root;
     const horizon = one(root, "horizon").getBoundingClientRect().top;
     expect(objects(root)).toHaveLength(120);
+    // CP-555: across the kinds too, each bottom edge stands strictly higher than the one before.
+    expectStrictlyRising(bottoms(root));
     for (const element of objects(root)) {
       expect(element.getBoundingClientRect().bottom, element.dataset["sceneFor"]).toBeGreaterThan(
         horizon,
