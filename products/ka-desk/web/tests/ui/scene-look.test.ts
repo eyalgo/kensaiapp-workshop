@@ -249,19 +249,32 @@ describe("the scene's drawing of the approved reference", () => {
     expect(Math.atan2(matrix.m23, matrix.m22) * (180 / Math.PI)).toBeCloseTo(-64, 0);
   });
 
-  it("a_nearer_stone_is_drawn_over_the_farther_stone_it_overlaps", () => {
-    const root = drawScene(sceneOf({ stones: ["plan", "review"] })).root;
+  it("a_nearer_stone_is_drawn_over_the_farther_stone_it_overlaps", async () => {
+    // "review" is drawn light and "plan" ink, so the colour where they overlap says which is on top.
+    const root = drawScene(running(sceneOf({ stones: ["plan", "review"] }), "review")).root;
     const scene = sceneElement(root);
-    // The scene takes no input; for this one look it is hit-tested, which follows the paint order.
-    scene.removeAttribute("inert");
-    scene.style.setProperty("pointer-events", "auto");
-    const [near, far] = objects(root) as [HTMLElement, HTMLElement];
-    const [a, b] = [near.getBoundingClientRect(), far.getBoundingClientRect()];
+    const [a, b] = objects(root).map((stone) => stone.getBoundingClientRect()) as [
+      DOMRect,
+      DOMRect,
+    ];
     expect(b.bottom, "the two stones overlap").toBeGreaterThan(a.top + 4);
-    const x = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2;
-    const hits = document.elementsFromPoint(x, (a.top + b.bottom) / 2);
-    const topmost = hits.find((hit) => hit.matches('[data-scene-object="stone"]'));
-    expect(topmost?.getAttribute("data-scene-for")).toBe("plan");
+    // Halfway between the two centres lies inside both stones (124 by 78, 60px apart each way).
+    const x = (a.left + a.right + b.left + b.right) / 4;
+    const y = (a.top + a.bottom + b.top + b.bottom) / 4;
+    const shot = new Image();
+    shot.src = `data:image/png;base64,${await page.screenshot({ element: scene, save: false })}`;
+    await shot.decode();
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = [shot.width, shot.height];
+    const drawn = canvas.getContext("2d");
+    if (drawn === null) throw new Error("no 2d canvas to read the screenshot");
+    drawn.drawImage(shot, 0, 0);
+    const box = scene.getBoundingClientRect();
+    const scale = shot.width / box.width;
+    const at = { x: Math.round((x - box.left) * scale), y: Math.round((y - box.top) * scale) };
+    const pixel = Array.from(drawn.getImageData(at.x, at.y, 1, 1).data).slice(0, 3);
+    // INK is rgb(21, 23, 26); the light stone would read near PAPER.
+    for (const channel of pixel) expect(channel, `${pixel.join(", ")} is not ink`).toBeLessThan(60);
   });
 
   it("the_post_and_its_cap_have_the_reference_sizes", () => {

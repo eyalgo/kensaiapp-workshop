@@ -82,7 +82,11 @@ def no_road(context: Context) -> None:
             points.append((f"between the stones {near_stone['name']!r} and {far_stone['name']!r}", ((a[0] + b[0]) / 2, mid)))
     assert points, "The scene draws no stone, gate or post to look around."
     stacks = hit_stacks(on, [p for _label, p in points])
-    wrong = [f"{label}: {stack[:3]}" for (label, _p), stack in zip(points, stacks) if front_kind(stack) != "water"]
+    # The water plane the objects stand in carries no `data-scene-object` and paints no ground of its
+    # own (contract item 3; change_design.md § 3, Sub-job C item 5), so an element of no kind is
+    # see-through here, and what shows in front is the first object of a kind.
+    drawn = [[item for item in stack if item["kind"] != "none"] for stack in stacks]
+    wrong = [f"{label}: {stack[:3]}" for (label, _p), stack in zip(points, drawn) if front_kind(stack) != "water"]
     assert not wrong, f"Water does not show at these places: {wrong}"
 
 

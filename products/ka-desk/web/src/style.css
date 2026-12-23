@@ -559,6 +559,11 @@ a[href]:active {
   border-radius: 50%;
   box-shadow: 0 16px 0 -2px var(--water-shade);
   transform-style: preserve-3d;
+  /* Stones lie in one plane, so depth cannot order them and the browser paints them in document
+     order, farthest last. A z-index from the stone's depth draws a nearer stone over a farther one
+     it overlaps. A lift off the water by depth sorts two neighbouring stones only at 2px or more,
+     which moves every stone on screen, and the order the view gives must stay the document's. */
+  z-index: calc(var(--scene-y) * 10000);
 }
 
 .scene-stone-running {
@@ -576,8 +581,9 @@ a[href]:active {
   transform: rotateX(-64deg);
 }
 
+/* Its foot stands 30px farther than the stone's centre, toward the plane's far edge. */
 .scene-ball {
-  top: calc(50% + 30px);
+  top: calc(50% - 30px);
   left: 50%;
   width: 30px;
   height: 30px;
