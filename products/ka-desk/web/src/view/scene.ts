@@ -88,6 +88,48 @@ function drawPlate(drawn: HTMLElement, object: SceneObject): void {
   if (plate.textContent !== object.name) plate.textContent = object.name;
 }
 
+/** Draws, or redraws in place, the object at `position` among the view's objects of its kind. */
+function drawObject(
+  doc: Document,
+  kept: Map<string, HTMLElement>,
+  object: SceneObject,
+  position: number,
+): HTMLElement {
+  const drawn = kept.get(object.key) ?? makeObject(doc, object.kind);
+  if (!kept.has(object.key)) drawn.append(...makeFurniture(doc, object.kind));
+  // Through `dataset`, so a name holding markup stays an attribute's text.
+  drawn.dataset["sceneFor"] = object.name;
+  drawn.classList.toggle("scene-stone-running", object.kind === "stone" && object.running === true);
+  // Through the CSSOM: the content security policy allows no `style` attribute written as text.
+  const place = placeOf(object.kind, position);
+  drawn.style.setProperty("--scene-x", String(place.x));
+  drawn.style.setProperty("--scene-y", String(place.y));
+  drawPlate(drawn, object);
+  drawMarks(doc, drawn, object);
+  kept.set(object.key, drawn);
+  return drawn;
+}
+
+/** Draws each object of the view in the order given, counting its position among its own kind. */
+function drawObjects(
+  doc: Document,
+  kept: Map<string, HTMLElement>,
+  objects: readonly SceneObject[],
+): HTMLElement[] {
+  const present = new Set(objects.map((object) => object.key));
+  for (const [key, drawn] of kept) {
+    if (present.has(key)) continue;
+    drawn.remove();
+    kept.delete(key);
+  }
+  const seen = new Map<string, number>();
+  return objects.map((object) => {
+    const position = seen.get(object.kind) ?? 0;
+    seen.set(object.kind, position + 1);
+    return drawObject(doc, kept, object, position);
+  });
+}
+
 /**
  * Draws the scene behind the project view, back to front: sky; while the view holds an object, the
  * sun's rays, its ring and the sun; water; the horizon; and then, in one tilted water plane, the
@@ -114,49 +156,15 @@ export function createScene(doc: Document, scene: Scene, motion: Motion): SceneC
   const plane = makeElement(doc, "div", "scene-plane");
   const kept = new Map<string, HTMLElement>();
 
-  const drawObject = (object: SceneObject, position: number): HTMLElement => {
-    const drawn = kept.get(object.key) ?? makeObject(doc, object.kind);
-    if (!kept.has(object.key)) drawn.append(...makeFurniture(doc, object.kind));
-    // Through `dataset`, so a name holding markup stays an attribute's text.
-    drawn.dataset["sceneFor"] = object.name;
-    drawn.classList.toggle(
-      "scene-stone-running",
-      object.kind === "stone" && object.running === true,
-    );
-    // Through the CSSOM: the content security policy allows no `style` attribute written as text.
-    const place = placeOf(object.kind, position);
-    drawn.style.setProperty("--scene-x", String(place.x));
-    drawn.style.setProperty("--scene-y", String(place.y));
-    drawPlate(drawn, object);
-    drawMarks(doc, drawn, object);
-    kept.set(object.key, drawn);
-    return drawn;
-  };
-
   const update = (next: Scene): void => {
-    const present = new Set(next.objects.map((object) => object.key));
-    for (const [key, drawn] of kept) {
-      if (present.has(key)) continue;
-      drawn.remove();
-      kept.delete(key);
-    }
-    const seen = new Map<string, number>();
-    const objects = next.objects.map((object) => {
-      const position = seen.get(object.kind) ?? 0;
-      seen.set(object.kind, position + 1);
-      return drawObject(object, position);
-    });
-    // `arrange` moves children into place and takes none out, so the group the scene no longer
-    // draws is removed here.
+    const objects = drawObjects(doc, kept, next.objects);
+    // `arrange` moves children into place and takes none out, so what the scene no longer draws
+    // is removed here.
     const holdsObject = objects.length > 0;
     if (!holdsObject) for (const gone of [...sunGroup, plane]) gone.remove();
     arrange(plane, objects);
-    arrange(element, [
-      sky,
-      ...(holdsObject ? sunGroup : []),
-      ...behind,
-      ...(holdsObject ? [plane] : []),
-    ]);
+    const group = holdsObject ? sunGroup : [];
+    arrange(element, [sky, ...group, ...behind, ...(holdsObject ? [plane] : [])]);
     motion.attachScene(element);
   };
   update(scene);
