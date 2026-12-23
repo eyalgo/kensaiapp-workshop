@@ -11,17 +11,17 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-23_draw-the-approved-scene` — make the scene behind the project view
-the approved scene: the sun, its turning rays and dashed ring with their motions; no clouds
-(`products/ka-desk/docs/DESIGN.md` RN-14) and no white road, the stones being the path on the water;
-the approved gate with its name plate and the approved post; the running stone white; each object
-keeping its place and side when another appears or goes; water lines at 2px and the sea filling the
-scene. Scope is the drawn scene only (station item 5's approved look, UXD UX-S14). The panels'
-remarks, the step and reading transitions, reflow and typefaces, QC-36, the motion assembly, the
-desk-dispatch part and the sign-off stay the station's later work
-(`ka-desk · shukuba · 2026-12-08_look-and-read`, Reached when and Guardrail).
-FDR fit: in-scope, the approved look S-1 traces; nothing invented for what the server does not give.
-Full lane: placement and the reference's geometry need a spec and a design. Product fit: answers the
-owner's "It doesn't look good" (`system/projects/ka-desk/docs/feedbacks/after Mark every change of state live/feedback.md`).
+`ka-desk · tobiishi · 2026-12-23_mark-step-and-reading-changes-live` — mark the two changes of state
+that still redraw silently: the running step changing gets a movement in the scene (UXD UX-F2 step 5),
+and `read_change_step` or `read_walk_states` being withdrawn or returning gets a word with its age and,
+with motion on, a movement, as `read_journey` already does. Pause and reduced motion keep the word
+with no movement. Also adds the missing key assertion for pending, refused and superseded openings.
+Scope boundary: FDR R-57 and R-61 for those two kinds only; the standing mark keys and ages are kept,
+and no scene object is added for a chain the readings do not give. Reflow and typefaces, QC-36, the
+motion assembly, the two motion-rule tests, the panel remarks and the sign-off stay the station's later
+work (`ka-desk · shukuba · 2026-12-08_look-and-read`, Reached when and Guardrail).
+FDR fit: in-scope (R-57, R-61; the station's 2026-12-14 deferrals). Full lane: core and view both
+move, and the words are the content seat's. Product fit: answers the owner's "when the step switched,
+the refresh was weird" (`system/projects/ka-desk/docs/feedbacks/after Mark every change of state live/feedback.md`).
