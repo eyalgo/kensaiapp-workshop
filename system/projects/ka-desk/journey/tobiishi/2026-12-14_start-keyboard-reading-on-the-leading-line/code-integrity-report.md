@@ -1,6 +1,96 @@
 # Code integrity — keyboard reading starts on the leading line
 Integrity: pass
 
+The verdict above is the current one. It covers the whole unit: the first review below, and the second review of the repair made after it.
+
+## Second review, 2026-12-23: the Rust import graph repair
+
+### What was reviewed, and against what
+
+Commits `0ec71456` (the checks, red) and `0ed03ea8` (the moves, green), read as `ad3649cc..0ed03ea8`, 56 files, all Rust, `crawk.toml` or a public-item list; and the resolution of `system/projects/ka-desk/project.md` in the merge `ad3649cc`. Head at review: `dfd7c741`. The rest of the unit was the first review's and was not reviewed again.
+
+Intent: `change_design.md` § 2 *Rust import graph repair* and rows T18–T20; `products/ka-desk/docs/nfdr.md` version 14, QC-5 and QC-47; `<CORE>/doctrine/engineering/languages/rust/testing.md` § *The cycle rule (layer 6)*. The commit messages and the closing marker were treated as claims, and each one the verdict rests on was run or read again here.
+
+### Deferrals
+
+None. The newest marker, `dfd7c741`, carries no such line. The two the first review accepted, tasks 5 and 8, are delivered: both cycle checks pass.
+
+### The finding
+
+**No defect that needs a change.** No product or test file was changed by this review. What each question gave:
+
+| Question | Result |
+|---|---|
+| Behaviour changed under a move | No. `readings.rs` and `warning.rs` are byte for byte the old files; `failure.rs` and its tests differ in `use` lines alone. Comparing every source line of both crates before and after, as a multiset, leaves only module declarations, `use` and re-export lines, paths, the split `cfg` line for `MockLog`, and module header comments. `Setting`, `InstanceEntry`, `LastOpen`, `Log`, `Revision`, `BrowserService`, `Action` and `Script` kept their bodies, derives and doc text. |
+| Assertions, visibility or lints weakened | No. Unit tests changed in paths only. The one lint expectation in the core's architecture test changed its reason text, not its lints. No `allow`, `ignore` or wider visibility was added, and no manifest or lockfile changed. |
+| Public items | With file prefixes removed, the two lists differ only in re-export lines. Core 380 → 381: `Log` and `MockLog` gain their own lines, the two `setting`/`settings` lines become one, `Revision` moves to the `view` line. App 111 → 113: one re-export line each for `BrowserService` and for `Action` with `Script`. No item is gained or lost, and `src/lib.rs` is unchanged, so every crate-root path stands. |
+| Leftovers | No source, test or configuration file names the replaced cycle tool or an old module path. The NFDR and its trail name them as history. |
+| The merge | `project.md` equals `main`'s side of the merge exactly, as the design asks. It was the merge's only conflict. |
+
+**Notes, none blocking and none changed here:**
+
+1. *Low.* `products/ka-desk/crates/ka-desk-core/tests/architecture.rs:259` (`lines_leaving_ports`) used alone misses three spellings of a climb to the crate root: a bare brace inside a group (`use super::{{super::X}};`), a brace in a comment that trails an open group, and a path broken before `::`. Each was put into a file under `ports/` and compiled, and each still failed the test program: a path to the crate root closes a loop, because the root imports `ports`, and `core_modules_form_no_import_cycle` refuses it. A path that names `domain` in these forms is caught by the detector itself. rustfmt rewrites all three into forms the detector catches. A `#[path]` module is missed as well; NFDR QC-47 already names that blind spot. So QC-5 holds with the two checks together.
+2. *Note.* `products/ka-desk/crates/ka-desk-core/tests/architecture.rs:1` still reads "Required core dependency boundary", and the file now also checks cycles, public items and the layer direction. `products/ka-desk/crates/ka-desk-core/src/domain.rs:1` still says "as later modules land". Both lines are older than the repair.
+3. *Outside the repair.* The card's `Test command:` sets no feature, so `tests/native_fakes.rs` (8 cases) and `tests/reduced_motion.rs` (4 cases) of `ka-desk-app` compile to nothing there. The moved `RecordedHelp` import is proved by `native_fakes.rs` alone, so it was run here with the `test-bridge` feature. For the PM's route re-read.
+4. *Outside the repair.* `security-report.md` was written before these two commits.
+
+### Placement
+
+The values the ports carry are now in the core's `ports`, `Revision` in `project-view`'s view module, `BrowserService` in `native-services`' `help/browser.rs`, and `Action` with `Script` in `journey-connection`'s `fakes/script.rs`, each where `change_design.md` § 2 puts it. No logic is new. Nothing was moved by this review.
+
+### Split
+
+None. `check_size_guard.py` and `check_moved_tests.py` over the branch both exited 0 with no line.
+
+### Tests added or fixed
+
+None. Every behaviour rows T18–T20 state has a test, and each was seen to fail when it should.
+
+### Calls made
+
+1. **Repair the detector's three missed spellings, or leave them.** Left. T19 says any `super` path that climbs to the root fails, and the test program does fail on all three; the forms do not survive the format gate. The owner of the call is the architect, as author of T19. The other ruling would add a small tokenizer change and three cases.
+2. **Selection run.** Both crates' tests were run whole, because the moves reach nearly every core module. That is the Rust half of the card's command, not the command. The web suite was not run: the diff holds no web file, and the serialized view and command types keep their fields and attributes. The close runs the whole suite in the macOS guest, and nothing here stands in for it.
+
+### Executed evidence
+
+On the host, from `products/ka-desk`, in the change worktree:
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all --check` | exit 0 |
+| `cargo test --locked -p ka-desk-core -p ka-desk-app` | 526 passed, 0 failed, exit 0; core 376 unit, 9 architecture, 20 doc; app 16 architecture |
+| `cargo clippy --workspace --all-targets --locked -- -D warnings` | exit 0 |
+| `cargo clippy -p ka-desk-app --all-targets --features test-bridge --locked -- -D warnings` | exit 0 |
+| `cargo test --locked -p ka-desk-app --features test-bridge --test native_fakes --test help --test reduced_motion` | 8, 3 and 4 passed, exit 0 |
+| `crawk -p <crate root> check -c <crate root>/crawk.toml`, crawk 0.7.1, each crate | exit 0, no row |
+
+In a disposable copy, each change alone, then undone. The unchanged copy passed 9 and 16.
+
+| Change | What failed |
+|---|---|
+| `0ec71456`'s tree, the old layout | Core: the cycle check (69 `CYCLE` rows) and the ports check, naming `ports/journey.rs`, `ports/native.rs`, `ports/settings.rs` and `ports/journey/tests.rs`. App: the cycle check (4 rows) |
+| A loop between `ports::readings` and `ports::journey` | The core cycle check, naming both edges |
+| A loop between `domain::view` and its child `project` | The core cycle check, naming both edges |
+| A loop between `help` and its child `browser` | The app cycle check, naming the edges |
+| No `crawk.toml`, each crate | The cycle check (crawk exit 2) and the configuration check |
+| A `crawk.toml` generated over a real loop, with its `allow-cycle` entry | The cycle check and the configuration check |
+| A key set to `false` in the core; a key commented out in the app | The configuration check |
+| No crawk on `PATH`, each test program run directly | The cycle check, `NotFound` |
+| A fully qualified `crate::domain::words::…` call in `ports/warning.rs`, no loop | The ports check alone, naming the line |
+| A listed public item removed from the core's list | The inventory check |
+
+The detector was also handed 25 forms directly: 21 caught, among them aliased, grouped, nested, multi-line, glob, re-exported, `self::super`, `$crate`, crate-name and fully qualified paths. The four it missed are in note 1.
+
+### Language resolution
+
+Rust, from the card's `Languages:` line, step 1 of the chain. Read: the packet's `README.md` and its seven concern files, with `arch_defaults.md` and `testing_doctrine.md` § *The required architecture test*. The TypeScript packet was not opened, because the diff holds no TypeScript. New files follow `layout.md` (one module per file, no `mod.rs`); `ports` imports nothing of `domain`, as `arch_defaults.md` § *The four layers* states; the cycle command and both `crawk.toml` files match `testing.md` § *The cycle rule (layer 6)*.
+
+---
+
+# First review, 2026-12-14, kept as written
+
+It predates the repair. Its accepted deferrals and its two failing cycle checks describe the branch at that time.
+
 ## Review boundary and intent
 
 Reviewed `ka-desk · tobiishi · 2026-12-14_start-keyboard-reading-on-the-leading-line`, at developer/changelog head `babacc62ffef345d0bfe9e41fe2e617d96cb077a`, plus this review's test changes. The path contract resolves both code and pipeline work to the change worktree; the product is `products/ka-desk`. This report's home is the change folder, per `<CORE>/doctrine/setup/kensaiapp_structure.md` § 2, Per-project.
