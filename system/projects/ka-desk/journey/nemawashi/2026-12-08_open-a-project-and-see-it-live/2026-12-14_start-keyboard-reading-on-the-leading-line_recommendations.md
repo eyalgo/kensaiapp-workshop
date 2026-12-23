@@ -1,21 +1,21 @@
-# 宿場 Shukuba refine — recommendations to the Principal PM — `ka-desk · tobiishi · 2026-12-14_start-keyboard-reading-on-the-leading-line`
+# 宿場 Shukuba refine — recommendations to the Principal PM — `2026-12-14_start-keyboard-reading-on-the-leading-line`
 
-*From the review of the halted unit, 2026-12-23. The report beside this file carries what the run did; this file carries what it could not do and no companion can carry. The unit's way back to a seal needs none of these three.*
+*From the review of unit `2026-12-14_start-keyboard-reading-on-the-leading-line`, 2026-12-23, after its seal. The report beside this file carries what the run did; this file carries what it could not do and no companion can carry. It replaces the file the review of the unit's halt wrote.*
 
 ## To the Principal PM
 
 ### 1. Route the shared core's dependency-audit reading across projects
 
 - **Kind:** a route across projects
-- **Why:** Both of ka-desk's dependency audits ran and passed, and the shared bookkeeping tool could read neither result, for the second unit in a row. It refuses a Cargo report that lists warnings, and it has no reader for pnpm's output.
-- **Source:** the unit's `security-report.md` (lines 11, 21, 22), on its branch; `<CORE>/tools/kensai/domain/cargo_audit_reading.py:107-119`; recommendation 1 of this seed's `2026-12-10_mark-every-change-of-state-live_recommendations.md`, still unanswered.
-- **Why no companion carries it:** it is work on the shared core's tool, not something ka-desk's documents should state.
+- **Why:** Both of ka-desk's dependency audits ran and exited 0, and the shared bookkeeping tool could read neither result, as on the earlier ka-desk units. It refuses a Cargo report that lists warnings, and it reads no pnpm output.
+- **Source:** `system/projects/ka-desk/journey/tobiishi/trail/2026-12-14_start-keyboard-reading-on-the-leading-line/security-report.md` (lines 13, 23–24), for `ka-desk · tobiishi · 2026-12-14_start-keyboard-reading-on-the-leading-line`; recommendation 1 of this seed's `2026-12-10_mark-every-change-of-state-live_recommendations.md`, still unanswered.
+- **Why no companion carries it:** it is work on the shared core's tool, which every product reading Cargo or pnpm audits shares, not something ka-desk's documents should state.
 
 ### 2. Cut a security seed for audits that read the exception record
 
 - **Kind:** a seed to cut
-- **Why:** QC-23's audit commands do not read ka-desk's own record of excepted advisories, so an excepted advisory is reported each time and a lapsed one is not caught by them. The one exception, for chrono, reached its due date on 2026-12-16 and the record on `main` holds no later renewal. The scan the last refine recorded as not run did run for this unit and found only that advisory.
-- **Source:** the unit's `security-report.md` (lines 13, 49, 57, 59), on its branch; `products/ka-desk/docs/nfdr.md:308-315`; `products/ka-desk/checks/deps/advisory_exceptions.toml:1-9`; `system/upkeep.md:7`. This replaces recommendation 2 of this seed's `2026-12-10_mark-every-change-of-state-live_recommendations.md`.
+- **Why:** QC-23's two audit commands do not read ka-desk's own record of excepted advisories. An excepted advisory is reported on every run, and nothing in the audits notices when an exception lapses. The chrono exception lapsed on 2026-12-16 and was renewed only when this unit's security review found it lapsed, a week later. It now holds to 2026-12-30.
+- **Source:** `system/projects/ka-desk/journey/tobiishi/trail/2026-12-14_start-keyboard-reading-on-the-leading-line/security-report.md` (lines 15, 51, 57–60), for `ka-desk · tobiishi · 2026-12-14_start-keyboard-reading-on-the-leading-line`; `products/ka-desk/docs/nfdr.md:326-333`; `products/ka-desk/checks/deps/advisory_exceptions.toml:12`; 1619593c; `system/upkeep.md:7`.
 - **Why no companion carries it:** it is work on the product's checks. The NFDR already states the policy.
 
 ### 3. Drop the candidate whose work has already landed
