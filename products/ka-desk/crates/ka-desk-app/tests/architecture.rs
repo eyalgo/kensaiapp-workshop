@@ -3,7 +3,7 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output};
 
 /// A source file of this crate: its path below `src/`, with `/` between components, and its text.
 struct Source {
@@ -434,32 +434,65 @@ fn public_inventory_detects_additions_removals_and_members() {
 
 #[test]
 fn a_missing_architecture_tool_is_an_error() {
-    let missing =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/architecture/no-such-tool");
-    let error = Command::new(missing)
-        .arg("dependencies")
-        .output()
+    let missing = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/architecture/no-such-tool");
+    let error = run_cycle_command(&missing, &cycle_rules())
         .expect_err("a missing tool cannot pass or skip");
     assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
 }
 
+fn cycle_rules() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("crawk.toml")
+}
+
+/// Runs `program` as the cycle command over this crate, with its rules read from `rules`.
+fn run_cycle_command(program: &Path, rules: &Path) -> std::io::Result<Output> {
+    Command::new(program)
+        .arg("-p")
+        .arg(env!("CARGO_MANIFEST_DIR"))
+        .args(["check", "-c"])
+        .arg(rules)
+        .output()
+}
+
 #[test]
 fn app_library_modules_form_no_import_cycle() {
-    let output = Command::new("cargo")
-        .args([
-            "modules",
-            "dependencies",
-            "--lib",
-            "--acyclic",
-            "-p",
-            "ka-desk-app",
-        ])
-        .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."))
-        .output()
-        .expect("required cargo-modules tool starts");
+    let output = run_cycle_command(Path::new("crawk"), &cycle_rules())
+        .expect("the required crawk tool starts");
     assert!(
         output.status.success(),
-        "cargo-modules failed: {}",
+        "crawk refused the crate ({}):\n{}{}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn a_missing_cycle_configuration_is_an_error() {
+    let missing = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/architecture/no-such.toml");
+    let output =
+        run_cycle_command(Path::new("crawk"), &missing).expect("the required crawk tool starts");
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+}
+
+/// The lines of a configuration that state something: no blank line and no comment.
+fn stated_rules(configuration: &str) -> Vec<&str> {
+    configuration
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .collect()
+}
+
+#[test]
+fn the_cycle_configuration_denies_every_loop_and_allows_none() {
+    let configuration = std::fs::read_to_string(cycle_rules()).expect("crawk.toml is readable");
+    assert_eq!(
+        stated_rules(&configuration),
+        [
+            "[check]",
+            "deny-cycles = true",
+            "deny-parent-child-cycles = true"
+        ]
     );
 }

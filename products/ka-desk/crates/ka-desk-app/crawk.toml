@@ -1,0 +1,5 @@
+# The cycle check's rules (NFDR QC-47). Written by hand: `crawk check --init` would allow every loop
+# the crate already has.
+[check]
+deny-cycles = true
+deny-parent-child-cycles = true
