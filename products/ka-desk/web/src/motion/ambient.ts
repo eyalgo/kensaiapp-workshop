@@ -1,7 +1,7 @@
 /** The scene's recurring motions, on the elements the view marks with `data-motion`. */
 
 import type { Effects } from "./effects";
-import { BALL_HOP, CLOUD, LANTERN_SWING, WATER } from "./timings";
+import { BALL_HOP, LANTERN_SWING, RAYS_SWEEP, RING_SPIN, SUN_SWELL, WATER } from "./timings";
 
 export type Ambient = {
   /** Starts what is marked inside the scene and not already moving. */
@@ -14,14 +14,22 @@ export type Ambient = {
 
 type Recurring = { keyframes: Keyframe[]; options: KeyframeAnimationOptions };
 
-const KINDS = ["travel", "drift", "hop", "swing"] as const;
+const KINDS = ["travel", "swell", "sweep", "spin", "hop", "swing"] as const;
 type Kind = (typeof KINDS)[number];
+
+/** One full turn, 360deg looking the same as rest, so a cancel at any moment lands on rest. */
+function turn(durationMs: number): Recurring {
+  return {
+    keyframes: [{ rotate: "0deg" }, { rotate: "360deg" }],
+    options: { duration: durationMs, iterations: Infinity, easing: "linear" },
+  };
+}
 
 /**
  * Each list starts and ends at the resting pose, so a cancel at any moment lands on rest. They move
- * `translate` and `rotate`, never `transform`, which already places an object in depth.
+ * `translate`, `rotate` and `scale`, never `transform`, which already places an object in depth.
  */
-function recurring(kind: Kind, index: number): Recurring {
+function recurring(kind: Kind): Recurring {
   const endless = { iterations: Infinity, easing: "ease-in-out" };
   switch (kind) {
     case "travel":
@@ -29,19 +37,15 @@ function recurring(kind: Kind, index: number): Recurring {
         keyframes: [{ backgroundPosition: "0 0" }, { backgroundPosition: `0 ${WATER.travelPx}px` }],
         options: { duration: WATER.durationMs, iterations: Infinity, easing: "linear" },
       };
-    case "drift": {
-      // Leftward, so the cloud's drawn box gains ground on its left edge: rightward, the shape
-      // would slide inside the room its still wrapper already takes and read as not moving.
-      const period = CLOUD.periodsMs[index % CLOUD.periodsMs.length] ?? CLOUD.periodsMs[0];
+    case "swell":
       return {
-        keyframes: [
-          { translate: "0px" },
-          { translate: `-${CLOUD.travelPx}px` },
-          { translate: "0px" },
-        ],
-        options: { ...endless, duration: period, delay: -period * ((index * CLOUD.phaseStep) % 1) },
+        keyframes: [{ scale: "1" }, { scale: String(SUN_SWELL.scale) }, { scale: "1" }],
+        options: { ...endless, duration: SUN_SWELL.durationMs },
       };
-    }
+    case "sweep":
+      return turn(RAYS_SWEEP.durationMs);
+    case "spin":
+      return turn(RING_SPIN.durationMs);
     case "hop":
       return {
         keyframes: [
@@ -67,9 +71,9 @@ export function createAmbient(effects: Effects, runs: () => boolean): Ambient {
 
   const start = (scene: HTMLElement) => {
     for (const kind of KINDS) {
-      scene.querySelectorAll(`[data-motion="${kind}"]`).forEach((element, index) => {
+      scene.querySelectorAll(`[data-motion="${kind}"]`).forEach((element) => {
         if (moving.has(element)) return;
-        const { keyframes, options } = recurring(kind, index);
+        const { keyframes, options } = recurring(kind);
         moving.set(element, effects.start(element, keyframes, options));
       });
     }

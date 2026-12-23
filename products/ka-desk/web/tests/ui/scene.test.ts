@@ -1,68 +1,47 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
-import type { Scene } from "../../src/bridge";
 import { FIRST_USE, projectViewOf, rowOf, sceneOf, viewOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
+import {
+  IN_FLIGHT,
+  bottoms,
+  drawScene,
+  expectStrictlyRising,
+  marks,
+  objects,
+  one,
+  plane,
+  plates,
+  running,
+  sceneElement,
+} from "./support/scene";
 
-/** The scene of a change in flight: two steps, the open station and a station still ahead. */
-const IN_FLIGHT = sceneOf({
-  stones: ["plan", "review"],
-  gates: ["Walk it"],
-  posts: ["Harbour gate"],
-});
-
-const FIXED = ["sky", "horizon", "water", "path"] as const;
+const FIXED = ["sky", "water", "horizon"] as const;
+const SUN_GROUP = ["rays", "ring", "sun"] as const;
 
 afterEach(() => document.body.replaceChildren());
 
-/** The project view on screen with the given scene. */
-function drawScene(scene: Scene) {
-  const mounted = mountRenderer();
-  mounted.renderer.draw(projectViewOf({ scene }));
-  return mounted;
+/** Which of the sun, its rays and its ring, and the plane, the scene draws. */
+function drawnGroup(root: HTMLElement): string[] {
+  const scene = sceneElement(root);
+  const kinds = SUN_GROUP.filter((kind) => scene.querySelector(`[data-scene-object="${kind}"]`));
+  return plane(root) === null ? [...kinds] : [...kinds, "plane"];
 }
 
-function sceneElement(root: HTMLElement): HTMLElement {
-  const found = root.querySelectorAll<HTMLElement>("[data-scene]");
-  expect(found).toHaveLength(1);
-  return found[0] as HTMLElement;
-}
-
-function one(root: HTMLElement, kind: string): HTMLElement {
-  const found = root.querySelectorAll<HTMLElement>(`[data-scene-object="${kind}"]`);
-  expect(found, kind).toHaveLength(1);
-  return found[0] as HTMLElement;
-}
-
-/** The stones, gates and posts, in page order. */
-function objects(root: HTMLElement): HTMLElement[] {
-  const kinds = ["stone", "gate", "post"].map((kind) => `[data-scene-object="${kind}"]`);
-  return [...root.querySelectorAll<HTMLElement>(`[data-scene] :is(${kinds.join(",")})`)];
-}
-
-function clouds(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>('[data-scene] [data-scene-object="cloud"]')];
-}
-
-function marks(root: HTMLElement, mark: "ball" | "lantern"): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>(`[data-scene] [data-scene-mark="${mark}"]`)];
-}
-
-/** The scene with the named stones marked as running. */
-function running(scene: Scene, ...names: string[]): Scene {
-  const objects = scene.objects.map((object) =>
-    names.includes(object.name) ? { ...object, running: true } : object,
+/** The same object's box in the view `before` and the view `after`, by kind and name. */
+function boxOf(root: HTMLElement, kind: string, name: string): string {
+  const found = objects(root).find(
+    (element) => element.dataset["sceneObject"] === kind && element.dataset["sceneFor"] === name,
   );
-  return { ...scene, objects };
+  expect(found, `${kind} ${name}`).toBeDefined();
+  return JSON.stringify((found as HTMLElement).getBoundingClientRect());
 }
 
 function described(root: HTMLElement) {
   return objects(root).map((element) => [
     element.dataset["sceneObject"],
     element.dataset["sceneFor"],
-    element.style.getPropertyValue("--scene-place"),
-    element.style.getPropertyValue("--scene-count"),
   ]);
 }
 
@@ -90,12 +69,12 @@ describe("the scene the project view draws", () => {
     expect(root.querySelector("[data-scene]")).toBeNull();
   });
 
-  it("the_objects_come_in_the_given_order_with_their_kind_name_place_and_count", () => {
+  it("the_objects_come_in_the_given_order_with_their_kind_and_name", () => {
     expect(described(drawScene(IN_FLIGHT).root)).toEqual([
-      ["stone", "plan", "0", "4"],
-      ["stone", "review", "1", "4"],
-      ["gate", "Walk it", "2", "4"],
-      ["post", "Harbour gate", "3", "4"],
+      ["stone", "plan"],
+      ["stone", "review"],
+      ["gate", "Walk it"],
+      ["post", "Harbour gate"],
     ]);
     // The page sorts nothing: an order the core would not send is drawn as it came.
     const reversed = { path: true, objects: [...IN_FLIGHT.objects].reverse() };
@@ -107,22 +86,62 @@ describe("the scene the project view draws", () => {
     ]);
   });
 
-  it("the_path_element_is_hidden_unless_the_view_says_there_is_a_path", () => {
-    const { root, renderer } = drawScene({ path: false, objects: IN_FLIGHT.objects });
-    expect(one(root, "path").hidden).toBe(true);
-    renderer.draw({ ...projectViewOf({ scene: IN_FLIGHT }), revision: 2 });
-    expect(one(root, "path").hidden).toBe(false);
+  it("no_road_is_ever_drawn", () => {
+    for (const path of [true, false]) {
+      const { root } = drawScene({ path, objects: IN_FLIGHT.objects });
+      const scene = sceneElement(root);
+      expect(scene.querySelector('[data-scene-object="path"], .scene-path')).toBeNull();
+      // The plane paints no ground of its own, and nothing inside it is a strip under the objects.
+      const ground = plane(root);
+      expect(getComputedStyle(ground as HTMLElement).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      expect(getComputedStyle(ground as HTMLElement).backgroundImage).toBe("none");
+      for (const child of ground?.children ?? []) {
+        expect(["stone", "gate", "post"]).toContain(child.getAttribute("data-scene-object"));
+      }
+      document.body.replaceChildren();
+    }
+  });
+
+  it("no_scene_draws_a_cloud", () => {
+    for (const scene of [IN_FLIGHT, sceneOf()]) {
+      const { root } = drawScene(scene);
+      expect(
+        sceneElement(root).querySelector('[data-scene-object="cloud"], .scene-cloud'),
+      ).toBeNull();
+      expect(sceneElement(root).querySelector('[data-motion="drift"]')).toBeNull();
+      document.body.replaceChildren();
+    }
+  });
+
+  it("the_sun_rays_and_ring_are_drawn_only_while_the_scene_holds_an_object", () => {
+    const { root, renderer } = drawScene(sceneOf());
+    expect(drawnGroup(root)).toEqual([]);
+    renderer.draw({ ...projectViewOf({ scene: sceneOf({ gates: ["Walk it"] }) }), revision: 2 });
+    expect(drawnGroup(root)).toEqual([...SUN_GROUP, "plane"]);
     renderer.draw({ ...projectViewOf({ scene: sceneOf() }), revision: 3 });
-    expect(one(root, "path").hidden).toBe(true);
+    // Taken out of the page, not hidden, so no endless motion runs on what is not drawn.
+    expect(drawnGroup(root)).toEqual([]);
+    expect(
+      sceneElement(root).querySelector(
+        "[data-motion='sweep'], [data-motion='spin'], [data-motion='swell']",
+      ),
+    ).toBeNull();
+  });
+
+  it("the_scene_draws_rays_ring_sun_water_horizon_then_the_plane_from_back_to_front", () => {
+    const scene = sceneElement(drawScene(IN_FLIGHT).root);
+    expect(
+      [...scene.children].map((element) => element.getAttribute("data-scene-object") ?? "plane"),
+    ).toEqual(["sky", "rays", "ring", "sun", "water", "horizon", "plane"]);
   });
 
   it("an_empty_scene_holds_no_stone_gate_or_post", () => {
     const { root } = drawScene(sceneOf());
     expect(objects(root)).toEqual([]);
     expect(
-      [...sceneElement(root).querySelectorAll<HTMLElement>("[data-scene-object]")]
-        .map((element) => element.dataset["sceneObject"])
-        .filter((kind) => kind !== "cloud"),
+      [...sceneElement(root).querySelectorAll<HTMLElement>("[data-scene-object]")].map(
+        (element) => element.dataset["sceneObject"],
+      ),
     ).toEqual([...FIXED]);
   });
 
@@ -134,9 +153,9 @@ describe("the scene the project view draws", () => {
     renderer.draw({ ...projectViewOf({ scene: next }), revision: 2 });
     const after = objects(root);
     expect(described(root)).toEqual([
-      ["stone", "build", "0", "3"],
-      ["gate", "Walk it", "1", "3"],
-      ["gate", "Lantern bridge", "2", "3"],
+      ["stone", "build"],
+      ["gate", "Walk it"],
+      ["gate", "Lantern bridge"],
     ]);
     // `stone-0` and `gate-0` are kept keys, so their nodes stay; the post's key is gone.
     expect(after[0]).toBe(plan);
@@ -159,9 +178,23 @@ describe("the scene the project view draws", () => {
     }
   });
 
-  it("the_scene_shows_no_text", () => {
-    const scene = sceneElement(drawScene(IN_FLIGHT).root);
-    expect(scene.textContent).toBe("");
+  it("the_scenes_only_text_is_each_gates_name_on_its_plate", () => {
+    const { root } = drawScene(
+      sceneOf({ stones: ["plan"], gates: ["Walk it", "Lantern bridge"], posts: ["Far"] }),
+    );
+    const scene = sceneElement(root);
+    const words = document.createTreeWalker(scene, NodeFilter.SHOW_TEXT);
+    for (let node = words.nextNode(); node !== null; node = words.nextNode()) {
+      expect(
+        node.parentElement?.closest('[data-scene-object="plate"]'),
+        node.textContent ?? "",
+      ).not.toBeNull();
+    }
+    expect(plates(root).map((plate) => plate.textContent)).toEqual(["Walk it", "Lantern bridge"]);
+    expect(plates(root).map((plate) => plate.dataset["sceneFor"])).toEqual([
+      "Walk it",
+      "Lantern bridge",
+    ]);
   });
 
   it("a_station_name_holding_markup_adds_no_element", () => {
@@ -169,23 +202,45 @@ describe("the scene the project view draws", () => {
     const { root } = drawScene(sceneOf({ gates: [name] }));
     expect(root.querySelector("img")).toBeNull();
     expect(objects(root).map((element) => element.dataset["sceneFor"])).toEqual([name]);
+    expect(plates(root).map((plate) => plate.textContent)).toEqual([name]);
+  });
+
+  it("a_kept_gate_takes_its_new_name_on_its_plate", () => {
+    const { root, renderer } = drawScene(sceneOf({ gates: ["Walk it"] }));
+    const [plate] = plates(root);
+    renderer.draw({ ...projectViewOf({ scene: sceneOf({ gates: ["Walked it"] }) }), revision: 2 });
+    expect(plates(root)).toEqual([plate]);
+    expect(plate?.textContent).toBe("Walked it");
+    expect(plate?.dataset["sceneFor"]).toBe("Walked it");
+  });
+
+  it("an_object_keeps_its_box_when_objects_of_another_kind_appear", async () => {
+    await page.viewport(1440, 900);
+    const { root, renderer } = drawScene(sceneOf({ gates: ["Walk it"], posts: ["Far"] }));
+    const before = [boxOf(root, "gate", "Walk it"), boxOf(root, "post", "Far")];
+    renderer.draw({
+      ...projectViewOf({
+        scene: sceneOf({ stones: ["plan", "review"], gates: ["Walk it"], posts: ["Far"] }),
+      }),
+      revision: 2,
+    });
+    expect([boxOf(root, "gate", "Walk it"), boxOf(root, "post", "Far")]).toEqual(before);
+  });
+
+  it("the_farthest_post_going_moves_no_other_post", async () => {
+    await page.viewport(1440, 900);
+    const { root, renderer } = drawScene(sceneOf({ posts: ["P1", "P2", "P3"] }));
+    const before = [boxOf(root, "post", "P1"), boxOf(root, "post", "P2")];
+    renderer.draw({ ...projectViewOf({ scene: sceneOf({ posts: ["P1", "P2"] }) }), revision: 2 });
+    expect([boxOf(root, "post", "P1"), boxOf(root, "post", "P2")]).toEqual(before);
   });
 });
-
-/** The stones, gates and posts' bottom edges, in the order the scene lists them. */
-function bottoms(root: HTMLElement): number[] {
-  return objects(root).map((element) => element.getBoundingClientRect().bottom);
-}
 
 function expectDrawnBox(element: Element): void {
   const box = element.getBoundingClientRect();
   expect(box.width, element.className).toBeGreaterThan(0);
   expect(box.height, element.className).toBeGreaterThan(0);
   expect(element.checkVisibility({ opacityProperty: true, visibilityProperty: true })).toBe(true);
-}
-
-function expectStrictlyRising(edges: readonly number[]): void {
-  edges.slice(1).forEach((edge, index) => expect(edge).toBeLessThan(edges[index] as number));
 }
 
 describe("the scene's look, in a wide window", () => {
@@ -214,7 +269,7 @@ describe("the scene's look, in a wide window", () => {
     for (const kind of FIXED) expectDrawnBox(one(root, kind));
     for (const element of objects(root)) expectDrawnBox(element);
     renderer.draw({ ...projectViewOf({ scene: sceneOf() }), revision: 2 });
-    expect(one(root, "path").checkVisibility()).toBe(false);
+    expect(drawnGroup(root)).toEqual([]);
   });
 
   it("each_object_stands_strictly_higher_than_the_one_before_it", () => {
@@ -293,22 +348,6 @@ describe("what the scene draws for its motion", () => {
     await page.viewport(1280, 800);
   });
 
-  it("every_scene_draws_at_least_one_cloud_wholly_above_the_horizon_with_no_reading_too", () => {
-    for (const scene of [IN_FLIGHT, sceneOf()]) {
-      const { root } = drawScene(scene);
-      const horizon = one(root, "horizon").getBoundingClientRect().top;
-      expect(clouds(root).length).toBeGreaterThanOrEqual(2);
-      for (const cloud of clouds(root)) {
-        expectDrawnBox(cloud);
-        for (const element of [cloud, ...cloud.querySelectorAll("*")]) {
-          expect(element.getBoundingClientRect().bottom).toBeLessThan(horizon);
-        }
-        expect(cloud.textContent).toBe("");
-      }
-      document.body.replaceChildren();
-    }
-  });
-
   it("each_gate_carries_lantern_marks_naming_it", () => {
     const { root } = drawScene(sceneOf({ gates: ["Walk it", "Lantern bridge"], posts: ["Far"] }));
 
@@ -344,10 +383,11 @@ describe("what the scene draws for its motion", () => {
     expect(marks(root, "ball").map((ball) => ball.dataset["sceneFor"])).toEqual(["plan", "review"]);
   });
 
-  it("clouds_and_marks_hold_nothing_focusable_and_a_press_on_a_ball_reaches_what_is_in_front", () => {
+  it("sun_rays_ring_and_marks_hold_nothing_focusable_and_a_press_on_a_ball_reaches_what_is_in_front", () => {
     const { root } = drawScene(running(IN_FLIGHT, "plan"));
     const scene = sceneElement(root);
-    const drawn = [...clouds(root), ...marks(root, "ball"), ...marks(root, "lantern")];
+    const group = SUN_GROUP.map((kind) => one(root, kind));
+    const drawn = [...group, ...marks(root, "ball"), ...marks(root, "lantern")];
     for (const element of drawn) {
       expect(element.querySelector("a, button, input, [tabindex]")).toBeNull();
       expect(element.getAttribute("tabindex")).toBeNull();
@@ -363,7 +403,9 @@ describe("what the scene draws for its motion", () => {
     expect(sceneElement(root).dataset["motion"]).toBe("turn");
     const expected = [
       [one(root, "water"), "travel"],
-      ...clouds(root).map((cloud) => [cloud, "drift"] as const),
+      [one(root, "sun"), "swell"],
+      [one(root, "rays"), "sweep"],
+      [one(root, "ring"), "spin"],
       ...marks(root, "ball").map((ball) => [ball, "hop"] as const),
       ...marks(root, "lantern").map((lantern) => [lantern, "swing"] as const),
     ] as const;

@@ -48,7 +48,8 @@ async function openTheProject(
 
 /** Each stone, gate and post drawn, in the document's order, with where its bottom edge is. */
 function objectsOnTheWater(page: Page) {
-  const standing = "[data-scene] [data-scene-for]:not([data-scene-mark])";
+  const standing =
+    "[data-scene] [data-scene-for]:not([data-scene-mark]):not([data-scene-object='plate'])";
   return page.locator(standing).evaluateAll((elements) =>
     elements.map((element) => ({
       kind: element.getAttribute("data-scene-object"),
@@ -85,15 +86,16 @@ test("the_scene_draws_the_change_in_flight_from_near_to_far", async ({ desk, pag
   expect(new Set(bottoms).size).toBe(bottoms.length);
   expect(await kindsDrawn(page)).toEqual([
     "sky",
-    "horizon",
+    "rays",
+    "ring",
+    "sun",
     "water",
-    "path",
+    "horizon",
     "stone",
     "stone",
     "gate",
+    "plate",
     "post",
-    "cloud",
-    "cloud",
   ]);
 });
 
@@ -107,7 +109,7 @@ test("with_read_journey_withdrawn_the_scene_is_water_sky_and_horizon_only", asyn
   server.offer(READING_TOOLS.filter((tool) => tool !== "read_journey"));
 
   await expect(stands).toContainText(CANNOT_BE_SHOWN);
-  expect(await kindsDrawn(page)).toEqual(["sky", "horizon", "water", "cloud", "cloud"]);
+  expect(await kindsDrawn(page)).toEqual(["sky", "water", "horizon"]);
 
   server.offer(READING_TOOLS);
 

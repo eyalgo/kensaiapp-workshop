@@ -1,5 +1,5 @@
 """The steps of the scenarios in which the scene behind the project view moves while motion runs:
-clouds drift above the horizon, the water lines travel, a ball hops on a running step's stone,
+the water lines travel, a ball hops on a running step's stone,
 lanterns swing at the open station's gate, and the scene turns toward the pointer while the parts
 and the header stay where they are.
 
@@ -26,7 +26,6 @@ from motion_context import (
     boxes_differ,
     the_geometry,
     horizon_line,
-    clouds_above_horizon,
     unturned,
 )
 from motion_page import (
@@ -92,18 +91,6 @@ def pointer_leaves(context: Context) -> None:
     )
 
 
-@then("the scene draws at least one cloud, and every cloud lies wholly above the horizon")
-def clouds_drawn(context: Context) -> None:
-    on = page(context)
-    wait_until(
-        lambda: bool(objects_of(scene_geometry(on), "cloud")),
-        NEW_THING_TIMEOUT_MS,
-        lambda: "The scene draws no cloud.",
-    )
-    wrong = clouds_above_horizon(the_geometry(on))
-    assert not wrong, f"Not every cloud lies wholly above the horizon: {wrong}"
-
-
 @then('the scene draws lanterns at the gate "{gate}", and at no other place')
 def lanterns_at_gate(context: Context, gate: str) -> None:
     on = page(context)
@@ -152,27 +139,6 @@ def no_lantern_no_ball(context: Context) -> None:
     geometry = the_geometry(page(context))
     found = [item["mark"] for item in objects_of(geometry, "mark")]
     assert not found, f"The scene draws marks: {found}"
-
-
-@then("a cloud drifted sideways while it was watched")
-def cloud_drifted(context: Context) -> None:
-    looks = context.scene_looks
-    drift = 0.0
-    for index in range(len(objects_of(looks[0], "cloud"))):
-        lefts = [
-            objects_of(look, "cloud")[index]["box"]["left"]
-            for look in looks
-            if len(objects_of(look, "cloud")) > index
-        ]
-        drift = max(drift, max(lefts) - min(lefts))
-    assert drift >= 1.0, f"No cloud drifted sideways: the furthest any moved was {drift:.2f} CSS pixels."
-
-
-@then("every cloud lay wholly above the horizon at every look")
-def clouds_stayed_above(context: Context) -> None:
-    for look in context.scene_looks:
-        wrong = clouds_above_horizon(look)
-        assert not wrong, f"A cloud left the sky: {wrong}"
 
 
 @then("every ball hopped while it was watched")

@@ -19,6 +19,7 @@
   --water: #bfe3d0;
   --water-shade: #7fb39d;
   --water-line: rgba(31, 63, 209, 0.26);
+  --rays: rgba(236, 118, 34, 0.74);
 
   --window-inline: 24px;
   --column: 14px;
@@ -424,71 +425,24 @@ a[href]:active {
 .scene-sky,
 .scene-horizon,
 .scene-water,
-.scene-path,
+.scene-rays,
+.scene-ring,
+.scene-sun,
+.scene-plane,
 .scene-stone,
 .scene-gate,
 .scene-post,
-.scene-cloud,
 .scene-mark {
   position: absolute;
 }
 
-.scene-cloud-shape,
+.scene-rays-shape,
+.scene-ring-shape,
+.scene-sun-shape,
 .scene-lantern-shape,
 .scene-ball-shape {
   width: 100%;
   height: 100%;
-  border: 2px solid var(--ink);
-}
-
-/* The clouds stay wholly in the sky band, above the horizon at 30%, through their sideways drift. */
-.scene-cloud {
-  top: 6%;
-  left: 10%;
-  width: 140px;
-  height: 7%;
-}
-
-.scene-cloud ~ .scene-cloud {
-  top: 18%;
-  left: 62%;
-  width: 100px;
-  height: 5%;
-}
-
-.scene-cloud-shape {
-  background: var(--white);
-  border-radius: 999px;
-}
-
-.scene-ball {
-  bottom: 60%;
-  left: calc(50% - 15px);
-  width: 30px;
-  height: 30px;
-}
-
-.scene-ball-shape {
-  background: var(--primary);
-  border-radius: 50%;
-}
-
-.scene-lantern {
-  top: 0;
-  left: 10px;
-  width: 22px;
-  height: 34px;
-}
-
-.scene-lantern ~ .scene-lantern {
-  left: auto;
-  right: 10px;
-}
-
-.scene-lantern-shape {
-  background: var(--paper);
-  border-radius: 8px;
-  transform-origin: 50% 0;
 }
 
 .scene-sky {
@@ -511,7 +465,7 @@ a[href]:active {
   left: 25%;
   width: 50%;
   height: 598px;
-  background: repeating-linear-gradient(to bottom, transparent 0 40px, var(--water-line) 40px 46px);
+  background: repeating-linear-gradient(to bottom, transparent 0 44px, var(--water-line) 44px 46px);
   mask-image: radial-gradient(ellipse 52% 90% at 50% 62%, #000 30%, transparent 78%);
   transform-origin: 50% 0;
   transform: perspective(1100px) rotateX(64deg);
@@ -524,61 +478,227 @@ a[href]:active {
   background: var(--ink);
 }
 
-.scene-path {
-  top: 38%;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  width: min(280px, 80%);
-  margin-inline: auto;
-  background: var(--paper);
-  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+/* The sun, its ring and its rays are each centred on the horizon's middle by a negative margin, never
+   a transform, so the motion's `rotate` or `scale` on the shape inside is the only transform they have. */
+.scene-sun,
+.scene-ring,
+.scene-rays {
+  /* The middle of the horizon's 3px line. */
+  top: calc(30% + 1.5px);
+  left: 50%;
 }
 
-/* An upright object stands on one ground line, high enough that the nearest is not behind the trail
-   band, and is moved back by its place in the list, the first nearest. Perspective then draws a farther one smaller and strictly higher, however many there
-   are, and a nearer one is drawn over a farther one. */
+.scene-sun {
+  width: 350px;
+  height: 350px;
+  margin: -175px 0 0 -175px;
+}
+
+.scene-sun-shape {
+  background: var(--finish);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.scene-ring {
+  width: 470px;
+  height: 470px;
+  margin: -235px 0 0 -235px;
+}
+
+.scene-ring-shape {
+  border: 3px dashed var(--ink);
+  border-radius: 50%;
+}
+
+/* Wide enough to reach every edge of a wide window; the water, drawn after them, covers them below the horizon. */
+.scene-rays {
+  --rays-size: max(2600px, 150vmax);
+
+  width: var(--rays-size);
+  height: var(--rays-size);
+  margin: calc(var(--rays-size) / -2) 0 0 calc(var(--rays-size) / -2);
+}
+
+.scene-rays-shape {
+  background: repeating-conic-gradient(var(--rays) 0deg 4.5deg, transparent 4.5deg 10deg);
+  border-radius: 50%;
+}
+
+/* The water plane: centred, its near edge 200px above the window's bottom, clear of the trail band.
+   Its depth makes its far edge land just below the horizon: a point d along a plane tilted 64
+   degrees rises d * cos 64 (0.4384 d), and it meets the horizon when it has risen 70vh less the
+   near edge's offset. Its width is the reference's 1400 to 1600. It draws no ground of its own. */
+.scene-plane {
+  --plane-depth: max(0px, calc((70vh - 208px) / 0.4384));
+
+  bottom: 200px;
+  left: 50%;
+  width: calc(var(--plane-depth) * 0.875);
+  height: var(--plane-depth);
+  margin-left: calc(var(--plane-depth) * -0.4375);
+  transform-origin: 50% 100%;
+  transform: rotateX(64deg);
+  transform-style: preserve-3d;
+}
+
+/* An object stands at its share of the plane's width and depth. */
 .scene-stone,
 .scene-gate,
 .scene-post {
-  --scene-aside: min(80px, 16vw);
-  bottom: 20%;
-  left: calc(50% - var(--scene-width) / 2);
-  width: var(--scene-width);
-  z-index: calc(var(--scene-count) - var(--scene-place));
-  transform: translate3d(
-    var(--scene-aside),
-    0,
-    calc(var(--scene-place) / var(--scene-count) * -2200px)
-  );
+  left: calc(var(--scene-x) * 100%);
+  top: calc(var(--scene-y) * 100%);
 }
 
-.scene > [data-scene-for]:nth-child(odd) {
-  --scene-aside: max(-80px, -16vw);
-}
-
+/* A stone lies flat, centred on its place, and keeps its depth for the ball that stands on it. */
 .scene-stone {
-  --scene-width: 150px;
-  height: 52px;
+  width: 124px;
+  height: 78px;
+  margin: -39px 0 0 -62px;
   background: var(--ink);
   border-radius: 50%;
-  box-shadow: 0 12px 0 var(--water-shade);
+  box-shadow: 0 16px 0 -2px var(--water-shade);
+  transform-style: preserve-3d;
+  /* Stones lie in one plane, so depth cannot order them and the browser paints them in document
+     order, farthest last. A z-index from the stone's depth draws a nearer stone over a farther one
+     it overlaps. A lift off the water by depth sorts two neighbouring stones only at 2px or more,
+     which moves every stone on screen, and the order the view gives must stay the document's. */
+  z-index: calc(var(--scene-y) * 10000);
+}
+
+.scene-stone-running {
+  background: var(--paper);
+  box-shadow:
+    0 0 0 4px var(--ink),
+    0 16px 0 -2px var(--water-shade);
+}
+
+/* An upright object puts its foot on its place and turns back to face the viewer about that foot. */
+.scene-gate,
+.scene-post,
+.scene-ball {
+  transform-origin: 50% 100%;
+  transform: rotateX(-64deg);
+}
+
+/* Its foot stands 30px farther than the stone's centre, toward the plane's far edge. */
+.scene-ball {
+  top: calc(50% - 30px);
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -30px 0 0 -15px;
+}
+
+.scene-ball-shape {
+  background: var(--primary);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
 }
 
 .scene-gate {
-  --scene-width: 180px;
-  height: 160px;
-  border: solid var(--ink);
-  border-width: 24px 16px 0;
-  border-radius: 12px 12px 0 0;
+  width: 320px;
+  height: 210px;
+  margin: -210px 0 0 -160px;
+}
+
+.scene-gate-leg,
+.scene-gate-beam,
+.scene-gate-bar,
+.scene-plate {
+  position: absolute;
+}
+
+.scene-gate-leg {
+  top: 10px;
+  left: 16px;
+  width: 14px;
+  height: 200px;
+  background: var(--ink);
+}
+
+.scene-gate-leg ~ .scene-gate-leg {
+  left: auto;
+  right: 16px;
+}
+
+.scene-gate-beam {
+  top: 8px;
+  left: 2px;
+  right: 2px;
+  height: 16px;
+  background: var(--primary);
+  border: 3px solid var(--ink);
+  border-radius: 5px;
+}
+
+.scene-gate-bar {
+  top: 46px;
+  left: 24px;
+  right: 24px;
+  height: 8px;
+  background: var(--ink);
+}
+
+.scene-lantern {
+  top: 56px;
+  left: 62px;
+  width: 24px;
+  height: 34px;
+}
+
+.scene-lantern ~ .scene-lantern {
+  left: auto;
+  right: 62px;
+}
+
+.scene-lantern-shape {
+  background: var(--finish);
+  border: 3px solid var(--ink);
+  border-radius: 5px;
+  transform-origin: 50% 0;
+}
+
+/* DESIGN's scene label: opaque, so the name stays readable whatever turns behind it. It wraps whole
+   and never shrinks, clips or ends in an ellipsis. */
+.scene-plate {
+  top: 108px;
+  left: 30px;
+  right: 30px;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 4px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .scene-post {
-  --scene-width: 28px;
-  height: 110px;
+  width: 7px;
+  height: 74px;
+  margin: -74px 0 0 -3.5px;
+  background: var(--ink);
+}
+
+.scene-post-cap {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 25px;
+  height: 28px;
+  margin-left: -12.5px;
   background: var(--paper);
   border: 3px solid var(--ink);
-  border-radius: 14px 14px 0 0;
+  border-radius: 5px;
 }
 
 /* The project view: the five parts, each its own reading surface, in front of the scene. The section

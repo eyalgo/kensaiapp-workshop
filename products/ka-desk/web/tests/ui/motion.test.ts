@@ -27,7 +27,9 @@ function sceneWithEveryMotion() {
   return {
     scene,
     water: box(scene, "travel"),
-    clouds: [box(scene, "drift"), box(scene, "drift")] as const,
+    sun: box(scene, "swell"),
+    rays: box(scene, "sweep"),
+    ring: box(scene, "spin"),
     ball: box(scene, "hop"),
     lantern: box(scene, "swing"),
   };
@@ -90,7 +92,15 @@ function everyEffect(motion: Motion) {
   const parts = sceneWithEveryMotion();
   const entering = panels(2);
   const line = box(document.body);
-  const elements = [parts.scene, parts.water, ...parts.clouds, parts.ball, parts.lantern];
+  const elements = [
+    parts.scene,
+    parts.water,
+    parts.sun,
+    parts.rays,
+    parts.ring,
+    parts.ball,
+    parts.lantern,
+  ];
   const all = [...elements, ...entering, line];
   const boxes = () => all.map((element) => element.getBoundingClientRect().toJSON() as unknown);
   const atRest = boxes();
@@ -106,20 +116,50 @@ function everyEffect(motion: Motion) {
 describe("recurring motions", () => {
   it("an_attached_scene_runs_each_marked_recurring_motion_without_end", () => {
     const motion = createMotion(window);
-    const { scene, water, clouds, ball, lantern } = sceneWithEveryMotion();
+    const { scene, water, sun, rays, ring, ball, lantern } = sceneWithEveryMotion();
 
     motion.attachScene(scene);
 
-    for (const element of [water, ...clouds, ball, lantern]) {
+    for (const element of [water, sun, rays, ring, ball, lantern]) {
       expect(only(element).playState).toBe("running");
       expect(timing(element).iterations).toBe(Infinity);
     }
-    const periods = clouds.map((cloud) => Number(timing(cloud).duration));
-    expect(new Set(periods).size).toBe(2);
-    for (const period of periods) {
-      expect(period).toBeGreaterThanOrEqual(38_000);
-      expect(period).toBeLessThanOrEqual(60_000);
+    expect(timing(sun)).toMatchObject({ duration: 6_000, easing: "ease-in-out" });
+    expect(timing(rays)).toMatchObject({ duration: 140_000, easing: "linear" });
+    expect(timing(ring)).toMatchObject({ duration: 90_000, easing: "linear" });
+  });
+
+  it("the_sun_swells_to_1_035_and_back_and_the_rays_and_ring_make_one_full_turn", () => {
+    const motion = createMotion(window);
+    const { scene, sun, rays, ring } = sceneWithEveryMotion();
+
+    motion.attachScene(scene);
+
+    const frames = (element: Element) => {
+      const effect = only(element).effect;
+      if (!(effect instanceof KeyframeEffect)) throw new Error("not a keyframe effect");
+      return effect.getKeyframes();
+    };
+    expect(
+      frames(sun).map((frame) => [Object.keys(frame).includes("scale"), frame["scale"]]),
+    ).toEqual([
+      [true, "1"],
+      [true, "1.035"],
+      [true, "1"],
+    ]);
+    for (const turning of [rays, ring]) {
+      expect(frames(turning).map((frame) => frame["rotate"])).toEqual(["0deg", "360deg"]);
     }
+  });
+
+  it("an_element_marked_drift_starts_nothing", () => {
+    const motion = createMotion(window);
+    const { scene } = sceneWithEveryMotion();
+    const drifting = box(scene, "drift");
+
+    motion.attachScene(scene);
+
+    expect(drifting.getAnimations()).toEqual([]);
   });
 
   it("attaching_again_restarts_nothing", () => {
@@ -157,7 +197,7 @@ describe("stopping", () => {
     const motion = createMotion(window);
     const effects = everyEffect(motion);
     effects.start();
-    expect(running().length).toBeGreaterThanOrEqual(9);
+    expect(running().length).toBeGreaterThanOrEqual(10);
     running().forEach(partWay);
 
     stop(motion);
@@ -174,7 +214,7 @@ describe("stopping", () => {
     motion.togglePaused();
     motion.togglePaused();
 
-    expect(running()).toHaveLength(5);
+    expect(running()).toHaveLength(6);
     for (const element of [...effects.entering, effects.line, effects.scene]) {
       expect(element.getAnimations()).toEqual([]);
     }
@@ -399,7 +439,7 @@ describe("no flash", () => {
 
 const MOVING = { reduced_motion: false } as const;
 
-/** A scene with water, clouds, a running stone's ball and a gate's lanterns. */
+/** A scene with water, the sun group, a running stone's ball and a gate's lanterns. */
 function busyScene() {
   const scene = sceneOf({ stones: ["plan"], gates: ["Walk it"] });
   return {
@@ -445,7 +485,7 @@ function recurringKinds(): string[] {
   return [...new Set(kinds)].sort();
 }
 
-const EVERY_KIND = ["drift", "hop", "swing", "travel"];
+const EVERY_KIND = ["hop", "spin", "sweep", "swell", "swing", "travel"];
 
 function parts(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>("[data-part]")];
@@ -576,6 +616,10 @@ describe("the page wired to motion", () => {
       copy.click();
       expect(bridge.copyPath).toHaveBeenCalledTimes(++calls);
       expect(getComputedStyle(panel).opacity).toBe("1");
+      for (const kind of ["swell", "sweep", "spin"]) {
+        const [animation] = root.querySelector(`[data-motion="${kind}"]`)?.getAnimations() ?? [];
+        expect(animation?.playState, kind).toBe("running");
+      }
       const rect = copy.getBoundingClientRect();
       const middle = rect.top + rect.height / 2;
       for (const x of [rect.left - 4, rect.right + 4]) {

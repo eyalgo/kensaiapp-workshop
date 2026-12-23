@@ -15,7 +15,10 @@ afterEach(async () => {
 function expectNothingCutOrScrolling(root: HTMLElement): void {
   const scroller = document.scrollingElement;
   expect(scroller?.scrollWidth ?? 0).toBeLessThanOrEqual(window.innerWidth);
-  for (const element of shownElements(root)) {
+  // The scene is cropped by the window below 1280 pixels, behind the reading column (DESIGN
+  // § Layout; CP-552), so its shapes may reach past the window's edges; what it fixes of a plate
+  // below that width is the plate's wholeness, which scene.test.ts holds.
+  for (const element of shownElements(root).filter((shown) => !shown.closest("[data-scene]"))) {
     const rect = element.getBoundingClientRect();
     expect(rect.left, element.className).toBeGreaterThanOrEqual(-0.5);
     expect(rect.right, element.className).toBeLessThanOrEqual(window.innerWidth + 0.5);
