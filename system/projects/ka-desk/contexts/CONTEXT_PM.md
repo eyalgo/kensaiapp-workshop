@@ -11,16 +11,17 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-14_start-keyboard-reading-on-the-leading-line` — repair the
-keyboard opening of the read-only project view: focus starts on its leading waiting line, visible
-before and during entrance, with keyboard progression, project-list return and live-focus preservation
-proved together. Scope is this one keyboard-reading operation; preserve live mark keys and ages and
-the station's read-only/server-owned-facts guardrails. Reflow, offline fonts, state transitions,
-logging, structural cleanup, architecture checks and native sign-off remain outside this unit
+`ka-desk · tobiishi · 2026-12-23_draw-the-approved-scene` — make the scene behind the project view
+the approved scene: the sun, its turning rays and dashed ring with their motions; no clouds
+(`products/ka-desk/docs/DESIGN.md` RN-14) and no white road, the stones being the path on the water;
+the approved gate with its name plate and the approved post; the running stone white; each object
+keeping its place and side when another appears or goes; water lines at 2px and the sea filling the
+scene. Scope is the drawn scene only (station item 5's approved look, UXD UX-S14). The panels'
+remarks, the step and reading transitions, reflow and typefaces, QC-36, the motion assembly, the
+desk-dispatch part and the sign-off stay the station's later work
 (`ka-desk · shukuba · 2026-12-08_look-and-read`, Reached when and Guardrail).
-FDR fit: in-scope under R-65/R-109, retaining R-124/R-126
-(`products/ka-desk/docs/fdr.md:188,217,224-225`). Full lane: focus representation/progression needs
-specification/design and entrance proof touches timing. Product fit: the qualified waiting line is
-readable without pretending the server supplies waiting items (`products/ka-desk/docs/UXD.md:448,458`).
+FDR fit: in-scope, the approved look S-1 traces; nothing invented for what the server does not give.
+Full lane: placement and the reference's geometry need a spec and a design. Product fit: answers the
+owner's "It doesn't look good" (`system/projects/ka-desk/docs/feedbacks/after Mark every change of state live/feedback.md`).
