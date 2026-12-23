@@ -3,8 +3,10 @@
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
-use crate::domain::{LossCause, Reading, UnusableKind};
-use crate::ports::{CoreCheck, LoginFailure, NativeFailure, Unreadable};
+use super::environment::{CoreCheck, LoginFailure};
+use super::native::NativeFailure;
+use super::readings::{LossCause, Reading, UnusableKind};
+use super::settings::Unreadable;
 
 /// A failure worth one log line, carrying only safe identifying context.
 #[derive(Debug, Clone, PartialEq, Eq)]

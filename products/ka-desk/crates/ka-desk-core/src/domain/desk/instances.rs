@@ -4,11 +4,10 @@ use std::path::Path;
 
 use super::Desk;
 use crate::domain::command::Outcome;
-use crate::domain::failure::Failure;
 use crate::domain::session::SaveMode;
 use crate::domain::setting::instance_name;
 use crate::domain::words;
-use crate::ports::CoreCheck;
+use crate::ports::{CoreCheck, Failure};
 
 impl Desk {
     /// Opens the folder chooser, lists the folder chosen, saves, then looks for its core. A

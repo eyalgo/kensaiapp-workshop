@@ -319,7 +319,8 @@ a[href]:active {
 }
 
 /* The ring is immediate and sits outside a paper separator, so it shows on every ground. */
-:focus-visible {
+:focus-visible,
+.project-view .line:focus {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--paper);
@@ -834,4 +835,17 @@ button[hidden] {
    would otherwise draw it anyway (CP-62, CP-63). */
 [hidden] {
   display: none !important;
+}
+
+.project-reading-order {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-reading-order > .banner {
+  order: -2;
+}
+
+.project-reading-order > .layer-slot {
+  order: -1;
 }

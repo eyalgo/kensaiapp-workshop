@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use ka_desk_core::{DeveloperTools, Log};
 
-use super::{run_limited, warn};
+use super::process::{run_limited, warn};
 
 /// `Present` only when `xcode-select -p` exits 0 and the folder it prints holds `usr/bin/git`.
 pub(super) fn check(xcode_select: &Path, limit: Duration, log: &Arc<dyn Log>) -> DeveloperTools {

@@ -3,12 +3,14 @@
 //! reached-when text is the server's, as given.
 
 use super::changed::changed_line;
-use super::{Status, answered_group, is_open, journey_status, old_mark, plain};
 use crate::domain::change_marks::{Answered, Source};
 use crate::domain::project::OpenProject;
-use crate::domain::readings::{Journey, Offers, OpenStation, SeedState, SeedStation};
+use crate::domain::reading_view::{
+    Status, answered_group, is_open, journey_status, old_mark, plain,
+};
 use crate::domain::view::{Line, Part, PartKey};
 use crate::domain::words;
+use crate::ports::{Journey, Offers, OpenStation, SeedState, SeedStation};
 
 /// The part, with the lines the journey's answer drew in it.
 pub(super) fn stands_part(project: &OpenProject, offers: Offers) -> (Part, Option<Answered>) {

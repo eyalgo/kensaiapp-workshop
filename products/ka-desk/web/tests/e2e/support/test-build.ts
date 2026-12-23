@@ -11,6 +11,7 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -28,7 +29,6 @@ import { test as base } from "@playwright/test";
 
 const APP_PACKAGE = "ka-desk-app";
 const BRIDGE_LINE_START = "ka-desk test bridge: ";
-const ADDRESS_TIMEOUT_MS = 90_000;
 const PROGRAM_VARIABLE = "KA_DESK_TEST_PROGRAM";
 
 /** The folder that holds `Cargo.toml`: the product's, two levels above this file's folder under `web/`. */
@@ -49,12 +49,13 @@ const SETTINGS_FOLDER = "Library/Application Support/app.kensaiapp.ka-desk";
 /** The two entries a KensaiApp core holds (QC-42). */
 const CORE_ENTRIES = ["tools/locked_python.sh", "mcp/kensaiapp_server.py"];
 
-/** Playwright's global setup: builds the test program once, so no test waits on cargo. */
-export default function buildTestProgram(): void {
+/** Builds this run's isolated test executable and returns its cleanup for Playwright's teardown. */
+export default function buildTestProgram(): () => void {
   const output = execFileSync(
     "cargo",
     [
       "build",
+      "--locked",
       "-p",
       APP_PACKAGE,
       "--features",
@@ -76,8 +77,13 @@ export default function buildTestProgram(): void {
       message.target.kind?.includes("bin") === true &&
       typeof message.executable === "string"
     ) {
-      process.env[PROGRAM_VARIABLE] = message.executable;
-      return;
+      // Keep this build apart from Cargo's shared output: https://doc.rust-lang.org/cargo/reference/workspaces.html
+      const folder = mkdtempSync(join(tmpdir(), "ka-desk-test-program-"));
+      const program = join(folder, APP_PACKAGE);
+      copyFileSync(message.executable, program);
+      process.env[PROGRAM_VARIABLE] = program;
+      // https://playwright.dev/docs/test-global-setup-teardown#option-2-configure-globalsetup-and-globalteardown
+      return () => rmSync(folder, { recursive: true, force: true });
     }
   }
   throw new Error(`cargo build -p ${APP_PACKAGE} --features test-bridge reported no executable`);
@@ -229,6 +235,12 @@ export class Desk {
     write(this.#chooserAnswer, folder === null ? "" : `${folder}\n`);
   }
 
+  /** Supplies the test build's native-motion setting through its isolated file seam. */
+  setReducedMotion(on: boolean): void {
+    write(`${this.#reducedMotion}.tmp`, on ? "on\n" : "off\n");
+    renameSync(`${this.#reducedMotion}.tmp`, this.#reducedMotion);
+  }
+
   /** Writes the settings file's bytes before ka-desk starts. */
   writeSettings(text: string): void {
     write(join(this.home, SETTINGS_FOLDER, "settings.json"), text);
@@ -307,25 +319,16 @@ export class Desk {
     return new Promise((done, fail) => {
       let seen = "";
       const stderr: string[] = [];
-      const timer = setTimeout(
-        () =>
-          fail(
-            new Error(`no "${BRIDGE_LINE_START}" line in time; standard error: ${stderr.join("")}`),
-          ),
-        ADDRESS_TIMEOUT_MS,
-      );
       child.stdout?.on("data", (chunk) => {
         seen += chunk.toString();
         for (const line of seen.split("\n")) {
           if (!line.startsWith(BRIDGE_LINE_START)) continue;
-          clearTimeout(timer);
           done(line.slice(BRIDGE_LINE_START.length).trim());
           return;
         }
       });
       child.stderr?.on("data", (chunk) => stderr.push(chunk.toString()));
       child.on("exit", () => {
-        clearTimeout(timer);
         fail(new Error(`the test build exited before it printed its address: ${stderr.join("")}`));
       });
     });

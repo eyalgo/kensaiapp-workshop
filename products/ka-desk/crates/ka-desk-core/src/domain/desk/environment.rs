@@ -6,10 +6,9 @@ use std::sync::PoisonError;
 
 use super::Desk;
 use crate::domain::core_order::decide_core;
-use crate::domain::failure::Failure;
 use crate::domain::session::{Presence, Session};
 use crate::domain::tools::{Tool, missing_tools};
-use crate::ports::{LoginPath, SearchPath};
+use crate::ports::{Failure, LoginPath, SearchPath};
 
 /// What a look found about one listed instance.
 pub(super) struct Looked {

@@ -4,10 +4,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use super::view::View;
-
-/// A view's revision; each publish gives the next one.
-pub type Revision = u64;
+use super::view::{Revision, View};
 
 /// What a `read_view` asks the core to do before it answers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

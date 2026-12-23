@@ -3,9 +3,9 @@
 //! readings give is drawn: with no journey reading shown there is nothing on the water.
 
 use super::project::OpenProject;
-use super::project_screen::{Status, change_status, is_open, journey_status};
-use super::readings::{ChangeStatus, Journey, Offers, SeedState};
+use super::reading_view::{Status, change_status, is_open, journey_status};
 use super::view::{Scene, SceneKind, SceneObject};
+use crate::ports::{ChangeStatus, Journey, Offers, SeedState};
 
 /// The scene's objects from near to far: a stone for each step the running change waits on, a
 /// gate for each open station, then a post for each station still ahead on the picked seed.

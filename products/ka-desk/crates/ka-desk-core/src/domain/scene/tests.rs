@@ -2,12 +2,12 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use super::scene_of;
+use crate::domain::SceneKind;
 use crate::domain::project::{Held, OpenProject};
-use crate::domain::{
-    ChangeStatus, ChangeStep, Generation, Journey, Offers, OpenStation, SceneKind, SeedState,
+use crate::ports::{
+    ChangeStatus, ChangeStep, Generation, Journey, Moment, Offers, OpenStation, SeedState,
     SeedStation, StepRun,
 };
-use crate::ports::Moment;
 
 fn at(seconds: u64) -> Moment {
     Moment {

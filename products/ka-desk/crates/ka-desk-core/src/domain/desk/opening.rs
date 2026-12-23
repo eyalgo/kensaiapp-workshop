@@ -8,11 +8,9 @@ use std::path::{Path, PathBuf};
 
 use super::Desk;
 use crate::domain::command::Outcome;
-use crate::domain::failure::Failure;
 use crate::domain::project::{Arrival, OpenProject};
-use crate::domain::readings::{Answer, Generation, Journey, LossCause, Reading, ReadingAt};
 use crate::domain::session::{Presence, Session};
-use crate::ports::Moment;
+use crate::ports::{Answer, Failure, Generation, Journey, LossCause, Moment, Reading, ReadingAt};
 
 /// What an answer to an opening did to the session.
 enum Landed {

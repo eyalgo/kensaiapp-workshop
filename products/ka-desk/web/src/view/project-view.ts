@@ -204,7 +204,8 @@ export function createProjectView(surface: Surface, view: View): BodyPanel | nul
   draw(view);
   return {
     element,
-    firstControl: () => element.querySelector<HTMLElement>("button") ?? element,
+    firstControl: () =>
+      partsList.querySelector<HTMLElement>(":scope > .part > .lines > .line") ?? element,
     panels: () => [...partsList.querySelectorAll<HTMLElement>(":scope > .part")],
     update: draw,
   };

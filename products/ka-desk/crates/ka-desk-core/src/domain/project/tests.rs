@@ -2,11 +2,10 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use super::{Arrival, JourneyChange, OpenProject, READING_AGAIN_FOR};
-use crate::domain::{
-    Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, SeedState, UnusableKind,
-    WalkStates,
+use crate::ports::{
+    Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Moment, SeedState,
+    UnusableKind, WalkStates,
 };
-use crate::ports::Moment;
 
 fn at(seconds: u64) -> Moment {
     Moment {

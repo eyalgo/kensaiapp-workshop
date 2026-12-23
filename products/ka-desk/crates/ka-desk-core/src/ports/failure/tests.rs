@@ -3,8 +3,9 @@ use std::io::ErrorKind;
 use std::path::PathBuf;
 
 use super::Failure;
-use crate::domain::{LossCause, Reading, UnusableKind};
-use crate::ports::{CoreCheck, LoginFailure, NativeFailure, Unreadable};
+use crate::ports::{
+    CoreCheck, LoginFailure, LossCause, NativeFailure, Reading, Unreadable, UnusableKind,
+};
 
 const ALLOWED_KEYS: [&str; 8] = [
     "folder",

@@ -4,10 +4,12 @@ use std::path::PathBuf;
 use super::screen;
 use crate::domain::words;
 use crate::domain::{
-    Body, Generation, InstanceEntry, LossCause, NoticeKind, Offered, Offers, OpenProject, PartKey,
-    Presence, Row, SaveMode, Session, SessionNotice, Setting, Tool, View,
+    Body, NoticeKind, OpenProject, PartKey, Presence, Row, SaveMode, Session, SessionNotice, Tool,
+    View,
 };
-use crate::ports::KENSAIAPP_ADDRESS;
+use crate::ports::{
+    Generation, InstanceEntry, KENSAIAPP_ADDRESS, LossCause, Offered, Offers, Setting,
+};
 
 fn session(folders: &[&str]) -> Session {
     let instances = folders
@@ -579,10 +581,10 @@ fn session_in(state: Reading) -> Session {
         clock_time: "14:05".into(),
     };
     let mut project = OpenProject::new(1, PathBuf::from("/a"), "tracker18".into());
-    project.journey.value = Some(crate::domain::Journey {
-        seed: crate::domain::SeedState::NotPicked,
+    project.journey.value = Some(crate::ports::Journey {
+        seed: crate::ports::SeedState::NotPicked,
         trail_entries: 79,
-        open_stations: vec![crate::domain::OpenStation {
+        open_stations: vec![crate::ports::OpenStation {
             name: "Look".into(),
             path: "/p/look.md".into(),
             reached_when: None,
@@ -683,11 +685,11 @@ fn the_instances_row_keeps_its_project_name_field_and_names_no_project_found_in_
 fn the_project_view_body_carries_the_scene_of_the_same_readings_as_its_parts() {
     let mut session = session_in(Reading::Offered);
     let project = session.project.as_mut().expect("the open project");
-    project.change_step.value = Some(crate::domain::ChangeStep {
+    project.change_step.value = Some(crate::ports::ChangeStep {
         state_file: "/a/state.json".into(),
-        status: crate::domain::ChangeStatus::Running,
+        status: crate::ports::ChangeStatus::Running,
         change: None,
-        steps: vec![crate::domain::StepRun {
+        steps: vec![crate::ports::StepRun {
             step: "plan".into(),
             run: "run".into(),
         }],

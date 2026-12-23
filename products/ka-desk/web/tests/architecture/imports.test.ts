@@ -24,6 +24,20 @@ describe("the source tree the checks read", () => {
 });
 
 describe("the import graph of NFDR 1.2", () => {
+  it("logger_imports_no_product_module", () => {
+    expect(sources["logger.ts"]).toBeDefined();
+    const productModules = new Set(
+      Object.keys(sources).flatMap((file) => {
+        const module = file.replace(/\.ts$/, "");
+        return [module, module.replace(/\/index$/, "")];
+      }),
+    );
+    const forbidden = importsOf("logger.ts")
+      .filter(({ target }) => productModules.has(target))
+      .map(({ target }) => `logger.ts → ${target}`);
+    expect(forbidden).toEqual([]);
+  });
+
   it("view_imports_only_motion_and_bridge_types", () => {
     const outside: string[] = [];
     for (const file of filesUnder("view/")) {

@@ -3,9 +3,10 @@
 
 use std::time::Duration;
 
-use super::{OpenProject, plain};
 use crate::domain::age::age_words;
 use crate::domain::project::JourneyChange;
+use crate::domain::project::OpenProject;
+use crate::domain::reading_view::plain;
 use crate::domain::view::{Line, PartKey};
 use crate::domain::words;
 

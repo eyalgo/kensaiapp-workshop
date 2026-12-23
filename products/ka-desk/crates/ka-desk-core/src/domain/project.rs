@@ -7,8 +7,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use super::readings::{Answer, ChangeStep, Generation, Journey, WalkStates};
-use crate::ports::Moment;
+use crate::ports::{Answer, ChangeStep, Generation, Journey, Moment, WalkStates};
 
 /// How long "Reading again" shows after a server answers again.
 pub const READING_AGAIN_FOR: Duration = Duration::from_secs(5);

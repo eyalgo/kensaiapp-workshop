@@ -103,6 +103,7 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge, motion: Mo
   root.append(header.element, layer.element, noticeSlot, statusSlot, bodySlot, announcer.element);
   let shown: Shown | null = null;
   let opened: string | null = null;
+  let focusedOpening: string | null = null;
   const drawNotice = noticeDrawer(surface, noticeSlot);
 
   const drawBody = (view: View): void => {
@@ -114,12 +115,20 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge, motion: Mo
       if (shown.list !== null) focusAfterRemoval(root, shown.list, before, shown.rowIds);
       return;
     }
+    const isProject = screen === "project_view";
+    root.classList.toggle("project-reading-order", isProject);
+    if (isProject) {
+      root.insertBefore(header.element, announcer.element);
+      root.insertBefore(layer.element, announcer.element);
+    } else {
+      root.prepend(header.element, layer.element);
+    }
     const list = createProjectList(surface, view);
     const panel = list ?? createProjectView(surface, view) ?? createSetupPanel(surface, view);
     if (panel === null) return;
     bodySlot.replaceChildren(panel.element);
     shown = { screen, panel, list, rowIds: rowIdsOf(view) };
-    panel.firstControl()?.focus();
+    if (screen !== "project_view") panel.firstControl()?.focus();
   };
 
   return {
@@ -133,6 +142,14 @@ export function createRenderer(root: HTMLElement, bridge: DeskBridge, motion: Mo
       drawListStatus(surface, statusSlot, view);
       drawBody(view);
       layer.update(view);
+      const focusToken =
+        view.body.screen === "project_view"
+          ? JSON.stringify([identityOf(view.body), view.body.open_serial])
+          : null;
+      if (focusToken !== focusedOpening) {
+        focusedOpening = focusToken;
+        if (focusToken !== null) shown?.panel.firstControl()?.focus();
+      }
       const opening = openingOf(view);
       if (opening === opened) return;
       opened = opening;

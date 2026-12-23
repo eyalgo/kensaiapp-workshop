@@ -6,11 +6,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use super::*;
-use crate::domain::{
-    Answer, ChangeStatus, ChangeStep, Generation, Journey, Line, Mark, Offered, Offers,
-    OpenStation, PartKey, SeedState, StepRun, Tool, Walk, WalkCase, WalkKind, WalkStates,
+use crate::domain::{Line, Mark, PartKey, Tool};
+use crate::ports::{
+    Answer, ChangeStatus, ChangeStep, Generation, Journey, Moment, Offered, Offers, OpenStation,
+    SeedState, StepRun, Walk, WalkCase, WalkKind, WalkStates,
 };
-use crate::ports::Moment;
 
 const INSTANCE: &str = "/a";
 

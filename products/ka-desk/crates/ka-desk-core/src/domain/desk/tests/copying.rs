@@ -10,9 +10,9 @@ fn showing_a_station(mocks: Mocks) -> Desk {
         // The journey is drawn only while its server offers `read_journey` (CP-110).
         session.connections.record(
             Path::new("/core"),
-            &crate::domain::Offered::Connected {
-                generation: crate::domain::Generation(1),
-                offers: crate::domain::Offers {
+            &crate::ports::Offered::Connected {
+                generation: crate::ports::Generation(1),
+                offers: crate::ports::Offers {
                     journey: true,
                     change_step: true,
                     walk_states: true,
@@ -21,10 +21,10 @@ fn showing_a_station(mocks: Mocks) -> Desk {
         );
         let mut project =
             crate::domain::OpenProject::new(1, PathBuf::from("/a"), "tracker18".into());
-        project.journey.value = Some(crate::domain::Journey {
-            seed: crate::domain::SeedState::NotPicked,
+        project.journey.value = Some(crate::ports::Journey {
+            seed: crate::ports::SeedState::NotPicked,
             trail_entries: 0,
-            open_stations: vec![crate::domain::OpenStation {
+            open_stations: vec![crate::ports::OpenStation {
                 name: "specs".into(),
                 path: "/p/specs.md".into(),
                 reached_when: None,
@@ -77,8 +77,8 @@ fn close_list_clears_a_refusal_so_the_next_view_has_none() {
         .journey
         .expect_read_journey()
         .times(1)
-        .returning(|_| crate::domain::Answer::Refused {
-            generation: crate::domain::Generation(1),
+        .returning(|_| crate::ports::Answer::Refused {
+            generation: crate::ports::Generation(1),
             text: "No such project".into(),
         });
     mocks.log.expect_failure().return_const(());
@@ -87,9 +87,9 @@ fn close_list_clears_a_refusal_so_the_next_view_has_none() {
         session.instances_mut()[0].found_core = Some(PathBuf::from("/core"));
         session.connections.record(
             Path::new("/core"),
-            &crate::domain::Offered::Connected {
-                generation: crate::domain::Generation(1),
-                offers: crate::domain::Offers {
+            &crate::ports::Offered::Connected {
+                generation: crate::ports::Generation(1),
+                offers: crate::ports::Offers {
                     journey: true,
                     change_step: true,
                     walk_states: true,

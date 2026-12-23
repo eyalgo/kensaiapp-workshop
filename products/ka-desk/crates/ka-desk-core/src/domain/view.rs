@@ -5,13 +5,14 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::command::Revision;
-
 mod project;
 
 pub use project::{
     Line, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject,
 };
+
+/// A view's revision; each publish gives the next one.
+pub type Revision = u64;
 
 /// One revision of everything the page shows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

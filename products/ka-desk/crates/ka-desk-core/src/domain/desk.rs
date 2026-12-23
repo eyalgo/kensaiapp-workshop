@@ -7,15 +7,12 @@
 
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
-use super::command::Revision;
-use super::failure::Failure;
 use super::screen::{screen, screen_and_marks};
 use super::session::{NoticeKind, SaveMode, Session, SessionNotice};
-use super::setting::Setting;
-use super::view::View;
+use super::view::{Revision, View};
 use crate::ports::{
-    Clipboard, Clock, FolderChooser, InstanceCores, JourneyServer, KensaiAppHelp, Log,
-    LoginEnvironment, MotionSetting, SearchPath, SettingRead, SettingsStore, ToolFinder,
+    Clipboard, Clock, Failure, FolderChooser, InstanceCores, JourneyServer, KensaiAppHelp, Log,
+    LoginEnvironment, MotionSetting, SearchPath, Setting, SettingRead, SettingsStore, ToolFinder,
     WindowTitle,
 };
 

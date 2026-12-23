@@ -1,12 +1,11 @@
 //! Dispatches each command the page sends to its intent.
 
 use super::Desk;
-use crate::domain::command::{Command, CopyTarget, Outcome, Reply, Revision, ViewAsk};
-use crate::domain::failure::Failure;
+use crate::domain::command::{Command, CopyTarget, Outcome, Reply, ViewAsk};
 use crate::domain::screen::path_text;
 use crate::domain::session::Session;
-use crate::domain::view::View;
-use crate::ports::KENSAIAPP_ADDRESS;
+use crate::domain::view::{Revision, View};
+use crate::ports::{Failure, KENSAIAPP_ADDRESS};
 
 impl Desk {
     /// Sends the command to its intent and answers with the view or the outcome.

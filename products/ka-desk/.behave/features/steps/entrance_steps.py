@@ -96,7 +96,10 @@ TAB_ORDER_NOTE = """() => {
     const from = document.activeElement;
     const at = reachable.indexOf(from);
     window.__kaDeskTabFrom = from;
-    window.__kaDeskTabNext = at >= 0 ? reachable[at + 1] ?? null : null;
+    // A reading line can receive opening focus without becoming a recurring Tab stop.
+    window.__kaDeskTabNext = at >= 0 ? reachable[at + 1] ?? null
+      : reachable.find(element => from &&
+          (from.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING)) ?? null;
 }"""
 
 

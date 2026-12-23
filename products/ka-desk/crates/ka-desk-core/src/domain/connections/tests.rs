@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use super::{Connection, Connections};
-use crate::domain::{Failure, Generation, LossCause, Offered, Offers, Reading};
+use crate::ports::{Failure, Generation, LossCause, Offered, Offers, Reading};
 
 fn core() -> PathBuf {
     PathBuf::from("/work/kensai/core")

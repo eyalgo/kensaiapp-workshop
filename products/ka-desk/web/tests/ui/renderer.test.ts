@@ -1,4 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import "../../src/style.css";
+import type { Motion } from "../../src/motion";
+import type { Part } from "../../src/bridge";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buttonLabelled, press, settle } from "./support/dom";
 import {
   CHECKING,
@@ -16,7 +20,10 @@ import { listView, mountRenderer } from "./support/renderer";
 import { createMotion } from "../../src/motion";
 import { createRenderer } from "../../src/view/renderer";
 
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+  document.body.replaceChildren();
+  document.body.classList.remove("project-reading-order");
+});
 
 const NOTICE = {
   message: "Could not read the saved list.",
@@ -271,4 +278,383 @@ describe("what the page offers", () => {
       }
     });
   });
+});
+
+const LEADING = "Nothing waits on you that ka-desk can show.";
+function readingParts(): Part[] {
+  return [
+    { key: "waits", heading: "Waiting", lines: [{ key: "lead", text: LEADING }] },
+    ...(["running", "stands", "next", "walked"] as const).map((key, index) => ({
+      key,
+      heading: key,
+      lines: [{ key: `line-${index}`, text: `Reading ${index}`, path: `/fixture/${index}` }],
+    })),
+  ];
+}
+function leadingIn(root: ParentNode): HTMLElement {
+  const lead = root.querySelector<HTMLElement>(".parts > .part > .lines > .line");
+  if (lead === null) throw new Error("no supplied leading line");
+  return lead;
+}
+function fullRing(target: HTMLElement): void {
+  const style = getComputedStyle(target);
+  expect(style.outlineWidth).toBe("3px");
+  expect(style.outlineOffset).toBe("2px");
+  expect(style.boxShadow).toContain("0px 0px 0px 2px");
+  expect(style.transitionDuration).toBe("0s");
+}
+
+describe("the keyboard opening operation", () => {
+  it("opening_reads_the_leading_line_before_entrance", () => {
+    const bridge = fakeBridge();
+    const root = document.createElement("div");
+    document.body.append(root);
+    const real = createMotion(window);
+    let atEntrance: Element | null = null;
+    const motion = {
+      ...real,
+      enter: vi.fn<Motion["enter"]>((panels) => {
+        atEntrance = document.activeElement;
+        real.enter(panels);
+      }),
+    } satisfies Motion;
+    const renderer = createRenderer(root, bridge, motion);
+    renderer.draw(projectViewOf({ parts: readingParts() }, { reduced_motion: false }));
+    const lead = leadingIn(root);
+    expect(document.activeElement).toBe(lead);
+    expect(atEntrance).toBe(lead);
+    expect(lead.tagName).toBe("LI");
+    expect(lead.querySelector(".line-text")?.textContent).toBe(LEADING);
+    expect(lead.tabIndex).toBe(-1);
+    expect(lead.getAttribute("role")).toBeNull();
+    expect(lead.querySelector("button")).toBeNull();
+    expect(root.querySelectorAll(".project-view button")).toHaveLength(4);
+  });
+
+  it("opening_follows_supplied_order_without_inventing_a_stop", () => {
+    for (const parts of [
+      [{ key: "waits" as const, heading: "Empty", lines: [] }, ...readingParts().slice(1)],
+      [
+        {
+          key: "waits" as const,
+          heading: "No controls",
+          lines: [{ key: "other", text: "Unmatched supplied words" }],
+        },
+      ],
+      [{ key: "waits" as const, heading: "No lines", lines: [] }],
+    ]) {
+      const { root, renderer } = mountRenderer();
+      renderer.draw(projectViewOf({ parts }));
+      const first = root.querySelector(".parts > .part > .lines > .line");
+      expect(document.activeElement).toBe(first ?? root.querySelector(".project-view"));
+      expect(root.querySelector("[tabindex='1'], [role=button].line")).toBeNull();
+      expect(root.querySelectorAll(".project-view button")).toHaveLength(parts.length > 1 ? 4 : 0);
+    }
+  });
+
+  it.each([false, true])(
+    "keyboard_follows_reading_controls_then_header_body_%s",
+    async (bodyRoot) => {
+      const root = bodyRoot ? document.body : document.createElement("div");
+      if (!bodyRoot) document.body.append(root);
+      const bridge = fakeBridge();
+      const renderer = createRenderer(root, bridge, createMotion(window));
+      renderer.draw(projectViewOf({ parts: readingParts() }));
+      const lead = leadingIn(root);
+      const controls = [
+        ...root.querySelectorAll<HTMLElement>(".project-view button, .banner button"),
+      ];
+      expect(controls[0]?.closest(".project-view")).not.toBeNull();
+      expect(document.activeElement).toBe(lead);
+      await userEvent.keyboard("{Enter} ");
+      expect(bridge.copyPath).not.toHaveBeenCalled();
+      expect(bridge.openProject).not.toHaveBeenCalled();
+      for (const control of controls) {
+        await userEvent.tab();
+        expect(document.activeElement).toBe(control);
+      }
+      for (const control of controls.slice(0, -1).reverse()) {
+        await userEvent.tab({ shift: true });
+        expect(document.activeElement).toBe(control);
+      }
+      expect(root.querySelector(".scene button, .scene [tabindex]")).toBeNull();
+      const copies = [...root.querySelectorAll<HTMLButtonElement>(".project-view button")];
+      for (const [index, control] of copies.entries()) {
+        control.focus();
+        await userEvent.keyboard(index % 2 === 0 ? "{Enter}" : " ");
+        expect(bridge.copyPath).toHaveBeenLastCalledWith({ shown_path: `/fixture/${index}` });
+      }
+    },
+  );
+
+  it("a_reading_with_no_controls_tabs_directly_to_the_header", async () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(projectViewOf({ parts: readingParts().slice(0, 1) }));
+    expect(document.activeElement).toBe(leadingIn(root));
+    await userEvent.tab();
+    expect(document.activeElement).toBe(root.querySelector(".banner button"));
+  });
+
+  it.each(["pointer", "keyboard"])(
+    "the_complete_ring_is_visible_from_the_first_frame_%s",
+    async (modality) => {
+      await page.viewport(1280, 800);
+      const { root, renderer } = mountRenderer();
+      const opener = document.createElement("button");
+      opener.textContent = "Fixture opener";
+      document.body.prepend(opener);
+      if (modality === "pointer") await userEvent.click(opener);
+      else {
+        opener.focus();
+        await userEvent.keyboard("{Enter}");
+      }
+      renderer.draw(projectViewOf({ parts: readingParts() }, { reduced_motion: false }));
+      const lead = leadingIn(root);
+      expect(document.activeElement).toBe(lead);
+      fullRing(lead);
+      const panel = lead.closest<HTMLElement>(".part");
+      if (panel === null) throw new Error("no panel");
+      const [entrance] = panel.getAnimations();
+      expect(entrance).toBeDefined();
+      if (!(entrance?.effect instanceof KeyframeEffect)) throw new Error("no keyframe effect");
+      const frames = entrance.effect.getKeyframes();
+      expect(frames?.map((frame) => frame["opacity"])).toEqual([undefined, undefined]);
+      expect(frames?.[0]?.["translate"]).toBe("0px 22px");
+      expect(entrance?.effect?.getTiming()).toMatchObject({
+        duration: 800,
+        delay: 0,
+        easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+      });
+      expect(getComputedStyle(panel).opacity).toBe("1");
+      const bounds = lead.getBoundingClientRect();
+      const within = panel.getBoundingClientRect();
+      expect(bounds.left - 5).toBeGreaterThanOrEqual(within.left);
+      expect(bounds.right + 5).toBeLessThanOrEqual(within.right);
+      for (const x of [bounds.left - 4, bounds.right + 4]) {
+        const hit = document.elementFromPoint(x, bounds.top + bounds.height / 2);
+        expect(hit !== null && (hit.contains(lead) || panel.contains(hit))).toBe(true);
+      }
+      const panels = [...root.querySelectorAll<HTMLElement>(".part")];
+      for (const [index, next] of panels.entries()) {
+        const animation = next.getAnimations()[0];
+        expect(animation?.effect?.getTiming().delay).toBe(Math.min(index * 60, 300));
+        if (!(animation?.effect instanceof KeyframeEffect)) throw new Error("no panel keyframes");
+        if (next !== panel)
+          expect(animation.effect.getKeyframes().map((frame) => frame["opacity"])).toEqual([
+            "0",
+            "1",
+          ]);
+      }
+    },
+  );
+
+  it("first_input_finishes_entrance_and_still_acts", async () => {
+    const { root, renderer, bridge } = mountRenderer();
+    renderer.draw(projectViewOf({ parts: readingParts() }, { reduced_motion: false }));
+    expect(document.activeElement).toBe(leadingIn(root));
+    const entrances = [...root.querySelectorAll<HTMLElement>(".part")].flatMap((part) =>
+      part.getAnimations(),
+    );
+    expect(entrances.length).toBeGreaterThan(0);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(root.querySelector(".project-view button"));
+    expect(entrances.every((animation) => animation.playState === "finished")).toBe(true);
+    await userEvent.keyboard("{Enter}");
+    expect(bridge.copyPath).toHaveBeenCalledExactlyOnceWith({ shown_path: "/fixture/0" });
+  });
+
+  it.each(["paused", "reduced"])(
+    "pause_and_reduced_motion_preserve_the_opening_route_%s",
+    async (mode) => {
+      const root = document.createElement("div");
+      document.body.append(root);
+      const motion = createMotion(window);
+      if (mode === "paused") motion.togglePaused();
+      const renderer = createRenderer(root, fakeBridge(), motion);
+      renderer.draw(
+        projectViewOf({ parts: readingParts() }, { reduced_motion: mode === "reduced" }),
+      );
+      const lead = leadingIn(root);
+      expect(document.activeElement).toBe(lead);
+      fullRing(lead);
+      expect(
+        root
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation.playState === "running"),
+      ).toEqual([]);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(root.querySelector(".project-view button"));
+      renderer.draw(
+        projectViewOf({ parts: readingParts() }, { revision: 2, reduced_motion: true }),
+      );
+      const active = document.activeElement;
+      if (mode === "paused") motion.togglePaused();
+      expect(document.activeElement).toBe(active);
+      expect(
+        root
+          .getAnimations({ subtree: true })
+          .filter((animation) => animation.playState === "running"),
+      ).toEqual([]);
+    },
+  );
+
+  it.each(["line", "copy"])(
+    "ordinary_readings_keep_focus_scroll_and_node_identity_%s",
+    async (target) => {
+      await page.viewport(1000, 500);
+      const { root, renderer } = mountRenderer();
+      const parts = readingParts();
+      parts[4] = {
+        key: "walked",
+        heading: "Long trail",
+        lines: Array.from({ length: 80 }, (_, index) => ({
+          key: `trail-${index}`,
+          text: `Trail ${index}`,
+        })),
+      };
+      renderer.draw(projectViewOf({ parts }, { reduced_motion: false }));
+      const active =
+        target === "line"
+          ? leadingIn(root)
+          : root.querySelector<HTMLElement>(".project-view button");
+      if (active === null) throw new Error("no active target");
+      active.focus();
+      await userEvent.keyboard("{Shift}");
+      window.scrollTo(0, 100);
+      const scroll = window.scrollY;
+      expect(scroll).toBeGreaterThan(0);
+      for (const [index, extra] of [
+        {},
+        { lost: "Journey server for alpha cannot be reached." },
+        { reading_again: "Reading alpha again." },
+        {},
+      ].entries()) {
+        renderer.draw(
+          projectViewOf(
+            {
+              ...extra,
+              parts: parts.map((part) => ({
+                ...part,
+                lines: part.lines.map((line) => ({
+                  ...line,
+                  mark: { key: `mark-${line.key}`, text: `New · ${index} min ago` },
+                })),
+              })),
+            },
+            { revision: index + 2, reduced_motion: false },
+          ),
+        );
+        expect(document.activeElement).toBe(active);
+        expect(active.isConnected).toBe(true);
+        expect(window.scrollY).toBe(scroll);
+        expect(
+          [...root.querySelectorAll<HTMLElement>(".part")].flatMap((part) => part.getAnimations()),
+        ).toEqual([]);
+      }
+      window.scrollTo(0, 0);
+    },
+  );
+
+  it("only_successful_openings_reset_project_focus", () => {
+    const { root, renderer } = mountRenderer();
+    const parts = readingParts();
+    renderer.draw(projectViewOf({ parts }));
+    const copy = root.querySelector<HTMLElement>(".project-view button");
+    copy?.focus();
+    const header = root.querySelector(".banner");
+    renderer.draw(projectViewOf({ parts }, { revision: 2 }));
+    expect(document.activeElement).toBe(copy);
+    expect(root.querySelector(".banner")).toBe(header);
+    renderer.draw(projectViewOf({ parts, project: "another" }, { revision: 3 }));
+    expect(document.activeElement).toBe(leadingIn(root));
+    copy?.focus();
+    renderer.draw(
+      projectViewOf(
+        { parts, project: "another", instance: { id: "/fixture/beta", name: "beta" } },
+        { revision: 4 },
+      ),
+    );
+    expect(document.activeElement).toBe(leadingIn(root));
+    copy?.focus();
+    renderer.draw(
+      projectViewOf(
+        {
+          parts,
+          project: "another",
+          instance: { id: "/fixture/beta", name: "beta" },
+          open_serial: 2,
+        },
+        { revision: 5 },
+      ),
+    );
+    expect(document.activeElement).toBe(leadingIn(root));
+  });
+
+  it("leaving_a_project_restores_setup_order_and_returning_focuses_the_leading_line", () => {
+    const { root, renderer } = mountRenderer();
+    const parts = readingParts();
+    renderer.draw(projectViewOf({ parts }));
+    const header = root.querySelector(".banner");
+    const body = root.querySelector("main");
+    if (header === null || body === null) throw new Error("missing page landmarks");
+    expect(body.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+
+    renderer.draw(viewOf(FIRST_USE, { revision: 2 }));
+    expect(root.classList.contains("project-reading-order")).toBe(false);
+    expect(header.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(document.activeElement).toBe(buttonLabelled(root, FIRST_USE.choose));
+
+    renderer.draw(projectViewOf({ parts }, { revision: 3 }));
+    expect(document.activeElement).toBe(leadingIn(root));
+    expect(root.classList.contains("project-reading-order")).toBe(true);
+    expect(body.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
+});
+
+it("status_events_announce_once_without_stealing_reading_focus", async () => {
+  const { root, renderer } = mountRenderer();
+  const parts = readingParts();
+  renderer.draw(projectViewOf({ parts }));
+  const active = leadingIn(root);
+  expect(document.activeElement).toBe(active);
+  const region = root.querySelector(".project-status");
+  if (region === null) throw new Error("no project status");
+  const messages: string[] = [];
+  const observer = new MutationObserver(() => messages.push(region.textContent ?? ""));
+  observer.observe(region, { subtree: true, childList: true, characterData: true });
+  const lost = "Journey server for alpha cannot be reached.";
+  const back = "Reading alpha again.";
+  renderer.draw(projectViewOf({ parts, lost }, { revision: 2 }));
+  await settle();
+  expect(messages).toEqual([lost]);
+  expect(document.activeElement).toBe(active);
+  renderer.draw(projectViewOf({ parts, lost }, { revision: 3 }));
+  await settle();
+  expect(messages).toEqual([lost]);
+  renderer.draw(projectViewOf({ parts, reading_again: back }, { revision: 4 }));
+  await settle();
+  expect(messages).toEqual([lost, back]);
+  expect(document.activeElement).toBe(active);
+  renderer.draw(
+    projectViewOf(
+      {
+        parts: parts.map((part) => ({
+          ...part,
+          lines: part.lines.map((line) => ({
+            ...line,
+            text: line.text + " progress",
+            mark: { key: "same", text: "New · 2 min ago" },
+          })),
+        })),
+        reading_again: back,
+      },
+      { revision: 5 },
+    ),
+  );
+  await settle();
+  expect(messages).toEqual([lost, back]);
+  expect(document.activeElement).toBe(active);
+  expect(root.querySelectorAll(".project-view [role=status]")).toHaveLength(1);
+  expect(root.querySelector(".parts [aria-live], .parts [role=status]")).toBeNull();
+  observer.disconnect();
 });

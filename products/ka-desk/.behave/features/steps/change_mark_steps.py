@@ -146,6 +146,15 @@ def line_carries_mark(context: Context, text: str, heading: str, age: str) -> No
     _wait_for_marked_line(context, heading, text, age, timeout)
 
 
+@then('the line "{text}" in "{heading}" still carries its mark ending "· {age}" now')
+def line_keeps_mark_now(context: Context, text: str, heading: str, age: str) -> None:
+    # Waiting for the age could let a reset mark grow back to the expected age and pass.
+    lines = lines_holding(page(context), heading, text)
+    assert len(lines) == 1 and carries_mark(lines[0], age), (
+        f"The surviving line {text!r} in {heading!r} did not keep its mark aged {age!r}: {lines!r}"
+    )
+
+
 @then('within 2 seconds, the line "{text}" in "{heading}" shows, carrying a mark ending "· just now"')
 def line_carries_mark_within_two_seconds(context: Context, text: str, heading: str) -> None:
     left = max(1, int(TWO_SECONDS_MS - (time.monotonic() - context.changed_at) * 1000))

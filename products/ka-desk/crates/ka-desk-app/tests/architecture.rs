@@ -3,6 +3,7 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
 
 /// A source file of this crate: its path below `src/`, with `/` between components, and its text.
 struct Source {
@@ -323,4 +324,175 @@ fn the_reduced_motion_call_is_named_only_in_reduced_motion() {
     let naming = files_naming(&sources, "accessibilityDisplayShouldReduceMotion");
 
     assert_eq!(naming, ["adapters/reduced_motion.rs"]);
+}
+
+fn public_declarations(source: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut lines = source.lines().peekable();
+    while let Some(line) = lines.next() {
+        let line = line.trim();
+        if !line.starts_with("pub ") {
+            continue;
+        }
+        let mut declaration = line.to_string();
+        let is_type = ["pub struct ", "pub enum ", "pub trait "]
+            .iter()
+            .any(|prefix| line.starts_with(prefix));
+        let mut depth = line.matches('{').count() as isize - line.matches('}').count() as isize;
+        if is_type && depth > 0 {
+            for next in lines.by_ref() {
+                let next = next.trim();
+                if next.starts_with("//") {
+                    continue;
+                }
+                declaration.push(' ');
+                declaration.push_str(next);
+                depth += next.matches('{').count() as isize - next.matches('}').count() as isize;
+                if depth == 0 {
+                    break;
+                }
+            }
+        } else if line.starts_with("pub use ") {
+            while !declaration.ends_with(';') {
+                let Some(next) = lines.next() else {
+                    panic!("incomplete public use");
+                };
+                declaration.push(' ');
+                declaration.push_str(next.trim());
+            }
+        } else if line.contains("fn ") {
+            while !declaration.contains('{') && !declaration.ends_with(';') {
+                let Some(next) = lines.next() else {
+                    panic!("incomplete public function");
+                };
+                declaration.push(' ');
+                declaration.push_str(next.trim());
+            }
+            declaration = declaration.split('{').next().unwrap().trim().to_owned();
+        } else if line.starts_with("pub const ") || line.starts_with("pub static ") {
+            declaration = line.split('=').next().unwrap().trim().to_owned();
+        }
+        found.push(declaration);
+    }
+    found
+}
+
+fn inventory_below(root: &std::path::Path, relative: &std::path::Path, found: &mut Vec<String>) {
+    let mut entries: Vec<_> = std::fs::read_dir(root.join(relative))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .collect();
+    entries.sort();
+    for path in entries {
+        let below = path.strip_prefix(root).unwrap();
+        if path.file_name().unwrap() == "tests" || path.file_name().unwrap() == "tests.rs" {
+            continue;
+        }
+        if path.is_dir() {
+            inventory_below(root, below, found);
+        } else if path.extension().is_some_and(|ext| ext == "rs") {
+            for declaration in public_declarations(&std::fs::read_to_string(&path).unwrap()) {
+                found.push(format!("{}:{declaration}", below.display()));
+            }
+        }
+    }
+}
+
+#[test]
+fn app_library_public_items_match_the_committed_inventory() {
+    let mut observed = Vec::new();
+    inventory_below(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        std::path::Path::new(""),
+        &mut observed,
+    );
+    observed.sort();
+    let expected: Vec<_> = include_str!("architecture/app-public-items.txt")
+        .lines()
+        .collect();
+    assert_eq!(
+        observed, expected,
+        "public declarations, including type members, changed"
+    );
+}
+
+#[test]
+fn public_inventory_detects_additions_removals_and_members() {
+    assert_ne!(
+        public_declarations("pub struct Item { pub value: u8 }"),
+        public_declarations("pub struct Item { pub value: u8, pub added: u8 }")
+    );
+    assert_ne!(
+        public_declarations("pub enum State { One, Two }"),
+        public_declarations("pub enum State { One }")
+    );
+    assert_ne!(
+        public_declarations("pub fn added() {}"),
+        public_declarations("")
+    );
+}
+
+#[test]
+fn a_missing_architecture_tool_is_an_error() {
+    let missing = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/architecture/no-such-tool");
+    let error = run_cycle_command(&missing, &cycle_rules())
+        .expect_err("a missing tool cannot pass or skip");
+    assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+}
+
+fn cycle_rules() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("crawk.toml")
+}
+
+/// Runs `program` as the cycle command over this crate, with its rules read from `rules`.
+fn run_cycle_command(program: &Path, rules: &Path) -> std::io::Result<Output> {
+    Command::new(program)
+        .arg("-p")
+        .arg(env!("CARGO_MANIFEST_DIR"))
+        .args(["check", "-c"])
+        .arg(rules)
+        .output()
+}
+
+#[test]
+fn app_library_modules_form_no_import_cycle() {
+    let output = run_cycle_command(Path::new("crawk"), &cycle_rules())
+        .expect("the required crawk tool starts");
+    assert!(
+        output.status.success(),
+        "crawk refused the crate ({}):\n{}{}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn a_missing_cycle_configuration_is_an_error() {
+    let missing = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/architecture/no-such.toml");
+    let output =
+        run_cycle_command(Path::new("crawk"), &missing).expect("the required crawk tool starts");
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+}
+
+/// The lines of a configuration that state something: no blank line and no comment.
+fn stated_rules(configuration: &str) -> Vec<&str> {
+    configuration
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .collect()
+}
+
+#[test]
+fn the_cycle_configuration_denies_every_loop_and_allows_none() {
+    let configuration = std::fs::read_to_string(cycle_rules()).expect("crawk.toml is readable");
+    assert_eq!(
+        stated_rules(&configuration),
+        [
+            "[check]",
+            "deny-cycles = true",
+            "deny-parent-child-cycles = true"
+        ]
+    );
 }

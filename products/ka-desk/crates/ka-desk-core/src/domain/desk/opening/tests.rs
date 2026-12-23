@@ -5,11 +5,11 @@ use std::time::Duration;
 use super::super::Desk;
 use super::super::tests::{Mocks, entry, loaded, save_failure, settled};
 use crate::domain::SaveMode;
-use crate::domain::{
-    Answer, Body, Failure, Generation, Journey, LastOpen, LossCause, Offered, Offers, Outcome,
-    Presence, Reading, SeedState, UnusableKind, words,
+use crate::domain::{Body, Outcome, Presence, words};
+use crate::ports::{
+    Answer, Failure, Generation, Journey, LastOpen, LossCause, Moment, Offered, Offers, Reading,
+    SearchPath, SeedState, SettingRead, UnusableKind,
 };
-use crate::ports::{Moment, SearchPath, SettingRead};
 
 const CORE: &str = "/core";
 
@@ -89,7 +89,7 @@ fn desk_in(slot: &DeskSlot) -> Arc<Desk> {
 fn ready_with_slot(mut mocks: Mocks, folders: &[&str], slot: &DeskSlot) -> Arc<Desk> {
     mocks.clock.expect_now().returning(moment);
     let ports = mocks
-        .reading(SettingRead::Loaded(crate::domain::Setting {
+        .reading(SettingRead::Loaded(crate::ports::Setting {
             instances: folders.iter().map(|folder| entry(folder, None)).collect(),
             last_open: None,
         }))

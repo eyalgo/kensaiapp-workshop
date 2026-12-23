@@ -2,16 +2,16 @@
 //! lines, and neither waits for the other. A reading that cannot fill its lines says why, and
 //! "Nothing is running" shows only when both readings answered and nothing else applies.
 
-use super::{
-    Status, answered_group, change_status, old_mark, old_since, plain, read_at_mark, status,
-};
 use crate::domain::change_marks::{Answered, Source};
 use crate::domain::project::{Held, OpenProject};
-use crate::domain::readings::{
-    ChangeStatus, ChangeStep, Offers, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
+use crate::domain::reading_view::{
+    Status, answered_group, change_status, old_mark, old_since, plain, read_at_mark, status,
 };
 use crate::domain::view::{Line, Part, PartKey};
 use crate::domain::words;
+use crate::ports::{
+    ChangeStatus, ChangeStep, Offers, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
+};
 
 /// The part, with the lines each of its readings' answers drew. A reading that answered has its
 /// group even when it drew no line.

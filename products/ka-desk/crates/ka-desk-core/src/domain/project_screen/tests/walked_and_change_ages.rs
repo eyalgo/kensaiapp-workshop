@@ -231,8 +231,8 @@ fn a_withdrawal_then_a_return_answered_with_two_open_stations_draws_both_parts_f
         Some(withdrawn_words(&age_in_minutes("3")))
     );
 
-    let answer = crate::domain::Answer::Read {
-        generation: crate::domain::Generation(1),
+    let answer = crate::ports::Answer::Read {
+        generation: crate::ports::Generation(1),
         value: Journey {
             seed: picked(Some(SEED), vec![seed_station("Look", false, "/p/look.md")]),
             trail_entries: 80,
@@ -244,7 +244,7 @@ fn a_withdrawal_then_a_return_answered_with_two_open_stations_draws_both_parts_f
     };
     let arrival = crate::domain::Arrival {
         open_serial: project.open_serial,
-        core_generation: crate::domain::Generation(1),
+        core_generation: crate::ports::Generation(1),
     };
     project.apply_journey(&answer, arrival, &at(281, "14:08"));
     let back = project_screen(&project, everything_offered());

@@ -4,8 +4,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use super::failure::Failure;
-use super::readings::{Generation, LossCause, Offered, Offers, Reading};
+use crate::ports::{Failure, Generation, LossCause, Offered, Offers, Reading};
 
 /// Where one core's journey server stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,16 +1,18 @@
 //! Builds the view from the session: one ordered decision picks the body (CP-2), and every word
 //! comes from `words` (CP-4).
 
-use std::path::Path;
-
+mod display_path;
+mod instance_rows;
 mod project;
 
+pub(super) use self::display_path::path_text;
+use self::instance_rows::{removal_for, rows_for};
+
 use super::change_marks::ChangeMarks;
-use super::command::Revision;
 use super::session::{Listed, NoticeKind, Presence, SaveMode, Session};
 use super::setting::instance_name;
 use super::tools::Tool;
-use super::view::{Body, Controls, InstanceRef, Notice, Removal, Row, ToolEntry, View};
+use super::view::{Body, Controls, InstanceRef, Notice, Revision, ToolEntry, View};
 use super::words;
 use crate::ports::KENSAIAPP_ADDRESS;
 
@@ -140,53 +142,13 @@ fn core_choosing_body(session: &Session, only: &Listed) -> Body {
             .is_some()
             .then(|| words::CHECKING_CHOSEN_FOLDER.to_string()),
         choose: words::CHOOSE_KENSAIAPP_FOLDER.into(),
-        removal: Box::new(removal(&name, false)),
+        removal: Box::new(removal_for(&name, false)),
     }
 }
 
 fn project_list_body(session: &Session) -> Body {
     Body::ProjectList {
-        instances: rows(session),
-    }
-}
-
-/// Every listed instance as a row, for the list and for the layer over the project view.
-fn rows(session: &Session) -> Vec<Row> {
-    let several = session.instances().len() >= 2;
-    session
-        .instances()
-        .iter()
-        .map(|listed| row(session, listed, several))
-        .collect()
-}
-
-fn row(session: &Session, listed: &Listed, several: bool) -> Row {
-    let folder = &listed.entry.folder;
-    let name = instance_name(folder);
-    let missing = listed.presence == Presence::Missing;
-    let no_core = several && !missing && listed.found_core.is_none();
-    Row {
-        id: path_text(folder),
-        path: path_text(folder),
-        missing: missing.then(|| words::MISSING.to_string()),
-        projects_line: words::PROJECTS_LINE.into(),
-        no_core: no_core.then(|| words::NO_CORE.to_string()),
-        copy_path_name: several.then(|| words::with_instance(words::COPY_PATH_FOR, &name)),
-        field: project::field_of(session, listed, several),
-        open_now: project::open_now_of(session, listed),
-        removal: removal(&name, several),
-        name,
-    }
-}
-
-fn removal(name: &str, several: bool) -> Removal {
-    Removal {
-        label: words::REMOVE_FROM_LIST.into(),
-        label_name: several.then(|| words::with_instance(words::REMOVE_FOR, name)),
-        confirmation: words::with_instance(words::REMOVAL_CONFIRMATION, name),
-        keep: words::KEEP_ON_LIST.into(),
-        remove: words::REMOVE_IT.into(),
-        removed_announcement: words::with_instance(words::REMOVED_ANNOUNCEMENT, name),
+        instances: rows_for(session),
     }
 }
 
@@ -221,10 +183,6 @@ fn controls() -> Controls {
         motion_paused: words::MOTION_PAUSED.into(),
         motion_reduced: words::MOTION_REDUCED.into(),
     }
-}
-
-pub(super) fn path_text(path: &Path) -> String {
-    path.to_string_lossy().into_owned()
 }
 
 #[cfg(test)]

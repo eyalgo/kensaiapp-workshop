@@ -1,0 +1,113 @@
+adapters.rs:pub mod clipboard;
+adapters.rs:pub mod folder_dialog;
+adapters.rs:pub mod help;
+adapters.rs:pub mod instance_core;
+adapters.rs:pub mod journey_server;
+adapters.rs:pub mod logger;
+adapters.rs:pub mod login_environment;
+adapters.rs:pub mod reduced_motion;
+adapters.rs:pub mod settings_file;
+adapters.rs:pub mod system_clock;
+adapters.rs:pub mod test_bridge;
+adapters.rs:pub mod tool_finder;
+adapters.rs:pub mod window_title;
+adapters/clipboard.rs:pub fn new(app: AppHandle) -> Self
+adapters/clipboard.rs:pub struct NativeClipboard { app: AppHandle, }
+adapters/clipboard.rs:pub use held::HeldClipboard;
+adapters/clipboard/held.rs:pub fn held(&self) -> Option<String>
+adapters/clipboard/held.rs:pub struct HeldClipboard { held: Mutex<Option<String>>, }
+adapters/folder_dialog.rs:pub fn new(app: AppHandle, log: Arc<dyn Log>) -> Self
+adapters/folder_dialog.rs:pub struct NativeFolderDialog { app: AppHandle, log: Arc<dyn Log>, }
+adapters/folder_dialog.rs:pub use scripted::ScriptedFolderChooser;
+adapters/folder_dialog/scripted.rs:pub fn new(answer_file: PathBuf, log: Arc<dyn Log>) -> Self
+adapters/folder_dialog/scripted.rs:pub struct ScriptedFolderChooser { answer_file: PathBuf, log: Arc<dyn Log>, }
+adapters/help.rs:pub fn new(browser: Box<dyn BrowserService>) -> Self
+adapters/help.rs:pub struct Help { browser: Box<dyn BrowserService>, }
+adapters/help.rs:pub struct WorkspaceBrowser;
+adapters/help.rs:pub use browser::BrowserService;
+adapters/help.rs:pub use recorded::RecordedHelp;
+adapters/help/browser.rs:pub trait BrowserService: Send + Sync { fn open(&self, address: &str) -> Result<(), NativeFailure>; }
+adapters/help/recorded.rs:pub fn new(record_file: PathBuf) -> Self
+adapters/help/recorded.rs:pub struct RecordedHelp { record_file: PathBuf, }
+adapters/instance_core.rs:pub struct InstanceCoreFiles;
+adapters/journey_server.rs:pub fn new( launcher: Box<dyn ProcessLauncher>, log: Arc<dyn Log>, deadlines: Deadlines, ) -> Self
+adapters/journey_server.rs:pub mod fakes;
+adapters/journey_server.rs:pub mod launcher;
+adapters/journey_server.rs:pub struct Deadlines { pub reading: Duration, pub handshake: Duration, }
+adapters/journey_server.rs:pub struct JourneyServers { launcher: Box<dyn ProcessLauncher>, log: Arc<dyn Log>, deadlines: Deadlines, table: Mutex<HashMap<PathBuf, Arc<Mutex<CoreSlot>>>>, }
+adapters/journey_server.rs:pub use launcher::{ChildLauncher, ProcessLauncher};
+adapters/journey_server/fakes.rs:pub fn echoing() -> Self
+adapters/journey_server/fakes.rs:pub fn new(script_for: impl Fn(&StartSpec) -> Script + Send + Sync + 'static) -> Self
+adapters/journey_server/fakes.rs:pub fn starts(&self) -> Vec<StartSpec>
+adapters/journey_server/fakes.rs:pub struct RecordingLauncher { script_for: Box<ScriptFor>, starts: Mutex<Vec<StartSpec>>, }
+adapters/journey_server/fakes.rs:pub use mcp::{McpHandle, Reply, ScriptedMcp};
+adapters/journey_server/fakes.rs:pub use script::{Action, Script};
+adapters/journey_server/fakes/mcp.rs:pub enum Reply { Structured(Value), Refused(Vec<Value>), Line(String), ProtocolError, Silent, Exit, Oversized, }
+adapters/journey_server/fakes/mcp.rs:pub fn answering(mut self, tool: &str, reply: Reply) -> Self
+adapters/journey_server/fakes/mcp.rs:pub fn calls(&self) -> Vec<Value>
+adapters/journey_server/fakes/mcp.rs:pub fn handle(&self) -> McpHandle
+adapters/journey_server/fakes/mcp.rs:pub fn holding_each_reply_until_released(mut self) -> Self
+adapters/journey_server/fakes/mcp.rs:pub fn new(tools: &[&str]) -> Self
+adapters/journey_server/fakes/mcp.rs:pub fn release(&self)
+adapters/journey_server/fakes/mcp.rs:pub fn script(self) -> Script
+adapters/journey_server/fakes/mcp.rs:pub fn set_tools(&self, tools: &[&str])
+adapters/journey_server/fakes/mcp.rs:pub fn wait_for_a_call(&self)
+adapters/journey_server/fakes/mcp.rs:pub fn with_a_notification_before_each_reply(mut self) -> Self
+adapters/journey_server/fakes/mcp.rs:pub struct McpHandle(Arc<McpState>);
+adapters/journey_server/fakes/mcp.rs:pub struct ScriptedMcp { state: Arc<McpState>, replies: Vec<(String, Reply)>, notifies: bool, holds: bool, }
+adapters/journey_server/fakes/script.rs:pub enum Action { Write(String), Exit, }
+adapters/journey_server/fakes/script.rs:pub type Script = Box<dyn FnMut(&str) -> Vec<Action> + Send>;
+adapters/journey_server/launcher.rs:pub fn for_core(core: &Path, path: OsString) -> Self
+adapters/journey_server/launcher.rs:pub fn start_line(core: &Path) -> (PathBuf, Vec<OsString>)
+adapters/journey_server/launcher.rs:pub struct ChildLauncher;
+adapters/journey_server/launcher.rs:pub struct ServerProcess { pub writer: Box<dyn Write + Send>, pub reader: Box<dyn BufRead + Send>, pub end: End, }
+adapters/journey_server/launcher.rs:pub struct StartSpec { pub program: PathBuf, pub args: Vec<OsString>, pub path: OsString, }
+adapters/journey_server/launcher.rs:pub trait ProcessLauncher: Send + Sync { fn start(&self, spec: &StartSpec) -> io::Result<ServerProcess>; }
+adapters/journey_server/launcher.rs:pub type End = Box<dyn FnOnce() -> io::Result<()> + Send>;
+adapters/logger.rs:pub const BUNDLE_IDENTIFIER: &str
+adapters/logger.rs:pub fn new(subsystem: &str) -> Self
+adapters/logger.rs:pub fn new(system: Box<dyn LogSink>, standard_error: Box<dyn LogSink>) -> Self
+adapters/logger.rs:pub struct Logger { system: Box<dyn LogSink>, standard_error: Box<dyn LogSink>, }
+adapters/logger.rs:pub struct StandardErrorSink;
+adapters/logger.rs:pub struct SystemLogSink { log: OsLog, }
+adapters/logger.rs:pub trait LogSink: Send + Sync { fn write_line(&self, line: &str);  fn write_warning_line(&self, line: &str) { self.write_line(line); } }
+adapters/login_environment.rs:pub const LOGIN_SHELL_LIMIT: Duration
+adapters/login_environment.rs:pub const PATH_BEGIN: &str
+adapters/login_environment.rs:pub const PATH_END: &str
+adapters/login_environment.rs:pub const XCODE_SELECT: &str
+adapters/login_environment.rs:pub fn account_shell(log: &dyn Log) -> Option<PathBuf>
+adapters/login_environment.rs:pub fn new(shell: PathBuf, xcode_select: PathBuf, limit: Duration, log: Arc<dyn Log>) -> Self
+adapters/login_environment.rs:pub struct LoginShell { shell: PathBuf, xcode_select: PathBuf, limit: Duration, log: Arc<dyn Log>, }
+adapters/reduced_motion.rs:pub struct WorkspaceReducedMotion;
+adapters/reduced_motion.rs:pub use scripted::ScriptedReducedMotion;
+adapters/reduced_motion/scripted.rs:pub fn new(file: PathBuf, log: Arc<dyn Log>) -> Self
+adapters/reduced_motion/scripted.rs:pub struct ScriptedReducedMotion { file: PathBuf, log: Arc<dyn Log>, }
+adapters/settings_file.rs:pub fn new(folder: PathBuf, disk: Box<dyn Disk>, log: Arc<dyn Log>) -> Self
+adapters/settings_file.rs:pub struct SettingsFile { folder: PathBuf, disk: Box<dyn Disk>, log: Arc<dyn Log>, }
+adapters/settings_file.rs:pub use disk::{Disk, StdDisk};
+adapters/settings_file/disk.rs:pub struct StdDisk;
+adapters/settings_file/disk.rs:pub trait Disk: Send + Sync { fn read(&self, path: &Path) -> io::Result<Vec<u8>>; fn create_dir_all(&self, path: &Path) -> io::Result<()>; fn hard_link(&self, original: &Path, link: &Path) -> io::Result<()>; fn remove_file(&self, path: &Path) -> io::Result<()>; fn write_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()>; fn sync(&self, path: &Path) -> io::Result<()>; fn rename(&self, from: &Path, to: &Path) -> io::Result<()>; }
+adapters/system_clock.rs:pub fn new() -> Self
+adapters/system_clock.rs:pub struct SystemClock { began: Instant, }
+adapters/test_bridge.rs:pub fn listen() -> std::io::Result<Listener>
+adapters/test_bridge.rs:pub fn port(&self) -> u16
+adapters/test_bridge.rs:pub fn serve(desk: Arc<Desk>, log: Arc<dyn Log>) -> std::io::Result<()>
+adapters/test_bridge.rs:pub fn serve(self, desk: Arc<Desk>, log: Arc<dyn Log>) -> std::io::Result<()>
+adapters/test_bridge.rs:pub struct Listener { server: Server, port: u16, }
+adapters/tool_finder.rs:pub struct PathToolFinder;
+adapters/window_title.rs:pub fn new(app: AppHandle, log: Arc<dyn Log>) -> Self
+adapters/window_title.rs:pub struct AbsentWindowTitle;
+adapters/window_title.rs:pub struct TauriWindowTitle { app: AppHandle, log: Arc<dyn Log>, }
+entrypoints.rs:pub mod commands;
+entrypoints.rs:pub mod window_events;
+entrypoints/commands.rs:pub async fn add_instance(desk: State<'_, Arc<Desk>>) -> Result<Reply, String>
+entrypoints/commands.rs:pub async fn choose_instance_core( desk: State<'_, Arc<Desk>>, instance: PathBuf, ) -> Result<Reply, String>
+entrypoints/commands.rs:pub async fn copy_path(desk: State<'_, Arc<Desk>>, target: CopyTarget) -> Result<Reply, String>
+entrypoints/commands.rs:pub async fn open_kensaiapp_help(desk: State<'_, Arc<Desk>>) -> Result<Reply, String>
+entrypoints/commands.rs:pub async fn open_project( desk: State<'_, Arc<Desk>>, instance: PathBuf, project: String, ) -> Result<Reply, String>
+entrypoints/commands.rs:pub async fn read_view( desk: State<'_, Arc<Desk>>, after: Option<Revision>, ask: Option<ViewAsk>, ) -> Result<Reply, String>
+entrypoints/commands.rs:pub async fn remove_instance( desk: State<'_, Arc<Desk>>, instance: PathBuf, ) -> Result<Reply, String>
+entrypoints/commands.rs:pub const REGISTERED: [&str; 7]
+entrypoints/window_events.rs:pub fn on_window_event(window: &Window, event: &WindowEvent)
+lib.rs:pub mod adapters;
+lib.rs:pub mod entrypoints;

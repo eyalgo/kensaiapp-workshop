@@ -7,3 +7,7 @@ reason = "chrono is an unmaintained-crate warning with no fixed release. It is i
 [[exception.renewal]]
 on = 2026-12-09
 reason = "Renewed on the day the exception was first written: the default 7-day window, measured from the advisory's publication on 2026-09-14, had already closed. The reason stands unchanged: chrono is still reached by no ka-desk crate on any target."
+
+[[exception.renewal]]
+on = 2026-12-23
+reason = "Renewed by the security review of the change that starts keyboard reading on the leading line: chrono is still reached by no ka-desk crate on any target. cargo tree -i chrono --target all -e normal,build,dev prints no path to it, and no file under crates/ names chrono. It stays in Cargo.lock only as serde_with's optional chrono-feature dependency, which no ka-desk crate enables, and RUSTSEC-2026-0543 still names no fixed release."

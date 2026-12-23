@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import "../../src/style.css";
 import type { Line, Mark, Part, View } from "../../src/bridge";
 import { buttonLabelled, press } from "./support/dom";
-import { PARTS, partsWithStandingMarks, projectViewOf } from "./support/fixtures";
+import { CONTROLS, PARTS, partsWithStandingMarks, projectViewOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 
 afterEach(() => document.body.replaceChildren());
@@ -515,3 +515,84 @@ it("moving_a_standing_stamp_between_positional_lines_keeps_it_still_after_reopen
     [],
   );
 });
+
+it.each(["moving", "paused", "reduced"])(
+  "independent_marks_keep_their_keys_words_and_ages_%s",
+  (mode) => {
+    const { root, renderer } = mountRenderer();
+    const part = (ageA: string, ageB: string, keyB = "b-1"): Part[] =>
+      stands([
+        line("a", "A", { mark: mark("a-1", ageA) }),
+        line("b", "B", { mark: mark(keyB, ageB) }),
+      ]);
+    renderer.draw(
+      projectViewOf(
+        {
+          parts: stands([line("a", "A", { mark: mark("a-1", "New · just now") }), line("b", "B")]),
+        },
+        { reduced_motion: mode === "reduced" },
+      ),
+    );
+    firstInput();
+    if (mode === "paused") press(buttonLabelled(root, CONTROLS.pause_motion));
+    const active = itemReading(root, "A");
+    active.focus();
+    const first = markOn(root, "A");
+    renderer.draw(
+      projectViewOf(
+        { parts: part("New · 2 min ago", "Changed · just now") },
+        { revision: 2, reduced_motion: mode === "reduced" },
+      ),
+    );
+    const second = markOn(root, "B");
+    expect(markOn(root, "A")).toBe(first);
+    expect(document.activeElement).toBe(active);
+    const standing = part("New · 3 min ago", "Changed · 1 min ago");
+    renderer.draw(
+      projectViewOf({ parts: standing }, { revision: 3, reduced_motion: mode === "reduced" }),
+    );
+    expect(markOn(root, "A")).toBe(first);
+    expect(markOn(root, "B")).toBe(second);
+    expect(first.textContent).toBe("New · 3 min ago");
+    expect(second.textContent).toBe("Changed · 1 min ago");
+    expect(document.activeElement).toBe(active);
+    renderer.draw(
+      projectViewOf(
+        {
+          lost: "Journey server for alpha cannot be reached.",
+          parts: stands([line("a", "A"), line("b", "B")]),
+        },
+        { revision: 4, reduced_motion: mode === "reduced" },
+      ),
+    );
+    expect(root.querySelector(".line-mark")).toBeNull();
+    expect(document.activeElement).toBe(active);
+    renderer.draw(
+      projectViewOf(
+        { reading_again: "Reading alpha again.", parts: standing },
+        { revision: 5, reduced_motion: mode === "reduced" },
+      ),
+    );
+    expect(markOn(root, "A")).toBe(first);
+    expect(markOn(root, "B")).toBe(second);
+    expect(first.textContent).toBe("New · 3 min ago");
+    expect(second.textContent).toBe("Changed · 1 min ago");
+    expect(document.activeElement).toBe(active);
+    renderer.draw(
+      projectViewOf(
+        { parts: part("New · 4 min ago", "Changed · just now", "b-2") },
+        { revision: 6, reduced_motion: mode === "reduced" },
+      ),
+    );
+    expect(markOn(root, "A")).toBe(first);
+    expect(first.textContent).toBe("New · 4 min ago");
+    expect(markOn(root, "B").textContent).toBe("Changed · just now");
+    expect(document.activeElement).toBe(active);
+    for (const animation of root.getAnimations({ subtree: true })) {
+      if (animation.effect?.getTiming().iterations !== Infinity) animation.finish();
+    }
+    expect(first.textContent).toBe("New · 4 min ago");
+    expect(markOn(root, "B").textContent).toBe("Changed · just now");
+    expect(root.querySelector(".line-mark[role=status], .line-mark[aria-live]")).toBeNull();
+  },
+);
