@@ -249,6 +249,21 @@ describe("the scene's drawing of the approved reference", () => {
     expect(Math.atan2(matrix.m23, matrix.m22) * (180 / Math.PI)).toBeCloseTo(-64, 0);
   });
 
+  it("a_nearer_stone_is_drawn_over_the_farther_stone_it_overlaps", () => {
+    const root = drawScene(sceneOf({ stones: ["plan", "review"] })).root;
+    const scene = sceneElement(root);
+    // The scene takes no input; for this one look it is hit-tested, which follows the paint order.
+    scene.removeAttribute("inert");
+    scene.style.setProperty("pointer-events", "auto");
+    const [near, far] = objects(root) as [HTMLElement, HTMLElement];
+    const [a, b] = [near.getBoundingClientRect(), far.getBoundingClientRect()];
+    expect(b.bottom, "the two stones overlap").toBeGreaterThan(a.top + 4);
+    const x = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2;
+    const hits = document.elementsFromPoint(x, (a.top + b.bottom) / 2);
+    const topmost = hits.find((hit) => hit.matches('[data-scene-object="stone"]'));
+    expect(topmost?.getAttribute("data-scene-for")).toBe("plan");
+  });
+
   it("the_post_and_its_cap_have_the_reference_sizes", () => {
     const [post] = objects(drawScene(sceneOf({ posts: ["Far"] })).root);
     const cap = post?.querySelector<HTMLElement>(".scene-post-cap");
