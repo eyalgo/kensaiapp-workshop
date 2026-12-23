@@ -138,15 +138,6 @@ def horizon_line(geometry: dict) -> float:
     return (box["top"] + box["bottom"]) / 2
 
 
-def clouds_above_horizon(geometry: dict) -> list[str]:
-    line = horizon_line(geometry)
-    return [
-        f"a cloud's bottom edge is at {cloud['box']['bottom']:.1f}, below the horizon at {line:.1f}"
-        for cloud in objects_of(geometry, "cloud")
-        if cloud["box"]["bottom"] > line + STILL_PX
-    ]
-
-
 def unturned(rest: dict, now: dict, within: float = 0.5) -> list[str]:
     turns = turn_from(rest, now)
     assert turns, "Neither the sky nor the horizon is drawn, so the scene's turn cannot be read."

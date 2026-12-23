@@ -8,8 +8,8 @@ Everything here is read from the page as the browser draws it, through the brows
 What these scenarios rely on, beyond what `features/steps/scene_and_frame_steps.py` already names
 for the scene — the contract the design makes testable through the browser way in:
 
-1. **Clouds.** Each cloud the scene draws is an element inside the scene that carries
-   `data-scene-object` with the value `cloud`. Everything a cloud draws lies inside it.
+1. **No clouds.** The scene draws no cloud (DESIGN.md RN-14), so no element of it carries
+   `data-scene-object` with the value `cloud`.
 2. **Lanterns and the running ball.** Each is a mark: an element inside the scene that carries
    `data-scene-object` with the value `mark`, and also `data-scene-mark`, whose value is `lantern`
    or `ball`. Its `data-scene-for` is the name, exactly as the server gives it, of the station whose

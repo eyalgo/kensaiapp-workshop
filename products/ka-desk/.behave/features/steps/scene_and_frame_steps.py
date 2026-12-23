@@ -14,11 +14,12 @@ the design makes testable through the browser way in:
 1. **The scene.** While a scene is drawn, it is the one element of the page that carries the
    attribute `data-scene`. While none is drawn, no element carries it.
 2. **Its objects.** Each object the scene draws is an element inside the scene that carries
-   `data-scene-object`, whose value is its kind: `water`, `sky`, `cloud`, `horizon`, `path`,
-   `stone`, `gate`, `post`, or `mark` for an object that marks one stone or one gate. Everything an object
-   draws lies inside the element that carries its kind.
-3. **What each stands for.** Each stone, gate, post and mark carries `data-scene-for`, whose value
-   is the name, exactly as the server gives it, of the step or station it stands for or marks.
+   `data-scene-object`, whose value is its kind: `water`, `sky`, `horizon`, `sun`, `rays`,
+   `ring`, `stone`, `gate`, `post`, `plate` for the plate a gate carries, or `mark` for an object
+   that marks one stone or one gate. Everything an object draws lies inside the element that
+   carries its kind.
+3. **What each stands for.** Each stone, gate, post, plate and mark carries `data-scene-for`, whose
+   value is the name, exactly as the server gives it, of the step or station it stands for or marks.
 
 An object is drawn when the browser draws it: its box has a width and a height, and it is neither
 hidden nor wholly transparent. One object is nearer than another when the bottom edge of its drawn
@@ -57,7 +58,9 @@ PART_HEADINGS = (
     "Seeds not yet picked",
     "Walked so far",
 )
-DRAWN_KINDS = ("water", "sky", "cloud", "horizon", "path", "stone", "gate", "post", "mark")
+DRAWN_KINDS = ("water", "sky", "horizon", "sun", "rays", "ring", "stone", "gate", "post", "plate", "mark")
+# The objects whose own motion moves them while the scene draws what it drew (DESIGN.md § Motion).
+AMBIENT_KINDS = ("sun", "rays", "ring")
 
 SCREEN_TIMEOUT_MS = 60_000
 LOST_TIMEOUT_MS = 90_000
@@ -484,12 +487,6 @@ def posts_past_gates(context: Context) -> None:
     )
 
 
-@then("the scene draws a path")
-def draws_path(context: Context) -> None:
-    drawn = the_scene(page(context))
-    assert objects_of(drawn, "path"), "The scene draws no path."
-
-
 @then("the scene draws no stone and no post")
 def no_stone_no_post(context: Context) -> None:
     drawn = the_scene(page(context))
@@ -513,8 +510,8 @@ def nothing_for(context: Context, name: str) -> None:
 
 
 @then(
-    "the scene draws nothing but water, sky, clouds, horizon, a path, stones, gates, posts and "
-    "marks of the stones and gates it draws"
+    "the scene draws nothing but water, sky, a horizon, a sun, its rays, its ring, stones, gates, "
+    "posts, the gates' plates and marks of the stones and gates it draws"
 )
 def closed_set(context: Context) -> None:
     on = page(context)
@@ -524,6 +521,9 @@ def closed_set(context: Context) -> None:
     marked = {item["name"] for item in drawn["objects"] if item["kind"] in ("stone", "gate")}
     stray = [item for item in objects_of(drawn, "mark") if item["name"] not in marked]
     assert not stray, f"The scene draws marks of no stone or gate it draws: {stray}"
+    gates = {item["name"] for item in objects_of(drawn, "gate")}
+    loose = [item for item in objects_of(drawn, "plate") if item["name"] not in gates]
+    assert not loose, f"The scene draws plates of no gate it draws: {loose}"
     unlabelled = run_js(
         on,
         """
@@ -554,30 +554,6 @@ def scene_words_in_parts(context: Context) -> None:
     assert not missing, f"The scene shows words no part shows: {missing}"
 
 
-@then(
-    "the scene draws water, a sky and a horizon, with nothing on them but clouds: no path, no "
-    "stone, no gate and no post"
-)
-def only_water(context: Context) -> None:
-    on = page(context)
-
-    def bare() -> bool:
-        drawn = scene(on)
-        kinds = {item["kind"] for item in drawn["objects"]}
-        return drawn["count"] == 1 and {"water", "sky", "horizon"} <= kinds <= {
-            "water",
-            "sky",
-            "horizon",
-            "cloud",
-        }
-
-    wait_until(
-        bare,
-        SCREEN_TIMEOUT_MS,
-        lambda: f"The scene draws {[(i['kind'], i['name']) for i in scene(on)['objects']]}.",
-    )
-
-
 @then('within 2 seconds, the scene draws a gate for "{station}"')
 def gate_within_two_seconds(context: Context, station: str) -> None:
     on = page(context)
@@ -601,6 +577,7 @@ def _layout(drawn: dict) -> list[tuple]:
             round(item["box"]["bottom"]),
         )
         for item in drawn["objects"]
+        if item["kind"] not in AMBIENT_KINDS
     )
 
 
