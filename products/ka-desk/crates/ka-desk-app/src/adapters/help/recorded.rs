@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use ka_desk_core::NativeFailure;
 
-use super::BrowserService;
+use super::browser::BrowserService;
 
 /// Appends each address it is handed, alone on a line, to the record file.
 pub struct RecordedHelp {

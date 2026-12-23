@@ -9,13 +9,12 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use super::Desk;
-use crate::domain::failure::Failure;
 use crate::domain::project::{Arrival, OpenProject};
-use crate::domain::readings::{
-    Answer, ChangeStep, Generation, Journey, Offered, Offers, Reading, ReadingAt, WalkStates,
-};
 use crate::domain::session::{Presence, Session};
-use crate::ports::Moment;
+use crate::ports::{
+    Answer, ChangeStep, Failure, Generation, Journey, Moment, Offered, Offers, Reading, ReadingAt,
+    WalkStates,
+};
 
 /// How long the tick waits before the next one.
 pub const FOLLOW_INTERVAL: Duration = Duration::from_millis(500);

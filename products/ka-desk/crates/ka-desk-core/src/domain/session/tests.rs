@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use super::{Presence, SaveMode, Session};
-use crate::domain::{InstanceEntry, LastOpen, Setting};
+use crate::ports::{InstanceEntry, LastOpen, Setting};
 
 fn entry(folder: &str, core: Option<&str>) -> InstanceEntry {
     InstanceEntry {

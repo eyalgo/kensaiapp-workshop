@@ -1,6 +1,7 @@
 //! Hands KensaiApp's fixed address to the owner's browser. It takes no destination and starts no
 //! process (QC-26, QC-27).
 
+mod browser;
 #[cfg(feature = "test-bridge")]
 mod recorded;
 
@@ -8,13 +9,9 @@ use ka_desk_core::{KENSAIAPP_ADDRESS, KensaiAppHelp, NativeFailure};
 use objc2_app_kit::NSWorkspace;
 use objc2_foundation::{NSString, NSURL};
 
+pub use browser::BrowserService;
 #[cfg(feature = "test-bridge")]
 pub use recorded::RecordedHelp;
-
-/// The narrow seam to the system's way of opening an address in a browser.
-pub trait BrowserService: Send + Sync {
-    fn open(&self, address: &str) -> Result<(), NativeFailure>;
-}
 
 /// The help service: always the one address the core fixes.
 pub struct Help {

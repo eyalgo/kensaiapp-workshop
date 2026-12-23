@@ -6,11 +6,11 @@ use super::instance_rows::rows_for;
 use crate::domain::change_marks::{ChangeMarks, Drawing};
 use crate::domain::connections::Connection;
 use crate::domain::project_screen::project_screen;
-use crate::domain::readings::Offers;
 use crate::domain::scene::scene_of;
 use crate::domain::session::{Listed, Session};
 use crate::domain::setting::instance_name;
 use crate::domain::view::{Body, InstanceRef};
+use crate::ports::Offers;
 
 /// The project view and its window title, while a project is open on a listed instance, with
 /// the marks as they stand once it is drawn.

@@ -1,5 +1,6 @@
 use super::*;
-use crate::domain::{Generation, InstanceEntry, Offered, Offers, OpenProject, SaveMode, Setting};
+use crate::domain::{OpenProject, SaveMode};
+use crate::ports::{Generation, InstanceEntry, Offered, Offers, Setting};
 use std::path::PathBuf;
 
 fn session() -> Session {
@@ -116,7 +117,7 @@ fn project_field_and_open_now_remain_bound_to_their_instance() {
     session.connections.record(
         &core,
         &Offered::Unreachable {
-            cause: crate::domain::LossCause::Exited,
+            cause: crate::ports::LossCause::Exited,
         },
     );
     let list = rows_for(&session);

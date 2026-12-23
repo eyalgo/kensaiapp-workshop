@@ -3,7 +3,26 @@
 use std::io::ErrorKind;
 use std::path::PathBuf;
 
-use crate::domain::Setting;
+/// What ka-desk keeps between runs.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Setting {
+    pub instances: Vec<InstanceEntry>,
+    pub last_open: Option<LastOpen>,
+}
+
+/// One listed instance, with the core folder the owner chose for it, when one was.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InstanceEntry {
+    pub folder: PathBuf,
+    pub chosen_core: Option<PathBuf>,
+}
+
+/// The project last open, kept exactly as read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LastOpen {
+    pub instance: PathBuf,
+    pub project: String,
+}
 
 /// Why a settings file could not be read as a whole.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

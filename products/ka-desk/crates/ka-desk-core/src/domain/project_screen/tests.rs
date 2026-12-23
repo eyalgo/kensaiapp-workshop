@@ -2,11 +2,11 @@ use super::{ProjectScreen, project_screen};
 use crate::domain::project::{Held, OpenProject};
 use crate::domain::reading_view::tests::change;
 use crate::domain::words;
-use crate::domain::{
-    ChangeStatus, ChangeStep, Journey, JourneyChange, Line, Offers, OpenStation, PartKey,
-    SeedState, SeedStation, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
+use crate::domain::{JourneyChange, Line, PartKey};
+use crate::ports::{
+    ChangeStatus, ChangeStep, Journey, Moment, Offers, OpenStation, SeedState, SeedStation, Walk,
+    WalkCase, WalkKind, WalkStates, WalkStep,
 };
-use crate::ports::Moment;
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -22,7 +22,7 @@ fn held<T>(value: T, seconds: u64, clock: &str) -> Held<T> {
         value: Some(value),
         read_at: Some(at(seconds, clock)),
         old: false,
-        generation: Some(crate::domain::Generation(1)),
+        generation: Some(crate::ports::Generation(1)),
         unusable: false,
     }
 }

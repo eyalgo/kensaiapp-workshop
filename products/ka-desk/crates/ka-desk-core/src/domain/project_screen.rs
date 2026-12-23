@@ -12,11 +12,10 @@ use self::stands::stands_part;
 use super::change_marks::{Answered, Source};
 use super::project::OpenProject;
 use super::reading_view::{Status, answered_group, journey_status, old_mark, plain, status};
-use super::readings::{Offers, WalkCase};
 use super::setting::instance_name;
 use super::view::{Part, PartKey};
 use super::words;
-use crate::ports::Moment;
+use crate::ports::{Moment, Offers, WalkCase};
 
 /// What the project view draws, apart from its instance and the project list.
 #[derive(Debug, Clone, PartialEq, Eq)]

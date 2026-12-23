@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use crate::domain::{Answer, ChangeStep, Journey, Offered, ReadingAt, WalkStates};
-use crate::ports::SearchPath;
+use super::environment::SearchPath;
+use super::readings::{Answer, ChangeStep, Journey, Offered, ReadingAt, WalkStates};
 
 /// The journey server of each core, as the desk reads it.
 #[cfg_attr(any(test, feature = "testing"), mockall::automock)]

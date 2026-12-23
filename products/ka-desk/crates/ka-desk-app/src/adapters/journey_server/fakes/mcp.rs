@@ -5,7 +5,7 @@ use std::sync::{Arc, Condvar, Mutex, PoisonError};
 
 use serde_json::{Value, json};
 
-use super::{Action, Script};
+use super::script::{Action, Script};
 use crate::adapters::journey_server::transport::LINE_CAP;
 
 /// What the server answers a `tools/call` with.

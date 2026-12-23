@@ -10,9 +10,8 @@ use opening::Openings;
 use super::change_marks::ChangeMarks;
 use super::connections::Connections;
 use super::project::OpenProject;
-use super::readings::Reading;
-use super::setting::{InstanceEntry, LastOpen, Setting};
 use super::tools::Tool;
+use crate::ports::{InstanceEntry, LastOpen, Reading, Setting};
 
 /// Whether an instance's folder was there when ka-desk looked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

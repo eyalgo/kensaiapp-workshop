@@ -1,6 +1,5 @@
 use super::*;
-use crate::domain::readings::StepRun;
-use crate::domain::readings::{ChangeStatus, SeedState};
+use crate::ports::{ChangeStatus, SeedState, StepRun};
 use std::{path::PathBuf, time::Duration};
 
 #[test]

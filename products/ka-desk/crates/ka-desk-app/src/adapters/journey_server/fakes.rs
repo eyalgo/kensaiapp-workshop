@@ -10,21 +10,10 @@ use std::thread;
 use super::launcher::{ProcessLauncher, ServerProcess, StartSpec};
 
 mod mcp;
+mod script;
 
 pub use mcp::{McpHandle, Reply, ScriptedMcp};
-
-/// What a scripted server does after a line it was sent.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Action {
-    /// Writes this text, then a newline.
-    Write(String),
-    /// Ends: its output closes, as a server that exited does.
-    Exit,
-}
-
-/// A scripted server: the actions it takes for each line it is sent, in order. No action is a
-/// server that never answers.
-pub type Script = Box<dyn FnMut(&str) -> Vec<Action> + Send>;
+pub use script::{Action, Script};
 
 /// Makes the script of one start from the spec it was started with.
 type ScriptFor = dyn Fn(&StartSpec) -> Script + Send + Sync;

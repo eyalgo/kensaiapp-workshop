@@ -2,11 +2,12 @@ use super::super::Desk;
 use super::super::tests::{Mocks, loaded, settled};
 use super::FOLLOW_INTERVAL;
 use crate::domain::{
-    Answer, Body, ChangeStatus, ChangeStep, Command, CopyTarget, Failure, Generation, Journey,
-    JourneyChange, LastOpen, LossCause, Offered, Offers, OpenProject, Outcome, PartKey, Presence,
-    Reading, Reply, SeedState, Setting, WalkStates, words,
+    Body, Command, CopyTarget, JourneyChange, OpenProject, Outcome, PartKey, Presence, Reply, words,
 };
-use crate::ports::{Moment, SettingRead};
+use crate::ports::{
+    Answer, ChangeStatus, ChangeStep, Failure, Generation, Journey, LastOpen, LossCause, Moment,
+    Offered, Offers, Reading, SeedState, Setting, SettingRead, WalkStates,
+};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, mpsc};
@@ -115,7 +116,7 @@ fn project_of(desk: &Desk) -> Option<OpenProject> {
     desk.lock().session.project.clone()
 }
 
-fn at(call: &crate::domain::ReadingAt, instance: &str, project: &str) -> bool {
+fn at(call: &crate::ports::ReadingAt, instance: &str, project: &str) -> bool {
     call.instance == Path::new(instance) && call.project == project && call.core == Path::new(CORE)
 }
 

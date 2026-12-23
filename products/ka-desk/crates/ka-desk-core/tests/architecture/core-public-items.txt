@@ -1,19 +1,15 @@
 domain.rs:pub mod words;
 domain.rs:pub use change_marks::{Answered, ChangeMarks, Drawing, Marked, Source};
-domain.rs:pub use command::{Command, CopyTarget, Outcome, Reply, Revision, ViewAsk};
+domain.rs:pub use command::{Command, CopyTarget, Outcome, Reply, ViewAsk};
 domain.rs:pub use connections::{Connection, Connections};
 domain.rs:pub use core_order::{CoreDecision, FoundBy, decide_core};
 domain.rs:pub use desk::{Desk, DeskPorts};
-domain.rs:pub use failure::Failure;
 domain.rs:pub use project::{Arrival, Held, JourneyChange, OpenProject, READING_AGAIN_FOR};
 domain.rs:pub use project_screen::{ProjectScreen, project_screen};
-domain.rs:pub use readings::{ Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Offered, Offers, OpenStation, Reading, ReadingAt, SeedState, SeedStation, StepRun, UnusableKind, Walk, WalkCase, WalkKind, WalkStates, WalkStep, };
 domain.rs:pub use screen::screen;
 domain.rs:pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};
-domain.rs:pub use setting::{InstanceEntry, LastOpen, Setting};
 domain.rs:pub use tools::{Tool, missing_tools};
-domain.rs:pub use view::{ Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Row, Scene, SceneKind, SceneObject, ToolEntry, View, };
-domain.rs:pub use warning::Warning;
+domain.rs:pub use view::{ Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Revision, Row, Scene, SceneKind, SceneObject, ToolEntry, View, };
 domain/change_marks.rs:pub fn mark(&self, drawing: Drawing<'_>) -> Marked
 domain/change_marks.rs:pub struct ChangeMarks { shown: Option<(PathBuf, String)>, groups: Vec<Group>, gone: Vec<Gone>, header: Option<Header>, issued: u64, }
 domain/change_marks.rs:pub struct Drawing<'a> { pub instance: &'a Path, pub project: &'a str, pub now: Option<&'a Moment>, pub lost: bool, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: Option<&'a str>, }
@@ -26,7 +22,6 @@ domain/command.rs:pub enum CopyTarget { NoticePath, #[serde(rename = "kensaiapp_
 domain/command.rs:pub enum Outcome { Done, Cancelled, Refused, Busy, }
 domain/command.rs:pub enum Reply { View(Box<View>), Outcome(Outcome), }
 domain/command.rs:pub enum ViewAsk { CheckToolsAgain, CloseNotice, CloseList, }
-domain/command.rs:pub type Revision = u64;
 domain/connections.rs:pub enum Connection { NotYet, Connected { generation: Generation, offers: Offers, }, Unreachable, }
 domain/connections.rs:pub fn generation(&self, core: &Path) -> Option<Generation>
 domain/connections.rs:pub fn is_connected(&self, core: &Path) -> bool
@@ -53,9 +48,6 @@ domain/desk/instances.rs:pub fn choose_instance_core(&self, instance: &Path) -> 
 domain/desk/instances.rs:pub fn remove_instance(&self, instance: &Path) -> Outcome
 domain/desk/opening.rs:pub fn open_project(&self, instance: &Path, name: &str) -> Outcome
 domain/desk/requests.rs:pub fn handle(&self, command: Command) -> Reply
-domain/failure.rs:pub enum Failure { LoginShellFailed(LoginFailure), ToolMissing { tool: String, }, CoreNotFound { instance: PathBuf, }, ChosenCoreRefused { instance: PathBuf, check: CoreCheck, }, SettingUnreadable { set_aside_to: PathBuf, why: Unreadable, }, SetAsideFailed { path: PathBuf, why: Unreadable, failure: ErrorKind, }, SaveFailed { path: PathBuf, failure: ErrorKind, }, CopyFailed { failure: NativeFailure, }, HelpHandoffFailed { failure: NativeFailure, }, JourneyServerDidNotStart { core: PathBuf, cause: LossCause, }, JourneyServerLost { core: PathBuf, instance: Option<PathBuf>, project: Option<String>, reading: Option<Reading>, cause: LossCause, }, AnswerUnusable { instance: PathBuf, project: String, reading: Reading, kind: UnusableKind, }, ProjectRefused { instance: PathBuf, project: String, }, }
-domain/failure.rs:pub fn fields(&self) -> Vec<(&'static str, String)>
-domain/failure.rs:pub fn what(&self) -> &'static str
 domain/project.rs:pub const READING_AGAIN_FOR: Duration
 domain/project.rs:pub enum JourneyChange { Withdrawn(Moment), Back(Moment), }
 domain/project.rs:pub fn apply_change_step( &mut self, answer: &Answer<ChangeStep>, arrival: Arrival, now: &Moment, )
@@ -71,28 +63,6 @@ domain/project.rs:pub struct Held<T> { pub value: Option<T>, pub read_at: Option
 domain/project.rs:pub struct OpenProject { pub instance: PathBuf, pub name: String, pub open_serial: u64, pub journey: Held<Journey>, pub change_step: Held<ChangeStep>, pub walk_states: Held<WalkStates>, pub lost_since: Option<Moment>, pub reading_again_until: Option<Duration>, pub journey_offered: bool, pub journey_returning: bool, pub journey_change: Option<JourneyChange>, pub seen_at: Option<Moment>, }
 domain/project_screen.rs:pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen
 domain/project_screen.rs:pub struct ProjectScreen { pub title: String, pub state: String, pub old: Option<String>, pub lost: Option<String>, pub reading_again: Option<String>, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: bool, }
-domain/readings.rs:pub enum Answer<T> { Read { generation: Generation, value: T, }, Refused { generation: Generation, text: String, }, Unusable { generation: Generation, kind: UnusableKind, }, NotOffered, Lost { cause: LossCause, }, }
-domain/readings.rs:pub enum ChangeStatus { Running, NoStateFile, Unreadable, NotAChangeWalk, Ended, NothingPending, }
-domain/readings.rs:pub enum LossCause { DidNotStart, Exited, NoAnswer, Unrecoverable, }
-domain/readings.rs:pub enum Offered { Connected { generation: Generation, offers: Offers, }, Unreachable { cause: LossCause, }, }
-domain/readings.rs:pub enum Reading { Journey, ChangeStep, WalkStates, }
-domain/readings.rs:pub enum SeedState { NotPicked, Picked { path: Option<String>, stations: Vec<SeedStation>, }, }
-domain/readings.rs:pub enum UnusableKind { NotJson, MissingField, WrongType, ProtocolError, }
-domain/readings.rs:pub enum WalkCase { NoStateFile, Unreadable, NotAWalkOfItsKind, Ended, Running, }
-domain/readings.rs:pub enum WalkKind { Walk, Change, BuildIdea, ProductDocs, }
-domain/readings.rs:pub fn generation(&self) -> Option<Generation>
-domain/readings.rs:pub fn name(self) -> &'static str
-domain/readings.rs:pub struct ChangeStep { pub state_file: String, pub status: ChangeStatus, pub change: Option<String>, pub steps: Vec<StepRun>, }
-domain/readings.rs:pub struct Generation(pub u64);
-domain/readings.rs:pub struct Journey { pub seed: SeedState, pub trail_entries: usize, pub open_stations: Vec<OpenStation>, }
-domain/readings.rs:pub struct Offers { pub journey: bool, pub change_step: bool, pub walk_states: bool, }
-domain/readings.rs:pub struct OpenStation { pub name: String, pub path: String, pub reached_when: Option<String>, }
-domain/readings.rs:pub struct ReadingAt { pub core: PathBuf, pub instance: PathBuf, pub project: String, }
-domain/readings.rs:pub struct SeedStation { pub name: String, pub ticked: bool, pub path: String, }
-domain/readings.rs:pub struct StepRun { pub step: String, pub run: String, }
-domain/readings.rs:pub struct Walk { pub kind: WalkKind, pub state_file: String, pub case: WalkCase, pub steps: Vec<WalkStep>, }
-domain/readings.rs:pub struct WalkStates { pub walks: Vec<Walk>, }
-domain/readings.rs:pub struct WalkStep { pub step: Option<String>, pub run: Option<String>, pub row: Option<String>, pub move_name: Option<String>, pub document: Option<String>, }
 domain/screen.rs:pub fn screen(session: &Session, revision: Revision) -> View
 domain/screen.rs:pub fn screen_and_marks(session: &Session, revision: Revision) -> (View, ChangeMarks)
 domain/session.rs:pub enum NoticeKind { SetAside, NotSetAside, }
@@ -147,9 +117,6 @@ domain/session/opening.rs:pub fn unusable(&mut self, token: u64) -> bool
 domain/session/opening.rs:pub fn unusable_of(&self, instance: &Path) -> bool
 domain/session/opening.rs:pub struct Opening { pub instance: PathBuf, pub name: String, pub token: u64, }
 domain/session/opening.rs:pub struct Openings { last_token: u64, current: Option<Opening>, ended: HashMap<PathBuf, Ended>, reopening: Option<PathBuf>, }
-domain/setting.rs:pub struct InstanceEntry { pub folder: PathBuf, pub chosen_core: Option<PathBuf>, }
-domain/setting.rs:pub struct LastOpen { pub instance: PathBuf, pub project: String, }
-domain/setting.rs:pub struct Setting { pub instances: Vec<InstanceEntry>, pub last_open: Option<LastOpen>, }
 domain/tools.rs:pub const ALL: [Tool; 3]
 domain/tools.rs:pub enum Tool { Claude, Git, Uv, }
 domain/tools.rs:pub fn missing_tools( finder: &dyn ToolFinder, login: &dyn LoginEnvironment, path: &SearchPath, ) -> Vec<Tool>
@@ -163,6 +130,7 @@ domain/view.rs:pub struct Removal { pub label: String, #[serde(default, skip_ser
 domain/view.rs:pub struct Row { pub id: String, pub name: String, pub path: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub missing: Option<String>, pub projects_line: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub no_core: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub copy_path_name: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub field: Option<ProjectField>, #[serde(default, skip_serializing_if = "Option::is_none")] pub open_now: Option<OpenNow>, pub removal: Removal, }
 domain/view.rs:pub struct ToolEntry { pub name: String, pub how_to_get: String, }
 domain/view.rs:pub struct View { pub revision: Revision, pub title: String, pub header: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub notice: Option<Notice>, #[serde(default, skip_serializing_if = "Option::is_none")] pub list_status: Option<String>, pub body: Body, pub controls: Controls, pub kensaiapp_address: String, pub reduced_motion: bool, }
+domain/view.rs:pub type Revision = u64;
 domain/view.rs:pub use project::{ Line, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject, };
 domain/view/project.rs:pub enum PartKey { Waits, Running, Stands, Next, Walked, }
 domain/view/project.rs:pub enum SceneKind { Stone, Gate, Post, }
@@ -173,7 +141,6 @@ domain/view/project.rs:pub struct Part { pub key: PartKey, pub heading: String, 
 domain/view/project.rs:pub struct ProjectField { pub label: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub label_name: Option<String>, pub open: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub open_name: Option<String>, pub offered: bool, #[serde(default, skip_serializing_if = "Option::is_none")] pub withdrawn: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub reading: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub refusal: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub unusable: Option<String>, }
 domain/view/project.rs:pub struct Scene { pub path: bool, pub objects: Vec<SceneObject>, }
 domain/view/project.rs:pub struct SceneObject { pub key: String, pub kind: SceneKind, pub name: String, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub running: bool, }
-domain/warning.rs:pub struct Warning { pub adapter: &'static str, pub failed: &'static str, pub continuing_because: &'static str, pub context: Vec<(&'static str, String)>, }
 domain/words.rs:pub const ADDRESS_COPIED: &str
 domain/words.rs:pub const AGE: &str
 domain/words.rs:pub const AGE_COUNT: &str
@@ -344,12 +311,17 @@ lib.rs:pub use error::Error;
 lib.rs:pub use ports::*;
 ports.rs:pub use environment::{ CoreCheck, CoreLine, DeveloperTools, InstanceCores, LoginEnvironment, LoginFailure, LoginPath, SearchPath, ToolFinder, };
 ports.rs:pub use environment::{MockInstanceCores, MockLoginEnvironment, MockToolFinder};
+ports.rs:pub use failure::Failure;
 ports.rs:pub use journey::JourneyServer;
 ports.rs:pub use journey::MockJourneyServer;
-ports.rs:pub use native::{ Clipboard, Clock, FolderChooser, KENSAIAPP_ADDRESS, KensaiAppHelp, Log, Moment, MotionSetting, NativeFailure, WindowTitle, };
-ports.rs:pub use native::{ MockClipboard, MockClock, MockFolderChooser, MockKensaiAppHelp, MockLog, MockMotionSetting, MockWindowTitle, };
+ports.rs:pub use log::Log;
+ports.rs:pub use log::MockLog;
+ports.rs:pub use native::{ Clipboard, Clock, FolderChooser, KENSAIAPP_ADDRESS, KensaiAppHelp, Moment, MotionSetting, NativeFailure, WindowTitle, };
+ports.rs:pub use native::{ MockClipboard, MockClock, MockFolderChooser, MockKensaiAppHelp, MockMotionSetting, MockWindowTitle, };
+ports.rs:pub use readings::{ Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Offered, Offers, OpenStation, Reading, ReadingAt, SeedState, SeedStation, StepRun, UnusableKind, Walk, WalkCase, WalkKind, WalkStates, WalkStep, };
 ports.rs:pub use settings::MockSettingsStore;
-ports.rs:pub use settings::{SaveFailure, SettingRead, SettingsStore, Unreadable};
+ports.rs:pub use settings::{ InstanceEntry, LastOpen, SaveFailure, Setting, SettingRead, SettingsStore, Unreadable, };
+ports.rs:pub use warning::Warning;
 ports/environment.rs:pub enum CoreCheck { Usable, Gone, NotAFolder, LacksEntries, Relative, }
 ports/environment.rs:pub enum CoreLine { Absent, Names(PathBuf), }
 ports/environment.rs:pub enum DeveloperTools { Present, Absent, }
@@ -363,7 +335,11 @@ ports/environment.rs:pub struct SearchPath(Vec<PathBuf>);
 ports/environment.rs:pub trait InstanceCores: Send + Sync { fn instance_present(&self, folder: &Path) -> bool; fn core_line(&self, instance: &Path) -> CoreLine; fn own_core_folder(&self, instance: &Path) -> Option<PathBuf>; fn check_core(&self, folder: &Path) -> CoreCheck; fn canonical_folder(&self, folder: &Path) -> PathBuf; }
 ports/environment.rs:pub trait LoginEnvironment: Send + Sync { fn login_path(&self) -> LoginPath; fn developer_tools(&self) -> DeveloperTools; }
 ports/environment.rs:pub trait ToolFinder: Send + Sync { fn executables_named(&self, path: &SearchPath, program: &str) -> Vec<PathBuf>; }
+ports/failure.rs:pub enum Failure { LoginShellFailed(LoginFailure), ToolMissing { tool: String, }, CoreNotFound { instance: PathBuf, }, ChosenCoreRefused { instance: PathBuf, check: CoreCheck, }, SettingUnreadable { set_aside_to: PathBuf, why: Unreadable, }, SetAsideFailed { path: PathBuf, why: Unreadable, failure: ErrorKind, }, SaveFailed { path: PathBuf, failure: ErrorKind, }, CopyFailed { failure: NativeFailure, }, HelpHandoffFailed { failure: NativeFailure, }, JourneyServerDidNotStart { core: PathBuf, cause: LossCause, }, JourneyServerLost { core: PathBuf, instance: Option<PathBuf>, project: Option<String>, reading: Option<Reading>, cause: LossCause, }, AnswerUnusable { instance: PathBuf, project: String, reading: Reading, kind: UnusableKind, }, ProjectRefused { instance: PathBuf, project: String, }, }
+ports/failure.rs:pub fn fields(&self) -> Vec<(&'static str, String)>
+ports/failure.rs:pub fn what(&self) -> &'static str
 ports/journey.rs:pub trait JourneyServer: Send + Sync { fn offers(&self, core: &Path, path: &SearchPath) -> Offered; fn read_journey(&self, at: &ReadingAt) -> Answer<Journey>; fn read_change_step(&self, at: &ReadingAt) -> Answer<ChangeStep>; fn read_walk_states(&self, at: &ReadingAt) -> Answer<WalkStates>; }
+ports/log.rs:pub trait Log: Send + Sync { fn failure(&self, failure: &Failure); fn warning(&self, warning: &Warning); }
 ports/native.rs:pub const KENSAIAPP_ADDRESS: &str
 ports/native.rs:pub enum NativeFailure { Unavailable, Refused, }
 ports/native.rs:pub struct Moment { pub since_start: Duration, pub clock_time: String, }
@@ -371,10 +347,35 @@ ports/native.rs:pub trait Clipboard: Send + Sync { fn copy_text(&self, text: &st
 ports/native.rs:pub trait Clock: Send + Sync { fn now(&self) -> Moment; fn pause(&self, length: Duration); }
 ports/native.rs:pub trait FolderChooser: Send + Sync { fn choose_folder(&self, title: &str) -> Option<PathBuf>; }
 ports/native.rs:pub trait KensaiAppHelp: Send + Sync { fn hand_address_to_browser(&self) -> Result<(), NativeFailure>; }
-ports/native.rs:pub trait Log: Send + Sync { fn failure(&self, failure: &Failure); fn warning(&self, warning: &Warning); }
 ports/native.rs:pub trait MotionSetting: Send + Sync { fn reduced(&self) -> bool; }
 ports/native.rs:pub trait WindowTitle: Send + Sync { fn set_title(&self, title: &str); }
+ports/readings.rs:pub enum Answer<T> { Read { generation: Generation, value: T, }, Refused { generation: Generation, text: String, }, Unusable { generation: Generation, kind: UnusableKind, }, NotOffered, Lost { cause: LossCause, }, }
+ports/readings.rs:pub enum ChangeStatus { Running, NoStateFile, Unreadable, NotAChangeWalk, Ended, NothingPending, }
+ports/readings.rs:pub enum LossCause { DidNotStart, Exited, NoAnswer, Unrecoverable, }
+ports/readings.rs:pub enum Offered { Connected { generation: Generation, offers: Offers, }, Unreachable { cause: LossCause, }, }
+ports/readings.rs:pub enum Reading { Journey, ChangeStep, WalkStates, }
+ports/readings.rs:pub enum SeedState { NotPicked, Picked { path: Option<String>, stations: Vec<SeedStation>, }, }
+ports/readings.rs:pub enum UnusableKind { NotJson, MissingField, WrongType, ProtocolError, }
+ports/readings.rs:pub enum WalkCase { NoStateFile, Unreadable, NotAWalkOfItsKind, Ended, Running, }
+ports/readings.rs:pub enum WalkKind { Walk, Change, BuildIdea, ProductDocs, }
+ports/readings.rs:pub fn generation(&self) -> Option<Generation>
+ports/readings.rs:pub fn name(self) -> &'static str
+ports/readings.rs:pub struct ChangeStep { pub state_file: String, pub status: ChangeStatus, pub change: Option<String>, pub steps: Vec<StepRun>, }
+ports/readings.rs:pub struct Generation(pub u64);
+ports/readings.rs:pub struct Journey { pub seed: SeedState, pub trail_entries: usize, pub open_stations: Vec<OpenStation>, }
+ports/readings.rs:pub struct Offers { pub journey: bool, pub change_step: bool, pub walk_states: bool, }
+ports/readings.rs:pub struct OpenStation { pub name: String, pub path: String, pub reached_when: Option<String>, }
+ports/readings.rs:pub struct ReadingAt { pub core: PathBuf, pub instance: PathBuf, pub project: String, }
+ports/readings.rs:pub struct SeedStation { pub name: String, pub ticked: bool, pub path: String, }
+ports/readings.rs:pub struct StepRun { pub step: String, pub run: String, }
+ports/readings.rs:pub struct Walk { pub kind: WalkKind, pub state_file: String, pub case: WalkCase, pub steps: Vec<WalkStep>, }
+ports/readings.rs:pub struct WalkStates { pub walks: Vec<Walk>, }
+ports/readings.rs:pub struct WalkStep { pub step: Option<String>, pub run: Option<String>, pub row: Option<String>, pub move_name: Option<String>, pub document: Option<String>, }
 ports/settings.rs:pub enum SettingRead { Absent, Loaded(Setting), SetAside { set_aside_to: PathBuf, why: Unreadable, }, NotSetAside { path: PathBuf, why: Unreadable, failure: ErrorKind, }, }
 ports/settings.rs:pub enum Unreadable { NotReadable, NotParseable, UnknownKey, MissingValue, WrongKind, }
+ports/settings.rs:pub struct InstanceEntry { pub folder: PathBuf, pub chosen_core: Option<PathBuf>, }
+ports/settings.rs:pub struct LastOpen { pub instance: PathBuf, pub project: String, }
 ports/settings.rs:pub struct SaveFailure { pub path: PathBuf, pub failure: ErrorKind, }
+ports/settings.rs:pub struct Setting { pub instances: Vec<InstanceEntry>, pub last_open: Option<LastOpen>, }
 ports/settings.rs:pub trait SettingsStore: Send + Sync { fn read(&self) -> SettingRead; fn save(&self, setting: &Setting) -> Result<(), SaveFailure>; }
+ports/warning.rs:pub struct Warning { pub adapter: &'static str, pub failed: &'static str, pub continuing_because: &'static str, pub context: Vec<(&'static str, String)>, }

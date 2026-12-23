@@ -9,11 +9,10 @@ pub(super) use self::display_path::path_text;
 use self::instance_rows::{removal_for, rows_for};
 
 use super::change_marks::ChangeMarks;
-use super::command::Revision;
 use super::session::{Listed, NoticeKind, Presence, SaveMode, Session};
 use super::setting::instance_name;
 use super::tools::Tool;
-use super::view::{Body, Controls, InstanceRef, Notice, ToolEntry, View};
+use super::view::{Body, Controls, InstanceRef, Notice, Revision, ToolEntry, View};
 use super::words;
 use crate::ports::KENSAIAPP_ADDRESS;
 

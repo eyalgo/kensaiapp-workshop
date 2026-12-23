@@ -1,13 +1,13 @@
 use super::{Desk, DeskPorts};
 use crate::domain::{
-    Body, Command, CopyTarget, Failure, InstanceEntry, LastOpen, Notice, Outcome, Presence, Reply,
-    SaveMode, Setting, ViewAsk, words,
+    Body, Command, CopyTarget, Notice, Outcome, Presence, Reply, SaveMode, ViewAsk, words,
 };
 use crate::ports::{
-    CoreCheck, CoreLine, Log, LoginFailure, LoginPath, MockClipboard, MockClock, MockFolderChooser,
-    MockInstanceCores, MockJourneyServer, MockKensaiAppHelp, MockLog, MockLoginEnvironment,
-    MockMotionSetting, MockSettingsStore, MockToolFinder, MockWindowTitle, NativeFailure,
-    SaveFailure, SearchPath, SettingRead, Unreadable,
+    CoreCheck, CoreLine, Failure, InstanceEntry, LastOpen, Log, LoginFailure, LoginPath,
+    MockClipboard, MockClock, MockFolderChooser, MockInstanceCores, MockJourneyServer,
+    MockKensaiAppHelp, MockLog, MockLoginEnvironment, MockMotionSetting, MockSettingsStore,
+    MockToolFinder, MockWindowTitle, NativeFailure, SaveFailure, SearchPath, Setting, SettingRead,
+    Unreadable,
 };
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};

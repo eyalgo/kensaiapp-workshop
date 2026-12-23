@@ -24,8 +24,9 @@ adapters/folder_dialog/scripted.rs:pub struct ScriptedFolderChooser { answer_fil
 adapters/help.rs:pub fn new(browser: Box<dyn BrowserService>) -> Self
 adapters/help.rs:pub struct Help { browser: Box<dyn BrowserService>, }
 adapters/help.rs:pub struct WorkspaceBrowser;
-adapters/help.rs:pub trait BrowserService: Send + Sync { fn open(&self, address: &str) -> Result<(), NativeFailure>; }
+adapters/help.rs:pub use browser::BrowserService;
 adapters/help.rs:pub use recorded::RecordedHelp;
+adapters/help/browser.rs:pub trait BrowserService: Send + Sync { fn open(&self, address: &str) -> Result<(), NativeFailure>; }
 adapters/help/recorded.rs:pub fn new(record_file: PathBuf) -> Self
 adapters/help/recorded.rs:pub struct RecordedHelp { record_file: PathBuf, }
 adapters/instance_core.rs:pub struct InstanceCoreFiles;
@@ -35,13 +36,12 @@ adapters/journey_server.rs:pub mod launcher;
 adapters/journey_server.rs:pub struct Deadlines { pub reading: Duration, pub handshake: Duration, }
 adapters/journey_server.rs:pub struct JourneyServers { launcher: Box<dyn ProcessLauncher>, log: Arc<dyn Log>, deadlines: Deadlines, table: Mutex<HashMap<PathBuf, Arc<Mutex<CoreSlot>>>>, }
 adapters/journey_server.rs:pub use launcher::{ChildLauncher, ProcessLauncher};
-adapters/journey_server/fakes.rs:pub enum Action { Write(String), Exit, }
 adapters/journey_server/fakes.rs:pub fn echoing() -> Self
 adapters/journey_server/fakes.rs:pub fn new(script_for: impl Fn(&StartSpec) -> Script + Send + Sync + 'static) -> Self
 adapters/journey_server/fakes.rs:pub fn starts(&self) -> Vec<StartSpec>
 adapters/journey_server/fakes.rs:pub struct RecordingLauncher { script_for: Box<ScriptFor>, starts: Mutex<Vec<StartSpec>>, }
-adapters/journey_server/fakes.rs:pub type Script = Box<dyn FnMut(&str) -> Vec<Action> + Send>;
 adapters/journey_server/fakes.rs:pub use mcp::{McpHandle, Reply, ScriptedMcp};
+adapters/journey_server/fakes.rs:pub use script::{Action, Script};
 adapters/journey_server/fakes/mcp.rs:pub enum Reply { Structured(Value), Refused(Vec<Value>), Line(String), ProtocolError, Silent, Exit, Oversized, }
 adapters/journey_server/fakes/mcp.rs:pub fn answering(mut self, tool: &str, reply: Reply) -> Self
 adapters/journey_server/fakes/mcp.rs:pub fn calls(&self) -> Vec<Value>
@@ -55,6 +55,8 @@ adapters/journey_server/fakes/mcp.rs:pub fn wait_for_a_call(&self)
 adapters/journey_server/fakes/mcp.rs:pub fn with_a_notification_before_each_reply(mut self) -> Self
 adapters/journey_server/fakes/mcp.rs:pub struct McpHandle(Arc<McpState>);
 adapters/journey_server/fakes/mcp.rs:pub struct ScriptedMcp { state: Arc<McpState>, replies: Vec<(String, Reply)>, notifies: bool, holds: bool, }
+adapters/journey_server/fakes/script.rs:pub enum Action { Write(String), Exit, }
+adapters/journey_server/fakes/script.rs:pub type Script = Box<dyn FnMut(&str) -> Vec<Action> + Send>;
 adapters/journey_server/launcher.rs:pub fn for_core(core: &Path, path: OsString) -> Self
 adapters/journey_server/launcher.rs:pub fn start_line(core: &Path) -> (PathBuf, Vec<OsString>)
 adapters/journey_server/launcher.rs:pub struct ChildLauncher;

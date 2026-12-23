@@ -3,11 +3,10 @@
 use std::path::{Path, PathBuf};
 
 use super::{JourneyServer, MockJourneyServer};
-use crate::domain::{
+use crate::ports::{
     Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Offered, Offers, Reading,
-    ReadingAt, SeedState, UnusableKind, WalkStates,
+    ReadingAt, SearchPath, SeedState, UnusableKind, WalkStates,
 };
-use crate::ports::SearchPath;
 
 fn at() -> ReadingAt {
     ReadingAt {
