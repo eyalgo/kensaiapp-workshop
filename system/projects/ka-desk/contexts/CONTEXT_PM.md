@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-23_draw-the-approved-scene` — make the scene behind the project view
 the approved scene: the sun, its turning rays and dashed ring with their motions; no clouds
