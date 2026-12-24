@@ -265,6 +265,13 @@ pub const WALKED_COUNT_CANNOT_BE_SHOWN: &str = "Stations walked so far can't be 
 pub const WALKED_WITHDRAWN: &str = "No longer given by KensaiApp's journey server · {age}";
 pub const WALKED_BACK: &str = "Stations walked so far shown again · {age}";
 
+// The two newer readings, each said to be withdrawn or given again (CP-578). Words from the change's
+// `change_text.md`; the age counts from when ka-desk first said it.
+pub const CHANGE_STEP_WITHDRAWN: &str = "Whether a change is in flight is no longer given by KensaiApp's journey server. ka-desk first said so · {age}";
+pub const CHANGE_STEP_BACK: &str = "Whether a change is in flight is given again by KensaiApp's journey server. ka-desk first said so · {age}";
+pub const WALK_STATES_WITHDRAWN: &str = "Which walks are running is no longer given by KensaiApp's journey server. ka-desk first said so · {age}";
+pub const WALK_STATES_BACK: &str = "Which walks are running is given again by KensaiApp's journey server. ka-desk first said so · {age}";
+
 // How long ago a part changed: each is the whole of `{age}`, chosen by the time that has passed.
 pub const AGE_JUST_NOW: &str = "just now";
 pub const AGE_MINUTES: &str = "{age count} min ago";
