@@ -90,6 +90,24 @@ fn a_return_while_the_words_are_not_from_an_answer_leaves_the_withdrawal_mark_st
         let kept = d.drawn(words, back(2), MarkKind::WalksWithdrawn);
         assert_eq!(kept, stamp, "the withdrawal's own stamp on {words:?}");
     }
+    assert_eq!(d.issued, 1, "the return took no stamp");
+}
+
+#[test]
+fn a_second_withdrawal_seen_with_no_view_of_its_return_between_gives_a_new_withdrawal_mark() {
+    let mut d = Drawings::default();
+    d.draw(HeaderWords::FromAnswer(RUNNING), None);
+    let first = d.drawn(
+        HeaderWords::NotGiven(CANNOT),
+        withdrawn(1),
+        MarkKind::WalksWithdrawn,
+    );
+    let second = d.drawn(
+        HeaderWords::NotGiven(CANNOT),
+        withdrawn(3),
+        MarkKind::WalksWithdrawn,
+    );
+    assert!(second > first, "a mark new in this view: {first} {second}");
 }
 
 #[test]

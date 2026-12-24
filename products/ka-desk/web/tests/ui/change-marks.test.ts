@@ -485,6 +485,17 @@ describe("when the header draws a mark it already drew", () => {
     const { root, draw } = openedWith(RUNNING);
     draw(standing("mark-3", "Updated · just now"));
     finishAll(headerMark(root));
+
+    draw({ ...standing("mark-3", "Updated · 1 min ago"), open_serial: 2 });
+
+    expect(headerMark(root).textContent).toBe("Updated · 1 min ago");
+    expect(headerMark(root).getAnimations()).toEqual([]);
+  });
+
+  it("a_header_mark_drawn_again_after_a_view_with_no_mark_and_a_new_open_serial_has_no_animation", () => {
+    const { root, draw } = openedWith(RUNNING);
+    draw(standing("mark-3", "Updated · just now"));
+    finishAll(headerMark(root));
     draw({ ...RUNNING, open_serial: 2 });
 
     draw({ ...standing("mark-3", "Updated · 1 min ago"), open_serial: 2 });

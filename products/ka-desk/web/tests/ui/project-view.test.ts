@@ -346,6 +346,21 @@ describe("a reading's line", () => {
 
   it("a_return_line_drawn_again_in_a_view_with_a_new_open_serial_has_no_animation", () => {
     const { panel } = opened({ parts: runningWith([change, reading(BACK, "Back · just now")]) });
+
+    panel.update(
+      projectViewOf(
+        { open_serial: 2, parts: runningWith([change, reading(BACK, "Back · 2 min ago")]) },
+        { revision: 2 },
+      ),
+    );
+
+    const back = drawnLine(panel.element, "Back · 2 min ago");
+    expect(back.getAnimations()).toEqual([]);
+    expect(getComputedStyle(back).opacity).toBe("1");
+  });
+
+  it("a_return_line_drawn_again_after_a_lost_view_with_a_new_open_serial_has_no_animation", () => {
+    const { panel } = opened({ parts: runningWith([change, reading(BACK, "Back · just now")]) });
     panel.update(
       projectViewOf(
         {
