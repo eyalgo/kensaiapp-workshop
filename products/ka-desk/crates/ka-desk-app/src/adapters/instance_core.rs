@@ -3,17 +3,48 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
-use ka_desk_core::{CoreCheck, CoreLine, InstanceCores};
+use ka_desk_core::{CoreCheck, CoreLine, InstanceCores, Log, Warning};
 
 /// The entries a core must hold to serve: the supported start contract, as KensaiApp states it.
 const REQUIRED_ENTRIES: [&str; 2] = ["tools/locked_python.sh", "mcp/kensaiapp_server.py"];
 /// The only key ka-desk reads in an instance's `.env`.
 const CORE_KEY: &str = "CORE";
+/// The name this adapter gives its warnings.
+const ADAPTER: &str = "instance_core";
 
-/// The files of an instance, read to find its core. It holds no state.
-#[derive(Debug, Clone, Copy, Default)]
-pub struct InstanceCoreFiles;
+/// The files of an instance, read to find its core. It holds the log it writes a warning to.
+pub struct InstanceCoreFiles {
+    log: Arc<dyn Log>,
+}
+
+impl InstanceCoreFiles {
+    /// Reads instances' files and writes a warning to `log` for a failure it continues past.
+    ///
+    /// An empty path names no folder, so finding its real folder fails: the path comes back as
+    /// given, and one warning is written.
+    ///
+    /// ```
+    /// use std::path::Path;
+    /// use std::sync::Arc;
+    ///
+    /// use ka_desk_app::adapters::instance_core::InstanceCoreFiles;
+    /// use ka_desk_core::{InstanceCores, MockLog};
+    ///
+    /// let mut log = MockLog::new();
+    /// log.expect_warning()
+    ///     .withf(|warning| warning.failed == "find_the_real_folder")
+    ///     .times(1)
+    ///     .return_const(());
+    /// let cores = InstanceCoreFiles::new(Arc::new(log));
+    ///
+    /// assert_eq!(cores.canonical_folder(Path::new("")), Path::new(""));
+    /// ```
+    pub fn new(log: Arc<dyn Log>) -> Self {
+        Self { log }
+    }
+}
 
 impl InstanceCores for InstanceCoreFiles {
     fn instance_present(&self, folder: &Path) -> bool {
@@ -56,7 +87,18 @@ impl InstanceCores for InstanceCoreFiles {
     }
 
     fn canonical_folder(&self, folder: &Path) -> PathBuf {
-        fs::canonicalize(folder).unwrap_or_else(|_| folder.to_path_buf())
+        fs::canonicalize(folder).unwrap_or_else(|error| {
+            self.log.warning(&Warning {
+                adapter: ADAPTER,
+                failed: "find_the_real_folder",
+                continuing_because: "the folder is kept as given, which still names the core",
+                context: vec![
+                    ("path", folder.display().to_string()),
+                    ("category", error.kind().to_string()),
+                ],
+            });
+            folder.to_path_buf()
+        })
     }
 }
 

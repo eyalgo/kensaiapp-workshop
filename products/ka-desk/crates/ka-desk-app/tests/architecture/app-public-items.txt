@@ -29,7 +29,8 @@ adapters/help.rs:pub use recorded::RecordedHelp;
 adapters/help/browser.rs:pub trait BrowserService: Send + Sync { fn open(&self, address: &str) -> Result<(), NativeFailure>; }
 adapters/help/recorded.rs:pub fn new(record_file: PathBuf) -> Self
 adapters/help/recorded.rs:pub struct RecordedHelp { record_file: PathBuf, }
-adapters/instance_core.rs:pub struct InstanceCoreFiles;
+adapters/instance_core.rs:pub fn new(log: Arc<dyn Log>) -> Self
+adapters/instance_core.rs:pub struct InstanceCoreFiles { log: Arc<dyn Log>, }
 adapters/journey_server.rs:pub fn new( launcher: Box<dyn ProcessLauncher>, log: Arc<dyn Log>, deadlines: Deadlines, ) -> Self
 adapters/journey_server.rs:pub mod fakes;
 adapters/journey_server.rs:pub mod launcher;

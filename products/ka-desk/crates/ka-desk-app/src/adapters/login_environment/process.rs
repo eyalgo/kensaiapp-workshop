@@ -49,7 +49,7 @@ pub(super) fn run_limited(
     let (events, arrived) = mpsc::channel::<Event>();
     let sender_log = Arc::clone(log);
     let worker = thread::spawn(move || {
-        let output = read_kept(stdout);
+        let output = read_kept(stdout, sender_log.as_ref());
         if events.send((output, child.wait())).is_err() {
             warn(
                 sender_log.as_ref(),
@@ -132,7 +132,10 @@ pub(super) fn warn(
 }
 
 /// Reads the stream to its end, keeping the first [`OUTPUT_KEPT`] bytes.
-fn read_kept(mut stream: impl Read) -> Vec<u8> {
+///
+/// A read that fails keeps what was read before it and warns, because the run's exit decides the
+/// result. An interrupted read is retried and warns of nothing.
+fn read_kept(mut stream: impl Read, log: &dyn Log) -> Vec<u8> {
     let mut kept = Vec::new();
     let mut chunk = [0u8; 4096];
     loop {
@@ -143,7 +146,15 @@ fn read_kept(mut stream: impl Read) -> Vec<u8> {
                 kept.extend_from_slice(&chunk[..read.min(room)]);
             }
             Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
-            Err(_) => return kept,
+            Err(error) => {
+                warn(
+                    log,
+                    "read_the_output",
+                    "the output read before the failure is kept, and the run's exit decides the result",
+                    error.kind().to_string(),
+                );
+                return kept;
+            }
         }
     }
 }

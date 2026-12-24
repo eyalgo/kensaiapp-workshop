@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-24_warn-where-two-adapters-continue-silently` — make the two `ka-desk-app`
 adapters that continue past a failure without a word write QC-36's `warn` line: `instance_core` when
