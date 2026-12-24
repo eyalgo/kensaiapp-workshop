@@ -260,9 +260,10 @@ describe("a reading's line", () => {
     const drawn = drawnLine(panel.element, "A reading is withdrawn · just now");
     const [rise, ...others] = drawn.getAnimations();
     expect(others).toEqual([]);
-    expect(rise?.playState).toBe("running");
+    if (rise === undefined) throw new Error("the line did not rise");
+    expect(rise.playState).toBe("running");
     expect(getComputedStyle(drawn).opacity).toBe("1");
-    const frames = (rise?.effect as KeyframeEffect).getKeyframes();
+    const frames = (rise.effect as KeyframeEffect).getKeyframes();
     expect(frames.flatMap((frame) => Object.keys(frame))).not.toContain("opacity");
 
     panel.update(view("A reading is withdrawn · 1 min ago", 3));
