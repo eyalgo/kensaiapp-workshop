@@ -4,7 +4,7 @@
 use super::super::{Asked, land};
 use super::*;
 use crate::domain::connections::Connections;
-use crate::domain::{Held, OpenProject, ReadingChanges};
+use crate::domain::{Held, OpenProject, Part, PartKey, ReadingChanges, project_screen};
 use crate::ports::{ChangeStatus, ChangeStep, ReadingAt, Walk, WalkCase, WalkKind, WalkStates};
 
 const OTHER_CORE: &str = "/other";
@@ -79,13 +79,15 @@ fn lost_mocks(core: &str, instance: &str, project: &str) -> Mocks {
     mocks
 }
 
-/// The window title and the project view's state, old mark, lost line and reading-again line.
+/// The window title and the project view's state, old mark, lost line, reading-again line and
+/// parts.
 type Shown = (
     String,
     String,
     Option<String>,
     Option<String>,
     Option<String>,
+    Vec<Part>,
 );
 
 fn shown(desk: &Desk) -> Shown {
@@ -95,12 +97,43 @@ fn shown(desk: &Desk) -> Shown {
         old,
         lost,
         reading_again,
+        parts,
         ..
     } = view.body
     else {
         panic!("the project view stays the body");
     };
-    (view.title, state, old, lost, reading_again)
+    (view.title, state, old, lost, reading_again, parts)
+}
+
+fn open_project_now(desk: &Desk) -> OpenProject {
+    desk.lock()
+        .session
+        .project
+        .clone()
+        .expect("a project is open")
+}
+
+/// The view shows `before` exactly as a loss the follow loop finds at the opening's moment shows
+/// it: the lost line naming its instance and the time read, every held reading marked old in its
+/// part, and the header and the title (CP-616, CP-91).
+fn assert_shown_as_a_loss_the_follow_loop_finds(desk: &Desk, before: &OpenProject) {
+    let mut lost = before.clone();
+    lost.lose(&moment());
+    let expected = project_screen(&lost, Offers::default());
+    let (window_title, state, old, lost_line, _, parts) = shown(desk);
+    assert_eq!(lost_line, expected.lost, "the lost line");
+    assert!(lost_line.is_some());
+    assert_eq!(old, expected.old);
+    assert_eq!(state, expected.state);
+    assert_eq!(window_title, expected.title);
+    assert_eq!(parts, expected.parts, "every part as the loss draws it");
+    let held_walk = parts
+        .iter()
+        .find(|part| part.key == PartKey::Running)
+        .and_then(|part| part.lines.iter().find(|line| line.key == "walk-0"))
+        .expect("the held walk is still drawn");
+    assert!(held_walk.old.is_some(), "the held walk is marked old");
 }
 
 fn title(template: &str) -> String {
@@ -130,8 +163,10 @@ fn assert_the_opening_ended_as_today(desk: &Desk, row: usize) {
 fn a_lost_opening_of_another_project_on_the_same_core_marks_the_open_project_lost_at_once() {
     let desk = ready(lost_mocks(CORE, "/a", "ledger"), &["/a"]);
     open_tracker18(&desk);
+    let before = open_project_now(&desk);
     desk.open_project(Path::new("/a"), "ledger");
-    let (window_title, state, old, lost, _) = shown(&desk);
+    assert_shown_as_a_loss_the_follow_loop_finds(&desk, &before);
+    let (window_title, state, old, lost, _, _) = shown(&desk);
     assert!(lost.is_some(), "the lost line shows with no tick");
     assert_eq!(old.as_deref(), Some(words::OLD));
     assert_eq!(state, words::STATE_WALK_RUNNING);
@@ -144,8 +179,10 @@ fn after_a_withdrawal_a_lost_opening_keeps_state_cannot_be_shown_yet_old() {
     let desk = ready(lost_mocks(CORE, "/a", "ledger"), &["/a"]);
     open_tracker18(&desk);
     withdraw_the_walks_reading(&desk);
+    let before = open_project_now(&desk);
     desk.open_project(Path::new("/a"), "ledger");
-    let (window_title, state, old, lost, _) = shown(&desk);
+    assert_shown_as_a_loss_the_follow_loop_finds(&desk, &before);
+    let (window_title, state, old, lost, _, _) = shown(&desk);
     assert!(lost.is_some());
     assert_eq!(old.as_deref(), Some(words::OLD));
     assert_eq!(state, words::STATE_CANNOT_BE_SHOWN);
@@ -159,8 +196,10 @@ fn after_a_withdrawal_a_lost_opening_keeps_state_cannot_be_shown_yet_old() {
 fn a_lost_opening_of_a_project_of_another_instance_on_the_same_core_marks_the_open_project_lost() {
     let desk = ready(lost_mocks(CORE, "/sat", "ledger"), &["/a", "/sat"]);
     open_tracker18(&desk);
+    let before = open_project_now(&desk);
     desk.open_project(Path::new("/sat"), "ledger");
-    let (_, _, old, lost, _) = shown(&desk);
+    assert_shown_as_a_loss_the_follow_loop_finds(&desk, &before);
+    let (_, _, old, lost, _, _) = shown(&desk);
     assert!(lost.is_some());
     assert_eq!(old.as_deref(), Some(words::OLD));
     assert_the_opening_ended_as_today(&desk, 1);
@@ -170,8 +209,10 @@ fn a_lost_opening_of_a_project_of_another_instance_on_the_same_core_marks_the_op
 fn a_lost_opening_of_the_open_project_itself_marks_it_lost_and_keeps_it_open() {
     let desk = ready(lost_mocks(CORE, "/a", "tracker18"), &["/a"]);
     open_tracker18(&desk);
+    let before = open_project_now(&desk);
     desk.open_project(Path::new("/a"), "tracker18");
-    let (_, _, old, lost, _) = shown(&desk);
+    assert_shown_as_a_loss_the_follow_loop_finds(&desk, &before);
+    let (_, _, old, lost, _, _) = shown(&desk);
     assert!(lost.is_some());
     assert_eq!(old.as_deref(), Some(words::OLD));
     assert_the_opening_ended_as_today(&desk, 0);
@@ -242,7 +283,7 @@ fn the_next_answer_after_an_openings_loss_shows_reading_again_and_clears_the_mar
     desk.open_project(Path::new("/a"), "ledger");
     assert!(shown(&desk).3.is_some());
     desk.follow_once();
-    let (_, _, old, lost, reading_again) = shown(&desk);
+    let (_, _, old, lost, reading_again, _) = shown(&desk);
     assert!(reading_again.is_some(), "Reading again shows");
     assert!(old.is_none() && lost.is_none());
 }
@@ -281,11 +322,14 @@ fn core_lists_again(desk: &Desk, generation: u64) {
     });
 }
 
-/// The unread, not lost, header of tracker18 stays what it was; the opening's field is
-/// withdrawn as today and nothing opened.
+/// tracker18 stays not lost, and its header, title and parts stay what they were (CP-629); the
+/// opening's field is withdrawn as today and nothing opened.
 fn assert_the_late_answer_changed_nothing(desk: &Desk, before: &Shown) {
     let after = shown(desk);
-    assert_eq!(&after, before, "state, title, old, lost and reading again");
+    assert_eq!(
+        &after, before,
+        "state, title, old, lost, reading again and parts"
+    );
     assert!(after.2.is_none() && after.3.is_none());
     assert_eq!(after.1, words::STATE_WALK_RUNNING);
     assert!(
@@ -335,7 +379,7 @@ fn a_listing_at_the_same_generation_taken_after_the_ask_still_marks_the_open_pro
     open_tracker18(&desk);
     core_lists_again(&desk, 1);
     land_a_lost_answer(&desk, Some(Generation(1)));
-    let (_, _, old, lost, _) = shown(&desk);
+    let (_, _, old, lost, _, _) = shown(&desk);
     assert!(lost.is_some(), "the same server process: not late");
     assert_eq!(old.as_deref(), Some(words::OLD));
 }
@@ -347,7 +391,7 @@ fn a_core_with_no_connection_when_the_opening_asked_counts_as_older_than_any_gen
     open_tracker18(&desk);
     core_lists_again(&desk, 1);
     land_a_lost_answer(&desk, None);
-    let (_, _, old, lost, _) = shown(&desk);
+    let (_, _, old, lost, _, _) = shown(&desk);
     assert!(
         lost.is_none() && old.is_none(),
         "a connection came after the ask"
