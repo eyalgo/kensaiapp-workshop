@@ -281,6 +281,7 @@ fn change_text(screen: &ProjectScreen, key: PartKey) -> Option<String> {
 }
 
 mod change_lines;
+mod header_at_a_loss;
 mod running_now;
 mod stands;
 mod state_and_parts;

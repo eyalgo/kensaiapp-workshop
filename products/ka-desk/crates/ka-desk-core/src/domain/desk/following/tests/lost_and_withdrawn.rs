@@ -1,6 +1,7 @@
 //! The tests of the follow interval, a server that cannot be asked, and a reading the server withdraws and lists again.
 
 use super::*;
+use crate::ports::{Walk, WalkCase, WalkKind};
 
 #[test]
 fn follow_pauses_for_the_interval_after_each_tick() {
@@ -218,4 +219,171 @@ fn an_offers_answer_from_another_core_leaves_the_open_project_untouched() {
     assert!(project.journey_offered);
     assert_eq!(project.journey_change, None);
     assert_eq!(project.seen_at, None);
+}
+
+fn running_walks() -> WalkStates {
+    WalkStates {
+        walks: vec![Walk {
+            kind: WalkKind::Walk,
+            state_file: "/work/state.json".into(),
+            case: WalkCase::Running,
+            steps: vec![],
+        }],
+    }
+}
+
+/// Every reading answers `times` times as the newest server process, with a walk running.
+fn answer_with_a_walk_running(mocks: &mut Mocks, journey: usize, change_step: usize, walks: usize) {
+    mocks
+        .journey
+        .expect_read_journey()
+        .times(journey)
+        .returning(|_| read(2, self::journey()));
+    mocks
+        .journey
+        .expect_read_change_step()
+        .times(change_step)
+        .returning(|_| read(2, self::change_step()));
+    mocks
+        .journey
+        .expect_read_walk_states()
+        .times(walks)
+        .returning(|_| read(2, running_walks()));
+}
+
+fn offers_in_turn(mocks: &mut Mocks, offered: Vec<fn() -> Offered>) {
+    for offer in offered {
+        mocks
+            .journey
+            .expect_offers()
+            .times(1)
+            .returning(move |_, _| offer());
+    }
+}
+
+fn walk_listing_withdrawn() -> Offered {
+    connected(1, true, true, false)
+}
+
+fn walk_listing_withdrawn_again() -> Offered {
+    connected(2, true, true, false)
+}
+
+fn unreachable() -> Offered {
+    Offered::Unreachable {
+        cause: LossCause::NoAnswer,
+    }
+}
+
+fn server_lost() -> Failure {
+    Failure::JourneyServerLost {
+        core: PathBuf::from(CORE),
+        instance: None,
+        project: None,
+        reading: None,
+        cause: LossCause::NoAnswer,
+    }
+}
+
+/// The published header: the window title, the state words and the old mark.
+fn header_of(desk: &Desk) -> (String, String, Option<String>) {
+    let view = desk.wait_for_view(None);
+    let Body::ProjectView { state, old, .. } = view.body else {
+        panic!("the project view stays the body");
+    };
+    (view.title, state, old)
+}
+
+fn cannot_be_shown_old() -> (String, String, Option<String>) {
+    (
+        words::fill(
+            words::TITLE_PROJECT_CANNOT_BE_SHOWN_OLD,
+            &[(words::PROJECT_NAME, "tracker18")],
+        ),
+        words::STATE_CANNOT_BE_SHOWN.to_string(),
+        Some(words::OLD.to_string()),
+    )
+}
+
+#[test]
+fn a_withdrawal_then_a_loss_over_ticks_reads_state_cannot_be_shown_yet_old_and_stays() {
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    let mut turns: Vec<fn() -> Offered> = vec![|| all_offered(1), walk_listing_withdrawn];
+    turns.extend([unreachable as fn() -> Offered; 4]);
+    offers_in_turn(&mut mocks, turns);
+    answer_with_a_walk_running(&mut mocks, 2, 2, 1);
+    mocks.logs(server_lost());
+    let desk = with_open_project(mocks, &["/a"]);
+    desk.follow_once();
+    assert_eq!(header_of(&desk).1, words::STATE_WALK_RUNNING);
+    desk.follow_once();
+    assert_eq!(header_of(&desk).1, words::STATE_CANNOT_BE_SHOWN);
+    desk.follow_once();
+    assert_eq!(header_of(&desk), cannot_be_shown_old(), "at the loss");
+    for tick in 1..=3 {
+        desk.follow_once();
+        assert_eq!(header_of(&desk), cannot_be_shown_old(), "lost tick {tick}");
+    }
+}
+
+#[test]
+fn a_server_that_answers_again_after_a_withdrawal_and_a_loss_follows_the_readings() {
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    let turns: Vec<fn() -> Offered> = vec![
+        || all_offered(1),
+        walk_listing_withdrawn,
+        unreachable,
+        || all_offered(2),
+    ];
+    offers_in_turn(&mut mocks, turns);
+    answer_with_a_walk_running(&mut mocks, 3, 3, 2);
+    mocks.logs(server_lost());
+    let desk = with_open_project(mocks, &["/a"]);
+    for _ in 0..3 {
+        desk.follow_once();
+    }
+    assert_eq!(header_of(&desk), cannot_be_shown_old());
+    desk.follow_once();
+    let (title, state, old) = header_of(&desk);
+    assert_eq!(state, words::STATE_WALK_RUNNING);
+    assert_eq!(old, None, "the loss ended with the first usable answer");
+    assert_eq!(
+        title,
+        words::fill(
+            words::TITLE_PROJECT_WALK_RUNNING,
+            &[(words::PROJECT_NAME, "tracker18")]
+        )
+    );
+}
+
+#[test]
+fn a_withdrawal_made_while_connected_then_a_second_loss_keeps_state_cannot_be_shown_yet_old() {
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    let turns: Vec<fn() -> Offered> = vec![
+        || all_offered(1),
+        unreachable,
+        || all_offered(2),
+        walk_listing_withdrawn_again,
+        unreachable,
+    ];
+    offers_in_turn(&mut mocks, turns);
+    answer_with_a_walk_running(&mut mocks, 3, 3, 2);
+    mocks.logs(server_lost());
+    mocks.logs(server_lost());
+    let desk = with_open_project(mocks, &["/a"]);
+    desk.follow_once();
+    desk.follow_once();
+    assert_eq!(
+        header_of(&desk).1,
+        words::STATE_WALK_RUNNING,
+        "the first loss, listed"
+    );
+    desk.follow_once();
+    desk.follow_once();
+    assert_eq!(header_of(&desk).1, words::STATE_CANNOT_BE_SHOWN);
+    desk.follow_once();
+    assert_eq!(header_of(&desk), cannot_be_shown_old(), "the second loss");
 }
