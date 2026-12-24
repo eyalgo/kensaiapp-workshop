@@ -1,5 +1,5 @@
 domain.rs:pub mod words;
-domain.rs:pub use change_marks::{Answered, ChangeMarks, Drawing, Marked, Source};
+domain.rs:pub use change_marks::{Answered, ChangeMarks, Drawing, HeaderWords, Marked, Source};
 domain.rs:pub use command::{Command, CopyTarget, Outcome, Reply, ViewAsk};
 domain.rs:pub use connections::{Connection, Connections};
 domain.rs:pub use core_order::{CoreDecision, FoundBy, decide_core};
@@ -14,7 +14,9 @@ domain/change_marks.rs:pub fn mark(&self, drawing: Drawing<'_>) -> Marked
 domain/change_marks.rs:pub struct ChangeMarks { shown: Option<(PathBuf, String)>, groups: Vec<Group>, gone: Vec<Gone>, header: Option<Header>, issued: u64, }
 domain/change_marks.rs:pub struct Drawing<'a> { pub instance: &'a Path, pub project: &'a str, pub now: Option<&'a Moment>, pub lost: bool, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: Option<&'a str>, }
 domain/change_marks.rs:pub struct Marked { pub parts: Vec<Part>, pub state_mark: Option<Mark>, pub first_given: Vec<String>, pub after: ChangeMarks, }
+domain/change_marks.rs:pub use header::HeaderWords;
 domain/change_marks.rs:pub use snapshot::{Answered, Source};
+domain/change_marks/header.rs:pub enum HeaderWords<'a> { Unread, NotGiven(&'a str), FromAnswer(&'a str), }
 domain/change_marks/snapshot.rs:pub enum Source { ChangeStep, WalkStates, Running, Journey, }
 domain/change_marks/snapshot.rs:pub struct Answered { pub part: PartKey, pub source: Source, pub keys: Vec<String>, }
 domain/command.rs:pub enum Command { ReadView { after: Option<Revision>, ask: Option<ViewAsk>, }, AddInstance {}, ChooseInstanceCore { instance: PathBuf, }, RemoveInstance { instance: PathBuf, }, CopyPath { target: CopyTarget, }, #[serde(rename = "open_kensaiapp_help")] OpenKensaiappHelp {}, OpenProject { instance: PathBuf, project: String, }, }
