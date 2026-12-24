@@ -100,11 +100,14 @@ impl Desk {
     }
 
     /// Publishes only when the view built from the session differs from the last one, ignoring
-    /// the revision, so a tick that changes nothing wakes no waiting page.
+    /// the revision and the stones' movement, so a tick that changes nothing wakes no waiting
+    /// page. A movement is given once, in the view that gives its mark, so the view built after
+    /// it never holds it, and a mark in the view's lines already tells that view apart.
     fn publish_if_changed(&self) {
         let unchanged = {
             let state = self.lock();
-            screen(&state.session, state.revision) == state.view
+            without_moves(screen(&state.session, state.revision))
+                == without_moves(state.view.clone())
         };
         if !unchanged {
             self.publish();
@@ -164,6 +167,16 @@ fn stamp_first_shown(session: &mut Session, view: &View) {
 /// Reads the setting, settling what the session starts from. An unreadable setting starts the
 /// session empty, with the notice that says where the file is, and logs one failure (CP-32,
 /// CP-33, CP-39).
+/// The view with no stone moving, to compare two views by what they draw.
+fn without_moves(mut view: View) -> View {
+    if let Body::ProjectView { scene, .. } = &mut view.body {
+        for object in &mut scene.objects {
+            object.moves = None;
+        }
+    }
+    view
+}
+
 fn read_setting(ports: &DeskPorts) -> (Setting, SaveMode, Option<SessionNotice>) {
     match ports.settings.read() {
         SettingRead::Absent => (Setting::default(), SaveMode::Normal, None),
