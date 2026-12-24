@@ -68,7 +68,7 @@ domain/project/reading_changes.rs:pub enum ReadingChange { Withdrawn, Back, }
 domain/project/reading_changes.rs:pub struct LatestChange { pub change: ReadingChange, pub number: u64, }
 domain/project/reading_changes.rs:pub struct ReadingChanges { change_step: Track, walk_states: Track, }
 domain/project_screen.rs:pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen
-domain/project_screen.rs:pub struct ProjectScreen { pub title: String, pub state: String, pub old: Option<String>, pub lost: Option<String>, pub reading_again: Option<String>, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: bool, }
+domain/project_screen.rs:pub struct ProjectScreen { pub title: String, pub state: String, pub old: Option<String>, pub lost: Option<String>, pub reading_again: Option<String>, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: bool, pub state_unread: bool, }
 domain/screen.rs:pub fn screen(session: &Session, revision: Revision) -> View
 domain/screen.rs:pub fn screen_and_marks(session: &Session, revision: Revision) -> (View, ChangeMarks)
 domain/session.rs:pub enum NoticeKind { SetAside, NotSetAside, }
@@ -189,6 +189,8 @@ domain/words.rs:pub const FINISH_LINE_CANNOT_BE_SHOWN: &str
 domain/words.rs:pub const FIRST_USE_EXPLANATION: &str
 domain/words.rs:pub const FIRST_USE_HEADING: &str
 domain/words.rs:pub const HEADER: &str
+domain/words.rs:pub const HEADER_MARK_BACK: &str
+domain/words.rs:pub const HEADER_MARK_WITHDRAWN: &str
 domain/words.rs:pub const HEADING_NEXT: &str
 domain/words.rs:pub const HEADING_RUNNING: &str
 domain/words.rs:pub const HEADING_STANDS: &str
