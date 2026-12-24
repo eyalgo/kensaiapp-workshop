@@ -4,12 +4,14 @@
 //! once that view is drawn.
 
 mod compare;
+mod header;
 mod place;
 mod snapshot;
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+pub use header::HeaderWords;
 pub use snapshot::{Answered, Source};
 
 use self::snapshot::{Drawn, Stamp, Stamper};
