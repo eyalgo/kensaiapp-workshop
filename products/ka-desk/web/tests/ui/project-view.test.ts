@@ -2,9 +2,21 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { Line } from "../../src/bridge";
 import { createProjectView } from "../../src/view/project-view";
 import { buttonLabelled, mount, press, settle } from "./support/dom";
-import { CORE_CHOOSING, PARTS, projectBody, projectViewOf, viewOf } from "./support/fixtures";
+import {
+  CORE_CHOOSING,
+  PARTS,
+  fieldOf,
+  projectBody,
+  projectViewOf,
+  rowOf,
+  viewOf,
+} from "./support/fixtures";
+import { mountRenderer } from "./support/renderer";
 
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+  document.body.replaceChildren();
+  delete document.body.dataset["sentinel"];
+});
 
 function opened(extra: Parameters<typeof projectBody>[0] = {}) {
   const { surface, bridge, announcer } = mount();
@@ -213,4 +225,158 @@ it("removing_focus_chooses_successor_then_predecessor_then_reachable_part", () =
   panel.update(projectViewOf({ parts: parts([]) }, { revision: 4 }));
   expect(document.activeElement).toBe(panel.element.querySelector(".part"));
   expect(document.activeElement).not.toBe(document.body);
+});
+
+/** The lines of a reading that stopped or came back (CP-575), as the core hands them. */
+const WITHDRAWN = "changed-change-step-withdrawn";
+const BACK = "changed-change-step-back";
+
+function reading(key: string, text: string): Line {
+  return line(key, text, { marks_change: true });
+}
+
+function runningWith(lines: Line[]) {
+  return [{ key: "running" as const, heading: "Running now", lines }];
+}
+
+function drawnLine(root: HTMLElement, text: string): HTMLElement {
+  const found = [...root.querySelectorAll<HTMLElement>(".line")].find(
+    (each) => each.querySelector(":scope > .line-text")?.textContent === text,
+  );
+  if (found === undefined) throw new Error(`no line ${text}`);
+  return found;
+}
+
+describe("a reading's line", () => {
+  const change = line("change", "Change in flight: first");
+
+  it("a_reading_line_appearing_in_a_newer_view_rises_once_with_its_words_in_the_first_frame_fully_opaque", () => {
+    const { panel } = opened({ parts: runningWith([change]) });
+    const view = (words: string, revision: number) =>
+      projectViewOf({ parts: runningWith([change, reading(WITHDRAWN, words)]) }, { revision });
+
+    panel.update(view("A reading is withdrawn · just now", 2));
+
+    const drawn = drawnLine(panel.element, "A reading is withdrawn · just now");
+    const [rise, ...others] = drawn.getAnimations();
+    expect(others).toEqual([]);
+    expect(rise?.playState).toBe("running");
+    expect(getComputedStyle(drawn).opacity).toBe("1");
+    const frames = (rise?.effect as KeyframeEffect).getKeyframes();
+    expect(frames.flatMap((frame) => Object.keys(frame))).not.toContain("opacity");
+
+    panel.update(view("A reading is withdrawn · 1 min ago", 3));
+    expect(drawnLine(panel.element, "A reading is withdrawn · 1 min ago")).toBe(drawn);
+    expect(drawn.getAnimations()).toEqual([rise]);
+  });
+
+  it("a_return_replacing_a_withdrawal_rises_again", () => {
+    const { panel } = opened({ parts: runningWith([change, reading(WITHDRAWN, "Withdrawn")]) });
+
+    panel.update(
+      projectViewOf({ parts: runningWith([change, reading(BACK, "Back again")]) }, { revision: 2 }),
+    );
+
+    const back = drawnLine(panel.element, "Back again");
+    expect(back.getAnimations()).toHaveLength(1);
+    expect(() => drawnLine(panel.element, "Withdrawn")).toThrow();
+  });
+
+  it("an_age_only_change_moves_nothing", () => {
+    const { panel } = opened({
+      parts: runningWith([change, reading(WITHDRAWN, "Gone · just now")]),
+    });
+    const before = drawnLine(panel.element, "Gone · just now");
+    expect(before.getAnimations()).toEqual([]);
+
+    panel.update(
+      projectViewOf(
+        { parts: runningWith([change, reading(WITHDRAWN, "Gone · 3 min ago")]) },
+        { revision: 2 },
+      ),
+    );
+
+    expect(drawnLine(panel.element, "Gone · 3 min ago")).toBe(before);
+    expect(before.getAnimations()).toEqual([]);
+  });
+
+  it("a_view_100_ms_into_the_rise_that_marks_step_review_neither_restarts_nor_stops_it", () => {
+    const step = line("step-0", "Step: plan");
+    const { panel } = opened({ parts: runningWith([change, step]) });
+    panel.update(
+      projectViewOf(
+        { parts: runningWith([change, step, reading(BACK, "Back · just now")]) },
+        { revision: 2 },
+      ),
+    );
+    const rise = drawnLine(panel.element, "Back · just now").getAnimations()[0];
+    if (rise === undefined) throw new Error("the line did not rise");
+    rise.pause();
+    rise.currentTime = 100;
+    rise.play();
+
+    const marked = line("step-0", "Step: review", {
+      mark: { key: "mark-2", text: "Updated · just now" },
+    });
+    panel.update(
+      projectViewOf(
+        { parts: runningWith([change, marked, reading(BACK, "Back · just now")]) },
+        { revision: 3 },
+      ),
+    );
+
+    expect(drawnLine(panel.element, "Back · just now").getAnimations()).toEqual([rise]);
+    expect(rise.playState).toBe("running");
+    expect(Number(rise.currentTime)).toBeGreaterThanOrEqual(100);
+  });
+
+  it("with_pause_on_a_return_line_appears_at_rest_with_no_animation", () => {
+    const { panel, surface } = opened({ parts: runningWith([change]) });
+    surface.motion.togglePaused();
+
+    panel.update(
+      projectViewOf(
+        { parts: runningWith([change, reading(BACK, "Back · just now")]) },
+        { revision: 2 },
+      ),
+    );
+
+    const back = drawnLine(panel.element, "Back · just now");
+    expect(back.getAnimations()).toEqual([]);
+    expect(getComputedStyle(back).translate).toBe("none");
+  });
+
+  it("a_withdrawal_line_appearing_keeps_the_typed_text_and_focus_scrolls_nothing_announces_nothing_and_reloads_nothing", () => {
+    const { root, renderer } = mountRenderer();
+    const row = rowOf("alpha", { field: fieldOf() });
+    renderer.draw(projectViewOf({ list: [row], parts: runningWith([change]) }));
+    press(root.querySelector(":scope > header .header-project button"));
+    const input = root.querySelector<HTMLInputElement>(".list-layer input");
+    if (input === null) throw new Error("no field");
+    input.focus();
+    input.value = "a half-typed name";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    document.body.dataset["sentinel"] = "kept";
+    const scrolled = document.scrollingElement?.scrollTop;
+    const spoken = () =>
+      [...root.querySelectorAll("[aria-live], [role=status], [role=alert]")]
+        .map((region) => region.textContent)
+        .join("|");
+    const before = spoken();
+
+    renderer.draw(
+      projectViewOf(
+        { list: [row], parts: runningWith([change, reading(WITHDRAWN, "Withdrawn · just now")]) },
+        { revision: 2 },
+      ),
+    );
+
+    expect(drawnLine(root, "Withdrawn · just now")).toBeDefined();
+    expect(root.querySelector(".list-layer input")).toBe(input);
+    expect(input.value).toBe("a half-typed name");
+    expect(document.activeElement).toBe(input);
+    expect(document.scrollingElement?.scrollTop).toBe(scrolled);
+    expect(spoken()).toBe(before);
+    expect(document.body.dataset["sentinel"]).toBe("kept");
+  });
 });

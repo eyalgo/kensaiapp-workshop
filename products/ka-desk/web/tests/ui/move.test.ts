@@ -8,7 +8,10 @@ import { buttonLabelled } from "./support/dom";
 import { PARTS, projectViewOf, sceneOf } from "./support/fixtures";
 import { mountRenderer } from "./support/renderer";
 
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+  document.body.replaceChildren();
+  delete document.body.dataset["sentinel"];
+});
 
 function box(parent: HTMLElement, motion?: string): HTMLElement {
   const element = document.createElement("div");
