@@ -77,9 +77,14 @@ fn objects_of(kind: SceneKind, names: Vec<&str>) -> Vec<SceneObject> {
             kind,
             name: name.into(),
             running: false,
+            moves: None,
         })
         .collect()
 }
+
+mod moves;
+
+pub(in crate::domain) use moves::with_moves;
 
 #[cfg(test)]
 mod tests;

@@ -8,9 +8,12 @@ use std::path::{Path, PathBuf};
 
 use super::Desk;
 use crate::domain::command::Outcome;
-use crate::domain::project::{Arrival, OpenProject};
+use crate::domain::connections::Connection;
+use crate::domain::project::{Arrival, OpenProject, ReadingChanges};
 use crate::domain::session::{Presence, Session};
-use crate::ports::{Answer, Failure, Generation, Journey, LossCause, Moment, Reading, ReadingAt};
+use crate::ports::{
+    Answer, Failure, Generation, Journey, LossCause, Moment, Offers, Reading, ReadingAt,
+};
 
 /// What an answer to an opening did to the session.
 enum Landed {
@@ -221,10 +224,27 @@ fn open(
     let token = arrival.open_serial;
     let mut project = OpenProject::new(token, at.instance.clone(), at.project.clone());
     project.apply_journey(answer, arrival, now);
+    project.reading_changes = reading_changes_at_opening(session, at);
     session.end_opening(token);
     session.clear_project_lines();
     session.project = Some(project);
     session.set_last_open(&at.instance, &at.project);
+}
+
+/// The two newer readings' changes for the project opening: the listing in force counts as the
+/// one before, and the same project's lines are kept through it (CP-574, CP-577). Any other
+/// project starts with none, which ends every line.
+fn reading_changes_at_opening(session: &Session, at: &ReadingAt) -> ReadingChanges {
+    let offers = match session.connections.state(&at.core) {
+        Connection::Connected { offers, .. } => offers,
+        _ => Offers::default(),
+    };
+    let kept = session
+        .project
+        .as_ref()
+        .filter(|open| open.instance == at.instance && open.name == at.project)
+        .map(|open| &open.reading_changes);
+    ReadingChanges::baseline(offers, kept)
 }
 
 /// Notes the loss of the core's server and returns the failure line it earns, when it earns one.

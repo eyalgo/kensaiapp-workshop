@@ -6,7 +6,7 @@ use super::instance_rows::rows_for;
 use crate::domain::change_marks::{ChangeMarks, Drawing};
 use crate::domain::connections::Connection;
 use crate::domain::project_screen::project_screen;
-use crate::domain::scene::scene_of;
+use crate::domain::scene::{scene_of, with_moves};
 use crate::domain::session::{Listed, Session};
 use crate::domain::setting::instance_name;
 use crate::domain::view::{Body, InstanceRef};
@@ -32,6 +32,11 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body, ChangeMar
         answered: screen.answered,
         state_from_answer: screen.state_from_answer.then_some(screen.state.as_str()),
     });
+    let scene = with_moves(
+        scene_of(project, offers),
+        &marked.parts,
+        &marked.first_given,
+    );
     let body = Body::ProjectView {
         open_serial: project.open_serial,
         instance: InstanceRef {
@@ -46,7 +51,7 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body, ChangeMar
         reading_again: screen.reading_again,
         parts: marked.parts,
         list: rows_for(session),
-        scene: scene_of(project, offers),
+        scene,
     };
     Some((screen.title, body, marked.after))
 }

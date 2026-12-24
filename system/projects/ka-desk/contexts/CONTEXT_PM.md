@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-23_mark-step-and-reading-changes-live` — mark the two changes of state
 that still redraw silently: the running step changing gets a movement in the scene (UXD UX-F2 step 5),

@@ -2,6 +2,7 @@
 //! lines, and neither waits for the other. A reading that cannot fill its lines says why, and
 //! "Nothing is running" shows only when both readings answered and nothing else applies.
 
+use super::changed::reading_change_line;
 use crate::domain::change_marks::{Answered, Source};
 use crate::domain::project::{Held, OpenProject};
 use crate::domain::reading_view::{
@@ -10,7 +11,7 @@ use crate::domain::reading_view::{
 use crate::domain::view::{Line, Part, PartKey};
 use crate::domain::words;
 use crate::ports::{
-    ChangeStatus, ChangeStep, Offers, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
+    ChangeStatus, ChangeStep, Offers, Reading, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
 };
 
 /// The part, with the lines each of its readings' answers drew. A reading that answered has its
@@ -45,7 +46,9 @@ pub(super) fn running_part(project: &OpenProject, offers: Offers) -> (Part, Vec<
     .collect();
 
     lines.extend(change_lines);
+    lines.extend(reading_change_line(project, Reading::ChangeStep));
     lines.extend(walk_lines);
+    lines.extend(reading_change_line(project, Reading::WalkStates));
     lines.extend(nothing);
     let part = Part {
         key: PartKey::Running,

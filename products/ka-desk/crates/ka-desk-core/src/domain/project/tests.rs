@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use super::{Arrival, JourneyChange, OpenProject, READING_AGAIN_FOR};
+use super::{Arrival, JourneyChange, OpenProject, READING_AGAIN_FOR, ReadingChanges};
 use crate::ports::{
-    Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Moment, SeedState,
-    UnusableKind, WalkStates,
+    Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Moment, Offers, Reading,
+    SeedState, UnusableKind, WalkStates,
 };
 
 fn at(seconds: u64) -> Moment {
@@ -393,4 +393,17 @@ fn seen_at_keeps_the_latest_moment_across_every_method_that_takes_one() {
         method(&mut project, &at(200));
         assert_eq!(project.seen_at, Some(at(200)), "a later moment");
     }
+}
+
+#[test]
+fn a_new_open_project_draws_no_line_for_any_listing_that_names_a_reading() {
+    let mut project = project();
+    assert_eq!(project.reading_changes, ReadingChanges::default());
+    project.reading_changes.take(Offers {
+        journey: true,
+        change_step: true,
+        walk_states: true,
+    });
+    assert_eq!(project.reading_changes.line(Reading::ChangeStep), None);
+    assert_eq!(project.reading_changes.line(Reading::WalkStates), None);
 }

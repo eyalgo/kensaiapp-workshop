@@ -3,6 +3,7 @@
 import { createAmbient } from "./ambient";
 import { createEffects } from "./effects";
 import { createEntrance, type EntrancePage } from "./entrance";
+import { createMove } from "./move";
 import { createRise } from "./rise";
 import { createMotionState, motionRuns, type MotionState } from "./state";
 import { createTurn, type TurnPage } from "./turn";
@@ -27,6 +28,8 @@ export type Motion = {
   readonly enter: (panels: readonly HTMLElement[]) => void;
   /** A change line appeared in a newer view of the same screen. */
   readonly rise: (line: HTMLElement) => void;
+  /** The view gave a stone this movement key; a key already seen on the stone plays nothing. */
+  readonly move: (object: HTMLElement, key: string) => void;
 };
 
 /** The controller of one page load. The pause toggle starts off. */
@@ -37,6 +40,7 @@ export function createMotion(page: MotionPage): Motion {
   const turn = createTurn(page, effects, state.runs);
   const entrance = createEntrance(page, effects, state.runs);
   const { rise } = createRise(effects, state.runs, entrance.isEntering);
+  const { move } = createMove(effects, state.runs);
 
   let wasRunning = state.runs();
   state.onState((next) => {
@@ -61,5 +65,6 @@ export function createMotion(page: MotionPage): Motion {
     },
     enter: entrance.enter,
     rise,
+    move,
   };
 }

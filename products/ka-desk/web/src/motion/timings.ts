@@ -27,5 +27,8 @@ export const ENTRANCE = {
 
 export const RISE = { risePx: 8, durationMs: 240 } as const;
 
+/** A stone's one movement: DESIGN's *Live state change* row gives its 240 ms and 8px. */
+export const MOVE = { liftPx: 8, durationMs: 240 } as const;
+
 /** The `id` of a rise, by which an entrance finds the ones inside its panels. */
 export const RISE_ID = "change-line-rise";

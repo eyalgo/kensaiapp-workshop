@@ -22,7 +22,9 @@ pub use command::{Command, CopyTarget, Outcome, Reply, ViewAsk};
 pub use connections::{Connection, Connections};
 pub use core_order::{CoreDecision, FoundBy, decide_core};
 pub use desk::{Desk, DeskPorts};
-pub use project::{Arrival, Held, JourneyChange, OpenProject, READING_AGAIN_FOR};
+pub use project::{
+    Arrival, Held, JourneyChange, OpenProject, READING_AGAIN_FOR, ReadingChange, ReadingChanges,
+};
 pub use project_screen::{ProjectScreen, project_screen};
 pub use screen::screen;
 pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};

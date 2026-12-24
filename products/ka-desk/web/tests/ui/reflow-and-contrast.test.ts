@@ -79,6 +79,30 @@ describe("contrast", () => {
     });
   });
 
+  it("text_contrast_is_at_least_4_5_to_1_on_the_reading_line", () => {
+    const { root, renderer } = mountRenderer();
+    const lines = [
+      { key: "changed-change-step-withdrawn", text: "A reading is withdrawn · just now" },
+      { key: "changed-walk-states-back", text: "A reading is back · 2 min ago" },
+    ].map((one) => ({ ...one, marks_change: true }));
+    renderer.draw(
+      projectViewOf({
+        parts: [{ key: "running", heading: "Running now", lines }],
+        scene: sceneOf({ stones: ["plan"], gates: ["Walk it"] }),
+      }),
+    );
+
+    for (const { text } of lines) {
+      const found = [...root.querySelectorAll<HTMLElement>(".line-text")].find(
+        (element) => element.textContent === text,
+      );
+      expect(found, text).toBeDefined();
+      const element = found as HTMLElement;
+      const ratio = contrast(readColour(getComputedStyle(element).color), groundOf(element));
+      expect(ratio, text).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("every_text_of_the_project_view_stands_on_an_opaque_panel_or_plate_never_on_the_scene", () => {
     const { root, renderer } = mountRenderer();
     renderer.draw(

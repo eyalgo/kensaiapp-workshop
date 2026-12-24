@@ -1,6 +1,8 @@
 //! The tests of a withdrawal: its age as the ticks pass, and a lost server found again after one.
 
 use super::*;
+use crate::domain::Line;
+use std::sync::Mutex;
 
 /// A clock that reads whatever second the test last set, however often it is asked.
 fn set_clock(mocks: &mut Mocks) -> Arc<AtomicU64> {
@@ -144,4 +146,235 @@ fn a_server_lost_after_a_withdrawal_and_found_listing_read_journey_marks_the_ret
     assert!(found.journey_offered && !found.journey_returning);
     assert_eq!(found.journey_change, Some(JourneyChange::Back(moment(30))));
     assert_eq!(found.journey.value, Some(journey()));
+}
+
+/// The server the tick asks: what it lists next, with `None` for no answer at all.
+struct Server {
+    listing: Mutex<Option<(bool, bool, bool)>>,
+    generation: AtomicU64,
+}
+
+impl Server {
+    fn serve(&self, listing: Option<(bool, bool, bool)>) {
+        let mut held = self.listing.lock().unwrap();
+        if held.is_none() && listing.is_some() {
+            self.generation.fetch_add(1, Ordering::SeqCst);
+        }
+        *held = listing;
+    }
+
+    fn generation(&self) -> u64 {
+        self.generation.load(Ordering::SeqCst)
+    }
+}
+
+/// A server listing all three readings, and a clock the test sets. Every listed reading answers.
+fn scripted(mocks: &mut Mocks) -> (Arc<AtomicU64>, Arc<Server>) {
+    let clock = set_clock(mocks);
+    let server = Arc::new(Server {
+        listing: Mutex::new(Some((true, true, true))),
+        generation: AtomicU64::new(1),
+    });
+    let listed = Arc::clone(&server);
+    mocks
+        .journey
+        .expect_offers()
+        .returning(move |_, _| match *listed.listing.lock().unwrap() {
+            Some((journey, step, walks)) => connected(listed.generation(), journey, step, walks),
+            None => Offered::Unreachable {
+                cause: LossCause::NoAnswer,
+            },
+        });
+    let one = Arc::clone(&server);
+    mocks
+        .journey
+        .expect_read_journey()
+        .returning(move |_| read(one.generation(), journey()));
+    let two = Arc::clone(&server);
+    mocks
+        .journey
+        .expect_read_change_step()
+        .returning(move |_| read(two.generation(), change_step()));
+    let three = Arc::clone(&server);
+    mocks
+        .journey
+        .expect_read_walk_states()
+        .returning(move |_| read(three.generation(), walk_states()));
+    (clock, server)
+}
+
+fn the_server_is_lost(mocks: &mut Mocks) {
+    mocks.logs(Failure::JourneyServerLost {
+        core: PathBuf::from(CORE),
+        instance: None,
+        project: None,
+        reading: None,
+        cause: LossCause::NoAnswer,
+    });
+}
+
+/// The lines of the part `key` in the published project view.
+fn lines_of(desk: &Desk, key: PartKey) -> Vec<Line> {
+    let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+        panic!("the project view stays the body");
+    };
+    parts
+        .into_iter()
+        .find(|part| part.key == key)
+        .expect("every part is there")
+        .lines
+}
+
+fn running_line(desk: &Desk, key: &str) -> Option<Line> {
+    lines_of(desk, PartKey::Running)
+        .into_iter()
+        .find(|line| line.key == key)
+}
+
+fn tick(desk: &Desk, clock: &AtomicU64, seconds: u64) {
+    clock.store(seconds, Ordering::SeqCst);
+    desk.follow_once();
+}
+
+#[test]
+fn a_walk_states_listing_dropped_after_opening_draws_its_withdrawal_line_just_now() {
+    let mut mocks = Mocks::new();
+    let (clock, server) = scripted(&mut mocks);
+    let desk = with_open_project(mocks, &["/a"]);
+
+    tick(&desk, &clock, 10);
+    server.serve(Some((true, true, false)));
+    tick(&desk, &clock, 20);
+
+    let lines = lines_of(&desk, PartKey::Running);
+    let at = lines
+        .iter()
+        .position(|line| line.key == "walks")
+        .expect("the walks line is drawn");
+    assert_eq!(lines[at].text, words::WALKS_CANNOT_BE_SHOWN);
+    assert_eq!(lines[at + 1].key, "changed-walk-states-withdrawn");
+    assert!(lines[at + 1].text.ends_with(" · just now"));
+}
+
+/// Every line of the published project view with its key, its mark and its words, nested lines
+/// included, leaving out the lines of the two readings under test.
+fn marks_standing(desk: &Desk) -> Vec<(String, Option<String>)> {
+    fn collect(lines: &[Line], found: &mut Vec<(String, Option<String>)>) {
+        for line in lines {
+            if !line.key.starts_with("changed-walk-states") {
+                let mark = line
+                    .mark
+                    .as_ref()
+                    .map(|mark| format!("{}{}", mark.key, mark.text));
+                found.push((line.key.clone(), mark));
+            }
+            collect(&line.lines, found);
+        }
+    }
+    let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+        panic!("the project view stays the body");
+    };
+    let mut found = Vec::new();
+    for part in &parts {
+        collect(&part.lines, &mut found);
+    }
+    found
+}
+
+#[test]
+fn a_walk_states_withdrawal_gives_the_header_no_mark_and_keeps_every_standing_mark() {
+    let mut mocks = Mocks::new();
+    let (clock, server) = scripted(&mut mocks);
+    let desk = with_open_project(mocks, &["/a"]);
+    tick(&desk, &clock, 10);
+    let before = marks_standing(&desk);
+
+    server.serve(Some((true, true, false)));
+    tick(&desk, &clock, 20);
+
+    let view = desk.wait_for_view(None);
+    let Body::ProjectView {
+        state, state_mark, ..
+    } = &view.body
+    else {
+        panic!("the project view stays the body");
+    };
+    assert_eq!(state, "State cannot be shown yet");
+    assert_eq!(*state_mark, None);
+    assert_eq!(view.title, "tracker18 — State cannot be shown yet");
+    let after = marks_standing(&desk);
+    for (key, mark) in &before {
+        // The walks' own lines and "Nothing is running." go with the reading, as they did before.
+        if !matches!(key.as_str(), "walks" | "walk-0" | "nothing") {
+            assert!(after.contains(&(key.clone(), mark.clone())), "{key}");
+        }
+    }
+}
+
+#[test]
+fn a_reading_withdrawn_while_lost_draws_no_line_until_the_first_listing_after() {
+    let mut mocks = Mocks::new();
+    let (clock, server) = scripted(&mut mocks);
+    the_server_is_lost(&mut mocks);
+    let desk = with_open_project(mocks, &["/a"]);
+    tick(&desk, &clock, 10);
+
+    server.serve(None);
+    tick(&desk, &clock, 20);
+    assert!(project_of(&desk).expect("open").lost_since.is_some());
+    assert_eq!(running_line(&desk, "changed-change-step-withdrawn"), None);
+
+    server.serve(Some((true, false, true)));
+    tick(&desk, &clock, 30);
+    let line = running_line(&desk, "changed-change-step-withdrawn").expect("drawn after");
+    assert!(line.text.ends_with(" · just now"));
+}
+
+#[test]
+fn a_standing_line_stays_drawn_while_lost_and_its_age_moves_on() {
+    let mut mocks = Mocks::new();
+    let (clock, server) = scripted(&mut mocks);
+    the_server_is_lost(&mut mocks);
+    let desk = with_open_project(mocks, &["/a"]);
+    let age_of_line = |ending: &str| {
+        let line = running_line(&desk, "changed-change-step-withdrawn").expect("drawn");
+        assert!(line.text.ends_with(ending), "{}", line.text);
+    };
+    tick(&desk, &clock, 10);
+    server.serve(Some((true, false, true)));
+    tick(&desk, &clock, 20);
+    tick(&desk, &clock, 140);
+    age_of_line(" · 2 min ago");
+
+    server.serve(None);
+    tick(&desk, &clock, 200);
+    age_of_line(" · 3 min ago");
+    tick(&desk, &clock, 320);
+    age_of_line(" · 5 min ago");
+
+    server.serve(Some((true, false, true)));
+    tick(&desk, &clock, 330);
+    assert!(project_of(&desk).expect("open").lost_since.is_none());
+    age_of_line(" · 5 min ago");
+}
+
+#[test]
+fn the_journey_reading_withdrawn_and_back_draws_no_running_now_line() {
+    let mut mocks = Mocks::new();
+    let (clock, server) = scripted(&mut mocks);
+    let desk = with_open_project(mocks, &["/a"]);
+    tick(&desk, &clock, 10);
+    for (seconds, listing) in [(20, (false, true, true)), (30, (true, true, true))] {
+        server.serve(Some(listing));
+        tick(&desk, &clock, seconds);
+        let running = lines_of(&desk, PartKey::Running);
+        assert!(
+            !running.iter().any(|line| line.key.starts_with("changed-")),
+            "{running:?}"
+        );
+    }
+    assert!(
+        stands_change_words(&desk).is_some(),
+        "CP-439's own line is drawn"
+    );
 }

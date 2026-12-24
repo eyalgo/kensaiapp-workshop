@@ -9,7 +9,7 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use super::screen::{screen, screen_and_marks};
 use super::session::{NoticeKind, SaveMode, Session, SessionNotice};
-use super::view::{Revision, View};
+use super::view::{Body, Revision, View};
 use crate::ports::{
     Clipboard, Clock, Failure, FolderChooser, InstanceCores, JourneyServer, KensaiAppHelp, Log,
     LoginEnvironment, MotionSetting, SearchPath, Setting, SettingRead, SettingsStore, ToolFinder,
@@ -100,11 +100,14 @@ impl Desk {
     }
 
     /// Publishes only when the view built from the session differs from the last one, ignoring
-    /// the revision, so a tick that changes nothing wakes no waiting page.
+    /// the revision and the stones' movement, so a tick that changes nothing wakes no waiting
+    /// page. A movement is given once, in the view that gives its mark, so the view built after
+    /// it never holds it, and a mark in the view's lines already tells that view apart.
     fn publish_if_changed(&self) {
         let unchanged = {
             let state = self.lock();
-            screen(&state.session, state.revision) == state.view
+            without_moves(screen(&state.session, state.revision))
+                == without_moves(state.view.clone())
         };
         if !unchanged {
             self.publish();
@@ -126,6 +129,7 @@ impl Desk {
             state.revision += 1;
             let (view, marks) = screen_and_marks(&state.session, state.revision);
             state.session.marks = marks;
+            stamp_first_shown(&mut state.session, &view);
             let new_title =
                 (state.title.as_deref() != Some(view.title.as_str())).then(|| view.title.clone());
             if let Some(title) = &new_title {
@@ -145,6 +149,29 @@ impl Desk {
     fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+/// Stamps each reading line `view` has just drawn for the first time with the moment it was
+/// drawn, so its age counts from that publish (CP-576). Only a project view draws one.
+fn stamp_first_shown(session: &mut Session, view: &View) {
+    if !matches!(view.body, Body::ProjectView { .. }) {
+        return;
+    }
+    if let Some(project) = session.project.as_mut()
+        && let Some(seen) = project.seen_at.clone()
+    {
+        project.reading_changes.stamp(&seen);
+    }
+}
+
+/// The view with no stone moving, to compare two views by what they draw.
+fn without_moves(mut view: View) -> View {
+    if let Body::ProjectView { scene, .. } = &mut view.body {
+        for object in &mut scene.objects {
+            object.moves = None;
+        }
+    }
+    view
 }
 
 /// Reads the setting, settling what the session starts from. An unreadable setting starts the

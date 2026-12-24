@@ -4,7 +4,7 @@ domain.rs:pub use command::{Command, CopyTarget, Outcome, Reply, ViewAsk};
 domain.rs:pub use connections::{Connection, Connections};
 domain.rs:pub use core_order::{CoreDecision, FoundBy, decide_core};
 domain.rs:pub use desk::{Desk, DeskPorts};
-domain.rs:pub use project::{Arrival, Held, JourneyChange, OpenProject, READING_AGAIN_FOR};
+domain.rs:pub use project::{ Arrival, Held, JourneyChange, OpenProject, READING_AGAIN_FOR, ReadingChange, ReadingChanges, };
 domain.rs:pub use project_screen::{ProjectScreen, project_screen};
 domain.rs:pub use screen::screen;
 domain.rs:pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};
@@ -13,7 +13,7 @@ domain.rs:pub use view::{ Body, Controls, InstanceRef, Line, Mark, Notice, OpenN
 domain/change_marks.rs:pub fn mark(&self, drawing: Drawing<'_>) -> Marked
 domain/change_marks.rs:pub struct ChangeMarks { shown: Option<(PathBuf, String)>, groups: Vec<Group>, gone: Vec<Gone>, header: Option<Header>, issued: u64, }
 domain/change_marks.rs:pub struct Drawing<'a> { pub instance: &'a Path, pub project: &'a str, pub now: Option<&'a Moment>, pub lost: bool, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: Option<&'a str>, }
-domain/change_marks.rs:pub struct Marked { pub parts: Vec<Part>, pub state_mark: Option<Mark>, pub after: ChangeMarks, }
+domain/change_marks.rs:pub struct Marked { pub parts: Vec<Part>, pub state_mark: Option<Mark>, pub first_given: Vec<String>, pub after: ChangeMarks, }
 domain/change_marks.rs:pub use snapshot::{Answered, Source};
 domain/change_marks/snapshot.rs:pub enum Source { ChangeStep, WalkStates, Running, Journey, }
 domain/change_marks/snapshot.rs:pub struct Answered { pub part: PartKey, pub source: Source, pub keys: Vec<String>, }
@@ -60,7 +60,10 @@ domain/project.rs:pub fn new(open_serial: u64, instance: PathBuf, name: String) 
 domain/project.rs:pub fn see_offers(&mut self, journey: bool, now: &Moment)
 domain/project.rs:pub struct Arrival { pub open_serial: u64, pub core_generation: Generation, }
 domain/project.rs:pub struct Held<T> { pub value: Option<T>, pub read_at: Option<Moment>, pub old: bool, pub generation: Option<Generation>, pub unusable: bool, }
-domain/project.rs:pub struct OpenProject { pub instance: PathBuf, pub name: String, pub open_serial: u64, pub journey: Held<Journey>, pub change_step: Held<ChangeStep>, pub walk_states: Held<WalkStates>, pub lost_since: Option<Moment>, pub reading_again_until: Option<Duration>, pub journey_offered: bool, pub journey_returning: bool, pub journey_change: Option<JourneyChange>, pub seen_at: Option<Moment>, }
+domain/project.rs:pub struct OpenProject { pub instance: PathBuf, pub name: String, pub open_serial: u64, pub journey: Held<Journey>, pub change_step: Held<ChangeStep>, pub walk_states: Held<WalkStates>, pub lost_since: Option<Moment>, pub reading_again_until: Option<Duration>, pub journey_offered: bool, pub journey_returning: bool, pub journey_change: Option<JourneyChange>, pub seen_at: Option<Moment>, pub reading_changes: ReadingChanges, }
+domain/project.rs:pub use reading_changes::{ReadingChange, ReadingChanges};
+domain/project/reading_changes.rs:pub enum ReadingChange { Withdrawn, Back, }
+domain/project/reading_changes.rs:pub struct ReadingChanges { change_step: Track, walk_states: Track, }
 domain/project_screen.rs:pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen
 domain/project_screen.rs:pub struct ProjectScreen { pub title: String, pub state: String, pub old: Option<String>, pub lost: Option<String>, pub reading_again: Option<String>, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: bool, }
 domain/screen.rs:pub fn screen(session: &Session, revision: Revision) -> View
@@ -140,7 +143,7 @@ domain/view/project.rs:pub struct OpenNow { pub project: String, pub text: Strin
 domain/view/project.rs:pub struct Part { pub key: PartKey, pub heading: String, pub lines: Vec<Line>, }
 domain/view/project.rs:pub struct ProjectField { pub label: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub label_name: Option<String>, pub open: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub open_name: Option<String>, pub offered: bool, #[serde(default, skip_serializing_if = "Option::is_none")] pub withdrawn: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub reading: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub refusal: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub unusable: Option<String>, }
 domain/view/project.rs:pub struct Scene { pub path: bool, pub objects: Vec<SceneObject>, }
-domain/view/project.rs:pub struct SceneObject { pub key: String, pub kind: SceneKind, pub name: String, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub running: bool, }
+domain/view/project.rs:pub struct SceneObject { pub key: String, pub kind: SceneKind, pub name: String, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub running: bool, #[serde(default, skip_serializing_if = "Option::is_none")] pub moves: Option<String>, }
 domain/words.rs:pub const ADDRESS_COPIED: &str
 domain/words.rs:pub const AGE: &str
 domain/words.rs:pub const AGE_COUNT: &str
@@ -154,6 +157,8 @@ domain/words.rs:pub const CHANGE_IN_FLIGHT: &str
 domain/words.rs:pub const CHANGE_IN_FLIGHT_NO_KEY: &str
 domain/words.rs:pub const CHANGE_KEY: &str
 domain/words.rs:pub const CHANGE_STATE_FILE: &str
+domain/words.rs:pub const CHANGE_STEP_BACK: &str
+domain/words.rs:pub const CHANGE_STEP_WITHDRAWN: &str
 domain/words.rs:pub const CHANGE_UNREACHABLE: &str
 domain/words.rs:pub const CHANGE_WALK_RUNNING: &str
 domain/words.rs:pub const CHECKING_AGAIN: &str
@@ -296,6 +301,8 @@ domain/words.rs:pub const WALKED_WITHDRAWN: &str
 domain/words.rs:pub const WALKS_CANNOT_BE_SHOWN: &str
 domain/words.rs:pub const WALKS_UNREACHABLE: &str
 domain/words.rs:pub const WALK_RUNNING: &str
+domain/words.rs:pub const WALK_STATES_BACK: &str
+domain/words.rs:pub const WALK_STATES_WITHDRAWN: &str
 domain/words.rs:pub const WALK_STATE_FILE: &str
 domain/words.rs:pub const WITHDRAWN_NOT_OFFERED: &str
 domain/words.rs:pub const WITHDRAWN_UNREACHABLE: &str

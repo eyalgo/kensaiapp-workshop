@@ -6,10 +6,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use super::*;
-use crate::domain::{Line, Mark, PartKey, Tool};
+use crate::domain::session::Session;
+use crate::domain::{Line, Mark, PartKey, ReadingChanges, Tool};
 use crate::ports::{
-    Answer, ChangeStatus, ChangeStep, Generation, Journey, Moment, Offered, Offers, OpenStation,
-    SeedState, StepRun, Walk, WalkCase, WalkKind, WalkStates,
+    Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Moment, Offered, Offers,
+    OpenStation, SeedState, StepRun, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
 };
 
 const INSTANCE: &str = "/a";
@@ -18,18 +19,30 @@ const INSTANCE: &str = "/a";
 #[derive(Clone)]
 struct Script {
     steps: Arc<Mutex<Vec<&'static str>>>,
+    /// The key of the change in flight.
+    change: Arc<Mutex<&'static str>>,
     stations: Arc<Mutex<Vec<&'static str>>>,
     seconds: Arc<AtomicU64>,
     walking: Arc<AtomicBool>,
+    /// The step the running walk is on, when it names one.
+    walk_step: Arc<Mutex<Option<&'static str>>>,
+    /// Whether the server lists `read_walk_states`.
+    walk_states_listed: Arc<AtomicBool>,
+    /// Whether the server answers at all.
+    reachable: Arc<AtomicBool>,
 }
 
 impl Script {
     fn new() -> Self {
         Self {
             steps: Arc::new(Mutex::new(vec!["plan"])),
+            change: Arc::new(Mutex::new("first")),
             stations: Arc::new(Mutex::new(vec![])),
             seconds: Arc::new(AtomicU64::new(10)),
             walking: Arc::new(AtomicBool::new(false)),
+            walk_step: Arc::new(Mutex::new(None)),
+            walk_states_listed: Arc::new(AtomicBool::new(true)),
+            reachable: Arc::new(AtomicBool::new(true)),
         }
     }
 
@@ -56,17 +69,23 @@ fn serving(script: &Script) -> Mocks {
         since_start: Duration::from_secs(seconds.load(Ordering::SeqCst)),
         clock_time: "14:05".into(),
     });
-    mocks
-        .journey
-        .expect_offers()
-        .returning(|_, _| Offered::Connected {
+    let walk_states_listed = Arc::clone(&script.walk_states_listed);
+    let reachable = Arc::clone(&script.reachable);
+    mocks.journey.expect_offers().returning(move |_, _| {
+        if !reachable.load(Ordering::SeqCst) {
+            return Offered::Unreachable {
+                cause: LossCause::NoAnswer,
+            };
+        }
+        Offered::Connected {
             generation: Generation(1),
             offers: Offers {
                 journey: true,
                 change_step: true,
-                walk_states: true,
+                walk_states: walk_states_listed.load(Ordering::SeqCst),
             },
-        });
+        }
+    });
     let stations = Arc::clone(&script.stations);
     mocks.journey.expect_read_journey().returning(move |_| {
         read(Journey {
@@ -85,11 +104,12 @@ fn serving(script: &Script) -> Mocks {
         })
     });
     let steps = Arc::clone(&script.steps);
+    let change = Arc::clone(&script.change);
     mocks.journey.expect_read_change_step().returning(move |_| {
         read(ChangeStep {
             state_file: "/work/state.json".into(),
             status: ChangeStatus::Running,
-            change: Some("first".into()),
+            change: Some((*change.lock().unwrap()).into()),
             steps: steps
                 .lock()
                 .unwrap()
@@ -102,6 +122,7 @@ fn serving(script: &Script) -> Mocks {
         })
     });
     let walking = Arc::clone(&script.walking);
+    let walk_step = Arc::clone(&script.walk_step);
     mocks.journey.expect_read_walk_states().returning(move |_| {
         read(WalkStates {
             walks: if walking.load(Ordering::SeqCst) {
@@ -109,7 +130,15 @@ fn serving(script: &Script) -> Mocks {
                     kind: WalkKind::Walk,
                     state_file: "/work/walk.json".into(),
                     case: WalkCase::Running,
-                    steps: vec![],
+                    steps: walk_step
+                        .lock()
+                        .unwrap()
+                        .iter()
+                        .map(|step| WalkStep {
+                            step: Some((*step).into()),
+                            ..WalkStep::default()
+                        })
+                        .collect(),
                 }]
             } else {
                 vec![]
@@ -122,7 +151,11 @@ fn serving(script: &Script) -> Mocks {
 
 /// A desk with "tracker18" opened by name and all three of its readings drawn.
 fn showing_the_project(script: &Script) -> Desk {
-    let desk = settled(serving(script), loaded(&[INSTANCE]));
+    showing_with(serving(script))
+}
+
+fn showing_with(mocks: Mocks) -> Desk {
+    let desk = settled(mocks, loaded(&[INSTANCE]));
     desk.update(|session| {
         for listed in session.instances_mut() {
             listed.found_core = Some(PathBuf::from("/core"));
@@ -256,6 +289,9 @@ fn a_new_desk_over_the_same_setting_starts_with_no_mark() {
 fn pending_refused_and_superseded_openings_keep_the_published_opening_serial() {
     let script = Script::new();
     let desk = with_a_marked_step(&script);
+    let mark_key = mark_record(&desk, "Step: review")
+        .expect("the step is marked")
+        .key;
     let serial = |desk: &Desk| {
         let Body::ProjectView { open_serial, .. } = desk.wait_for_view(None).body else {
             panic!("expected a project view");
@@ -283,6 +319,13 @@ fn pending_refused_and_superseded_openings_keep_the_published_opening_serial() {
     assert_eq!(
         mark_on(&desk, "Step: review").as_deref(),
         Some("Updated · just now")
+    );
+    assert_eq!(
+        mark_record(&desk, "Step: review")
+            .expect("the step is still marked")
+            .key,
+        mark_key,
+        "the openings keep the mark's key"
     );
 }
 
@@ -483,3 +526,119 @@ fn the_same_project_name_on_another_instance_starts_without_marks() {
     desk.follow_once();
     assert_no_marks(&desk);
 }
+
+fn moment_at(seconds: u64) -> Moment {
+    Moment {
+        since_start: Duration::from_secs(seconds),
+        clock_time: "14:05".into(),
+    }
+}
+
+/// Puts both newer readings' withdrawal on the open project, as a listing naming neither would,
+/// with the latest moment given at `seconds`. The line is not stamped: only a publish stamps it.
+fn withdraw_both_readings(session: &mut Session, seconds: u64) {
+    let project = session.project.as_mut().expect("a project is open");
+    let listed = Offers {
+        journey: true,
+        change_step: true,
+        walk_states: true,
+    };
+    project.reading_changes = ReadingChanges::baseline(listed, None);
+    project.reading_changes.take(Offers {
+        change_step: false,
+        walk_states: false,
+        ..listed
+    });
+    project.seen_at = Some(moment_at(seconds));
+}
+
+/// The words of the change-step withdrawal line in the view now published.
+fn withdrawal_words(desk: &Desk) -> String {
+    let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+        panic!("expected the project view");
+    };
+    parts
+        .into_iter()
+        .flat_map(|part| part.lines)
+        .find(|line| line.key == "changed-change-step-withdrawn")
+        .expect("the withdrawal line is drawn")
+        .text
+}
+
+#[test]
+fn a_withdrawal_taken_while_a_screen_hides_the_project_view_reads_just_now_in_the_first_view_after()
+{
+    let script = Script::new();
+    let desk = showing_the_project(&script);
+
+    desk.update(|session| {
+        session.missing_tools = vec![Tool::Git];
+        withdraw_both_readings(session, 500);
+    });
+    assert!(matches!(
+        desk.wait_for_view(None).body,
+        Body::MissingTools { .. }
+    ));
+    desk.update(|session| session.missing_tools = Vec::new());
+
+    assert!(withdrawal_words(&desk).ends_with(" · just now"));
+    // The age counts from that first view, not from the moment the withdrawal was taken.
+    desk.update(|session| session.project.as_mut().unwrap().seen_at = Some(moment_at(740)));
+    assert!(withdrawal_words(&desk).ends_with(" · 4 min ago"));
+}
+
+#[test]
+fn a_stamped_line_keeps_its_first_shown_moment_across_later_publishes() {
+    let script = Script::new();
+    let desk = showing_the_project(&script);
+
+    desk.update(|session| withdraw_both_readings(session, 10));
+    assert!(withdrawal_words(&desk).ends_with(" · just now"));
+
+    desk.update(|session| session.project.as_mut().unwrap().seen_at = Some(moment_at(190)));
+    assert!(withdrawal_words(&desk).ends_with(" · 3 min ago"));
+    desk.update(|session| session.project.as_mut().unwrap().seen_at = Some(moment_at(400)));
+    assert!(withdrawal_words(&desk).ends_with(" · 6 min ago"));
+}
+
+#[test]
+fn a_withdrawal_or_return_gives_no_mark_and_ends_none_and_the_header_mark_keeps_its_key() {
+    let script = Script::new();
+    let desk = with_a_marked_step(&script);
+    let key = mark_record(&desk, "Step: review")
+        .expect("the step is marked")
+        .key;
+    let header_mark = || {
+        let Body::ProjectView { state_mark, .. } = desk.wait_for_view(None).body else {
+            panic!("expected the project view");
+        };
+        state_mark
+    };
+    let before = header_mark();
+
+    for (seconds, listed, age) in [(100, false, "1 min ago"), (200, true, "3 min ago")] {
+        script.walk_states_listed.store(listed, Ordering::SeqCst);
+        script.time_is(seconds);
+        desk.follow_once();
+        let mark = mark_record(&desk, "Step: review").expect("the step keeps its mark");
+        assert_eq!(mark.key, key, "at {seconds} s");
+        assert_eq!(mark.text, format!("Updated · {age}"), "at {seconds} s");
+        assert_eq!(header_mark(), before, "at {seconds} s");
+        let line = if listed {
+            "changed-walk-states-back"
+        } else {
+            "changed-walk-states-withdrawn"
+        };
+        let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+            panic!("expected the project view");
+        };
+        let found = parts
+            .iter()
+            .flat_map(|part| part.lines.iter())
+            .find(|one| one.key == line)
+            .unwrap_or_else(|| panic!("{line} is drawn at {seconds} s"));
+        assert_eq!(found.mark, None);
+    }
+}
+
+mod moves;

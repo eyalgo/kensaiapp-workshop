@@ -114,6 +114,7 @@ impl Desk {
                         Offered::Unreachable { .. } => project.lose(now),
                         Offered::Connected { offers, .. } => {
                             project.see_offers(offers.journey, now);
+                            project.reading_changes.take(*offers);
                         }
                     }
                 }
