@@ -9,6 +9,9 @@ use std::time::Duration;
 
 use crate::ports::{Answer, ChangeStep, Generation, Journey, Moment, WalkStates};
 
+mod reading_changes;
+pub use reading_changes::{ReadingChange, ReadingChanges};
+
 /// How long "Reading again" shows after a server answers again.
 pub const READING_AGAIN_FOR: Duration = Duration::from_secs(5);
 
@@ -119,6 +122,8 @@ pub struct OpenProject {
     pub journey_change: Option<JourneyChange>,
     /// The latest moment the project was given, so a change's age can be told.
     pub seen_at: Option<Moment>,
+    /// The latest withdrawal or return of the change-step and walk-states readings.
+    pub reading_changes: ReadingChanges,
 }
 
 impl OpenProject {
@@ -136,6 +141,7 @@ impl OpenProject {
             journey_returning: false,
             journey_change: None,
             seen_at: None,
+            reading_changes: ReadingChanges::default(),
         }
     }
 

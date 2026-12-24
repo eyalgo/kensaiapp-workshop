@@ -1,0 +1,184 @@
+use std::time::Duration;
+
+use super::{ReadingChange, ReadingChanges};
+use crate::ports::{Moment, Offers, Reading};
+
+const READINGS: [Reading; 2] = [Reading::ChangeStep, Reading::WalkStates];
+
+fn at(seconds: u64) -> Moment {
+    Moment {
+        since_start: Duration::from_secs(seconds),
+        clock_time: format!("t{seconds}"),
+    }
+}
+
+fn all_listed() -> Offers {
+    Offers {
+        journey: true,
+        change_step: true,
+        walk_states: true,
+    }
+}
+
+/// All three readings listed, except that `reading` is listed only when `named`.
+fn offers(reading: Reading, named: bool) -> Offers {
+    let mut offers = all_listed();
+    match reading {
+        Reading::Journey => offers.journey = named,
+        Reading::ChangeStep => offers.change_step = named,
+        Reading::WalkStates => offers.walk_states = named,
+    }
+    offers
+}
+
+fn kind(changes: &ReadingChanges, reading: Reading) -> Option<ReadingChange> {
+    changes.line(reading).map(|(kind, _)| kind)
+}
+
+fn first_shown(changes: &ReadingChanges, reading: Reading) -> Option<Moment> {
+    changes
+        .line(reading)
+        .and_then(|(_, moment)| moment.cloned())
+}
+
+#[test]
+fn a_reading_listed_then_unlisted_is_withdrawn_and_then_listed_is_back() {
+    for reading in READINGS {
+        let mut changes = ReadingChanges::baseline(all_listed(), None);
+        assert_eq!(kind(&changes, reading), None, "{reading:?} at baseline");
+
+        changes.take(offers(reading, false));
+        assert_eq!(kind(&changes, reading), Some(ReadingChange::Withdrawn));
+
+        changes.take(offers(reading, true));
+        assert_eq!(kind(&changes, reading), Some(ReadingChange::Back));
+
+        changes.take(offers(reading, false));
+        assert_eq!(
+            kind(&changes, reading),
+            Some(ReadingChange::Withdrawn),
+            "a withdrawal replaces the return"
+        );
+    }
+}
+
+#[test]
+fn a_reading_not_listed_at_baseline_and_then_listed_has_no_line() {
+    for reading in READINGS {
+        let mut changes = ReadingChanges::baseline(offers(reading, false), None);
+        changes.take(offers(reading, true));
+        assert_eq!(kind(&changes, reading), None, "{reading:?}");
+    }
+}
+
+#[test]
+fn a_kept_withdrawal_comes_back_when_the_baseline_does_not_list_the_reading_and_a_listing_does() {
+    for reading in READINGS {
+        let mut kept = ReadingChanges::baseline(all_listed(), None);
+        kept.take(offers(reading, false));
+        assert_eq!(kind(&kept, reading), Some(ReadingChange::Withdrawn));
+
+        let mut changes = ReadingChanges::baseline(offers(reading, false), Some(&kept));
+        assert_eq!(kind(&changes, reading), Some(ReadingChange::Withdrawn));
+        changes.take(offers(reading, true));
+        assert_eq!(kind(&changes, reading), Some(ReadingChange::Back));
+    }
+}
+
+#[test]
+fn a_listing_that_only_repeats_the_last_one_changes_nothing() {
+    for reading in READINGS {
+        let mut changes = ReadingChanges::baseline(all_listed(), None);
+        changes.take(offers(reading, false));
+        changes.stamp(&at(10));
+        changes.take(offers(reading, false));
+        assert_eq!(kind(&changes, reading), Some(ReadingChange::Withdrawn));
+        assert_eq!(first_shown(&changes, reading), Some(at(10)), "{reading:?}");
+    }
+}
+
+#[test]
+fn a_listing_that_repeats_the_return_changes_nothing() {
+    for reading in READINGS {
+        let mut changes = ReadingChanges::baseline(all_listed(), None);
+        changes.take(offers(reading, false));
+        changes.take(offers(reading, true));
+        changes.stamp(&at(20));
+        changes.take(offers(reading, true));
+        assert_eq!(kind(&changes, reading), Some(ReadingChange::Back));
+        assert_eq!(first_shown(&changes, reading), Some(at(20)), "{reading:?}");
+    }
+}
+
+#[test]
+fn the_two_readings_move_apart_and_the_journey_listing_moves_neither() {
+    let mut changes = ReadingChanges::baseline(all_listed(), None);
+    changes.take(offers(Reading::ChangeStep, false));
+    assert_eq!(
+        kind(&changes, Reading::ChangeStep),
+        Some(ReadingChange::Withdrawn)
+    );
+    assert_eq!(kind(&changes, Reading::WalkStates), None);
+
+    changes.take(offers(Reading::Journey, false));
+    changes.take(offers(Reading::Journey, true));
+    assert_eq!(
+        kind(&changes, Reading::ChangeStep),
+        Some(ReadingChange::Withdrawn),
+        "the journey listing leaves the change step's line alone"
+    );
+    assert_eq!(kind(&changes, Reading::WalkStates), None);
+    assert_eq!(kind(&changes, Reading::Journey), None, "it has no line");
+}
+
+#[test]
+fn a_replacement_clears_the_first_shown_moment_and_a_stamp_sets_only_an_unshown_one() {
+    for reading in READINGS {
+        let mut changes = ReadingChanges::baseline(all_listed(), None);
+        changes.take(offers(reading, false));
+        assert_eq!(first_shown(&changes, reading), None, "unshown at first");
+
+        changes.stamp(&at(10));
+        assert_eq!(first_shown(&changes, reading), Some(at(10)));
+        changes.stamp(&at(30));
+        assert_eq!(
+            first_shown(&changes, reading),
+            Some(at(10)),
+            "a stamp keeps the first moment"
+        );
+
+        changes.take(offers(reading, true));
+        assert_eq!(kind(&changes, reading), Some(ReadingChange::Back));
+        assert_eq!(
+            first_shown(&changes, reading),
+            None,
+            "a replacement clears it"
+        );
+        changes.stamp(&at(40));
+        assert_eq!(first_shown(&changes, reading), Some(at(40)));
+    }
+}
+
+#[test]
+fn the_baseline_keeps_the_kept_values_lines_with_their_first_shown_moments() {
+    let mut kept = ReadingChanges::baseline(all_listed(), None);
+    kept.take(offers(Reading::ChangeStep, false));
+    kept.stamp(&at(10));
+    kept.take(offers(Reading::WalkStates, false));
+    kept.take(offers(Reading::WalkStates, true));
+    kept.take(offers(Reading::ChangeStep, true));
+    kept.take(offers(Reading::ChangeStep, false));
+    kept.stamp(&at(20));
+
+    let changes = ReadingChanges::baseline(all_listed(), Some(&kept));
+    assert_eq!(
+        kind(&changes, Reading::ChangeStep),
+        Some(ReadingChange::Withdrawn)
+    );
+    assert_eq!(first_shown(&changes, Reading::ChangeStep), Some(at(20)));
+    assert_eq!(
+        kind(&changes, Reading::WalkStates),
+        Some(ReadingChange::Back)
+    );
+    assert_eq!(first_shown(&changes, Reading::WalkStates), Some(at(20)));
+}
