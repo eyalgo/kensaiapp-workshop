@@ -17,13 +17,14 @@ mod tools;
 mod view;
 pub mod words;
 
-pub use change_marks::{Answered, ChangeMarks, Drawing, Marked, Source};
+pub use change_marks::{Answered, ChangeMarks, Drawing, HeaderWords, Marked, Source};
 pub use command::{Command, CopyTarget, Outcome, Reply, ViewAsk};
 pub use connections::{Connection, Connections};
 pub use core_order::{CoreDecision, FoundBy, decide_core};
 pub use desk::{Desk, DeskPorts};
 pub use project::{
-    Arrival, Held, JourneyChange, OpenProject, READING_AGAIN_FOR, ReadingChange, ReadingChanges,
+    Arrival, Held, JourneyChange, LatestChange, OpenProject, READING_AGAIN_FOR, ReadingChange,
+    ReadingChanges,
 };
 pub use project_screen::{ProjectScreen, project_screen};
 pub use screen::screen;

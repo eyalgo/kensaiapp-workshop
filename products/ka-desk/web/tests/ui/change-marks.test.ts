@@ -4,7 +4,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import "../../src/style.css";
 import type { Line, Mark, Part, View } from "../../src/bridge";
 import { buttonLabelled, press } from "./support/dom";
-import { CONTROLS, PARTS, partsWithStandingMarks, projectViewOf } from "./support/fixtures";
+import {
+  CONTROLS,
+  PARTS,
+  fieldOf,
+  partsWithStandingMarks,
+  projectViewOf,
+  rowOf,
+} from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 
 afterEach(() => document.body.replaceChildren());
@@ -452,6 +459,132 @@ describe("when the header's mark moves", () => {
     expect((rise.effect as KeyframeEffect).getTiming().duration).toBe(240);
     rise.finish();
     expect(drawn.getAnimations()).toEqual([]);
+  });
+});
+
+describe("when the header draws a mark it already drew", () => {
+  const WITHDRAWN = { state: "State cannot be shown yet" } as const;
+  const standing = (key: string, text: string) => ({ ...WITHDRAWN, state_mark: mark(key, text) });
+
+  it("a_header_mark_drawn_again_after_a_lost_server_has_no_animation", () => {
+    const { root, draw } = openedWith(RUNNING);
+    draw(standing("mark-3", "Updated · just now"));
+    finishAll(headerMark(root));
+
+    draw({ ...RUNNING, lost: "Journey server for alpha cannot be reached." });
+    expect(root.querySelector(".header-mark")).toBeNull();
+    draw(standing("mark-3", "Updated · 3 min ago"));
+
+    expect(headerMark(root).textContent).toBe("Updated · 3 min ago");
+    expect(headerMark(root).getAnimations()).toEqual([]);
+    draw(standing("mark-4", "Updated · just now"));
+    expect(headerMark(root).getAnimations()).toHaveLength(1);
+  });
+
+  it("a_header_mark_drawn_again_in_a_view_with_a_new_open_serial_has_no_animation", () => {
+    const { root, draw } = openedWith(RUNNING);
+    draw(standing("mark-3", "Updated · just now"));
+    finishAll(headerMark(root));
+
+    draw({ ...standing("mark-3", "Updated · 1 min ago"), open_serial: 2 });
+
+    expect(headerMark(root).textContent).toBe("Updated · 1 min ago");
+    expect(headerMark(root).getAnimations()).toEqual([]);
+  });
+
+  it("a_header_mark_drawn_again_after_a_view_with_no_mark_and_a_new_open_serial_has_no_animation", () => {
+    const { root, draw } = openedWith(RUNNING);
+    draw(standing("mark-3", "Updated · just now"));
+    finishAll(headerMark(root));
+    draw({ ...RUNNING, open_serial: 2 });
+
+    draw({ ...standing("mark-3", "Updated · 1 min ago"), open_serial: 2 });
+
+    expect(headerMark(root).textContent).toBe("Updated · 1 min ago");
+    expect(headerMark(root).getAnimations()).toEqual([]);
+  });
+
+  it("a_withdrawal_style_mark_in_place_of_updated_rises_once_for_240_ms_and_the_state_words_do_not_move", () => {
+    const { root, draw } = openedWith(standing("mark-1", "Updated · just now"));
+    const words = root.querySelector(".header-state") as HTMLElement;
+
+    draw(standing("mark-2", "Withdrawn · just now"));
+
+    const drawn = headerMark(root);
+    const [rise, ...others] = drawn.getAnimations();
+    expect(others).toEqual([]);
+    const effect = rise?.effect as KeyframeEffect;
+    expect(effect.getTiming().duration).toBe(240);
+    expect(effect.getKeyframes()[0]?.["translate"]).toBe("0px 8px");
+    expect(words.getAnimations()).toEqual([]);
+    draw(standing("mark-2", "Withdrawn · 1 min ago"));
+    expect(drawn.getAnimations()).toEqual([rise]);
+    if (rise === undefined) throw new Error("the header mark did not rise");
+    rise.pause();
+    rise.currentTime = 120;
+    draw(standing("mark-2", "Withdrawn · 2 min ago"));
+    expect(drawn.getAnimations()).toEqual([rise]);
+    expect(rise.currentTime).toBe(120);
+  });
+
+  it.each([
+    ["pause", MOVING],
+    ["reduced motion", { reduced_motion: true }],
+  ])(
+    "a_return_style_mark_shows_its_words_and_nothing_runs_while_motion_is_stopped (%s)",
+    (kind, view) => {
+      const { root, draw } = openedWith(standing("mark-1", "Updated · just now"), view);
+      if (kind === "pause") press(buttonLabelled(root, CONTROLS.pause_motion));
+
+      draw({ ...RUNNING, state_mark: mark("mark-2", "Back · just now") });
+
+      expect(headerMark(root).textContent).toBe("Back · just now");
+      expect(running()).toEqual([]);
+    },
+  );
+
+  it("a_header_mark_that_rises_moves_no_control_and_keeps_focus_and_typed_text", () => {
+    const row = rowOf("alpha", { field: fieldOf() });
+    const { root, draw } = openedWith({ ...RUNNING, list: [row] });
+    draw({ ...standing("mark-1", "Updated · just now"), list: [row] });
+    const pause = buttonLabelled(root, CONTROLS.pause_motion);
+    press(pause);
+    expect(pause?.getAttribute("aria-pressed")).toBe("true");
+    expect(document.activeElement).toBe(pause);
+    const ring = getComputedStyle(pause as HTMLElement);
+    expect([ring.outlineWidth, ring.outlineOffset]).toEqual(["3px", "2px"]);
+    expect(ring.boxShadow).toContain("0px 0px 0px 2px");
+    expect(ring.transitionDuration).toBe("0s");
+    press(pause);
+
+    press(root.querySelector(":scope > header .header-project button"));
+    const input = root.querySelector<HTMLInputElement>(".list-layer input");
+    if (input === null) throw new Error("no field");
+    input.focus();
+    input.value = "a half-typed name";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    document.body.dataset["sentinel"] = "kept";
+    const scrolled = document.scrollingElement?.scrollTop;
+
+    draw({ ...standing("mark-2", "Withdrawn · just now"), list: [row] });
+
+    expect(headerMark(root).getAnimations()).toHaveLength(1);
+    expect(root.querySelector(".list-layer input")).toBe(input);
+    expect(input.value).toBe("a half-typed name");
+    expect(document.activeElement).toBe(input);
+    expect(document.scrollingElement?.scrollTop).toBe(scrolled);
+    expect(headerMark(root).closest("[role=status], [role=alert], [aria-live]")).toBeNull();
+    expect(document.body.dataset["sentinel"]).toBe("kept");
+  });
+
+  it("a_view_with_other_state_words_and_no_state_mark_draws_no_header_mark_and_runs_nothing", () => {
+    const { root, draw } = openedWith(standing("mark-1", "Updated · just now"));
+    finishAll(headerMark(root));
+
+    draw({ state: "Walk running" });
+
+    expect(root.querySelector(".header-mark")).toBeNull();
+    expect(root.querySelector("header")?.getAnimations({ subtree: true })).toEqual([]);
   });
 });
 

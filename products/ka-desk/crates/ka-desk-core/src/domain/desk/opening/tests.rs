@@ -636,3 +636,5 @@ fn a_standing_line_is_shown_in_neither_view_after_another_project_opens_and_the_
     );
     assert_eq!(change_step_line(&desk), None);
 }
+
+mod kept_changes;

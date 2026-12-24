@@ -283,6 +283,10 @@ pub const AGE_DAYS: &str = "{age count} days ago";
 pub const MARK_NEW: &str = "New · {age}";
 pub const MARK_CHANGED: &str = "Updated · {age}";
 pub const STATE_MARK: &str = "Updated · {age}";
+// The header's marks for `read_walk_states` no longer given and given again (CP-592). Words from
+// the change's `change_text.md`; the age counts from when ka-desk first showed the mark here.
+pub const HEADER_MARK_WITHDRAWN: &str = "Which walks are running is no longer given by KensaiApp's journey server. ka-desk first said so here · {age}";
+pub const HEADER_MARK_BACK: &str = "Which walks are running is given again by KensaiApp's journey server. ka-desk first said so here · {age}";
 pub const PART_GONE: &str = "Something shown here before is no longer given · {age}";
 
 // The header's state and its old mark.

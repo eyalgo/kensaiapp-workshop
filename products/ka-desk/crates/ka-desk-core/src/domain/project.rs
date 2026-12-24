@@ -10,7 +10,7 @@ use std::time::Duration;
 use crate::ports::{Answer, ChangeStep, Generation, Journey, Moment, WalkStates};
 
 mod reading_changes;
-pub use reading_changes::{ReadingChange, ReadingChanges};
+pub use reading_changes::{LatestChange, ReadingChange, ReadingChanges};
 
 /// How long "Reading again" shows after a server answers again.
 pub const READING_AGAIN_FOR: Duration = Duration::from_secs(5);
@@ -177,6 +177,15 @@ impl OpenProject {
             }
             _ => {}
         }
+    }
+
+    /// Takes the journey reading's change kept from the same project opened before this one, on a
+    /// project just made and before its first answer. A kept return stands with its moment. A kept
+    /// withdrawal stands too and is marked returning, so the first usable answer turns it into the
+    /// return by the rule `apply_journey` already holds (CP-596, CP-597).
+    pub(crate) fn keep_journey_change(&mut self, kept: Option<&JourneyChange>) {
+        self.journey_returning = matches!(kept, Some(JourneyChange::Withdrawn(_)));
+        self.journey_change = kept.cloned();
     }
 
     pub fn apply_journey(&mut self, answer: &Answer<Journey>, arrival: Arrival, now: &Moment) {

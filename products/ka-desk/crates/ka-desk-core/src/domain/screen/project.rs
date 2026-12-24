@@ -3,14 +3,14 @@
 
 use super::display_path::path_text;
 use super::instance_rows::rows_for;
-use crate::domain::change_marks::{ChangeMarks, Drawing};
+use crate::domain::change_marks::{ChangeMarks, Drawing, HeaderWords};
 use crate::domain::connections::Connection;
 use crate::domain::project_screen::project_screen;
 use crate::domain::scene::{scene_of, with_moves};
 use crate::domain::session::{Listed, Session};
 use crate::domain::setting::instance_name;
 use crate::domain::view::{Body, InstanceRef};
-use crate::ports::Offers;
+use crate::ports::{Offers, Reading};
 
 /// The project view and its window title, while a project is open on a listed instance, with
 /// the marks as they stand once it is drawn.
@@ -30,7 +30,8 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body, ChangeMar
         lost: project.lost_since.is_some(),
         parts: screen.parts,
         answered: screen.answered,
-        state_from_answer: screen.state_from_answer.then_some(screen.state.as_str()),
+        state: header_words(&screen.state, screen.state_from_answer, screen.state_unread),
+        walks_change: project.reading_changes.latest(Reading::WalkStates),
     });
     let scene = with_moves(
         scene_of(project, offers),
@@ -54,6 +55,17 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body, ChangeMar
         scene,
     };
     Some((screen.title, body, marked.after))
+}
+
+/// The header's state words, with where they come from.
+fn header_words(state: &str, from_answer: bool, unread: bool) -> HeaderWords<'_> {
+    if from_answer {
+        HeaderWords::FromAnswer(state)
+    } else if unread {
+        HeaderWords::Unread
+    } else {
+        HeaderWords::NotGiven(state)
+    }
 }
 
 /// What the instance's core lists now; nothing while it is not connected.

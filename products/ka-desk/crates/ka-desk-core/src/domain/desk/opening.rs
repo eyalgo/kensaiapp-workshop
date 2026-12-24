@@ -212,7 +212,8 @@ fn is_from_an_older_process(answer: &Answer<Journey>, current: Option<Generation
 }
 
 /// Opens the project the answer read: the opening ends, the project is held and the last-open
-/// selection names it (CP-69). The list closes as it opens (CP-67), so every instance's refusal
+/// selection names it (CP-69). The same project opened again keeps the journey reading's change
+/// (CP-596, CP-597). The list closes as it opens (CP-67), so every instance's refusal
 /// and unusable line goes with it (CP-68).
 fn open(
     session: &mut Session,
@@ -223,12 +224,22 @@ fn open(
 ) {
     let token = arrival.open_serial;
     let mut project = OpenProject::new(token, at.instance.clone(), at.project.clone());
+    let outgoing = same_project(session, at);
+    project.keep_journey_change(outgoing.and_then(|open| open.journey_change.as_ref()));
     project.apply_journey(answer, arrival, now);
     project.reading_changes = reading_changes_at_opening(session, at);
     session.end_opening(token);
     session.clear_project_lines();
     session.project = Some(project);
     session.set_last_open(&at.instance, &at.project);
+}
+
+/// The project already open, when it is the one the opening names (same instance, same name).
+fn same_project<'a>(session: &'a Session, at: &ReadingAt) -> Option<&'a OpenProject> {
+    session
+        .project
+        .as_ref()
+        .filter(|open| open.instance == at.instance && open.name == at.project)
 }
 
 /// The two newer readings' changes for the project opening: the listing in force counts as the
@@ -239,11 +250,7 @@ fn reading_changes_at_opening(session: &Session, at: &ReadingAt) -> ReadingChang
         Connection::Connected { offers, .. } => offers,
         _ => Offers::default(),
     };
-    let kept = session
-        .project
-        .as_ref()
-        .filter(|open| open.instance == at.instance && open.name == at.project)
-        .map(|open| &open.reading_changes);
+    let kept = same_project(session, at).map(|open| &open.reading_changes);
     ReadingChanges::baseline(offers, kept)
 }
 

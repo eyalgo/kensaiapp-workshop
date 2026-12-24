@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use super::{ReadingChange, ReadingChanges};
+use super::{LatestChange, ReadingChange, ReadingChanges};
 use crate::ports::{Moment, Offers, Reading};
 
 const READINGS: [Reading; 2] = [Reading::ChangeStep, Reading::WalkStates];
@@ -186,4 +186,89 @@ fn the_baseline_keeps_the_kept_values_lines_with_their_first_shown_moments() {
         Some(ReadingChange::Back)
     );
     assert_eq!(first_shown(&changes, Reading::WalkStates), Some(at(20)));
+}
+
+fn latest(changes: &ReadingChanges, reading: Reading) -> Option<LatestChange> {
+    changes.latest(reading)
+}
+
+fn numbered(change: ReadingChange, number: u64) -> Option<LatestChange> {
+    Some(LatestChange { change, number })
+}
+
+#[test]
+fn latest_numbers_each_change_of_one_reading_in_order() {
+    for reading in READINGS {
+        let mut changes = ReadingChanges::baseline(all_listed(), None);
+        changes.take(offers(reading, false));
+        assert_eq!(
+            latest(&changes, reading),
+            numbered(ReadingChange::Withdrawn, 1)
+        );
+        changes.take(offers(reading, true));
+        assert_eq!(latest(&changes, reading), numbered(ReadingChange::Back, 2));
+        changes.take(offers(reading, false));
+        assert_eq!(
+            latest(&changes, reading),
+            numbered(ReadingChange::Withdrawn, 3),
+            "{reading:?}"
+        );
+    }
+}
+
+#[test]
+fn the_two_readings_count_apart() {
+    let mut changes = ReadingChanges::baseline(all_listed(), None);
+    changes.take(offers(Reading::WalkStates, false));
+    changes.take(offers(Reading::WalkStates, true));
+    changes.take(Offers {
+        journey: true,
+        change_step: false,
+        walk_states: true,
+    });
+    assert_eq!(
+        latest(&changes, Reading::ChangeStep),
+        numbered(ReadingChange::Withdrawn, 1)
+    );
+    assert_eq!(
+        latest(&changes, Reading::WalkStates),
+        numbered(ReadingChange::Back, 2)
+    );
+}
+
+#[test]
+fn a_listing_that_repeats_the_last_one_takes_no_number() {
+    for reading in READINGS {
+        let mut changes = ReadingChanges::baseline(all_listed(), None);
+        changes.take(offers(reading, false));
+        let first = latest(&changes, reading);
+        changes.take(offers(reading, false));
+        assert_eq!(latest(&changes, reading), first, "{reading:?}");
+        assert_eq!(first, numbered(ReadingChange::Withdrawn, 1));
+    }
+}
+
+#[test]
+fn baseline_with_a_kept_value_keeps_its_numbers_and_counts_on() {
+    for reading in READINGS {
+        let mut kept = ReadingChanges::baseline(all_listed(), None);
+        kept.take(offers(reading, false));
+        kept.take(offers(reading, true));
+        let mut changes = ReadingChanges::baseline(all_listed(), Some(&kept));
+        assert_eq!(latest(&changes, reading), numbered(ReadingChange::Back, 2));
+        changes.take(offers(reading, false));
+        assert_eq!(
+            latest(&changes, reading),
+            numbered(ReadingChange::Withdrawn, 3),
+            "{reading:?}"
+        );
+    }
+}
+
+#[test]
+fn latest_of_the_journey_reading_is_none_and_so_is_one_that_never_changed() {
+    let mut changes = ReadingChanges::baseline(all_listed(), None);
+    changes.take(offers(Reading::ChangeStep, false));
+    assert_eq!(latest(&changes, Reading::Journey), None);
+    assert_eq!(latest(&changes, Reading::WalkStates), None);
 }

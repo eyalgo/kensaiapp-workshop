@@ -5,8 +5,9 @@ Feature: ka-desk marks each change of state on the project view where it happene
   or changed, then " · ", then how long ago. A line nested under a new line is covered by its
   parent's mark. When something leaves a part, the part draws one line saying so, naming nothing
   the readings no longer give. When the header's state words change, the header carries the mark
-  and the window's title keeps its words. Opening a project, a reading that stops being offered,
-  and a lost server create no new mark. A mark stays while the same project stays open, and goes when the
+  and the window's title keeps its words. Opening a project and a lost server create no new mark,
+  and a reading that stops being offered marks no line of a part; the walks reading stopping marks
+  the header with its withdrawal mark alone. A mark stays while the same project stays open, and goes when the
   owner switches project or ka-desk is opened again. Nothing moves focus, clears a field or is
   announced, and a mark lands within 2 seconds of the answer changing.
 
@@ -123,7 +124,7 @@ Feature: ka-desk marks each change of state on the project view where it happene
     And the header carries a mark beside its state words "State cannot be shown yet", ending "· just now"
     And the window's title reads exactly "tracker18 — State cannot be shown yet"
 
-  Scenario: A reading of the walks that stops being offered marks nothing in the header, and Running now draws its withdrawal line alone
+  Scenario: A reading of the walks that stops being offered marks the header with its withdrawal mark alone, and Running now draws its withdrawal line alone
     Given the scripted journey server reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step | run  |
       | plan | plan |
@@ -136,7 +137,8 @@ Feature: ka-desk marks each change of state on the project view where it happene
     When the scripted journey server stops listing read_walk_states
     Then the header reads "State cannot be shown yet"
     And right after the line "Which walks are running can't be shown yet.", "Running now" draws a line carrying a mark ending "· just now", noted as "the walks withdrawal line"
-    And for 3 seconds, nothing in the header and no line of the project view carries a mark, but the line noted as "the walks withdrawal line" in "Running now"
+    And the header carries a mark beside its state words "State cannot be shown yet", ending "· just now", noted as "the header's withdrawal mark"
+    And for 3 seconds, no line of the project view carries a mark, but the line noted as "the walks withdrawal line" in "Running now", and the header carries only the mark noted as "the header's withdrawal mark"
 
   Scenario: When the journey reading is given again, its line says so without saying a station is open or a seed is picked
     Given ka-desk has been opened, has listed the folder "host" and has been quit

@@ -30,20 +30,21 @@ pub struct ProjectScreen {
     pub answered: Vec<Answered>,
     /// Whether the state words come from a walk-states answer.
     pub state_from_answer: bool,
+    /// Whether the walk-states reading is offered and has not answered yet.
+    pub state_unread: bool,
 }
 
 /// The project view's contents. `offers` is what the project's core lists now. While the server
-/// is lost every held reading stays, marked old (CP-91). While it is connected, a reading it no
-/// longer offers shows nothing it held (CP-73).
+/// is lost every held reading stays, marked old (CP-91), and the header's words and the title are
+/// marked old whether or not a walk-states answer is held, because a project opens only on a
+/// journey answer and so always has an old reading on screen (FDR R-102; CP-595). While it is
+/// connected, a reading it no longer offers shows nothing it held (CP-73).
 pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
-    let walks_shown = offers.walk_states || project.lost_since.is_some();
+    let lost = project.lost_since.is_some();
+    let walks_shown = offers.walk_states || lost;
     let running = walks_shown && walk_is_running(project);
-    let old = walks_shown && project.walk_states.old;
-    let walks = status(
-        &project.walk_states,
-        offers.walk_states,
-        project.lost_since.is_some(),
-    );
+    let old = lost || (offers.walk_states && project.walk_states.old);
+    let walks = status(&project.walk_states, offers.walk_states, lost);
     let (running_now, mut answered) = running_part(project, offers);
     let (stands, stands_answered) = stands_part(project, offers);
     let (walked, walked_answered) = walked_part(project, offers);
@@ -60,6 +61,7 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
         parts: vec![waits_part(), running_now, stands, next_part(), walked],
         answered,
         state_from_answer: matches!(walks, Status::Value(_)),
+        state_unread: matches!(walks, Status::Unread),
     }
 }
 

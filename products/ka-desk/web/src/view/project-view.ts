@@ -7,11 +7,20 @@ import { createPathLine, type Surface } from "./shared-controls";
 
 type ProjectViewBody = Extract<View["body"], { screen: "project_view" }>;
 
-/** One line on screen, which takes the words of a newer reading of the line with its key. */
-type LineControl = { element: HTMLElement; update: (line: Line) => void };
+/**
+ * One line on screen, which takes the words of a newer reading of the line with its key, and
+ * whether the view that gives it is lost.
+ */
+type LineControl = { element: HTMLElement; update: (line: Line, isLost: boolean) => void };
 
-/** The lines under one parent: they are kept by key, and a newer reading moves only what changed. */
-type LineList = { element: HTMLElement; update: (lines: readonly Line[]) => void };
+/**
+ * The lines under one parent: they are kept by key, and a newer reading moves only what changed.
+ * A view that is lost leaves the keys the list remembers as they were.
+ */
+type LineList = {
+  element: HTMLElement;
+  update: (lines: readonly Line[], isLost: boolean) => void;
+};
 
 /** Told of each element that newly shows a mark, with the mark's key. */
 type OnNewMark = (element: HTMLElement, key: string) => void;
@@ -29,7 +38,13 @@ function focusTarget(element: Element): HTMLElement {
   return element.querySelector<HTMLElement>("button") ?? (element as HTMLElement);
 }
 
-function createLine(surface: Surface, view: View, line: Line, onNewMark: OnNewMark): LineControl {
+function createLine(
+  surface: Surface,
+  view: View,
+  line: Line,
+  isLost: boolean,
+  onNewMark: OnNewMark,
+): LineControl {
   const doc = surface.announcer.element.ownerDocument;
   const element = makeElement(doc, "li", "line");
   element.tabIndex = -1;
@@ -39,7 +54,7 @@ function createLine(surface: Surface, view: View, line: Line, onNewMark: OnNewMa
   let old: HTMLElement | null = null;
   let path: { shown: string; element: HTMLElement } | null = null;
 
-  const update = (next: Line): void => {
+  const update = (next: Line, isLost: boolean): void => {
     text.textContent = next.text;
     const isNewlyMarked = mark.update(next.mark);
     if (next.mark === undefined) mark.element.remove();
@@ -62,7 +77,7 @@ function createLine(surface: Surface, view: View, line: Line, onNewMark: OnNewMa
       };
     }
     const under = next.lines ?? [];
-    nested.update(under);
+    nested.update(under, isLost);
     if (under.length === 0) nested.element.remove();
     arrange(
       element,
@@ -75,7 +90,7 @@ function createLine(surface: Surface, view: View, line: Line, onNewMark: OnNewMa
       ].filter((child): child is HTMLElement => child !== null),
     );
   };
-  update(line);
+  update(line, isLost);
   return { element, update };
 }
 
@@ -83,7 +98,9 @@ function createLine(surface: Surface, view: View, line: Line, onNewMark: OnNewMa
  * Lines kept by key the way the project list keeps rows by id: a line that stays keeps its node,
  * its focus and a "Copied" label. When the line that held focus goes, focus goes to the line that
  * takes its place, and is never left on the page's body (CP-79). A change line that appears after
- * the first drawing is handed to motion to rise.
+ * the first drawing is handed to motion to rise, unless its key was among those the list drew in its
+ * last update for a view that was not lost: a lost view takes lines away and its loss ends, and the
+ * line that comes back is drawn again, not new.
  */
 function createLineList(
   surface: Surface,
@@ -95,8 +112,9 @@ function createLineList(
   const element = makeElement(doc, "ul", className);
   const kept = new Map<string, LineControl>();
   let hasDrawn = false;
+  let lastKeys: ReadonlySet<string> = new Set();
 
-  const update = (lines: readonly Line[]): void => {
+  const update = (lines: readonly Line[], isLost: boolean): void => {
     const present = new Set(lines.map((line) => line.key));
     const active = doc.activeElement;
     let handed: number | null = null;
@@ -112,14 +130,17 @@ function createLineList(
     const changes: HTMLElement[] = [];
     for (const line of lines) {
       const existing = kept.get(line.key);
-      const control = existing ?? createLine(surface, view, line, onNewMark);
-      if (existing !== undefined) existing.update(line);
-      else if (hasDrawn && line.marks_change === true) changes.push(control.element);
+      const control = existing ?? createLine(surface, view, line, isLost, onNewMark);
+      if (existing !== undefined) existing.update(line, isLost);
+      else if (hasDrawn && line.marks_change === true && !lastKeys.has(line.key)) {
+        changes.push(control.element);
+      }
       kept.set(line.key, control);
       drawn.push(control.element);
     }
     arrange(element, drawn);
     hasDrawn = true;
+    if (!isLost) lastKeys = present;
     // Once in the page, so motion can tell whether the line sits in a panel still entering.
     for (const change of changes) surface.motion.rise(change);
     if (handed !== null) {
@@ -131,10 +152,16 @@ function createLineList(
   return { element, update };
 }
 
-type PartControl = { element: HTMLElement; update: (part: Part) => void };
+type PartControl = { element: HTMLElement; update: (part: Part, isLost: boolean) => void };
 
 /** A part tells of no mark on its first drawing: those arrive with the part. */
-function createPart(surface: Surface, view: View, part: Part, onNewMark: OnNewMark): PartControl {
+function createPart(
+  surface: Surface,
+  view: View,
+  part: Part,
+  isLost: boolean,
+  onNewMark: OnNewMark,
+): PartControl {
   const doc = surface.announcer.element.ownerDocument;
   const element = makeElement(doc, "section", "part");
   element.dataset["part"] = part.key;
@@ -145,11 +172,11 @@ function createPart(surface: Surface, view: View, part: Part, onNewMark: OnNewMa
     if (hasDrawn) onNewMark(marked, key);
   });
   element.append(heading, lines.element);
-  const update = (next: Part): void => {
+  const update = (next: Part, isLost: boolean): void => {
     heading.textContent = next.heading;
-    lines.update(next.lines);
+    lines.update(next.lines, isLost);
   };
-  update(part);
+  update(part, isLost);
   hasDrawn = true;
   return { element, update };
 }
@@ -190,8 +217,9 @@ export function createProjectView(surface: Surface, view: View): BodyPanel | nul
     const drawn: HTMLElement[] = [];
     for (const part of body.parts) {
       const existing = parts.get(part.key);
-      const control = existing ?? createPart(surface, next, part, onNewMark);
-      if (existing !== undefined) existing.update(part);
+      const isLost = body.lost !== undefined;
+      const control = existing ?? createPart(surface, next, part, isLost, onNewMark);
+      if (existing !== undefined) existing.update(part, isLost);
       parts.set(part.key, control);
       drawn.push(control.element);
     }

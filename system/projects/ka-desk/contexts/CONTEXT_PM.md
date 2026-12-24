@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-24_mark-the-header-and-keep-journey-words-on-reopen` — close the two
 parts of UXD UX-I8 the last unit handed on: the header and window title switching between "Walk

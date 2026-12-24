@@ -39,13 +39,18 @@ function createControls(
   return { element, instance, project, state, mark, old: null };
 }
 
-/** Puts the state's mark right after the state words; true when the mark is newly shown. */
+/**
+ * Puts the state's mark right after the state words; true when the mark is newly shown. A view
+ * that gives no mark only takes the element off the page, so the key the mark remembers outlives
+ * it and the same mark, drawn again, does not rise.
+ */
 function drawStateMark(controls: ProjectControls, mark: Mark | undefined): boolean {
-  const isNewlyShown = controls.mark.update(mark);
-  if (mark === undefined) controls.mark.element.remove();
-  else if (controls.mark.element.parentElement === null) {
-    controls.state.after(controls.mark.element);
+  if (mark === undefined) {
+    controls.mark.element.remove();
+    return false;
   }
+  const isNewlyShown = controls.mark.update(mark);
+  if (controls.mark.element.parentElement === null) controls.state.after(controls.mark.element);
   return isNewlyShown;
 }
 
