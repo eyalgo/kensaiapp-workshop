@@ -11,8 +11,8 @@ domain.rs:pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, Ses
 domain.rs:pub use tools::{Tool, missing_tools};
 domain.rs:pub use view::{ Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Revision, Row, Scene, SceneKind, SceneObject, ToolEntry, View, };
 domain/change_marks.rs:pub fn mark(&self, drawing: Drawing<'_>) -> Marked
-domain/change_marks.rs:pub struct ChangeMarks { shown: Option<(PathBuf, String)>, groups: Vec<Group>, gone: Vec<Gone>, header: Option<Header>, issued: u64, }
-domain/change_marks.rs:pub struct Drawing<'a> { pub instance: &'a Path, pub project: &'a str, pub now: Option<&'a Moment>, pub lost: bool, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: Option<&'a str>, }
+domain/change_marks.rs:pub struct ChangeMarks { shown: Option<(PathBuf, String)>, groups: Vec<Group>, gone: Vec<Gone>, header: HeaderRecord, issued: u64, }
+domain/change_marks.rs:pub struct Drawing<'a> { pub instance: &'a Path, pub project: &'a str, pub now: Option<&'a Moment>, pub lost: bool, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state: HeaderWords<'a>, pub walks_change: Option<LatestChange>, }
 domain/change_marks.rs:pub struct Marked { pub parts: Vec<Part>, pub state_mark: Option<Mark>, pub first_given: Vec<String>, pub after: ChangeMarks, }
 domain/change_marks.rs:pub use header::HeaderWords;
 domain/change_marks.rs:pub use snapshot::{Answered, Source};

@@ -30,10 +30,17 @@ fn tick_at(script: &Script, desk: &Desk, seconds: u64) {
     desk.follow_once();
 }
 
+/// A desk showing the project over a scripted server that may be lost; each loss is logged.
+fn showing_a_server_that_may_be_lost(script: &Script) -> Desk {
+    let mut mocks = serving(script);
+    mocks.log.expect_failure().return_const(());
+    showing_with(mocks)
+}
+
 /// A desk whose walk is running, then whose server stops listing `read_walk_states` at 20 s.
 fn withdrawn_at_20(script: &Script) -> Desk {
     script.walking.store(true, Ordering::SeqCst);
-    let desk = showing_the_project(script);
+    let desk = showing_a_server_that_may_be_lost(script);
     script.walk_states_listed.store(false, Ordering::SeqCst);
     tick_at(script, &desk, 20);
     desk
@@ -107,7 +114,7 @@ fn a_reading_listed_after_the_opening_gives_updated_when_the_words_change() {
 fn a_withdrawal_made_while_lost_gives_its_mark_after_the_server_answers() {
     let script = Script::new();
     script.walking.store(true, Ordering::SeqCst);
-    let desk = showing_the_project(&script);
+    let desk = showing_a_server_that_may_be_lost(&script);
 
     script.reachable.store(false, Ordering::SeqCst);
     tick_at(&script, &desk, 20);

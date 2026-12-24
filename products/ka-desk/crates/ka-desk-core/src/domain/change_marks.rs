@@ -14,7 +14,9 @@ use std::time::Duration;
 pub use header::HeaderWords;
 pub use snapshot::{Answered, Source};
 
+use self::header::{HeaderRecord, MarkKind};
 use self::snapshot::{Drawn, Stamp, Stamper};
+use super::project::LatestChange;
 use super::view::{Line, Mark, Part, PartKey};
 use super::words;
 use crate::ports::Moment;
@@ -23,7 +25,7 @@ use crate::ports::Moment;
 /// with the marks standing on it. Nothing here outlives the launch.
 ///
 /// ```
-/// use ka_desk_core::{ChangeMarks, Drawing};
+/// use ka_desk_core::{ChangeMarks, Drawing, HeaderWords};
 /// let marked = ChangeMarks::default().mark(Drawing {
 ///     instance: std::path::Path::new("/work/inst"),
 ///     project: "tracker18",
@@ -31,7 +33,8 @@ use crate::ports::Moment;
 ///     lost: false,
 ///     parts: Vec::new(),
 ///     answered: Vec::new(),
-///     state_from_answer: Some("Walk running"),
+///     state: HeaderWords::FromAnswer("Walk running"),
+///     walks_change: None,
 /// });
 /// assert_eq!(marked.state_mark, None);
 /// assert_ne!(marked.after, ChangeMarks::default());
@@ -41,7 +44,7 @@ pub struct ChangeMarks {
     shown: Option<(PathBuf, String)>,
     groups: Vec<Group>,
     gone: Vec<Gone>,
-    header: Option<Header>,
+    header: HeaderRecord,
     /// How many mark keys were given out. It only grows, so no key is given twice.
     issued: u64,
 }
@@ -62,18 +65,12 @@ struct Gone {
     stamp: Stamp,
 }
 
-/// The header's state words last drawn from an answer, with their mark.
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Header {
-    words: String,
-    mark: Option<Stamp>,
-}
-
-/// One project view about to be drawn, still unmarked. `state_from_answer` is the header's state
-/// words, given only while they come from an answer.
+/// One project view about to be drawn, still unmarked. `state` is the header's state words and
+/// where they come from, and `walks_change` is the walks reading's latest withdrawal or return,
+/// when it has had one.
 ///
 /// ```
-/// use ka_desk_core::Drawing;
+/// use ka_desk_core::{Drawing, HeaderWords};
 /// let drawing = Drawing {
 ///     instance: std::path::Path::new("/work/inst"),
 ///     project: "tracker18",
@@ -81,7 +78,8 @@ struct Header {
 ///     lost: true,
 ///     parts: Vec::new(),
 ///     answered: Vec::new(),
-///     state_from_answer: None,
+///     state: HeaderWords::Unread,
+///     walks_change: None,
 /// };
 /// assert!(drawing.lost);
 /// ```
@@ -93,7 +91,8 @@ pub struct Drawing<'a> {
     pub lost: bool,
     pub parts: Vec<Part>,
     pub answered: Vec<Answered>,
-    pub state_from_answer: Option<&'a str>,
+    pub state: HeaderWords<'a>,
+    pub walks_change: Option<LatestChange>,
 }
 
 /// A drawn view with its marks, and the ledger as it stands after it.
@@ -135,7 +134,7 @@ impl ChangeMarks {
     /// the server is lost nothing is marked and the same project's ledger does not move.
     ///
     /// ```
-    /// use ka_desk_core::{Answered, ChangeMarks, Drawing, Line, Part, PartKey, Source};
+    /// use ka_desk_core::{Answered, ChangeMarks, Drawing, HeaderWords, Line, Part, PartKey, Source};
     /// let count = |ledger: &ChangeMarks, text: &str| {
     ///     let line = Line {
     ///         key: "count".into(),
@@ -157,7 +156,8 @@ impl ChangeMarks {
     ///             source: Source::Journey,
     ///             keys: vec!["count".into()],
     ///         }],
-    ///         state_from_answer: None,
+    ///         state: HeaderWords::Unread,
+    ///         walks_change: None,
     ///     })
     /// };
     /// let first = count(&ChangeMarks::default(), "79 stations");
@@ -184,10 +184,14 @@ impl ChangeMarks {
         for part in &mut parts {
             after.write_onto(part, &drawing.answered, now);
         }
-        let state_mark = drawing
-            .state_from_answer
-            .and_then(|words| after.record_header(words, now))
-            .map(|stamp| place::mark(words::STATE_MARK, stamp, now));
+        let state_mark = after
+            .header
+            .mark_for(
+                drawing.state,
+                drawing.walks_change,
+                &mut Stamper::new(&mut after.issued, now),
+            )
+            .map(|mark| place::mark(template_of(mark.kind), mark.stamp, now));
         let first_given = (issued_before + 1..=after.issued)
             .map(place::mark_key)
             .collect();
@@ -265,19 +269,14 @@ impl ChangeMarks {
             place::insert_gone(part, journey_keys, gone.stamp, now);
         }
     }
+}
 
-    /// Takes the header's words into the record and gives the mark standing on them.
-    fn record_header(&mut self, words: &str, now: Duration) -> Option<Stamp> {
-        let mark = match &self.header {
-            None => None,
-            Some(header) if header.words == words => header.mark,
-            Some(_) => Some(Stamper::new(&mut self.issued, now).stamp()),
-        };
-        self.header = Some(Header {
-            words: words.to_string(),
-            mark,
-        });
-        mark
+/// The words of the header mark of one kind, before its age.
+fn template_of(kind: MarkKind) -> &'static str {
+    match kind {
+        MarkKind::Updated => words::STATE_MARK,
+        MarkKind::WalksWithdrawn => words::HEADER_MARK_WITHDRAWN,
+        MarkKind::WalksBack => words::HEADER_MARK_BACK,
     }
 }
 
