@@ -22,6 +22,8 @@ struct Script {
     stations: Arc<Mutex<Vec<&'static str>>>,
     seconds: Arc<AtomicU64>,
     walking: Arc<AtomicBool>,
+    /// Whether the server lists `read_walk_states`.
+    walk_states_listed: Arc<AtomicBool>,
 }
 
 impl Script {
@@ -31,6 +33,7 @@ impl Script {
             stations: Arc::new(Mutex::new(vec![])),
             seconds: Arc::new(AtomicU64::new(10)),
             walking: Arc::new(AtomicBool::new(false)),
+            walk_states_listed: Arc::new(AtomicBool::new(true)),
         }
     }
 
@@ -57,15 +60,16 @@ fn serving(script: &Script) -> Mocks {
         since_start: Duration::from_secs(seconds.load(Ordering::SeqCst)),
         clock_time: "14:05".into(),
     });
+    let walk_states_listed = Arc::clone(&script.walk_states_listed);
     mocks
         .journey
         .expect_offers()
-        .returning(|_, _| Offered::Connected {
+        .returning(move |_, _| Offered::Connected {
             generation: Generation(1),
             offers: Offers {
                 journey: true,
                 change_step: true,
-                walk_states: true,
+                walk_states: walk_states_listed.load(Ordering::SeqCst),
             },
         });
     let stations = Arc::clone(&script.stations);
@@ -557,4 +561,44 @@ fn a_stamped_line_keeps_its_first_shown_moment_across_later_publishes() {
     assert!(withdrawal_words(&desk).ends_with(" · 3 min ago"));
     desk.update(|session| session.project.as_mut().unwrap().seen_at = Some(moment_at(400)));
     assert!(withdrawal_words(&desk).ends_with(" · 6 min ago"));
+}
+
+#[test]
+fn a_withdrawal_or_return_gives_no_mark_and_ends_none_and_the_header_mark_keeps_its_key() {
+    let script = Script::new();
+    let desk = with_a_marked_step(&script);
+    let key = mark_record(&desk, "Step: review")
+        .expect("the step is marked")
+        .key;
+    let header_mark = || {
+        let Body::ProjectView { state_mark, .. } = desk.wait_for_view(None).body else {
+            panic!("expected the project view");
+        };
+        state_mark
+    };
+    let before = header_mark();
+
+    for (seconds, listed, age) in [(100, false, "1 min ago"), (200, true, "3 min ago")] {
+        script.walk_states_listed.store(listed, Ordering::SeqCst);
+        script.time_is(seconds);
+        desk.follow_once();
+        let mark = mark_record(&desk, "Step: review").expect("the step keeps its mark");
+        assert_eq!(mark.key, key, "at {seconds} s");
+        assert_eq!(mark.text, format!("Updated · {age}"), "at {seconds} s");
+        assert_eq!(header_mark(), before, "at {seconds} s");
+        let line = if listed {
+            "changed-walk-states-back"
+        } else {
+            "changed-walk-states-withdrawn"
+        };
+        let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+            panic!("expected the project view");
+        };
+        let found = parts
+            .iter()
+            .flat_map(|part| part.lines.iter())
+            .find(|one| one.key == line)
+            .unwrap_or_else(|| panic!("{line} is drawn at {seconds} s"));
+        assert_eq!(found.mark, None);
+    }
 }
