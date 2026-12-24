@@ -5,6 +5,7 @@ use super::display_path::path_text;
 use super::instance_rows::rows_for;
 use crate::domain::change_marks::{ChangeMarks, Drawing, HeaderWords};
 use crate::domain::connections::Connection;
+use crate::domain::project::OpenProject;
 use crate::domain::project_screen::project_screen;
 use crate::domain::scene::{scene_of, with_moves};
 use crate::domain::session::{Listed, Session};
@@ -20,7 +21,7 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body, ChangeMar
         .instances()
         .iter()
         .find(|listed| listed.entry.folder == project.instance)?;
-    let offers = offers_of(session, listed);
+    let offers = offers_of(session, listed, project);
     let screen = project_screen(project, offers);
     let folder = &listed.entry.folder;
     let marked = session.marks.mark(Drawing {
@@ -68,13 +69,16 @@ fn header_words(state: &str, from_answer: bool, unread: bool) -> HeaderWords<'_>
     }
 }
 
-/// What the instance's core lists now; nothing while it is not connected.
-fn offers_of(session: &Session, listed: &Listed) -> Offers {
+/// What the instance's core lists now. While its server is lost and the project is not marked
+/// lost, the listing the project itself kept stands in, so a late loss changes nothing it
+/// shows (CP-629); nothing otherwise while the core is not connected.
+fn offers_of(session: &Session, listed: &Listed, project: &OpenProject) -> Offers {
     let Some(core) = &listed.found_core else {
         return Offers::default();
     };
     match session.connections.state(core) {
         Connection::Connected { offers, .. } => offers,
+        Connection::Unreachable if project.lost_since.is_none() => project.listing(),
         Connection::NotYet | Connection::Unreachable => Offers::default(),
     }
 }

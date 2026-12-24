@@ -638,3 +638,5 @@ fn a_standing_line_is_shown_in_neither_view_after_another_project_opens_and_the_
 }
 
 mod kept_changes;
+
+mod lost_opening;

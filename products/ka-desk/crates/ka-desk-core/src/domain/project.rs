@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use crate::ports::{Answer, ChangeStep, Generation, Journey, Moment, WalkStates};
+use crate::ports::{Answer, ChangeStep, Generation, Journey, Moment, Offers, WalkStates};
 
 mod reading_changes;
 pub use reading_changes::{LatestChange, ReadingChange, ReadingChanges};
@@ -124,6 +124,9 @@ pub struct OpenProject {
     pub seen_at: Option<Moment>,
     /// The latest withdrawal or return of the change-step and walk-states readings.
     pub reading_changes: ReadingChanges,
+    /// Whether the listing in force named `read_walk_states` when the current loss began. It is
+    /// copied once per loss and read only while `lost_since` is `Some` (CP-612, CP-614).
+    pub walks_listed_at_loss: bool,
 }
 
 impl OpenProject {
@@ -142,7 +145,13 @@ impl OpenProject {
             journey_change: None,
             seen_at: None,
             reading_changes: ReadingChanges::default(),
+            walks_listed_at_loss: false,
         }
+    }
+
+    /// The listing in force: the journey flag held here with the two readings' last listing.
+    pub(crate) fn listing(&self) -> Offers {
+        self.reading_changes.listing(self.journey_offered)
     }
 
     /// Takes whether the project's server lists `read_journey`, asked while it is connected.
@@ -272,9 +281,13 @@ impl OpenProject {
         }
     }
 
-    /// A loss marks every held part old, and records when it began.
+    /// A loss marks every held part old, and records when it began. When it begins, it also copies
+    /// whether the listing in force named `read_walk_states`, which a later listing does not move.
     pub fn lose(&mut self, now: &Moment) {
         self.see(now);
+        if self.lost_since.is_none() {
+            self.walks_listed_at_loss = self.listing().walk_states;
+        }
         self.journey.mark_old_if_held();
         self.change_step.mark_old_if_held();
         self.walk_states.mark_old_if_held();

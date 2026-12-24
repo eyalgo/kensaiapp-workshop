@@ -461,3 +461,85 @@ fn a_new_open_project_draws_no_line_for_any_listing_that_names_a_reading() {
     assert_eq!(project.reading_changes.line(Reading::ChangeStep), None);
     assert_eq!(project.reading_changes.line(Reading::WalkStates), None);
 }
+
+fn listed(walk_states: bool) -> Offers {
+    Offers {
+        journey: true,
+        change_step: true,
+        walk_states,
+    }
+}
+
+#[test]
+fn the_projects_listing_is_its_journey_flag_with_the_two_readings_listing() {
+    let mut withdrawn = withdrawn_at(10);
+    withdrawn.reading_changes = ReadingChanges::baseline(listed(true), None);
+    assert_eq!(
+        withdrawn.listing(),
+        Offers {
+            journey: false,
+            change_step: true,
+            walk_states: true,
+        }
+    );
+    withdrawn.reading_changes.take(listed(false));
+    assert!(!withdrawn.listing().walk_states);
+    assert!(project().listing().journey);
+}
+
+#[test]
+fn a_new_project_has_not_copied_the_walks_reading_at_a_loss() {
+    assert!(!project().walks_listed_at_loss);
+}
+
+#[test]
+fn a_loss_copies_the_walks_reading_as_listed_when_it_began() {
+    let mut project = project();
+    project.reading_changes = ReadingChanges::baseline(listed(true), None);
+    project.lose(&at(10));
+    assert!(project.walks_listed_at_loss);
+}
+
+#[test]
+fn a_loss_copies_the_walks_reading_as_withdrawn_when_it_began() {
+    let mut project = project();
+    project.reading_changes = ReadingChanges::baseline(listed(true), None);
+    project.reading_changes.take(listed(false));
+    project.lose(&at(10));
+    assert!(!project.walks_listed_at_loss);
+}
+
+#[test]
+fn a_listing_taken_during_the_loss_leaves_the_copy_as_it_was() {
+    let mut listed_first = project();
+    listed_first.reading_changes = ReadingChanges::baseline(listed(true), None);
+    listed_first.lose(&at(10));
+    listed_first.reading_changes.take(listed(false));
+    listed_first.lose(&at(20));
+    assert!(
+        listed_first.walks_listed_at_loss,
+        "the copy of the first moment"
+    );
+    assert_eq!(listed_first.lost_since, Some(at(10)));
+
+    let mut withdrawn_first = project();
+    withdrawn_first.reading_changes = ReadingChanges::baseline(listed(false), None);
+    withdrawn_first.lose(&at(10));
+    withdrawn_first.reading_changes.take(listed(true));
+    withdrawn_first.lose(&at(20));
+    assert!(!withdrawn_first.walks_listed_at_loss);
+}
+
+#[test]
+fn a_later_loss_after_a_valid_answer_copies_the_listing_again() {
+    let mut project = project();
+    project.reading_changes = ReadingChanges::baseline(listed(true), None);
+    project.lose(&at(10));
+    assert!(project.walks_listed_at_loss);
+
+    project.apply_journey(&read(1, journey()), arrival(1), &at(20));
+    assert_eq!(project.lost_since, None);
+    project.reading_changes.take(listed(false));
+    project.lose(&at(30));
+    assert!(!project.walks_listed_at_loss);
+}

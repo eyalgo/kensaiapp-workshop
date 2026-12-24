@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::Desk;
+use super::{Desk, project_on};
 use crate::domain::command::Outcome;
 use crate::domain::connections::Connection;
 use crate::domain::project::{Arrival, OpenProject, ReadingChanges};
@@ -26,6 +26,14 @@ enum Landed {
     /// No project opened because the server was lost or did not offer the reading. A reopening
     /// stays pending and asks again on the next tick.
     Retry(Option<Failure>),
+}
+
+/// The opening an answer is for: its token, and the generation of the core's connection when
+/// it asked. An answer that lands once the core stands at a newer one is late (CP-629).
+#[derive(Clone, Copy)]
+struct Asked {
+    token: u64,
+    generation: Option<Generation>,
 }
 
 /// Where a pending reopening stands.
@@ -95,12 +103,18 @@ impl Desk {
     /// does what it calls for: save and publish a project that opened, or log and publish an
     /// opening that ended. A reopening saves nothing, since the selection is already kept.
     fn ask_and_apply(&self, token: u64, at: &ReadingAt, save: bool) -> Landed {
-        self.adjust(|session| session.start_reading(&at.instance, &at.project, Reading::Journey));
+        let asked = self.adjust(|session| {
+            session.start_reading(&at.instance, &at.project, Reading::Journey);
+            Asked {
+                token,
+                generation: session.connections.generation(&at.core),
+            }
+        });
         let answer = self.ports.journey.read_journey(at);
         let now = self.ports.clock.now();
         let landed = self.adjust(|session| {
             session.finish_reading(&at.instance, &at.project, Reading::Journey);
-            land(session, token, at, answer, &now)
+            land(session, asked, at, answer, &now)
         });
         match &landed {
             Landed::Dropped => {}
@@ -157,37 +171,37 @@ fn core_that_can_read(session: &Session, instance: &Path) -> Option<PathBuf> {
 /// flight (CP-65, CP-78).
 fn land(
     session: &mut Session,
-    token: u64,
+    asked: Asked,
     at: &ReadingAt,
     answer: Answer<Journey>,
     now: &Moment,
 ) -> Landed {
-    if !session.opening_is_current(token) || !session.is_listed(&at.instance) {
+    if !session.opening_is_current(asked.token) || !session.is_listed(&at.instance) {
         return Landed::Dropped;
     }
     let current = session.connections.generation(&at.core);
     if is_from_an_older_process(&answer, current) {
-        session.end_opening(token);
+        session.end_opening(asked.token);
         return Landed::Dropped;
     }
     match answer {
         Answer::Read { generation, .. } => {
             let arrival = Arrival {
-                open_serial: token,
+                open_serial: asked.token,
                 core_generation: current.unwrap_or(generation),
             };
             open(session, at, &answer, arrival, now);
             Landed::Opened
         }
         Answer::Refused { text, .. } => {
-            session.refuse_opening(token, text);
+            session.refuse_opening(asked.token, text);
             Landed::Ended(Some(Failure::ProjectRefused {
                 instance: at.instance.clone(),
                 project: at.project.clone(),
             }))
         }
         Answer::Unusable { kind, .. } => {
-            session.opening_unusable(token);
+            session.opening_unusable(asked.token);
             Landed::Ended(Some(Failure::AnswerUnusable {
                 instance: at.instance.clone(),
                 project: at.project.clone(),
@@ -196,11 +210,11 @@ fn land(
             }))
         }
         Answer::Lost { cause } => {
-            session.end_opening(token);
-            Landed::Retry(lose(session, at, cause))
+            session.end_opening(asked.token);
+            Landed::Retry(lose(session, at, cause, now, asked))
         }
         Answer::NotOffered => {
-            session.end_opening(token);
+            session.end_opening(asked.token);
             Landed::Retry(None)
         }
     }
@@ -255,10 +269,26 @@ fn reading_changes_at_opening(session: &Session, at: &ReadingAt) -> ReadingChang
 }
 
 /// Notes the loss of the core's server and returns the failure line it earns, when it earns one.
-fn lose(session: &mut Session, at: &ReadingAt, cause: LossCause) -> Option<Failure> {
-    session
-        .connections
-        .lose(&at.core, &at.instance, &at.project, Reading::Journey, cause)
+/// In the same hold the project open on that core counts as lost, so no publish sees the
+/// connection marked without it (CP-616, CP-617), unless the answer is late: the core listed or
+/// answered again since the opening asked, so the loss is not news about the server in force
+/// (CP-629).
+fn lose(
+    session: &mut Session,
+    at: &ReadingAt,
+    cause: LossCause,
+    now: &Moment,
+    asked: Asked,
+) -> Option<Failure> {
+    let late = session.connections.generation(&at.core) > asked.generation;
+    let failure =
+        session
+            .connections
+            .lose(&at.core, &at.instance, &at.project, Reading::Journey, cause);
+    if let Some(project) = project_on(session, &at.core).filter(|_| !late) {
+        project.lose(now);
+    }
+    failure
 }
 
 #[cfg(test)]
