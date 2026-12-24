@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::Desk;
+use super::{Desk, project_on};
 use crate::domain::command::Outcome;
 use crate::domain::connections::Connection;
 use crate::domain::project::{Arrival, OpenProject, ReadingChanges};
@@ -197,7 +197,7 @@ fn land(
         }
         Answer::Lost { cause } => {
             session.end_opening(token);
-            Landed::Retry(lose(session, at, cause))
+            Landed::Retry(lose(session, at, cause, now))
         }
         Answer::NotOffered => {
             session.end_opening(token);
@@ -255,10 +255,17 @@ fn reading_changes_at_opening(session: &Session, at: &ReadingAt) -> ReadingChang
 }
 
 /// Notes the loss of the core's server and returns the failure line it earns, when it earns one.
-fn lose(session: &mut Session, at: &ReadingAt, cause: LossCause) -> Option<Failure> {
-    session
-        .connections
-        .lose(&at.core, &at.instance, &at.project, Reading::Journey, cause)
+/// In the same hold the project open on that core counts as lost, so no publish sees the
+/// connection marked without it (CP-616, CP-617).
+fn lose(session: &mut Session, at: &ReadingAt, cause: LossCause, now: &Moment) -> Option<Failure> {
+    let failure =
+        session
+            .connections
+            .lose(&at.core, &at.instance, &at.project, Reading::Journey, cause);
+    if let Some(project) = project_on(session, &at.core) {
+        project.lose(now);
+    }
+    failure
 }
 
 #[cfg(test)]

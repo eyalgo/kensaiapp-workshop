@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::domain::{Held, OpenProject, ReadingChanges};
-use crate::ports::{Walk, WalkCase, WalkKind, WalkStates};
+use crate::ports::{ChangeStatus, ChangeStep, Walk, WalkCase, WalkKind, WalkStates};
 
 const OTHER_CORE: &str = "/other";
 
@@ -219,11 +219,22 @@ fn the_next_answer_after_an_openings_loss_shows_reading_again_and_clears_the_mar
     mocks
         .journey
         .expect_read_change_step()
-        .returning(|_| Answer::NotOffered);
+        .returning(|_| Answer::Read {
+            generation: Generation(2),
+            value: ChangeStep {
+                state_file: "/work/state.json".into(),
+                status: ChangeStatus::NothingPending,
+                change: None,
+                steps: vec![],
+            },
+        });
     mocks
         .journey
         .expect_read_walk_states()
-        .returning(|_| Answer::NotOffered);
+        .returning(|_| Answer::Read {
+            generation: Generation(2),
+            value: running_walks(),
+        });
     let desk = ready(mocks, &["/a"]);
     open_tracker18(&desk);
     desk.open_project(Path::new("/a"), "ledger");

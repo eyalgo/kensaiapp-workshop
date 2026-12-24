@@ -5,10 +5,10 @@
 //! has run its time, and publishes only when the view changed. Every port call is made with the
 //! session lock released; what the tick needs is copied out first and applied after.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::Duration;
 
-use super::Desk;
+use super::{Desk, project_on};
 use crate::domain::project::{Arrival, OpenProject};
 use crate::domain::session::{Presence, Session};
 use crate::ports::{
@@ -231,20 +231,6 @@ fn plan_reads(session: &mut Session) -> Option<Plan> {
         serial: project.open_serial,
         offers,
     })
-}
-
-/// The open project, when its instance is listed on `core`.
-fn project_on<'a>(session: &'a mut Session, core: &Path) -> Option<&'a mut OpenProject> {
-    let on_core = session.project.as_ref().is_some_and(|project| {
-        session.instances().iter().any(|listed| {
-            listed.entry.folder == project.instance && listed.found_core.as_deref() == Some(core)
-        })
-    });
-    if on_core {
-        session.project.as_mut()
-    } else {
-        None
-    }
 }
 
 /// Applies one answer to the open project, if it is still the project that was read, and

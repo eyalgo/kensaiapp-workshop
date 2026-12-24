@@ -5,8 +5,10 @@
 //! holds the lock. A wait has no timeout and ends when a publish passes it; the clock port is used
 //! only by `follow`, to pause between ticks, and to time what a reading was read at.
 
+use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
+use super::project::OpenProject;
 use super::screen::{screen, screen_and_marks};
 use super::session::{NoticeKind, SaveMode, Session, SessionNotice};
 use super::view::{Body, Revision, View};
@@ -204,6 +206,20 @@ fn read_setting(ports: &DeskPorts) -> (Setting, SaveMode, Option<SessionNotice>)
             };
             (Setting::default(), SaveMode::Refusing, Some(notice))
         }
+    }
+}
+
+/// The open project, when its instance is listed on `core`.
+fn project_on<'a>(session: &'a mut Session, core: &Path) -> Option<&'a mut OpenProject> {
+    let on_core = session.project.as_ref().is_some_and(|project| {
+        session.instances().iter().any(|listed| {
+            listed.entry.folder == project.instance && listed.found_core.as_deref() == Some(core)
+        })
+    });
+    if on_core {
+        session.project.as_mut()
+    } else {
+        None
     }
 }
 
