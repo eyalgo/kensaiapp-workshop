@@ -370,3 +370,33 @@ fn the_state_words_come_from_an_answer_only_while_walk_states_has_one() {
     assert!(!project_screen(&running_walk(), Offers::default()).state_from_answer);
     assert!(!screen_of(&project()).state_from_answer);
 }
+
+#[test]
+fn the_state_is_unread_while_the_walk_states_reading_is_offered_and_has_not_answered() {
+    let screen = screen_of(&project());
+    assert!(screen.state_unread);
+    assert!(!screen.state_from_answer);
+}
+
+#[test]
+fn the_state_is_not_unread_once_the_reading_is_answered() {
+    let screen = screen_of(&running_walk());
+    assert!(!screen.state_unread);
+    assert!(screen.state_from_answer);
+}
+
+#[test]
+fn the_state_is_not_unread_when_the_reading_is_not_offered() {
+    assert!(!project_screen(&project(), Offers::default()).state_unread);
+    assert!(!project_screen(&running_walk(), Offers::default()).state_unread);
+}
+
+#[test]
+fn the_state_is_not_unread_when_the_reading_is_unusable_with_nothing_held() {
+    let mut unusable = project();
+    unusable.walk_states.unusable = true;
+    let screen = screen_of(&unusable);
+    assert!(!screen.state_unread);
+    assert!(!screen.state_from_answer);
+    assert_eq!(screen.state, words::STATE_CANNOT_BE_SHOWN);
+}
