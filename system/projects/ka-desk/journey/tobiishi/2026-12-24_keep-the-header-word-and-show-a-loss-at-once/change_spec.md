@@ -20,6 +20,8 @@
 
 **Language resolution:** Rust — step 1, project card `Languages:` — `<CORE>/doctrine/engineering/languages/rust/README.md`; TypeScript — step 1, project card `Languages:` — `<CORE>/doctrine/engineering/languages/typescript/README.md`. No rule below renders a language-level fact, so no packet line decides a rule.
 
+**Review folded:** 8a937617094f62de
+
 ---
 
 ## Change Summary
@@ -64,13 +66,16 @@ relative to it.
 ### The header and the title keep the words they showed when the server was lost
 
 - **CP-612:** Throughout a loss, the header's state words are the words it read just before the
-  loss began, with "Old" beside them (FDR R-102; UXD UX-I17: "If the server then stops, the header
-  keeps that word marked old"; the owner's ruling of 2026-12-24). Those words are:
-  - **"Walk running"** where, at that moment, the listing in force named `read_walk_states` and its
-    held answer read at least one walk as running;
-  - **"State cannot be shown yet"** in every other case. These are: the listing in force did not
-    name `read_walk_states`, because it was withdrawn or was never listed since the project
-    opened; it was named and had not answered; or its held answer reads no walk as running.
+  loss began, whichever they were, with "Old" beside them (FDR R-102; SRS FR-32 and AC-21; UXD
+  UX-S2 and UX-I17: "If the server then stops, the header keeps that word marked old, as for every
+  word"; the owner's ruling of 2026-12-24). A loss never turns the header's words into other words.
+  Today the header reads one of two words while the server can be reached (*Verified Claims*), so
+  at a loss it reads:
+  - **"Walk running"** where, just before the loss, the listing in force named `read_walk_states`
+    and its held answer read at least one walk as running;
+  - **"State cannot be shown yet"** where, just before the loss, the listing in force did not name
+    `read_walk_states`, because it was withdrawn or was never listed since the project opened; it
+    was named and had not answered; or its held answer read no walk as running.
 
   An answer of `read_walk_states` held from before a withdrawal is never drawn again in the header
   by the loss alone (Locked Answers, Gap 1).
@@ -83,9 +88,9 @@ relative to it.
   not end the loss. When the server answers again, the header and the title follow the readings
   and the listing as today. A later loss starts again from the words the header reads just before
   that loss.
-- **CP-615:** Throughout a loss the header and the title never read "Resting", "Not read yet", "No
-  journey yet" or "<n> waiting on you" (FDR R-102, R-104; the request). Their words come only from
-  the listing and the answers ka-desk held when the loss began. They never come from a reading the
+- **CP-615:** Throughout a loss the header and the title never read "Resting" or "Not read yet"
+  (FDR R-102: "It must not fall back to "Not read yet""; FDR R-104; the request). Their words come
+  only from the listing and the answers ka-desk held when the loss began. They never come from a reading the
   listing in force did not name then (FDR R-21, R-111).
 
 ### A loss found during an opening shows at once
@@ -109,6 +114,21 @@ relative to it.
   gives it no "Old" mark, no lost line and no change of header or title words (NFDR QC-33: it keeps
   the last reading "of each instance on that core" and "Instances on another core are not touched")
   (Locked Answers, Gap 2).
+- **CP-629:** An opening's lost answer is *late* where, after that opening's `read_journey` was
+  asked and before its answer was applied, ka-desk took a usable answer from the same core: a
+  listing of its tools, or a reading that answered. A late lost answer does not make the open
+  project count as lost: CP-616 does not apply to it. The open project keeps the view it has, with
+  no "Old" mark, no lost line and no change of header or title words drawn because of that answer,
+  and its next reading decides what it shows, as today (FDR R-123: "A late server reply must never
+  replace a different project's display"; SDD § 3: "late responses cannot repaint a different
+  project"). The opening itself still behaves as CP-618 says (Locked Answers, Gap 7).
+- **CP-630:** No view drawn under CP-612 to CP-617 or CP-629 moves keyboard focus, clears a field or
+  scrolls the screen (UXD UX-I11: "A new reading never moves keyboard focus, never clears an answer
+  field, and never scrolls the screen"; the request: "no focus moved"). This covers the view
+  CP-616 draws in the step that ends an opening, while the project list may be open with focus in
+  the "Project name" field. The one movement is today's: where "Open the project" holds focus when
+  it is withdrawn, focus goes to the "Project name" field of its row, and never to the page
+  (UX-I11's exception; UX-I22) (Locked Answers, Gap 8).
 - **CP-618:** The opening itself behaves as today when its reading meets the server lost:
   - it opens nothing;
   - the "Project name" field keeps the typed name;
@@ -140,13 +160,13 @@ relative to it.
 ### Where the rules live
 
 - **CP-620:** The view the core sends gives the header's words, its "Old" mark, the window's title
-  and the lost line, and the page draws them as given. The page works none of CP-612 to CP-617 out
-  for itself (NFDR QC-2; ADR-0004).
+  and the lost line, and the page draws them as given. The page works none of CP-612 to CP-617 or
+  CP-629 out for itself (NFDR QC-2; ADR-0004).
 
 ### Checks the records require of this change
 
-- **CP-621:** Unit tests under `cargo test -p ka-desk-core` cover CP-612 to CP-618 over the core's
-  fake ports. They are NFDR § 9, layer 1, "every rule of the screen — … header words … the
+- **CP-621:** Unit tests under `cargo test -p ka-desk-core` cover CP-612 to CP-618 and CP-629 over
+  the core's fake ports. They are NFDR § 9, layer 1, "every rule of the screen — … header words … the
   old-reading state", and QC-33's layer-1 "domain's tests of the old-reading state"; ADR-0004 says
   "The FDR's rules are tested in the core". They include these cases, and each of the first four is
   red at the base:
@@ -173,6 +193,9 @@ relative to it.
     and no lost line.
   - **The opening (CP-618).** It opens nothing, withdraws "Open the project" with today's words and
     logs its failure as today.
+  - **A late lost answer (CP-629).** A project is open, an opening of a project on the same core is
+    asked, and before its lost answer is applied the core answers a listing or a reading. Right
+    after the lost answer is applied, the open project carries no "Old" mark and no lost line.
 - **CP-622:** A Behave scenario through the test build covers CP-612 and CP-613 as the owner sees
   them. A walk is read as running and `read_walk_states` is withdrawn, so the header reads "State
   cannot be shown yet". Then the scripted journey server's process exits and cannot be started
@@ -244,6 +267,9 @@ relative to it.
 | CP-616 — after CP-616's loss, the next tick's reading answers | "Reading again" shows, and the "Old" marks and the lost line go. |
 | CP-617 — tracker18 of "host" is open; the owner names a project of satellite "sat", whose core is host's core; the reading is lost | tracker18 shows the lost line and "Old" right after. |
 | CP-617 — tracker18 of "host" is open; the owner names a project of "other", whose core is another; that reading is lost | tracker18 shows no "Old" and no lost line; its header keeps its words. |
+| CP-629 — tracker18 of "host" is open; the owner names ledger of "host"; while its `read_journey` is in flight, the next tick's listing from host's core answers; then the opening's answer comes back lost | tracker18 shows no "Old" and no lost line because of that answer; its header keeps its words; ledger does not open. |
+| CP-630 — the project list is open with focus in the "Project name" field; an opening on the open project's core meets the server lost | The view CP-616 draws leaves focus in the field, keeps the typed name and scrolls nothing. |
+| CP-630 — focus is on "Open the project" when the loss withdraws it | Focus goes to the "Project name" field of its row, as today, and never to the page. |
 | CP-618 — an opening's reading is lost | Nothing opens; the "Project name" field keeps the name; "Open the project" is withdrawn with today's words; the failure is logged as today. |
 | CP-619 — a walk runs; `read_walk_states` is withdrawn; the server is lost | *Running now* shows the held walk marked "Old" while the header reads "State cannot be shown yet" with "Old". |
 | CP-619 — a withdrawal mark stands on the header; the server is lost | No header mark is drawn while lost; the header reads "State cannot be shown yet" with "Old"; after the server answers again the mark is drawn again with its age. |
@@ -277,6 +303,9 @@ or read in the product worktree at the base commit, 4cba1aad.
 | CP-619, the header while the server can be reached, and the scene, as today | `cargo test -p ka-desk-core --lib -- project_screen::tests::state_and_parts` and `-- domain::scene::tests` | 25 passed and 16 passed — 4cba1aad |
 | CP-626, the timing tests | `pnpm exec playwright test tests/e2e/project.spec.ts -g "two_seconds"`, from `web/`, test build, Chromium | 2 passed — 4cba1aad |
 | CP-628, the size budget fails the measurement | Read `code-quality.json` line 70 | `"size_budget": "fail"` — 4cba1aad |
+| CP-612, the header reads only two state words today, so no other word can stand before a loss | Read `crates/ka-desk-core/src/domain/project_screen.rs` lines 77–83 and `domain/words.rs` lines 293–294; searched `crates/ka-desk-core/src/` for "No journey yet" and "waiting on you" | `state_words` returns "Walk running" or "State cannot be shown yet" and nothing else; neither of the other two is in the core's source — 4cba1aad |
+| CP-629, an opening's lost answer can land after a usable answer from the same core | Read `crates/ka-desk-core/src/domain/desk/opening.rs` lines 3 and 94–99, `domain/connections.rs` lines 85–100 and `ports/readings.rs` lines 80–86 | The opening reads "with the session lock released"; `lose` marks the core unreachable whatever it held before; a lost answer carries no generation — 4cba1aad |
+| CP-630, a newer view moves no focus, and a withdrawn control that held focus hands it to its field, as today | `pnpm exec vitest run tests/ui/project-field.test.ts tests/ui/project-view.test.ts -t "a_newer_view_never_clears_the_text_or_moves_focus\|when_the_control_with_focus_is_withdrawn_focus_goes_to_the_field_and_never_to_the_page\|a_newer_view_moves_no_focus_and_a_focused_line_that_goes_hands_focus_to_its_replacement\|a_withdrawal_line_appearing_keeps_the_typed_text"`, from `web/` | 4 passed — c74c6e31, whose product tree is 4cba1aad's |
 | CP-624, the QC-31 review at `development-specs` | Read `docs/nfdr.md` QC-31 (lines 427–430) and the field CP-612 implies | The header's fixed words, or the listing and walk case that decide them; none is about a person |
 
 ---
@@ -286,6 +315,10 @@ or read in the product worktree at the base commit, 4cba1aad.
 - **Making *Running now* agree with the header while lost.** The owner's ruling covers the header
   and the title only, and *Running now* keeps CP-91 (CP-619).
 - **New words.** The request adds none, and every word this change shows is on the screen today.
+- **The header words the product does not show today.** FDR R-26 names "No journey yet" and "<n>
+  waiting on you", and the header reads neither today (`crates/ka-desk-core/src/domain/project_screen.rs`
+  lines 77–83). This change builds neither. CP-612 keeps whatever words the header read, so it
+  binds them at a loss once a later change builds them.
 - **A header mark, a movement or an announcement for the header's words at a loss.** No header mark
   is drawn while lost (CP-509), and the loss itself is announced as today.
 - **The scene.** Nothing in the request touches it.
@@ -357,3 +390,20 @@ or read in the product worktree at the base commit, 4cba1aad.
   `2026-12-09_keep-the-project-view-truthful`, CP-91" for *Running now*. CP-114 covers *Where the
   project stands* and *What was walked*, and CP-91 covers every part. So CP-619 cites CP-91 for
   *Running now* and CP-114 for the two journey parts. What the request keeps is the same.
+- **Gap 7 — A late lost answer marks nothing (b).** The request asks that the open project be
+  marked lost when the lost core is its core, and is silent on an opening whose lost answer comes
+  back after that core has already answered again. CP-616 makes an opening's answer change the
+  open project's view, which can be a different project's, so FDR R-123 and SDD § 3 bind it: a late
+  reply never replaces a different project's display. CP-629 picks the safe reading. A loss the
+  core has since recovered from is not shown, and the open project's own next reading still shows
+  any loss that stands. The pick is reversible.
+- **Gap 8 — The view drawn at an opening's loss moves no focus (b).** The request lists "no focus
+  moved" among what must not be weakened, and UX-I11 binds every new reading. CP-616 draws a view
+  at a moment the base drew none, so CP-630 states the rule for it, with UX-I11's one exception as
+  today.
+
+## Review fold
+
+1. A reading's change, and the new loss shown during an opening, move no focus — fixed: CP-630 added; Examples, Verified Claims, Locked Answers Gap 8
+2. A loss that arrives after a later usable answer on the same core — fixed: CP-629 added; CP-620 and CP-621 widened to it; Examples, Verified Claims, Locked Answers Gap 7
+3. The loss rewrites header words other than the walk-states words to "State cannot be shown yet" — fixed: CP-612 keeps whichever words the header read, CP-615 bars only "Resting" and "Not read yet"; Verified Claims, Out of Scope
