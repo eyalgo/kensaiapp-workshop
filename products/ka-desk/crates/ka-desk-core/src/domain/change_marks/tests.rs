@@ -1,7 +1,8 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use super::{Answered, ChangeMarks, Drawing, Marked, Source};
+use super::{Answered, ChangeMarks, Drawing, HeaderWords, Marked, Source};
+use crate::domain::project::{LatestChange, ReadingChange};
 use crate::domain::view::{Line, Mark, Part, PartKey};
 use crate::domain::words;
 use crate::ports::Moment;
@@ -19,7 +20,16 @@ struct Shot {
     lost: bool,
     parts: Vec<Part>,
     answered: Vec<Answered>,
-    state: Option<String>,
+    state: ShotState,
+    walks_change: Option<LatestChange>,
+}
+
+/// The header's words of a hand-built drawing, and where they come from.
+#[derive(Clone)]
+enum ShotState {
+    Unread,
+    NotGiven(String),
+    FromAnswer(String),
 }
 
 fn shot() -> Shot {
@@ -30,7 +40,8 @@ fn shot() -> Shot {
         lost: false,
         parts: Vec::new(),
         answered: Vec::new(),
-        state: None,
+        state: ShotState::Unread,
+        walks_change: None,
     }
 }
 
@@ -55,8 +66,21 @@ impl Shot {
         self
     }
 
+    /// The header's words, drawn from a walk-states answer.
     fn state(mut self, words: &str) -> Self {
-        self.state = Some(words.into());
+        self.state = ShotState::FromAnswer(words.into());
+        self
+    }
+
+    /// The header's words, drawn while the walk-states reading is not given.
+    fn not_given(mut self, words: &str) -> Self {
+        self.state = ShotState::NotGiven(words.into());
+        self
+    }
+
+    /// The walks reading's latest change, as the open project holds it.
+    fn walks(mut self, change: ReadingChange, number: u64) -> Self {
+        self.walks_change = Some(LatestChange { change, number });
         self
     }
 
@@ -104,7 +128,12 @@ impl Shot {
             lost: self.lost,
             parts: self.parts.clone(),
             answered: self.answered.clone(),
-            state_from_answer: self.state.as_deref(),
+            state: match &self.state {
+                ShotState::Unread => HeaderWords::Unread,
+                ShotState::NotGiven(words) => HeaderWords::NotGiven(words),
+                ShotState::FromAnswer(words) => HeaderWords::FromAnswer(words),
+            },
+            walks_change: self.walks_change,
         })
     }
 }

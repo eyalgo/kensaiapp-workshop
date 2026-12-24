@@ -401,3 +401,98 @@ fn recovery_keeps_the_removal_and_station_marks_at_their_independent_ages() {
     assert_eq!(mark_texts(&recovered), vec!["New · 3 min ago"]);
     assert_eq!(says(&recovered, "Step: plan"), None);
 }
+
+fn withdrawn_at(seconds: u64) -> Shot {
+    shot()
+        .not_given(CANNOT)
+        .walks(ReadingChange::Withdrawn, 1)
+        .at(seconds)
+}
+
+fn withdrawal_words(age: &str) -> String {
+    words::HEADER_MARK_WITHDRAWN.replace(words::AGE, age)
+}
+
+#[test]
+fn a_withdrawal_mark_key_is_first_given_once_and_ages_with_the_same_key() {
+    let before = header(RUNNING).at(100).draw(&ChangeMarks::default());
+
+    let given = withdrawn_at(110).draw(&before.after);
+    let key = given
+        .state_mark
+        .as_ref()
+        .expect("the withdrawal mark")
+        .key
+        .clone();
+    let later = withdrawn_at(300).draw(&given.after);
+
+    assert_eq!(
+        state_text(&given),
+        Some(withdrawal_words("just now").as_str())
+    );
+    assert_eq!(given.first_given, vec![key.clone()]);
+    assert_eq!(
+        state_text(&later),
+        Some(withdrawal_words("3 min ago").as_str())
+    );
+    assert_eq!(later.state_mark.as_ref().map(|mark| &mark.key), Some(&key));
+    assert!(later.first_given.is_empty());
+}
+
+#[test]
+fn a_lost_drawing_draws_no_header_mark_and_leaves_the_ledger_as_it_was() {
+    let given = withdrawn_at(110).draw(&header(RUNNING).draw(&ChangeMarks::default()).after);
+
+    let lost = withdrawn_at(150).lost().draw(&given.after);
+
+    assert_eq!(lost.state_mark, None);
+    assert!(lost.first_given.is_empty());
+    assert_eq!(lost.after, given.after);
+}
+
+#[test]
+fn the_first_drawing_after_a_loss_draws_the_standing_mark_again_with_its_key_and_older_age() {
+    let given = withdrawn_at(110).draw(&header(RUNNING).draw(&ChangeMarks::default()).after);
+    let lost = withdrawn_at(150).lost().draw(&given.after);
+
+    let again = withdrawn_at(250).draw(&lost.after);
+
+    assert_eq!(
+        state_text(&again),
+        Some(withdrawal_words("2 min ago").as_str())
+    );
+    assert_eq!(
+        again.state_mark.as_ref().map(|mark| &mark.key),
+        given.state_mark.as_ref().map(|mark| &mark.key)
+    );
+    assert!(again.first_given.is_empty());
+}
+
+#[test]
+fn a_withdrawal_first_seen_after_a_lost_drawing_gives_its_mark_at_just_now() {
+    let before = header(RUNNING).draw(&ChangeMarks::default());
+    let lost = shot().not_given(CANNOT).at(150).lost().draw(&before.after);
+
+    let seen = withdrawn_at(300).draw(&lost.after);
+
+    assert_eq!(
+        state_text(&seen),
+        Some(withdrawal_words("just now").as_str())
+    );
+    assert_eq!(seen.first_given.len(), 1);
+}
+
+#[test]
+fn another_project_or_instance_draws_no_header_mark_and_switching_back_draws_none() {
+    let given = withdrawn_at(110).draw(&header(RUNNING).draw(&ChangeMarks::default()).after);
+    for other in [
+        shot().not_given(CANNOT).project("other"),
+        shot().not_given(CANNOT).instance("/work/second"),
+    ] {
+        let switched = other.draw(&given.after);
+        assert_eq!(switched.state_mark, None);
+
+        let back = shot().not_given(CANNOT).draw(&switched.after);
+        assert_eq!(back.state_mark, None);
+    }
+}

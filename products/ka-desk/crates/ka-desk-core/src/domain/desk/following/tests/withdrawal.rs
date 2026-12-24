@@ -282,7 +282,7 @@ fn marks_standing(desk: &Desk) -> Vec<(String, Option<String>)> {
 }
 
 #[test]
-fn a_walk_states_withdrawal_gives_the_header_no_mark_and_keeps_every_standing_mark() {
+fn a_walk_states_withdrawal_gives_the_header_the_withdrawal_mark_and_keeps_every_standing_mark() {
     let mut mocks = Mocks::new();
     let (clock, server) = scripted(&mut mocks);
     let desk = with_open_project(mocks, &["/a"]);
@@ -300,7 +300,12 @@ fn a_walk_states_withdrawal_gives_the_header_no_mark_and_keeps_every_standing_ma
         panic!("the project view stays the body");
     };
     assert_eq!(state, "State cannot be shown yet");
-    assert_eq!(*state_mark, None);
+    let withdrawal_mark =
+        crate::domain::words::HEADER_MARK_WITHDRAWN.replace(crate::domain::words::AGE, "just now");
+    assert_eq!(
+        state_mark.as_ref().map(|mark| mark.text.as_str()),
+        Some(withdrawal_mark.as_str())
+    );
     assert_eq!(view.title, "tracker18 — State cannot be shown yet");
     let after = marks_standing(&desk);
     for (key, mark) in &before {

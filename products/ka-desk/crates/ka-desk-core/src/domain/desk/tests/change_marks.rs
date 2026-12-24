@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use super::*;
 use crate::domain::session::Session;
-use crate::domain::{Line, Mark, PartKey, ReadingChanges, Tool};
+use crate::domain::{Line, Mark, PartKey, ReadingChanges, Tool, words};
 use crate::ports::{
     Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Moment, Offered, Offers,
     OpenStation, SeedState, StepRun, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
@@ -28,6 +28,10 @@ struct Script {
     walk_step: Arc<Mutex<Option<&'static str>>>,
     /// Whether the server lists `read_walk_states`.
     walk_states_listed: Arc<AtomicBool>,
+    /// Whether the server lists `read_change_step`.
+    change_step_listed: Arc<AtomicBool>,
+    /// Whether the server lists `read_journey`.
+    journey_listed: Arc<AtomicBool>,
     /// Whether the server answers at all.
     reachable: Arc<AtomicBool>,
 }
@@ -42,6 +46,8 @@ impl Script {
             walking: Arc::new(AtomicBool::new(false)),
             walk_step: Arc::new(Mutex::new(None)),
             walk_states_listed: Arc::new(AtomicBool::new(true)),
+            change_step_listed: Arc::new(AtomicBool::new(true)),
+            journey_listed: Arc::new(AtomicBool::new(true)),
             reachable: Arc::new(AtomicBool::new(true)),
         }
     }
@@ -70,6 +76,8 @@ fn serving(script: &Script) -> Mocks {
         clock_time: "14:05".into(),
     });
     let walk_states_listed = Arc::clone(&script.walk_states_listed);
+    let change_step_listed = Arc::clone(&script.change_step_listed);
+    let journey_listed = Arc::clone(&script.journey_listed);
     let reachable = Arc::clone(&script.reachable);
     mocks.journey.expect_offers().returning(move |_, _| {
         if !reachable.load(Ordering::SeqCst) {
@@ -80,8 +88,8 @@ fn serving(script: &Script) -> Mocks {
         Offered::Connected {
             generation: Generation(1),
             offers: Offers {
-                journey: true,
-                change_step: true,
+                journey: journey_listed.load(Ordering::SeqCst),
+                change_step: change_step_listed.load(Ordering::SeqCst),
                 walk_states: walk_states_listed.load(Ordering::SeqCst),
             },
         }
@@ -602,7 +610,7 @@ fn a_stamped_line_keeps_its_first_shown_moment_across_later_publishes() {
 }
 
 #[test]
-fn a_withdrawal_or_return_gives_no_mark_and_ends_none_and_the_header_mark_keeps_its_key() {
+fn a_withdrawal_or_return_gives_the_header_its_mark_and_the_return_mark_replaces_the_updated_one() {
     let script = Script::new();
     let desk = with_a_marked_step(&script);
     let key = mark_record(&desk, "Step: review")
@@ -612,18 +620,27 @@ fn a_withdrawal_or_return_gives_no_mark_and_ends_none_and_the_header_mark_keeps_
         let Body::ProjectView { state_mark, .. } = desk.wait_for_view(None).body else {
             panic!("expected the project view");
         };
-        state_mark
+        state_mark.expect("the header carries a mark")
     };
-    let before = header_mark();
+    let mut header_keys = Vec::new();
 
-    for (seconds, listed, age) in [(100, false, "1 min ago"), (200, true, "3 min ago")] {
+    for (seconds, listed, age, template) in [
+        (100, false, "1 min ago", words::HEADER_MARK_WITHDRAWN),
+        (200, true, "3 min ago", words::HEADER_MARK_BACK),
+    ] {
         script.walk_states_listed.store(listed, Ordering::SeqCst);
         script.time_is(seconds);
         desk.follow_once();
         let mark = mark_record(&desk, "Step: review").expect("the step keeps its mark");
         assert_eq!(mark.key, key, "at {seconds} s");
         assert_eq!(mark.text, format!("Updated · {age}"), "at {seconds} s");
-        assert_eq!(header_mark(), before, "at {seconds} s");
+        let header = header_mark();
+        assert_eq!(
+            header.text,
+            template.replace(words::AGE, "just now"),
+            "at {seconds} s"
+        );
+        header_keys.push(header.key);
         let line = if listed {
             "changed-walk-states-back"
         } else {
@@ -639,6 +656,10 @@ fn a_withdrawal_or_return_gives_no_mark_and_ends_none_and_the_header_mark_keeps_
             .unwrap_or_else(|| panic!("{line} is drawn at {seconds} s"));
         assert_eq!(found.mark, None);
     }
+
+    assert_ne!(header_keys[0], header_keys[1]);
+    assert!(!header_keys.contains(&key));
 }
 
+mod header;
 mod moves;
