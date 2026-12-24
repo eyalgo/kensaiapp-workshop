@@ -1,6 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
+import type { Scene } from "../../src/bridge";
+import type { Motion } from "../../src/motion";
+import { createScene } from "../../src/view/scene";
 import { FIRST_USE, projectViewOf, rowOf, sceneOf, viewOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 import {
@@ -416,5 +419,86 @@ describe("what the scene draws for its motion", () => {
       expect(moving, motion as string).not.toBeNull();
       expectDrawnBox(moving as HTMLElement);
     }
+  });
+});
+
+/** A motion that only records the movements the scene hands it. */
+function recordingMotion() {
+  const move = vi.fn<Motion["move"]>();
+  const motion = {
+    togglePaused: () => undefined,
+    setReduced: () => undefined,
+    onState: () => undefined,
+    attachScene: () => undefined,
+    enter: () => undefined,
+    rise: () => undefined,
+    move,
+  } satisfies Motion;
+  return { motion, move };
+}
+
+/** The in-flight scene with the given objects carrying a movement key. */
+function movingScene(moves: Readonly<Record<string, string>>): Scene {
+  return {
+    ...IN_FLIGHT,
+    objects: IN_FLIGHT.objects.map((object) => {
+      const key = moves[object.key];
+      return key === undefined ? object : { ...object, moves: key };
+    }),
+  };
+}
+
+describe("the scene hands a moving stone to motion", () => {
+  it("a_newer_scene_with_a_moving_stone_hands_its_element_and_key_to_move_once_after_it_is_in_the_page", () => {
+    const { motion, move } = recordingMotion();
+    const control = createScene(document, IN_FLIGHT, motion);
+    const place = control.element.querySelector(".scene-plane");
+    const inPage: boolean[] = [];
+    move.mockImplementation((object) => inPage.push(place?.contains(object) === true));
+
+    control.update(movingScene({ "stone-1": "mark-3" }));
+
+    expect(move).toHaveBeenCalledTimes(1);
+    const [object, key] = move.mock.calls[0] ?? [];
+    expect(key).toBe("mark-3");
+    expect((object as HTMLElement).dataset["sceneFor"]).toBe("review");
+    expect(inPage).toEqual([true]);
+
+    control.update(IN_FLIGHT);
+    expect(move).toHaveBeenCalledTimes(1);
+  });
+
+  it("the_first_drawing_hands_nothing", () => {
+    const { motion, move } = recordingMotion();
+
+    createScene(document, movingScene({ "stone-0": "mark-1" }), motion);
+
+    expect(move).not.toHaveBeenCalled();
+  });
+
+  it("a_gate_or_post_is_never_handed_to_move", () => {
+    const { motion, move } = recordingMotion();
+    const control = createScene(document, IN_FLIGHT, motion);
+
+    control.update(movingScene({ "gate-0": "mark-1", "post-0": "mark-2" }));
+
+    expect(move).not.toHaveBeenCalled();
+  });
+
+  it("a_stone_that_leaves_is_removed_at_once_with_no_movement", () => {
+    const { motion, move } = recordingMotion();
+    const control = createScene(document, IN_FLIGHT, motion);
+    const leaving = control.element.querySelector('[data-scene-for="review"]');
+    expect(leaving).not.toBeNull();
+    expect(control.element.contains(leaving)).toBe(true);
+
+    control.update({
+      ...IN_FLIGHT,
+      objects: IN_FLIGHT.objects.filter((object) => object.name !== "review"),
+    });
+
+    expect(control.element.contains(leaving)).toBe(false);
+    expect(control.element.querySelector('[data-scene-for="review"]')).toBeNull();
+    expect(move).not.toHaveBeenCalled();
   });
 });

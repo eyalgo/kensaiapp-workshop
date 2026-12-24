@@ -2,7 +2,11 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import "../../src/style.css";
+import type { Line, Part } from "../../src/bridge";
 import { createMotion } from "../../src/motion";
+import { buttonLabelled } from "./support/dom";
+import { PARTS, projectViewOf, sceneOf } from "./support/fixtures";
+import { mountRenderer } from "./support/renderer";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -175,5 +179,96 @@ describe("a stone's movement", () => {
     motion.togglePaused();
     motion.move(stone, "mark-1");
     expect(stone.getAnimations()).toEqual([]);
+  });
+});
+
+/* The page wired to motion: the renderer, the real controller and a mock bridge. */
+
+const MOVING = { reduced_motion: false } as const;
+
+/** A scene of one running stone, `moves` set when the view gives it a movement. */
+function oneStone(moves?: string) {
+  const scene = sceneOf({ stones: ["plan"], gates: ["Walk it"] });
+  return {
+    ...scene,
+    objects: scene.objects.map((object) =>
+      object.kind === "stone"
+        ? { ...object, running: true, ...(moves === undefined ? {} : { moves }) }
+        : object,
+    ),
+  };
+}
+
+function partsWith(lines: Line[]): Part[] {
+  return PARTS.map((part) =>
+    part.key === "running" ? { ...part, lines: [...part.lines, ...lines] } : part,
+  );
+}
+
+function open(lines: Line[]) {
+  const mounted = mountRenderer();
+  mounted.renderer.draw(projectViewOf({ parts: partsWith(lines), scene: oneStone() }, MOVING));
+  return mounted;
+}
+
+function drawn(root: HTMLElement, text: string): HTMLElement {
+  const found = [...root.querySelectorAll<HTMLElement>(".line")].find(
+    (each) => each.querySelector(".line-text")?.textContent === text,
+  );
+  if (found === undefined) throw new Error(`no line ${text}`);
+  return found;
+}
+
+function stoneOf(root: HTMLElement): HTMLElement {
+  const found = root.querySelector<HTMLElement>('[data-scene-object="stone"]');
+  if (found === null) throw new Error("no stone");
+  return found;
+}
+
+describe("the page wired to a stone's movement", () => {
+  it("a_view_whose_step_line_words_differ_but_gives_no_stone_moves_starts_no_movement", () => {
+    const { root, renderer } = open([{ key: "step-0", text: "Step: plan" }]);
+
+    renderer.draw(
+      projectViewOf(
+        { parts: partsWith([{ key: "step-0", text: "Step: review" }]), scene: oneStone() },
+        { revision: 2, ...MOVING },
+      ),
+    );
+
+    expect(drawn(root, "Step: review")).toBeDefined();
+    expect(stoneOf(root).getAnimations()).toEqual([]);
+  });
+
+  it("while_a_stone_moves_and_a_change_line_rises_a_control_acts_at_the_press_focus_ring_stays_visible_and_the_page_is_not_reloaded", () => {
+    const { bridge, root, renderer } = open([]);
+    const sentinel = "kept";
+    document.body.dataset["sentinel"] = sentinel;
+    const copy = buttonLabelled(root, "Copy path");
+    if (copy === null) throw new Error("no copy control");
+
+    renderer.draw(
+      projectViewOf(
+        {
+          parts: partsWith([{ key: "changed-back", text: "Back", marks_change: true }]),
+          scene: oneStone("mark-5"),
+        },
+        { revision: 2, ...MOVING },
+      ),
+    );
+
+    expect(stoneOf(root).getAnimations()).toHaveLength(1);
+    expect(drawn(root, "Back").getAnimations()).toHaveLength(1);
+    copy.focus({ preventScroll: true });
+    copy.click();
+    expect(bridge.copyPath).toHaveBeenCalledTimes(1);
+    const rect = copy.getBoundingClientRect();
+    const middle = rect.top + rect.height / 2;
+    for (const x of [rect.left - 4, rect.right + 4]) {
+      const hit = document.elementFromPoint(x, middle);
+      expect(hit !== null && (hit.contains(copy) || copy.contains(hit))).toBe(true);
+    }
+    expect(document.activeElement).toBe(copy);
+    expect(document.body.dataset["sentinel"]).toBe(sentinel);
   });
 });
