@@ -143,7 +143,7 @@ domain/view/project.rs:pub struct OpenNow { pub project: String, pub text: Strin
 domain/view/project.rs:pub struct Part { pub key: PartKey, pub heading: String, pub lines: Vec<Line>, }
 domain/view/project.rs:pub struct ProjectField { pub label: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub label_name: Option<String>, pub open: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub open_name: Option<String>, pub offered: bool, #[serde(default, skip_serializing_if = "Option::is_none")] pub withdrawn: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub reading: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub refusal: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub unusable: Option<String>, }
 domain/view/project.rs:pub struct Scene { pub path: bool, pub objects: Vec<SceneObject>, }
-domain/view/project.rs:pub struct SceneObject { pub key: String, pub kind: SceneKind, pub name: String, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub running: bool, }
+domain/view/project.rs:pub struct SceneObject { pub key: String, pub kind: SceneKind, pub name: String, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub running: bool, #[serde(default, skip_serializing_if = "Option::is_none")] pub moves: Option<String>, }
 domain/words.rs:pub const ADDRESS_COPIED: &str
 domain/words.rs:pub const AGE: &str
 domain/words.rs:pub const AGE_COUNT: &str

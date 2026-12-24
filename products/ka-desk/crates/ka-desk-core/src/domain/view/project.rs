@@ -112,6 +112,7 @@ pub enum SceneKind {
 ///     kind: SceneKind::Stone,
 ///     name: "plan".into(),
 ///     running: true,
+///     moves: None,
 /// };
 /// assert_eq!(serde_json::to_value(&object).unwrap()["kind"], "stone");
 /// ```
@@ -123,6 +124,9 @@ pub struct SceneObject {
     /// A step the running change waits on is shown as running on this object.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub running: bool,
+    /// The key (`mark-{n}`) of the mark whose change moves this stone. It holds no word.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moves: Option<String>,
 }
 
 /// The scene behind the project view: its objects from near to far, and whether a path runs

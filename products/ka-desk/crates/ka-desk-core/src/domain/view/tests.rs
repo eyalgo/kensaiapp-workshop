@@ -604,5 +604,8 @@ fn a_scene_object_without_moves_has_no_moves_key() {
     };
     let value = serde_json::to_value(&object).unwrap();
     assert!(value.get("moves").is_none());
-    assert_eq!(value, json!({"key": "gate-0", "kind": "gate", "name": "Walk it"}));
+    assert_eq!(
+        value,
+        json!({"key": "gate-0", "kind": "gate", "name": "Walk it"})
+    );
 }
