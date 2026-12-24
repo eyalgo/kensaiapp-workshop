@@ -23,6 +23,10 @@ WATCH_SECONDS = 4.0
 AGE_WATCH_SECONDS = 110.0
 POLL_SECONDS = 0.2
 AFTER_AGE_SECONDS = 2.0
+# A settle, not a wait: a mark's own rise when it first appeared ends within the DESIGN row's 240ms,
+# read with room for the browser's frames (0.4 seconds). A watch of its age starts after it, so the
+# rise is not read as a move the age made.
+APPEARANCE_SETTLE_SECONDS = 0.4
 
 
 def desk(context: Context) -> Desk:
@@ -79,6 +83,7 @@ def watch_mark_until_age(context: Context, line: str, heading: str, age: str) ->
     on = page(context)
     context.watched_line = line
     context.mark_frames = None
+    time.sleep(APPEARANCE_SETTLE_SECONDS)
     start_watching(on, heading, line, AGE_WATCH_SECONDS)
     deadline = time.monotonic() + AGE_WATCH_SECONDS
     while time.monotonic() < deadline:

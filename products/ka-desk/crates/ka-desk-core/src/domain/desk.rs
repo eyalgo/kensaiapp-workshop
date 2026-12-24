@@ -164,9 +164,6 @@ fn stamp_first_shown(session: &mut Session, view: &View) {
     }
 }
 
-/// Reads the setting, settling what the session starts from. An unreadable setting starts the
-/// session empty, with the notice that says where the file is, and logs one failure (CP-32,
-/// CP-33, CP-39).
 /// The view with no stone moving, to compare two views by what they draw.
 fn without_moves(mut view: View) -> View {
     if let Body::ProjectView { scene, .. } = &mut view.body {
@@ -177,6 +174,9 @@ fn without_moves(mut view: View) -> View {
     view
 }
 
+/// Reads the setting, settling what the session starts from. An unreadable setting starts the
+/// session empty, with the notice that says where the file is, and logs one failure (CP-32,
+/// CP-33, CP-39).
 fn read_setting(ports: &DeskPorts) -> (Setting, SaveMode, Option<SessionNotice>) {
     match ports.settings.read() {
         SettingRead::Absent => (Setting::default(), SaveMode::Normal, None),

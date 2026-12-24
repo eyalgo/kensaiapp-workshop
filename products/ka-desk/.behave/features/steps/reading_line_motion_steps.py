@@ -25,6 +25,10 @@ LINE_WATCH_SECONDS = 30.0
 AGE_WATCH_SECONDS = 110.0
 AFTER_SECONDS = 1.5
 AFTER_AGE_SECONDS = 2.0
+# A settle, not a wait: the line's own rise when it first appeared ends within the DESIGN row's
+# 240ms, read with room for the browser's frames (0.4 seconds). A watch of its age starts after it,
+# so the rise is not read as a move the age made (CP-576, CP-579).
+APPEARANCE_SETTLE_SECONDS = 0.4
 OPAQUE = 0.99
 
 
@@ -114,6 +118,7 @@ def watch_noted_until_age(context: Context, label: str, age: str) -> None:
     words = noted(context, label)
     context.watched_line = words
     context.mark_frames = None
+    time.sleep(APPEARANCE_SETTLE_SECONDS)
     start_watching(on, RUNNING_NOW, words, AGE_WATCH_SECONDS)
     deadline = time.monotonic() + AGE_WATCH_SECONDS
     while time.monotonic() < deadline:
