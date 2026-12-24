@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock, Weak, mpsc};
 use std::time::Duration;
 
@@ -497,4 +498,141 @@ fn the_settings_save_failing_after_an_opening_shows_the_save_failed_line() {
     assert_eq!(view.list_status.as_deref(), Some(words::SAVE_FAILED));
     assert!(matches!(view.body, Body::ProjectView { .. }));
     assert_eq!(desk.lock().session.save_mode(), SaveMode::Normal);
+}
+
+/// A desk whose clock the test moves, connected and ready, over a server that reads and saves.
+fn ready_on_a_clock(mut mocks: Mocks) -> (Desk, Arc<AtomicU64>) {
+    let seconds = Arc::new(AtomicU64::new(10));
+    let read = Arc::clone(&seconds);
+    mocks.clock.expect_now().returning(move || Moment {
+        since_start: Duration::from_secs(read.load(Ordering::SeqCst)),
+        clock_time: "14:05".into(),
+    });
+    mocks.settings.expect_save().returning(|_| Ok(()));
+    mocks.journey.expect_read_journey().returning(|_| read_ok());
+    let desk = settled(mocks, loaded(&["/a"]));
+    connect(&desk);
+    (desk, seconds)
+}
+
+fn listing(change_step: bool) -> Offers {
+    Offers {
+        journey: true,
+        change_step,
+        walk_states: true,
+    }
+}
+
+/// What the tick does with a listing while a project is open: the connections keep it and the
+/// project takes it.
+fn list(desk: &Desk, change_step: bool) {
+    desk.update(|session| {
+        let offers = listing(change_step);
+        let offered = Offered::Connected {
+            generation: Generation(1),
+            offers,
+        };
+        session.connections.record(Path::new(CORE), &offered);
+        session
+            .project
+            .as_mut()
+            .expect("a project is open")
+            .reading_changes
+            .take(offers);
+    });
+}
+
+/// The change-step reading's line in the published *Running now*, when one is drawn.
+fn change_step_line(desk: &Desk) -> Option<(String, String)> {
+    let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+        panic!("the project view is the body");
+    };
+    parts
+        .into_iter()
+        .flat_map(|part| part.lines)
+        .find(|line| line.key.starts_with("changed-change-step"))
+        .map(|line| (line.key, line.text))
+}
+
+#[test]
+fn a_reading_not_listed_at_opening_and_listed_later_draws_no_line() {
+    let (desk, _) = ready_on_a_clock(Mocks::new());
+    desk.update(|session| {
+        let offered = Offered::Connected {
+            generation: Generation(1),
+            offers: listing(false),
+        };
+        session.connections.record(Path::new(CORE), &offered);
+    });
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+
+    list(&desk, true);
+
+    assert_eq!(change_step_line(&desk), None);
+}
+
+#[test]
+fn a_withdrawal_kept_through_the_same_project_opened_again_gives_way_to_the_return_line() {
+    let (desk, _) = ready_on_a_clock(Mocks::new());
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+    list(&desk, false);
+    let (key, _) = change_step_line(&desk).expect("the withdrawal line is drawn");
+    assert_eq!(key, "changed-change-step-withdrawn");
+
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+    list(&desk, true);
+
+    let (key, text) = change_step_line(&desk).expect("the return line is drawn");
+    assert_eq!(key, "changed-change-step-back");
+    assert!(text.ends_with(" · just now"), "{text}");
+}
+
+#[test]
+fn a_standing_line_is_drawn_again_with_its_age_counted_from_when_it_was_first_shown() {
+    let (desk, clock) = ready_on_a_clock(Mocks::new());
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+    list(&desk, false);
+    assert!(change_step_line(&desk).is_some());
+
+    clock.store(190, Ordering::SeqCst);
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+
+    let (key, text) = change_step_line(&desk).expect("the standing line is drawn again");
+    assert_eq!(key, "changed-change-step-withdrawn");
+    assert!(text.ends_with(" · 3 min ago"), "{text}");
+}
+
+#[test]
+fn a_standing_line_is_shown_in_neither_view_after_another_project_opens_and_the_first_opens_again()
+{
+    let (desk, _) = ready_on_a_clock(Mocks::new());
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+    list(&desk, false);
+    assert!(change_step_line(&desk).is_some());
+
+    assert_eq!(desk.open_project(Path::new("/a"), "beta"), Outcome::Done);
+    assert_eq!(change_step_line(&desk), None);
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+    assert_eq!(change_step_line(&desk), None);
 }
