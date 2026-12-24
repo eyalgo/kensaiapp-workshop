@@ -11,18 +11,17 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-24_prove-the-mark-ledger-and-rise-rules` — give each of nine change-mark
-rules a test that fails when that rule alone is removed: five in the core's ledger (`ChangeMarks::mark`:
-the reset for another project, mark keys counting on across it, a lost drawing marking nothing, each
-answer compared only with its own source, a group's first drawing marking nothing) and four in the page's
-rise path (`web/src/view/project-view.ts`: no rise on the first drawing, none for a line drawn again after
-a loss, a lost update keeping the last keys, a mark rising only when its key was nowhere on the view just
-before). An existing case that already tells a rule apart is named, not duplicated. Scope boundary: tests
-only, no production file, no existing test edited to pass; a red case is a finding, not a fix. Reflow and
-typefaces, QC-36, the panel remarks and the sign-off stay the station's own
+`ka-desk · tobiishi · 2026-12-24_warn-where-two-adapters-continue-silently` — make the two `ka-desk-app`
+adapters that continue past a failure without a word write QC-36's `warn` line: `instance_core` when
+`fs::canonicalize` fails and it keeps the folder as given (`InstanceCoreFiles` gains `new(log)`, wired
+from `main.rs`, with the public-item list updated), and `login_environment`'s `read_kept` when a read
+fails and it keeps what it read. Each warning's names and fields are fixed in the request, with a case
+for each. Scope boundary: the two adapters return what they return today; no new thread, lock or wait;
+the test bridge's unreachable 500, the journey transport's close and `tool_finder` stay as they are, with
+the reason given. Item 8's reflow and offline typefaces are already held by tests, so the panel remarks
+and the owner's real-Mac sign-off are what the station has left after this
 (`ka-desk · shukuba · 2026-12-08_look-and-read`).
-FDR fit: in-scope — it touches no FDR behaviour; it closes the proof gap the sixth unit's implementation
-audit named. Refactor, preserving, small lane. Product fit: the live marks the owner reads are held by
-tests that fail if any one of their rules is lost.
+FDR fit: in-scope — it touches no FDR behaviour; it meets NFDR QC-36's adapter clause. Nfdr, changing,
+small lane. Product fit: every failure ka-desk continues past leaves a readable line in the Mac's log.
