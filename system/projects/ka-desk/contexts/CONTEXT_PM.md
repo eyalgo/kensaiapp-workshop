@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-24_move-the-motion-assembly-and-prove-its-two-rules` — move the motion
 controller out of `web/src/motion/index.ts` into its own module, `index.ts` keeping re-exports only,
