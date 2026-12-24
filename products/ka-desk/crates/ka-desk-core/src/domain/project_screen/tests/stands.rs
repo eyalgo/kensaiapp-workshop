@@ -60,15 +60,74 @@ fn a_picked_seed_with_five_stations_two_ticked_the_third_open_shows_two_of_five_
     );
 }
 
-#[test]
-fn a_seed_is_named_by_the_last_part_of_its_path() {
-    let project = journey_with(vec![], picked(Some(SEED), vec![]));
-    let lines = stands_lines(&project);
-    let seed = lines
-        .iter()
+fn seed_line_for(path: &str) -> Line {
+    let project = journey_with(vec![], picked(Some(path), vec![]));
+    stands_lines(&project)
+        .into_iter()
         .find(|line| line.key == "seed")
-        .expect("the seed line");
-    assert_eq!(seed.text, "Picked seed: seed-a.md");
+        .expect("the seed line")
+}
+
+#[test]
+fn a_seed_is_named_from_its_path_with_the_md_ending_dropped() {
+    let seed = seed_line_for(SEED);
+    assert_eq!(seed.text, "Picked seed: seed-a");
+    assert_eq!(seed.path.as_deref(), Some(SEED));
+}
+
+#[test]
+fn a_seed_held_as_a_folder_is_named_by_the_folder() {
+    let path = "/work/inst/journeys/tracker18/2026-12-08_open-a-project/seed.md";
+    let seed = seed_line_for(path);
+    assert_eq!(seed.text, "Picked seed: 2026-12-08_open-a-project");
+    assert_eq!(seed.path.as_deref(), Some(path));
+}
+
+#[test]
+fn a_trailing_slash_is_skipped_when_a_seed_is_named() {
+    let seed = seed_line_for("/p/2026-12-08_one/seed.md/");
+    assert_eq!(seed.text, "Picked seed: 2026-12-08_one");
+}
+
+#[test]
+fn a_seed_md_with_no_folder_before_it_keeps_its_whole_name() {
+    assert_eq!(seed_line_for("seed.md").text, "Picked seed: seed.md");
+    assert_eq!(seed_line_for("/seed.md").text, "Picked seed: seed.md");
+}
+
+#[test]
+fn a_seed_name_that_is_not_a_markdown_ending_is_kept_as_given() {
+    assert_eq!(seed_line_for("/p/notes.txt").text, "Picked seed: notes.txt");
+    assert_eq!(seed_line_for("/p/.md").text, "Picked seed: .md");
+}
+
+#[test]
+fn a_seed_name_keeps_its_case_spaces_and_language_as_given() {
+    assert_eq!(
+        seed_line_for("/p/Mi Semilla ñ.MD/seed.md").text,
+        "Picked seed: Mi Semilla ñ.MD"
+    );
+    assert_eq!(
+        seed_line_for("/p/Two Words.md").text,
+        "Picked seed: Two Words"
+    );
+}
+
+#[test]
+fn a_seed_folder_whose_name_ends_in_md_keeps_its_whole_name() {
+    assert_eq!(
+        seed_line_for("/p/notes.md/seed.md").text,
+        "Picked seed: notes.md"
+    );
+}
+
+#[test]
+fn only_a_file_named_exactly_seed_md_is_named_by_its_folder() {
+    assert_eq!(seed_line_for("/p/one/Seed.md").text, "Picked seed: Seed");
+    assert_eq!(
+        seed_line_for("/p/one/my-seed.md").text,
+        "Picked seed: my-seed"
+    );
 }
 
 #[test]
@@ -154,7 +213,7 @@ fn with_the_reading_offered_the_stands_part_reads_as_before() {
         words_of(&lines[0].lines),
         ["Reached when: the look is done"]
     );
-    assert_eq!(lines[1].text, "Picked seed: seed-a.md");
+    assert_eq!(lines[1].text, "Picked seed: seed-a");
     assert_eq!(lines[2].text, words::FINISH_LINE_CANNOT_BE_SHOWN);
 }
 

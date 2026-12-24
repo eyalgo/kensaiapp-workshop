@@ -79,7 +79,7 @@ fn seed_line(journey: &Journey, old: Option<String>) -> Line {
         Some(path) => {
             let text = words::fill(
                 words::PICKED_SEED,
-                &[(words::SEED_FILE_NAME, file_name(path))],
+                &[(words::SEED_FILE_NAME, seed_name(path))],
             );
             let mut line = plain("seed", &text);
             line.path = Some(path.clone());
@@ -138,9 +138,20 @@ fn station_words(ticked: bool, open: bool) -> &'static str {
     }
 }
 
-/// The last part of a path, as the server gives it.
-fn file_name(path: &str) -> &str {
-    path.rsplit('/')
-        .find(|part| !part.is_empty())
-        .unwrap_or(path)
+/// The file a seed held as a folder is kept in.
+const FOLDER_SEED_FILE: &str = "seed.md";
+const MARKDOWN_ENDING: &str = ".md";
+
+/// A seed's name from the path the server gives: the folder's name for a seed held as a folder,
+/// else the file's name without its `.md` ending. Every other character stays as given.
+fn seed_name(path: &str) -> &str {
+    let mut parts = path.rsplit('/').filter(|part| !part.is_empty());
+    let last = parts.next().unwrap_or(path);
+    if last == FOLDER_SEED_FILE {
+        return parts.next().unwrap_or(last);
+    }
+    match last.strip_suffix(MARKDOWN_ENDING) {
+        Some(stem) if !stem.is_empty() => stem,
+        _ => last,
+    }
 }

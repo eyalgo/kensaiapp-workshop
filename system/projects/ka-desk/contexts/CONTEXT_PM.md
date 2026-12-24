@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-24_show-the-picked-seed-by-its-name` — *Where the project stands* shows
 the picked seed by its name, not its file name: a seed held as a folder reads the folder's name, not
