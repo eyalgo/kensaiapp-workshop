@@ -7,10 +7,15 @@ use crate::domain::age::age_words;
 use crate::domain::view::{Line, Mark, Part, PartKey};
 use crate::domain::words;
 
+/// The key of the mark numbered `number`. The one place the key's form is written.
+pub(super) fn mark_key(number: u64) -> String {
+    format!("mark-{number}")
+}
+
 /// The mark of `template` as it reads `now`.
 pub(super) fn mark(template: &str, stamp: Stamp, now: Duration) -> Mark {
     Mark {
-        key: format!("mark-{}", stamp.number),
+        key: mark_key(stamp.number),
         text: aged(template, stamp, now),
     }
 }

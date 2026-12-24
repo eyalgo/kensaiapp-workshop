@@ -98,15 +98,35 @@ pub struct Drawing<'a> {
 ///
 /// ```
 /// use ka_desk_core::{ChangeMarks, Marked};
-/// let marked = Marked { parts: Vec::new(), state_mark: None, after: ChangeMarks::default() };
+/// let marked = Marked {
+///     parts: Vec::new(),
+///     state_mark: None,
+///     first_given: Vec::new(),
+///     after: ChangeMarks::default(),
+/// };
 /// assert!(marked.parts.is_empty());
 /// ```
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct Marked {
     pub parts: Vec<Part>,
     pub state_mark: Option<Mark>,
+    /// The keys of the marks this drawing gave for the first time. Empty while the server is lost,
+    /// on the first drawing for a project and when standing marks are only drawn again.
+    pub first_given: Vec<String>,
     pub after: ChangeMarks,
 }
+
+/// Two drawings are equal when they drew the same view and leave the same ledger. `first_given`
+/// says what one drawing gave, not what it drew, so drawing the same view again equals it.
+impl PartialEq for Marked {
+    fn eq(&self, other: &Self) -> bool {
+        self.parts == other.parts
+            && self.state_mark == other.state_mark
+            && self.after == other.after
+    }
+}
+
+impl Eq for Marked {}
 
 impl ChangeMarks {
     /// Marks what differs from the view drawn before. Another project starts with no mark. While
@@ -150,10 +170,12 @@ impl ChangeMarks {
             return Marked {
                 parts,
                 state_mark: None,
+                first_given: Vec::new(),
                 after,
             };
         }
         let now = drawing.now.map_or(Duration::ZERO, |now| now.since_start);
+        let issued_before = after.issued;
         for answered in &drawing.answered {
             after.record(answered, &parts, now);
         }
@@ -164,9 +186,13 @@ impl ChangeMarks {
             .state_from_answer
             .and_then(|words| after.record_header(words, now))
             .map(|stamp| place::mark(words::STATE_MARK, stamp, now));
+        let first_given = (issued_before + 1..=after.issued)
+            .map(place::mark_key)
+            .collect();
         Marked {
             parts,
             state_mark,
+            first_given,
             after,
         }
     }
