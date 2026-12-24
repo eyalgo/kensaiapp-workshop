@@ -4,14 +4,20 @@ mod common;
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use ka_desk_app::adapters::instance_core::InstanceCoreFiles;
-use ka_desk_core::{CoreCheck, CoreLine, InstanceCores};
+use ka_desk_core::{CoreCheck, CoreLine, InstanceCores, Warning};
 
-use common::TempDir;
+use common::{RecordingLog, TempDir};
 
 const LOCKED_PYTHON: &str = "tools/locked_python.sh";
 const SERVER: &str = "mcp/kensaiapp_server.py";
+
+/// The adapter with a log whose warnings the case does not read.
+fn quiet() -> InstanceCoreFiles {
+    InstanceCoreFiles::new(Arc::new(RecordingLog::default()))
+}
 
 fn write_file(path: &Path, text: &str) {
     fs::create_dir_all(path.parent().expect("the file has a folder")).expect("folder is made");
@@ -39,7 +45,7 @@ fn a_host_instance_reports_its_core_dir() {
     let root = TempDir::new("host");
     let host = make_instance(root.path(), "host", None);
     make_core(&host.join("core"));
-    let adapter = InstanceCoreFiles;
+    let adapter = quiet();
 
     assert!(adapter.instance_present(&host));
     assert_eq!(adapter.own_core_folder(&host), Some(host.join("core")));
@@ -52,8 +58,8 @@ fn an_instance_with_no_core_folder_reports_none() {
     let instance = make_instance(root.path(), "plain", None);
     write_file(&instance.join("core"), "a file, not a folder");
 
-    assert_eq!(InstanceCoreFiles.own_core_folder(&instance), None);
-    assert!(!InstanceCoreFiles.instance_present(&root.path().join("gone")));
+    assert_eq!(quiet().own_core_folder(&instance), None);
+    assert!(!quiet().instance_present(&root.path().join("gone")));
 }
 
 #[test]
@@ -66,10 +72,7 @@ fn a_satellite_with_a_quoted_value_names_its_core() {
         Some(&format!("OTHER=1\nCORE=\"{}\"\n", core.display())),
     );
 
-    assert_eq!(
-        InstanceCoreFiles.core_line(&satellite),
-        CoreLine::Names(core)
-    );
+    assert_eq!(quiet().core_line(&satellite), CoreLine::Names(core));
 }
 
 #[test]
@@ -82,10 +85,7 @@ fn a_single_quoted_value_and_spaces_are_trimmed() {
         Some(&format!("  CORE = '{}'  \n", core.display())),
     );
 
-    assert_eq!(
-        InstanceCoreFiles.core_line(&satellite),
-        CoreLine::Names(core)
-    );
+    assert_eq!(quiet().core_line(&satellite), CoreLine::Names(core));
 }
 
 #[test]
@@ -94,7 +94,7 @@ fn a_relative_value_is_resolved_from_the_instances_folder() {
     let satellite = make_instance(root.path(), "satellite", Some("CORE=../shared/core\n"));
 
     assert_eq!(
-        InstanceCoreFiles.core_line(&satellite),
+        quiet().core_line(&satellite),
         CoreLine::Names(satellite.join("../shared/core"))
     );
 }
@@ -104,7 +104,7 @@ fn a_commented_out_line_is_no_line() {
     let root = TempDir::new("commented");
     let satellite = make_instance(root.path(), "satellite", Some("# CORE=/somewhere/core\n"));
 
-    assert_eq!(InstanceCoreFiles.core_line(&satellite), CoreLine::Absent);
+    assert_eq!(quiet().core_line(&satellite), CoreLine::Absent);
 }
 
 #[test]
@@ -112,7 +112,7 @@ fn an_instance_with_no_env_has_no_line() {
     let root = TempDir::new("no-env");
     let instance = make_instance(root.path(), "plain", None);
 
-    assert_eq!(InstanceCoreFiles.core_line(&instance), CoreLine::Absent);
+    assert_eq!(quiet().core_line(&instance), CoreLine::Absent);
 }
 
 #[test]
@@ -121,7 +121,7 @@ fn a_line_naming_a_gone_core_still_reports_the_name() {
     let satellite = make_instance(root.path(), "satellite", Some("CORE=/no/such/core\n"));
 
     assert_eq!(
-        InstanceCoreFiles.core_line(&satellite),
+        quiet().core_line(&satellite),
         CoreLine::Names(PathBuf::from("/no/such/core"))
     );
 }
@@ -132,11 +132,7 @@ fn an_empty_value_is_no_line() {
     for text in ["CORE=\n", "CORE=\"\"\n", "CORE=  \n", "CORE=''\n"] {
         let satellite = make_instance(root.path(), "satellite", Some(text));
 
-        assert_eq!(
-            InstanceCoreFiles.core_line(&satellite),
-            CoreLine::Absent,
-            "{text:?}"
-        );
+        assert_eq!(quiet().core_line(&satellite), CoreLine::Absent, "{text:?}");
     }
 }
 
@@ -144,7 +140,7 @@ fn an_empty_value_is_no_line() {
 fn only_the_first_core_line_is_read() {
     let root = TempDir::new("first-line");
     let satellite = make_instance(root.path(), "satellite", Some("CORE=\nCORE=/second/core\n"));
-    assert_eq!(InstanceCoreFiles.core_line(&satellite), CoreLine::Absent);
+    assert_eq!(quiet().core_line(&satellite), CoreLine::Absent);
 
     let satellite = make_instance(
         root.path(),
@@ -152,7 +148,7 @@ fn only_the_first_core_line_is_read() {
         Some("CORE=/first/core\nCORE=/second/core\n"),
     );
     assert_eq!(
-        InstanceCoreFiles.core_line(&satellite),
+        quiet().core_line(&satellite),
         CoreLine::Names(PathBuf::from("/first/core"))
     );
 }
@@ -165,14 +161,14 @@ fn an_unreadable_env_counts_as_no_line() {
     let not_text = make_instance(root.path(), "binary", None);
     fs::write(not_text.join(".env"), [0xff, 0xfe, 0x00]).expect("bytes are written");
 
-    assert_eq!(InstanceCoreFiles.core_line(&instance), CoreLine::Absent);
-    assert_eq!(InstanceCoreFiles.core_line(&not_text), CoreLine::Absent);
+    assert_eq!(quiet().core_line(&instance), CoreLine::Absent);
+    assert_eq!(quiet().core_line(&not_text), CoreLine::Absent);
 }
 
 #[test]
 fn check_core_names_each_failure() {
     let root = TempDir::new("check-core");
-    let adapter = InstanceCoreFiles;
+    let adapter = quiet();
 
     let usable = root.path().join("usable");
     make_core(&usable);
@@ -225,7 +221,7 @@ fn a_fake_token_beside_the_core_line_appears_in_no_returned_value() {
             core.display()
         )),
     );
-    let adapter = InstanceCoreFiles;
+    let adapter = quiet();
 
     let returned = format!(
         "{:?} {:?} {:?} {:?}",
@@ -246,7 +242,7 @@ fn a_symlinked_core_resolves_to_the_same_path_as_its_target() {
     let link = root.path().join("linked-core");
     std::os::unix::fs::symlink(&target, &link).expect("the link is made");
 
-    let cores = InstanceCoreFiles;
+    let cores = quiet();
 
     assert_eq!(
         cores.canonical_folder(&link),
@@ -259,5 +255,43 @@ fn a_folder_that_cannot_be_resolved_is_returned_as_given() {
     let root = TempDir::new("unresolved");
     let nowhere = root.path().join("no-folder-behind-this");
 
-    assert_eq!(InstanceCoreFiles.canonical_folder(&nowhere), nowhere);
+    assert_eq!(quiet().canonical_folder(&nowhere), nowhere);
+}
+
+#[test]
+fn a_folder_that_cannot_be_resolved_is_returned_as_given_and_warned_of_once() {
+    let log = RecordingLog::default();
+    let adapter = InstanceCoreFiles::new(Arc::new(log.clone()));
+    let root = TempDir::new("unresolvable");
+    let nowhere = root.path().join("gone");
+
+    assert_eq!(adapter.canonical_folder(&nowhere), nowhere);
+
+    assert_eq!(
+        log.warnings(),
+        vec![Warning {
+            adapter: "instance_core",
+            failed: "find_the_real_folder",
+            continuing_because: "the folder is kept as given, which still names the core",
+            context: vec![
+                ("path", nowhere.display().to_string()),
+                ("category", "entity not found".to_owned()),
+            ],
+        }]
+    );
+}
+
+#[test]
+fn a_folder_that_resolves_writes_no_warning() {
+    let log = RecordingLog::default();
+    let adapter = InstanceCoreFiles::new(Arc::new(log.clone()));
+    let root = TempDir::new("resolvable");
+
+    let found = adapter.canonical_folder(root.path());
+
+    assert_eq!(
+        found,
+        fs::canonicalize(root.path()).expect("the folder exists")
+    );
+    assert!(log.warnings().is_empty());
 }

@@ -72,7 +72,7 @@ fn shared_ports(home: &Path) -> SharedPorts {
             Box::new(StdDisk),
             Arc::clone(&log),
         )),
-        cores: Box::new(InstanceCoreFiles),
+        cores: Box::new(InstanceCoreFiles::new(Arc::clone(&log))),
         finder: Box::new(PathToolFinder),
         journey: Box::new(JourneyServers::new(
             Box::new(ChildLauncher),
