@@ -103,6 +103,70 @@ fn the_title_names_the_project_the_state_and_the_old_mark() {
     );
 }
 
+/// The project as the same project opened again leaves it: its journey was read, and no
+/// walk-states answer is held.
+fn opened_again() -> OpenProject {
+    let mut project = project();
+    project.journey = held(journey_of(3), 10, "14:05");
+    project
+}
+
+fn without_walk_states() -> Offers {
+    Offers {
+        walk_states: false,
+        ..everything_offered()
+    }
+}
+
+#[test]
+fn a_lost_server_marks_the_header_and_the_title_old_with_no_walks_reading_held() {
+    // CP-595: "While the journey server is lost, ... the header keeps its words marked old".
+    // CP-90: the title takes the header's words, "the old mark included".
+    let mut lost = opened_again();
+    lost.lose(&at(30, "14:09"));
+    for offers in [
+        everything_offered(),
+        without_walk_states(),
+        Offers::default(),
+    ] {
+        let screen = project_screen(&lost, offers);
+        assert_eq!(screen.state, words::STATE_CANNOT_BE_SHOWN);
+        assert_eq!(screen.old.as_deref(), Some(words::OLD), "{offers:?}");
+        assert_eq!(
+            screen.title,
+            words::fill(
+                words::TITLE_PROJECT_CANNOT_BE_SHOWN_OLD,
+                &[(words::PROJECT_NAME, "tracker18")]
+            ),
+            "{offers:?}"
+        );
+    }
+}
+
+#[test]
+fn a_server_not_lost_marks_nothing_old_while_the_walks_reading_is_unread_or_withdrawn() {
+    let mut held_before_the_withdrawal = opened_again();
+    held_before_the_withdrawal.walk_states = held(walks(vec![]), 10, "14:05");
+    held_before_the_withdrawal.walk_states.old = true;
+    for (project, offers) in [
+        (opened_again(), everything_offered()),
+        (opened_again(), without_walk_states()),
+        (held_before_the_withdrawal, without_walk_states()),
+    ] {
+        let screen = project_screen(&project, offers);
+        assert_eq!(screen.state, words::STATE_CANNOT_BE_SHOWN);
+        assert_eq!(screen.old, None, "{offers:?}");
+        assert_eq!(
+            screen.title,
+            words::fill(
+                words::TITLE_PROJECT_CANNOT_BE_SHOWN,
+                &[(words::PROJECT_NAME, "tracker18")]
+            ),
+            "{offers:?}"
+        );
+    }
+}
+
 #[test]
 fn waits_leads_with_the_fixed_words_above_four_lines_and_no_count() {
     let lines = texts(&screen_of(&project()), PartKey::Waits);

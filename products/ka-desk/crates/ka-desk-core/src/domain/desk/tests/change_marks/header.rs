@@ -21,6 +21,27 @@ fn mark_of_header(desk: &Desk) -> Option<Mark> {
     header_of(desk).2
 }
 
+/// The published header's words, the title and the old mark.
+fn words_title_and_old(desk: &Desk) -> (String, String, Option<String>) {
+    let (state, title, _) = header_of(desk);
+    let Body::ProjectView { old, .. } = desk.wait_for_view(None).body else {
+        panic!("expected the project view");
+    };
+    (state, title, old)
+}
+
+/// The header and the title of a project whose state cannot be shown, while its server answers.
+fn cannot_be_shown() -> (String, String, Option<String>) {
+    let title = "tracker18 — State cannot be shown yet";
+    (CANNOT.into(), title.into(), None)
+}
+
+/// The same, once the server is lost.
+fn cannot_be_shown_and_old() -> (String, String, Option<String>) {
+    let title = "tracker18 — State cannot be shown yet · Old";
+    (CANNOT.into(), title.into(), Some("Old".into()))
+}
+
 fn aged(template: &str, age: &str) -> String {
     template.replace(words::AGE, age)
 }
@@ -174,6 +195,36 @@ fn a_header_mark_stays_through_the_same_project_opened_again() {
     let mark = mark.expect("the mark stays");
     assert_eq!(mark.key, key);
     assert_eq!(mark.text, aged(words::HEADER_MARK_WITHDRAWN, "1 min ago"));
+}
+
+#[test]
+fn a_server_lost_after_the_project_is_opened_again_while_withdrawn_marks_the_header_old() {
+    let script = Script::new();
+    let desk = withdrawn_at_20(&script);
+    script.time_is(80);
+    open_by_name(&desk);
+    assert_eq!(words_title_and_old(&desk), cannot_be_shown());
+
+    script.reachable.store(false, Ordering::SeqCst);
+    tick_at(&script, &desk, 90);
+    assert_eq!(words_title_and_old(&desk), cannot_be_shown_and_old());
+    assert_eq!(mark_of_header(&desk), None);
+
+    script.reachable.store(true, Ordering::SeqCst);
+    tick_at(&script, &desk, 100);
+    assert_eq!(words_title_and_old(&desk), cannot_be_shown());
+}
+
+#[test]
+fn a_server_lost_before_the_project_opened_again_reads_its_walks_marks_the_header_old() {
+    let script = Script::new();
+    let desk = showing_a_server_that_may_be_lost(&script);
+    desk.open_project(Path::new(INSTANCE), "tracker18");
+    assert_eq!(words_title_and_old(&desk), cannot_be_shown());
+
+    script.reachable.store(false, Ordering::SeqCst);
+    tick_at(&script, &desk, 20);
+    assert_eq!(words_title_and_old(&desk), cannot_be_shown_and_old());
 }
 
 #[test]
