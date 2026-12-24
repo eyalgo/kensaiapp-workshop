@@ -1,9 +1,11 @@
 //! What an opening's lost `read_journey` does to the project already open on the same core
-//! (CP-616 to CP-618, CP-630).
+//! (CP-616 to CP-618, CP-629, CP-630).
 
+use super::super::{Asked, land};
 use super::*;
+use crate::domain::connections::Connections;
 use crate::domain::{Held, OpenProject, ReadingChanges};
-use crate::ports::{ChangeStatus, ChangeStep, Walk, WalkCase, WalkKind, WalkStates};
+use crate::ports::{ChangeStatus, ChangeStep, ReadingAt, Walk, WalkCase, WalkKind, WalkStates};
 
 const OTHER_CORE: &str = "/other";
 
@@ -243,4 +245,118 @@ fn the_next_answer_after_an_openings_loss_shows_reading_again_and_clears_the_mar
     let (_, _, old, lost, reading_again) = shown(&desk);
     assert!(reading_again.is_some(), "Reading again shows");
     assert!(old.is_none() && lost.is_none());
+}
+
+/// Lands a lost answer to an opening of ledger that asked while the core stood at `noted`, the
+/// way `ask_and_apply` does once the answer arrives.
+fn land_a_lost_answer(desk: &Desk, noted: Option<Generation>) {
+    desk.update(|session| {
+        let token = session.begin_opening(PathBuf::from("/a"), "ledger".into());
+        let at = ReadingAt {
+            core: PathBuf::from(CORE),
+            instance: PathBuf::from("/a"),
+            project: "ledger".into(),
+        };
+        let asked = Asked {
+            token,
+            generation: noted,
+        };
+        let answer = Answer::Lost {
+            cause: LossCause::Exited,
+        };
+        land(session, asked, &at, answer, &moment());
+    });
+}
+
+/// The core's server answered a listing of generation `generation` since the opening asked.
+fn core_lists_again(desk: &Desk, generation: u64) {
+    desk.update(|session| {
+        session.connections.record(
+            Path::new(CORE),
+            &Offered::Connected {
+                generation: Generation(generation),
+                offers: all_offered(),
+            },
+        );
+    });
+}
+
+/// The unread, not lost, header of tracker18 stays what it was; the opening's field is
+/// withdrawn as today and nothing opened.
+fn assert_the_late_answer_changed_nothing(desk: &Desk, before: &Shown) {
+    let after = shown(desk);
+    assert_eq!(&after, before, "state, title, old, lost and reading again");
+    assert!(after.2.is_none() && after.3.is_none());
+    assert_eq!(after.1, words::STATE_WALK_RUNNING);
+    assert!(
+        desk.lock()
+            .session
+            .project
+            .as_ref()
+            .is_some_and(|open| { open.lost_since.is_none() && open.name == "tracker18" })
+    );
+    let Body::ProjectView { list, .. } = desk.wait_for_view(None).body else {
+        panic!("the project view stays the body");
+    };
+    let field = list[0].field.clone().expect("the instance shows the field");
+    assert_eq!(
+        field.withdrawn.as_deref(),
+        Some(words::WITHDRAWN_UNREACHABLE)
+    );
+}
+
+#[test]
+fn a_lost_opening_answer_after_the_core_listed_again_marks_nothing_on_the_open_project() {
+    let desk = ready(Mocks::new(), &["/a"]);
+    open_tracker18(&desk);
+    let before = shown(&desk);
+    core_lists_again(&desk, 2);
+    land_a_lost_answer(&desk, Some(Generation(1)));
+    assert_the_late_answer_changed_nothing(&desk, &before);
+}
+
+#[test]
+fn a_lost_opening_answer_after_the_core_answered_a_reading_marks_nothing_on_the_open_project() {
+    let desk = ready(Mocks::new(), &["/a"]);
+    open_tracker18(&desk);
+    let before = shown(&desk);
+    core_lists_again(&desk, 2);
+    desk.update(|session| {
+        let project = session.project.as_mut().expect("a project is open");
+        project.walk_states.generation = Some(Generation(2));
+    });
+    land_a_lost_answer(&desk, Some(Generation(1)));
+    assert_the_late_answer_changed_nothing(&desk, &before);
+}
+
+#[test]
+fn a_listing_at_the_same_generation_taken_after_the_ask_still_marks_the_open_project_lost() {
+    let desk = ready(Mocks::new(), &["/a"]);
+    open_tracker18(&desk);
+    core_lists_again(&desk, 1);
+    land_a_lost_answer(&desk, Some(Generation(1)));
+    let (_, _, old, lost, _) = shown(&desk);
+    assert!(lost.is_some(), "the same server process: not late");
+    assert_eq!(old.as_deref(), Some(words::OLD));
+}
+
+#[test]
+fn a_core_with_no_connection_when_the_opening_asked_counts_as_older_than_any_generation() {
+    let desk = ready(Mocks::new(), &["/a"]);
+    desk.update(|session| session.connections = Connections::default());
+    open_tracker18(&desk);
+    core_lists_again(&desk, 1);
+    land_a_lost_answer(&desk, None);
+    let (_, _, old, lost, _) = shown(&desk);
+    assert!(
+        lost.is_none() && old.is_none(),
+        "a connection came after the ask"
+    );
+    assert!(
+        desk.lock()
+            .session
+            .project
+            .as_ref()
+            .is_some_and(|open| open.lost_since.is_none())
+    );
 }
