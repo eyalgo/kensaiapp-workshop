@@ -130,6 +130,20 @@ function drawObjects(
   });
 }
 
+/** Hands motion each drawn stone whose record the view gives a movement key. */
+function handMoves(
+  motion: Motion,
+  objects: readonly SceneObject[],
+  drawn: readonly HTMLElement[],
+): void {
+  for (const [index, object] of objects.entries()) {
+    const element = drawn[index];
+    if (element !== undefined && object.kind === "stone" && object.moves !== undefined) {
+      motion.move(element, object.moves);
+    }
+  }
+}
+
 /**
  * Draws the scene behind the project view, back to front: sky; while the view holds an object, the
  * sun's rays, its ring and the sun; water; the horizon; and then, in one tilted water plane, the
@@ -138,7 +152,9 @@ function drawObjects(
  * one plate with its name, a post its cap, and a stone the view marks running a ball. Everything is
  * drawn still, with what motion may move marked `data-motion`. It sorts, filters and derives
  * nothing, shows no word but the gates' names, takes no input and is hidden from assistive
- * technology, because the parts say all it draws.
+ * technology, because the parts say all it draws. A newer view's stone that the core gives a
+ * movement key is handed to motion once the objects are in the page, and the first drawing hands
+ * none; the scene starts no animation itself.
  */
 export function createScene(doc: Document, scene: Scene, motion: Motion): SceneControl {
   const element = makeElement(doc, "div", "scene");
@@ -155,6 +171,7 @@ export function createScene(doc: Document, scene: Scene, motion: Motion): SceneC
   const behind = [makeWater(doc), makeObject(doc, "horizon")];
   const plane = makeElement(doc, "div", "scene-plane");
   const kept = new Map<string, HTMLElement>();
+  let drawnOnce = false;
 
   const update = (next: Scene): void => {
     const objects = drawObjects(doc, kept, next.objects);
@@ -166,6 +183,8 @@ export function createScene(doc: Document, scene: Scene, motion: Motion): SceneC
     const group = holdsObject ? sunGroup : [];
     arrange(element, [sky, ...group, ...behind, ...(holdsObject ? [plane] : [])]);
     motion.attachScene(element);
+    if (drawnOnce) handMoves(motion, next.objects, objects);
+    drawnOnce = true;
   };
   update(scene);
   return { element, update };

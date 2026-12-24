@@ -242,6 +242,8 @@ describe("the page wired to a stone's movement", () => {
 
   it("while_a_stone_moves_and_a_change_line_rises_a_control_acts_at_the_press_focus_ring_stays_visible_and_the_page_is_not_reloaded", () => {
     const { bridge, root, renderer } = open([]);
+    // Any key finishes the entrance, as the owner's first input does.
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" }));
     const sentinel = "kept";
     document.body.dataset["sentinel"] = sentinel;
     const copy = buttonLabelled(root, "Copy path");
