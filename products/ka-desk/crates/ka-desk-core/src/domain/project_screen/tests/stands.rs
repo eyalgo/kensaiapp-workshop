@@ -114,6 +114,23 @@ fn a_seed_name_keeps_its_case_spaces_and_language_as_given() {
 }
 
 #[test]
+fn a_seed_folder_whose_name_ends_in_md_keeps_its_whole_name() {
+    assert_eq!(
+        seed_line_for("/p/notes.md/seed.md").text,
+        "Picked seed: notes.md"
+    );
+}
+
+#[test]
+fn only_a_file_named_exactly_seed_md_is_named_by_its_folder() {
+    assert_eq!(seed_line_for("/p/one/Seed.md").text, "Picked seed: Seed");
+    assert_eq!(
+        seed_line_for("/p/one/my-seed.md").text,
+        "Picked seed: my-seed"
+    );
+}
+
+#[test]
 fn a_seed_station_whose_path_matches_no_open_station_is_not_marked() {
     let project = journey_with(
         vec![station("other", "/p/other.md", None)],
