@@ -16,6 +16,8 @@
 
 **Language resolution:** Rust — step 1, project card `Languages:` — `<CORE>/doctrine/engineering/languages/rust/README.md`; TypeScript — step 1, project card `Languages:` — `<CORE>/doctrine/engineering/languages/typescript/README.md`. No rule below renders a language-level fact, so no packet line decides a rule.
 
+**Review folded:** bbeb019edf12ee91
+
 ---
 
 ## Change Summary
@@ -25,8 +27,10 @@ state words saying that this reading is no longer given, with its age. When the 
 and the header's words are drawn from its answer again, a second mark says it is given again. Each
 mark rises once while motion runs and stands still with its words while motion is stopped. The
 journey reading's "no longer given" and "shown again" lines now stay through the same project opened
-again, with their age still counted as before, and end when the owner switches project. This
-replaces two exclusions in sealed rules. CP-502 says a reading becoming not offered or offered
+again, with their age still counted as before, and end when the owner switches project. When
+`read_walk_states`, not listed when the project opened, is later listed and its first answer
+changes the header's words, the header carries the "Updated" mark it carries for any change of its
+words. This replaces two exclusions in sealed rules. CP-502 says a reading becoming not offered or offered
 again is not a change of state for the header, and CP-581 says the header carries no mark for
 either. Both now give way to CP-592 to CP-595 for `read_walk_states`. CP-439's lines now end only
 as CP-596 says.
@@ -75,11 +79,19 @@ The series is the project's, and no number is reused. The product's location is 
   - **Return mark.** Once a listing has shown `read_walk_states` coming back, the header carries the
     return mark in the first view whose state words are drawn from a `read_walk_states` answer,
     whatever those words read. Until that view, the withdrawal mark stands.
-  - **No mark.** A reading that was not listed when the project opened, with no withdrawal of its
-    own standing, gives no mark when it is later listed and answers (as CP-574 draws no line for it).
-    A loss of the server is neither a withdrawal nor a return. No listing is taken while the server
-    is lost, and the first listing after it answers again is compared with the last listing before
-    the loss (CP-574).
+  - **First listed after the opening.** A reading that was not listed when the project opened, with
+    no withdrawal of its own standing, gives no mark of CP-592 when it is later listed and answers.
+    It was never given, so it is neither no longer given nor given again (as CP-574 draws no line for
+    it). The header's state is still marked when its words change. In the first view whose state
+    words are drawn from that reading's answer, the header carries CP-505's mark, "Updated · just
+    now", where those words differ from the words the header showed in the view before. Where they
+    read the same, it carries no new mark (`docs/CONTENT.md` § *Item updates*: "An unchanged reading
+    must not be described as a fresh update"). The project's first reading, after "Not read yet",
+    gives no mark (the same section: "A first reading establishes a baseline") (Locked Answers,
+    Gap 12).
+  - **No mark for a loss.** A loss of the server is neither a withdrawal nor a return. No listing is
+    taken while the server is lost, and the first listing after it answers again is compared with the
+    last listing before the loss (CP-574).
   - **Whatever the words.** A withdrawal gives its mark even where the header read "State cannot be
     shown yet" before it. A return gives its mark even where the header still reads "State cannot be
     shown yet" after it (Locked Answers, Gap 1, Gap 2).
@@ -123,10 +135,18 @@ The series is the project's, and no number is reused. The product's location is 
   lines 20–22). When it answers again, a line still standing is drawn again with its age.
 - **CP-597:** The return lines are drawn, as today, in the first view that shows a `read_journey`
   answer given after the journey server named the reading again (CP-439). An opening reads the
-  journey only while the server names `read_journey`, so a withdrawal line kept through the same
-  project opened again gives way to the two return lines in the view that shows the opening's
-  answer. That holds unless a return already replaced it before the opening. Their age starts
-  there, at "just now" (Locked Answers, Gap 7).
+  journey only while the server names `read_journey`. So the same project can be opened again while
+  a withdrawal line stands only once the server has named the reading again. Then:
+  - **While the opening's first reading is in flight.** In each view of the project drawn before the
+    opening's answer, each part says the journey is being read, as for every opening (UXD UX-S1).
+    The kept withdrawal line stands beside those words in each of its two parts, in its words, under
+    its key, with its age still counted from before the opening. These are the views in which a
+    withdrawal line kept through an opening is seen.
+  - **At the opening's answer.** In the view that shows the opening's answer, the two return lines
+    take the withdrawal line's place. Their age starts there, at "just now".
+
+  Where a return already replaced the withdrawal line before the opening, the return lines are the
+  lines kept, under CP-596 (Locked Answers, Gap 7).
 
 ### The words
 
@@ -184,7 +204,7 @@ The series is the project's, and no number is reused. The product's location is 
   names. Those change only as Gap 10 says, and keep every assertion Gap 10 lists for them.
   - **Running now's lines for the two newer readings.** CP-574 to CP-580 hold as they stand: when
     each line is drawn, its words, its place, its key, its age, its lifetime and its motion.
-  - **The header's answer-to-answer mark.** Outside what CP-593 changes, a change of the header's
+  - **The header's answer-to-answer mark.** Outside what CP-592 and CP-593 change, a change of the header's
     state words between two views that both draw them from a `read_walk_states` answer gives a
     CP-505 mark, as today.
   - **The marks in the parts.** The standing marks keep their keys and their independent ages. A
@@ -198,6 +218,27 @@ The series is the project's, and no number is reused. The product's location is 
   - **The window title.** It keeps its words and carries no mark.
   - **No mark across a switch.** Switching project still starts the other project with no mark and
     no line of CP-439, CP-504 or CP-575 (CP-508, CP-577).
+
+### What the server does not give
+
+- **CP-611:** Nothing this change adds shows what the journey server does not give as empty or as a
+  guess (FDR R-21, R-111; UXD UX-I10; the request: "what the server does not give is never shown as
+  empty or as a guess"):
+  - **The header.** A mark of CP-592 stands beside the header's state words and never in their
+    place. In every view that draws one, the header's words read as FDR R-26, R-102 and R-104 set
+    them: while `read_walk_states` is not given they read "State cannot be shown yet", or "Not read
+    yet" before the project's first reading, and never "Resting" and never a state taken from the
+    mark. The return mark says only that the reading is given again (CP-598), and claims nothing the
+    answer does not say.
+  - **The parts.** A line of CP-439 kept by CP-596 stands in its part beside what the part says, and
+    never in its place. A part the server does not give still says it cannot be shown yet, and a
+    part whose first reading is in flight still says the journey is being read (UXD UX-S1). No kept
+    line makes a part read as empty or stands for its contents.
+  - **No value the server did not give.** Neither a mark of CP-592 nor a kept line of CP-439 holds a
+    value from the reading it says is no longer given. Its age counts from the view in which ka-desk
+    first showed it (CP-594, CP-596), and is never drawn from a time the server did not give
+    (`docs/CONTENT.md` § *Grammar and mechanics*: "A missing time must never become `just now`")
+    (Locked Answers, Gap 13).
 
 ### Where the rules live
 
@@ -221,7 +262,9 @@ The series is the project's, and no number is reused. The product's location is 
     running" and from "State cannot be shown yet".
   - **Return (CP-592).** A return gives the return mark in the first view whose words come from the
     answer, both when the words differ from before the withdrawal and when they read the same. A
-    reading not listed at opening and then listed gives none.
+    reading not listed at opening and then listed gives no mark of CP-592. Its first answer gives
+    CP-505's mark where the header's words change, and no new mark where they read the same. The
+    project's first reading gives none.
   - **Loss (CP-592, CP-595).** A withdrawal made while the server was lost gives its mark in the first
     view after the server answers again. A standing mark is not drawn while lost, and is drawn again
     with its age after.
@@ -230,10 +273,19 @@ The series is the project's, and no number is reused. The product's location is 
     between two answers gives a CP-505 mark again.
   - **Lifetime (CP-594, CP-595).** The age moves on and gives no new mark. The mark stays through the
     same project opened again, and is gone after a switch.
-  - **Journey lines (CP-596, CP-597).** A withdrawal line and a return line each stay through the
-    same project opened again, with the same key and the age still counted from before. A withdrawal
-    line kept through an opening gives way to the return lines at the opening's answer. Both are
-    gone after a switch and after a later opening of the first project.
+  - **Journey lines (CP-596, CP-597).** A return line stays through the same project opened again,
+    with the same key and the age still counted from before. A withdrawal line stays through the
+    project view giving way to another screen and coming back. After the server names `read_journey`
+    again and the same project is opened again, a view drawn while the opening's first reading is in
+    flight shows the withdrawal line in both parts, with the same key and the age still counted from
+    before, beside the words saying the journey is being read. The view showing the opening's answer
+    shows the two return lines in its place, at "just now". Both are gone after a switch and after a
+    later opening of the first project.
+  - **What the server does not give (CP-611).** With a CP-592 mark standing, the same project opened
+    again draws "Not read yet" beside the mark until the journey is read, and while
+    `read_walk_states` is not given the header reads "State cannot be shown yet", never "Resting". A
+    kept line of CP-439 in a part the server does not give stands beside that part's words saying it
+    cannot be shown yet, and the part does not read as empty.
   - **What stays (CP-601).** A withdrawal or return of `read_change_step` or `read_journey` gives no
     header mark. No withdrawal or return changes a standing part mark's key or age.
 - **CP-604:** The motion tests NFDR QC-13 names in `web/tests/ui/` pass under
@@ -256,7 +308,8 @@ The series is the project's, and no number is reused. The product's location is 
     - no `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` or `eval` (QC-18);
     - the web package's no-cycle and public-item check (QC-47).
   - `cargo test -p ka-desk-core --test architecture` and `cargo test -p ka-desk-app --test
-    architecture`, holding QC-5's one-way edge from `ports` to `domain`, and QC-47's crawk run and
+    architecture`, holding QC-5's one-way edge from `ports` to `domain`, QC-22's check that
+    `std::env::var` is named only in `ka-desk-app`'s `src/main.rs`, and QC-47's crawk run and
     public-item list for each Rust unit.
   - `cargo clippy --workspace --all-targets -- -D warnings`, so the core still reaches no clock
     (QC-11).
@@ -271,7 +324,9 @@ The series is the project's, and no number is reused. The product's location is 
     its reason;
   - QC-25: any point where data enters ka-desk that the change adds is reviewed against its set.
 
-  The change's `development-security` step screens the dependencies as QC-23 states.
+  The change's `development-security` step runs the secrets scan over the change's diff, so that no
+  secret is committed (NFDR QC-22, whose § 10 row gates that scan at `development-security` over the
+  change), and screens the dependencies as QC-23 states.
 - **CP-608:** The committed timing tests at both sizes NFDR QC-32 names pass with every assertion
   unchanged. They are `a_change_on_disk_shows_within_two_seconds_at_trackers_size` and
   `a_change_on_disk_shows_within_two_seconds_with_seventy_nine_trail_stations_and_twenty_eight_unpicked_seeds_on_its_disk`,
@@ -303,7 +358,8 @@ The series is the project's, and no number is reused. The product's location is 
 | CP-592 — the header reads "State cannot be shown yet" from an answer finding no walk running; the server stops listing `read_walk_states` | The words do not change; the withdrawal mark appears beside them, ending "· just now". |
 | CP-592 — the reading is withdrawn; the server lists it again and its answer reads the walk as running | The header reads "Walk running", with the return mark ending "· just now". |
 | CP-592 — the reading is withdrawn; the server lists it again and its answer finds no walk running | The header still reads "State cannot be shown yet"; the return mark replaces the withdrawal mark, ending "· just now". |
-| CP-592 — the project opens while `read_walk_states` is not listed; later it is listed and answers | No header mark. |
+| CP-592 — the project opens while `read_walk_states` is not listed, so the header reads "State cannot be shown yet"; later it is listed and its answer reads the walk as running | The header reads "Walk running" with "Updated · just now"; no mark of CP-592. |
+| CP-592 — the project opens while `read_walk_states` is not listed; later it is listed and its answer finds no walk running | The header still reads "State cannot be shown yet", with no new mark. |
 | CP-592 — the server is lost, then answers again with a listing that does not name `read_walk_states` | No mark while lost; in the first view after, the withdrawal mark, its words saying the age is when ka-desk first showed it, ending "· just now". |
 | CP-593 — "Updated · 2 min ago" stands on the header; the reading is withdrawn, then comes back with words different from before | The withdrawal mark replaces "Updated"; then the return mark replaces the withdrawal mark; no "Updated" mark comes back and none is given in the return's view. |
 | CP-593 — after the return mark, the next answer changes the words from "Walk running" to "State cannot be shown yet" | The header carries "Updated · just now". |
@@ -316,7 +372,7 @@ The series is the project's, and no number is reused. The product's location is 
 | CP-596 — "Station and seed details shown again · 2 min ago" stands; the owner names tracker18 again | The view after the opening draws that line again in *Where the project stands*, reading "· 2 min ago", and "Stations walked so far shown again · 2 min ago" in *Walked so far*. |
 | CP-596 — a return line stands; the owner opens ledger, then tracker18 again | Neither view shows CP-439's lines. |
 | CP-596 — a return line stands; the server is lost | The line is not drawn while lost; once the server answers again it is drawn again with its age. |
-| CP-597 — `read_journey` is withdrawn; the server lists it again, and the owner names tracker18 again before any `read_journey` answer given since is shown | The view showing the opening's answer draws the two return lines, ending "· just now", in place of the withdrawal lines. |
+| CP-597 — `read_journey` was withdrawn 3 minutes ago; the server lists it again, and the owner names tracker18 again before any `read_journey` answer given since is shown | While the opening's first reading is in flight, each part says the journey is being read, and the withdrawal line stands in both parts, reading "· 3 min ago"; the view showing the opening's answer draws the two return lines, ending "· just now", in its place. |
 | CP-598 — the content step writes the two header marks | Two marks in `change_text.md`, each ending " · " and the age, no final period; they differ; neither holds "started", "stopped", "ended", "finished", "done", "new", "updated" or "changed"; the return mark holds no "state"; neither names a walk, change, step, run, station, seed or file; each says its age is when ka-desk first showed it. |
 | CP-599 — motion runs; `read_walk_states` stops being listed | The withdrawal mark's words show in its first frame, and it rises once within 240 ms; "State cannot be shown yet" does not move. |
 | CP-599 — "Pause motion" on (or macOS reduced motion on); the reading comes back | The return mark appears at once at rest; nothing moves or fades. |
@@ -325,12 +381,14 @@ The series is the project's, and no number is reused. The product's location is 
 | CP-601 — `read_change_step` stops being listed, then comes back | Running now draws its CP-575 lines as today; the header carries no mark for it. |
 | CP-601 — `read_journey` stops being listed while the header reads "Walk running" | The header keeps "Walk running" with no new mark; CP-439's lines appear in today's words and places. |
 | CP-601 — `read_walk_states` stops being listed while "Step: review" carries "Updated · just now" | "Step: review" keeps its mark with the same key; Running now draws the walks withdrawal line as today. |
+| CP-611 — a withdrawal mark stands; the owner names tracker18 again | Until the journey is read, the header reads "Not read yet" with the mark beside it; then "State cannot be shown yet" with the mark; never "Resting". |
+| CP-611 — "Station and seed details shown again · 2 min ago" is kept through an opening, and the server does not give the finish line | The finish line's place says it cannot be shown yet; the line stands beside it, and the part does not read as empty. |
 | CP-602 — the page is handed a view whose header words differ from the last view's, with no header mark given | No mark is drawn and nothing rises. |
 | CP-603 — `cargo test -p ka-desk-core` | Each case CP-603 lists is asserted and passes. |
 | CP-604 — the motion tests run with pause on, with reduced motion on, and running | No animation while stopped; one rise per new header mark while running; nothing moves for a mark or line drawn again; controls act and focus stays visible. |
 | CP-605 — a module of `web/src/view/` calls `animate(` to raise the header mark | The layer-6 test fails. |
 | CP-606 — the design adds a field for the header mark's kind | It holds no personal data. |
-| CP-607 — the design adds no package and no entry point | Its review says so against QC-24 and QC-25, and its QC-2 review states that the core decides which header mark stands. |
+| CP-607 — the design adds no package and no entry point | Its review says so against QC-24 and QC-25, and its QC-2 review states that the core decides which header mark stands; the security step runs the secrets scan over the change's diff. |
 | CP-608 — the timing tests at 14 and 79 trail stations | Both pass unchanged. |
 | CP-609 — the close | The card's `Test command:` exits 0 in the macOS guest, and `behave .behave` passes, the changed scenarios included. |
 | CP-610 — a production file the change alters ends over its size budget | The measurement exits nonzero and lists it. |
@@ -427,11 +485,14 @@ or read in the product worktree at the base commit, 5d4d6a19.
   word "as the header's answer-to-answer change already does". That mark is not drawn while the server
   is lost and comes back after (CP-509). *Running now*'s lines stay drawn while lost (CP-577), but
   they are lines in a part, not the header's mark. CP-595 keeps one rule for every mark on the header.
-- **Gap 7 — A kept withdrawal line gives way at the opening's answer (b).** CP-596 keeps CP-439's
-  withdrawal line through an opening. An opening only happens while the server names `read_journey`,
-  so the opening's answer is the first answer after the reading came back, the moment CP-439 draws
-  the return. Leaving the withdrawal line standing there would say the reading is not given beside
-  parts that show it.
+- **Gap 7 — A kept withdrawal line is seen while the opening reads, and gives way at its answer
+  (b).** CP-596 keeps CP-439's withdrawal line through an opening. An opening only happens while the
+  server names `read_journey`, so the opening's answer is the first answer after the reading came
+  back, the moment CP-439 draws the return. Before that answer, no answer of the reading is shown, so
+  the withdrawal line still holds, as the header's withdrawal mark stands until its return view
+  (Gap 2). So the views drawn while the opening reads show it with its age kept, which is where the
+  request's "kept … with its age unchanged" is seen. Leaving it standing at the answer would say the
+  reading is not given beside parts that show it.
 - **Gap 8 — A mark or line drawn again does not move (b).** UXD UX-I8 pairs the movement with the
   change of state, not with drawing it again. CP-570 already holds a stone still on the same project
   opened again. So CP-599 lets only a mark a view first gives rise, and keeps still everything CP-595
@@ -442,6 +503,7 @@ or read in the product worktree at the base commit, 5d4d6a19.
   - QC-13's motion tests, its clause on actions and focus during effects included (CP-604);
   - the layer-6 checks, QC-4, QC-5, QC-8 to QC-11, QC-18, QC-47 and QC-48 (CP-605);
   - QC-31 (CP-606);
+  - QC-22's secrets scan over the change's diff (CP-607) and its layer-6 check (CP-605);
   - the reviews of QC-2, QC-23, QC-24 and QC-25 (CP-607);
   - QC-32's timing tests (CP-608);
   - QC-49, S-1's machine bar and layer 7 (CP-609).
@@ -483,7 +545,35 @@ or read in the product worktree at the base commit, 5d4d6a19.
   No other committed test asserts the header without a mark through a walks withdrawal or return.
   None asserts that CP-439's lines end on the same project opened again. The tests that reopen
   check only *Running now*.
+- **Gap 12 — The header's words changing when the walks reading is first listed (b).** A reading not
+  listed when the project opened has no withdrawal to return from, so neither of CP-592's marks is
+  true of it. But when its first answer changes the header's words, from "State cannot be shown yet"
+  to "Walk running", that is a change of the header's state. The request ("no change of state on the
+  project view is a silent redraw") and FDR R-57 rule out leaving it unmarked. `docs/CONTENT.md`
+  § *Terminology* gives "updated" to "an observed difference in an item already shown, including the
+  header's state", so the header carries CP-505's existing mark and no new words are needed. Where
+  the words read the same, the state did not change, and § *Item updates* says an unchanged reading is
+  not an update. The project's first reading stays a baseline (the same section). The pick is
+  additive and reversible. This spec's review fold read no committed test, so whether one asserts
+  that the header carries no mark in this case is not established here. Where one does, it changes
+  to assert the "Updated" mark, and keeps asserting the header's words and that *Running now* draws
+  no line for the reading (CP-574). The design names it, on Gap 10's terms.
+- **Gap 13 — What the server does not give, for what this change adds (b).** The request lists this
+  clause among what must not be weakened, and FDR R-21 and R-111 place it on every part. The change
+  adds a header mark and keeps lines past an opening, and both can stand beside a word saying the
+  server does not give something: the mark beside "Not read yet" after the same project opened
+  again, a kept line beside "cannot be shown yet" or "being read". CP-611 says each stands beside
+  those words, never in their place, and carries no value the server did not give.
 - **Gap 11 — The size budget (b).** The request does not name the product's code-quality
   measurement. `docs/code-quality.md` says a production file over its size budget fails it, and the
   product's setting is `"fail"`. This change adds code to the core's ledger and opening, so CP-610
   states that none of the files it adds or alters fails. It binds only those files.
+
+---
+
+## Review fold
+
+1. What the server does not give is never shown as empty or as a guess — fixed: CP-611 added; CP-603's *What the server does not give* case; the CP-611 Examples rows; Locked Answers, Gap 13
+2. The secrets scan over the change's diff — fixed: CP-607 names QC-22's secrets scan at `development-security`; CP-605 names QC-22's layer-6 check; the CP-607 Examples row; Locked Answers, Gap 9
+3. A header change left with no mark and no movement — fixed: CP-592's *First listed after the opening*; CP-601's answer-to-answer bullet; CP-603's *Return* case; the Change Summary; the two CP-592 Examples rows; Locked Answers, Gap 12
+4. A kept withdrawal line has no view in which it can be seen — fixed: CP-597 names the views drawn while the opening's first reading is in flight; CP-603's *Journey lines* case; the CP-597 Examples row; Locked Answers, Gap 7
