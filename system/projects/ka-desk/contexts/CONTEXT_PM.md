@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-24_prove-the-mark-ledger-and-rise-rules` — give each of nine change-mark
 rules a test that fails when that rule alone is removed: five in the core's ledger (`ChangeMarks::mark`:
