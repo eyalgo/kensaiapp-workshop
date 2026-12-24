@@ -300,6 +300,72 @@ describe("a reading's line", () => {
     expect(before.getAnimations()).toEqual([]);
   });
 
+  it("a_return_line_drawn_again_after_a_lost_view_shows_its_words_and_has_no_animation", () => {
+    const { panel } = opened({ parts: runningWith([change, reading(BACK, "Back · just now")]) });
+    panel.update(
+      projectViewOf(
+        { lost: "Journey server for alpha cannot be reached.", parts: runningWith([change]) },
+        { revision: 2 },
+      ),
+    );
+    expect(() => drawnLine(panel.element, "Back · just now")).toThrow();
+
+    panel.update(
+      projectViewOf(
+        { parts: runningWith([change, reading(BACK, "Back · 3 min ago")]) },
+        { revision: 3 },
+      ),
+    );
+
+    const back = drawnLine(panel.element, "Back · 3 min ago");
+    expect(back.getAnimations()).toEqual([]);
+    expect(getComputedStyle(back).opacity).toBe("1");
+  });
+
+  it("a_new_return_line_after_a_loss_rises_once", () => {
+    const { panel } = opened({
+      parts: runningWith([change, reading(WITHDRAWN, "Withdrawn · just now")]),
+    });
+    panel.update(
+      projectViewOf(
+        { lost: "Journey server for alpha cannot be reached.", parts: runningWith([change]) },
+        { revision: 2 },
+      ),
+    );
+
+    panel.update(
+      projectViewOf(
+        { parts: runningWith([change, reading(BACK, "Back · just now")]) },
+        { revision: 3 },
+      ),
+    );
+
+    expect(drawnLine(panel.element, "Back · just now").getAnimations()).toHaveLength(1);
+  });
+
+  it("a_return_line_drawn_again_in_a_view_with_a_new_open_serial_has_no_animation", () => {
+    const { panel } = opened({ parts: runningWith([change, reading(BACK, "Back · just now")]) });
+    panel.update(
+      projectViewOf(
+        {
+          lost: "Journey server for alpha cannot be reached.",
+          open_serial: 2,
+          parts: runningWith([change]),
+        },
+        { revision: 2 },
+      ),
+    );
+
+    panel.update(
+      projectViewOf(
+        { open_serial: 2, parts: runningWith([change, reading(BACK, "Back · 1 min ago")]) },
+        { revision: 3 },
+      ),
+    );
+
+    expect(drawnLine(panel.element, "Back · 1 min ago").getAnimations()).toEqual([]);
+  });
+
   it("a_view_100_ms_into_the_rise_that_marks_step_review_neither_restarts_nor_stops_it", () => {
     const step = line("step-0", "Step: plan");
     const { panel } = opened({ parts: runningWith([change, step]) });
