@@ -179,6 +179,15 @@ impl OpenProject {
         }
     }
 
+    /// Takes the journey reading's change kept from the same project opened before this one, on a
+    /// project just made and before its first answer. A kept return stands with its moment. A kept
+    /// withdrawal stands too and is marked returning, so the first usable answer turns it into the
+    /// return by the rule `apply_journey` already holds (CP-596, CP-597).
+    pub(crate) fn keep_journey_change(&mut self, kept: Option<&JourneyChange>) {
+        self.journey_returning = matches!(kept, Some(JourneyChange::Withdrawn(_)));
+        self.journey_change = kept.cloned();
+    }
+
     pub fn apply_journey(&mut self, answer: &Answer<Journey>, arrival: Arrival, now: &Moment) {
         let landed = self.apply(|project| &mut project.journey, answer, arrival, now);
         if self.journey_returning && matches!(landed, Landed::Valid | Landed::Unusable) {
