@@ -4,7 +4,13 @@ Integrity: pass
 
 **Change:** ka-desk · tobiishi · 2026-12-24_mark-the-header-and-keep-journey-words-on-reopen
 **Mode:** workflow, full lane
-**Reviewed at:** the change branch at 625ba2d9, the newest closing marker 449c0f42
+**Reviewed at:** first review, the change branch at 625ba2d9, closing marker 449c0f42; second review, the
+repair e9d42829..37434488, closing marker 37434488
+
+**Two reviews stand in this file, and the verdict above is the second one's, over both.** The first review is
+kept as it was written, from *Deferrals* to *Language resolution*. Its sentence "No bug in the code" was
+written before the close found the bug that 5152c8c4 and e15685d5 repair. The second review is the last
+section, *Second review: the repair of the header's old mark*.
 
 ## Deferrals
 
@@ -208,3 +214,164 @@ What the bar found:
   the non-`mod.rs` spelling, with layer 1 in child files.
 - File budgets: see *Split*.
 - No packet departure was found, so `deferred_decisions.md` gains no entry from this step.
+
+---
+
+# Second review: the repair of the header's old mark
+
+**Reviewed at:** 37434488, the diff e9d42829..37434488: 5152c8c4 (the red tests), e15685d5 (the fix) and
+37434488 (the closing marker). Reviewed by a session that wrote none of it, on Claude Opus 5.6.
+
+**Outcome:** the repair is right and complete for what the close found. No code and no test was changed.
+Two behaviours older than this change are reported below and left, one of them for a ruling. Neither holds
+the walk.
+
+## Deferrals (second review)
+
+None. The newest closing marker, 37434488, carries no `Deferred:` line.
+
+## What was reviewed (second review)
+
+Under `products/ka-desk/crates/ka-desk-core/src/domain/`: `project_screen.rs`,
+`project_screen/tests/state_and_parts.rs` and `desk/tests/change_marks/header.rs`. Read with them, because
+the rule rests on them: `project.rs`, `reading_view.rs`, `project_screen/running.rs`, `desk/opening.rs`,
+`desk/following.rs`, `screen/project.rs`, `change_marks/header.rs`, and on the page `web/src/view/header.ts`.
+
+## The intent it was checked against (second review)
+
+- This change's CP-594 and its Example, CP-595, CP-601, and Locked Answers Gap 6. `change_text.md` adds no
+  string that bears on the old mark.
+- FDR R-50 and R-102; UXD UX-S2, UX-I17 and UX-I18.
+- The sealed rules it builds on: CP-73 and CP-88 to CP-92 of
+  `2026-12-09_open-a-named-project-and-read-it-live`, and CP-114 and Locked Answers Gap 3 of
+  `2026-12-09_keep-the-project-view-truthful`.
+
+## The rule in every state (second review)
+
+`old` is now `lost || (offers.walk_states && project.walk_states.old)`. It feeds two things only: the
+header's "Old" (`ProjectScreen.old`, drawn by `header.ts`) and the choice of the window title's template.
+The parts, the scene, the lost line and the header's mark do not read it.
+
+| State | Header and title | Right by |
+|---|---|---|
+| Connected, reading held | its words, not old | CP-88 |
+| Connected, the latest walks answer refused or unusable | the held words, old | CP-89, as before the repair |
+| Connected, reading unread or withdrawn, whatever is held | "State cannot be shown yet", not old | CP-73, CP-88 |
+| Lost, reading held | the held words, old | R-102, CP-89, as before the repair |
+| Lost, nothing held: opened, or opened again, before its walks were read or while withdrawn | "State cannot be shown yet", old | UX-I17, CP-595; **the repair** |
+| The server answers again | not old once the walks are read, or at once where they are unread or withdrawn | CP-92 |
+| Another project opened, then its server lost | not old, then old | CP-89; a new `OpenProject` starts with no loss |
+
+**The doc comment's claim holds.** `OpenProject::new` has one caller outside tests, `open` in
+`desk/opening.rs`, reached only from `Answer::Read`. An answer from an older server process is dropped before
+it, so `apply_journey` always lands that answer. A held value is replaced and never cleared, and while the
+server is lost `status` draws the held journey whether or not it was still offered. So an open project whose
+server is marked lost always has an old journey reading on screen.
+
+## Tests added or fixed (second review)
+
+None. The four tests the repair added state the intent and were left as they stand.
+
+- **They fail without the fix, for the stated reason.** With only the fix put back to the old rule in a
+  throwaway clone, 491 pass and 3 fail: the two desk cases and
+  `a_lost_server_marks_the_header_and_the_title_old_with_no_walks_reading_held`. In each, the words are right
+  and only the old mark is missing.
+- **The fourth is a real guard.** With the offer check dropped (`lost || project.walk_states.old`), only
+  `a_server_not_lost_marks_nothing_old_while_the_walks_reading_is_unread_or_withdrawn` fails.
+- **Two more wrong rules are caught.** `lost` alone fails 2 tests, and `lost || !offers.walk_states` fails 8.
+- **They do not pin the implementation.** The same rule written another way passes all 494. The tests assert
+  the header, the title and the mark, never which field was read.
+
+## The finding (second review)
+
+**No defect of this change is open.** The bug the close found is fixed at its cause.
+
+**Older than this change, reported and left:**
+
+1. **Low to medium, needs a ruling: a lost server turns "State cannot be shown yet" into "Walk running" with
+   "Old".** A walk was running, `read_walk_states` was withdrawn, the project was not opened again, and then
+   the server was lost. A probe test, not kept, gave the same result on this branch and on `main` at
+   5d4d6a19. When the server answers again the header goes back to "State cannot be shown yet". See *Calls
+   made (second review)*, 1.
+2. **Low: a server lost during the reading an opening makes is not shown as lost until the next tick.** Until
+   then the project already open shows no "Old", and "Walk running" reads "State cannot be shown yet". `lose`
+   in `desk/opening.rs` records the loss on the connection and not on the open project. The next tick, half a
+   second later when nothing delays it, either marks the project lost or has the server back. Confirmed by a
+   probe test on this branch. Those lines are the same on `main`. The whole view is affected, not the header
+   alone, and it belongs to opening a project (CP-91), so it was not folded into this repair.
+
+**For the close to know: two scenarios have each failed once and then passed.**
+
+- `ka_desk_marks_the_header_when_the_walks_reading_goes_or_comes_back.feature`:137, one of the two that
+  halted the walk, failed once in this review and then passed six times out of six. It failed at an earlier
+  step than the halt did, "the header's mark's age went from …": the mark was missing for 44 frames.
+  ka-desk's own system log holds one `journey_server_lost`, `category=no_answer`, at the time the mark was
+  being watched. So the scripted server missed the 5-second deadline once, and no header mark is drawn while
+  the server is lost (CP-595). The product did as its rules say. The repair touches neither the mark nor the
+  deadline. The same failure at the close, with the same log line, would be this and not the bug repaired
+  here. Why the scripted server was slow was not established. The machine was under load, and compiling
+  beside the scenario on purpose did not bring the failure back.
+- `ka_desk_draws_the_approved_gate_post_and_stones.feature`:59 failed once in the developer's run, the plate
+  about 3 px wider while watched. **The repair cannot reach it.** It changes a value only while the server is
+  lost, and that value goes to the header and the title. The scene is built from the project and the offers,
+  not from it. The plate is as wide as its text, so a font that loads late would fit a change of width, but
+  that cause was not tested.
+
+## Calls made (second review)
+
+1. **Is "Walk running" with "Old" after a withdrawal a defect of this change?**
+   - *The readings weighed:* (a) Yes. CP-595 says the header "keeps its words marked old", CP-594's Example
+     says it "reads its words with "Old"", and UX-I17 says that if the server then stops the header "keeps
+     that word". The word on screen was "State cannot be shown yet". (b) No. CP-601 says the header's words
+     "read as today in every case", and today they do this. CP-91 keeps every part's last reading while the
+     server is lost. CP-114, with its Gap 3, rules the same for the journey reading after a withdrawal, and
+     gives *Running now* already doing it as a reason. *Running now* draws "The walk is running." again,
+     marked old, in that same view.
+   - *The one taken:* the records do not settle it, so it is not called a defect of this change, and nothing
+     was changed. Changing the header alone would make it disagree with *Running now* in the same view, and
+     changing both would alter a sealed rule. What is shown is true: it is the last reading, marked old.
+   - *Whose document:* the CDO's UXD UX-I17, and the Product Owner's CP-595 beside CP-601.
+   - *If ruled the other way:* a small change of its own, covering the header, the title and *Running now*,
+     with a scenario for a running walk withdrawn and then lost.
+   - *Does it hold the walk?* No. It is the same on `main`, this change neither made it nor widened it, and
+     no scenario covers it.
+2. **Does the first review's work need repeating?** No. The repair changes one rule and its comment in one
+   production file, and nothing the first review checked reads the value it changes.
+
+## Placement (second review)
+
+The one piece of logic, the header's old rule in `project_screen.rs`, belongs to `project-view` in
+`products/ka-desk/docs/SDD.md` § 3 and is already there. Nothing was moved.
+
+## Split (second review)
+
+none. `project_screen.rs` is 181 lines, `state_and_parts.rs` 466 and `desk/tests/change_marks/header.rs` 316,
+all within budget. The size guard and the moved-tests check over the branch list nothing.
+
+## Runs (second review)
+
+All at 37434488 in a throwaway clone, the wrong-rule runs and the probes included. In the change's worktree
+nothing was edited but this report.
+
+- `cargo test --locked -p ka-desk-core`: 494 unit, 9 architecture and 24 doc tests passed.
+- `cargo clippy --workspace --all-targets --locked -- -D warnings` and `cargo fmt --all --check`: clean.
+- Behave, `ka_desk_marks_the_header_when_the_walks_reading_goes_or_comes_back.feature`: 10 of 11 passed, then
+  its scenario at line 137 passed 6 of 6, as told above.
+- Behave, `ka_desk_keeps_the_journey_readings_lines_through_the_same_project_opened_again.feature`, whose
+  scenario also halted the walk: passed.
+- Behave, `ka_desk_keeps_an_open_project_live.feature`: 4 passed. In
+  `ka_desk_says_when_a_running_now_reading_stops_being_given_or_is_given_again.feature`, the scenarios at
+  lines 113 and 144, the second of which loses the server: passed.
+- Not run: the app crate's tests, the web suites and the whole Behave set. The repair edits none of that
+  code, and the close runs them all.
+
+`security-report.md` was also made before the repair and does not cover it. The repair takes no new input,
+adds no dependency and changes no string. This review is not a security review of it.
+
+## Language resolution (second review)
+
+- **Rust**: step 1 of the chain, the project card's `Languages: Rust, TypeScript`. No TypeScript file is in
+  the repair. Read for this review, each in part: `rust/conventions.md`, `rust/testing.md`,
+  `arch_defaults.md` and `testing_doctrine.md`. The first review read the packets' concern files.
+- The repaired function builds no collaborator and works on values. Its tests use plain values, or the
+  `mockall` mocks handed in through `DeskPorts`, and touch no real resource. No packet departure was found.
