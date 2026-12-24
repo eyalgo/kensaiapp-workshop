@@ -1,0 +1,8 @@
+# Flow Findings — development-plan  (audited 2026-12-24)
+
+Findings for this step's output only, produced by the `development-audit` skill.
+Change-local findings live here; skill-general findings are also raised as kaizen items.
+
+- **[non-blocking · change-local · divergence-record]** The plan's late-answer rule narrows the spec's CP-629 and its TL Review Notes do not say so. Where: `tl_instruction.md` Task 4 (cites `spec CP-629`; test `a_listing_at_the_same_generation_taken_after_the_ask_still_marks_the_open_project_lost`) and `## TL Review Notes`. CP-629 calls an opening's lost answer late after any usable answer from the same core, a listing included. Task 4 makes it late only on a newer connection generation. It also pins the opposite case, a same-generation listing that still marks the project lost. The design's Architect Review Notes record this narrowing, and the plan follows the design. But the plan cites the spec rule, and its notes list every other divergence with its reason, so this one is left for the developer to find by comparing the two files. A plan reader sees a test that contradicts the rule it cites. Direction: add a TL note naming the narrowing and pointing at the design's entry and `deferred_decisions.md`.
+
+Lenses 1 to 6 found nothing else. Every design §5 case reaches a task. The plan's divergences from the design (the A/C split, B joining Task 4, the tick-level cases moving to Task 2, the added behaviours) are recorded with reasons. Category and Behaviour are copied verbatim. The atomic-landing edge is realized as one task, and no downstream role is enacted.
