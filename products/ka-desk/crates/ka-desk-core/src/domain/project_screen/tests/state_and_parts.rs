@@ -422,6 +422,7 @@ fn a_reading_not_shown_unread_or_unreachable_has_no_group() {
 fn a_lost_server_with_held_answers_still_names_its_groups() {
     let mut lost = walking_with_a_change();
     lost.lost_since = Some(at(30, "14:09"));
+    lost.walks_listed_at_loss = true;
     let screen = project_screen(&lost, Offers::default());
     assert_eq!(screen.answered, groups_of_a_walking_project());
     assert!(screen.state_from_answer);

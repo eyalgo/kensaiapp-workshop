@@ -212,6 +212,7 @@ fn a_lost_server_keeps_the_state_it_last_read_marked_old() {
     let mut lost = running_walk();
     lost.walk_states.old = true;
     lost.lost_since = Some(at(30, "14:09"));
+    lost.walks_listed_at_loss = true;
     let screen = project_screen(&lost, Offers::default());
     assert_eq!(screen.state, words::STATE_WALK_RUNNING);
     assert_eq!(screen.old.as_deref(), Some(words::OLD));

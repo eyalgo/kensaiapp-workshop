@@ -15,7 +15,7 @@ use super::reading_view::{Status, answered_group, journey_status, old_mark, plai
 use super::setting::instance_name;
 use super::view::{Part, PartKey};
 use super::words;
-use crate::ports::{Moment, Offers, WalkCase};
+use crate::ports::{Moment, Offers, WalkCase, WalkStates};
 
 /// What the project view draws, apart from its instance and the project list.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,12 +39,15 @@ pub struct ProjectScreen {
 /// marked old whether or not a walk-states answer is held, because a project opens only on a
 /// journey answer and so always has an old reading on screen (FDR R-102; CP-595). While it is
 /// connected, a reading it no longer offers shows nothing it held (CP-73).
+///
+/// The header's words and the title read one walk-states listing, which is not the parts': while
+/// lost it is the listing the loss began with, and `offers` is ignored for it, so the words never
+/// move during a loss (CP-612, CP-614); while connected it is `offers`. Every part reads `offers`.
 pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
     let lost = project.lost_since.is_some();
-    let walks_shown = offers.walk_states || lost;
-    let running = walks_shown && walk_is_running(project);
+    let walks = header_walks(project, offers);
+    let running = matches!(walks, Status::Value(states) if any_walk_running(states));
     let old = lost || (offers.walk_states && project.walk_states.old);
-    let walks = status(&project.walk_states, offers.walk_states, lost);
     let (running_now, mut answered) = running_part(project, offers);
     let (stands, stands_answered) = stands_part(project, offers);
     let (walked, walked_answered) = walked_part(project, offers);
@@ -65,13 +68,27 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
     }
 }
 
-fn walk_is_running(project: &OpenProject) -> bool {
-    project.walk_states.value.as_ref().is_some_and(|states| {
-        states
-            .walks
-            .iter()
-            .any(|walk| walk.case == WalkCase::Running)
-    })
+/// Where the walk-states reading stands for the header. A reading not listed, when the loss began
+/// or now, says "cannot be shown" and never draws what was held before it was withdrawn.
+fn header_walks(project: &OpenProject, offers: Offers) -> Status<'_, WalkStates> {
+    let lost = project.lost_since.is_some();
+    let listed = if lost {
+        project.walks_listed_at_loss
+    } else {
+        offers.walk_states
+    };
+    if listed {
+        status(&project.walk_states, true, lost)
+    } else {
+        Status::CannotBeShown
+    }
+}
+
+fn any_walk_running(states: &WalkStates) -> bool {
+    states
+        .walks
+        .iter()
+        .any(|walk| walk.case == WalkCase::Running)
 }
 
 fn state_words(running: bool) -> &'static str {
