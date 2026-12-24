@@ -232,3 +232,34 @@ fn the_other_readings_going_and_coming_back_give_the_header_no_mark() {
     assert_eq!(state, RUNNING);
     assert_eq!(mark.map(|mark| mark.key), Some(standing.key));
 }
+
+#[test]
+fn a_journey_line_stays_through_a_screen_that_hides_the_project_view() {
+    let script = Script::new();
+    let desk = showing_the_project(&script);
+    script.journey_listed.store(false, Ordering::SeqCst);
+    tick_at(&script, &desk, 20);
+    let withdrawal = |desk: &Desk| {
+        let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+            panic!("expected the project view");
+        };
+        parts
+            .into_iter()
+            .flat_map(|part| part.lines)
+            .find(|line| line.key == "changed-withdrawn")
+            .map(|line| line.text)
+    };
+    let standing = withdrawal(&desk).expect("the withdrawal line stands");
+    assert!(standing.ends_with(" · just now"), "{standing}");
+
+    desk.update(|session| session.missing_tools = vec![Tool::Git]);
+    tick_at(&script, &desk, 80);
+    assert!(matches!(
+        desk.wait_for_view(None).body,
+        Body::MissingTools { .. }
+    ));
+    desk.update(|session| session.missing_tools = Vec::new());
+
+    let again = withdrawal(&desk).expect("the line is drawn again");
+    assert!(again.ends_with(" · 1 min ago"), "{again}");
+}
