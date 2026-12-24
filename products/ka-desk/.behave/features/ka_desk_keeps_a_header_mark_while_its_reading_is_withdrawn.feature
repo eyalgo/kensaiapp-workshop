@@ -23,6 +23,7 @@ Feature: A header mark is hidden while its reading is unavailable and returns wi
     When the scripted journey server stops listing read_walk_states
     Then the header reads "State cannot be shown yet"
     And "Running now" shows "Which walks are running can't be shown yet."
-    And for 3 seconds, nothing in the header and no line of the project view carries a mark
+    And right after the line "Which walks are running can't be shown yet.", "Running now" draws a line carrying a mark ending "· just now", noted as "the walks withdrawal line"
+    And for 3 seconds, nothing in the header and no line of the project view carries a mark, but the line noted as "the walks withdrawal line" in "Running now"
     When the scripted journey server lists read_walk_states again
     Then the header carries a mark beside its state words "State cannot be shown yet", ending "· just now"
