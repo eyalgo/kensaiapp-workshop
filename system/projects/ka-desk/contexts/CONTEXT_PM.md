@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-24_keep-the-header-word-and-show-a-loss-at-once` — fix the two older
 behaviours the tenth unit's review proved about a lost server: the header and window title keep "State
