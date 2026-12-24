@@ -11,15 +11,18 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-24_move-the-motion-assembly-and-prove-its-two-rules` — move the motion
-controller out of `web/src/motion/index.ts` into its own module, `index.ts` keeping re-exports only,
-and add the two motion-rule tests the fifth unit's audit found missing: a finished forwards-filling
-animation (the pointer turn) is still stopped, and a removed scene's recurring motions are cancelled.
-Scope boundary: no behaviour changes and no importer's path moves. Reflow and typefaces, the core's
-ledger and line-rise evidence, QC-36, the panel remarks and the sign-off stay the station's later work
+`ka-desk · tobiishi · 2026-12-24_prove-the-mark-ledger-and-rise-rules` — give each of nine change-mark
+rules a test that fails when that rule alone is removed: five in the core's ledger (`ChangeMarks::mark`:
+the reset for another project, mark keys counting on across it, a lost drawing marking nothing, each
+answer compared only with its own source, a group's first drawing marking nothing) and four in the page's
+rise path (`web/src/view/project-view.ts`: no rise on the first drawing, none for a line drawn again after
+a loss, a lost update keeping the last keys, a mark rising only when its key was nowhere on the view just
+before). An existing case that already tells a rule apart is named, not duplicated. Scope boundary: tests
+only, no production file, no existing test edited to pass; a red case is a finding, not a fix. Reflow and
+typefaces, QC-36, the panel remarks and the sign-off stay the station's own
 (`ka-desk · shukuba · 2026-12-08_look-and-read`).
-FDR fit: in-scope — it touches no FDR behaviour; the governing entries are NFDR QC-9, QC-13 and QC-47.
-Refactor, preserving, small lane. Product fit: the motion that pause and reduced motion must stop is
-now held by tests that fail if either rule is lost.
+FDR fit: in-scope — it touches no FDR behaviour; it closes the proof gap the sixth unit's implementation
+audit named. Refactor, preserving, small lane. Product fit: the live marks the owner reads are held by
+tests that fail if any one of their rules is lost.
