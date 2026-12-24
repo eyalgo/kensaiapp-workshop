@@ -107,13 +107,15 @@ export type SceneKind = "stone" | "gate" | "post";
 
 /**
  * One object of the scene; `key` is unique within its scene, `name` is the server's, and `running`
- * says the step it stands for is shown as running.
+ * says the step it stands for is shown as running. `moves` is present only in the view that first
+ * gives the stone its movement, and its value is the movement's key (a mark key, never a word).
  */
 export type SceneObject = {
   readonly key: string;
   readonly kind: SceneKind;
   readonly name: string;
   readonly running?: boolean;
+  readonly moves?: string;
 };
 
 /** The scene behind the project view: its objects from near to far, and whether a path is drawn. */
