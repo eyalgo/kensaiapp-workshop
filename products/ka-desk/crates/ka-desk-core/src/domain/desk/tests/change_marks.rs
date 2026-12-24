@@ -6,7 +6,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use super::*;
-use crate::domain::{Line, Mark, PartKey, Tool};
+use crate::domain::session::Session;
+use crate::domain::{Line, Mark, PartKey, ReadingChanges, Tool};
 use crate::ports::{
     Answer, ChangeStatus, ChangeStep, Generation, Journey, Moment, Offered, Offers, OpenStation,
     SeedState, StepRun, Walk, WalkCase, WalkKind, WalkStates,
@@ -482,4 +483,78 @@ fn the_same_project_name_on_another_instance_starts_without_marks() {
     assert_no_marks(&desk);
     desk.follow_once();
     assert_no_marks(&desk);
+}
+
+fn moment_at(seconds: u64) -> Moment {
+    Moment {
+        since_start: Duration::from_secs(seconds),
+        clock_time: "14:05".into(),
+    }
+}
+
+/// Puts both newer readings' withdrawal on the open project, as a listing naming neither would,
+/// with the latest moment given at `seconds`. The line is not stamped: only a publish stamps it.
+fn withdraw_both_readings(session: &mut Session, seconds: u64) {
+    let project = session.project.as_mut().expect("a project is open");
+    let listed = Offers {
+        journey: true,
+        change_step: true,
+        walk_states: true,
+    };
+    project.reading_changes = ReadingChanges::baseline(listed, None);
+    project.reading_changes.take(Offers {
+        change_step: false,
+        walk_states: false,
+        ..listed
+    });
+    project.seen_at = Some(moment_at(seconds));
+}
+
+/// The words of the change-step withdrawal line in the view now published.
+fn withdrawal_words(desk: &Desk) -> String {
+    let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+        panic!("expected the project view");
+    };
+    parts
+        .into_iter()
+        .flat_map(|part| part.lines)
+        .find(|line| line.key == "changed-change-step-withdrawn")
+        .expect("the withdrawal line is drawn")
+        .text
+}
+
+#[test]
+fn a_withdrawal_taken_while_a_screen_hides_the_project_view_reads_just_now_in_the_first_view_after()
+{
+    let script = Script::new();
+    let desk = showing_the_project(&script);
+
+    desk.update(|session| {
+        session.missing_tools = vec![Tool::Git];
+        withdraw_both_readings(session, 500);
+    });
+    assert!(matches!(
+        desk.wait_for_view(None).body,
+        Body::MissingTools { .. }
+    ));
+    desk.update(|session| session.missing_tools = Vec::new());
+
+    assert!(withdrawal_words(&desk).ends_with(" · just now"));
+    // The age counts from that first view, not from the moment the withdrawal was taken.
+    desk.update(|session| session.project.as_mut().unwrap().seen_at = Some(moment_at(740)));
+    assert!(withdrawal_words(&desk).ends_with(" · 4 min ago"));
+}
+
+#[test]
+fn a_stamped_line_keeps_its_first_shown_moment_across_later_publishes() {
+    let script = Script::new();
+    let desk = showing_the_project(&script);
+
+    desk.update(|session| withdraw_both_readings(session, 10));
+    assert!(withdrawal_words(&desk).ends_with(" · just now"));
+
+    desk.update(|session| session.project.as_mut().unwrap().seen_at = Some(moment_at(190)));
+    assert!(withdrawal_words(&desk).ends_with(" · 3 min ago"));
+    desk.update(|session| session.project.as_mut().unwrap().seen_at = Some(moment_at(400)));
+    assert!(withdrawal_words(&desk).ends_with(" · 6 min ago"));
 }
