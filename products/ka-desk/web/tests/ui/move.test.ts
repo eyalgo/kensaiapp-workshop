@@ -37,6 +37,13 @@ function stoneAndGate() {
   return { scene, stone, ball, gate };
 }
 
+/** A `translate` value the browser may write as one length, `0px`, or two, `0px 0px`. */
+function atRest(translate: unknown): boolean {
+  return (
+    typeof translate === "string" && translate.split(" ").every((part) => parseFloat(part) === 0)
+  );
+}
+
 const KEYFRAME_FIELDS = new Set(["offset", "computedOffset", "easing", "composite"]);
 
 describe("a stone's movement", () => {
@@ -56,10 +63,11 @@ describe("a stone's movement", () => {
       const properties = Object.keys(keyframe).filter((name) => !KEYFRAME_FIELDS.has(name));
       expect(properties).toEqual(["translate"]);
     }
-    expect(keyframes.at(0)?.["translate"]).toBe("0px 0px");
-    expect(keyframes.at(-1)?.["translate"]).toBe("0px 0px");
-    only(stone).finish();
-    expect(only(stone).playState).toBe("finished");
+    expect(atRest(keyframes.at(0)?.["translate"])).toBe(true);
+    expect(atRest(keyframes.at(-1)?.["translate"])).toBe(true);
+    const animation = only(stone);
+    animation.finish();
+    expect(animation.playState).toBe("finished");
     expect(getComputedStyle(stone).translate).toBe("none");
   });
 
