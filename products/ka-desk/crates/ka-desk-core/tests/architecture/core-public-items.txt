@@ -4,7 +4,7 @@ domain.rs:pub use command::{Command, CopyTarget, Outcome, Reply, ViewAsk};
 domain.rs:pub use connections::{Connection, Connections};
 domain.rs:pub use core_order::{CoreDecision, FoundBy, decide_core};
 domain.rs:pub use desk::{Desk, DeskPorts};
-domain.rs:pub use project::{Arrival, Held, JourneyChange, OpenProject, READING_AGAIN_FOR};
+domain.rs:pub use project::{ Arrival, Held, JourneyChange, OpenProject, READING_AGAIN_FOR, ReadingChange, ReadingChanges, };
 domain.rs:pub use project_screen::{ProjectScreen, project_screen};
 domain.rs:pub use screen::screen;
 domain.rs:pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};
@@ -60,7 +60,10 @@ domain/project.rs:pub fn new(open_serial: u64, instance: PathBuf, name: String) 
 domain/project.rs:pub fn see_offers(&mut self, journey: bool, now: &Moment)
 domain/project.rs:pub struct Arrival { pub open_serial: u64, pub core_generation: Generation, }
 domain/project.rs:pub struct Held<T> { pub value: Option<T>, pub read_at: Option<Moment>, pub old: bool, pub generation: Option<Generation>, pub unusable: bool, }
-domain/project.rs:pub struct OpenProject { pub instance: PathBuf, pub name: String, pub open_serial: u64, pub journey: Held<Journey>, pub change_step: Held<ChangeStep>, pub walk_states: Held<WalkStates>, pub lost_since: Option<Moment>, pub reading_again_until: Option<Duration>, pub journey_offered: bool, pub journey_returning: bool, pub journey_change: Option<JourneyChange>, pub seen_at: Option<Moment>, }
+domain/project.rs:pub struct OpenProject { pub instance: PathBuf, pub name: String, pub open_serial: u64, pub journey: Held<Journey>, pub change_step: Held<ChangeStep>, pub walk_states: Held<WalkStates>, pub lost_since: Option<Moment>, pub reading_again_until: Option<Duration>, pub journey_offered: bool, pub journey_returning: bool, pub journey_change: Option<JourneyChange>, pub seen_at: Option<Moment>, pub reading_changes: ReadingChanges, }
+domain/project.rs:pub use reading_changes::{ReadingChange, ReadingChanges};
+domain/project/reading_changes.rs:pub enum ReadingChange { Withdrawn, Back, }
+domain/project/reading_changes.rs:pub struct ReadingChanges { change_step: Track, walk_states: Track, }
 domain/project_screen.rs:pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen
 domain/project_screen.rs:pub struct ProjectScreen { pub title: String, pub state: String, pub old: Option<String>, pub lost: Option<String>, pub reading_again: Option<String>, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: bool, }
 domain/screen.rs:pub fn screen(session: &Session, revision: Revision) -> View

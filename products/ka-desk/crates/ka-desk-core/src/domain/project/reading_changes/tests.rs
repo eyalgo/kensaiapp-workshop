@@ -120,8 +120,13 @@ fn the_two_readings_move_apart_and_the_journey_listing_moves_neither() {
     );
     assert_eq!(kind(&changes, Reading::WalkStates), None);
 
-    changes.take(offers(Reading::Journey, false));
-    changes.take(offers(Reading::Journey, true));
+    let change_step_still_unlisted = |journey| Offers {
+        journey,
+        change_step: false,
+        walk_states: true,
+    };
+    changes.take(change_step_still_unlisted(false));
+    changes.take(change_step_still_unlisted(true));
     assert_eq!(
         kind(&changes, Reading::ChangeStep),
         Some(ReadingChange::Withdrawn),

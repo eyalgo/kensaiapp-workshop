@@ -32,6 +32,37 @@ struct Track {
     latest: Option<Latest>,
 }
 
+impl Track {
+    /// Takes whether a listing named the reading. A change replaces the latest one and leaves it
+    /// unshown; a listing that repeats the last one changes nothing.
+    fn take(&mut self, named: bool) {
+        let change = match (self.listed_before, named) {
+            (true, false) => Some(ReadingChange::Withdrawn),
+            (false, true) if self.is(ReadingChange::Withdrawn) => Some(ReadingChange::Back),
+            _ => None,
+        };
+        if let Some(change) = change {
+            self.latest = Some(Latest {
+                change,
+                first_shown: None,
+            });
+        }
+        self.listed_before = named;
+    }
+
+    fn is(&self, change: ReadingChange) -> bool {
+        self.latest
+            .as_ref()
+            .is_some_and(|latest| latest.change == change)
+    }
+
+    fn stamp(&mut self, now: &Moment) {
+        if let Some(latest) = self.latest.as_mut() {
+            latest.first_shown.get_or_insert_with(|| now.clone());
+        }
+    }
+}
+
 /// For `read_change_step` and `read_walk_states` each, whether the last listing named it and that
 /// reading's latest withdrawal or return. A new value names no reading as listed before, so it
 /// draws nothing until a project is opened through the desk.
@@ -48,20 +79,38 @@ pub struct ReadingChanges {
 }
 
 impl ReadingChanges {
-    pub(crate) fn baseline(_offers: Offers, _kept: Option<&Self>) -> Self {
-        todo!("the baseline at opening")
+    /// The value for a project just opened: the offers in force count as the listing before, and
+    /// the lines of `kept`, the same project's value from before, stand with their first-shown
+    /// moments.
+    pub(crate) fn baseline(offers: Offers, kept: Option<&Self>) -> Self {
+        let mut changes = kept.cloned().unwrap_or_default();
+        changes.change_step.listed_before = offers.change_step;
+        changes.walk_states.listed_before = offers.walk_states;
+        changes
     }
 
-    pub(crate) fn take(&mut self, _offers: Offers) {
-        todo!("taking one listing")
+    /// Takes one listing's offers. The journey's own listing is `OpenProject::see_offers`'s.
+    pub(crate) fn take(&mut self, offers: Offers) {
+        self.change_step.take(offers.change_step);
+        self.walk_states.take(offers.walk_states);
     }
 
-    pub(crate) fn stamp(&mut self, _now: &Moment) {
-        todo!("stamping the first-shown moment")
+    /// Sets the moment a publish first showed each line that has none yet.
+    pub(crate) fn stamp(&mut self, now: &Moment) {
+        self.change_step.stamp(now);
+        self.walk_states.stamp(now);
     }
 
-    pub(crate) fn line(&self, _reading: Reading) -> Option<(ReadingChange, Option<&Moment>)> {
-        todo!("reading one reading's line")
+    /// One reading's line: its kind, and the moment a publish first showed it once one has. The
+    /// journey reading has none here.
+    pub(crate) fn line(&self, reading: Reading) -> Option<(ReadingChange, Option<&Moment>)> {
+        let track = match reading {
+            Reading::ChangeStep => &self.change_step,
+            Reading::WalkStates => &self.walk_states,
+            Reading::Journey => return None,
+        };
+        let latest = track.latest.as_ref()?;
+        Some((latest.change, latest.first_shown.as_ref()))
     }
 }
 
