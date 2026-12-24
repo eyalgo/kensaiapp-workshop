@@ -107,6 +107,17 @@ impl ReadingChanges {
         changes
     }
 
+    /// The listing in force as an `Offers`: the two readings as the last listing named them, and
+    /// the journey reading as the caller gives it, because its own listing is
+    /// `OpenProject::see_offers`'s. A value never given a listing reads both as not listed.
+    pub(crate) fn listing(&self, journey: bool) -> Offers {
+        Offers {
+            journey,
+            change_step: self.change_step.listed_before,
+            walk_states: self.walk_states.listed_before,
+        }
+    }
+
     /// Takes one listing's offers. The journey's own listing is `OpenProject::see_offers`'s.
     pub(crate) fn take(&mut self, offers: Offers) {
         self.change_step.take(offers.change_step);
