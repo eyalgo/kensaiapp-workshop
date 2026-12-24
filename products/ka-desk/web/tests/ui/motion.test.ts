@@ -187,6 +187,22 @@ describe("recurring motions", () => {
 
     expect(only(water).playState).toBe("running");
   });
+
+  it("attaching_a_new_scene_cancels_the_recurring_motions_of_the_one_that_left_the_page", () => {
+    const motion = createMotion(window);
+    const old = sceneWithEveryMotion();
+    motion.attachScene(old.scene);
+    const left = [old.water, old.sun, old.rays, old.ring, old.ball, old.lantern].map(only);
+    old.scene.remove();
+    const fresh = sceneWithEveryMotion();
+
+    motion.attachScene(fresh.scene);
+
+    expect(left.map(({ playState }) => playState)).toEqual(left.map(() => "idle"));
+    expect(new Set(document.getAnimations())).toEqual(
+      new Set(fresh.scene.getAnimations({ subtree: true })),
+    );
+  });
 });
 
 describe("stopping", () => {
@@ -204,6 +220,21 @@ describe("stopping", () => {
 
     expect(document.getAnimations()).toEqual([]);
     expect(effects.boxes()).toEqual(effects.atRest);
+  });
+
+  it.each([
+    ["the toggle", (motion: Motion) => motion.togglePaused()],
+    ["reduced motion", (motion: Motion) => motion.setReduced(true)],
+  ])("a_turn_that_finished_holding_its_end_is_still_stopped by %s", async (_by, stop) => {
+    const motion = createMotion(window);
+    const scene = box(document.body, "turn");
+    motion.attachScene(scene);
+    movePointer(window.innerWidth, 0);
+    only(scene).finish();
+    await nextFrames();
+    stop(motion);
+    expect(scene.getAnimations()).toEqual([]);
+    expect(getComputedStyle(scene).transform).toBe("none");
   });
 
   it("starting_again_restarts_the_recurring_motions_and_replays_nothing", () => {
