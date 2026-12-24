@@ -11,17 +11,18 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-23_mark-step-and-reading-changes-live` — mark the two changes of state
-that still redraw silently: the running step changing gets a movement in the scene (UXD UX-F2 step 5),
-and `read_change_step` or `read_walk_states` being withdrawn or returning gets a word with its age and,
-with motion on, a movement, as `read_journey` already does. Pause and reduced motion keep the word
-with no movement. Also adds the missing key assertion for pending, refused and superseded openings.
-Scope boundary: FDR R-57 and R-61 for those two kinds only; the standing mark keys and ages are kept,
-and no scene object is added for a chain the readings do not give. Reflow and typefaces, QC-36, the
-motion assembly, the two motion-rule tests, the panel remarks and the sign-off stay the station's later
-work (`ka-desk · shukuba · 2026-12-08_look-and-read`, Reached when and Guardrail).
-FDR fit: in-scope (R-57, R-61; the station's 2026-12-14 deferrals). Full lane: core and view both
-move, and the words are the content seat's. Product fit: answers the owner's "when the step switched,
-the refresh was weird" (`system/projects/ka-desk/docs/feedbacks/after Mark every change of state live/feedback.md`).
+`ka-desk · tobiishi · 2026-12-24_mark-the-header-and-keep-journey-words-on-reopen` — close the two
+parts of UXD UX-I8 the last unit handed on: the header and window title switching between "Walk
+running" and "State cannot be shown yet" when `read_walk_states` goes or comes back gets a word with
+its age and, with motion on, a movement; and the journey reading's "No longer given" and "shown again"
+lines are kept, with their age, through an opening of the same project, ending only when another
+project opens. Pause and reduced motion keep the word with no movement.
+Scope boundary: those two kinds of change only; the standing mark keys and ages are kept. Reflow and
+typefaces, QC-36, the motion assembly, the two motion-rule tests, the rule-discrimination evidence,
+the panel remarks and the sign-off stay the station's later work (`ka-desk · shukuba ·
+2026-12-08_look-and-read`, its 2026-12-24 note).
+FDR fit: in-scope (R-57, R-61; UX-I8, which S-1 traces). Full lane: core ledger and view both move,
+and the words are the content seat's. Product fit: after this, no change of state on the project
+view redraws silently, which is what the owner's sign-off will watch for.
