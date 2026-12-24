@@ -11,17 +11,18 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-24_warn-where-two-adapters-continue-silently` — make the two `ka-desk-app`
-adapters that continue past a failure without a word write QC-36's `warn` line: `instance_core` when
-`fs::canonicalize` fails and it keeps the folder as given (`InstanceCoreFiles` gains `new(log)`, wired
-from `main.rs`, with the public-item list updated), and `login_environment`'s `read_kept` when a read
-fails and it keeps what it read. Each warning's names and fields are fixed in the request, with a case
-for each. Scope boundary: the two adapters return what they return today; no new thread, lock or wait;
-the test bridge's unreachable 500, the journey transport's close and `tool_finder` stay as they are, with
-the reason given. Item 8's reflow and offline typefaces are already held by tests, so the panel remarks
-and the owner's real-Mac sign-off are what the station has left after this
-(`ka-desk · shukuba · 2026-12-08_look-and-read`).
-FDR fit: in-scope — it touches no FDR behaviour; it meets NFDR QC-36's adapter clause. Nfdr, changing,
-small lane. Product fit: every failure ka-desk continues past leaves a readable line in the Mac's log.
+`ka-desk · tobiishi · 2026-12-24_show-the-picked-seed-by-its-name` — *Where the project stands* shows
+the picked seed by its name, not its file name: a seed held as a folder reads the folder's name, not
+`seed.md`, and a seed held as one file reads without its `.md` ending. The four-step rule and every case
+are fixed in the request; the line's path, the words' names and the public-item list stay as they are.
+Scope boundary: one function in `stands.rs` and its tests. It is the one owner's remark on the panels the
+product's documents support. The others (a short station card, shortened paths, grouped "cannot be shown
+yet" lines, an unturned or self-scrolling panel, a different status at a glance) each go against a stated
+rule in UXD, CONTENT, DESIGN or S-1, and the request names each rule. Changing those documents is for a
+refine to raise as companion items, not for a unit. The trail band already sits clear of the water. After
+this the station has the owner's real-Mac sign-off left, unless a refine sends a remark back through the
+documents (`ka-desk · shukuba · 2026-12-08_look-and-read`).
+FDR fit: in-scope — UXD UX-F3 and UX-S5 ask for the seed's name; no FDR behaviour moves. Bug, changing,
+small lane. Product fit: the owner reads which seed is being worked, in its own words.
