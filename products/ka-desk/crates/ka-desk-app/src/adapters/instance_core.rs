@@ -21,6 +21,26 @@ pub struct InstanceCoreFiles {
 
 impl InstanceCoreFiles {
     /// Reads instances' files and writes a warning to `log` for a failure it continues past.
+    ///
+    /// An empty path names no folder, so finding its real folder fails: the path comes back as
+    /// given, and one warning is written.
+    ///
+    /// ```
+    /// use std::path::Path;
+    /// use std::sync::Arc;
+    ///
+    /// use ka_desk_app::adapters::instance_core::InstanceCoreFiles;
+    /// use ka_desk_core::{InstanceCores, MockLog};
+    ///
+    /// let mut log = MockLog::new();
+    /// log.expect_warning()
+    ///     .withf(|warning| warning.failed == "find_the_real_folder")
+    ///     .times(1)
+    ///     .return_const(());
+    /// let cores = InstanceCoreFiles::new(Arc::new(log));
+    ///
+    /// assert_eq!(cores.canonical_folder(Path::new("")), Path::new(""));
+    /// ```
     pub fn new(log: Arc<dyn Log>) -> Self {
         Self { log }
     }
