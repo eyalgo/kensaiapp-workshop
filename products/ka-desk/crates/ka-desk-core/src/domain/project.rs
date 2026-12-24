@@ -10,7 +10,7 @@ use std::time::Duration;
 use crate::ports::{Answer, ChangeStep, Generation, Journey, Moment, WalkStates};
 
 mod reading_changes;
-pub use reading_changes::{ReadingChange, ReadingChanges};
+pub use reading_changes::{LatestChange, ReadingChange, ReadingChanges};
 
 /// How long "Reading again" shows after a server answers again.
 pub const READING_AGAIN_FOR: Duration = Duration::from_secs(5);

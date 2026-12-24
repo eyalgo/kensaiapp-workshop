@@ -2,7 +2,7 @@
 //! open (CP-574, CP-575, CP-577).
 //!
 //! `read_change_step` and `read_walk_states` are each told apart from `read_journey`, whose own
-//! change is `JourneyChange`. Only what *Running now* draws is held (QC-31).
+//! change is `JourneyChange`. Only what *Running now* and the header's mark draw is held (QC-31).
 
 use crate::ports::{Moment, Offers, Reading};
 
@@ -18,17 +18,33 @@ pub enum ReadingChange {
     Back,
 }
 
+/// One reading's latest withdrawal or return with its number. The number counts the changes taken
+/// for that reading, so two changes of one reading never share one.
+///
+/// ```
+/// use ka_desk_core::{LatestChange, ReadingChange};
+/// let latest = LatestChange { change: ReadingChange::Back, number: 2 };
+/// assert_eq!(latest, latest);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LatestChange {
+    pub change: ReadingChange,
+    pub number: u64,
+}
+
 /// The latest withdrawal or return of one reading, and the moment a publish first showed it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Latest {
     change: ReadingChange,
+    number: u64,
     first_shown: Option<Moment>,
 }
 
-/// One reading: whether the last listing named it, and its latest change.
+/// One reading: whether the last listing named it, the changes it has taken and its latest one.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 struct Track {
     listed_before: bool,
+    taken: u64,
     latest: Option<Latest>,
 }
 
@@ -42,8 +58,10 @@ impl Track {
             _ => None,
         };
         if let Some(change) = change {
+            self.taken += 1;
             self.latest = Some(Latest {
                 change,
+                number: self.taken,
                 first_shown: None,
             });
         }
@@ -111,6 +129,21 @@ impl ReadingChanges {
         };
         let latest = track.latest.as_ref()?;
         Some((latest.change, latest.first_shown.as_ref()))
+    }
+
+    /// One reading's latest change with its number. The journey reading has none here, and neither
+    /// has a reading that never changed.
+    pub(crate) fn latest(&self, reading: Reading) -> Option<LatestChange> {
+        let track = match reading {
+            Reading::ChangeStep => &self.change_step,
+            Reading::WalkStates => &self.walk_states,
+            Reading::Journey => return None,
+        };
+        let latest = track.latest.as_ref()?;
+        Some(LatestChange {
+            change: latest.change,
+            number: latest.number,
+        })
     }
 }
 
