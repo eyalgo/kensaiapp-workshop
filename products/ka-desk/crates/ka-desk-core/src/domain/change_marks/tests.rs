@@ -287,3 +287,61 @@ fn two_stamps() -> (Marked, Marked) {
     let station = independent(&["plan"], &["One", "Two"], 280).draw(&removed.after);
     (removed, station)
 }
+
+/// The shot with a change in flight at `steps`, drawn from the change-step answer.
+fn in_flight(steps: &[&str]) -> Shot {
+    shot().with(
+        PartKey::Running,
+        Source::ChangeStep,
+        change_in_flight("c", steps),
+    )
+}
+
+#[test]
+fn first_given_holds_the_keys_of_the_marks_a_drawing_gives_and_only_those() {
+    let marked = draw_all(&[
+        &in_flight(&["plan", "build"]),
+        &in_flight(&["review", "test"]).at(120),
+    ]);
+
+    let mut given = marked.first_given.clone();
+    given.sort();
+    let mut keys = vec![
+        mark_of(&marked, "Step: review")
+            .expect("marked")
+            .key
+            .clone(),
+        mark_of(&marked, "Step: test").expect("marked").key.clone(),
+    ];
+    keys.sort();
+    assert_eq!(given, keys);
+}
+
+#[test]
+fn a_redraw_of_standing_marks_gives_none() {
+    let marked = draw_all(&[
+        &in_flight(&["plan"]),
+        &in_flight(&["review"]).at(120),
+        &in_flight(&["review"]).at(130),
+    ]);
+
+    assert_eq!(says(&marked, "Step: review"), Some("Updated · just now"));
+    assert_eq!(marked.first_given, Vec::<String>::new());
+}
+
+#[test]
+fn the_first_drawing_for_a_project_gives_none() {
+    let marked = draw_all(&[&in_flight(&["plan"])]);
+
+    assert_eq!(marked.first_given, Vec::<String>::new());
+}
+
+#[test]
+fn a_lost_drawing_gives_none() {
+    let marked = draw_all(&[
+        &in_flight(&["plan"]),
+        &in_flight(&["review"]).at(120).lost(),
+    ]);
+
+    assert_eq!(marked.first_given, Vec::<String>::new());
+}
