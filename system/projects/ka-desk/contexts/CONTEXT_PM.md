@@ -11,17 +11,15 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-24_keep-the-header-word-and-show-a-loss-at-once` — fix the two older
-behaviours the tenth unit's review proved about a lost server: the header and window title keep "State
-cannot be shown yet", marked old, when the server is lost after `read_walk_states` was withdrawn (the
-owner's ruling of 2026-12-24), instead of going back to "Walk running"; and a server lost during an
-opening's reading marks the open project lost at once, not half a second later.
-Scope boundary: those two states only, with no new words. *Running now* keeps its sealed rule (CP-114).
-Reflow and typefaces, the rule-discrimination evidence, QC-36, the motion assembly, the two motion-rule
-tests, the panel remarks and the sign-off stay the station's later work (`ka-desk · shukuba ·
-2026-12-08_look-and-read`, its note after the tenth unit).
-FDR fit: in-scope (R-50, R-102; UX-I17, UX-I18, which S-1 traces). Bug, full lane: the loss during an
-opening is timing ground. Product fit: after this, a lost server never makes the header claim a walk
-is running that it was not showing just before.
+`ka-desk · tobiishi · 2026-12-24_move-the-motion-assembly-and-prove-its-two-rules` — move the motion
+controller out of `web/src/motion/index.ts` into its own module, `index.ts` keeping re-exports only,
+and add the two motion-rule tests the fifth unit's audit found missing: a finished forwards-filling
+animation (the pointer turn) is still stopped, and a removed scene's recurring motions are cancelled.
+Scope boundary: no behaviour changes and no importer's path moves. Reflow and typefaces, the core's
+ledger and line-rise evidence, QC-36, the panel remarks and the sign-off stay the station's later work
+(`ka-desk · shukuba · 2026-12-08_look-and-read`).
+FDR fit: in-scope — it touches no FDR behaviour; the governing entries are NFDR QC-9, QC-13 and QC-47.
+Refactor, preserving, small lane. Product fit: the motion that pause and reduced motion must stop is
+now held by tests that fail if either rule is lost.
