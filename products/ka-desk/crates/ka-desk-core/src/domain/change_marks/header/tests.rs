@@ -3,6 +3,7 @@ use std::time::Duration;
 use super::{HeaderRecord, HeaderWords, MarkKind};
 use crate::domain::change_marks::snapshot::Stamper;
 use crate::domain::project::{LatestChange, ReadingChange};
+use crate::domain::words;
 
 const RUNNING: &str = "Walk running";
 const CANNOT: &str = "State cannot be shown yet";
@@ -276,4 +277,56 @@ fn a_walks_change_already_taken_gives_the_standing_mark_with_its_stamp_unchanged
         );
     }
     assert_eq!(d.issued, 1, "no further stamp was given out");
+}
+
+const TEMPLATES: [&str; 2] = [words::HEADER_MARK_WITHDRAWN, words::HEADER_MARK_BACK];
+
+fn whole_words(text: &str) -> Vec<String> {
+    text.split(|character: char| !character.is_alphanumeric())
+        .map(str::to_lowercase)
+        .collect()
+}
+
+fn holds_any(template: &str, banned: &[&str]) -> bool {
+    let found = whole_words(template);
+    banned
+        .iter()
+        .any(|word| found.iter().any(|one| one == word))
+}
+
+#[test]
+fn each_header_mark_template_ends_with_the_age_and_no_final_period() {
+    for template in TEMPLATES {
+        assert!(template.ends_with(" · {age}"), "{template}");
+        assert!(!template.ends_with('.'), "{template}");
+        assert_eq!(template.matches(words::AGE).count(), 1, "{template}");
+    }
+}
+
+#[test]
+fn the_two_header_mark_templates_differ() {
+    assert_ne!(words::HEADER_MARK_WITHDRAWN, words::HEADER_MARK_BACK);
+}
+
+#[test]
+fn neither_header_mark_claims_a_walk_started_or_stopped_or_reads_as_updated() {
+    let banned = [
+        "started", "stopped", "ended", "finished", "done", "new", "updated", "changed",
+    ];
+    for template in TEMPLATES {
+        assert!(!holds_any(template, &banned), "{template}");
+    }
+}
+
+#[test]
+fn the_return_mark_holds_no_whole_word_state() {
+    assert!(!holds_any(words::HEADER_MARK_BACK, &["state"]));
+}
+
+#[test]
+fn neither_header_mark_names_a_change_step_run_station_seed_or_file() {
+    let banned = ["change", "step", "run", "station", "seed", "file"];
+    for template in TEMPLATES {
+        assert!(!holds_any(template, &banned), "{template}");
+    }
 }
