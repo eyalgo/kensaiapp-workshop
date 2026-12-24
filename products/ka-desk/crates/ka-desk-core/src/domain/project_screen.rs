@@ -30,6 +30,8 @@ pub struct ProjectScreen {
     pub answered: Vec<Answered>,
     /// Whether the state words come from a walk-states answer.
     pub state_from_answer: bool,
+    /// Whether the walk-states reading is offered and has not answered yet.
+    pub state_unread: bool,
 }
 
 /// The project view's contents. `offers` is what the project's core lists now. While the server
@@ -60,6 +62,7 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
         parts: vec![waits_part(), running_now, stands, next_part(), walked],
         answered,
         state_from_answer: matches!(walks, Status::Value(_)),
+        state_unread: matches!(walks, Status::Unread),
     }
 }
 
