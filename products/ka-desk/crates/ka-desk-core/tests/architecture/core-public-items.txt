@@ -157,6 +157,8 @@ domain/words.rs:pub const CHANGE_IN_FLIGHT: &str
 domain/words.rs:pub const CHANGE_IN_FLIGHT_NO_KEY: &str
 domain/words.rs:pub const CHANGE_KEY: &str
 domain/words.rs:pub const CHANGE_STATE_FILE: &str
+domain/words.rs:pub const CHANGE_STEP_BACK: &str
+domain/words.rs:pub const CHANGE_STEP_WITHDRAWN: &str
 domain/words.rs:pub const CHANGE_UNREACHABLE: &str
 domain/words.rs:pub const CHANGE_WALK_RUNNING: &str
 domain/words.rs:pub const CHECKING_AGAIN: &str
@@ -299,6 +301,8 @@ domain/words.rs:pub const WALKED_WITHDRAWN: &str
 domain/words.rs:pub const WALKS_CANNOT_BE_SHOWN: &str
 domain/words.rs:pub const WALKS_UNREACHABLE: &str
 domain/words.rs:pub const WALK_RUNNING: &str
+domain/words.rs:pub const WALK_STATES_BACK: &str
+domain/words.rs:pub const WALK_STATES_WITHDRAWN: &str
 domain/words.rs:pub const WALK_STATE_FILE: &str
 domain/words.rs:pub const WITHDRAWN_NOT_OFFERED: &str
 domain/words.rs:pub const WITHDRAWN_UNREACHABLE: &str
