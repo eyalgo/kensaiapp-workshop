@@ -272,3 +272,53 @@ fn latest_of_the_journey_reading_is_none_and_so_is_one_that_never_changed() {
     assert_eq!(latest(&changes, Reading::Journey), None);
     assert_eq!(latest(&changes, Reading::WalkStates), None);
 }
+
+fn listing_of(changes: &ReadingChanges) -> Offers {
+    changes.listing(false)
+}
+
+#[test]
+fn a_value_never_given_a_listing_reads_every_reading_as_not_listed() {
+    let changes = ReadingChanges::default();
+    assert_eq!(
+        changes.listing(true),
+        Offers {
+            journey: true,
+            change_step: false,
+            walk_states: false,
+        }
+    );
+    assert!(!changes.listing(false).journey);
+}
+
+#[test]
+fn the_baseline_offers_are_the_listing_read_back() {
+    let offers = Offers {
+        journey: true,
+        change_step: false,
+        walk_states: true,
+    };
+    let changes = ReadingChanges::baseline(offers, None);
+    assert!(changes.listing(true).walk_states);
+    assert!(!changes.listing(true).change_step);
+}
+
+#[test]
+fn a_taken_listing_replaces_the_listing_and_a_withdrawal_reads_back_as_not_listed() {
+    let mut changes = ReadingChanges::baseline(all_listed(), None);
+    assert!(listing_of(&changes).walk_states);
+
+    changes.take(offers(Reading::WalkStates, false));
+    assert!(!listing_of(&changes).walk_states);
+    assert!(listing_of(&changes).change_step);
+
+    changes.take(all_listed());
+    assert!(listing_of(&changes).walk_states);
+}
+
+#[test]
+fn the_listing_read_carries_the_journey_flag_it_is_given() {
+    let changes = ReadingChanges::baseline(all_listed(), None);
+    assert!(changes.listing(true).journey);
+    assert!(!changes.listing(false).journey);
+}
