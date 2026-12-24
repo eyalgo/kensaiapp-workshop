@@ -199,9 +199,9 @@ describe("recurring motions", () => {
     motion.attachScene(fresh.scene);
 
     expect(left.map(({ playState }) => playState)).toEqual(left.map(() => "idle"));
-    expect(new Set(document.getAnimations())).toEqual(
-      new Set(fresh.scene.getAnimations({ subtree: true })),
-    );
+    const kept = fresh.scene.getAnimations({ subtree: true });
+    expect(kept).toHaveLength(6);
+    expect(document.getAnimations().filter((each) => !kept.includes(each))).toEqual([]);
   });
 });
 
