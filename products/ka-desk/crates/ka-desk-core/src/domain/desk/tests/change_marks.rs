@@ -10,7 +10,7 @@ use crate::domain::session::Session;
 use crate::domain::{Line, Mark, PartKey, ReadingChanges, Tool};
 use crate::ports::{
     Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Moment, Offered, Offers,
-    OpenStation, SeedState, StepRun, Walk, WalkCase, WalkKind, WalkStates,
+    OpenStation, SeedState, StepRun, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
 };
 
 const INSTANCE: &str = "/a";
@@ -19,9 +19,13 @@ const INSTANCE: &str = "/a";
 #[derive(Clone)]
 struct Script {
     steps: Arc<Mutex<Vec<&'static str>>>,
+    /// The key of the change in flight.
+    change: Arc<Mutex<&'static str>>,
     stations: Arc<Mutex<Vec<&'static str>>>,
     seconds: Arc<AtomicU64>,
     walking: Arc<AtomicBool>,
+    /// The step the running walk is on, when it names one.
+    walk_step: Arc<Mutex<Option<&'static str>>>,
     /// Whether the server lists `read_walk_states`.
     walk_states_listed: Arc<AtomicBool>,
     /// Whether the server answers at all.
@@ -32,9 +36,11 @@ impl Script {
     fn new() -> Self {
         Self {
             steps: Arc::new(Mutex::new(vec!["plan"])),
+            change: Arc::new(Mutex::new("first")),
             stations: Arc::new(Mutex::new(vec![])),
             seconds: Arc::new(AtomicU64::new(10)),
             walking: Arc::new(AtomicBool::new(false)),
+            walk_step: Arc::new(Mutex::new(None)),
             walk_states_listed: Arc::new(AtomicBool::new(true)),
             reachable: Arc::new(AtomicBool::new(true)),
         }
@@ -98,11 +104,12 @@ fn serving(script: &Script) -> Mocks {
         })
     });
     let steps = Arc::clone(&script.steps);
+    let change = Arc::clone(&script.change);
     mocks.journey.expect_read_change_step().returning(move |_| {
         read(ChangeStep {
             state_file: "/work/state.json".into(),
             status: ChangeStatus::Running,
-            change: Some("first".into()),
+            change: Some((*change.lock().unwrap()).into()),
             steps: steps
                 .lock()
                 .unwrap()
@@ -115,6 +122,7 @@ fn serving(script: &Script) -> Mocks {
         })
     });
     let walking = Arc::clone(&script.walking);
+    let walk_step = Arc::clone(&script.walk_step);
     mocks.journey.expect_read_walk_states().returning(move |_| {
         read(WalkStates {
             walks: if walking.load(Ordering::SeqCst) {
@@ -122,7 +130,15 @@ fn serving(script: &Script) -> Mocks {
                     kind: WalkKind::Walk,
                     state_file: "/work/walk.json".into(),
                     case: WalkCase::Running,
-                    steps: vec![],
+                    steps: walk_step
+                        .lock()
+                        .unwrap()
+                        .iter()
+                        .map(|step| WalkStep {
+                            step: Some((*step).into()),
+                            ..WalkStep::default()
+                        })
+                        .collect(),
                 }]
             } else {
                 vec![]

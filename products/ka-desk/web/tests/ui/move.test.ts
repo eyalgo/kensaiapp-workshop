@@ -276,4 +276,66 @@ describe("the page wired to a stone's movement", () => {
     expect(document.activeElement).toBe(copy);
     expect(document.body.dataset["sentinel"]).toBe(sentinel);
   });
+
+  it("a_newer_view_100_ms_into_a_stones_movement_neither_restarts_nor_stops_it", () => {
+    const marked = (age: string): Line => ({
+      key: "step-0",
+      text: "Step: review",
+      mark: { key: "mark-5", text: `Updated · ${age}` },
+    });
+    const { root, renderer } = open([]);
+    renderer.draw(
+      projectViewOf(
+        { parts: partsWith([marked("just now")]), scene: oneStone("mark-5") },
+        { revision: 2, ...MOVING },
+      ),
+    );
+    const movement = only(stoneOf(root));
+    movement.pause();
+    movement.currentTime = 100;
+    movement.play();
+
+    renderer.draw(
+      projectViewOf(
+        { parts: partsWith([marked("1 min ago")]), scene: oneStone() },
+        { revision: 3, ...MOVING },
+      ),
+    );
+
+    expect(stoneOf(root).getAnimations()).toEqual([movement]);
+    expect(movement.playState).toBe("running");
+    expect(Number(movement.currentTime)).toBeGreaterThanOrEqual(100);
+  });
+
+  it("with_pause_or_reduced_motion_a_view_that_moves_a_stone_and_adds_a_reading_line_starts_no_animation", () => {
+    for (const stopped of ["paused", "reduced"] as const) {
+      const motionSetting = { reduced_motion: stopped === "reduced" };
+      const { root, renderer } = mountRenderer();
+      renderer.draw(projectViewOf({ parts: partsWith([]), scene: oneStone() }, motionSetting));
+      if (stopped === "paused") buttonLabelled(root, "Pause motion")?.click();
+
+      renderer.draw(
+        projectViewOf(
+          {
+            parts: partsWith([
+              {
+                key: "changed-walk-states-withdrawn",
+                text: "Withdrawn · just now",
+                marks_change: true,
+              },
+            ]),
+            scene: oneStone("mark-5"),
+          },
+          { revision: 2, ...motionSetting },
+        ),
+      );
+
+      const stone = stoneOf(root);
+      expect(stone.getAnimations(), stopped).toEqual([]);
+      expect(getComputedStyle(stone).translate, stopped).toBe("none");
+      const line = drawn(root, "Withdrawn · just now");
+      expect(line.getAnimations(), stopped).toEqual([]);
+      expect(getComputedStyle(line).opacity, stopped).toBe("1");
+    }
+  });
 });

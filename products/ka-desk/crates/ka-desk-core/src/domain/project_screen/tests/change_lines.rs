@@ -370,3 +370,46 @@ fn a_return_line_never_says_shown() {
         );
     }
 }
+
+#[test]
+fn a_walks_return_line_stands_after_the_walks_lines_and_before_nothing_is_running() {
+    let project = project_that_took(
+        listing(true, true),
+        &[listing(true, false), listing(true, true)],
+        10,
+        10,
+    );
+    let lines = running_lines_with(&project, listing(true, true));
+    assert_eq!(keys_of(&lines), ["changed-walk-states-back", "nothing"]);
+    assert_eq!(lines[1].text, words::NOTHING_RUNNING);
+}
+
+#[test]
+fn with_both_readings_drawing_lines_each_return_line_follows_its_own_readings_lines() {
+    let mut project = answered(
+        change(ChangeStatus::Running, Some("first"), &[("plan", "a")]),
+        vec![walk(WalkKind::Walk, WalkCase::Running)],
+    );
+    project.reading_changes = ReadingChanges::baseline(listing(true, true), None);
+    for offers in [listing(false, false), listing(true, true)] {
+        project.reading_changes.take(offers);
+    }
+    let lines = running_lines_with(&project, listing(true, true));
+    assert_eq!(
+        keys_of(&lines),
+        [
+            "change",
+            "changed-change-step-back",
+            "walk-0",
+            "changed-walk-states-back"
+        ]
+    );
+}
+
+#[test]
+fn no_template_has_a_slot_for_a_name_the_journey_gives_only_the_age() {
+    for template in all_four_templates() {
+        assert_eq!(template.matches('{').count(), 1, "{template}");
+        assert_eq!(template.matches(words::AGE).count(), 1, "{template}");
+    }
+}

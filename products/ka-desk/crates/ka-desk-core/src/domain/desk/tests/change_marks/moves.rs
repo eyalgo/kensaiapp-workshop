@@ -143,3 +143,82 @@ fn coming_back_from_another_screen_with_no_new_mark_gives_none() {
     assert!(mark_on(&desk, "Step: review").is_some());
     assert!(no_stone_moves(&desk));
 }
+
+#[test]
+fn a_step_added_after_plan_is_marked_new_and_moves_only_its_own_stone() {
+    let script = Script::new();
+    let desk = showing_the_project(&script);
+
+    *script.steps.lock().unwrap() = vec!["plan", "review"];
+    script.time_is(20);
+    desk.follow_once();
+
+    let added = mark_record(&desk, "Step: review").expect("the added step is marked");
+    assert_eq!(added.text, "New · just now");
+    assert_eq!(mark_on(&desk, "Step: plan"), None);
+    assert_eq!(scene_moves(&desk), [None, Some(added.key)]);
+}
+
+#[test]
+fn the_change_in_flight_replaced_moves_every_stone_by_the_change_lines_mark() {
+    let script = Script::new();
+    *script.change.lock().unwrap() = "2026-12-09_a";
+    *script.steps.lock().unwrap() = vec!["plan", "review"];
+    let desk = showing_the_project(&script);
+    assert!(no_stone_moves(&desk));
+
+    *script.change.lock().unwrap() = "2026-12-09_b";
+    script.time_is(20);
+    desk.follow_once();
+
+    let replaced = mark_record(&desk, "Change in flight: 2026-12-09_b")
+        .expect("the change line is marked")
+        .key;
+    assert_eq!(
+        scene_moves(&desk),
+        [Some(replaced.clone()), Some(replaced)],
+        "every stone of the new change moves"
+    );
+}
+
+#[test]
+fn a_running_walks_step_changing_marks_its_line_and_moves_no_stone() {
+    let script = Script::new();
+    script.walking.store(true, Ordering::SeqCst);
+    *script.walk_step.lock().unwrap() = Some("draft");
+    let desk = showing_the_project(&script);
+
+    *script.walk_step.lock().unwrap() = Some("review");
+    script.time_is(20);
+    desk.follow_once();
+
+    assert_eq!(
+        mark_on(&desk, "Step: review").as_deref(),
+        Some("Updated · just now"),
+        "the walk's step line is marked"
+    );
+    assert_eq!(mark_on(&desk, "Step: plan"), None);
+    assert!(no_stone_moves(&desk), "a walk's step moves no stone");
+}
+
+#[test]
+fn lost_with_a_standing_mark_and_answering_with_the_same_steps_draws_it_again_and_moves_nothing() {
+    let script = Script::new();
+    let desk = showing_with(lost_script(&script));
+    script.step_is("review");
+    script.time_is(20);
+    desk.follow_once();
+    let standing = mark_record(&desk, "Step: review").expect("the step is marked");
+
+    script.reachable.store(false, Ordering::SeqCst);
+    script.time_is(30);
+    desk.follow_once();
+    script.reachable.store(true, Ordering::SeqCst);
+    script.time_is(140);
+    desk.follow_once();
+
+    let again = mark_record(&desk, "Step: review").expect("the mark is drawn again");
+    assert_eq!(again.key, standing.key);
+    assert_eq!(again.text, "Updated · 2 min ago");
+    assert!(no_stone_moves(&desk));
+}
