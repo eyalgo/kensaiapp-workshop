@@ -9,7 +9,7 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use super::screen::{screen, screen_and_marks};
 use super::session::{NoticeKind, SaveMode, Session, SessionNotice};
-use super::view::{Revision, View};
+use super::view::{Body, Revision, View};
 use crate::ports::{
     Clipboard, Clock, Failure, FolderChooser, InstanceCores, JourneyServer, KensaiAppHelp, Log,
     LoginEnvironment, MotionSetting, SearchPath, Setting, SettingRead, SettingsStore, ToolFinder,
@@ -126,6 +126,7 @@ impl Desk {
             state.revision += 1;
             let (view, marks) = screen_and_marks(&state.session, state.revision);
             state.session.marks = marks;
+            stamp_first_shown(&mut state.session, &view);
             let new_title =
                 (state.title.as_deref() != Some(view.title.as_str())).then(|| view.title.clone());
             if let Some(title) = &new_title {
@@ -144,6 +145,19 @@ impl Desk {
     /// The lock, recovered when another thread panicked while holding it.
     fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// Stamps each reading line `view` has just drawn for the first time with the moment it was
+/// drawn, so its age counts from that publish (CP-576). Only a project view draws one.
+fn stamp_first_shown(session: &mut Session, view: &View) {
+    if !matches!(view.body, Body::ProjectView { .. }) {
+        return;
+    }
+    if let Some(project) = session.project.as_mut()
+        && let Some(seen) = project.seen_at.clone()
+    {
+        project.reading_changes.stamp(&seen);
     }
 }
 
