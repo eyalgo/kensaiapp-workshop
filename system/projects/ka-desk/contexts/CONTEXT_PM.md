@@ -11,18 +11,17 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-24_mark-the-header-and-keep-journey-words-on-reopen` — close the two
-parts of UXD UX-I8 the last unit handed on: the header and window title switching between "Walk
-running" and "State cannot be shown yet" when `read_walk_states` goes or comes back gets a word with
-its age and, with motion on, a movement; and the journey reading's "No longer given" and "shown again"
-lines are kept, with their age, through an opening of the same project, ending only when another
-project opens. Pause and reduced motion keep the word with no movement.
-Scope boundary: those two kinds of change only; the standing mark keys and ages are kept. Reflow and
-typefaces, QC-36, the motion assembly, the two motion-rule tests, the rule-discrimination evidence,
-the panel remarks and the sign-off stay the station's later work (`ka-desk · shukuba ·
-2026-12-08_look-and-read`, its 2026-12-24 note).
-FDR fit: in-scope (R-57, R-61; UX-I8, which S-1 traces). Full lane: core ledger and view both move,
-and the words are the content seat's. Product fit: after this, no change of state on the project
-view redraws silently, which is what the owner's sign-off will watch for.
+`ka-desk · tobiishi · 2026-12-24_keep-the-header-word-and-show-a-loss-at-once` — fix the two older
+behaviours the tenth unit's review proved about a lost server: the header and window title keep "State
+cannot be shown yet", marked old, when the server is lost after `read_walk_states` was withdrawn (the
+owner's ruling of 2026-12-24), instead of going back to "Walk running"; and a server lost during an
+opening's reading marks the open project lost at once, not half a second later.
+Scope boundary: those two states only, with no new words. *Running now* keeps its sealed rule (CP-114).
+Reflow and typefaces, the rule-discrimination evidence, QC-36, the motion assembly, the two motion-rule
+tests, the panel remarks and the sign-off stay the station's later work (`ka-desk · shukuba ·
+2026-12-08_look-and-read`, its note after the tenth unit).
+FDR fit: in-scope (R-50, R-102; UX-I17, UX-I18, which S-1 traces). Bug, full lane: the loss during an
+opening is timing ground. Product fit: after this, a lost server never makes the header claim a walk
+is running that it was not showing just before.
