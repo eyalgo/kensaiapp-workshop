@@ -178,6 +178,7 @@ fn scene() -> Scene {
         kind,
         name: name.into(),
         running: false,
+        moves: None,
     };
     Scene {
         path: true,
@@ -575,4 +576,33 @@ fn successful_opening_and_optional_marks_round_trip_independently() {
             );
         }
     }
+}
+
+#[test]
+fn a_scene_object_with_moves_serializes_it() {
+    let object = SceneObject {
+        key: "stone-0".into(),
+        kind: SceneKind::Stone,
+        name: "plan".into(),
+        running: true,
+        moves: Some("mark-3".into()),
+    };
+    assert_eq!(
+        serde_json::to_value(&object).unwrap(),
+        json!({"key": "stone-0", "kind": "stone", "name": "plan", "running": true, "moves": "mark-3"})
+    );
+}
+
+#[test]
+fn a_scene_object_without_moves_has_no_moves_key() {
+    let object = SceneObject {
+        key: "gate-0".into(),
+        kind: SceneKind::Gate,
+        name: "Walk it".into(),
+        running: false,
+        moves: None,
+    };
+    let value = serde_json::to_value(&object).unwrap();
+    assert!(value.get("moves").is_none());
+    assert_eq!(value, json!({"key": "gate-0", "kind": "gate", "name": "Walk it"}));
 }
