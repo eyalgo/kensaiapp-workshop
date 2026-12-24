@@ -77,6 +77,29 @@ fn a_change_line_is_keyed_by_its_kind_and_marks_a_change() {
     }
 }
 
+#[test]
+fn a_kept_return_line_reads_its_age_from_the_kept_moment() {
+    let mut project = stands_and_walked_project();
+    project.keep_journey_change(Some(&JourneyChange::Back(at(100, "14:05"))));
+    project.seen_at = Some(at(220, "14:07"));
+
+    for key in [PartKey::Stands, PartKey::Walked] {
+        assert_eq!(
+            change_marks(&project, everything_offered(), key),
+            [("changed-back".to_string(), true)]
+        );
+        let line = part_lines(&project_screen(&project, everything_offered()), key)
+            .into_iter()
+            .find(|line| line.key == "changed-back")
+            .expect("the return line is drawn");
+        assert!(
+            line.text.ends_with(&format!(" · {}", age_in_minutes("2"))),
+            "{}",
+            line.text
+        );
+    }
+}
+
 /// The keys of the lines that mark a change, nested lines included.
 fn marking_keys(lines: &[Line]) -> Vec<String> {
     lines

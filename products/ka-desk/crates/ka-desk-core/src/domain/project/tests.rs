@@ -282,6 +282,60 @@ fn a_valid_answer_ends_a_return_and_marks_back_at_its_moment() {
 }
 
 #[test]
+fn a_kept_return_stands_with_its_moment_through_a_valid_answer() {
+    let mut project = project();
+
+    project.keep_journey_change(Some(&JourneyChange::Back(at(10))));
+    assert_eq!(project.journey_change, Some(JourneyChange::Back(at(10))));
+    assert!(!project.journey_returning);
+
+    project.apply_journey(&read(1, journey()), arrival(1), &at(30));
+    assert_eq!(project.journey_change, Some(JourneyChange::Back(at(10))));
+}
+
+#[test]
+fn a_kept_withdrawal_becomes_the_return_at_the_first_usable_answer() {
+    let mut project = project();
+
+    project.keep_journey_change(Some(&JourneyChange::Withdrawn(at(10))));
+    assert_eq!(
+        project.journey_change,
+        Some(JourneyChange::Withdrawn(at(10)))
+    );
+    assert!(project.journey_returning);
+
+    project.apply_journey(&read(1, journey()), arrival(1), &at(30));
+    assert_eq!(project.journey_change, Some(JourneyChange::Back(at(30))));
+    assert!(!project.journey_returning);
+}
+
+#[test]
+fn a_lost_answer_leaves_a_kept_withdrawal_standing() {
+    let mut project = project();
+    project.keep_journey_change(Some(&JourneyChange::Withdrawn(at(10))));
+
+    project.apply_journey(&lost(), arrival(1), &at(30));
+
+    assert_eq!(
+        project.journey_change,
+        Some(JourneyChange::Withdrawn(at(10)))
+    );
+    assert!(project.journey_returning);
+}
+
+#[test]
+fn keeping_nothing_changes_nothing() {
+    let mut project = project();
+
+    project.keep_journey_change(None);
+    assert_eq!(project.journey_change, None);
+    assert!(!project.journey_returning);
+
+    project.apply_journey(&read(1, journey()), arrival(1), &at(30));
+    assert_eq!(project.journey_change, None);
+}
+
+#[test]
 fn a_refused_or_unusable_answer_from_the_current_process_ends_a_return_the_same_way() {
     let refused: Answer<Journey> = Answer::Refused {
         generation: Generation(1),
