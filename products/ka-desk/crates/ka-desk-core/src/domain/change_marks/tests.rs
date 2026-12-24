@@ -374,3 +374,23 @@ fn a_lost_drawing_gives_none() {
 
     assert_eq!(marked.first_given, Vec::<String>::new());
 }
+
+#[test]
+fn mark_keys_keep_counting_across_a_switch_to_another_project() {
+    let first = draw_all(&[&in_flight(&["plan"]), &in_flight(&["review"]).at(120)]);
+    assert!(!first.first_given.is_empty());
+
+    let started = in_flight(&["plan"]).project("other").draw(&first.after);
+    let next = in_flight(&["review"])
+        .project("other")
+        .at(120)
+        .draw(&started.after);
+
+    assert!(!next.first_given.is_empty());
+    for key in &next.first_given {
+        assert!(
+            !first.first_given.contains(key),
+            "{key} was handed out for the first project and again for the other"
+        );
+    }
+}
