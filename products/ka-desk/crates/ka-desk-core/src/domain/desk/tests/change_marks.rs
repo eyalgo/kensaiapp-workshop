@@ -273,6 +273,9 @@ fn a_new_desk_over_the_same_setting_starts_with_no_mark() {
 fn pending_refused_and_superseded_openings_keep_the_published_opening_serial() {
     let script = Script::new();
     let desk = with_a_marked_step(&script);
+    let mark_key = mark_record(&desk, "Step: review")
+        .expect("the step is marked")
+        .key;
     let serial = |desk: &Desk| {
         let Body::ProjectView { open_serial, .. } = desk.wait_for_view(None).body else {
             panic!("expected a project view");
@@ -300,6 +303,13 @@ fn pending_refused_and_superseded_openings_keep_the_published_opening_serial() {
     assert_eq!(
         mark_on(&desk, "Step: review").as_deref(),
         Some("Updated · just now")
+    );
+    assert_eq!(
+        mark_record(&desk, "Step: review")
+            .expect("the step is still marked")
+            .key,
+        mark_key,
+        "the openings keep the mark's key"
     );
 }
 
