@@ -542,6 +542,8 @@ describe("when the header draws a mark it already drew", () => {
     expect(document.activeElement).toBe(pause);
     const ring = getComputedStyle(pause as HTMLElement);
     expect([ring.outlineWidth, ring.outlineOffset]).toEqual(["3px", "2px"]);
+    expect(ring.boxShadow).toContain("0px 0px 0px 2px");
+    expect(ring.transitionDuration).toBe("0s");
     press(pause);
 
     press(root.querySelector(":scope > header .header-project button"));
