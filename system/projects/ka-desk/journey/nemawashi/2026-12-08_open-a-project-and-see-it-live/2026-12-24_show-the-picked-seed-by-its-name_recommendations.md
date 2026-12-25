@@ -1,6 +1,6 @@
 # 宿場 Shukuba refine — recommendations to the Principal PM — `2026-12-24_show-the-picked-seed-by-its-name`
 
-*From the second review of unit `2026-12-24_show-the-picked-seed-by-its-name`, 2026-12-25, after the owner's trial of the app. The report beside this file says what the run did. This file says what the run could not do and what no companion can carry. The trial added nothing here: all four items stand from the first review and are still unanswered.*
+*From the third review of unit `2026-12-24_show-the-picked-seed-by-its-name`, 2026-12-25, after the owner's trial of the app. The report beside this file says what the run did. This file says what the run could not do and what no companion can carry. The trial's remarks are carried by the station and by companion items on the product's documents, so none is here. All four items stand from the first review and are still unanswered.*
 
 ## To the Principal PM
 
