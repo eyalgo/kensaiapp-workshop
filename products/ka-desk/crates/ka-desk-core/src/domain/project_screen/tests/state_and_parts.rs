@@ -1,6 +1,7 @@
 //! The tests of the project state, its old mark, the title, and the five parts in order.
 
 use super::*;
+use crate::domain::StateKind;
 use crate::domain::{Answered, Source};
 
 #[test]
@@ -37,6 +38,39 @@ fn the_state_cannot_be_shown_before_an_answer_while_not_offered_and_when_no_walk
         "14:05",
     );
     assert_eq!(screen_of(&none_running).state, words::STATE_CANNOT_BE_SHOWN);
+}
+
+#[test]
+fn the_state_kind_is_walk_running_exactly_when_the_state_reads_walk_running() {
+    let mut lost = running_walk();
+    lost.walk_states.old = true;
+    let cases = [
+        (screen_of(&running_walk()), StateKind::WalkRunning),
+        (screen_of(&lost), StateKind::WalkRunning),
+        (screen_of(&project()), StateKind::Other),
+        (project_screen(&running_walk(), Offers::default()), StateKind::Other),
+        (project_screen(&project(), Offers::default()), StateKind::Other),
+        (screen_of(&walked_no_one()), StateKind::Other),
+    ];
+    for (screen, kind) in cases {
+        assert_eq!(screen.state_kind, kind, "{}", screen.state);
+        assert_eq!(
+            screen.state == words::STATE_WALK_RUNNING,
+            kind == StateKind::WalkRunning,
+            "{}",
+            screen.state
+        );
+    }
+}
+
+fn walked_no_one() -> OpenProject {
+    let mut none_running = project();
+    none_running.walk_states = held(
+        walks(vec![walk(WalkKind::Walk, WalkCase::Ended)]),
+        10,
+        "14:05",
+    );
+    none_running
 }
 
 #[test]
