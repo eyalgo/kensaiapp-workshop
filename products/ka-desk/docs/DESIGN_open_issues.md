@@ -56,7 +56,16 @@ None.
   reading panel" and holds for any panel shape, and below 960px both columns are already flat.
 - **If you override:** The *Panel columns* row, § *Overview* and § *Layout* keep the turn on the
   right column, and the app keeps drawing it.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm — with three additions. (1) Two sentences already in `DESIGN.md`
+  say the clouds are the reference's only drawn departure: the *Traceability* row for § 9's
+  reference baseline ("the one departure from its drawn elements (RN-14)") and RN-14 ("on this one
+  element only; every other part of the reference baseline stands"). Once the right column stands
+  straight, both are false. Each names the straight right column as a second departure, pointing at
+  the new Review Note. (2) The *Panel columns* row's *Ground* column cites the new Review Note for
+  the right column, and keeps `tokens.css:43` and the reference lines for the left. (3) The new
+  Review Note says what would reopen it: the owner asking for the right column's turn back. Item 3.1,
+  which decides the left column, does not reopen it. Reasoning:
+  `products/ka-desk/docs/trail/design/self_answer-11.md` (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the design language
 
