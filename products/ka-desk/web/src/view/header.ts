@@ -91,6 +91,7 @@ export function createHeader(
       controls.instance.textContent = body.instance.name;
       controls.project.textContent = body.project;
       controls.state.textContent = body.state;
+      controls.state.dataset.kind = body.state_kind;
       const isNewlyMarked = drawStateMark(controls, body.state_mark);
       if (body.old === undefined) {
         controls.old?.remove();
