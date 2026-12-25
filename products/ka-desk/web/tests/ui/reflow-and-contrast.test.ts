@@ -146,33 +146,33 @@ describe("contrast", () => {
 describe("the ground behind what is read", () => {
   const PLATES = "h1, button, .header-state, .header-mark, .header-old, .motion-word";
 
-  /** The project view, the first-use screen and the project view with the list layer open. */
-  function headerScreens(): HTMLElement[] {
-    const roots: HTMLElement[] = [];
-    for (const draw of [
-      (renderer: ReturnType<typeof mountRenderer>["renderer"]) =>
+  /** Calls `check` on the project view, the first-use screen and the project view with the list layer open. */
+  function eachHeaderScreen(check: (root: HTMLElement) => void): void {
+    type Renderer = ReturnType<typeof mountRenderer>["renderer"];
+    const draws: ((renderer: Renderer, root: HTMLElement) => void)[] = [
+      (renderer) =>
         renderer.draw(
           projectViewOf({
             old: "Old: read 12 s ago",
             state_mark: { key: "mark-1", text: "Updated · just now" },
           }),
         ),
-      (renderer: ReturnType<typeof mountRenderer>["renderer"]) => renderer.draw(viewOf(FIRST_USE)),
-    ]) {
+      (renderer) => renderer.draw(viewOf(FIRST_USE)),
+      (renderer, root) => {
+        renderer.draw(projectViewOf());
+        press(root.querySelector(".header-project-name"));
+      },
+    ];
+    for (const draw of draws) {
       const { root, renderer } = mountRenderer();
-      draw(renderer);
-      roots.push(root);
+      draw(renderer, root);
+      check(root);
     }
-    const { root, renderer } = mountRenderer();
-    renderer.draw(projectViewOf());
-    press(root.querySelector(".header-project-name"));
-    roots.push(root);
-    return roots;
   }
 
   it("the_header_draws_no_ground_and_every_header_text_stands_on_an_opaque_outlined_plate", () => {
     const INK = "rgb(21, 23, 26)";
-    for (const root of headerScreens()) {
+    eachHeaderScreen((root) => {
       const banner = root.querySelector(":scope > header") as HTMLElement;
       const plates = [...banner.querySelectorAll<HTMLElement>(PLATES)];
       expect(plates.length).toBeGreaterThanOrEqual(2);
@@ -198,7 +198,7 @@ describe("the ground behind what is read", () => {
           ).toEqual(["1.5px", "solid", INK]);
         }
       }
-    }
+    });
     const { root, renderer } = mountRenderer();
     renderer.draw(projectViewOf());
     for (const part of root.querySelectorAll(".project-view section")) {

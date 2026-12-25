@@ -67,11 +67,14 @@ body {
 }
 
 /* The header, then the notice, the list status line and the body, in the order the page reads. */
+/* The product name's plate: DESIGN's header-mark. The banner behind it draws nothing. */
 .header {
   margin: 0;
-  padding: var(--column) var(--window-inline);
+  padding: 9px 14px;
   background: var(--paper);
   color: var(--ink);
+  border: var(--outline);
+  border-radius: 9px;
   font-family: "Space Grotesk", Inter, system-ui, sans-serif;
   font-size: 1.125rem;
   font-weight: 700;
@@ -339,29 +342,28 @@ a[href]:active {
   border: 0;
 }
 
-/* The banner on the project view: the instance and the project as two buttons, then the state in
-   words, with its change mark and its old mark in words beside it. */
+/* The banner on the project view: the product name, the instance and the project as two buttons,
+   then the state in words, with its change mark and its old mark in words beside it. The banner
+   and its two groups draw nothing: every text and control in it stands on a plate of its own, and
+   the scene or the sky shows only in the gaps between plates. Plates are flex items, so a wrapping
+   row moves each whole and never splits one. The padding and the gap are the focus ring's room. */
 .banner {
   position: relative;
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  background: var(--paper);
+  gap: var(--compact);
+  padding: var(--column) var(--window-inline);
 }
 
 .banner > .header {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 100%;
 }
 
-/* On the project view the title keeps a row of its own, above the project's controls. */
-.banner:has(.header-project) > .header {
-  flex-basis: 100%;
-}
-
-/* The pause control stays at the banner's right end, wrapping onto a row of its own when it must.
-   The padding is the focus ring's room. */
+/* The pause control stays at the banner's right end, wrapping onto a row of its own when it must. */
 .header-motion {
   display: flex;
   flex-wrap: wrap;
@@ -369,9 +371,8 @@ a[href]:active {
   justify-content: flex-end;
   gap: var(--compact);
   min-width: 0;
+  max-width: 100%;
   margin-inline-start: auto;
-  padding: 6px var(--window-inline) var(--column);
-  color: var(--ink);
 }
 
 .header-project {
@@ -379,32 +380,37 @@ a[href]:active {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--compact);
-  /* The room above is the focus ring's, so the title's box does not reach under it. */
-  padding: 6px var(--window-inline) var(--column);
   min-width: 0;
+  max-width: 100%;
 }
 
+/* A chip's words are its own element's text, and the chip is capped at its row's width, so a long
+   word breaks inside it (`overflow-wrap: anywhere` is the body's) and a chip is never cut. */
 .header-state,
-.header-old {
+.header-mark,
+.header-old,
+.motion-word {
   min-width: 0;
-  color: var(--ink);
-}
-
-/* An inline box would not take the rise's translate. */
-.header-mark {
-  display: inline-block;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.header-old {
+  max-width: 100%;
   padding: 3px 9px;
   background: var(--white);
+  color: var(--muted);
   border: var(--outline);
   border-radius: 999px;
+  font-family: Inter, system-ui, sans-serif;
   font-size: 0.75rem;
+}
+
+/* The state chip's base: ink words on white. Its looks by kind come after this. */
+.header-state {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+/* A block box, so the rise's translate moves the chip with its words. */
+.header-mark {
+  display: block;
+  font-weight: 600;
 }
 
 /* The scene: the landscape behind everything. It is sized from the window, never from what is read
