@@ -11,15 +11,16 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Dropped
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-25_stand-the-left-column-straight` — the project view's left panel column
-stands straight, as `DESIGN.md` version 12 rules (the *Panel columns* row, RN-16): no panel column turns,
-left or right, at any window width. One stylesheet rule loses its turn, and the three tests and the words
-that pin the old turn move with it. Scope boundary: the left column's turn and its comment, the vitest
-frame case, the look-and-read browser test, and two Behave features with their steps. Not in it: the
-finished steps' blue stones (a separate capability, next on this station) and the real-Mac sign-off
+`ka-desk · tobiishi · 2026-12-25_both-panel-columns-stand-straight` — the project view's left panel
+column stands straight, as `DESIGN.md` version 12 rules (the *Panel columns* row, RN-16): no panel column
+turns, left or right, at any window width. It takes up the work of the dropped
+`ka-desk · tobiishi · 2026-12-25_stand-the-left-column-straight`, whose developer edited the Behave
+scenarios and so could not close. Scope boundary: the developer changes one stylesheet rule, its comment,
+the frame test and the look-and-read browser test. QA alone changes the scenarios, in its own step. Not in
+it: the finished steps' blue stones (a separate capability, next on this station) and the real-Mac sign-off
 (`ka-desk · shukuba · 2026-12-08_look-and-read`).
-FDR fit: in-scope — the approved look is S-1's, and no FDR behaviour moves. Feature, changing, small lane,
-size not shown (7 files, none new, set beside the sealed small change of 6 files). Product fit: both panel
-columns face straight out of the window, and only the scene behind them turns.
+FDR fit: in-scope — PD-7 lets the look depart from the approved screens at the owner's word, which RN-16
+records, and no FDR rule moves. Feature, changing, full lane, size not shown (about 7 files, none new).
+Product fit: both panel columns face straight out of the window, and only the scene behind them turns.
