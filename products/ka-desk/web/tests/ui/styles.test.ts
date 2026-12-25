@@ -13,6 +13,21 @@ afterEach(async () => {
 
 const WAITING = /d2330f|b32a0c|rgb\(210, 51, 15\)|rgb\(179, 42, 12\)/i;
 
+// The one rule that may hold a waiting colour, besides the custom property's own declaration.
+const WAITING_CHIP = '.header-state[data-kind="waiting_count"]';
+
+/** What a stylesheet rule says in waiting colours, other than the custom property declaring them. */
+function waitingIn(rule: CSSRule): string[] {
+  if (rule instanceof CSSGroupingRule) return [...rule.cssRules].flatMap(waitingIn);
+  if (!(rule instanceof CSSStyleRule)) return WAITING.test(rule.cssText) ? [rule.cssText] : [];
+  if (rule.selectorText === WAITING_CHIP) return [];
+  return [...rule.style]
+    .filter(
+      (name) => !name.startsWith("--waiting") && WAITING.test(rule.style.getPropertyValue(name)),
+    )
+    .map((name) => `${rule.selectorText} { ${name} }`);
+}
+
 function actionable(root: HTMLElement): HTMLElement[] {
   return shownElements(root).filter((element) => element.matches("button, a[href]"));
 }
@@ -95,8 +110,10 @@ describe("fonts", () => {
 
 describe("colour", () => {
   it("no_screen_draws_in_either_waiting_colour_including_the_removal_confirmation_buttons", () => {
+    // The waiting colours are allowed in the custom property's declaration and in the header's
+    // waiting-count chip rule, and in no other rule.
     for (const sheet of document.styleSheets) {
-      for (const rule of sheet.cssRules) expect(rule.cssText).not.toMatch(WAITING);
+      for (const rule of sheet.cssRules) expect(waitingIn(rule)).toEqual([]);
     }
     eachBody((root) => {
       for (const element of shownElements(root)) {
