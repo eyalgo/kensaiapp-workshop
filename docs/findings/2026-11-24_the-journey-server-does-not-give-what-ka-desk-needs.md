@@ -74,6 +74,44 @@ screen is not offered (`fdr.md` R-21, R-68).
     (`products/ka-desk/docs/PRD_open_issues.md` § 2.3). Waits: the FDR's R-16, the UXD's UX-I1 and
     UX-S4, and the SRS's FR-44, as each folds that item.
 
+13. **Every step of a running change's chain.** Added 2026-12-25, from the owner's trial of ka-desk:
+    "There is only one blue ball. Where is the path of previous steps?" `read_change_step` and
+    `read_walk_states` return only the steps a walk waits on now. For the walk of the development
+    instance's `mcp` project, each returned one step, `code-integrity`, and none of the finished ones.
+    The approved look draws every step as a stone: finished, running and still to come. KensaiApp
+    already knows both halves. The walk's state file keeps a `history` list, such as "specs landed"
+    and "plan landed", and the engine holds the order in `CHANGE_STEPS` and `WALK_STEPS`
+    (`<CORE>/tools/chain_development.py`). What is needed is this walk's own steps, in order, each
+    marked finished, passed over, running or still to come. A walk can pass over steps, as the small
+    lane does, so ka-desk cannot use a fixed list, and it may not work the chain out itself. Waits:
+    R-105, and SRS FR-25.
+
+14. **The seeds and the changes already walked.** Added 2026-12-25. `read_journey` returns the
+    trail's stations and nothing for the trail's seeds or changes, so ka-desk says of each that it
+    can't be shown yet. Waits: R-19.
+
+15. **A walk that is still starting.** Added 2026-12-25. A walk that is started again writes its state
+    file only after its opening checks. On 2026-12-24 a ka-desk walk started at 13:44 and its file
+    changed at 14:39. For those 55 minutes the file held the previous stop, and `read_walk_states`
+    reads that file alone. The owner asked four times why ka-desk was not running while it was. The
+    panel has the same gap, because it reads the same file. No numbered ka-desk rule waits on this.
+
+16. **The plain name of a station and of a seed.** Added 2026-12-25. `read_journey` gives a station's
+    file name, such as `2026-12-25_the-server-entrypoint-within-budget.md`, so that is what the screen
+    and the gate's name plate show. KensaiApp already has the plain name: `<CORE>/tools/chain_board.py`
+    prints one for each station and seed. No numbered ka-desk rule waits on this. The approved look
+    shows plain names.
+
+## Checked again, 2026-12-25
+
+The current server was started from the shared core and asked for its tools, and its three reading
+tools were called for the `mcp` project in the development instance. Items 1 to 6 and 8 to 12 still
+stand. Item 7 stands on the list of tools alone: none of them says whether a move can be taken now,
+and no move tool was called. Items 13, 14 and 16 rest on the same calls. Item 15 rests on the
+walk of 2026-12-24.
+
+The path of finished steps, item 13, is the one the owner asked for by name.
+
 ## KensaiApp itself may not run on Windows
 
 Added 2026-11-25. The owner wants ka-desk to run on Windows and probably Linux
@@ -87,8 +125,8 @@ call, in the development instance.
 
 ## Not checked
 
-No tool was called. Every item above is read off the server's own description and its reading
-modules, not off a live call.
+Items 1 to 12 were first written without calling a tool, off the server's own description and its
+reading modules. The calls made since are in § *Checked again, 2026-12-25*.
 
 ## Not repaired here
 
@@ -96,6 +134,6 @@ Two owners, and neither is this project.
 
 - **The server** is built in KensaiApp's development instance, where the shared core lives. This
   project cannot change it (`products/ka-desk/docs/PRD.md` § Gates & External Dependencies). Items 1
-  to 12 are its work, and the Windows question is its owner's.
+  to 16 are its work, and the Windows question is its owner's.
 - **The PRD's gate** is the CPO's. It is stale on starting and stopping a walk, and it lacks items 8
   and 9. A revision of the PRD would bring it in line.
