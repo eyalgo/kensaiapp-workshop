@@ -18,7 +18,7 @@ scenarios on `main` still said it turns, so they had to change with it.
 
 > close-refused — the scenario folder is QA's to change, and the developer changed it in 6a8fa49
 
-The walk took about an hour and a half from its start, and the built change could not be merged.
+The walk had run for about half an hour, and the built change could not be merged.
 
 ## The defect — two rules that cannot both be met
 
