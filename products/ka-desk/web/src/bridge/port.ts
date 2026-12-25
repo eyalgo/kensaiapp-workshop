@@ -102,6 +102,12 @@ export type ProjectField = {
 /** The line that says which project is open now, on the instance it was opened under. */
 export type OpenNow = { project: string; text: string };
 
+/**
+ * What kind of state the header's state words are: a count of what waits on the owner, a running
+ * walk, or any other state. The core chooses it with the words, and the page only draws it.
+ */
+export type StateKind = "waiting_count" | "walk_running" | "other";
+
 /** What an object of the scene stands for: a step, an open station, or a station still ahead. */
 export type SceneKind = "stone" | "gate" | "post";
 
@@ -171,6 +177,7 @@ export type Body =
       instance: InstanceRef;
       project: string;
       state: string;
+      readonly state_kind: StateKind;
       readonly state_mark?: Mark;
       old?: string;
       lost?: string;

@@ -159,6 +159,7 @@ export function projectBody(extra: Partial<ProjectViewBody> = {}): ProjectViewBo
     instance: { id: "/work/alpha", name: "alpha" },
     project: "tracker18",
     state: "Walk running",
+    state_kind: "walk_running",
     parts: PARTS.map((part) => ({ ...part })),
     list: [rowOf("alpha")],
     scene: sceneOf(),
