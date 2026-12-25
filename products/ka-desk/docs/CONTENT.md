@@ -7,8 +7,8 @@ omitted: {}
 
 **Status:** Settled
 **Owner:** Content Manager
-**Version:** 3 — folds the stand-in's item-update and mark-age answers, keeping observations distinct from events on disk.
-**Inputs read:** CONTENT Settled (version 2, baseline) · answered CONTENT companion no status line · content answer trail and self-answer reports no status line · PRD Settled (version 8) · UXD Settled (version 7) · product string corpus and item-mark calculation no status line · DESIGN Settled (version 7), SRS Settled (version 7), SDD Settled (version 10), FDR Settled (version 14), NFDR Settled (version 13), searched for collisions · architecture decisions and FDR decisions no document status line, ADR index and records, code-quality and threats text searched for collisions · finish line no status line · project card and doctrine no status line · voice direction Settled (version 2) · voice restrictions Settled (version 2)
+**Version:** 4 — folds the stand-in's answer on when a kept step may be called `done`; version 3 folded the item-update and mark-age answers, keeping observations distinct from events on disk.
+**Inputs read:** CONTENT Settled (version 3, baseline) · answered CONTENT companion no status line · content answer trail and self-answer reports no status line · PRD Settled (version 8) · UXD Settled (version 7) · product string corpus and item-mark calculation no status line · DESIGN Settled (version 7), SRS Settled (version 7), SDD Settled (version 10), FDR Settled (version 14), NFDR Settled (version 13), searched for collisions · architecture decisions and FDR decisions no document status line, ADR index and records, code-quality and threats text searched for collisions · finish line no status line · project card and doctrine no status line · voice direction Settled (version 2) · voice restrictions Settled (version 2)
 
 This document sets the rules for everything ka-desk says to a person. Use it to write and review labels, instructions, messages and text read aloud by assistive technology.
 Examples illustrate rules; they do not specify a screen's final copy. `UXD.md` defines the experience, `PRD.md` defines product meaning, and `DESIGN.md` defines visual treatment.
@@ -113,10 +113,10 @@ The six journey terms below retain the PRD's meanings (`PRD.md` opening vocabula
 | Removing a change from work | drop | delete: implies erasing its record | The confirmation must name the change and reason (UX-I4). |
 | Removing a saved instance entry | remove from the list | delete instance: suggests changing its folder | Say the folder is not touched (UX-I15). |
 | An answer transmitted to its role | sent | accepted, resolved: promise a later state | `Taken` requires the disk's evidence (UX-S3a). |
-| Work already recorded as finished | done | successful: may suggest more than completion | Do not relabel a dropped change as done. |
+| Work already recorded as finished | done | successful: may suggest more than completion | Do not relabel a dropped change as done. Also names a kept step the walk went on past (§ Item updates, *A kept step*). |
 | An item newly shown after an earlier reading | new | created: claims when the underlying item came into being | Does not describe a first reading or an unavailable reading alone. |
 | An observed difference in an item already shown, including the header's state | updated | changed: collides with the unit of work called a change | Does not describe an unchanged reading. |
-| Information shown before that is no longer supplied | no longer given | deleted, completed: infer an outcome the reading does not establish | Name only the observed withdrawal of information. |
+| Information shown before that is no longer supplied | no longer given | deleted, completed: infer an outcome the reading does not establish | Name only the observed withdrawal of information. Covers a withdrawal with no step taking its place; where a later step takes it, § Item updates, *A kept step*, applies. |
 
 The three item-update terms follow the stand-in's answer, not the owner's (`trail/content/cycle-2.md` § 3.1); the unit of work remains **change**.
 
@@ -210,7 +210,7 @@ An answer becoming taken is an outcome, not a connection recovery. Use the answe
 The mark identifies its item, including the header's state; keep its words beside that item under `UXD.md` UX-I8. The pattern changes no action, mark lifetime, focus behavior or announcement rule.
 
 - Use `New` only for an item newly shown after an earlier reading, and `Updated` only for an observed difference in an item already shown. Neither says when an underlying item was created or an event occurred (`trail/content/cycle-2.md` § 3.1, stand-in's answer, not the owner's).
-- When previously supplied information is no longer given, say only that. Never infer deletion, completion or a cause from that withdrawal (the same answer, § 3.1).
+- When previously supplied information is no longer given, say only that. Never infer deletion, completion or a cause from that withdrawal alone (the same answer, § 3.1). The one narrow exception is *A kept step*, below.
 - A first reading establishes a baseline. An unavailable reading alone is not a new item or an update; retained information follows Partial's old-reading rule. An unchanged reading must not be described as a fresh update (the same answer, § 3.1).
 - Apply Grammar and mechanics' mark-age meaning to new items, updated items, the header and information no longer given. Recovery may reveal an older event for the first time: never say that event happened just now. Missing time must not become `just now` (the same answer, § 3.2).
 
@@ -221,6 +221,22 @@ The mark identifies its item, including the header's state; keep its words besid
 - The corpus's `Something shown here before is no longer given · <age>` claims only the missing information. Where the age needs clarification, an illustrative form is `Something shown here before is no longer given · update first shown 2 min ago`, never `Deleted 2 min ago` (the same answers).
 
 These examples pressure-test the wording rule; they do not prescribe replacements for the corpus's strings. The source of a mark's age and the observed-difference limit apply to every use of this pattern.
+
+**A kept step.** A running change's earlier steps keep a word beside their stone (`UXD.md` UX-F2 step 3, UX-A12). The journey server gives only the steps a walk waits on now, so ka-desk calls a step `done` only on this evidence (`trail/content/cycle-3.md` § 3.1, stand-in's answer, not the owner's; reasoning in `trail/content/self_answer-3.md`):
+
+- ka-desk received an answer, since this project was opened, that gave the step as running.
+- A later answer for the same change gives a step that was not given beside it, and gives no entry for the first step.
+- `done` claims only that the walk went on past the step, because a step that halts launches nothing after it. Never say passed, approved, succeeded, merged, or when the step ended. Any age on it counts from when ka-desk first showed the step as done (§ Grammar and mechanics).
+- An old reading kept after the server is lost never turns a step done.
+
+When a later answer gives less, the step is not called done:
+
+- The walk halted or ended and no step takes its place: say only that the information is no longer given.
+- The step is given again: call it running.
+- One of several parallel runs of the step leaves while another is still given: the step stays running.
+- A step from before the project was opened, or still to come, gets no word. ka-desk claims nothing it was not given.
+
+Named limit: this rule never calls the last step of a change done, because no later step is given after it. The change's end reaches the trail through another reading.
 
 **Requests, outcomes and confirmations:**
 
@@ -297,6 +313,7 @@ Each row covers the text-bearing states of its UXD screen. The rule applies to e
 | UX-I4–UX-I6 | Confirmation and copy rules; Tone | Name what stops or is lost; session-only retention. |
 | UX-I7–UX-I10 | Accessibility of text; Partial; Recovered | Words survive effects; absence requires a complete reading. |
 | UX-I8 item updates, including the header and information no longer given | Item updates; Grammar and mechanics; new/updated terminology | Ages name first display of an observed difference, never an inferred disk-event time. |
+| UX-F2 step 3 and UX-A12 a finished step's word | Item updates, *A kept step*; Terminology (`done`, `no longer given`) | `done` claims only that the walk went on past the step. |
 | UX-I11–UX-I14 | Tone; Partial; accessible announcements | No new message or focus behavior is introduced. |
 | UX-I15–UX-I18 | Removal rules; Terminology; screen-title rules | Includes pause/reduced-motion words and qualified header state. |
 | UX-I19–UX-I22 | Voice; accessible links; replacement-line rules | No effect-wait message, no network notice, no unexplained confirmation closing. |
@@ -334,3 +351,6 @@ Each row covers the text-bearing states of its UXD screen. The rule applies to e
   A first drawing establishes a baseline; a lost connection does not advance it; unchanged words retain their stamp (`../crates/ka-desk-core/src/domain/change_marks.rs:L146-L166,L190-L215`; `../crates/ka-desk-core/src/domain/change_marks/compare.rs:L43-L49`, checked 2026-12-14).
   The age uses the drawing's supplied moment and the mark's first-shown stamp (`../crates/ka-desk-core/src/domain/change_marks.rs:L156-L166`; `../crates/ka-desk-core/src/domain/change_marks/place.rs:L66-L68`, checked 2026-12-14), so it cannot establish when an unseen disk event happened.
   These grounds require observation wording, including after recovery, without changing the calculation or the experience's mark lifetime (`UXD.md` UX-I8).
+- **RN-11 — A kept step.** The stand-in's answer, not the owner's, in `trail/content/cycle-3.md` § 3.1 resolves a clash between `UXD.md` UX-F2 step 3, which gives each step a state word `done` among them, and this document's earlier bar on inferring completion from a withdrawal.
+  The word is kept for what ka-desk can know: it saw the step running, and a later answer for the same change gives another step and none for the first. A halted step launches nothing after it (`step_outcome_contract.md` § The halts in the shared core), so the walk went on; no outcome follows from that, so none is claimed.
+  The journey server gives only the steps a walk waits on now (its `read_change_step` description), which is why no other evidence is available. `running_stones` draws only the steps of the answer held now (`../crates/ka-desk-core/src/domain/scene.rs:L29-L36`, checked 2026-12-25). Whether the stone stays blue and how it looks are the experience's and `DESIGN.md`'s, not decided here.
