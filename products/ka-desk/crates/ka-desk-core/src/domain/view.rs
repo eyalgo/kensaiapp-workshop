@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 mod project;
 
 pub use project::{
-    Line, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject,
+    Line, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject, StateKind,
 };
 
 /// A view's revision; each publish gives the next one.
@@ -148,6 +148,8 @@ pub enum Body {
         instance: InstanceRef,
         project: String,
         state: String,
+        /// The kind of state the words are, always written.
+        state_kind: StateKind,
         /// Present while the state words are marked as changed.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         state_mark: Option<Mark>,

@@ -1,8 +1,16 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
-import { contrast, groundOf, ownText, readColour, shownElements } from "./support/measure";
-import { fieldOf, projectViewOf, rowOf, sceneOf } from "./support/fixtures";
+import {
+  contrast,
+  groundOf,
+  ownText,
+  readColour,
+  shownElements,
+  textGroundOf,
+} from "./support/measure";
+import { FIRST_USE, fieldOf, projectViewOf, rowOf, sceneOf, viewOf } from "./support/fixtures";
+import { elementIn, press } from "./support/dom";
 import { listView, mountRenderer } from "./support/renderer";
 import { eachBody } from "./support/screens";
 
@@ -61,9 +69,10 @@ describe("contrast", () => {
         const style = getComputedStyle(element);
         const ground = groundOf(element);
         if (ownText(element) !== "") {
+          // A text stands on its own element's fill when it has one, never on what lies behind that.
           const size = Number.parseFloat(style.fontSize);
           const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
-          const ratio = contrast(readColour(style.color), ground);
+          const ratio = contrast(readColour(style.color), textGroundOf(element));
           expect(ratio, `${element.className} "${ownText(element)}"`).toBeGreaterThanOrEqual(
             large ? 3 : 4.5,
           );
@@ -135,15 +144,104 @@ describe("contrast", () => {
 });
 
 describe("the ground behind what is read", () => {
-  it("the_header_and_every_part_draw_on_opaque_paper_so_no_cloud_or_turn_is_their_ground", () => {
+  const PLATES = "h1, button, .header-state, .header-mark, .header-old, .motion-word";
+
+  /** Calls `check` on the project view, the first-use screen and the project view with the list layer open. */
+  function eachHeaderScreen(check: (root: HTMLElement) => void): void {
+    type Renderer = ReturnType<typeof mountRenderer>["renderer"];
+    const draws: ((renderer: Renderer, root: HTMLElement) => void)[] = [
+      (renderer) =>
+        renderer.draw(
+          projectViewOf({
+            old: "Old: read 12 s ago",
+            state_mark: { key: "mark-1", text: "Updated · just now" },
+          }),
+        ),
+      (renderer) => renderer.draw(viewOf(FIRST_USE)),
+      (renderer, root) => {
+        renderer.draw(projectViewOf());
+        press(root.querySelector(".header-project-name"));
+      },
+    ];
+    for (const draw of draws) {
+      const { root, renderer } = mountRenderer();
+      draw(renderer, root);
+      check(root);
+    }
+  }
+
+  it("the_header_draws_no_ground_and_every_header_text_stands_on_an_opaque_outlined_plate", () => {
+    const INK = "rgb(21, 23, 26)";
+    eachHeaderScreen((root) => {
+      const banner = elementIn(root, ":scope > header");
+      const plates = [...banner.querySelectorAll<HTMLElement>(PLATES)];
+      expect(plates.length).toBeGreaterThanOrEqual(2);
+      for (const element of [banner, ...banner.querySelectorAll<HTMLElement>("*")]) {
+        if (plates.includes(element)) continue;
+        expect(readColour(getComputedStyle(element).backgroundColor).a, element.className).toBe(0);
+      }
+      const texts = [...banner.querySelectorAll<HTMLElement>("*")].filter((e) => ownText(e) !== "");
+      expect(texts.length).toBeGreaterThan(0);
+      for (const text of texts) {
+        expect(["/", "·"], ownText(text)).not.toContain(ownText(text));
+        let node: Element | null = text;
+        while (node !== null && readColour(getComputedStyle(node).backgroundColor).a === 0) {
+          node = node.parentElement;
+        }
+        if (node === null || node === banner || !banner.contains(node)) {
+          throw new Error(`"${ownText(text)}" stands on no plate inside the banner`);
+        }
+        const style = getComputedStyle(node);
+        expect(readColour(style.backgroundColor).a, ownText(text)).toBe(1);
+        for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
+          expect(
+            [style[`border${side}Width`], style[`border${side}Style`], style[`border${side}Color`]],
+            `${ownText(text)} ${side}`,
+          ).toEqual(["1.5px", "solid", INK]);
+        }
+      }
+    });
     const { root, renderer } = mountRenderer();
     renderer.draw(projectViewOf());
-    const surfaces = [...root.querySelectorAll<HTMLElement>("header, .project-view section")];
-
-    expect(surfaces.length).toBeGreaterThanOrEqual(6);
-    for (const surface of surfaces) {
-      const colour = getComputedStyle(surface).backgroundColor;
-      expect(colour, surface.className).toMatch(/^rgb\(/);
+    for (const part of root.querySelectorAll(".project-view section")) {
+      expect(readColour(getComputedStyle(part).backgroundColor).a, part.className).toBe(1);
     }
+  });
+
+  it("at_320px_and_at_200_percent_text_every_header_plate_is_one_box_and_a_long_state_wraps_inside_its_chip", async () => {
+    await page.viewport(320, 700);
+    document.documentElement.style.fontSize = "200%";
+    const { root, renderer } = mountRenderer();
+    renderer.draw(
+      projectViewOf(
+        {
+          state: "State cannot be shown yet while the walk is read again by the server",
+          state_kind: "other",
+          old: "Old: read 12 s ago",
+          state_mark: { key: "mark-1", text: "Updated · just now" },
+        },
+        { reduced_motion: true },
+      ),
+    );
+    press(root.querySelector(".pause-control"));
+    const banner = elementIn(root, ":scope > header");
+    const plates = [...banner.querySelectorAll<HTMLElement>(PLATES)];
+    expect(plates.map((plate) => plate.className)).toEqual(
+      expect.arrayContaining(["header-state", "header-mark", "header-old", "motion-word"]),
+    );
+    for (const plate of plates) expect(plate.getClientRects(), plate.className).toHaveLength(1);
+    const state = elementIn(banner, ".header-state");
+    const chip = state.getBoundingClientRect();
+    const words = document.createRange();
+    words.selectNodeContents(state);
+    const lines = [...words.getClientRects()];
+    expect(lines.length).toBeGreaterThan(1);
+    for (const line of lines) {
+      expect(line.left).toBeGreaterThanOrEqual(chip.left - 0.5);
+      expect(line.right).toBeLessThanOrEqual(chip.right + 0.5);
+      expect(line.top).toBeGreaterThanOrEqual(chip.top - 0.5);
+      expect(line.bottom).toBeLessThanOrEqual(chip.bottom + 0.5);
+    }
+    expectNothingCutOrScrolling(root);
   });
 });

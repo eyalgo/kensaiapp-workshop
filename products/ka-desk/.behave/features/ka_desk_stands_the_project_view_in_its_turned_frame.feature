@@ -2,8 +2,8 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
 
   In a wide window the left column holds what waits, what is running and the seeds not yet picked,
   the right column holds where the project stands, and the trail band lies at the bottom centre.
-  Both columns turn toward the centre, and the trail band does not turn. The parts are read and
-  tabbed in the order they always were. In a narrow window and at 200% text no column is turned,
+  The left column turns toward the centre, and the right column and the trail band do not turn. The
+  parts are read and tabbed in the order they always were. In a narrow window and at 200% text no column is turned,
   the parts stand in one column, and nothing scrolls sideways. Nothing is drawn over a line or a
   focused control, and no part moves with the pointer. With reduced motion on, nothing moves at all.
 
@@ -39,24 +39,6 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
       | Seeds not yet picked |
     And "Where the project stands" stands right of the window's centre
     And "Walked so far" lies between the two columns, centred in the window within 1 CSS pixel, with its top below the window's middle
-
-  Scenario: In a wide window, both columns turn toward the centre and the trail band does not turn
-    When ka-desk is opened in a window 1440 by 900 CSS pixels
-    And the owner types "tracker18" into the "Project name" field and presses Enter
-    Then the project view is the body, on the project "tracker18" of "host"
-    And the project view shows the path of the change walk's state file, with "Copy path"
-    And the project view shows the open station "Walk it"
-    And the project view shows 79 as the trail's count of stations
-    And these parts are turned about a vertical axis to face right, toward the window's centre
-      | part                 |
-      | What waits on you    |
-      | Running now          |
-      | Seeds not yet picked |
-    And these parts are turned about a vertical axis to face left, toward the window's centre
-      | part                     |
-      | Where the project stands |
-    And "Walked so far" is not turned
-    And no part's text is mirrored
 
   Scenario: The parts are read and tabbed in the order they always were
     When ka-desk is opened in a window 1440 by 900 CSS pixels

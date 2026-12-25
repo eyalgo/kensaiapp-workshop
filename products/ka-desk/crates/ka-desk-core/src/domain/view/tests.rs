@@ -2,7 +2,7 @@ use serde_json::{Value, json};
 
 use super::{
     Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal,
-    Row, Scene, SceneKind, SceneObject, ToolEntry, View,
+    Row, Scene, SceneKind, SceneObject, StateKind, ToolEntry, View,
 };
 
 fn removal() -> Removal {
@@ -162,6 +162,7 @@ fn project_view() -> Body {
         },
         project: "demo".into(),
         state: "Read just now".into(),
+        state_kind: StateKind::Other,
         state_mark: None,
         old: None,
         lost: None,
@@ -336,6 +337,29 @@ fn an_unset_field_of_the_project_view_is_absent() {
     for key in ["path", "old", "lines"] {
         assert!(first.get(key).is_none(), "{key} must be absent");
     }
+}
+
+#[test]
+fn a_project_view_always_serializes_its_state_kind() {
+    for (kind, written) in [
+        (StateKind::WaitingCount, "waiting_count"),
+        (StateKind::WalkRunning, "walk_running"),
+        (StateKind::Other, "other"),
+    ] {
+        assert_eq!(serde_json::to_value(kind).unwrap(), written);
+        let back: StateKind = serde_json::from_value(json!(written)).unwrap();
+        assert_eq!(back, kind);
+
+        let mut body = project_view();
+        if let Body::ProjectView { state_kind, .. } = &mut body {
+            *state_kind = kind;
+        }
+        assert_eq!(json_of(&view_with(body))["body"]["state_kind"], written);
+    }
+    assert_eq!(
+        json_of(&view_with(project_view()))["body"]["state_kind"],
+        "other"
+    );
 }
 
 #[test]

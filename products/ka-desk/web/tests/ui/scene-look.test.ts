@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
+import { elementIn } from "./support/dom";
 import { sceneOf } from "./support/fixtures";
 import {
   IN_FLIGHT,
@@ -376,5 +377,29 @@ describe.each([
     for (const plate of plates(root)) {
       for (const other of reading) expect(apart(plate.getBoundingClientRect(), other)).toBe(true);
     }
+  });
+
+  it("at_rest_the_water_lines_the_horizon_and_the_sky_draw_where_they_did_inside_the_window", () => {
+    const root = drawScene(sceneOf({ gates: ["Walk it"] })).root;
+    const sky = one(root, "sky").getBoundingClientRect();
+    const water = one(root, "water").getBoundingClientRect();
+    const horizon = one(root, "horizon").getBoundingClientRect();
+    const lines = elementIn(root, ".scene-water-lines");
+    const { innerWidth: across, innerHeight: down } = window;
+    // The lines' own left and width are read from their layout box, since their plane is tilted.
+    expect(water.left + lines.offsetLeft).toBeCloseTo(across / 4, 0);
+    expect(lines.offsetWidth).toBeCloseTo(across / 2, 0);
+    expect(horizon.top).toBeCloseTo(down * 0.3, 0);
+    expect(sky.bottom).toBeCloseTo(horizon.top, 0);
+    expect(water.top).toBeCloseTo(horizon.top, 0);
+    // Each layer reaches past the window's edges, so a turned scene still covers it.
+    expect(sky.left).toBeLessThan(0);
+    expect(sky.right).toBeGreaterThan(across);
+    expect(sky.top).toBeLessThan(0);
+    expect(water.left).toBeLessThan(0);
+    expect(water.right).toBeGreaterThan(across);
+    expect(water.bottom).toBeGreaterThan(down);
+    expect(horizon.left).toBeLessThan(0);
+    expect(horizon.right).toBeGreaterThan(across);
   });
 });

@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-25_header-on-plates-right-column-straight-scene-to-the-edges` — the
 project view's frame in the look the owner's trial of 2026-12-25 asked for, as `DESIGN.md` version 10

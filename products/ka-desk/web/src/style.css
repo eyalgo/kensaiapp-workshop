@@ -3,7 +3,8 @@
  * service that never answers blocks nothing (CP-36); each is written out in full where it is used.
  * The tokens are docs/DESIGN.md's. The stylesheet starts no motion: it has no animation and no
  * transition, and every animation is started by `motion/` (QC-13). No colour is reserved for a state
- * the owner must answer (CP-41, CP-58).
+ * the owner must answer (CP-41, CP-58), except that the header's waiting-count chip is the one
+ * place the waiting colour is drawn (CP-635).
  * Type sizes are in rem so that enlarged text reflows; target sizes are in pixels because the
  * 44 by 44 minimum is a size on the screen, not a size of the text (CP-44).
  */
@@ -17,6 +18,7 @@
   --muted: #4d5258;
   --finish: #ffc83d;
   --water: #bfe3d0;
+  --waiting: #d2330f;
   --water-shade: #7fb39d;
   --water-line: rgba(31, 63, 209, 0.26);
   --rays: rgba(236, 118, 34, 0.74);
@@ -67,11 +69,14 @@ body {
 }
 
 /* The header, then the notice, the list status line and the body, in the order the page reads. */
+/* The product name's plate: DESIGN's header-mark. The banner behind it draws nothing. */
 .header {
   margin: 0;
-  padding: var(--column) var(--window-inline);
+  padding: 9px 14px;
   background: var(--paper);
   color: var(--ink);
+  border: var(--outline);
+  border-radius: 9px;
   font-family: "Space Grotesk", Inter, system-ui, sans-serif;
   font-size: 1.125rem;
   font-weight: 700;
@@ -339,29 +344,28 @@ a[href]:active {
   border: 0;
 }
 
-/* The banner on the project view: the instance and the project as two buttons, then the state in
-   words, with its change mark and its old mark in words beside it. */
+/* The banner on the project view: the product name, the instance and the project as two buttons,
+   then the state in words, with its change mark and its old mark in words beside it. The banner
+   and its two groups draw nothing: every text and control in it stands on a plate of its own, and
+   the scene or the sky shows only in the gaps between plates. Plates are flex items, so a wrapping
+   row moves each whole and never splits one. The padding and the gap are the focus ring's room. */
 .banner {
   position: relative;
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  background: var(--paper);
+  gap: var(--compact);
+  padding: var(--column) var(--window-inline);
 }
 
 .banner > .header {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 100%;
 }
 
-/* On the project view the title keeps a row of its own, above the project's controls. */
-.banner:has(.header-project) > .header {
-  flex-basis: 100%;
-}
-
-/* The pause control stays at the banner's right end, wrapping onto a row of its own when it must.
-   The padding is the focus ring's room. */
+/* The pause control stays at the banner's right end, wrapping onto a row of its own when it must. */
 .header-motion {
   display: flex;
   flex-wrap: wrap;
@@ -369,9 +373,8 @@ a[href]:active {
   justify-content: flex-end;
   gap: var(--compact);
   min-width: 0;
+  max-width: 100%;
   margin-inline-start: auto;
-  padding: 6px var(--window-inline) var(--column);
-  color: var(--ink);
 }
 
 .header-project {
@@ -379,44 +382,72 @@ a[href]:active {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--compact);
-  /* The room above is the focus ring's, so the title's box does not reach under it. */
-  padding: 6px var(--window-inline) var(--column);
   min-width: 0;
+  max-width: 100%;
 }
 
+/* A chip's words are its own element's text, and the chip is capped at its row's width, so a long
+   word breaks inside it (`overflow-wrap: anywhere` is the body's) and a chip is never cut. */
 .header-state,
-.header-old {
+.header-mark,
+.header-old,
+.motion-word {
   min-width: 0;
-  color: var(--ink);
+  max-width: 100%;
+  padding: 3px 9px;
+  background: var(--white);
+  color: var(--muted);
+  border: var(--outline);
+  border-radius: 999px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.75rem;
 }
 
-/* An inline box would not take the rise's translate. */
-.header-mark {
-  display: inline-block;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 0.75rem;
+/* The state chip's base: ink words on white. Its looks by kind come after this. */
+.header-state {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+/* The state chip's looks by the kind the view gives (CP-635): the progress chip while a walk runs,
+   and the waiting chip, the one rule that draws the waiting colour, while something waits on the
+   owner. Any other kind keeps the base's ink words on white. */
+.header-state[data-kind="walk_running"],
+.header-state[data-kind="waiting_count"] {
+  color: var(--white);
   font-weight: 600;
 }
 
-.header-old {
-  padding: 3px 9px;
-  background: var(--white);
-  border: var(--outline);
-  border-radius: 999px;
-  font-size: 0.75rem;
+.header-state[data-kind="walk_running"] {
+  background: var(--primary);
+}
+
+.header-state[data-kind="waiting_count"] {
+  background: var(--waiting);
+}
+
+/* A block box, so the rise's translate moves the chip with its words. */
+.header-mark {
+  display: block;
+  font-weight: 600;
 }
 
 /* The scene: the landscape behind everything. It is sized from the window, never from what is read
    in front of it, takes no input, and is drawn here at rest, unturned. The layers from the back: the scene, the reading
    panels, the list layer, the header, the focus ring. Every shape is one flat colour with a hard
-   edge, chosen by its kind and never by a state. */
+   edge, chosen by its kind and never by a state.
+
+   The turn is a perspective rotation about the window's centre, so a turned layer's far side shrinks
+   toward the centre and would leave the page's ground showing at the edges. So the sky, the water and
+   the horizon reach past the window by the bleed, sized from the window to clear the full 7-degree turn
+   toward any corner, and the scene does not clip them. A still backstop behind the scene (the project
+   view's ::before) paints the same sky and water, so no frame shows the page's ground. */
 .scene {
+  --bleed: max(160px, 30vmax);
   position: fixed;
   inset: 0 auto 0 0;
   width: 100vw;
   z-index: -1;
-  overflow: hidden;
   pointer-events: none;
   perspective: 1100px;
   perspective-origin: 50% 30%;
@@ -446,12 +477,12 @@ a[href]:active {
 }
 
 .scene-sky {
-  inset: 0 0 70%;
+  inset: calc(-1 * var(--bleed)) calc(-1 * var(--bleed)) 70%;
   background: var(--sky);
 }
 
 .scene-water {
-  inset: 30% 0 0;
+  inset: 30% calc(-1 * var(--bleed)) calc(-1 * var(--bleed));
   overflow: hidden;
   background: var(--water);
 }
@@ -462,8 +493,9 @@ a[href]:active {
 .scene-water-lines {
   position: absolute;
   top: 0;
-  left: 25%;
-  width: 50%;
+  /* A quarter and half of the window, not of the water, which is wider by the bleed on each side. */
+  left: calc((100% - 2 * var(--bleed)) / 4 + var(--bleed));
+  width: calc((100% - 2 * var(--bleed)) / 2);
   height: 598px;
   background: repeating-linear-gradient(to bottom, transparent 0 44px, var(--water-line) 44px 46px);
   mask-image: radial-gradient(ellipse 52% 90% at 50% 62%, #000 30%, transparent 78%);
@@ -473,7 +505,7 @@ a[href]:active {
 
 .scene-horizon {
   top: 30%;
-  inset-inline: 0;
+  inset-inline: calc(-1 * var(--bleed));
   height: 3px;
   background: var(--ink);
 }
@@ -703,8 +735,9 @@ a[href]:active {
 
 /* The project view: the five parts, each its own reading surface, in front of the scene. The section
    around them paints nothing and takes no click. In a wide window what waits, what runs and what
-   comes next stand in the left column, where the project stands in the right one, each turned toward
-   the centre, and the trail is a flat band between them at the bottom. The order in the document,
+   comes next stand in the left column, turned toward the centre, where the project stands in the
+   right one, facing straight out of the window (RN-16), and the trail is a flat band between them at
+   the bottom. The order in the document,
    and so the order read and tabbed, stays the same. No colour here is reserved for a wait (CP-81). */
 .project-view {
   display: flex;
@@ -714,6 +747,18 @@ a[href]:active {
   margin-inline: calc(-1 * var(--window-inline));
   color: var(--ink);
   pointer-events: none;
+}
+
+/* The backstop: still, below the scene, the sky above the horizon's height and the water below, with a
+   hard edge between them, so whatever a turn leaves bare of the scene is these two colours. */
+.project-view::before {
+  content: "";
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 100vw;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--sky) 0 30%, var(--water) 30% 100%);
 }
 
 /* A connection notice above the reading must not shift the owner's scroll position (UX-I11). */
@@ -799,8 +844,6 @@ html:has(.project-view) {
   .part[data-part="stands"] {
     grid-column: 4;
     grid-row: 1 / 5;
-    transform: perspective(1400px) rotateY(-5deg);
-    transform-origin: right center;
   }
 
   .part[data-part="walked"] {

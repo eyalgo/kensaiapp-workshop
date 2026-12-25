@@ -47,6 +47,7 @@ pub(super) fn project_view(session: &Session) -> Option<(String, Body, ChangeMar
         },
         project: project.name.clone(),
         state: screen.state,
+        state_kind: screen.state_kind,
         state_mark: marked.state_mark,
         old: screen.old,
         lost: screen.lost,

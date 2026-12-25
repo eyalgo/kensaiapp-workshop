@@ -41,6 +41,12 @@ export function groundOf(element: Element): Colour {
   return { r: 255, g: 255, b: 255, a: 1 };
 }
 
+/** The ground a text stands on: the element's own painted background first, then its ancestors'. */
+export function textGroundOf(element: Element): Colour {
+  const own = readColour(getComputedStyle(element).backgroundColor);
+  return own.a > 0 ? own : groundOf(element);
+}
+
 /** The text an element draws itself, not what its children draw. */
 export function ownText(element: Element): string {
   return [...element.childNodes]

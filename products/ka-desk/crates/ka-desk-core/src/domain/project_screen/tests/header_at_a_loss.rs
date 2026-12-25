@@ -2,7 +2,7 @@
 //! read just before it, marked old, and they never move during it (CP-612 to CP-615, CP-619).
 
 use super::*;
-use crate::domain::ReadingChanges;
+use crate::domain::{ReadingChanges, StateKind};
 
 const LOST_AT: &str = "14:09";
 
@@ -114,6 +114,25 @@ fn a_project_opened_while_the_reading_was_not_listed_then_lost_keeps_state_canno
     let screen = lost_screen(&lost);
     assert_eq!(screen.state, words::STATE_CANNOT_BE_SHOWN);
     assert_eq!(screen.old.as_deref(), Some(words::OLD));
+}
+
+#[test]
+fn while_lost_the_state_kind_keeps_the_kind_of_the_words_it_keeps() {
+    let still_listed = lost_screen(&lost_with(running_walk(), everything_offered()));
+    assert_eq!(still_listed.state, words::STATE_WALK_RUNNING);
+    assert_eq!(still_listed.state_kind, StateKind::WalkRunning);
+
+    for (name, project) in every_case() {
+        let screen = lost_screen(&project);
+        assert_eq!(
+            screen.state_kind == StateKind::WalkRunning,
+            screen.state == words::STATE_WALK_RUNNING,
+            "{name}: {}",
+            screen.state
+        );
+    }
+    let no_walks = lost_screen(&lost_with(project(), everything_offered()));
+    assert_eq!(no_walks.state_kind, StateKind::Other);
 }
 
 #[test]

@@ -1,6 +1,7 @@
 //! The tests of the follow interval, a server that cannot be asked, and a reading the server withdraws and lists again.
 
 use super::*;
+use crate::domain::StateKind;
 use crate::ports::{Walk, WalkCase, WalkKind};
 
 #[test]
@@ -303,6 +304,43 @@ fn cannot_be_shown_old() -> (String, String, Option<String>) {
         words::STATE_CANNOT_BE_SHOWN.to_string(),
         Some(words::OLD.to_string()),
     )
+}
+
+/// The published state words and the kind beside them.
+fn state_and_kind_of(desk: &Desk) -> (String, StateKind) {
+    let view = desk.wait_for_view(None);
+    let Body::ProjectView {
+        state, state_kind, ..
+    } = view.body
+    else {
+        panic!("the project view stays the body");
+    };
+    (state, state_kind)
+}
+
+#[test]
+fn the_published_state_kind_is_walk_running_exactly_while_the_words_read_walk_running() {
+    let mut mocks = Mocks::new();
+    counting_clock(&mut mocks);
+    let mut turns: Vec<fn() -> Offered> = vec![|| all_offered(1), walk_listing_withdrawn];
+    turns.extend([unreachable as fn() -> Offered; 4]);
+    offers_in_turn(&mut mocks, turns);
+    answer_with_a_walk_running(&mut mocks, 2, 2, 1);
+    mocks.logs(server_lost());
+    let desk = with_open_project(mocks, &["/a"]);
+    let running = (
+        words::STATE_WALK_RUNNING.to_string(),
+        StateKind::WalkRunning,
+    );
+    let other = (words::STATE_CANNOT_BE_SHOWN.to_string(), StateKind::Other);
+    desk.follow_once();
+    assert_eq!(state_and_kind_of(&desk), running, "a walk running");
+    desk.follow_once();
+    assert_eq!(state_and_kind_of(&desk), other, "the walks withdrawn");
+    for tick in 1..=4 {
+        desk.follow_once();
+        assert_eq!(state_and_kind_of(&desk), other, "lost tick {tick}");
+    }
 }
 
 #[test]
