@@ -187,7 +187,7 @@ test("the_parts_stand_in_two_columns_turned_toward_the_centre_with_the_trail_ban
   expect(running.top).toBeGreaterThan(waits.bottom);
   expect(next.top).toBeGreaterThan(running.bottom);
   expect(stands.left).toBeGreaterThan(720);
-  expect(stands.faces).toBeLessThan(-0.02);
+  expect(Math.abs(stands.faces)).toBeLessThan(0.001);
 
   expect(Math.abs((walked.left + walked.right) / 2 - 720)).toBeLessThanOrEqual(1);
   expect(walked.top).toBeGreaterThan(450);

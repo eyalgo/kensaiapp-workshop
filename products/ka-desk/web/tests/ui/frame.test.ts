@@ -196,18 +196,27 @@ describe("the frame in a wide window", () => {
     expectNoSidewaysScroll();
   });
 
-  it("both_columns_face_the_centre_and_the_trail_band_is_not_turned", async () => {
-    await page.viewport(1440, 900);
-    const { root } = shown();
-    for (const key of LEFT) expect(facing(part(root, key)).x, key).toBeGreaterThan(0.02);
-    expect(facing(part(root, "stands")).x).toBeLessThan(-0.02);
-    expect(Math.abs(facing(part(root, "walked")).x)).toBeLessThan(0.001);
-    for (const { key } of PARTS) {
-      const face = facing(part(root, key));
-      expect(Math.abs(face.y), key).toBeLessThan(0.02);
-      expect(face.z, key).toBeGreaterThan(0);
-      expect(face.across, key).toBeGreaterThan(0);
-      expect(face.down, key).toBeGreaterThan(0);
+  it("the_left_column_faces_the_centre_the_right_column_and_the_trail_band_face_straight", async () => {
+    for (const width of [1440, 960]) {
+      await page.viewport(width, 900);
+      const { root } = shown();
+      for (const key of LEFT)
+        expect(facing(part(root, key)).x, `${key} at ${width}`).toBeGreaterThan(0.02);
+      expect(Math.abs(facing(part(root, "stands")).x), `stands at ${width}`).toBeLessThan(0.001);
+      expect(Math.abs(facing(part(root, "walked")).x), `walked at ${width}`).toBeLessThan(0.001);
+      const rightMargin = window.innerWidth - box(root, "stands").right;
+      expect(
+        Math.abs(rightMargin - box(root, "waits").left),
+        `margins at ${width}`,
+      ).toBeLessThanOrEqual(1);
+      for (const { key } of PARTS) {
+        const face = facing(part(root, key));
+        expect(Math.abs(face.y), key).toBeLessThan(0.02);
+        expect(face.z, key).toBeGreaterThan(0);
+        expect(face.across, key).toBeGreaterThan(0);
+        expect(face.down, key).toBeGreaterThan(0);
+      }
+      document.body.replaceChildren();
     }
   });
 
