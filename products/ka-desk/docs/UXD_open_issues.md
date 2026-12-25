@@ -64,7 +64,7 @@ None.
 - **If overridden:** The UXD keeps describing turned columns. It then disagrees with the design
   language at the VARIANCE row, UX-A5 and UX-A11, and a reader has to know that the design language
   wins on how the columns stand. No flow, screen, state or token moves either way.
-- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+- **Confirm or override:** confirm — with these additions. (1) The VARIANCE row does not say how the columns stand, and it does not record the departure from the approved look. Proposed wording instead: "ka-desk frames a perspective scene between two columns of panels, balanced left and right, with the trail band below. The scene's own depth, its perspective, its tilted water and its turn toward the pointer, takes the layout well past a flat grid. How the columns stand is the design language's." The value stays 6. "Straight" is a value the design language owns (its *Panel columns* row and RN-16, version 11). The draft's own § 9 reasoning puts a departure from the reference in the design language alone, as for the clouds. Worded this way, § 2's "every value below is read off the approved look" and RN-1 stay true unchanged. (2) The review note that records the change cites the owner's answer where it was given, `products/ka-desk/docs/trail/design/cycle-10.md` § 3.1, and not only the design language's RN-16. UX-A5 and UX-A11 change as drafted, and § 4 and § 9 do not move. The reasoning is `products/ka-desk/docs/trail/uxd/self_answer-9.md` (stand-in answer, not the owner's)
 
 ## 3. Raised from downstream — an item from a seat that did not write the UXD
 
