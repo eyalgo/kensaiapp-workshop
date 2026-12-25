@@ -1,6 +1,6 @@
 # 宿場 Shukuba refine — recommendations to the Principal PM — `2026-12-24_show-the-picked-seed-by-its-name`
 
-*From the review of unit `2026-12-24_show-the-picked-seed-by-its-name`, 2026-12-24, after its seal. The report beside this file says what the run did. This file says what the run could not do and what no companion can carry. All four items repeat recommendations from this seed's `2026-12-24_warn-where-two-adapters-continue-silently_recommendations.md` that are still unanswered.*
+*From the second review of unit `2026-12-24_show-the-picked-seed-by-its-name`, 2026-12-25, after the owner's trial of the app. The report beside this file says what the run did. This file says what the run could not do and what no companion can carry. The trial added nothing here: all four items stand from the first review and are still unanswered.*
 
 ## To the Principal PM
 
@@ -14,7 +14,7 @@
 ### 2. Cut a security seed for audits that read the exception record
 
 - **Kind:** a seed to cut
-- **Why:** QC-23's two audit commands do not read ka-desk's own record of excepted advisories. So an excepted advisory is reported on every run, and nothing in the audits notices when an exception lapses. The chrono exception holds only to 2026-12-30, six days from this review.
+- **Why:** QC-23's two audit commands do not read ka-desk's own record of excepted advisories. So an excepted advisory is reported on every run, and nothing in the audits notices when an exception lapses. The chrono exception holds only to 2026-12-30, five days from this review.
 - **Source:** `system/projects/ka-desk/journey/tobiishi/trail/2026-12-24_show-the-picked-seed-by-its-name/security-report.md` (lines 15, 57–59), for `ka-desk · tobiishi · 2026-12-24_show-the-picked-seed-by-its-name`; `products/ka-desk/docs/nfdr.md:326-333`; `system/upkeep.md:7`; recommendation 2 of this seed's `2026-12-24_warn-where-two-adapters-continue-silently_recommendations.md`, still unanswered.
 - **Why no companion carries it:** it is work on the product's checks. The NFDR already states the policy.
 
