@@ -410,13 +410,19 @@ a[href]:active {
 /* The scene: the landscape behind everything. It is sized from the window, never from what is read
    in front of it, takes no input, and is drawn here at rest, unturned. The layers from the back: the scene, the reading
    panels, the list layer, the header, the focus ring. Every shape is one flat colour with a hard
-   edge, chosen by its kind and never by a state. */
+   edge, chosen by its kind and never by a state.
+
+   The turn is a perspective rotation about the window's centre, so a turned layer's far side shrinks
+   toward the centre and would leave the page's ground showing at the edges. So the sky, the water and
+   the horizon reach past the window by the bleed, sized from the window to clear the full 7-degree turn
+   toward any corner, and the scene does not clip them. A still backstop behind the scene (the project
+   view's ::before) paints the same sky and water, so no frame shows the page's ground. */
 .scene {
+  --bleed: max(160px, 30vmax);
   position: fixed;
   inset: 0 auto 0 0;
   width: 100vw;
   z-index: -1;
-  overflow: hidden;
   pointer-events: none;
   perspective: 1100px;
   perspective-origin: 50% 30%;
@@ -446,12 +452,12 @@ a[href]:active {
 }
 
 .scene-sky {
-  inset: 0 0 70%;
+  inset: calc(-1 * var(--bleed)) calc(-1 * var(--bleed)) 70%;
   background: var(--sky);
 }
 
 .scene-water {
-  inset: 30% 0 0;
+  inset: 30% calc(-1 * var(--bleed)) calc(-1 * var(--bleed));
   overflow: hidden;
   background: var(--water);
 }
@@ -462,8 +468,9 @@ a[href]:active {
 .scene-water-lines {
   position: absolute;
   top: 0;
-  left: 25%;
-  width: 50%;
+  /* A quarter and half of the window, not of the water, which is wider by the bleed on each side. */
+  left: calc((100% - 2 * var(--bleed)) / 4 + var(--bleed));
+  width: calc((100% - 2 * var(--bleed)) / 2);
   height: 598px;
   background: repeating-linear-gradient(to bottom, transparent 0 44px, var(--water-line) 44px 46px);
   mask-image: radial-gradient(ellipse 52% 90% at 50% 62%, #000 30%, transparent 78%);
@@ -473,7 +480,7 @@ a[href]:active {
 
 .scene-horizon {
   top: 30%;
-  inset-inline: 0;
+  inset-inline: calc(-1 * var(--bleed));
   height: 3px;
   background: var(--ink);
 }
@@ -715,6 +722,17 @@ a[href]:active {
   margin-inline: calc(-1 * var(--window-inline));
   color: var(--ink);
   pointer-events: none;
+}
+
+/* The backstop: still, below the scene, the sky above the horizon's height and the water below, with a
+   hard edge between them, so whatever a turn leaves bare of the scene is these two colours. */
+.project-view::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--sky) 0 30%, var(--water) 30% 100%);
 }
 
 /* A connection notice above the reading must not shift the owner's scroll position (UX-I11). */
