@@ -1,7 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
-import { contrast, groundOf, ownText, readColour, shownElements } from "./support/measure";
+import {
+  contrast,
+  groundOf,
+  ownText,
+  readColour,
+  shownElements,
+  textGroundOf,
+} from "./support/measure";
 import { fieldOf, projectViewOf, rowOf, sceneOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 import { eachBody } from "./support/screens";
@@ -61,9 +68,10 @@ describe("contrast", () => {
         const style = getComputedStyle(element);
         const ground = groundOf(element);
         if (ownText(element) !== "") {
+          // A text stands on its own element's fill when it has one, never on what lies behind that.
           const size = Number.parseFloat(style.fontSize);
           const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
-          const ratio = contrast(readColour(style.color), ground);
+          const ratio = contrast(readColour(style.color), textGroundOf(element));
           expect(ratio, `${element.className} "${ownText(element)}"`).toBeGreaterThanOrEqual(
             large ? 3 : 4.5,
           );
