@@ -3,7 +3,8 @@
  * service that never answers blocks nothing (CP-36); each is written out in full where it is used.
  * The tokens are docs/DESIGN.md's. The stylesheet starts no motion: it has no animation and no
  * transition, and every animation is started by `motion/` (QC-13). No colour is reserved for a state
- * the owner must answer (CP-41, CP-58).
+ * the owner must answer (CP-41, CP-58), except that the header's waiting-count chip is the one
+ * place the waiting colour is drawn (CP-635).
  * Type sizes are in rem so that enlarged text reflows; target sizes are in pixels because the
  * 44 by 44 minimum is a size on the screen, not a size of the text (CP-44).
  */
@@ -17,6 +18,7 @@
   --muted: #4d5258;
   --finish: #ffc83d;
   --water: #bfe3d0;
+  --waiting: #d2330f;
   --water-shade: #7fb39d;
   --water-line: rgba(31, 63, 209, 0.26);
   --rays: rgba(236, 118, 34, 0.74);
@@ -405,6 +407,23 @@ a[href]:active {
 .header-state {
   color: var(--ink);
   font-weight: 400;
+}
+
+/* The state chip's looks by the kind the view gives (CP-635): the progress chip while a walk runs,
+   and the waiting chip, the one rule that draws the waiting colour, while something waits on the
+   owner. Any other kind keeps the base's ink words on white. */
+.header-state[data-kind="walk_running"],
+.header-state[data-kind="waiting_count"] {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.header-state[data-kind="walk_running"] {
+  background: var(--primary);
+}
+
+.header-state[data-kind="waiting_count"] {
+  background: var(--waiting);
 }
 
 /* A block box, so the rise's translate moves the chip with its words. */
