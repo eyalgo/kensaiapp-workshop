@@ -24,9 +24,12 @@ together, measured from the scene's own top left corner, so that a header that w
 does not count as the scene moving. An object moves when that box, or a transform the browser
 computes for anything inside it, changes.
 
-How far the scene is turned is read from the sky and the horizon: the direction each one's face
-points, once every transform the browser computes for it and for each element around it is
-applied, compared with the direction it points before the pointer has moved.
+How far the scene is turned is read from the sky, the horizon and the water: for each, every
+transform the browser computes for it and for each element around it, taken together, compared with
+the same taken together before the pointer has moved. The turn added between the two is read as the
+direction the face of the unturned pose points once it is applied. So the turn reads the same
+whichever of these the scene turns and whichever it keeps still, and a plane drawn tilted, as the
+water is, reads the turn added to it rather than its own tilt.
 
 How the parts are read frame by frame is `features/motion_frames.py`'s.
 """
@@ -267,42 +270,56 @@ def watch_scene(on: Page, seconds: float, every: float = 0.1) -> list[dict]:
 # The scene's turn
 
 
-def scene_facings(on: Page) -> dict[str, dict]:
-    """The direction the face of the sky and of the horizon points."""
+def scene_facings(on: Page) -> dict[str, list[float]]:
+    """For the sky, the horizon and the water, every transform the browser computes for each and
+    for each element around it, taken together, as a 4 by 4 matrix in column-major order."""
     return run_js(  # type: ignore[return-value]
         on,
         """
         const scene = document.querySelector('[data-scene]');
         const found = {};
         if (!scene) return found;
-        for (const kind of ['sky', 'horizon']) {
+        for (const kind of ['sky', 'horizon', 'water']) {
           const el = scene.querySelector(`[data-scene-object="${kind}"]`);
-          if (el) found[kind] = facing(el);
+          if (el) found[kind] = Array.from(chainMatrix(el).toFloat64Array());
         }
         return found;
         """,
     )
 
 
-def _angles(face: dict) -> tuple[float, float]:
-    """The face's turn about the vertical axis and about the horizontal one, in degrees."""
-    return (
-        math.degrees(math.atan2(face["x"], face["z"])),
-        math.degrees(math.atan2(face["y"], face["z"])),
-    )
+def _times(matrix: list[float], vector: list[float]) -> list[float]:
+    """A column-major 4 by 4 matrix times a column vector."""
+    return [sum(matrix[col * 4 + row] * vector[col] for col in range(4)) for row in range(4)]
 
 
-def turn_from(rest: dict[str, dict], now: dict[str, dict]) -> dict[str, tuple[float, float]]:
-    """For the sky and the horizon, how far each has turned from its unturned pose, about the
-    vertical axis and about the horizontal one, in degrees."""
-    found = {}
-    for kind, face in now.items():
-        if kind not in rest:
-            continue
-        rest_y, rest_x = _angles(rest[kind])
-        now_y, now_x = _angles(face)
-        found[kind] = (now_y - rest_y, now_x - rest_x)
-    return found
+def _solve(matrix: list[float], vector: list[float]) -> list[float]:
+    """The column vector v for which the column-major 4 by 4 matrix times v is `vector`."""
+    rows = [[matrix[col * 4 + row] for col in range(4)] + [vector[row]] for row in range(4)]
+    for col in range(4):
+        pivot = max(range(col, 4), key=lambda r: abs(rows[r][col]))
+        rows[col], rows[pivot] = rows[pivot], rows[col]
+        lead = rows[col][col]
+        assert abs(lead) > 1e-12, "A transform of the scene cannot be undone, so its turn cannot be read."
+        rows[col] = [value / lead for value in rows[col]]
+        for r in range(4):
+            if r != col and rows[r][col] != 0:
+                factor = rows[r][col]
+                rows[r] = [a - factor * b for a, b in zip(rows[r], rows[col])]
+    return [rows[r][4] for r in range(4)]
+
+
+def _turn(rest: list[float], now: list[float]) -> tuple[float, float]:
+    """The turn added between two poses, about the vertical axis and about the horizontal one, in
+    degrees: the direction straight out of the screen, carried through `now` after `rest` is undone."""
+    x, y, z, _w = _times(now, _solve(rest, [0.0, 0.0, 1.0, 0.0]))
+    return math.degrees(math.atan2(x, z)), math.degrees(math.atan2(y, z))
+
+
+def turn_from(rest: dict[str, list[float]], now: dict[str, list[float]]) -> dict[str, tuple[float, float]]:
+    """For the sky, the horizon and the water, how far each has turned from its unturned pose,
+    about the vertical axis and about the horizontal one, in degrees."""
+    return {kind: _turn(rest[kind], matrix) for kind, matrix in now.items() if kind in rest}
 
 
 # ---------------------------------------------------------------------------------------------
