@@ -13,6 +13,8 @@ const INK = "rgb(21, 23, 26)";
 const PAPER = "rgb(251, 251, 246)";
 const WHITE = "rgb(255, 255, 255)";
 const MUTED = "rgb(77, 82, 88)";
+const PRIMARY = "rgb(31, 63, 209)";
+const WAITING = "rgb(210, 51, 15)";
 
 /** The corners of an element, each as the browser reports them. */
 function corners(style: CSSStyleDeclaration): string[] {
@@ -284,5 +286,45 @@ describe("the header", () => {
     for (const word of words) expectPlainChip(word);
     const [last] = [...banner(root).querySelectorAll(".header-motion > *")].slice(-1);
     expect(last).toBe(pauseControl(root));
+  });
+
+  it.each([
+    ["walk_running", "Walk running", PRIMARY, WHITE, "600"],
+    ["waiting_count", "1 waiting on you", WAITING, WHITE, "600"],
+    ["other", "State cannot be shown yet", WHITE, INK, "400"],
+    ["other", "Resting", WHITE, INK, "400"],
+    ["other", "No journey yet", WHITE, INK, "400"],
+    ["other", "Not read yet", WHITE, INK, "400"],
+  ] as const)(
+    "the_state_chip_takes_its_look_from_the_kind_the_view_gives: %s, %s",
+    (kind, words, ground, ink, weight) => {
+      const { root, renderer } = mountRenderer();
+      renderer.draw(projectViewOf({ state: words, state_kind: kind }));
+
+      const chip = banner(root).querySelector(".header-state") as HTMLElement;
+      const style = getComputedStyle(chip);
+      expect(chip.textContent).toBe(words);
+      expect([style.backgroundColor, style.color, style.fontWeight]).toEqual([ground, ink, weight]);
+      expect(corners(style)).toEqual(Array(4).fill("999px"));
+      expect(paddingOf(style)).toEqual(["3px", "9px", "3px", "9px"]);
+      expect([style.fontFamily.includes("Inter"), style.fontSize]).toEqual([true, "12px"]);
+      expect(outlineOf(style)).toEqual(Array(4).fill(`1.5px solid ${INK}`));
+    },
+  );
+
+  it("a_newer_view_with_another_kind_changes_the_look_in_place", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(projectViewOf({ state: "Walk running", state_kind: "walk_running" }));
+    const chip = banner(root).querySelector(".header-state") as HTMLElement;
+    expect(getComputedStyle(chip).backgroundColor).toBe(PRIMARY);
+
+    renderer.draw(
+      projectViewOf({ state: "1 waiting on you", state_kind: "waiting_count" }, { revision: 2 }),
+    );
+    expect(banner(root).querySelector(".header-state")).toBe(chip);
+    expect(getComputedStyle(chip).backgroundColor).toBe(WAITING);
+
+    renderer.draw(projectViewOf({ state: "Resting", state_kind: "other" }, { revision: 3 }));
+    expect(getComputedStyle(chip).backgroundColor).toBe(WHITE);
   });
 });
