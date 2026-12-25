@@ -249,8 +249,8 @@ components:
 
 **Status:** Settled
 **Owner:** CDO
-**Version:** 11 — neither panel column turns, at any width: the left column now stands straight as the right one does, at the owner's answer (RN-16). No token changes.
-**Inputs read:** DESIGN Draft (version 10), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-10.md` · design trail `self_answer-14.md` no Status line · UXD Settled (version 7), unchanged since version 6 of this document; line 57, UX-A5 and UX-A11 re-read for this fold · the approved running reference screen's column turns (`project-view-running.html` lines 175 and 204), no Status line · the product's stylesheet (`products/ka-desk/web/src/style.css` lines 795 and 802), no Status line · project card no Status line · finish line no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2), § Overview re-read for this fold · earlier inputs as recorded in version 10, unchanged
+**Version:** 12 — where one of the scene's own ink lines crosses behind a header plate or a focus ring, the outline's inner edge or the ring's paper separator carries the boundary, at every width (RN-17); RN-16 and the UX-A11 row now follow UXD version 8, which leaves the columns' stance to this document. No token changes.
+**Inputs read:** DESIGN Settled (version 11), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-11.md` · design trail `self_answer-15.md` no Status line · UXD Settled (version 8), changed since version 11 of this document in its VARIANCE row, UX-A5, UX-A11 and RN-32 only, re-read for this fold; UX-A2 re-read · the product's stylesheet (`products/ka-desk/web/src/style.css` lines 506–544), no Status line · project card no Status line · finish line no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 11, unchanged
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -462,7 +462,11 @@ ring has no transition of its own when focus arrives or leaves; it does not hold
 while its control moves. During a panel's entrance the ring rides with its control and is never
 clipped (RN-13). Ink against the paper separator has the reading contrast in RN-2. On the
 header, the ring stands over the moving scene: the paper separator keeps it apart from the control,
-and the ink ring holds at least 3:1 against every colour the sky and rays reach behind it (RN-2).
+and the ink ring holds at least 3:1 against every colour the sky, the rays and the sun reach behind
+it (RN-2). Where one of the scene's own ink lines (the ring, the sun's outline, the horizon) crosses
+the focus ring, the paper separator carries the ring there, ink against paper at 17.30:1. This holds
+at every window width, at every moment while the scene moves or turns, and with motion paused
+(RN-17). Add no halo or other treatment for a crossing.
 This CDO treatment extends the reference's 3px/2px focus geometry to filled controls; the reason is RN-4.
 
 **Not offered and in progress.** When UXD says a move is withdrawn or not offered, replace it
@@ -521,8 +525,17 @@ that hides steps.
 
 **Header.** {components.header} has padding only, and no ground of its own, so nothing
 readable sits directly on the scene behind it. Every word and control on it stands on an opaque
-plate with the 1.5px ink outline; the plate's outline, not its ground, carries its boundary
-against the sky, since paper on sky is only 1.22:1 (RN-2). From left to right:
+plate with the 1.5px ink outline. A plate's boundary is carried by whichever edge of that outline
+clears 3:1 at each spot. Against the scene's colour fields (the sky, the rays and the sun) the
+outline's outer edge carries it, and the plate's ground does not, since paper on sky is only 1.22:1
+(RN-2). Where one of the scene's own ink lines (the ring, the sun's outline, the horizon) passes
+behind a plate, the plate's opaque ground hides the line, and the outline's inner edge carries the
+boundary there: ink against the plate's own ground, which is paper at 17.30:1, white at 17.96:1 or
+the waiting fill at 3.61:1. The progress-filled "Walk running" chip is the one ground below 3:1
+there (ink on progress is 2.30:1); it takes no action, its white word on progress at 7.81:1 is what
+identifies it, and its outline is not required at a crossing. This holds at every window width, at
+every moment while the scene moves or turns, and with motion paused. Add no halo, no new token and
+no change to the scene's geometry for a crossing (RN-17). From left to right:
 
 - **The product name.** "KensaiApp" on {components.header-mark}: a paper plate with control
   corners, as the reference draws it.
@@ -632,9 +645,15 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   muted/paper 7.60:1, waiting-text/paper 6.22:1, primary/paper 7.52:1 and ink/finish 11.61:1.
   Ink/sky is 14.23:1 and ink/water 12.92:1. For the header's plates, ink/white is 17.96:1 and
   muted/white 7.88:1. The rays composited over the sky at their 0.74 opacity give #E8935A, and
-  ink against it is 7.48:1, so the focus ring's ink and every plate's ink outline clear 3:1 over
-  the scene at each moment. Paper/sky is 1.22:1, which is why a plate's outline, never its paper,
-  carries its boundary. The calculation linearizes sRGB channels at
+  ink against it is 7.48:1, so the focus ring's ink and every plate's ink outline clear 3:1
+  against the sky, the rays and the sun at each moment. Paper/sky is 1.22:1, which is why a
+  plate's outline, never its paper, carries its boundary against those fields. Where one of the
+  scene's own ink lines crosses behind a plate or a focus ring, ink meets ink there, and the
+  boundary is carried by the outline's inner edge against the plate's own ground (ink/paper
+  17.30:1, ink/white 17.96:1, ink/waiting 3.61:1) or by the focus ring's paper separator
+  (17.30:1). Ink/primary is 2.30:1, so the progress-filled chip's outline does not carry it at a
+  crossing; that chip takes no action and its white word on primary (7.81:1) identifies it
+  (RN-17). The calculation linearizes sRGB channels at
   0.04045, weights them 0.2126/0.7152/0.0722 and divides the lighter luminance plus 0.05
   by the darker plus 0.05. These are calculated palette results, not a rendered-screen
   accessibility verdict. Line-soft/paper is 2.54:1, so that line is decorative only.
@@ -817,11 +836,35 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   (`system/experience/visual_direction.md` § Overview; inherited, not re-chosen). Nothing else moves:
   the panels already stay still under the pointer, the pointer-turn clamp holds, focus is never
   clipped, the entrance and its stagger are unchanged, and the narrow and single-column layouts were
-  already flat. No token changes. The UXD still describes turned columns, in its VARIANCE row
-  (line 57), UX-A5 and UX-A11 (lines 469 and 475); until it is revised, this note outranks those
-  lines on how the columns stand, and they ask for nothing this document has to draw. A run that
+  already flat. No token changes. The UXD, from its version 8, no longer says how the panel columns
+  stand and leaves that value to this document: its VARIANCE row rests on the scene's own depth,
+  and UX-A5 and UX-A11 no longer name a turned column (UXD RN-32). A run that
   reads the reference screens or an earlier version must not turn either column back from them.
   What would reopen it: the owner asking for a column's turn back.
+- **RN-17 — Where the scene's ink lines cross behind the header.** The scene draws its own lines
+  in the same ink as the header's plate outlines and the focus ring: the ring's 3px dashed
+  outline, the sun's 2px outline and the horizon's 3px line (*Elevation & Depth*). In a narrow
+  window the ring and the sun reach the header's first row of plates, and under a header that
+  wraps tall at 200% text the horizon can pass behind a plate at any width
+  (`products/ka-desk/web/src/style.css`, `.scene-horizon` and `.scene-ring`, lines 506–544). Where
+  one crosses, ink meets ink at about 1:1, so versions up to 11 overstated RN-2 in saying every
+  plate's outline clears 3:1 over the scene at each moment. The rule now stated in *Header*,
+  *Focus* and RN-2 is the stand-in's answer, not the owner's
+  (`products/ka-desk/docs/trail/design/cycle-11.md` § 3.1; reasoning in
+  `products/ka-desk/docs/trail/design/self_answer-15.md`): a plate's boundary is carried by
+  whichever edge of its outline clears 3:1 at that spot. The plate's opaque ground hides a line
+  passing behind it, so the line touches the outline only where it crosses it, and the outline's
+  inner edge still meets the plate's own ground there. The focus ring is held the same way by its
+  paper separator. The progress-filled chip is the one ground below 3:1 at a crossing; it takes
+  no action and its white word identifies it, and WCAG 2.2 1.4.11 asks 3:1 only of what identifies
+  a control or its state. Every control's boundary and the focus ring still hold 3:1 at every spot,
+  as UX-A2 asks. A separating halo around each plate was weighed and not taken: it is a new look
+  the reference does not draw, it would edge back toward the header ground the owner removed
+  (RN-15), and paper on sky at 1.22:1 would not help a plate's edge against the sky. Keeping the
+  scene's lines out of the header's band in a narrow window was weighed too, and would not cover a
+  tall-wrapping header in a wide window. No token, no new treatment and no change to the scene's
+  geometry. What would reopen it: a rendered check showing that a plate's edge cannot be made out
+  at a crossing, for example where the horizon lies along a filled chip's edge.
 
 ## Traceability
 
@@ -837,7 +880,7 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 | § 9: two service-loaded typefaces, usable Mac fallbacks | Typography tokens, listed weights, fallback wrapping and network-absent fitting rule. |
 | § 9: UX-A6 targets and slightly rounded panels/buttons | Shapes plus minimum 44px controls; corners retained from approved material. |
 | § 9: design language sets no wording | Typography and component contracts apply roles to UXD-provided words; no production-copy standard is set. |
-| UX-A1/A2: WCAG 2.2 AA, text 4.5:1, required non-text 3:1 | Guardrails, measured reading pairs, ink control outlines, focus separator, opaque plates. Rendered contrast at the extremes remains required; palette arithmetic alone is not that check. |
+| UX-A1/A2: WCAG 2.2 AA, text 4.5:1, required non-text 3:1 | Guardrails, measured reading pairs, ink control outlines, focus separator, opaque plates; where the scene's ink lines cross behind the header, the outline's inner edge or the focus ring's separator carries the boundary (RN-17). Rendered contrast at the extremes remains required; palette arithmetic alone is not that check. |
 | UX-A3: redundant state information | Full state words stay visible across normal, old, partial and static states. |
 | UX-A4/A5: keyboard reach, visible unobscured focus | Shared target/focus contract and reading-order reflow; no scene target; the panel holding focus enters without fading (RN-13). |
 | UX-A6: target size and no dragging required | 44px minimum actions, wrapping labels, list and copy controls remain ordinary targets. |
@@ -848,7 +891,7 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 | UX-F5, UX-S9: the "Project name" field and "Open the project" while the server cannot list projects | One-line {components.field}, editable while its name is read, pending text mark, refusal in ink on paper with text and focus kept, withdrawn control replaced by its reason; RN-12. |
 | UX-S3a, UX-I4, UX-F5: a control offered only once its field holds text | One shared empty-field treatment in {components.button-unavailable}, the labelled empty field as its visible reason; RN-12. |
 | UX-I15: "Remove from the list" on every instance | Ordinary {components.button} and the shared confirmation contracts, never a danger colour; RN-12. |
-| UX-A11: 200% text, reflow, one direction of scrolling | Single-column fallback, unchanged type size, wrapping controls and vertical scrolling. Its "turned columns flatten" holds trivially: no column is turned at any width (RN-16). |
+| UX-A11: 200% text, reflow, one direction of scrolling | Single-column fallback, unchanged type size, wrapping controls and vertical scrolling. No column is turned at any width (RN-16). |
 | UX-A12: scene decorative to assistive technology | No scene focus/input; panels carry equivalent information. |
 | UX-A13: effects hide nothing and block nothing | Opaque plates, bounded pointer turn, focus above depth, immediate input and skipped entrance; the focus ring rides with its control only while the entrance runs (RN-13). |
 
