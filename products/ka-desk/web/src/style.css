@@ -703,8 +703,9 @@ a[href]:active {
 
 /* The project view: the five parts, each its own reading surface, in front of the scene. The section
    around them paints nothing and takes no click. In a wide window what waits, what runs and what
-   comes next stand in the left column, where the project stands in the right one, each turned toward
-   the centre, and the trail is a flat band between them at the bottom. The order in the document,
+   comes next stand in the left column, turned toward the centre, where the project stands in the
+   right one, facing straight out of the window (RN-16), and the trail is a flat band between them at
+   the bottom. The order in the document,
    and so the order read and tabbed, stays the same. No colour here is reserved for a wait (CP-81). */
 .project-view {
   display: flex;
@@ -799,8 +800,6 @@ html:has(.project-view) {
   .part[data-part="stands"] {
     grid-column: 4;
     grid-row: 1 / 5;
-    transform: perspective(1400px) rotateY(-5deg);
-    transform-origin: right center;
   }
 
   .part[data-part="walked"] {
