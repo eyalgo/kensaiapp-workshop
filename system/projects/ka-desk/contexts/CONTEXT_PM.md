@@ -11,17 +11,15 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-25_header-on-plates-right-column-straight-scene-to-the-edges` — the
-project view's frame in the look the owner's trial of 2026-12-25 asked for, as `DESIGN.md` version 10
-rules it. The header loses its paper strip, and every word and control in it stands on a plate of its
-own (RN-15). The right panel column stands straight while the left keeps its turn (RN-16). The scene,
-turned toward the pointer, covers the whole window with no gap at any edge, a defect no document waits on.
-Scope boundary: the web frame (header, the column turns, the scene's turn) and the three tests that pin
-the old look, plus a gap test. Not in it: the finished steps' blue stones (a separate capability, next on
-this station), the left column (open with the owner in `DESIGN_open_issues.md` § 3.1), and the real-Mac
-sign-off (`ka-desk · shukuba · 2026-12-08_look-and-read`).
-FDR fit: in-scope — the approved look is S-1's, and no FDR behaviour moves. Feature, changing, full lane,
-size not shown (about 10–12 files, set beside sealed changes of 20 and 31). Product fit: the window reads
-as the approved scene to its top edge, and the right panel no longer looks slanted to the owner.
+`ka-desk · tobiishi · 2026-12-25_stand-the-left-column-straight` — the project view's left panel column
+stands straight, as `DESIGN.md` version 12 rules (the *Panel columns* row, RN-16): no panel column turns,
+left or right, at any window width. One stylesheet rule loses its turn, and the three tests and the words
+that pin the old turn move with it. Scope boundary: the left column's turn and its comment, the vitest
+frame case, the look-and-read browser test, and two Behave features with their steps. Not in it: the
+finished steps' blue stones (a separate capability, next on this station) and the real-Mac sign-off
+(`ka-desk · shukuba · 2026-12-08_look-and-read`).
+FDR fit: in-scope — the approved look is S-1's, and no FDR behaviour moves. Feature, changing, small lane,
+size not shown (7 files, none new, set beside the sealed small change of 6 files). Product fit: both panel
+columns face straight out of the window, and only the scene behind them turns.
