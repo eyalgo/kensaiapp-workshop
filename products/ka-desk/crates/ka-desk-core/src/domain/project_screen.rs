@@ -13,7 +13,7 @@ use super::change_marks::{Answered, Source};
 use super::project::OpenProject;
 use super::reading_view::{Status, answered_group, journey_status, old_mark, plain, status};
 use super::setting::instance_name;
-use super::view::{Part, PartKey};
+use super::view::{Part, PartKey, StateKind};
 use super::words;
 use crate::ports::{Moment, Offers, WalkCase, WalkStates};
 
@@ -22,6 +22,8 @@ use crate::ports::{Moment, Offers, WalkCase, WalkStates};
 pub struct ProjectScreen {
     pub title: String,
     pub state: String,
+    /// The kind of the state words, chosen with them.
+    pub state_kind: StateKind,
     pub old: Option<String>,
     pub lost: Option<String>,
     pub reading_again: Option<String>,
@@ -56,6 +58,7 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
     ProjectScreen {
         title: title_of(&project.name, running, old),
         state: state_words(running).to_string(),
+        state_kind: state_kind(running),
         old: old.then(|| words::OLD.to_string()),
         lost: lost_line(project),
         reading_again: project
@@ -96,6 +99,14 @@ fn state_words(running: bool) -> &'static str {
         words::STATE_WALK_RUNNING
     } else {
         words::STATE_CANNOT_BE_SHOWN
+    }
+}
+
+fn state_kind(running: bool) -> StateKind {
+    if running {
+        StateKind::WalkRunning
+    } else {
+        StateKind::Other
     }
 }
 

@@ -15,6 +15,25 @@ pub enum PartKey {
     Walked,
 }
 
+/// What kind of state the header's state words are, so the page can draw each kind its own way
+/// without reading the words. The core picks it from the same fact that picks the words.
+///
+/// ```
+/// use ka_desk_core::StateKind;
+/// assert_eq!(serde_json::to_value(StateKind::WalkRunning).unwrap(), "walk_running");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StateKind {
+    /// A count of what waits on the owner. The core gives no count state yet, so nothing
+    /// produces it today.
+    WaitingCount,
+    /// A walk is running.
+    WalkRunning,
+    /// Every other state.
+    Other,
+}
+
 /// The words that say a line, or the header's state, is new or changed. `key` changes when the
 /// mark is replaced, not when only its age moves on, and `text` is the whole mark.
 ///

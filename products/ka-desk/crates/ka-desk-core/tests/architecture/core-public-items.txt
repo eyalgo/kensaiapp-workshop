@@ -9,7 +9,7 @@ domain.rs:pub use project_screen::{ProjectScreen, project_screen};
 domain.rs:pub use screen::screen;
 domain.rs:pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};
 domain.rs:pub use tools::{Tool, missing_tools};
-domain.rs:pub use view::{ Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Revision, Row, Scene, SceneKind, SceneObject, ToolEntry, View, };
+domain.rs:pub use view::{ Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal, Revision, Row, Scene, SceneKind, SceneObject, StateKind, ToolEntry, View, };
 domain/change_marks.rs:pub fn mark(&self, drawing: Drawing<'_>) -> Marked
 domain/change_marks.rs:pub struct ChangeMarks { shown: Option<(PathBuf, String)>, groups: Vec<Group>, gone: Vec<Gone>, header: HeaderRecord, issued: u64, }
 domain/change_marks.rs:pub struct Drawing<'a> { pub instance: &'a Path, pub project: &'a str, pub now: Option<&'a Moment>, pub lost: bool, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state: HeaderWords<'a>, pub walks_change: Option<LatestChange>, }
@@ -68,7 +68,7 @@ domain/project/reading_changes.rs:pub enum ReadingChange { Withdrawn, Back, }
 domain/project/reading_changes.rs:pub struct LatestChange { pub change: ReadingChange, pub number: u64, }
 domain/project/reading_changes.rs:pub struct ReadingChanges { change_step: Track, walk_states: Track, }
 domain/project_screen.rs:pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen
-domain/project_screen.rs:pub struct ProjectScreen { pub title: String, pub state: String, pub old: Option<String>, pub lost: Option<String>, pub reading_again: Option<String>, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: bool, pub state_unread: bool, }
+domain/project_screen.rs:pub struct ProjectScreen { pub title: String, pub state: String, pub state_kind: StateKind, pub old: Option<String>, pub lost: Option<String>, pub reading_again: Option<String>, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: bool, pub state_unread: bool, }
 domain/screen.rs:pub fn screen(session: &Session, revision: Revision) -> View
 domain/screen.rs:pub fn screen_and_marks(session: &Session, revision: Revision) -> (View, ChangeMarks)
 domain/session.rs:pub enum NoticeKind { SetAside, NotSetAside, }
@@ -127,7 +127,7 @@ domain/tools.rs:pub const ALL: [Tool; 3]
 domain/tools.rs:pub enum Tool { Claude, Git, Uv, }
 domain/tools.rs:pub fn missing_tools( finder: &dyn ToolFinder, login: &dyn LoginEnvironment, path: &SearchPath, ) -> Vec<Tool>
 domain/tools.rs:pub fn program(self) -> &'static str
-domain/view.rs:pub enum Body { CheckingTools { message: String, }, MissingTools { message: String, tools: Vec<ToolEntry>, check_again: String, #[serde(default, skip_serializing_if = "Option::is_none")] looking: Option<String>, }, FirstUse { heading: String, explanation: String, choose: String, no_kensaiapp: String, }, LookingForCore { instance_name: String, message: String, }, CoreChoosing { instance: InstanceRef, message: String, #[serde(default, skip_serializing_if = "Option::is_none")] kept_unusable: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] refusal: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] checking: Option<String>, choose: String, removal: Box<Removal>, }, ProjectList { instances: Vec<Row>, }, ProjectView { open_serial: u64, instance: InstanceRef, project: String, state: String, #[serde(default, skip_serializing_if = "Option::is_none")] state_mark: Option<Mark>, #[serde(default, skip_serializing_if = "Option::is_none")] old: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] lost: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] reading_again: Option<String>, parts: Vec<Part>, list: Vec<Row>, scene: Scene, }, }
+domain/view.rs:pub enum Body { CheckingTools { message: String, }, MissingTools { message: String, tools: Vec<ToolEntry>, check_again: String, #[serde(default, skip_serializing_if = "Option::is_none")] looking: Option<String>, }, FirstUse { heading: String, explanation: String, choose: String, no_kensaiapp: String, }, LookingForCore { instance_name: String, message: String, }, CoreChoosing { instance: InstanceRef, message: String, #[serde(default, skip_serializing_if = "Option::is_none")] kept_unusable: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] refusal: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] checking: Option<String>, choose: String, removal: Box<Removal>, }, ProjectList { instances: Vec<Row>, }, ProjectView { open_serial: u64, instance: InstanceRef, project: String, state: String, state_kind: StateKind, #[serde(default, skip_serializing_if = "Option::is_none")] state_mark: Option<Mark>, #[serde(default, skip_serializing_if = "Option::is_none")] old: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] lost: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] reading_again: Option<String>, parts: Vec<Part>, list: Vec<Row>, scene: Scene, }, }
 domain/view.rs:pub fn shows_path(&self, path: &str) -> bool
 domain/view.rs:pub struct Controls { pub copy_path: String, pub copied: String, pub copy_address: String, pub close_notice: String, pub path_copied: String, pub address_copied: String, pub pause_motion: String, pub motion_paused: String, pub motion_reduced: String, }
 domain/view.rs:pub struct InstanceRef { pub id: String, pub name: String, }
@@ -137,9 +137,10 @@ domain/view.rs:pub struct Row { pub id: String, pub name: String, pub path: Stri
 domain/view.rs:pub struct ToolEntry { pub name: String, pub how_to_get: String, }
 domain/view.rs:pub struct View { pub revision: Revision, pub title: String, pub header: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub notice: Option<Notice>, #[serde(default, skip_serializing_if = "Option::is_none")] pub list_status: Option<String>, pub body: Body, pub controls: Controls, pub kensaiapp_address: String, pub reduced_motion: bool, }
 domain/view.rs:pub type Revision = u64;
-domain/view.rs:pub use project::{ Line, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject, };
+domain/view.rs:pub use project::{ Line, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject, StateKind, };
 domain/view/project.rs:pub enum PartKey { Waits, Running, Stands, Next, Walked, }
 domain/view/project.rs:pub enum SceneKind { Stone, Gate, Post, }
+domain/view/project.rs:pub enum StateKind { WaitingCount, WalkRunning, Other, }
 domain/view/project.rs:pub struct Line { pub key: String, pub text: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub path: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub old: Option<String>, #[serde(default, skip_serializing_if = "Vec::is_empty")] pub lines: Vec<Line>, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub marks_change: bool, #[serde(default, skip_serializing_if = "Option::is_none")] pub mark: Option<Mark>, }
 domain/view/project.rs:pub struct Mark { pub key: String, pub text: String, }
 domain/view/project.rs:pub struct OpenNow { pub project: String, pub text: String, }

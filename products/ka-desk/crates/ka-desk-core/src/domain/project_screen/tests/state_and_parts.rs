@@ -48,8 +48,14 @@ fn the_state_kind_is_walk_running_exactly_when_the_state_reads_walk_running() {
         (screen_of(&running_walk()), StateKind::WalkRunning),
         (screen_of(&lost), StateKind::WalkRunning),
         (screen_of(&project()), StateKind::Other),
-        (project_screen(&running_walk(), Offers::default()), StateKind::Other),
-        (project_screen(&project(), Offers::default()), StateKind::Other),
+        (
+            project_screen(&running_walk(), Offers::default()),
+            StateKind::Other,
+        ),
+        (
+            project_screen(&project(), Offers::default()),
+            StateKind::Other,
+        ),
         (screen_of(&walked_no_one()), StateKind::Other),
     ];
     for (screen, kind) in cases {
