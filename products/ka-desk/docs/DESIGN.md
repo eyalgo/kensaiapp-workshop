@@ -249,8 +249,8 @@ components:
 
 **Status:** Draft
 **Owner:** CDO
-**Version:** 9 — the header has no paper strip: the scene reaches the top of the window, and every header word and control stands on an opaque plate of its own (new `header-mark` and `chip-ink` components; no colour token added).
-**Inputs read:** DESIGN Settled (version 8), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-8.md` · design trail `self_answer-10.md` no Status line · UXD Settled (version 7), unchanged since version 6 of this document; § 4, UX-S2, UX-I16, UX-I17 and UX-A2 re-read for this fold · PRD Settled (version 8), § UX Notes *The header* re-read · the approved running and resting reference screens' header markup (`project-view-running.html` lines 52–66 and 158–170, `project-view-resting.html` line 130), no Status line · the product's stylesheet (`products/ka-desk/web/src/style.css` lines 41–58, 70–80 and 345–410), no Status line · project card no Status line · finish line no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 8, unchanged
+**Version:** 10 — the right panel column stands straight at every width; the left column keeps its turn (RN-16). No token changes.
+**Inputs read:** DESIGN Draft (version 9), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-9.md` · design trail `self_answer-10.md` and `self_answer-11.md` no Status line · UXD Settled (version 7), unchanged since version 6 of this document; line 57, UX-A5 and UX-A11 re-read for this fold · the approved running reference screen's column turns (`project-view-running.html` lines 175 and 204), no Status line · the product's stylesheet (`products/ka-desk/web/src/style.css` lines 795 and 802), no Status line · project card no Status line · finish line no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 9, unchanged
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -259,7 +259,8 @@ UXD § 9 owns the experience constraints. Production wording belongs to the verb
 ## Overview
 
 ka-desk uses one custom system built from primitives: the approved printed-poster landscape.
-The journey stretches across water between two turned columns of working panels. The scene is
+The journey stretches across water between two columns of working panels: the left column
+turned toward the scene, the right one standing straight (RN-16). The scene is
 the signature; the controls are quiet, solid and easy to read. An owner looking up from another
 window should first see what needs an answer, then where the work is going. This follows UXD
 §§ 1, 4 and 9 and PRD § UX Notes, *The look is the approved look*.
@@ -350,7 +351,7 @@ reference at lines 49–60, 159, 174 and 259–260.
 
 The following fit rules are CDO additions (RN-3), inside UXD § 4, UX-F7 and UX-A11:
 
-- At widths below 960 CSS pixels, use one column, remove both column turns and give the reading
+- At widths below 960 CSS pixels, use one column, remove the left column's turn and give the reading
   column the full available width. Use 16px window margins there. At an effective width of
   320px keep the same text and control sizes, wrap rows and scroll vertically only.
 - At any width, if zoom, enlarged text or a font fallback makes the columns interfere with
@@ -396,7 +397,8 @@ the values observed in the reference, not additional nested whitespace (RN-1).
 | Water plane | Tilt 64 degrees away; upright objects counter-rotate by the same angle | Approved `tokens.css:41`; waiting reference lines 29 and 36. |
 | Water-stroke edge | Radial opacity mask: ellipse 52% by 90%, centred at 50% 62%; fully opaque through 30%, fading to transparent at 78% | Waiting, running and resting references, line 30; owner's answer, `trail/design/cycle-3.md:L10-L18`. |
 | Pointer turn | Maximum 7 degrees on either axis; 300ms ease-out following | Approved `tokens.css:42`; waiting reference line 28 supplies duration. |
-| Panel columns | Turn 5 degrees inward, at 1400px perspective, anchored to their outer edges | Approved `tokens.css:43`; waiting reference lines 176 and 201. |
+| Left panel column | Turn 5 degrees inward, at 1400px perspective, anchored to its outer edge | Approved `tokens.css:43`; waiting reference lines 176 and 201. |
+| Right panel column | No turn, at any window width | RN-16, the owner's ruling from the app trial of 2026-12-25; departs from `tokens.css:43` and the reference on this column only. |
 | Scene outline | 2px labels, 3px gate/ball/seed details, all ink | Waiting reference lines 37–46. |
 | Layer order | Scene, reading panels, open body layer, header, focus ring | CDO choice; RN-4. |
 
@@ -713,7 +715,7 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   `npx @google/design.md@0.4.0 lint products/ka-desk/docs/DESIGN.md`
   (`trail/design/cycle-4.md:L21-L25`, § 1.2). On 2026-12-08 that command returned
   `summary: {errors: 0, warnings: 0, infos: 1}`, again on version 6 the same day, again on
-  version 7 on 2026-12-10, again on version 8 on 2026-12-23, and again on version 9 on
+  version 7 on 2026-12-10, again on version 8 on 2026-12-23, and again on versions 9 and 10 on
   2026-12-25. The sole info, `token-summary`, counts 14 colors, 12 typography scales, 4 rounding
   levels, 15 spacing tokens and 39 components (37 until version 9 added `header-mark` and
   `chip-ink`).
@@ -762,8 +764,8 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   the owner's (`products/ka-desk/docs/trail/design/cycle-7.md` § 3.1; reasoning in
   `products/ka-desk/docs/trail/design/self_answer-9.md`); it records the owner's stated wish
   rather than making a new call. This departs from the approved reference screens, which draw
-  four drifting clouds, on this one element only; every other part of the reference baseline
-  stands (UXD § 9). Nothing replaces them: the flat {colors.sky} plane above the horizon holds
+  four drifting clouds, on this one element; the straight right panel column is the only other
+  departure (RN-16), and every other part of the reference baseline stands (UXD § 9). Nothing replaces them: the flat {colors.sky} plane above the horizon holds
   the sky, and the sun and its turning rays mark it, as the *Sun* and *Rays* rows of *Motion*
   already say. Drift leaves the paused-state list because no remaining motion drifts. The
   waiting rule's quarter amplitudes still govern the water lines and the seed bob. An empty
@@ -795,6 +797,25 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   UX-I16, UX-I17) are unchanged. A run that reads an earlier version must not put the strip back
   from it. What would reopen it: the owner asking for a ground behind the header again, or a
   rendered check finding a header word or outline below its contrast bar over the scene.
+- **RN-16 — The right panel column stands straight.** The owner, trying the app on 2026-12-25,
+  said: "the right panel on the right side looks not straight" (quoted in
+  `products/ka-desk/docs/trail/design/cycle-9.md` § 3.1). The ruling that writes this into the
+  design language is the stand-in's answer, not the owner's
+  (`products/ka-desk/docs/trail/design/cycle-9.md` § 2.1; reasoning in
+  `products/ka-desk/docs/trail/design/self_answer-10.md` and `self_answer-11.md`); it records the
+  owner's stated objection rather than making a new call. The right column is one panel nearly as
+  tall as the window, and a 5-degree turn in 1400px perspective slants a panel's top and bottom
+  edges, and the lines of text near them, more the taller the panel is, so the slant shows most
+  there. A smaller angle would still slant it, so the remedy that fits the owner's words is no
+  turn. The left column keeps the approved turn, anchored to its outer edge, until the owner rules
+  on it. This departs from the approved reference screens and `tokens.css:43`, which turn both
+  columns, on the right column only; RN-14 records the reference's one other departure. Nothing
+  else moves: the panels already stay still under the pointer, the pointer-turn clamp holds for a
+  panel of any shape, focus is never clipped, the entrance and its stagger are unchanged, and below
+  960px or under the single-column fallback both columns are flat as before. No token changes. A
+  run that reads the reference screens or an earlier version must not turn the right column back
+  from them: this note outranks the reference on that column. What would reopen it: the owner
+  asking for the right column's turn back. A ruling on the left column does not reopen it.
 
 ## Traceability
 
@@ -802,7 +823,7 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 |---|---|
 | § 9: custom approved poster system, own primitives, no third-party system | Overview names one system; all values derive from the approved material or stated CDO additions. |
 | § 9: a shape's solid colour, dark outline, hard shadow; no glow/blur/colour fade except soft water-stroke edges | Colors and Elevation retain the construction and the water mask. RN-8 records the owner's answer in `trail/design/cycle-3.md:L10-L18`; UXD version 5 and PRD version 8 carry the same exception. |
-| § 9: preserve the reference baseline; improvements preserving it are welcome, including quieter continuing background motion | Observed palette, type, corners, depth and periods are retained. The owner confirms the attention-amplitude change in `trail/design/cycle-3.md:L22-L34`; RN-6 and the conditional motion contract apply it without stopping background animations while motion is enabled. The reference's clouds are left out at the owner's request, the one departure from its drawn elements (RN-14). The header's ground returns to the reference's: no strip, each word on its own plate (RN-15). |
+| § 9: preserve the reference baseline; improvements preserving it are welcome, including quieter continuing background motion | Observed palette, type, corners, depth and periods are retained. The owner confirms the attention-amplitude change in `trail/design/cycle-3.md:L22-L34`; RN-6 and the conditional motion contract apply it without stopping background animations while motion is enabled. The reference's clouds are left out at the owner's request (RN-14), and its turned right panel column stands straight at the owner's word (RN-16): these are the two departures from its drawn elements. The header's ground returns to the reference's: no strip, each word on its own plate (RN-15). |
 | § 9: one theme, no following macOS dark appearance | Colors specifies one day theme for every screen. |
 | § 9: waiting colour only for waiting; most prominent motion; missing kinds get neither | Waiting variants, neutral unavailable state, conditional attention contract; RN-5 and RN-6. |
 | § 9: words accompany meaning; text pairs satisfy UX-A2 including moving grounds | Component pairs, RN-2 calculations, opaque scene plates, an opaque plate under every header word with the scene behind the header (RN-15), persistent state words and two-colour focus. |
