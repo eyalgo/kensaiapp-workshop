@@ -11,18 +11,17 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-24_show-the-picked-seed-by-its-name` — *Where the project stands* shows
-the picked seed by its name, not its file name: a seed held as a folder reads the folder's name, not
-`seed.md`, and a seed held as one file reads without its `.md` ending. The four-step rule and every case
-are fixed in the request; the line's path, the words' names and the public-item list stay as they are.
-Scope boundary: one function in `stands.rs` and its tests. It is the one owner's remark on the panels the
-product's documents support. The others (a short station card, shortened paths, grouped "cannot be shown
-yet" lines, an unturned or self-scrolling panel, a different status at a glance) each go against a stated
-rule in UXD, CONTENT, DESIGN or S-1, and the request names each rule. Changing those documents is for a
-refine to raise as companion items, not for a unit. The trail band already sits clear of the water. After
-this the station has the owner's real-Mac sign-off left, unless a refine sends a remark back through the
-documents (`ka-desk · shukuba · 2026-12-08_look-and-read`).
-FDR fit: in-scope — UXD UX-F3 and UX-S5 ask for the seed's name; no FDR behaviour moves. Bug, changing,
-small lane. Product fit: the owner reads which seed is being worked, in its own words.
+`ka-desk · tobiishi · 2026-12-25_header-on-plates-right-column-straight-scene-to-the-edges` — the
+project view's frame in the look the owner's trial of 2026-12-25 asked for, as `DESIGN.md` version 10
+rules it. The header loses its paper strip, and every word and control in it stands on a plate of its
+own (RN-15). The right panel column stands straight while the left keeps its turn (RN-16). The scene,
+turned toward the pointer, covers the whole window with no gap at any edge, a defect no document waits on.
+Scope boundary: the web frame (header, the column turns, the scene's turn) and the three tests that pin
+the old look, plus a gap test. Not in it: the finished steps' blue stones (a separate capability, next on
+this station), the left column (open with the owner in `DESIGN_open_issues.md` § 3.1), and the real-Mac
+sign-off (`ka-desk · shukuba · 2026-12-08_look-and-read`).
+FDR fit: in-scope — the approved look is S-1's, and no FDR behaviour moves. Feature, changing, full lane,
+size not shown (about 10–12 files, set beside sealed changes of 20 and 31). Product fit: the window reads
+as the approved scene to its top edge, and the right panel no longer looks slanted to the owner.
