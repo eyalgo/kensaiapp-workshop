@@ -187,6 +187,10 @@ components:
   chip-done:
     backgroundColor: "{colors.white}"
     textColor: "{colors.primary}"
+  chip-ink:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.ink}"
+    typography: "{typography.chip}"
   chip-outline:
     backgroundColor: "{colors.line-soft}"
   chip-list:
@@ -201,10 +205,13 @@ components:
   list-stack:
     padding: "{spacing.tight}"
   header:
+    padding: "{spacing.column} {spacing.window-inline}"
+  header-mark:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     typography: "{typography.title}"
-    padding: "{spacing.column} {spacing.window-inline}"
+    rounded: "{rounded.control}"
+    padding: "{spacing.chip-inline} {spacing.column}"
   project-body:
     padding: "{spacing.main-top} {spacing.window-inline} {spacing.action-inline}"
   trail-band:
@@ -240,10 +247,10 @@ components:
 
 # DESIGN — ka-desk
 
-**Status:** Settled
+**Status:** Draft
 **Owner:** CDO
-**Version:** 8 — the scene has no clouds: their row leaves the motion table and drift leaves the paused-state list, and nothing replaces them.
-**Inputs read:** DESIGN Settled (version 7), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-7.md` · design trail `self_answer-9.md` no Status line · the project's feedback record of the 2026-12-14 app trial (`system/projects/ka-desk/docs/feedbacks/after Mark every change of state live/feedback.md` line 11 as committed), no Status line · UXD Settled (version 7), unchanged since version 6 of this document; UX-S14 re-read for this fold · project card no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 7, unchanged
+**Version:** 9 — the header has no paper strip: the scene reaches the top of the window, and every header word and control stands on an opaque plate of its own (new `header-mark` and `chip-ink` components; no colour token added).
+**Inputs read:** DESIGN Settled (version 8), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-8.md` · design trail `self_answer-10.md` no Status line · UXD Settled (version 7), unchanged since version 6 of this document; § 4, UX-S2, UX-I16, UX-I17 and UX-A2 re-read for this fold · PRD Settled (version 8), § UX Notes *The header* re-read · the approved running and resting reference screens' header markup (`project-view-running.html` lines 52–66 and 158–170, `project-view-resting.html` line 130), no Status line · the product's stylesheet (`products/ka-desk/web/src/style.css` lines 41–58, 70–80 and 345–410), no Status line · project card no Status line · finish line no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 8, unchanged
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -279,8 +286,8 @@ Those evidence files explain the values' origin; this document is the product's 
 | Waiting small text | {colors.waiting-text} | Waiting labels on paper. Use this darker red for text rather than the waiting fill. |
 | Finish | {colors.finish} | Sun, finish marker and finish panel. Also the approved secondary-control hover, as a temporary pointer treatment, not a state code. |
 | Foreground | {colors.ink} | Reading text, outlines, hard shadows and unreached scene stones. |
-| Reading surface | {colors.paper} | Every panel, input and scene label. Opaque even over the rays. |
-| Reversed text | {colors.white} | Text on waiting or progress fills; the approved neutral chip ground. |
+| Reading surface | {colors.paper} | Every panel, input, scene label and the header's product-name plate. Opaque even over the rays. |
+| Reversed text | {colors.white} | Text on waiting or progress fills; the approved neutral chip ground, including the header's neutral chips. |
 | Supporting text | {colors.muted} | Paths, clocks, explanatory lines and secondary labels. Keep full opacity. |
 | Soft line | {colors.line-soft} | Decorative unreached-chip outline only. Never a required control boundary, focus mark or sole state mark. |
 | Sky and water | {colors.sky}, {colors.water} | Background planes, never a new status. |
@@ -295,7 +302,8 @@ is an actual waiting item (UX-I7, UX-I9, UX-I10, UX-I17).
 
 The component pairs in the frontmatter are the allowed reading pairs. Supporting text on a
 finish panel uses ink, never muted. Scene words always have an opaque label plate; no readable
-text sits directly over translucent rays or moving water. Hovering a filled button changes its
+text sits directly over translucent rays or moving water. The header has no ground of its own:
+each of its words stands on a plate (*Header* under *Components*). Hovering a filled button changes its
 ground to ink and keeps white text. No state treatment lowers text opacity. These application
 rules follow UX-A2 and the approved colour rules; RN-2 records their measured contrast.
 
@@ -306,7 +314,7 @@ rules follow UX-A2 and the approved colour rules; RN-2 records their measured co
 | {typography.headline-lg} | The leading waiting question, running step or next move; setup screen's main heading. |
 | {typography.headline-md} | The station heading and full-list heading. |
 | {typography.headline-sm} | Seed and finish statements; smaller nested section headings. |
-| {typography.title} | Header's product mark and short empty-state headings. |
+| {typography.title} | The header's product name on {components.header-mark}, and short empty-state headings. |
 | {typography.body} | Questions, reasons, reached-when text, answer and reason fields, setup instructions. |
 | {typography.action}, {typography.action-strong} | Ordinary controls and filled primary controls respectively. |
 | {typography.label} | Short panel eyebrows, with uppercase presentation only; never paragraph text or a file name. |
@@ -350,6 +358,10 @@ The following fit rules are CDO additions (RN-3), inside UXD § 4, UX-F7 and UX-
   behind it; information in the panels is never cropped to preserve the landscape.
 - Keep the header in the page layout above the open layer. It may wrap. The pause control
   remains reachable without covering the project's state. No fixed header overlaps focus.
+  The header draws no strip on any screen: the scene, or on a screen with no scene the window's
+  {colors.sky} ground, runs to the window's top edge behind it. When it wraps, each plate wraps
+  whole onto the next row, a long state such as "State cannot be shown yet" wraps inside its own
+  chip, and the ground shows only in the gaps between plates.
 - Project content follows the UXD's order: waiting when present, running or the next move,
   station and change, seed, finish, then seed candidates and trail. The two desktop columns
   are a visual placement, not a second reading or keyboard order.
@@ -447,8 +459,10 @@ space for the entire 5px treatment; it is never clipped by a panel or list scrol
 is immediate, does not animate and stays visible on every fill. "Does not animate" means the
 ring has no transition of its own when focus arrives or leaves; it does not hold the ring still
 while its control moves. During a panel's entrance the ring rides with its control and is never
-clipped (RN-13). Ink against the paper separator has the reading contrast in RN-2. This CDO
-treatment extends the reference's 3px/2px focus geometry to filled controls; the reason is RN-4.
+clipped (RN-13). Ink against the paper separator has the reading contrast in RN-2. On the
+header, the ring stands over the moving scene: the paper separator keeps it apart from the control,
+and the ink ring holds at least 3:1 against every colour the sky and rays reach behind it (RN-2).
+This CDO treatment extends the reference's 3px/2px focus geometry to filled controls; the reason is RN-4.
 
 **Not offered and in progress.** When UXD says a move is withdrawn or not offered, replace it
 with the reason; a grey button is not a substitute. When UXD retains a temporarily unavailable
@@ -504,6 +518,29 @@ for the approved transient hover. RN-5 explains the reference's incidental yello
 and red open-station text. Chips wrap with {spacing.steps} between them; no horizontal strip
 that hides steps.
 
+**Header.** {components.header} has padding only, and no ground of its own, so nothing
+readable sits directly on the scene behind it. Every word and control on it stands on an opaque
+plate with the 1.5px ink outline; the plate's outline, not its ground, carries its boundary
+against the sky, since paper on sky is only 1.22:1 (RN-2). From left to right:
+
+- **The product name.** "KensaiApp" on {components.header-mark}: a paper plate with control
+  corners, as the reference draws it.
+- **The instance and the project.** Ordinary {components.button}s. The open project keeps the
+  main control's 3px shadow (*Elevation & Depth*).
+- **The state.** A state chip with an ink outline: {components.chip-waiting} for
+  "1 waiting on you" and every other count, {components.chip-progress} for "Walk running", and
+  {components.chip-ink} for "Resting", "No journey yet", "Not read yet" and "State cannot be
+  shown yet". The neutral states take ink words here, not the muted words of a step chip.
+- **The marks beside the state.** The change mark with its age sits on a {components.chip} of its
+  own, and that chip rises with the mark (*Live state change* under *Motion*), so the words never
+  leave their ground during the rise. The old mark sits on a {components.chip} of its own.
+- **The pause control.** An ordinary {components.button}. "Motion paused" and "Motion reduced by
+  macOS" beside it each sit on a {components.chip}.
+
+No separator character is drawn between plates; the gap between them separates them. A word or
+control the header gains later stands on a plate too, chosen from the components above by its
+role. The header stays above an open layer (*Layer order*), on every screen (RN-15).
+
 **Scene plate.** Use {components.scene-label}, its waiting variant and its finish variant on
 upright labels. The plate remains opaque while moving and turning. Required state information
 is also in the reading panels. The same geometry applies to step, station, finish and seed
@@ -524,7 +561,7 @@ keyframes; the duty column applies them to this product. A timing is not a data-
 | Seed ring | 4.4s ease-in-out, 9px bob | Shows an available seed; count and names remain in the panel. |
 | Lanterns | 3.4s ease-in-out, 5 degrees each way | Locates the open station; its name plate stays upright. |
 | Panel entrance | 0.8s, 22px rise with opacity; cubic-bezier(0.2, 0.7, 0.2, 1) | Establishes the panel layer; focus and controls work before it begins. The panel holding focus rises without fading. |
-| Live state change | 240ms, 8px rise of the changed mark, then still | Points out a new state without moving a whole reading paragraph; the word and time stay. |
+| Live state change | 240ms, 8px rise of the changed mark, then still | Points out a new state without moving a whole reading paragraph; the word and time stay. On the header the mark's own chip rises with it. |
 | Leading waiting panel | 1.8s ease-in-out, 4px rise and return on the top-edge flag only | Makes any kind of waiting visible, including one with no corresponding stone; the question and field stay still. |
 
 The entrance uses the reference's 60ms staggering, in reading order, capped at 300ms total.
@@ -559,6 +596,8 @@ flashes or alternating full-panel colour is used (UX-A8).
 
 - Do keep the waiting question or the resting project's next move first, readable and reachable.
 - Do keep opaque paper behind every reading block; moving water and rays stay behind plates.
+- Do stand every header word and control on its own outlined plate. Don't give the header a
+  strip or any ground of its own, and don't draw a character straight onto the scene between plates.
 - Do pair every state colour or movement with a word that remains after the movement ends.
 - Do hold text to 4.5:1 on its actual ground, and required outlines and focus marks to 3:1.
 - Do keep all actions available during effects. First input completes the opening entrance.
@@ -589,7 +628,11 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 - **RN-2 — Measured reading pairs.** The sRGB relative-luminance calculation on the literal
   palette gives white/waiting 4.98:1, white/primary 7.81:1, ink/paper 17.30:1,
   muted/paper 7.60:1, waiting-text/paper 6.22:1, primary/paper 7.52:1 and ink/finish 11.61:1.
-  Ink/sky is 14.23:1 and ink/water 12.92:1. The calculation linearizes sRGB channels at
+  Ink/sky is 14.23:1 and ink/water 12.92:1. For the header's plates, ink/white is 17.96:1 and
+  muted/white 7.88:1. The rays composited over the sky at their 0.74 opacity give #E8935A, and
+  ink against it is 7.48:1, so the focus ring's ink and every plate's ink outline clear 3:1 over
+  the scene at each moment. Paper/sky is 1.22:1, which is why a plate's outline, never its paper,
+  carries its boundary. The calculation linearizes sRGB channels at
   0.04045, weights them 0.2126/0.7152/0.0722 and divides the lighter luminance plus 0.05
   by the darker plus 0.05. These are calculated palette results, not a rendered-screen
   accessibility verdict. Line-soft/paper is 2.54:1, so that line is decorative only.
@@ -670,8 +713,10 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   `npx @google/design.md@0.4.0 lint products/ka-desk/docs/DESIGN.md`
   (`trail/design/cycle-4.md:L21-L25`, § 1.2). On 2026-12-08 that command returned
   `summary: {errors: 0, warnings: 0, infos: 1}`, again on version 6 the same day, again on
-  version 7 on 2026-12-10, and again on version 8 on 2026-12-23. The sole info, `token-summary`, counts
-  14 colors, 12 typography scales, 4 rounding levels, 15 spacing tokens and 37 components.
+  version 7 on 2026-12-10, again on version 8 on 2026-12-23, and again on version 9 on
+  2026-12-25. The sole info, `token-summary`, counts 14 colors, 12 typography scales, 4 rounding
+  levels, 15 spacing tokens and 39 components (37 until version 9 added `header-mark` and
+  `chip-ink`).
   There are no warnings requiring acceptance. The component reading pairs expose their
   contrast to this check; rendered-screen accessibility remains the requirement in UX-A1/A2.
 - **RN-12 — The project-name field and the empty-field control.** UXD version 7 adds a
@@ -726,6 +771,30 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   changes. A run that reads the reference screens must not put the clouds back from them: this
   note outranks the reference on clouds. What would reopen it: the owner asking for clouds, or
   for something else in the sky.
+- **RN-15 — The header has no strip.** The owner, trying the app on 2026-12-25, said the white
+  strip along the top was not nice and asked for the moving sun to reach the top of the window.
+  The ruling that writes this into the design language is the stand-in's answer, not the owner's
+  (`products/ka-desk/docs/trail/design/cycle-8.md` § 3.2; reasoning in
+  `products/ka-desk/docs/trail/design/self_answer-10.md`). It brings this document back to the
+  approved reference rather than away from it: the reference header sets no ground, lies over the
+  sky and the turning rays, and gives each thing on it an opaque ground of its own
+  (`project-view-running.html` lines 158–170; resting reference line 130 for the ink-word neutral
+  chip). Versions 1 to 8 put the header on {colors.paper}; that strip departed from the
+  reference, and it is gone on every screen. `components.header` keeps its padding only. Its text
+  colour and type move to {components.header-mark}, because a header with no ground can carry no
+  reading pair of its own, and the product name's paper plate is where that pair now sits; the
+  plate's padding is the reference's 9px by 14px. {components.chip-ink} records the neutral
+  header chip's ink words as a component pair, so the format's contrast check covers it; no colour
+  token is added. Every header word stands on a plate so that UX-A2's contrast at any moment holds
+  whatever the rays do behind it: the words sit on paper, white or a solid fill, and RN-2's pairs
+  apply unchanged. The change mark has a chip of its own that rises with it, because a mark rising
+  inside a shared chip would pass its words over the scene for part of the 240ms rise. The
+  reference's "/" between the name, the instance and the project is drawn straight on the sky and
+  is not kept, since nothing readable sits directly on the scene; the gap between plates does its
+  work. The layer order, the header's place above an open layer (UXD § 4) and its words (UX-S2,
+  UX-I16, UX-I17) are unchanged. A run that reads an earlier version must not put the strip back
+  from it. What would reopen it: the owner asking for a ground behind the header again, or a
+  rendered check finding a header word or outline below its contrast bar over the scene.
 
 ## Traceability
 
@@ -733,10 +802,10 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 |---|---|
 | § 9: custom approved poster system, own primitives, no third-party system | Overview names one system; all values derive from the approved material or stated CDO additions. |
 | § 9: a shape's solid colour, dark outline, hard shadow; no glow/blur/colour fade except soft water-stroke edges | Colors and Elevation retain the construction and the water mask. RN-8 records the owner's answer in `trail/design/cycle-3.md:L10-L18`; UXD version 5 and PRD version 8 carry the same exception. |
-| § 9: preserve the reference baseline; improvements preserving it are welcome, including quieter continuing background motion | Observed palette, type, corners, depth and periods are retained. The owner confirms the attention-amplitude change in `trail/design/cycle-3.md:L22-L34`; RN-6 and the conditional motion contract apply it without stopping background animations while motion is enabled. The reference's clouds are left out at the owner's request, the one departure from its drawn elements (RN-14). |
+| § 9: preserve the reference baseline; improvements preserving it are welcome, including quieter continuing background motion | Observed palette, type, corners, depth and periods are retained. The owner confirms the attention-amplitude change in `trail/design/cycle-3.md:L22-L34`; RN-6 and the conditional motion contract apply it without stopping background animations while motion is enabled. The reference's clouds are left out at the owner's request, the one departure from its drawn elements (RN-14). The header's ground returns to the reference's: no strip, each word on its own plate (RN-15). |
 | § 9: one theme, no following macOS dark appearance | Colors specifies one day theme for every screen. |
 | § 9: waiting colour only for waiting; most prominent motion; missing kinds get neither | Waiting variants, neutral unavailable state, conditional attention contract; RN-5 and RN-6. |
-| § 9: words accompany meaning; text pairs satisfy UX-A2 including moving grounds | Component pairs, RN-2 calculations, opaque scene plates, persistent state words and two-colour focus. |
+| § 9: words accompany meaning; text pairs satisfy UX-A2 including moving grounds | Component pairs, RN-2 calculations, opaque scene plates, an opaque plate under every header word with the scene behind the header (RN-15), persistent state words and two-colour focus. |
 | § 9: all motion stoppable; every motion states its duty and retained information | Motion table, static paused/reduced contract and input-skippable entrance. |
 | § 9: two service-loaded typefaces, usable Mac fallbacks | Typography tokens, listed weights, fallback wrapping and network-absent fitting rule. |
 | § 9: UX-A6 targets and slightly rounded panels/buttons | Shapes plus minimum 44px controls; corners retained from approved material. |
