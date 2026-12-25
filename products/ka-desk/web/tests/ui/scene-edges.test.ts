@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
 import { projectViewOf, sceneOf } from "./support/fixtures";
+import { elementIn } from "./support/dom";
 import { mountRenderer } from "./support/renderer";
-import { sceneElement } from "./support/scene";
+import { sceneElement, turnOf } from "./support/scene";
 
 const SKY = "rgb(220, 229, 251)";
 const WATER = "rgb(191, 227, 208)";
@@ -52,7 +53,8 @@ function projected(scene: HTMLElement, layer: HTMLElement): Point[] {
 function depth(quad: Point[], point: Point): number {
   return Math.min(
     ...quad.map((from, index) => {
-      const to = quad[(index + 1) % quad.length] as Point;
+      const to = quad[(index + 1) % quad.length];
+      if (to === undefined) throw new Error("a quad has four corners");
       const length = Math.hypot(to.x - from.x, to.y - from.y);
       return ((to.x - from.x) * (point.y - from.y) - (to.y - from.y) * (point.x - from.x)) / length;
     }),
@@ -96,11 +98,17 @@ describe.each([
     ["turned toward the bottom right", [1, 1]],
   ] as const)("the_turned_scene_covers_every_edge_of_the_window %s", (_how, corner) => {
     const { scene } = open();
-    if (corner !== null)
+    if (corner !== null) {
       turnTo(scene, corner[0] * window.innerWidth, corner[1] * window.innerHeight);
-    const sky = scene.querySelector<HTMLElement>(".scene-sky") as HTMLElement;
-    const water = scene.querySelector<HTMLElement>(".scene-water") as HTMLElement;
-    const quads = [projected(scene, sky), projected(scene, water)];
+      // The full 7-degree turn on both axes, so a scene that never turned cannot pass at rest.
+      const turned = turnOf(scene);
+      expect(Math.abs(turned.x)).toBeCloseTo(7, 1);
+      expect(Math.abs(turned.y)).toBeCloseTo(7, 1);
+    }
+    const quads = [
+      projected(scene, elementIn(scene, ".scene-sky")),
+      projected(scene, elementIn(scene, ".scene-water")),
+    ];
     const uncovered = edgePoints(window.innerWidth, window.innerHeight).filter(
       (point) => Math.max(...quads.map((quad) => depth(quad, point))) < -0.5,
     );
@@ -109,8 +117,7 @@ describe.each([
 
   it("behind_the_scene_a_still_backstop_paints_sky_above_the_horizon_and_water_below", () => {
     const { root, scene } = open();
-    const view = root.querySelector(".project-view") as HTMLElement;
-    const back = getComputedStyle(view, "::before");
+    const back = getComputedStyle(elementIn(root, ".project-view"), "::before");
     expect(back.position).toBe("fixed");
     expect([back.left, back.top]).toEqual(["0px", "0px"]);
     expect(Number.parseFloat(back.width)).toBeCloseTo(window.innerWidth, 0);

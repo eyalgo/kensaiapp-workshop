@@ -8,6 +8,7 @@ import { buttonLabelled, press } from "./support/dom";
 import { CONTROLS, PARTS, projectViewOf, REMOVAL, rowOf, sceneOf } from "./support/fixtures";
 import { shownElements } from "./support/measure";
 import { listView, mountRenderer } from "./support/renderer";
+import { turnOf } from "./support/scene";
 import { everyBody } from "./support/screens";
 
 import { createMotion, type Motion } from "../../src/motion";
@@ -69,16 +70,6 @@ function partWay(animation: Animation): void {
 
 function movePointer(x: number, y: number): void {
   window.dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y }));
-}
-
-/** The degrees the element is turned about each axis, from a `rotateX() rotateY()` transform. */
-function turnOf(element: Element): { x: number; y: number } {
-  const matrix = new DOMMatrix(getComputedStyle(element).transform);
-  const degrees = 180 / Math.PI;
-  return {
-    x: Math.atan2(matrix.m23, matrix.m22) * degrees,
-    y: Math.atan2(matrix.m31, matrix.m11) * degrees,
-  };
 }
 
 function nextFrames(): Promise<void> {

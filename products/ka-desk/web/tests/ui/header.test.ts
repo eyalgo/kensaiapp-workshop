@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import "../../src/style.css";
-import { buttonLabelled, press } from "./support/dom";
+import { buttonLabelled, elementIn, press } from "./support/dom";
 import { CHECKING, CONTROLS, projectViewOf, viewOf } from "./support/fixtures";
 import { mountRenderer } from "./support/renderer";
 import { eachBody } from "./support/screens";
@@ -224,9 +224,9 @@ describe("the header", () => {
 
   it("the_product_name_stands_on_the_paper_header_mark_plate_on_every_screen", () => {
     eachBody((root) => {
-      const name = banner(root).querySelector<HTMLElement>("h1");
-      expect(name?.textContent).toBe("KensaiApp");
-      const style = getComputedStyle(name as HTMLElement);
+      const name = elementIn(banner(root), "h1");
+      expect(name.textContent).toBe("KensaiApp");
+      const style = getComputedStyle(name);
       expect(style.fontFamily).toContain("Space Grotesk");
       expect([style.fontSize, style.fontWeight, style.lineHeight]).toEqual([
         "18px",
@@ -237,7 +237,7 @@ describe("the header", () => {
       expect(corners(style)).toEqual(Array(4).fill("9px"));
       expect(paddingOf(style)).toEqual(["9px", "14px", "9px", "14px"]);
       expect(outlineOf(style)).toEqual(Array(4).fill(`1.5px solid ${INK}`));
-      expect((name as HTMLElement).getBoundingClientRect().width).toBeLessThan(
+      expect(name.getBoundingClientRect().width).toBeLessThan(
         banner(root).getBoundingClientRect().width,
       );
     });
@@ -268,7 +268,7 @@ describe("the header", () => {
         state_mark: { key: "mark-1", text: "Updated · just now" },
       }),
     );
-    const old = banner(root).querySelector(".header-old") as HTMLElement;
+    const old = elementIn(banner(root), ".header-old");
     expectPlainChip(old);
     expect(old.previousElementSibling?.className).toBe("header-mark");
   });
@@ -301,7 +301,7 @@ describe("the header", () => {
       const { root, renderer } = mountRenderer();
       renderer.draw(projectViewOf({ state: words, state_kind: kind }));
 
-      const chip = banner(root).querySelector(".header-state") as HTMLElement;
+      const chip = elementIn(banner(root), ".header-state");
       const style = getComputedStyle(chip);
       expect(chip.textContent).toBe(words);
       expect([style.backgroundColor, style.color, style.fontWeight]).toEqual([ground, ink, weight]);
@@ -315,7 +315,7 @@ describe("the header", () => {
   it("a_newer_view_with_another_kind_changes_the_look_in_place", () => {
     const { root, renderer } = mountRenderer();
     renderer.draw(projectViewOf({ state: "Walk running", state_kind: "walk_running" }));
-    const chip = banner(root).querySelector(".header-state") as HTMLElement;
+    const chip = elementIn(banner(root), ".header-state");
     expect(getComputedStyle(chip).backgroundColor).toBe(PRIMARY);
 
     renderer.draw(

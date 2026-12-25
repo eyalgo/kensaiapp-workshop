@@ -10,7 +10,7 @@ import {
   textGroundOf,
 } from "./support/measure";
 import { FIRST_USE, fieldOf, projectViewOf, rowOf, sceneOf, viewOf } from "./support/fixtures";
-import { press } from "./support/dom";
+import { elementIn, press } from "./support/dom";
 import { listView, mountRenderer } from "./support/renderer";
 import { eachBody } from "./support/screens";
 
@@ -173,7 +173,7 @@ describe("the ground behind what is read", () => {
   it("the_header_draws_no_ground_and_every_header_text_stands_on_an_opaque_outlined_plate", () => {
     const INK = "rgb(21, 23, 26)";
     eachHeaderScreen((root) => {
-      const banner = root.querySelector(":scope > header") as HTMLElement;
+      const banner = elementIn(root, ":scope > header");
       const plates = [...banner.querySelectorAll<HTMLElement>(PLATES)];
       expect(plates.length).toBeGreaterThanOrEqual(2);
       for (const element of [banner, ...banner.querySelectorAll<HTMLElement>("*")]) {
@@ -188,8 +188,10 @@ describe("the ground behind what is read", () => {
         while (node !== null && readColour(getComputedStyle(node).backgroundColor).a === 0) {
           node = node.parentElement;
         }
-        expect(node !== null && node !== banner && banner.contains(node), ownText(text)).toBe(true);
-        const style = getComputedStyle(node as Element);
+        if (node === null || node === banner || !banner.contains(node)) {
+          throw new Error(`"${ownText(text)}" stands on no plate inside the banner`);
+        }
+        const style = getComputedStyle(node);
         expect(readColour(style.backgroundColor).a, ownText(text)).toBe(1);
         for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
           expect(
@@ -222,13 +224,13 @@ describe("the ground behind what is read", () => {
       ),
     );
     press(root.querySelector(".pause-control"));
-    const banner = root.querySelector(":scope > header") as HTMLElement;
+    const banner = elementIn(root, ":scope > header");
     const plates = [...banner.querySelectorAll<HTMLElement>(PLATES)];
     expect(plates.map((plate) => plate.className)).toEqual(
       expect.arrayContaining(["header-state", "header-mark", "header-old", "motion-word"]),
     );
     for (const plate of plates) expect(plate.getClientRects(), plate.className).toHaveLength(1);
-    const state = banner.querySelector(".header-state") as HTMLElement;
+    const state = elementIn(banner, ".header-state");
     const chip = state.getBoundingClientRect();
     const words = document.createRange();
     words.selectNodeContents(state);
@@ -237,6 +239,8 @@ describe("the ground behind what is read", () => {
     for (const line of lines) {
       expect(line.left).toBeGreaterThanOrEqual(chip.left - 0.5);
       expect(line.right).toBeLessThanOrEqual(chip.right + 0.5);
+      expect(line.top).toBeGreaterThanOrEqual(chip.top - 0.5);
+      expect(line.bottom).toBeLessThanOrEqual(chip.bottom + 0.5);
     }
     expectNothingCutOrScrolling(root);
   });

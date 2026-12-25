@@ -13,18 +13,21 @@ afterEach(async () => {
 
 const WAITING = /d2330f|b32a0c|rgb\(210, 51, 15\)|rgb\(179, 42, 12\)/i;
 
-// The one rule that may hold a waiting colour, besides the custom property's own declaration.
+// The one rule that may draw a waiting colour, besides `:root` declaring it as `--waiting`.
 const WAITING_CHIP = '.header-state[data-kind="waiting_count"]';
+const WAITING_PROPERTY = /var\(\s*--waiting/;
 
-/** What a stylesheet rule says in waiting colours, other than the custom property declaring them. */
+/** Where a stylesheet rule says a waiting colour, written out or read through a custom property. */
 function waitingIn(rule: CSSRule): string[] {
   if (rule instanceof CSSGroupingRule) return [...rule.cssRules].flatMap(waitingIn);
   if (!(rule instanceof CSSStyleRule)) return WAITING.test(rule.cssText) ? [rule.cssText] : [];
   if (rule.selectorText === WAITING_CHIP) return [];
   return [...rule.style]
-    .filter(
-      (name) => !name.startsWith("--waiting") && WAITING.test(rule.style.getPropertyValue(name)),
-    )
+    .filter((name) => !(rule.selectorText === ":root" && name === "--waiting"))
+    .filter((name) => {
+      const value = rule.style.getPropertyValue(name);
+      return WAITING.test(value) || WAITING_PROPERTY.test(value);
+    })
     .map((name) => `${rule.selectorText} { ${name} }`);
 }
 
@@ -110,8 +113,8 @@ describe("fonts", () => {
 
 describe("colour", () => {
   it("no_screen_draws_in_either_waiting_colour_including_the_removal_confirmation_buttons", () => {
-    // The waiting colours are allowed in the custom property's declaration and in the header's
-    // waiting-count chip rule, and in no other rule.
+    // The waiting colours are allowed in `:root`'s `--waiting` and in the header's waiting-count
+    // chip rule, and in no other rule, whether written out or read through a custom property.
     for (const sheet of document.styleSheets) {
       for (const rule of sheet.cssRules) expect(waitingIn(rule)).toEqual([]);
     }

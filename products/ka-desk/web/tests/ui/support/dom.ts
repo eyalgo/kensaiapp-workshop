@@ -18,6 +18,13 @@ export function press(element: Element | null | undefined): HTMLButtonElement {
   return element;
 }
 
+/** The first element inside `within` that matches `selector`; throws when nothing does. */
+export function elementIn(within: ParentNode, selector: string): HTMLElement {
+  const element = within.querySelector(selector);
+  if (!(element instanceof HTMLElement)) throw new Error(`nothing matches ${selector}`);
+  return element;
+}
+
 /** Waits for the promises a click started to settle. */
 export const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 

@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
+import { elementIn } from "./support/dom";
 import { sceneOf } from "./support/fixtures";
 import {
   IN_FLIGHT,
@@ -380,10 +381,10 @@ describe.each([
 
   it("at_rest_the_water_lines_the_horizon_and_the_sky_draw_where_they_did_inside_the_window", () => {
     const root = drawScene(sceneOf({ gates: ["Walk it"] })).root;
-    const [sky, water, horizon] = ["sky", "water", "horizon"].map((kind) =>
-      one(root, kind).getBoundingClientRect(),
-    ) as [DOMRect, DOMRect, DOMRect];
-    const lines = root.querySelector(".scene-water-lines") as HTMLElement;
+    const sky = one(root, "sky").getBoundingClientRect();
+    const water = one(root, "water").getBoundingClientRect();
+    const horizon = one(root, "horizon").getBoundingClientRect();
+    const lines = elementIn(root, ".scene-water-lines");
     const { innerWidth: across, innerHeight: down } = window;
     // The lines' own left and width are read from their layout box, since their plane is tilted.
     expect(water.left + lines.offsetLeft).toBeCloseTo(across / 4, 0);

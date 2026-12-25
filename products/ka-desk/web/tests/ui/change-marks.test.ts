@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import "../../src/style.css";
 import type { Line, Mark, Part, View } from "../../src/bridge";
-import { buttonLabelled, press } from "./support/dom";
+import { buttonLabelled, elementIn, press } from "./support/dom";
 import {
   CONTROLS,
   PARTS,
@@ -449,12 +449,12 @@ describe("when the header's mark moves", () => {
       "1.5px",
       "solid",
     ]);
-    const state = root.querySelector(".header-state") as HTMLElement;
+    const state = elementIn(root, ".header-state");
     expect(state.getAnimations()).toEqual([]);
     const [rise, ...others] = chip.getAnimations();
     expect(others).toEqual([]);
     if (rise === undefined) throw new Error("the header mark did not rise");
-    expect((rise.effect as KeyframeEffect).target).toBe(chip);
+    expect(rise.effect instanceof KeyframeEffect && rise.effect.target).toBe(chip);
     rise.pause();
     for (const at of [0, 120, 240]) {
       rise.currentTime = at;
