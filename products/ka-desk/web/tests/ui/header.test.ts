@@ -147,4 +147,33 @@ describe("the header", () => {
       "State cannot be shown yet",
     );
   });
+
+  it("the_state_element_carries_the_kind_the_view_gives", () => {
+    const { root, renderer } = mountRenderer();
+
+    renderer.draw(projectViewOf({ state: "Walk running", state_kind: "walk_running" }));
+    expect(banner(root).querySelector(".header-state")?.getAttribute("data-kind")).toBe(
+      "walk_running",
+    );
+    expect(banner(root).querySelector(".header-state")?.textContent).toBe("Walk running");
+
+    renderer.draw(
+      projectViewOf({ state: "State cannot be shown yet", state_kind: "other" }, { revision: 2 }),
+    );
+    expect(banner(root).querySelector(".header-state")?.getAttribute("data-kind")).toBe("other");
+    expect(banner(root).querySelector(".header-state")?.textContent).toBe(
+      "State cannot be shown yet",
+    );
+  });
+
+  it("a_newer_view_with_another_kind_changes_the_kind_in_place", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(projectViewOf({ state_kind: "other" }));
+    const state = banner(root).querySelector(".header-state");
+
+    renderer.draw(projectViewOf({ state_kind: "waiting_count" }, { revision: 2 }));
+
+    expect(banner(root).querySelector(".header-state")).toBe(state);
+    expect(state?.getAttribute("data-kind")).toBe("waiting_count");
+  });
 });
