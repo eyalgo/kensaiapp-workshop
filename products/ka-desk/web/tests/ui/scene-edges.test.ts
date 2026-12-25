@@ -110,7 +110,7 @@ describe.each([
       projected(scene, elementIn(scene, ".scene-water")),
     ];
     const uncovered = edgePoints(window.innerWidth, window.innerHeight).filter(
-      (point) => Math.max(...quads.map((quad) => depth(quad, point))) < -0.5,
+      (point) => -0.5 > Math.max(...quads.map((quad) => depth(quad, point))),
     );
     expect(uncovered).toEqual([]);
   });
