@@ -429,6 +429,45 @@ describe("when the header's mark moves", () => {
 
     expect(headerMark(root).textContent).toBe("Updated · just now");
     expect(running()).toEqual([]);
+    const chip = getComputedStyle(headerMark(root));
+    expect([chip.backgroundColor, chip.borderTopWidth, chip.borderTopStyle]).toEqual([
+      "rgb(255, 255, 255)",
+      "1.5px",
+      "solid",
+    ]);
+  });
+
+  it("the_header_mark_stands_on_its_own_plain_chip_and_the_rise_moves_the_chip_with_its_words", () => {
+    const { root, draw } = openedWith(RUNNING);
+
+    draw(CHANGED);
+
+    const chip = headerMark(root);
+    const style = getComputedStyle(chip);
+    expect([style.backgroundColor, style.borderTopWidth, style.borderTopStyle]).toEqual([
+      "rgb(255, 255, 255)",
+      "1.5px",
+      "solid",
+    ]);
+    const state = root.querySelector(".header-state") as HTMLElement;
+    expect(state.getAnimations()).toEqual([]);
+    const [rise, ...others] = chip.getAnimations();
+    expect(others).toEqual([]);
+    if (rise === undefined) throw new Error("the header mark did not rise");
+    expect((rise.effect as KeyframeEffect).target).toBe(chip);
+    rise.pause();
+    for (const at of [0, 120, 240]) {
+      rise.currentTime = at;
+      const words = document.createRange();
+      words.selectNodeContents(chip);
+      const inside = words.getBoundingClientRect();
+      const box = chip.getBoundingClientRect();
+      expect(inside.left, `at ${at}`).toBeGreaterThanOrEqual(box.left - 0.5);
+      expect(inside.right, `at ${at}`).toBeLessThanOrEqual(box.right + 0.5);
+      expect(inside.top, `at ${at}`).toBeGreaterThanOrEqual(box.top - 0.5);
+      expect(inside.bottom, `at ${at}`).toBeLessThanOrEqual(box.bottom + 0.5);
+    }
+    rise.finish();
   });
 
   it("with_reduced_motion_a_new_header_mark_shows_its_words_without_animation", () => {
