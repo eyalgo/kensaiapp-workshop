@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Dropped
 
 `ka-desk · tobiishi · 2026-12-25_stand-the-left-column-straight` — the project view's left panel column
 stands straight, as `DESIGN.md` version 12 rules (the *Panel columns* row, RN-16): no panel column turns,
