@@ -5,6 +5,7 @@ import { buttonLabelled, mount, press, settle } from "./support/dom";
 import {
   CORE_CHOOSING,
   PARTS,
+  doneLine,
   fieldOf,
   projectBody,
   projectViewOf,
@@ -460,5 +461,90 @@ describe("a reading's line", () => {
     expect(document.scrollingElement?.scrollTop).toBe(scrolled);
     expect(spoken()).toBe(before);
     expect(document.body.dataset["sentinel"]).toBe("kept");
+  });
+});
+
+describe("a step line's state word", () => {
+  const withSteps = (...steps: Line[]) =>
+    runningWith([line("change", "Change in flight: first", { lines: steps })]);
+
+  it("a_line_with_a_done_state_draws_the_word_in_its_own_element_beside_the_words_and_before_the_mark", () => {
+    const marked = doneLine("step-0", "Step: plan", {
+      mark: { key: "mark-1", text: "Updated · just now" },
+    });
+    const { panel } = opened({ parts: withSteps(marked) });
+
+    const row = drawnLine(panel.element, "Step: plan");
+    const state = row.querySelector<HTMLElement>(":scope > .line-state");
+    expect(state?.textContent).toBe("done");
+    expect(state?.dataset["stateKind"]).toBe("done");
+    expect(row.querySelector(":scope > .lines .line-state")).toBeNull();
+    const order = [...row.children].map((child) => child.className.split(" ")[0]);
+    expect(order).toEqual(["line-text", "line-state", "line-mark", "lines"]);
+  });
+
+  it("a_newer_view_without_the_state_takes_the_element_off", () => {
+    const { panel } = opened({ parts: withSteps(doneLine("step-0", "Step: plan")) });
+    const row = drawnLine(panel.element, "Step: plan");
+    expect(row.querySelector(":scope > .line-state")).not.toBeNull();
+
+    panel.update(
+      projectViewOf(
+        { parts: withSteps(line("step-0", "Step: plan", { lines: [line("place", "Its place")] })) },
+        { revision: 2 },
+      ),
+    );
+
+    expect(drawnLine(panel.element, "Step: plan")).toBe(row);
+    expect(row.querySelector(":scope > .line-state")).toBeNull();
+  });
+
+  it("the_step_lines_stand_in_the_order_the_view_gives", () => {
+    const { panel } = opened({
+      parts: withSteps(line("step-1", "Step: build"), doneLine("step-0", "Step: plan")),
+    });
+
+    const steps = [...panel.element.querySelectorAll<HTMLElement>(".lines .lines > .line")];
+    expect(steps.map((step) => step.querySelector(":scope > .line-text")?.textContent)).toEqual([
+      "Step: build",
+      "Step: plan",
+    ]);
+    expect(steps.map((step) => step.querySelector(":scope > .line-state")?.textContent)).toEqual([
+      undefined,
+      "done",
+    ]);
+  });
+
+  it("a_step_turning_done_while_focus_is_in_the_project_name_field_keeps_the_text_and_focus_and_announces_nothing", () => {
+    const { root, renderer } = mountRenderer();
+    const row = rowOf("alpha", { field: fieldOf() });
+    const running = line("step-0", "Step: plan", { lines: [line("place", "Its place")] });
+    renderer.draw(projectViewOf({ list: [row], parts: withSteps(running) }));
+    press(root.querySelector(":scope > header .header-project button"));
+    const input = root.querySelector<HTMLInputElement>(".list-layer input");
+    if (input === null) throw new Error("no field");
+    input.focus();
+    input.value = "a half-typed name";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const spoken = () =>
+      [...root.querySelectorAll("[aria-live], [role=status], [role=alert]")]
+        .map((region) => region.textContent)
+        .join("|");
+    const before = spoken();
+
+    renderer.draw(
+      projectViewOf(
+        { list: [row], parts: withSteps(doneLine("step-0", "Step: plan")) },
+        { revision: 2 },
+      ),
+    );
+
+    expect(drawnLine(root, "Step: plan").querySelector(":scope > .line-state")?.textContent).toBe(
+      "done",
+    );
+    expect(root.querySelector(".list-layer input")).toBe(input);
+    expect(input.value).toBe("a half-typed name");
+    expect(document.activeElement).toBe(input);
+    expect(spoken()).toBe(before);
   });
 });

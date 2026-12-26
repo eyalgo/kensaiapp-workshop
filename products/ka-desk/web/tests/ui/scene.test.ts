@@ -4,7 +4,14 @@ import "../../src/style.css";
 import type { Scene } from "../../src/bridge";
 import type { Motion } from "../../src/motion";
 import { createScene } from "../../src/view/scene";
-import { FIRST_USE, projectViewOf, rowOf, sceneOf, viewOf } from "./support/fixtures";
+import {
+  DONE_THEN_RUNNING,
+  FIRST_USE,
+  projectViewOf,
+  rowOf,
+  sceneOf,
+  viewOf,
+} from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 import {
   IN_FLIGHT,
@@ -500,5 +507,61 @@ describe("the scene hands a moving stone to motion", () => {
     expect(control.element.contains(leaving)).toBe(false);
     expect(control.element.querySelector('[data-scene-for="review"]')).toBeNull();
     expect(move).not.toHaveBeenCalled();
+  });
+});
+
+describe("the scene draws a done stone", () => {
+  it("a_stone_the_view_marks_done_carries_the_done_class_and_no_ball", () => {
+    const { root, renderer } = drawScene(DONE_THEN_RUNNING);
+
+    const [done, ...running] = objects(root);
+    expect(done?.dataset["sceneFor"]).toBe("plan");
+    expect(done?.classList.contains("scene-stone-done")).toBe(true);
+    expect(done?.classList.contains("scene-stone-running")).toBe(false);
+    expect(done?.querySelector('[data-scene-mark="ball"]')).toBeNull();
+    expect(running.every((stone) => !stone.classList.contains("scene-stone-done"))).toBe(true);
+    expect(marks(root, "ball")).toHaveLength(2);
+
+    renderer.draw({ ...projectViewOf({ scene: IN_FLIGHT }), revision: 2 });
+
+    expect(objects(root)[0]?.classList.contains("scene-stone-done")).toBe(false);
+  });
+
+  it("stones_the_view_gives_as_done_running_running_stand_at_their_places_in_that_order", () => {
+    const { motion } = recordingMotion();
+    const placed = (scene: Scene) => {
+      const control = createScene(document, scene, motion);
+      return [...control.element.querySelectorAll<HTMLElement>('[data-scene-object="stone"]')].map(
+        (stone) => [
+          stone.dataset["sceneFor"],
+          stone.style.getPropertyValue("--scene-x"),
+          stone.style.getPropertyValue("--scene-y"),
+        ],
+      );
+    };
+
+    const kept = placed(DONE_THEN_RUNNING);
+
+    expect(kept.map(([name]) => name)).toEqual(["plan", "build", "review"]);
+    const allRunning = placed(sceneOf({ stones: ["plan", "build", "review"] }));
+    expect(kept).toEqual(allRunning);
+  });
+
+  it("a_done_stone_the_view_gives_no_moves_is_never_handed_to_motion", () => {
+    const { motion, move } = recordingMotion();
+    const control = createScene(document, DONE_THEN_RUNNING, motion);
+
+    control.update({ ...DONE_THEN_RUNNING, objects: [...DONE_THEN_RUNNING.objects] });
+    expect(move).not.toHaveBeenCalled();
+
+    control.update({
+      ...DONE_THEN_RUNNING,
+      objects: DONE_THEN_RUNNING.objects.map((object) =>
+        object.key === "stone-2" ? { ...object, moves: "mark-4" } : object,
+      ),
+    });
+
+    expect(move).toHaveBeenCalledTimes(1);
+    expect((move.mock.calls[0]?.[0] as HTMLElement).dataset["sceneFor"]).toBe("review");
   });
 });

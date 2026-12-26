@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { CORE_CHOOSING, fieldOf, projectViewOf, viewOf } from "./support/fixtures";
+import { CORE_CHOOSING, doneLine, fieldOf, projectViewOf, viewOf } from "./support/fixtures";
 import { rowOf } from "./support/fixtures";
 import { listView, mountRenderer } from "./support/renderer";
 
@@ -58,6 +58,35 @@ describe("the page draws text and never markup", () => {
     expect(root.querySelector(".line-old")?.textContent).toBe(MARKUP);
     expect(root.querySelector(".part-heading")?.textContent).toBe(MARKUP);
     expect(root.querySelector(".header-state")?.textContent).toBe(MARKUP);
+  });
+
+  it("a_done_step_named_with_markup_shows_those_characters_and_adds_no_element", () => {
+    const { root, renderer } = mountRenderer();
+
+    renderer.draw(
+      projectViewOf({
+        parts: [
+          {
+            key: "running",
+            heading: "Running now",
+            lines: [
+              {
+                key: "change",
+                text: "Change in flight: first",
+                lines: [doneLine("step-0", `Step: ${MARKUP}`)],
+              },
+            ],
+          },
+        ],
+      }),
+    );
+
+    expect(root.querySelector("img")).toBeNull();
+    const step = [...root.querySelectorAll(".line-text")].find((each) =>
+      each.textContent?.includes(MARKUP),
+    );
+    expect(step?.textContent).toBe(`Step: ${MARKUP}`);
+    expect(step?.parentElement?.querySelector(":scope > .line-state")?.textContent).toBe("done");
   });
 
   it("a_refusal_that_holds_markup_shows_those_characters_and_adds_no_element", () => {
