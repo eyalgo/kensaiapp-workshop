@@ -1,5 +1,5 @@
 """The steps of the scenarios in which the project view draws the scene behind its parts, stands the
-parts in two turned columns with the trail band at the bottom centre, and keeps every part readable,
+parts in two straight columns with the trail band at the bottom centre, and keeps every part readable,
 reachable and still.
 
 Each reaches ka-desk through its test build's page in headless Chromium (`features/ka_desk.py`),
@@ -24,10 +24,6 @@ the design makes testable through the browser way in:
 An object is drawn when the browser draws it: its box has a width and a height, and it is neither
 hidden nor wholly transparent. One object is nearer than another when the bottom edge of its drawn
 box lies lower in the window, and farther when it lies higher (the change's spec, CP-443).
-
-A part is turned when the browser draws it turned about an axis: the direction its face points,
-worked out from every transform the browser computes for it and for each element around it, leans
-left or right of straight out of the screen by more than about one degree.
 
 The words a step looks for are the parts' headings, which the change keeps as they are, "Copy
 path" and "Copied", "Reading the journey", which a part shows until its first reading lands, and the
@@ -67,8 +63,6 @@ LOST_TIMEOUT_MS = 90_000
 TWO_SECONDS_MS = 2_000
 SETTLE_SECONDS = 0.5
 POLL_SECONDS = 0.1
-# The sine of about one degree: a face that leans less than this is not turned.
-TURN = 0.02
 TAB_LIMIT = 120
 
 
@@ -794,32 +788,6 @@ def trail_band(context: Context) -> None:
     )
 
 
-@then("these parts are turned about a vertical axis to face {side}, toward the window's centre")
-def turned_toward_centre(context: Context, side: str) -> None:
-    assert side in ("left", "right"), side
-    on = page(context)
-    wait_for_parts(on)
-    facings = part_facings(on)
-    for name in table_names(context, "part"):
-        lean = facings[name]["x"]
-        turned = lean > TURN if side == "right" else lean < -TURN
-        assert turned, f"{name!r} is not turned to face {side}: its face leans {lean:.3f} sideways."
-        assert abs(facings[name]["y"]) < TURN, (
-            f"{name!r} is turned about an axis that is not vertical: its face leans "
-            f"{facings[name]['y']:.3f} up or down."
-        )
-
-
-@then('"{name}" is not turned')
-def not_turned(context: Context, name: str) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    found = part_facings(on)[name]
-    assert abs(found["x"]) < TURN and abs(found["y"]) < TURN, (
-        f"{name!r} is turned: its face leans {found['x']:.3f} sideways and {found['y']:.3f} up or down."
-    )
-
-
 @then("no part's text is mirrored")
 def not_mirrored(context: Context) -> None:
     on = page(context)
@@ -828,18 +796,6 @@ def not_mirrored(context: Context) -> None:
         assert found["z"] > 0 and found["m11"] > 0 and found["m22"] > 0, (
             f"{name!r} is drawn mirrored or facing away: {found}."
         )
-
-
-@then("no part is drawn with a 3D turn")
-def no_part_turned(context: Context) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    turned = {
-        name: (round(found["x"], 3), round(found["y"], 3))
-        for name, found in part_facings(on).items()
-        if abs(found["x"]) >= TURN or abs(found["y"]) >= TURN
-    }
-    assert not turned, f"These parts are drawn turned: {turned}"
 
 
 @then("the parts' headings come in this order on the page")

@@ -145,7 +145,7 @@ test("the_scene_is_hidden_unfocusable_and_never_a_tab_stop", async ({ desk, page
   }
 });
 
-test("the_parts_stand_in_two_columns_turned_toward_the_centre_with_the_trail_band_below", async ({
+test("the_parts_stand_in_two_straight_columns_with_the_trail_band_below", async ({
   desk,
   page,
 }) => {
@@ -182,7 +182,7 @@ test("the_parts_stand_in_two_columns_turned_toward_the_centre_with_the_trail_ban
 
   for (const left of [waits, running, next]) {
     expect(left.right).toBeLessThan(720);
-    expect(left.faces).toBeGreaterThan(0.02);
+    expect(Math.abs(left.faces)).toBeLessThan(0.001);
   }
   expect(running.top).toBeGreaterThan(waits.bottom);
   expect(next.top).toBeGreaterThan(running.bottom);

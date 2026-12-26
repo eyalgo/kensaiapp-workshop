@@ -1,11 +1,12 @@
-Feature: ka-desk stands the project view's parts in two turned columns, and keeps them readable, reachable and still
+Feature: ka-desk stands the project view's parts in two straight columns, and keeps them readable, reachable and still
 
   In a wide window the left column holds what waits, what is running and the seeds not yet picked,
   the right column holds where the project stands, and the trail band lies at the bottom centre.
-  The left column turns toward the centre, and the right column and the trail band do not turn. The
-  parts are read and tabbed in the order they always were. In a narrow window and at 200% text no column is turned,
-  the parts stand in one column, and nothing scrolls sideways. Nothing is drawn over a line or a
-  focused control, and no part moves with the pointer. With reduced motion on, nothing moves at all.
+  Both columns stand at the window's outer edges with the landscape between them. The parts are
+  read and tabbed in the order they always were. Below 960 CSS pixels wide and at 200% text the
+  parts stand in one column, each facing straight out of the window, and nothing scrolls sideways.
+  Nothing is drawn over a line or a focused control, and no part moves with the pointer. With
+  reduced motion on, nothing moves at all.
 
   In these scenarios the instance's KensaiApp core holds a scripted journey server. A wide window
   is 1440 by 900 CSS pixels, and a narrow one is 320 CSS pixels wide.
@@ -25,7 +26,7 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
     And the project "tracker18" has 28 seeds not yet picked on its disk
     And ka-desk has been opened, has listed the folder "host" and has been quit
 
-  Scenario: In a wide window, the parts stand in two columns with the trail band at the bottom centre
+  Scenario: In a wide window, the parts stand in two columns at the window's outer edges with the trail band at the bottom centre, at 1440 and at 960 pixels wide
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
@@ -37,7 +38,21 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
       | What waits on you    |
       | Running now          |
       | Seeds not yet picked |
+    And the left column's parts have their left edges level within 0.5 CSS pixel
     And "Where the project stands" stands right of the window's centre
+    And "Where the project stands" stands at the window's right edge with the same margin as "What waits on you" at its left edge, within 1 CSS pixel
+    And the gap between the two columns is wider than the left column's margin from the window's left edge
+    And "Walked so far" lies between the two columns, centred in the window within 1 CSS pixel, with its top below the window's middle
+    When the window is made 960 by 900 CSS pixels
+    Then these parts stand left of the window's centre, one above the next in this order
+      | part                 |
+      | What waits on you    |
+      | Running now          |
+      | Seeds not yet picked |
+    And the left column's parts have their left edges level within 0.5 CSS pixel
+    And "Where the project stands" stands right of the window's centre
+    And "Where the project stands" stands at the window's right edge with the same margin as "What waits on you" at its left edge, within 1 CSS pixel
+    And the gap between the two columns is wider than the left column's margin from the window's left edge
     And "Walked so far" lies between the two columns, centred in the window within 1 CSS pixel, with its top below the window's middle
 
   Scenario: The parts are read and tabbed in the order they always were
@@ -79,14 +94,31 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
     And no part's line or control has anything drawn over it
     And each control Tab reaches lies wholly inside the window, with nothing drawn over it
 
-  Scenario: In a narrow window, the parts stand flat in one column and nothing scrolls sideways
+  Scenario: Just below 960 pixels wide, the parts stand straight in one column and nothing scrolls sideways
+    When ka-desk is opened in a window 959 by 900 CSS pixels
+    And the owner types "tracker18" into the "Project name" field and presses Enter
+    Then the project view is the body, on the project "tracker18" of "host"
+    And the project view shows the path of the change walk's state file, with "Copy path"
+    And the project view shows the open station "Walk it"
+    And the project view shows 79 as the trail's count of stations
+    And every part faces straight out of the window, leaning sideways and up or down by less than 0.001
+    And the parts stand in one column, one above the next in this order
+      | part                     |
+      | What waits on you        |
+      | Running now              |
+      | Where the project stands |
+      | Seeds not yet picked     |
+      | Walked so far            |
+    And the screen does not scroll horizontally
+
+  Scenario: In a narrow window, the parts stand straight in one column and nothing scrolls sideways
     When ka-desk is opened in a window 320 CSS pixels wide
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
     And the project view shows the path of the change walk's state file, with "Copy path"
     And the project view shows the open station "Walk it"
     And the project view shows 79 as the trail's count of stations
-    And no part is drawn with a 3D turn
+    And every part faces straight out of the window, leaning sideways and up or down by less than 0.001
     And the parts stand in one column, one above the next in this order
       | part                     |
       | What waits on you        |
@@ -98,7 +130,7 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
     And every line and control of the parts lies inside the window's width, uncut
     And each control Tab reaches lies wholly inside the window, with nothing drawn over it
 
-  Scenario: At 200% text in a wide window, the parts stand flat in one column and nothing scrolls sideways
+  Scenario: At 200% text in a wide window, the parts stand straight in one column and nothing scrolls sideways
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
@@ -106,7 +138,7 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
     And the project view shows the open station "Walk it"
     And the project view shows 79 as the trail's count of stations
     When the owner sets the text size to 200%
-    Then no part is drawn with a 3D turn
+    Then every part faces straight out of the window, leaning sideways and up or down by less than 0.001
     And the parts stand in one column, one above the next in this order
       | part                     |
       | What waits on you        |
@@ -118,7 +150,7 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
     And every line and control of the parts lies inside the window's width, uncut
     And each control Tab reaches lies wholly inside the window, with nothing drawn over it
 
-  Scenario: At 200% text in a narrow window, the parts stand flat in one column and nothing scrolls sideways
+  Scenario: At 200% text in a narrow window, the parts stand straight in one column and nothing scrolls sideways
     When ka-desk is opened in a window 320 CSS pixels wide
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
@@ -126,7 +158,7 @@ Feature: ka-desk stands the project view's parts in two turned columns, and keep
     And the project view shows the open station "Walk it"
     And the project view shows 79 as the trail's count of stations
     When the owner sets the text size to 200%
-    Then no part is drawn with a 3D turn
+    Then every part faces straight out of the window, leaning sideways and up or down by less than 0.001
     And the parts stand in one column, one above the next in this order
       | part                     |
       | What waits on you        |
