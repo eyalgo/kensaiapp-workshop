@@ -111,6 +111,9 @@ pub struct OpenProject {
     pub open_serial: u64,
     pub journey: Held<Journey>,
     pub change_step: Held<ChangeStep>,
+    /// The steps of the change in flight that the valid change-step answers gave, and which are
+    /// done (CP-672 to CP-676). It is fed only by an answer the project took as valid.
+    pub kept_steps: KeptSteps,
     pub walk_states: Held<WalkStates>,
     /// When the server was lost, while it has not answered since.
     pub lost_since: Option<Moment>,
@@ -139,6 +142,7 @@ impl OpenProject {
             open_serial,
             journey: Held::default(),
             change_step: Held::default(),
+            kept_steps: KeptSteps::default(),
             walk_states: Held::default(),
             lost_since: None,
             reading_again_until: None,
@@ -199,6 +203,12 @@ impl OpenProject {
         self.journey_change = kept.cloned();
     }
 
+    /// Takes the steps kept from the same project opened before this one, on a project just made
+    /// and before its first answer. `None` leaves the record empty (CP-676).
+    pub(crate) fn keep_steps(&mut self, kept: Option<&KeptSteps>) {
+        self.kept_steps = kept.cloned().unwrap_or_default();
+    }
+
     pub fn apply_journey(&mut self, answer: &Answer<Journey>, arrival: Arrival, now: &Moment) {
         let landed = self.apply(|project| &mut project.journey, answer, arrival, now);
         if self.journey_returning && matches!(landed, Landed::Valid | Landed::Unusable) {
@@ -213,7 +223,10 @@ impl OpenProject {
         arrival: Arrival,
         now: &Moment,
     ) {
-        self.apply(|project| &mut project.change_step, answer, arrival, now);
+        let landed = self.apply(|project| &mut project.change_step, answer, arrival, now);
+        if let (Landed::Valid, Some(value)) = (landed, &self.change_step.value) {
+            self.kept_steps.take(value);
+        }
     }
 
     pub fn apply_walk_states(

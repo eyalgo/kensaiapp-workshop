@@ -62,7 +62,7 @@ domain/project.rs:pub fn new(open_serial: u64, instance: PathBuf, name: String) 
 domain/project.rs:pub fn see_offers(&mut self, journey: bool, now: &Moment)
 domain/project.rs:pub struct Arrival { pub open_serial: u64, pub core_generation: Generation, }
 domain/project.rs:pub struct Held<T> { pub value: Option<T>, pub read_at: Option<Moment>, pub old: bool, pub generation: Option<Generation>, pub unusable: bool, }
-domain/project.rs:pub struct OpenProject { pub instance: PathBuf, pub name: String, pub open_serial: u64, pub journey: Held<Journey>, pub change_step: Held<ChangeStep>, pub walk_states: Held<WalkStates>, pub lost_since: Option<Moment>, pub reading_again_until: Option<Duration>, pub journey_offered: bool, pub journey_returning: bool, pub journey_change: Option<JourneyChange>, pub seen_at: Option<Moment>, pub reading_changes: ReadingChanges, pub walks_listed_at_loss: bool, }
+domain/project.rs:pub struct OpenProject { pub instance: PathBuf, pub name: String, pub open_serial: u64, pub journey: Held<Journey>, pub change_step: Held<ChangeStep>, pub kept_steps: KeptSteps, pub walk_states: Held<WalkStates>, pub lost_since: Option<Moment>, pub reading_again_until: Option<Duration>, pub journey_offered: bool, pub journey_returning: bool, pub journey_change: Option<JourneyChange>, pub seen_at: Option<Moment>, pub reading_changes: ReadingChanges, pub walks_listed_at_loss: bool, }
 domain/project.rs:pub use kept_steps::KeptSteps;
 domain/project.rs:pub use reading_changes::{LatestChange, ReadingChange, ReadingChanges};
 domain/project/kept_steps.rs:pub done: bool,
