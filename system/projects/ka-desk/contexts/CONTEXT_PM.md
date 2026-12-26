@@ -11,16 +11,15 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-25_both-panel-columns-stand-straight` — the project view's left panel
-column stands straight, as `DESIGN.md` version 12 rules (the *Panel columns* row, RN-16): no panel column
-turns, left or right, at any window width. It takes up the work of the dropped
-`ka-desk · tobiishi · 2026-12-25_stand-the-left-column-straight`, whose developer edited the Behave
-scenarios and so could not close. Scope boundary: the developer changes one stylesheet rule, its comment,
-the frame test and the look-and-read browser test. QA alone changes the scenarios, in its own step. Not in
-it: the finished steps' blue stones (a separate capability, next on this station) and the real-Mac sign-off
-(`ka-desk · shukuba · 2026-12-08_look-and-read`).
-FDR fit: in-scope — PD-7 lets the look depart from the approved screens at the owner's word, which RN-16
-records, and no FDR rule moves. Feature, changing, full lane, size not shown (about 7 files, none new).
-Product fit: both panel columns face straight out of the window, and only the scene behind them turns.
+`ka-desk · tobiishi · 2026-12-26_keep-finished-steps-as-blue-stones` — while a project is open, ka-desk
+keeps the steps of the change in flight it saw running, and shows the ones the walk has gone past as a
+blue stone in the scene and the word `done` in the parts (UXD UX-F2 steps 3 and 4), under `CONTENT.md`'s
+*A kept step* rule. Scope boundary: steps ka-desk saw since the project opened, for the current change
+only, nothing kept between launches; a step from before opening or still to come gets nothing, and the
+last step is never called done. Not in it: the whole chain at once (waits on the journey server) and the
+real-Mac sign-off (`ka-desk · shukuba · 2026-12-08_look-and-read`), which comes after this unit.
+FDR fit: in-scope — UX-F2 already asks for the done stones and CONTENT.md version 4 gives their word; no
+FDR rule moves. Feature, changing, full lane, size not shown (about 18 files, about 3 new).
+Product fit: the path of finished steps the owner missed at the 2026-12-25 trial comes back as blue stones.
