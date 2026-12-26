@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use super::{Arrival, JourneyChange, OpenProject, READING_AGAIN_FOR, ReadingChanges};
+use super::{Arrival, JourneyChange, KeptSteps, OpenProject, READING_AGAIN_FOR, ReadingChanges};
 use crate::ports::{
     Answer, ChangeStatus, ChangeStep, Generation, Journey, LossCause, Moment, Offers, Reading,
-    SeedState, UnusableKind, WalkStates,
+    SeedState, StepRun, UnusableKind, WalkStates,
 };
 
 fn at(seconds: u64) -> Moment {
@@ -542,4 +542,97 @@ fn a_later_loss_after_a_valid_answer_copies_the_listing_again() {
     project.reading_changes.take(listed(false));
     project.lose(&at(30));
     assert!(!project.walks_listed_at_loss);
+}
+
+/// A running answer for change `x`, one run for each step named.
+fn running_with(steps: &[&str]) -> ChangeStep {
+    ChangeStep {
+        state_file: "state.json".into(),
+        status: ChangeStatus::Running,
+        change: Some("x".into()),
+        steps: steps
+            .iter()
+            .map(|step| StepRun {
+                step: (*step).into(),
+                run: format!("run-{step}"),
+            })
+            .collect(),
+    }
+}
+
+/// What the project's record draws for the answer it holds: each step's name and whether it is done.
+fn drawn(project: &OpenProject) -> Vec<(String, bool)> {
+    let held = project.change_step.value.as_ref().expect("a held answer");
+    project
+        .kept_steps
+        .shown(held)
+        .iter()
+        .map(|step| (step.name.to_owned(), step.done))
+        .collect()
+}
+
+#[test]
+fn a_new_project_keeps_no_steps() {
+    assert_eq!(project().kept_steps, KeptSteps::default());
+}
+
+#[test]
+fn a_valid_change_step_answer_reaches_the_record() {
+    let mut project = project();
+    project.apply_change_step(&read(1, running_with(&["plan"])), arrival(1), &at(10));
+    project.apply_change_step(&read(1, running_with(&["review"])), arrival(1), &at(20));
+    assert_eq!(
+        drawn(&project),
+        vec![("plan".to_owned(), true), ("review".to_owned(), false)]
+    );
+}
+
+#[test]
+fn a_refused_unusable_lost_older_or_other_opening_answer_never_reaches_the_record() {
+    let mut project = project();
+    project.apply_change_step(&read(2, running_with(&["plan"])), arrival(2), &at(10));
+    let before = project.kept_steps.clone();
+    let next = running_with(&["review"]);
+    let refused = Answer::Refused {
+        generation: Generation(2),
+        text: "no".into(),
+    };
+    let other_opening = Arrival {
+        open_serial: 2,
+        core_generation: Generation(2),
+    };
+    project.apply_change_step(&refused, arrival(2), &at(20));
+    project.apply_change_step(&unusable(2), arrival(2), &at(21));
+    project.apply_change_step(&lost(), arrival(2), &at(22));
+    project.apply_change_step(&read(1, next.clone()), arrival(2), &at(23));
+    project.apply_change_step(&read(2, next), other_opening, &at(24));
+    assert_eq!(project.kept_steps, before);
+}
+
+#[test]
+fn while_lost_no_step_turns_done_and_the_first_valid_answer_after_counts() {
+    let mut project = project();
+    project.apply_change_step(&read(1, running_with(&["plan"])), arrival(1), &at(10));
+    project.apply_change_step(&lost(), arrival(1), &at(20));
+    project.apply_change_step(&lost(), arrival(1), &at(25));
+    assert_eq!(drawn(&project), vec![("plan".to_owned(), false)]);
+    project.apply_change_step(&read(2, running_with(&["review"])), arrival(2), &at(30));
+    assert_eq!(
+        drawn(&project),
+        vec![("plan".to_owned(), true), ("review".to_owned(), false)]
+    );
+}
+
+#[test]
+fn keep_steps_carries_the_record_and_none_leaves_it_empty() {
+    let mut opened_before = project();
+    opened_before.apply_change_step(&read(1, running_with(&["plan"])), arrival(1), &at(10));
+    opened_before.apply_change_step(&read(1, running_with(&["review"])), arrival(1), &at(20));
+    let mut opened_again = project();
+    opened_again.keep_steps(Some(&opened_before.kept_steps));
+    assert_eq!(opened_again.kept_steps, opened_before.kept_steps);
+    assert_ne!(opened_again.kept_steps, KeptSteps::default());
+    let mut nothing_kept = project();
+    nothing_kept.keep_steps(None);
+    assert_eq!(nothing_kept.kept_steps, KeptSteps::default());
 }

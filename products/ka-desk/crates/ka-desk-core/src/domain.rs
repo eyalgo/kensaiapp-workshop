@@ -23,14 +23,15 @@ pub use connections::{Connection, Connections};
 pub use core_order::{CoreDecision, FoundBy, decide_core};
 pub use desk::{Desk, DeskPorts};
 pub use project::{
-    Arrival, Held, JourneyChange, LatestChange, OpenProject, READING_AGAIN_FOR, ReadingChange,
-    ReadingChanges,
+    Arrival, Held, JourneyChange, KeptSteps, LatestChange, OpenProject, READING_AGAIN_FOR,
+    ReadingChange, ReadingChanges,
 };
 pub use project_screen::{ProjectScreen, project_screen};
 pub use screen::screen;
 pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};
 pub use tools::{Tool, missing_tools};
 pub use view::{
-    Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal,
-    Revision, Row, Scene, SceneKind, SceneObject, StateKind, ToolEntry, View,
+    Body, Controls, InstanceRef, Line, LineState, LineStateKind, Mark, Notice, OpenNow, Part,
+    PartKey, ProjectField, Removal, Revision, Row, Scene, SceneKind, SceneObject, StateKind,
+    ToolEntry, View,
 };

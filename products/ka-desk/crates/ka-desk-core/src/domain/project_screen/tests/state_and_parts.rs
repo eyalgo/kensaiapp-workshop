@@ -365,6 +365,7 @@ fn group(part: PartKey, source: Source, keys: &[&str]) -> Answered {
         part,
         source,
         keys: keys.iter().map(|key| key.to_string()).collect(),
+        held_back: Vec::new(),
     }
 }
 

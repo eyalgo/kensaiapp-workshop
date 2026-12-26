@@ -4,11 +4,11 @@
 
 use super::changed::reading_change_line;
 use crate::domain::change_marks::{Answered, Source};
-use crate::domain::project::{Held, OpenProject};
+use crate::domain::project::{Held, KeptSteps, OpenProject, ShownStep};
 use crate::domain::reading_view::{
     Status, answered_group, change_status, old_mark, old_since, plain, read_at_mark, status,
 };
-use crate::domain::view::{Line, Part, PartKey};
+use crate::domain::view::{Line, LineState, LineStateKind, Part, PartKey};
 use crate::domain::words;
 use crate::ports::{
     ChangeStatus, ChangeStep, Offers, Reading, Walk, WalkCase, WalkKind, WalkStates, WalkStep,
@@ -29,7 +29,8 @@ pub(super) fn running_part(project: &OpenProject, offers: Offers) -> (Part, Vec<
     if unread {
         lines.push(plain("reading", words::READING_JOURNEY));
     }
-    let change_lines = change_lines(change, &project.change_step);
+    let held_back = held_back_keys(&change, &project.kept_steps);
+    let change_lines = change_lines(change, &project.change_step, &project.kept_steps);
     let walk_lines = walk_lines(walks, &project.walk_states);
     let nothing =
         (both_read && change_lines.is_empty() && walk_lines.is_empty() && lines.is_empty())
@@ -42,7 +43,13 @@ pub(super) fn running_part(project: &OpenProject, offers: Offers) -> (Part, Vec<
     ]
     .into_iter()
     .filter(|(read, ..)| *read)
-    .map(|(_, source, drawn)| answered_group(PartKey::Running, source, drawn))
+    .map(|(_, source, drawn)| {
+        let mut group = answered_group(PartKey::Running, source, drawn);
+        if source == Source::ChangeStep {
+            group.held_back.clone_from(&held_back);
+        }
+        group
+    })
     .collect();
 
     lines.extend(change_lines);
@@ -73,16 +80,32 @@ fn nothing_line(project: &OpenProject) -> Line {
     line
 }
 
-fn change_lines(status: Status<'_, ChangeStep>, held: &Held<ChangeStep>) -> Vec<Line> {
+/// The keys of the done step lines the change-step answer holds back from this drawing (CP-685).
+fn held_back_keys(status: &Status<'_, ChangeStep>, kept: &KeptSteps) -> Vec<String> {
     match status {
-        Status::Value(change) => from_change(change, held),
+        Status::Value(change) => kept
+            .held_back(change)
+            .into_iter()
+            .map(|suffix| format!("step-{suffix}"))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn change_lines(
+    status: Status<'_, ChangeStep>,
+    held: &Held<ChangeStep>,
+    kept: &KeptSteps,
+) -> Vec<Line> {
+    match status {
+        Status::Value(change) => from_change(change, held, kept),
         Status::CannotBeShown => vec![plain("change", words::CHANGE_CANNOT_BE_SHOWN)],
         Status::Unreachable => vec![plain("change", words::CHANGE_UNREACHABLE)],
         Status::Unread => Vec::new(),
     }
 }
 
-fn from_change(change: &ChangeStep, held: &Held<ChangeStep>) -> Vec<Line> {
+fn from_change(change: &ChangeStep, held: &Held<ChangeStep>, kept: &KeptSteps) -> Vec<Line> {
     match change.status {
         ChangeStatus::Running => {
             let mut line = match &change.change {
@@ -93,7 +116,7 @@ fn from_change(change: &ChangeStep, held: &Held<ChangeStep>) -> Vec<Line> {
                 None => plain("change", words::CHANGE_IN_FLIGHT_NO_KEY),
             };
             line.old = old_mark(held);
-            line.lines = step_lines(change);
+            line.lines = step_lines(&kept.shown(change));
             vec![line]
         }
         ChangeStatus::Unreadable | ChangeStatus::NotAChangeWalk => vec![state_file_line(
@@ -108,26 +131,31 @@ fn from_change(change: &ChangeStep, held: &Held<ChangeStep>) -> Vec<Line> {
     }
 }
 
-/// Each step the change waits on, with its run where another step has the same name.
-fn step_lines(change: &ChangeStep) -> Vec<Line> {
-    change
-        .steps
-        .iter()
-        .enumerate()
-        .map(|(index, run)| {
-            let shared = change.steps.iter().filter(|s| s.step == run.step).count() > 1;
+/// Each step the kept-step list draws, one line per entry. A running step has its run named where
+/// it has more than one entry, and a done step says so in its state and names no run (CP-684).
+fn step_lines(shown: &[ShownStep<'_>]) -> Vec<Line> {
+    let mut lines = Vec::new();
+    for step in shown {
+        let several = step.entries.len() > 1;
+        for entry in &step.entries {
             let mut line = plain(
-                &format!("step-{index}"),
-                &words::fill(words::STEP, &[(words::STEP_NAME, &run.step)]),
+                &format!("step-{}", entry.suffix),
+                &words::fill(words::STEP, &[(words::STEP_NAME, step.name)]),
             );
-            if shared {
-                let text = words::fill(words::STEP_RUN, &[(words::RUN_NAME, &run.run)]);
+            if step.done {
+                line.state = Some(LineState {
+                    kind: LineStateKind::Done,
+                    text: words::STEP_DONE.into(),
+                });
+            } else if let (true, Some(run)) = (several, entry.run) {
+                let text = words::fill(words::STEP_RUN, &[(words::RUN_NAME, run)]);
                 line.lines.push(plain("run", &text));
             }
             line.lines.push(plain("place", words::STEP_PLACE));
-            line
-        })
-        .collect()
+            lines.push(line);
+        }
+    }
+    lines
 }
 
 fn walk_lines(status: Status<'_, WalkStates>, held: &Held<WalkStates>) -> Vec<Line> {

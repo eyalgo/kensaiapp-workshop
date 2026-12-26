@@ -1,6 +1,7 @@
 //! The marks of *Running now*.
 
 use super::*;
+use crate::domain::view::{LineState, LineStateKind};
 
 fn walk_line() -> Line {
     line("walk-0", "The walk is running.")
@@ -194,4 +195,268 @@ fn a_changed_parent_and_its_changed_child_each_carry_their_own_mark() {
     assert_ne!(parent.key, child.key);
     assert_eq!(mark_texts(&marked), vec![UPDATED_NOW, UPDATED_NOW]);
     assert!(gone_lines(&marked).is_empty());
+}
+
+/// A step line with the lines under it, carrying the state word `done` when it is done.
+fn step_line(key: &str, name: &str, done: bool, under: Vec<Line>) -> Line {
+    let mut step = nested(key, &format!("Step: {name}"), under);
+    if done {
+        step.state = Some(LineState {
+            kind: LineStateKind::Done,
+            text: "done".into(),
+        });
+    }
+    step
+}
+
+fn place_line() -> Line {
+    line("place", "Its place in the chain can't be shown yet.")
+}
+
+/// *Running now* with the change `c` and the given step lines under it.
+fn change_with_steps(steps: Vec<Line>) -> Shot {
+    shot().with(
+        PartKey::Running,
+        Source::ChangeStep,
+        vec![nested("change", "Change in flight: c", steps)],
+    )
+}
+
+#[test]
+fn a_nested_line_whose_words_stay_and_whose_state_turns_done_is_marked_updated() {
+    let running = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+    let done = change_with_steps(vec![step_line("step-0", "plan", true, vec![place_line()])]);
+
+    let marked = draw_all(&[&running, &done]);
+
+    assert_eq!(says(&marked, "Step: plan"), Some(UPDATED_NOW));
+    assert_eq!(mark_texts(&marked), vec![UPDATED_NOW]);
+    assert!(gone_lines(&marked).is_empty());
+}
+
+#[test]
+fn a_nested_line_whose_state_goes_is_marked_updated() {
+    let done = change_with_steps(vec![step_line("step-0", "plan", true, vec![place_line()])]);
+    let running = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+
+    let marked = draw_all(&[&done, &running]);
+
+    assert_eq!(says(&marked, "Step: plan"), Some(UPDATED_NOW));
+    assert_eq!(mark_texts(&marked), vec![UPDATED_NOW]);
+}
+
+#[test]
+fn a_line_with_the_same_words_and_the_same_state_keeps_its_mark() {
+    let running = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+    let done = change_with_steps(vec![step_line("step-0", "plan", true, vec![place_line()])]);
+
+    let first = draw_all(&[&running, &done]);
+    let again = done.clone().at(220).draw(&first.after);
+
+    let kept = mark_of(&again, "Step: plan").expect("the standing mark stays");
+    let first_shown = mark_of(&first, "Step: plan").expect("the mark was given");
+    assert_eq!(kept.key, first_shown.key);
+    assert!(kept.text.starts_with("Updated"), "{}", kept.text);
+    assert_ne!(kept.text, UPDATED_NOW, "its age counts from the first view");
+    assert_eq!(mark_texts(&again).len(), 1);
+}
+
+#[test]
+fn a_nested_line_not_in_the_view_before_that_comes_back_done_is_marked_new() {
+    let before = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+    let after = change_with_steps(vec![
+        step_line("step-0", "plan", false, vec![place_line()]),
+        step_line("step-1", "review", true, vec![place_line()]),
+    ]);
+
+    let marked = draw_all(&[&before, &after]);
+
+    assert_eq!(says(&marked, "Step: review"), Some(NEW_NOW));
+    assert_eq!(says(&marked, "Step: plan"), None);
+}
+
+/// Holds at the base: a nested line that leaves already draws the removal line, and the change
+/// keeps that (Example 11).
+#[test]
+fn a_nested_run_line_leaving_when_its_step_turns_done_draws_the_removal_line() {
+    let run = line("run", "Identified as: run-1");
+    let running = change_with_steps(vec![step_line(
+        "step-0",
+        "plan",
+        false,
+        vec![place_line(), run],
+    )]);
+    let done = change_with_steps(vec![step_line("step-0", "plan", true, vec![place_line()])]);
+
+    let marked = draw_all(&[&running, &done]);
+
+    let gone = gone_lines(&marked);
+    assert_eq!(gone.len(), 1);
+    assert_eq!(gone[0].text, GONE_NOW);
+    assert_eq!(
+        keys_in(&marked, PartKey::Running).last().copied(),
+        Some(gone[0].key.as_str())
+    );
+}
+
+/// *Running now* with the change `c`, its place line and the given steps, and the stands part with
+/// the given open stations, which no answer of the change step touches.
+fn steps_beside_stations(steps: Vec<Line>, stations: &[&str]) -> Shot {
+    change_with_steps(steps).with(PartKey::Stands, Source::Journey, open_stations(stations))
+}
+
+#[test]
+fn a_held_back_done_line_that_is_not_drawn_leaves_no_removal_line_and_keeps_its_record() {
+    let both = change_with_steps(vec![
+        step_line("step-0", "plan", true, vec![place_line()]),
+        step_line("step-1", "review", false, vec![place_line()]),
+    ]);
+    let held = change_with_steps(vec![step_line(
+        "step-1",
+        "review",
+        false,
+        vec![place_line()],
+    )])
+    .holding_back(&["step-0"]);
+
+    let marked = draw_all(&[&both, &held]);
+
+    assert!(gone_lines(&marked).is_empty());
+    assert_eq!(mark_texts(&marked), Vec::<&str>::new());
+    let kept: Vec<&str> = marked.after.groups[0]
+        .held
+        .iter()
+        .map(|record| record.key.as_str())
+        .collect();
+    assert_eq!(kept, vec!["step-0"]);
+}
+
+#[test]
+fn a_held_back_line_drawn_again_carries_its_earlier_mark_at_its_first_shown_age() {
+    let running = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+    let done = change_with_steps(vec![
+        step_line("step-0", "plan", true, vec![place_line()]),
+        step_line("step-1", "review", false, vec![place_line()]),
+    ]);
+    let held = change_with_steps(vec![step_line(
+        "step-1",
+        "review",
+        false,
+        vec![place_line()],
+    )])
+    .holding_back(&["step-0"]);
+    let first = draw_all(&[&running, &done]);
+    let given = mark_of(&first, "Step: plan")
+        .expect("turning done is marked")
+        .key
+        .clone();
+
+    let held_back = held.clone().at(130).draw(&first.after);
+    let again = done.clone().at(220).draw(&held_back.after);
+
+    let back = mark_of(&again, "Step: plan").expect("the kept mark is drawn again");
+    assert_eq!(back.key, given);
+    assert!(back.text.starts_with("Updated"), "{}", back.text);
+    assert_ne!(back.text, UPDATED_NOW, "its age counts from its first view");
+    assert!(!again.first_given.contains(&back.key));
+    assert!(again.first_given.is_empty());
+    assert!(gone_lines(&again).is_empty());
+}
+
+#[test]
+fn a_parent_leaving_still_draws_the_removal_line_with_a_held_back_line_under_it() {
+    let both = change_with_steps(vec![
+        step_line("step-0", "plan", true, vec![place_line()]),
+        step_line("step-1", "review", false, vec![place_line()]),
+    ]);
+    let walk_ended = shot()
+        .with(PartKey::Running, Source::ChangeStep, Vec::new())
+        .holding_back(&["step-0"]);
+
+    let marked = draw_all(&[&both, &walk_ended]);
+
+    let gone = gone_lines(&marked);
+    assert_eq!(gone.len(), 1);
+    assert_eq!(
+        keys_in(&marked, PartKey::Running).last().copied(),
+        Some(gone[0].key.as_str())
+    );
+}
+
+#[test]
+fn a_line_drawn_again_under_a_newly_drawn_parent_takes_its_kept_mark() {
+    let running = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+    let done = change_with_steps(vec![step_line("step-0", "plan", true, vec![place_line()])]);
+    let walk_ended = shot()
+        .with(PartKey::Running, Source::ChangeStep, Vec::new())
+        .holding_back(&["step-0"]);
+    let first = draw_all(&[&running, &done]);
+    let given = mark_of(&first, "Step: plan")
+        .expect("turning done is marked")
+        .key
+        .clone();
+
+    let ended = walk_ended.at(130).draw(&first.after);
+    let back = done.clone().at(160).draw(&ended.after);
+
+    assert_eq!(says(&back, "Change in flight: c"), Some(NEW_NOW));
+    let step = mark_of(&back, "Step: plan").expect("the kept mark is drawn");
+    assert_eq!(step.key, given);
+    assert!(step.text.starts_with("Updated"), "{}", step.text);
+}
+
+#[test]
+fn a_held_back_record_a_later_answer_no_longer_lists_is_dropped_and_the_line_drawn_after_is_marked_new()
+ {
+    let running = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+    let done = change_with_steps(vec![
+        step_line("step-0", "plan", true, vec![place_line()]),
+        step_line("step-1", "review", false, vec![place_line()]),
+    ]);
+    let held = change_with_steps(vec![step_line(
+        "step-1",
+        "review",
+        false,
+        vec![place_line()],
+    )]);
+    let held_back = held.clone().holding_back(&["step-0"]);
+
+    let kept = draw_all(&[&running, &done, &held_back]);
+    assert_eq!(kept.after.groups[0].held.len(), 1);
+    let dropped = held.draw(&kept.after);
+    assert!(dropped.after.groups[0].held.is_empty());
+    let back = done.draw(&dropped.after);
+
+    assert_eq!(says(&back, "Step: plan"), Some(NEW_NOW));
+}
+
+#[test]
+fn an_answer_with_no_held_back_keys_changes_nothing_for_any_other_group() {
+    let both = steps_beside_stations(
+        vec![
+            step_line("step-0", "plan", true, vec![place_line()]),
+            step_line("step-1", "review", false, vec![place_line()]),
+        ],
+        &["One", "Two"],
+    );
+    let next = steps_beside_stations(
+        vec![step_line("step-1", "review", false, vec![place_line()])],
+        &["One"],
+    )
+    .holding_back(&["step-0"]);
+
+    let marked = draw_all(&[&both, &next]);
+
+    assert!(gone_in_part(&marked, PartKey::Running).is_empty());
+    assert_eq!(gone_in_part(&marked, PartKey::Stands).len(), 1);
+}
+
+fn gone_in_part(marked: &Marked, key: PartKey) -> Vec<&Line> {
+    marked
+        .parts
+        .iter()
+        .filter(|part| part.key == key)
+        .flat_map(|part| part.lines.iter())
+        .filter(|line| line.key.starts_with("changed-gone-"))
+        .collect()
 }

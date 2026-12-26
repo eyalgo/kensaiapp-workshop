@@ -33,7 +33,7 @@ Feature: ka-desk moves the stone of a running step that changes, once, in the vi
       | step   | run    |
       | review | review |
       | build  | build  |
-    Then the stone of "review" moved once, starting in the view in which the line "Step: review" in "Running now" first carried a mark, and came to rest within 0.4 seconds of that view, where the stone of "plan" stood before it
+    Then the stone of "review" moved once, starting in the view in which the line "Step: review" in "Running now" first carried a mark, and came to rest within 0.4 seconds of that view, at the third place, farther than the stone of "build"
     And every stone, gate and post but the stone of "review" stood still in every frame
     And the ball on the stone of "review" stood on it in every frame
     And no colour and no opacity of the stone of "review" changed in any frame
@@ -113,7 +113,7 @@ Feature: ka-desk moves the stone of a running step that changes, once, in the vi
       | step   | run    |
       | review | review |
     And the scripted journey server can be started again
-    Then the stone of "review" moved once, starting in the view in which the line "Step: review" in "Running now" first carried a mark, and came to rest within 0.4 seconds of that view, where the stone of "plan" stood before it
+    Then the stone of "review" moved once, starting in the view in which the line "Step: review" in "Running now" first carried a mark, and came to rest within 0.4 seconds of that view, at the next place farther than the stone of "plan"
 
   Scenario: A standing mark drawn again moves no stone, through the same project opened again and a lost server answering again
     Given the scripted journey server reads the change "2026-12-09_x" as running for "tracker18", waiting on

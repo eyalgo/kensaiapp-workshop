@@ -6,10 +6,10 @@ use crate::domain::view::{Line, Mark, Part, PartKey, Scene, SceneKind, SceneObje
 
 /// The scene with `moves` set on each stone whose lines carry a mark in `first_given`.
 ///
-/// A stone's lines are *Running now*'s line keyed `change`, its nested line keyed `step-{i}` for
-/// the stone keyed `stone-{i}`, and every line nested under that step line. The value is the key
+/// A stone's lines are *Running now*'s line keyed `change`, its nested line keyed `step-{suffix}` for
+/// the stone keyed `stone-{suffix}`, and every line nested under that step line. The value is the key
 /// of the first of those marks that is in `first_given`, taking the change line first. A walk's
-/// lines are no part of it, and a gate or a post never moves.
+/// lines are no part of it, and a gate, a post or a done stone never moves (CP-681).
 pub(in crate::domain) fn with_moves(
     mut scene: Scene,
     parts: &[Part],
@@ -37,8 +37,11 @@ fn change_line(parts: &[Part]) -> Option<&Line> {
 }
 
 fn moves_of(stone: &SceneObject, change: &Line, first_given: &[String]) -> Option<String> {
-    let index = stone.key.strip_prefix("stone-")?;
-    let step_key = format!("step-{index}");
+    if stone.done {
+        return None;
+    }
+    let suffix = stone.key.strip_prefix("stone-")?;
+    let step_key = format!("step-{suffix}");
     let step = change.lines.iter().find(|line| line.key == step_key)?;
     given(change.mark.as_ref(), first_given)
         .or_else(|| given_mark(std::slice::from_ref(step), first_given))

@@ -61,6 +61,7 @@ pub(super) fn insert_gone(part: &mut Part, journey_keys: &[String], stamp: Stamp
             text: aged(words::PART_GONE, stamp, now),
             path: None,
             old: None,
+            state: None,
             lines: Vec::new(),
             marks_change: true,
             mark: None,

@@ -15,7 +15,7 @@ pub use header::HeaderWords;
 pub use snapshot::{Answered, Source};
 
 use self::header::{HeaderRecord, MarkKind};
-use self::snapshot::{Drawn, Stamp, Stamper};
+use self::snapshot::{Drawn, HeldBack, Stamp, Stamper};
 use super::project::LatestChange;
 use super::view::{Line, Mark, Part, PartKey};
 use super::words;
@@ -55,6 +55,8 @@ struct Group {
     part: PartKey,
     source: Source,
     lines: Vec<Drawn>,
+    /// The records of the lines the last answer held back from its drawing, kept as they stood.
+    held: Vec<Drawn>,
 }
 
 /// A part's line saying that something shown there is no longer given.
@@ -141,6 +143,7 @@ impl ChangeMarks {
     ///         text: text.into(),
     ///         path: None,
     ///         old: None,
+    ///         state: None,
     ///         lines: Vec::new(),
     ///         marks_change: false,
     ///         mark: None,
@@ -155,6 +158,7 @@ impl ChangeMarks {
     ///             part: PartKey::Walked,
     ///             source: Source::Journey,
     ///             keys: vec!["count".into()],
+    ///             held_back: Vec::new(),
     ///         }],
     ///         state: HeaderWords::Unread,
     ///         walks_change: None,
@@ -231,12 +235,15 @@ impl ChangeMarks {
                 part: answered.part,
                 source: answered.source,
                 lines: lines.into_iter().map(Drawn::unmarked).collect(),
+                held: Vec::new(),
             });
             return;
         };
         let mut stamper = Stamper::new(&mut self.issued, now);
-        let compared = compare::compare(&group.lines, &lines, &mut stamper);
+        let mut held = HeldBack::collect(&answered.held_back, &group.lines, &group.held);
+        let compared = compare::compare(&group.lines, &lines, &mut held, &mut stamper);
         group.lines = compared.lines;
+        group.held = held.into_kept(&group.lines);
         if compared.left {
             let gone = Gone {
                 part: answered.part,

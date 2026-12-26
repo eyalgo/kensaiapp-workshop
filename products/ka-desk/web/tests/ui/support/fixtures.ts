@@ -3,6 +3,7 @@ import type {
   Body,
   Controls,
   DeskBridge,
+  Line,
   Part,
   ProjectField,
   Removal,
@@ -136,6 +137,27 @@ export const PARTS: readonly Part[] = [
   { key: "next", heading: "What comes next", lines: [{ key: "n1", text: "Cannot be shown yet" }] },
   { key: "walked", heading: "Walked so far", lines: [{ key: "d1", text: "79 stations" }] },
 ];
+
+/** A step line the core gives as done: its words, the state word `done` and the place line. */
+export function doneLine(key: string, text: string, extra: Partial<Line> = {}): Line {
+  return {
+    key,
+    text,
+    state: { kind: "done", text: "done" },
+    lines: [{ key: "place", text: "Its place in the chain can't be shown yet." }],
+    ...extra,
+  };
+}
+
+/** The in-flight scene of a change whose first step is done and whose next two are running. */
+export const DONE_THEN_RUNNING: Scene = {
+  path: true,
+  objects: [
+    { key: "stone-0", kind: "stone", name: "plan", done: true },
+    { key: "stone-1", kind: "stone", name: "build", running: true },
+    { key: "stone-2", kind: "stone", name: "review", running: true },
+  ],
+};
 
 /** A scene of the named objects, near to far: the stones, then the gates, then the posts. */
 export function sceneOf(

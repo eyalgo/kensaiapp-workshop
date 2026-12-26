@@ -1,6 +1,9 @@
 //! The tests of the running-now part: each walk, its steps and its runs.
 
 use super::*;
+use crate::domain::project::Arrival;
+use crate::domain::{LineState, LineStateKind, Source};
+use crate::ports::{Answer, Generation};
 
 #[test]
 fn a_running_change_names_its_key_and_its_step_and_says_the_place_cannot_be_shown_and_names_no_role()
@@ -302,4 +305,195 @@ fn a_walk_that_reads_as_running_shows_as_running_with_no_launch_check() {
     let lines = running_lines(&project);
     assert_eq!(words_of(&lines), [words::WALK_RUNNING]);
     assert_eq!(words_of(&lines[0].lines), ["Step: audit"]);
+}
+
+/// A project that took each change-step answer in turn, with the walks answered as none.
+fn fed(answers: Vec<ChangeStep>) -> OpenProject {
+    let mut project = project();
+    project.walk_states = held(walks(vec![]), 10, "14:05");
+    for (index, value) in answers.into_iter().enumerate() {
+        let answer = Answer::Read {
+            generation: Generation(1),
+            value,
+        };
+        let arrival = Arrival {
+            open_serial: 1,
+            core_generation: Generation(1),
+        };
+        project.apply_change_step(&answer, arrival, &at(10 + index as u64, "14:05"));
+    }
+    project
+}
+
+fn running_change(steps: &[(&str, &str)]) -> ChangeStep {
+    change(ChangeStatus::Running, Some("k"), steps)
+}
+
+fn done_state() -> Option<LineState> {
+    Some(LineState {
+        kind: LineStateKind::Done,
+        text: words::STEP_DONE.into(),
+    })
+}
+
+#[test]
+fn plan_then_review_lists_a_done_step_line_with_its_state_and_a_running_step_line_with_none() {
+    let project = fed(vec![
+        running_change(&[("plan", "run-1")]),
+        running_change(&[("review", "run-2")]),
+    ]);
+
+    let steps = &running_lines(&project)[0].lines;
+
+    assert_eq!(words_of(steps), ["Step: plan", "Step: review"]);
+    assert_eq!(
+        steps
+            .iter()
+            .map(|line| line.key.as_str())
+            .collect::<Vec<_>>(),
+        ["step-0", "step-1"]
+    );
+    assert_eq!(steps[0].state, done_state());
+    assert_eq!(steps[1].state, None);
+    assert_eq!(words_of(&steps[0].lines), [words::STEP_PLACE]);
+}
+
+#[test]
+fn parallel_runs_of_a_done_step_are_one_line_with_no_identified_as_line() {
+    let project = fed(vec![
+        running_change(&[("plan", "run-1"), ("plan", "run-2")]),
+        running_change(&[("review", "run-3")]),
+    ]);
+
+    let steps = &running_lines(&project)[0].lines;
+
+    assert_eq!(words_of(steps), ["Step: plan", "Step: review"]);
+    assert_eq!(steps[0].state, done_state());
+    assert_eq!(words_of(&steps[0].lines), [words::STEP_PLACE]);
+}
+
+#[test]
+fn the_place_line_stands_under_every_step_line_done_or_running() {
+    let project = fed(vec![
+        running_change(&[("plan", "run-1")]),
+        running_change(&[("review", "run-2"), ("review", "run-3")]),
+    ]);
+
+    let steps = &running_lines(&project)[0].lines;
+
+    assert_eq!(steps.len(), 3);
+    for step in steps {
+        assert_eq!(
+            step.lines.last().map(|line| line.text.as_str()),
+            Some(words::STEP_PLACE)
+        );
+    }
+}
+
+#[test]
+fn the_change_step_group_lists_the_held_back_keys_for_a_nameless_held_answer_and_none_for_the_kept_change()
+ {
+    let mut project = fed(vec![
+        running_change(&[("plan", "run-1")]),
+        running_change(&[("review", "run-2")]),
+    ]);
+    let held_back = |project: &OpenProject| {
+        screen_of(project)
+            .answered
+            .into_iter()
+            .find(|group| group.source == Source::ChangeStep)
+            .expect("the change step answered")
+            .held_back
+    };
+    assert_eq!(held_back(&project), Vec::<String>::new());
+
+    project.change_step = held(
+        change(ChangeStatus::Running, None, &[("close", "run-4")]),
+        10,
+        "14:05",
+    );
+    assert_eq!(held_back(&project), ["step-0"]);
+}
+
+#[test]
+fn a_done_lines_words_are_the_step_words_and_its_state_is_exactly_the_done_word() {
+    let project = fed(vec![
+        running_change(&[("plan", "run-1")]),
+        running_change(&[("review", "run-2")]),
+    ]);
+
+    let done = &running_lines(&project)[0].lines[0];
+
+    assert_eq!(done.text, "Step: plan");
+    let state = done.state.as_ref().expect("the step is done");
+    assert_eq!(state.text, words::STEP_DONE);
+    assert_eq!(state.text, "done");
+    for word in ["passed", "approved", "succeeded", "merged", "ended"] {
+        assert!(
+            !done.text.contains(word) && !state.text.contains(word),
+            "{word}"
+        );
+    }
+}
+
+#[test]
+fn running_now_lists_the_steps_the_scene_draws_in_the_same_order() {
+    let mut project = fed(vec![
+        running_change(&[("plan", "run-1"), ("review", "run-2")]),
+        running_change(&[("plan", "run-1")]),
+        running_change(&[("close", "run-3"), ("close", "run-4")]),
+    ]);
+    project.journey = held(journey_of(0), 10, "14:05");
+
+    let lines = &running_lines(&project)[0].lines;
+    let from_lines: Vec<(String, &str, bool)> = lines
+        .iter()
+        .map(|line| {
+            let suffix = line.key.strip_prefix("step-").expect("a step line");
+            let name = line.text.strip_prefix("Step: ").expect("a step's words");
+            (suffix.to_owned(), name, line.state.is_some())
+        })
+        .collect();
+    let scene = crate::domain::scene::scene_of(&project, everything_offered());
+    let from_stones: Vec<(String, &str, bool)> = scene
+        .objects
+        .iter()
+        .filter(|object| object.kind == crate::domain::SceneKind::Stone)
+        .map(|object| {
+            let suffix = object.key.strip_prefix("stone-").expect("a stone's key");
+            (suffix.to_owned(), object.name.as_str(), object.done)
+        })
+        .collect();
+
+    assert_eq!(from_lines, from_stones);
+    assert_eq!(
+        from_lines,
+        [
+            ("0".to_owned(), "plan", true),
+            ("1".to_owned(), "review", true),
+            ("2".to_owned(), "close", false),
+            ("2-1".to_owned(), "close", false),
+        ]
+    );
+}
+
+#[test]
+fn a_nameless_held_answer_lists_only_its_own_steps_and_no_done_line() {
+    let mut project = fed(vec![
+        running_change(&[("plan", "run-1")]),
+        running_change(&[("review", "run-2")]),
+    ]);
+    project.change_step = held(
+        change(ChangeStatus::Running, None, &[("close", "run-4")]),
+        10,
+        "14:05",
+    );
+
+    let lines = running_lines(&project);
+
+    assert_eq!(words_of(&lines), [words::CHANGE_IN_FLIGHT_NO_KEY]);
+    let steps = &lines[0].lines;
+    assert_eq!(words_of(steps), ["Step: close"]);
+    assert_eq!(steps[0].key, "step-unnamed-0");
+    assert_eq!(steps[0].state, None);
 }

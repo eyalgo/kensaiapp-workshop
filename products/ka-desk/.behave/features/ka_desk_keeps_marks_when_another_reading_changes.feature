@@ -54,5 +54,5 @@ Feature: A change elsewhere does not end a mark on the same project
       | step  | run           |
       | close | close-session |
     Then the line "Step: close" in "Running now" carries a mark ending "· just now"
-    And "Running now" nowhere shows "Step: plan"
+    And the line "Step: plan" in "Running now" says "done"
     And the line "Open station: Lantern bridge" in "Where the project stands" carries a mark ending "· just now"

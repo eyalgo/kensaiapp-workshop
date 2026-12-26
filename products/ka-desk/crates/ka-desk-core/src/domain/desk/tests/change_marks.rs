@@ -226,7 +226,7 @@ fn a_published_change_is_marked_and_a_tick_that_changes_nothing_publishes_nothin
 
     assert_eq!(
         mark_on(&desk, "Step: review").as_deref(),
-        Some("Updated · just now")
+        Some("New · just now")
     );
     let published = desk.wait_for_view(None).revision;
     desk.follow_once();
@@ -258,7 +258,7 @@ fn the_same_project_opened_again_by_name_keeps_the_mark_with_its_age() {
 
     assert_eq!(
         mark_on(&desk, "Step: review").as_deref(),
-        Some("Updated · 2 min ago")
+        Some("New · 2 min ago")
     );
 }
 
@@ -279,7 +279,7 @@ fn another_screen_advances_nothing_and_the_next_project_view_marks_the_change_at
 
     assert_eq!(
         mark_on(&desk, "Step: close").as_deref(),
-        Some("Updated · just now")
+        Some("New · just now")
     );
 }
 
@@ -326,7 +326,7 @@ fn pending_refused_and_superseded_openings_keep_the_published_opening_serial() {
     assert_eq!(serial(&desk), opened, "a refusal is not an opening");
     assert_eq!(
         mark_on(&desk, "Step: review").as_deref(),
-        Some("Updated · just now")
+        Some("New · just now")
     );
     assert_eq!(
         mark_record(&desk, "Step: review")
@@ -431,7 +431,7 @@ fn published_marks_keep_both_lifetimes_across_independent_readings() {
     desk.follow_once();
     assert_lifetimes(&desk, &removed, &station, "5 min ago", "3 min ago");
     let step = mark_record(&desk, "Step: close").unwrap();
-    assert_eq!(step.text, "Updated · just now");
+    assert_eq!(step.text, "New · just now");
     assert_ne!(step.key, station.key);
 }
 
@@ -470,7 +470,7 @@ fn same_project_reopening_keeps_both_stamps_through_the_journey_only_view() {
     assert_lifetimes(&desk, &removed, &station, "5 min ago", "3 min ago");
     let returned = mark_record(&desk, "Step: close").unwrap();
     assert_eq!(returned.key, step.key);
-    assert_eq!(returned.text, "Updated · 2 min ago");
+    assert_eq!(returned.text, "New · 2 min ago");
 }
 
 #[test]
@@ -490,7 +490,7 @@ fn a_newer_running_answer_after_reopening_compares_with_the_last_drawn_answer() 
     desk.follow_once();
     let next = mark_record(&desk, "Step: close").unwrap();
     assert_ne!(next.key, previous.key);
-    assert_eq!(next.text, "Updated · just now");
+    assert_eq!(next.text, "New · just now");
     assert_lifetimes(&desk, &removed, &station, "5 min ago", "3 min ago");
 }
 
@@ -633,7 +633,7 @@ fn a_withdrawal_or_return_gives_the_header_its_mark_and_the_return_mark_replaces
         desk.follow_once();
         let mark = mark_record(&desk, "Step: review").expect("the step keeps its mark");
         assert_eq!(mark.key, key, "at {seconds} s");
-        assert_eq!(mark.text, format!("Updated · {age}"), "at {seconds} s");
+        assert_eq!(mark.text, format!("New · {age}"), "at {seconds} s");
         let header = header_mark();
         assert_eq!(
             header.text,
@@ -663,3 +663,65 @@ fn a_withdrawal_or_return_gives_the_header_its_mark_and_the_return_mark_replaces
 
 mod header;
 mod moves;
+
+#[test]
+fn a_step_giving_way_publishes_its_done_line_marked_updated_beside_its_done_stone() {
+    let script = Script::new();
+    let desk = showing_the_project(&script);
+
+    script.step_is("review");
+    desk.follow_once();
+
+    let Body::ProjectView { parts, scene, .. } = desk.wait_for_view(None).body else {
+        panic!("expected the project view");
+    };
+    let change = parts
+        .iter()
+        .find(|part| part.key == PartKey::Running)
+        .and_then(|part| part.lines.iter().find(|line| line.key == "change"))
+        .expect("the change in flight is drawn");
+    let steps: Vec<(&str, &str, Option<&str>, Option<&str>)> = change
+        .lines
+        .iter()
+        .map(|line| {
+            (
+                line.key.as_str(),
+                line.text.as_str(),
+                line.state.as_ref().map(|state| state.text.as_str()),
+                line.mark.as_ref().map(|mark| mark.text.as_str()),
+            )
+        })
+        .collect();
+    assert_eq!(
+        steps,
+        [
+            (
+                "step-0",
+                "Step: plan",
+                Some(words::STEP_DONE),
+                Some("Updated · just now")
+            ),
+            ("step-1", "Step: review", None, Some("New · just now")),
+        ]
+    );
+    let stones: Vec<(&str, &str, bool, bool)> = scene
+        .objects
+        .iter()
+        .filter(|object| object.kind == crate::domain::SceneKind::Stone)
+        .map(|object| {
+            (
+                object.key.as_str(),
+                object.name.as_str(),
+                object.done,
+                object.running,
+            )
+        })
+        .collect();
+    assert_eq!(
+        stones,
+        [
+            ("stone-0", "plan", true, false),
+            ("stone-1", "review", false, true)
+        ]
+    );
+}

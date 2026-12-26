@@ -1,8 +1,8 @@
 use serde_json::{Value, json};
 
 use super::{
-    Body, Controls, InstanceRef, Line, Mark, Notice, OpenNow, Part, PartKey, ProjectField, Removal,
-    Row, Scene, SceneKind, SceneObject, StateKind, ToolEntry, View,
+    Body, Controls, InstanceRef, Line, LineState, LineStateKind, Mark, Notice, OpenNow, Part,
+    PartKey, ProjectField, Removal, Row, Scene, SceneKind, SceneObject, StateKind, ToolEntry, View,
 };
 
 fn removal() -> Removal {
@@ -130,6 +130,7 @@ fn line(key: &str, text: &str) -> Line {
         text: text.into(),
         path: None,
         old: None,
+        state: None,
         lines: vec![],
         marks_change: false,
         mark: None,
@@ -179,6 +180,7 @@ fn scene() -> Scene {
         kind,
         name: name.into(),
         running: false,
+        done: false,
         moves: None,
     };
     Scene {
@@ -381,6 +383,7 @@ fn a_project_view_with_every_field_set_carries_each_one() {
             text: "A line".into(),
             path: Some("/work/inst/x".into()),
             old: Some("Old".into()),
+            state: None,
             lines: vec![line("b", "Nested")],
             marks_change: false,
             mark: None,
@@ -609,6 +612,7 @@ fn a_scene_object_with_moves_serializes_it() {
         kind: SceneKind::Stone,
         name: "plan".into(),
         running: true,
+        done: false,
         moves: Some("mark-3".into()),
     };
     assert_eq!(
@@ -624,6 +628,7 @@ fn a_scene_object_without_moves_has_no_moves_key() {
         kind: SceneKind::Gate,
         name: "Walk it".into(),
         running: false,
+        done: false,
         moves: None,
     };
     let value = serde_json::to_value(&object).unwrap();
@@ -632,4 +637,51 @@ fn a_scene_object_without_moves_has_no_moves_key() {
         value,
         json!({"key": "gate-0", "kind": "gate", "name": "Walk it"})
     );
+}
+
+#[test]
+fn a_line_with_a_done_state_serialises_its_kind_and_its_word() {
+    let mut done = line("step-0", "Step: plan");
+    done.state = Some(LineState {
+        kind: LineStateKind::Done,
+        text: "done".into(),
+    });
+    let value = serde_json::to_value(&done).unwrap();
+    assert_eq!(value["state"], json!({"kind": "done", "text": "done"}));
+}
+
+#[test]
+fn a_line_without_a_state_carries_no_state_key() {
+    let value = serde_json::to_value(line("step-0", "Step: plan")).unwrap();
+    assert!(value.get("state").is_none());
+}
+
+#[test]
+fn a_done_stone_serialises_done_true_and_not_running() {
+    let stone = SceneObject {
+        key: "stone-0".into(),
+        kind: SceneKind::Stone,
+        name: "plan".into(),
+        running: false,
+        done: true,
+        moves: None,
+    };
+    assert_eq!(
+        serde_json::to_value(&stone).unwrap(),
+        json!({"key": "stone-0", "kind": "stone", "name": "plan", "done": true})
+    );
+}
+
+#[test]
+fn a_stone_that_is_not_done_carries_no_done_key() {
+    let stone = SceneObject {
+        key: "stone-0".into(),
+        kind: SceneKind::Stone,
+        name: "plan".into(),
+        running: true,
+        done: false,
+        moves: None,
+    };
+    let value = serde_json::to_value(&stone).unwrap();
+    assert!(value.get("done").is_none());
 }

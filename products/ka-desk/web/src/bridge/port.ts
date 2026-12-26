@@ -65,16 +65,26 @@ export type PartKey = "waits" | "running" | "stands" | "next" | "walked";
  */
 export type Mark = { readonly key: string; readonly text: string };
 
+/** What kind of state a line's state word is. The core chooses it and the page only draws it. */
+export type LineStateKind = "done";
+
+/**
+ * The state word beside a line's words, with its kind. The word is the core's, and the page draws
+ * `text` as given, with `kind` on its chip.
+ */
+export type LineState = { readonly kind: LineStateKind; readonly text: string };
+
 /**
  * One line of a part, with the lines nested under it; `path` is the path the line names,
- * `marks_change` says the line reports that the part's state changed, and `mark` is the change
- * mark drawn beside the line's words.
+ * `state` is the state word drawn beside the line's words, `marks_change` says the line reports
+ * that the part's state changed, and `mark` is the change mark drawn beside the line's words.
  */
 export type Line = {
   key: string;
   text: string;
   path?: string;
   old?: string;
+  readonly state?: LineState;
   lines?: Line[];
   marks_change?: boolean;
   readonly mark?: Mark;
@@ -113,14 +123,16 @@ export type SceneKind = "stone" | "gate" | "post";
 
 /**
  * One object of the scene; `key` is unique within its scene, `name` is the server's, and `running`
- * says the step it stands for is shown as running. `moves` is present only in the view that first
- * gives the stone its movement, and its value is the movement's key (a mark key, never a word).
+ * says the step it stands for is shown as running, and `done` says it is shown as done. `moves` is
+ * present only in the view that first gives the stone its movement, and its value is the
+ * movement's key (a mark key, never a word); a done stone has none.
  */
 export type SceneObject = {
   readonly key: string;
   readonly kind: SceneKind;
   readonly name: string;
   readonly running?: boolean;
+  readonly done?: boolean;
   readonly moves?: string;
 };
 

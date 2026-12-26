@@ -216,6 +216,7 @@ pub const CHANGE_IN_FLIGHT_NO_KEY: &str = "A change is in flight, but its name c
 pub const STEP: &str = "Step: {step name}";
 pub const STEP_RUN: &str = "Identified as {run name}";
 pub const STEP_PLACE: &str = "Its place in the chain can't be shown yet.";
+pub const STEP_DONE: &str = "done";
 pub const WALK_RUNNING: &str = "The walk is running.";
 pub const CHANGE_WALK_RUNNING: &str = "The change is running.";
 pub const OWED_RUNNING: &str = "The owed moves are running.";

@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-26_keep-finished-steps-as-blue-stones` — while a project is open, ka-desk
 keeps the steps of the change in flight it saw running, and shows the ones the walk has gone past as a

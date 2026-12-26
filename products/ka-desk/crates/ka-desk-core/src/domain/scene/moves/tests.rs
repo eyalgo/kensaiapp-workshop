@@ -7,6 +7,7 @@ fn marked(key: &str, mark: Option<&str>) -> Line {
         text: format!("text of {key}"),
         path: None,
         old: None,
+        state: None,
         lines: Vec::new(),
         marks_change: false,
         mark: mark.map(|key| Mark {
@@ -35,6 +36,7 @@ fn object(kind: SceneKind, key: &str) -> SceneObject {
         kind,
         name: key.into(),
         running: kind == SceneKind::Stone,
+        done: false,
         moves: None,
     }
 }
@@ -165,4 +167,23 @@ fn a_stone_whose_step_line_is_not_drawn_carries_none() {
     assert_eq!(moves_of(&moved), [Some("mark-9"), None, None, None]);
     let no_change_line = with_moves(scene(1), &running(Vec::new()), &given(&["mark-9"]));
     assert_eq!(moves_of(&no_change_line), [None, None, None]);
+}
+
+#[test]
+fn a_done_stone_whose_line_carries_a_first_given_mark_gets_no_movement_while_a_running_stone_beside_it_does()
+ {
+    let mut stones = scene(2);
+    stones.objects[0].done = true;
+    stones.objects[0].running = false;
+    let parts = running(vec![change(
+        Some("mark-9"),
+        vec![
+            marked("step-0", Some("mark-4")),
+            marked("step-1", Some("mark-5")),
+        ],
+    )]);
+
+    let moved = with_moves(stones, &parts, &given(&["mark-9", "mark-4", "mark-5"]));
+
+    assert_eq!(moves_of(&moved), [None, Some("mark-9"), None, None]);
 }

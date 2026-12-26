@@ -8,7 +8,8 @@ use serde::{Deserialize, Serialize};
 mod project;
 
 pub use project::{
-    Line, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject, StateKind,
+    Line, LineState, LineStateKind, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind,
+    SceneObject, StateKind,
 };
 
 /// A view's revision; each publish gives the next one.
