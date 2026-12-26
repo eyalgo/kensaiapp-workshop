@@ -1,6 +1,6 @@
 //! Matches one group's newly drawn lines against the lines it drew last.
 
-use super::snapshot::{Drawn, Kind, Stamper, Standing};
+use super::snapshot::{Drawn, Kind, Stamper, Standing, state_kind};
 use crate::domain::view::Line;
 
 /// The new record of a group's lines, and whether an earlier line, at any depth, has left.
@@ -40,7 +40,7 @@ pub(super) fn compare(earlier: &[Drawn], lines: &[&Line], stamper: &mut Stamper<
             let Some(before) = pair else {
                 return new_line(line, stamper);
             };
-            let standing = if before.text == line.text {
+            let standing = if before.text == line.text && before.state == state_kind(line) {
                 before.standing
             } else {
                 Some(Standing {
@@ -54,6 +54,7 @@ pub(super) fn compare(earlier: &[Drawn], lines: &[&Line], stamper: &mut Stamper<
             Drawn {
                 key: line.key.clone(),
                 text: line.text.clone(),
+                state: state_kind(line),
                 standing,
                 lines: nested.lines,
             }

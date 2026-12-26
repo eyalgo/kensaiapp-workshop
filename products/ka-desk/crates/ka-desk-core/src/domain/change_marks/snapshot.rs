@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use crate::domain::view::{Line, PartKey};
+use crate::domain::view::{Line, LineStateKind, PartKey};
 
 /// Whose answer a group of lines was drawn from. `Running` is the "Nothing is running." line,
 /// which draws on both readings of *Running now*.
@@ -79,11 +79,13 @@ pub(super) struct Standing {
     pub(super) stamp: Stamp,
 }
 
-/// A line as it was last drawn: what it is matched by, its mark, and the lines under it.
+/// A line as it was last drawn: what it is matched by, the kind of state word it carried, its
+/// mark, and the lines under it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Drawn {
     pub(super) key: String,
     pub(super) text: String,
+    pub(super) state: Option<LineStateKind>,
     pub(super) standing: Option<Standing>,
     pub(super) lines: Vec<Drawn>,
 }
@@ -94,8 +96,14 @@ impl Drawn {
         Self {
             key: line.key.clone(),
             text: line.text.clone(),
+            state: state_kind(line),
             standing: None,
             lines: line.lines.iter().map(Self::unmarked).collect(),
         }
     }
+}
+
+/// The kind of state word a line carries, none when it carries none.
+pub(super) fn state_kind(line: &Line) -> Option<LineStateKind> {
+    line.state.as_ref().map(|state| state.kind)
 }
