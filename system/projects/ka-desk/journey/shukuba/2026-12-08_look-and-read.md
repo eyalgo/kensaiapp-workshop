@@ -88,4 +88,8 @@ The bar is S-1's *Reached when* in `products/ka-desk/docs/SDD.md` § 6, read who
 
 ## Sign-off
 
-*None yet.*
+2026-12-26 — the owner signed off: "looks good. I added 2 screenshots that show the progress. signed-off". It was given on
+a development build of `main` at cdbf4b5e, on the owner's Mac, reading the owner's real project `product-development`
+through its own core's journey server while a walk ran. The two screenshots, taken at 10:03 and 10:21, show the scene, the
+panels, the running step's stone, and six finished steps as blue stones, each `done` in *Running now*. They stay with
+the owner and are not in this repository, because they show paths on the owner's machine.
