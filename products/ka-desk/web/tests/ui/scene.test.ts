@@ -562,6 +562,7 @@ describe("the scene draws a done stone", () => {
     });
 
     expect(move).toHaveBeenCalledTimes(1);
-    expect((move.mock.calls[0]?.[0] as HTMLElement).dataset["sceneFor"]).toBe("review");
+    const [handed] = move.mock.calls[0] ?? [];
+    expect((handed as HTMLElement).dataset["sceneFor"]).toBe("review");
   });
 });

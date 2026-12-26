@@ -51,6 +51,7 @@ function createLine(
   const text = makeElement(doc, "span", "line-text");
   const mark = createChangeMark(doc, "line-mark");
   const nested = createLineList(surface, view, "lines", onNewMark);
+  let state: HTMLElement | null = null;
   let old: HTMLElement | null = null;
   let path: { shown: string; element: HTMLElement } | null = null;
 
@@ -59,6 +60,15 @@ function createLine(
     const isNewlyMarked = mark.update(next.mark);
     if (next.mark === undefined) mark.element.remove();
     else if (isNewlyMarked) onNewMark(mark.element, next.mark.key);
+    if (next.state === undefined) {
+      state?.remove();
+      state = null;
+    } else {
+      state ??= makeElement(doc, "span", "line-state");
+      // Through `textContent` and `dataset`, so a word holding markup stays text (QC-18).
+      state.textContent = next.state.text;
+      state.dataset["stateKind"] = next.state.kind;
+    }
     if (next.old === undefined) {
       old?.remove();
       old = null;
@@ -83,6 +93,7 @@ function createLine(
       element,
       [
         text,
+        state,
         next.mark === undefined ? null : mark.element,
         old,
         path?.element ?? null,

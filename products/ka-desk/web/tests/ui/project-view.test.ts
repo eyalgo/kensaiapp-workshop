@@ -504,7 +504,8 @@ describe("a step line's state word", () => {
       parts: withSteps(line("step-1", "Step: build"), doneLine("step-0", "Step: plan")),
     });
 
-    const steps = [...panel.element.querySelectorAll<HTMLElement>(".lines .lines > .line")];
+    const change = drawnLine(panel.element, "Change in flight: first");
+    const steps = [...change.querySelectorAll<HTMLElement>(":scope > .lines > .line")];
     expect(steps.map((step) => step.querySelector(":scope > .line-text")?.textContent)).toEqual([
       "Step: build",
       "Step: plan",

@@ -100,6 +100,7 @@ function drawObject(
   // Through `dataset`, so a name holding markup stays an attribute's text.
   drawn.dataset["sceneFor"] = object.name;
   drawn.classList.toggle("scene-stone-running", object.kind === "stone" && object.running === true);
+  drawn.classList.toggle("scene-stone-done", object.kind === "stone" && object.done === true);
   // Through the CSSOM: the content security policy allows no `style` attribute written as text.
   const place = placeOf(object.kind, position);
   drawn.style.setProperty("--scene-x", String(place.x));
@@ -149,7 +150,8 @@ function handMoves(
  * sun's rays, its ring and the sun; water; the horizon; and then, in one tilted water plane, the
  * view's objects in the order given. Each object is placed by its kind and its position among the
  * objects of that kind alone, so one coming or going moves no other. A gate carries lanterns and
- * one plate with its name, a post its cap, and a stone the view marks running a ball. Everything is
+ * one plate with its name, a post its cap, and a stone the view marks running a ball; a stone the
+ * view marks done takes the done look and no ball. Everything is
  * drawn still, with what motion may move marked `data-motion`. It sorts, filters and derives
  * nothing, shows no word but the gates' names, takes no input and is hidden from assistive
  * technology, because the parts say all it draws. A newer view's stone that the core gives a
