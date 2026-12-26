@@ -30,7 +30,8 @@ Feature: ka-desk keeps every stone still while motion is stopped, and a stone th
       | step   | run    |
       | review | review |
     Then the line "Step: review" in "Running now" carries a mark ending "· just now"
-    And the stone of "review" stood in every frame where the stone of "plan" stood before it
+    And the stone of "review" stood at one place in every frame it was drawn, the next place farther than the stone of "plan"
+    And the stone of "plan" stood in every frame where it stood before, and is now one blue stone with no ball on it
     And no animation is running
 
   Scenario: A step that leaves takes its stone at once, and a change that ends takes every stone at once

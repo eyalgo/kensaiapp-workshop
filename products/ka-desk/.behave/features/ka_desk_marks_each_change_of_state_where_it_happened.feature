@@ -60,7 +60,7 @@ Feature: ka-desk marks each change of state on the project view where it happene
       | plan  | plan  |
       | close | close |
     Then the line "Step: close" in "Running now" carries a mark ending "· just now"
-    And "Running now" nowhere shows "Step: review"
+    And the line "Step: review" in "Running now" says "done"
 
   Scenario: A station that opens is marked, and the station already open is not
     Given the project "tracker18" has the open station "Harbour gate", reached when "The gate opens on a named project"
