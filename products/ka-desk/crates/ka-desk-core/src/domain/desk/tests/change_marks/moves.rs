@@ -31,7 +31,11 @@ fn a_step_change_gives_the_published_stone_moves_and_the_next_view_has_none() {
     let key = mark_record(&desk, "Step: review")
         .expect("the step is marked")
         .key;
-    assert_eq!(scene_moves(&desk), [Some(key.clone())]);
+    assert_eq!(
+        scene_moves(&desk),
+        [None, Some(key.clone())],
+        "plan's done stone does not move, review's stone moves by its mark"
+    );
 
     script.time_is(80);
     desk.follow_once();
@@ -54,7 +58,7 @@ fn a_mark_that_ages_to_two_minutes_gives_no_moves() {
 
     assert_eq!(
         mark_on(&desk, "Step: review").as_deref(),
-        Some("Updated · 2 min ago")
+        Some("New · 2 min ago")
     );
     assert!(no_stone_moves(&desk));
 }
@@ -111,7 +115,11 @@ fn lost_while_plan_runs_and_answering_with_review_gives_moves_in_the_first_view_
     desk.follow_once();
 
     let key = mark_record(&desk, "Step: review").expect("marked").key;
-    assert_eq!(scene_moves(&desk), [Some(key)]);
+    assert_eq!(
+        scene_moves(&desk),
+        [None, Some(key)],
+        "plan's done stone does not move, review's stone moves by its mark"
+    );
 }
 
 #[test]
@@ -219,6 +227,6 @@ fn lost_with_a_standing_mark_and_answering_with_the_same_steps_draws_it_again_an
 
     let again = mark_record(&desk, "Step: review").expect("the mark is drawn again");
     assert_eq!(again.key, standing.key);
-    assert_eq!(again.text, "Updated · 2 min ago");
+    assert_eq!(again.text, "New · 2 min ago");
     assert!(no_stone_moves(&desk));
 }

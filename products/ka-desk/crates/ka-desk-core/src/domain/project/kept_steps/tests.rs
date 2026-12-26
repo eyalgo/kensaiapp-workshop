@@ -173,7 +173,7 @@ fn parallel_runs_all_leaving_give_one_done_entry_with_no_run() {
 #[test]
 fn a_first_answer_keeps_only_the_steps_it_gives() {
     let held = given(&["design"]);
-    let record = kept(&[held.clone()]);
+    let record = kept(std::slice::from_ref(&held));
     assert_eq!(drawn(&record, &held), vec![step("design", false, &["0"])]);
 }
 
@@ -283,7 +283,7 @@ fn suffixes_follow_the_place_and_the_run() {
         Some("x"),
         &[("a", "r1"), ("a", "r2"), ("a", "r3"), ("b", "r1")],
     );
-    let record = kept(&[held.clone()]);
+    let record = kept(std::slice::from_ref(&held));
     assert_eq!(
         drawn(&record, &held),
         vec![
@@ -316,7 +316,7 @@ fn interleaved_runs_of_one_step_stand_together_at_its_place() {
         Some("x"),
         &[("plan", "r1"), ("build", "r1"), ("plan", "r2")],
     );
-    let record = kept(&[held.clone()]);
+    let record = kept(std::slice::from_ref(&held));
     assert_eq!(
         drawn(&record, &held),
         vec![

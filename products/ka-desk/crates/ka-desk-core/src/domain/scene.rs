@@ -5,9 +5,9 @@
 use super::project::OpenProject;
 use super::reading_view::{Status, change_status, is_open, journey_status};
 use super::view::{Scene, SceneKind, SceneObject};
-use crate::ports::{ChangeStatus, Journey, Offers, SeedState};
+use crate::ports::{Journey, Offers, SeedState};
 
-/// The scene's objects from near to far: a stone for each step the running change waits on, a
+/// The scene's objects from near to far: a stone for each kept step the held answer draws, a
 /// gate for each open station, then a post for each station still ahead on the picked seed.
 pub(super) fn scene_of(project: &OpenProject, offers: Offers) -> Scene {
     let objects = match journey_status(project, offers) {
@@ -25,21 +25,26 @@ pub(super) fn scene_of(project: &OpenProject, offers: Offers) -> Scene {
     }
 }
 
-/// The stones of the running change, each marked running by the status that draws it.
+/// The stones of the kept steps the held answer draws, nearest first: a running entry is marked
+/// running, and a done step is one stone marked done (CP-678 to CP-680).
 fn running_stones(project: &OpenProject, offers: Offers) -> Vec<SceneObject> {
-    let steps = match change_status(project, offers) {
-        Status::Value(change) if change.status == ChangeStatus::Running => {
-            change.steps.iter().map(|run| run.step.as_str()).collect()
-        }
-        _ => Vec::new(),
+    let Status::Value(change) = change_status(project, offers) else {
+        return Vec::new();
     };
-    objects_of(SceneKind::Stone, steps)
-        .into_iter()
-        .map(|stone| SceneObject {
-            running: true,
-            ..stone
-        })
-        .collect()
+    let mut stones = Vec::new();
+    for step in project.kept_steps.shown(change) {
+        for entry in step.entries {
+            stones.push(SceneObject {
+                key: format!("stone-{}", entry.suffix),
+                kind: SceneKind::Stone,
+                name: step.name.into(),
+                running: !step.done,
+                done: step.done,
+                moves: None,
+            });
+        }
+    }
+    stones
 }
 
 fn gates(journey: &Journey) -> Vec<&str> {

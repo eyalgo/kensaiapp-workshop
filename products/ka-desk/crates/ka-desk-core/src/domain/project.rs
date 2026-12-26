@@ -11,6 +11,7 @@ use crate::ports::{Answer, ChangeStep, Generation, Journey, Moment, Offers, Walk
 
 mod kept_steps;
 pub use kept_steps::KeptSteps;
+pub(crate) use kept_steps::ShownStep;
 mod reading_changes;
 pub use reading_changes::{LatestChange, ReadingChange, ReadingChanges};
 
