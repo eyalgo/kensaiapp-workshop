@@ -5,6 +5,8 @@ export type {
   DeskBridge,
   InstanceRef,
   Line,
+  LineState,
+  LineStateKind,
   Mark,
   Notice,
   OpenNow,
