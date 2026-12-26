@@ -168,3 +168,22 @@ fn a_stone_whose_step_line_is_not_drawn_carries_none() {
     let no_change_line = with_moves(scene(1), &running(Vec::new()), &given(&["mark-9"]));
     assert_eq!(moves_of(&no_change_line), [None, None, None]);
 }
+
+#[test]
+fn a_done_stone_whose_line_carries_a_first_given_mark_gets_no_movement_while_a_running_stone_beside_it_does()
+ {
+    let mut stones = scene(2);
+    stones.objects[0].done = true;
+    stones.objects[0].running = false;
+    let parts = running(vec![change(
+        Some("mark-9"),
+        vec![
+            marked("step-0", Some("mark-4")),
+            marked("step-1", Some("mark-5")),
+        ],
+    )]);
+
+    let moved = with_moves(stones, &parts, &given(&["mark-9", "mark-4", "mark-5"]));
+
+    assert_eq!(moves_of(&moved), [None, Some("mark-9"), None, None]);
+}
