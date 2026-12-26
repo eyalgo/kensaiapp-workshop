@@ -273,6 +273,7 @@ domain/words.rs:pub const STATE_WALK_RUNNING: &str
 domain/words.rs:pub const STATION_COUNT: &str
 domain/words.rs:pub const STATION_NAME: &str
 domain/words.rs:pub const STEP: &str
+domain/words.rs:pub const STEP_DONE: &str
 domain/words.rs:pub const STEP_NAME: &str
 domain/words.rs:pub const STEP_PLACE: &str
 domain/words.rs:pub const STEP_RUN: &str
