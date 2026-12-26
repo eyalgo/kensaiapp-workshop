@@ -286,7 +286,10 @@ fn suffixes_follow_the_place_and_the_run() {
     let record = kept(&[held.clone()]);
     assert_eq!(
         drawn(&record, &held),
-        vec![step("a", false, &["0", "0-1", "0-2"]), step("b", false, &["1"])]
+        vec![
+            step("a", false, &["0", "0-1", "0-2"]),
+            step("b", false, &["1"])
+        ]
     );
 
     let past = given(&["c"]);
@@ -316,7 +319,10 @@ fn interleaved_runs_of_one_step_stand_together_at_its_place() {
     let record = kept(&[held.clone()]);
     assert_eq!(
         drawn(&record, &held),
-        vec![step("plan", false, &["0", "0-1"]), step("build", false, &["1"])]
+        vec![
+            step("plan", false, &["0", "0-1"]),
+            step("build", false, &["1"])
+        ]
     );
 }
 

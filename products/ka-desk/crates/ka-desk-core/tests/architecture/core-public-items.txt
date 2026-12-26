@@ -4,7 +4,7 @@ domain.rs:pub use command::{Command, CopyTarget, Outcome, Reply, ViewAsk};
 domain.rs:pub use connections::{Connection, Connections};
 domain.rs:pub use core_order::{CoreDecision, FoundBy, decide_core};
 domain.rs:pub use desk::{Desk, DeskPorts};
-domain.rs:pub use project::{ Arrival, Held, JourneyChange, LatestChange, OpenProject, READING_AGAIN_FOR, ReadingChange, ReadingChanges, };
+domain.rs:pub use project::{ Arrival, Held, JourneyChange, KeptSteps, LatestChange, OpenProject, READING_AGAIN_FOR, ReadingChange, ReadingChanges, };
 domain.rs:pub use project_screen::{ProjectScreen, project_screen};
 domain.rs:pub use screen::screen;
 domain.rs:pub use session::{Listed, NoticeKind, Presence, SaveMode, Session, SessionNotice};
@@ -63,7 +63,14 @@ domain/project.rs:pub fn see_offers(&mut self, journey: bool, now: &Moment)
 domain/project.rs:pub struct Arrival { pub open_serial: u64, pub core_generation: Generation, }
 domain/project.rs:pub struct Held<T> { pub value: Option<T>, pub read_at: Option<Moment>, pub old: bool, pub generation: Option<Generation>, pub unusable: bool, }
 domain/project.rs:pub struct OpenProject { pub instance: PathBuf, pub name: String, pub open_serial: u64, pub journey: Held<Journey>, pub change_step: Held<ChangeStep>, pub walk_states: Held<WalkStates>, pub lost_since: Option<Moment>, pub reading_again_until: Option<Duration>, pub journey_offered: bool, pub journey_returning: bool, pub journey_change: Option<JourneyChange>, pub seen_at: Option<Moment>, pub reading_changes: ReadingChanges, pub walks_listed_at_loss: bool, }
+domain/project.rs:pub use kept_steps::KeptSteps;
 domain/project.rs:pub use reading_changes::{LatestChange, ReadingChange, ReadingChanges};
+domain/project/kept_steps.rs:pub done: bool,
+domain/project/kept_steps.rs:pub entries: Vec<ShownEntry<'a>>,
+domain/project/kept_steps.rs:pub name: &'a str,
+domain/project/kept_steps.rs:pub run: Option<&'a str>,
+domain/project/kept_steps.rs:pub struct KeptSteps { change: Option<String>, steps: Vec<Kept>, }
+domain/project/kept_steps.rs:pub suffix: String,
 domain/project/reading_changes.rs:pub enum ReadingChange { Withdrawn, Back, }
 domain/project/reading_changes.rs:pub struct LatestChange { pub change: ReadingChange, pub number: u64, }
 domain/project/reading_changes.rs:pub struct ReadingChanges { change_step: Track, walk_states: Track, }
