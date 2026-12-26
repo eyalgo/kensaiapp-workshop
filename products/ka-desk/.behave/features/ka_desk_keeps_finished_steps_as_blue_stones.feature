@@ -164,10 +164,10 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     Then the project view is the body, on the project "tracker18" of "host"
     And the project view shows "run-2"
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
-      | step   | run    |
-      | plan   | run-1  |
-      | review | review |
-    Then "Running now" shows "Step: review"
+      | step | run   |
+      | plan | run-1 |
+    Then "Running now" shows "is no longer given"
+    And "Running now" nowhere shows "run-2"
     And the line "Step: plan" in "Running now" does not say "done"
     And the stone of "plan" is light with an ink ring, and a ball stands on it
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
@@ -333,6 +333,7 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
+    And "Running now" shows "Step: <img src=x onerror=alert(1)>"
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
