@@ -605,6 +605,12 @@ a[href]:active {
     0 16px 0 -2px var(--water-shade);
 }
 
+/* A done stone is one flat fill of the primary colour, with no ink ring and no ball, keeping a
+   stone's shape, size, shadow and stacking (CP-678). It never moves on its own (CP-681). */
+.scene-stone-done {
+  background: var(--primary);
+}
+
 /* An upright object puts its foot on its place and turns back to face the viewer about that foot. */
 .scene-gate,
 .scene-post,
@@ -899,6 +905,27 @@ html:has(.project-view) {
   align-self: flex-start;
   color: var(--muted);
   font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* The state word of a line is a chip in the house form (outline, pill, white ground): the done
+   word has the primary colour on white. The chip is capped at its row's width, so a long word
+   wraps inside it (CP-684, CP-687). */
+.line-state {
+  align-self: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 9px;
+  background: var(--white);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 999px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.75rem;
+}
+
+.line-state[data-state-kind="done"] {
+  color: var(--primary);
   font-weight: 600;
 }
 
