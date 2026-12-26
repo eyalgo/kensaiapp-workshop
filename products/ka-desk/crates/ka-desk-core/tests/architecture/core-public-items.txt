@@ -18,7 +18,7 @@ domain/change_marks.rs:pub use header::HeaderWords;
 domain/change_marks.rs:pub use snapshot::{Answered, Source};
 domain/change_marks/header.rs:pub enum HeaderWords<'a> { Unread, NotGiven(&'a str), FromAnswer(&'a str), }
 domain/change_marks/snapshot.rs:pub enum Source { ChangeStep, WalkStates, Running, Journey, }
-domain/change_marks/snapshot.rs:pub struct Answered { pub part: PartKey, pub source: Source, pub keys: Vec<String>, }
+domain/change_marks/snapshot.rs:pub struct Answered { pub part: PartKey, pub source: Source, pub keys: Vec<String>, pub held_back: Vec<String>, }
 domain/command.rs:pub enum Command { ReadView { after: Option<Revision>, ask: Option<ViewAsk>, }, AddInstance {}, ChooseInstanceCore { instance: PathBuf, }, RemoveInstance { instance: PathBuf, }, CopyPath { target: CopyTarget, }, #[serde(rename = "open_kensaiapp_help")] OpenKensaiappHelp {}, OpenProject { instance: PathBuf, project: String, }, }
 domain/command.rs:pub enum CopyTarget { NoticePath, #[serde(rename = "kensaiapp_address")] KensaiappAddress, InstancePath(PathBuf), ShownPath(String), }
 domain/command.rs:pub enum Outcome { Done, Cancelled, Refused, Busy, }

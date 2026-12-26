@@ -76,6 +76,7 @@ pub(super) fn answered_group(part: PartKey, source: Source, lines: &[Line]) -> A
         part,
         source,
         keys: lines.iter().map(|line| line.key.clone()).collect(),
+        held_back: Vec::new(),
     }
 }
 
