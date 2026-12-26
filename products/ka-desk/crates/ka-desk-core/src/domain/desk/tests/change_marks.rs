@@ -663,3 +663,65 @@ fn a_withdrawal_or_return_gives_the_header_its_mark_and_the_return_mark_replaces
 
 mod header;
 mod moves;
+
+#[test]
+fn a_step_giving_way_publishes_its_done_line_marked_updated_beside_its_done_stone() {
+    let script = Script::new();
+    let desk = showing_the_project(&script);
+
+    script.step_is("review");
+    desk.follow_once();
+
+    let Body::ProjectView { parts, scene, .. } = desk.wait_for_view(None).body else {
+        panic!("expected the project view");
+    };
+    let change = parts
+        .iter()
+        .find(|part| part.key == PartKey::Running)
+        .and_then(|part| part.lines.iter().find(|line| line.key == "change"))
+        .expect("the change in flight is drawn");
+    let steps: Vec<(&str, &str, Option<&str>, Option<&str>)> = change
+        .lines
+        .iter()
+        .map(|line| {
+            (
+                line.key.as_str(),
+                line.text.as_str(),
+                line.state.as_ref().map(|state| state.text.as_str()),
+                line.mark.as_ref().map(|mark| mark.text.as_str()),
+            )
+        })
+        .collect();
+    assert_eq!(
+        steps,
+        [
+            (
+                "step-0",
+                "Step: plan",
+                Some(words::STEP_DONE),
+                Some("Updated · just now")
+            ),
+            ("step-1", "Step: review", None, Some("New · just now")),
+        ]
+    );
+    let stones: Vec<(&str, &str, bool, bool)> = scene
+        .objects
+        .iter()
+        .filter(|object| object.kind == crate::domain::SceneKind::Stone)
+        .map(|object| {
+            (
+                object.key.as_str(),
+                object.name.as_str(),
+                object.done,
+                object.running,
+            )
+        })
+        .collect();
+    assert_eq!(
+        stones,
+        [
+            ("stone-0", "plan", true, false),
+            ("stone-1", "review", false, true)
+        ]
+    );
+}

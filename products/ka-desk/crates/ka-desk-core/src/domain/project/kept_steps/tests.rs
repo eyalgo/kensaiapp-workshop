@@ -334,3 +334,22 @@ fn a_held_value_the_record_never_took_is_drawn_as_running_in_the_answers_order()
         vec![step("plan", false, &["0"]), step("build", false, &["1"])]
     );
 }
+
+#[test]
+fn a_step_is_judged_against_the_most_recent_answer_that_gave_it() {
+    let held = given(&["review"]);
+    let mut record = kept(&[given(&["plan"]), given(&["plan", "review"]), held.clone()]);
+    assert_eq!(drawn(&record, &held), vec![step("review", false, &["1"])]);
+    assert_eq!(record.held_back(&held), Vec::<String>::new());
+
+    let close = given(&["close"]);
+    record.take(&close);
+    assert_eq!(
+        drawn(&record, &close),
+        vec![
+            step("plan", true, &["0"]),
+            step("review", true, &["1"]),
+            step("close", false, &["2"]),
+        ]
+    );
+}

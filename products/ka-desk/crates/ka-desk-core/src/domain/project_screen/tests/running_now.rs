@@ -435,3 +435,65 @@ fn a_done_lines_words_are_the_step_words_and_its_state_is_exactly_the_done_word(
         );
     }
 }
+
+#[test]
+fn running_now_lists_the_steps_the_scene_draws_in_the_same_order() {
+    let mut project = fed(vec![
+        running_change(&[("plan", "run-1"), ("review", "run-2")]),
+        running_change(&[("plan", "run-1")]),
+        running_change(&[("close", "run-3"), ("close", "run-4")]),
+    ]);
+    project.journey = held(journey_of(0), 10, "14:05");
+
+    let lines = &running_lines(&project)[0].lines;
+    let from_lines: Vec<(String, &str, bool)> = lines
+        .iter()
+        .map(|line| {
+            let suffix = line.key.strip_prefix("step-").expect("a step line");
+            let name = line.text.strip_prefix("Step: ").expect("a step's words");
+            (suffix.to_owned(), name, line.state.is_some())
+        })
+        .collect();
+    let scene = crate::domain::scene::scene_of(&project, everything_offered());
+    let from_stones: Vec<(String, &str, bool)> = scene
+        .objects
+        .iter()
+        .filter(|object| object.kind == crate::domain::SceneKind::Stone)
+        .map(|object| {
+            let suffix = object.key.strip_prefix("stone-").expect("a stone's key");
+            (suffix.to_owned(), object.name.as_str(), object.done)
+        })
+        .collect();
+
+    assert_eq!(from_lines, from_stones);
+    assert_eq!(
+        from_lines,
+        [
+            ("0".to_owned(), "plan", true),
+            ("1".to_owned(), "review", true),
+            ("2".to_owned(), "close", false),
+            ("2-1".to_owned(), "close", false),
+        ]
+    );
+}
+
+#[test]
+fn a_nameless_held_answer_lists_only_its_own_steps_and_no_done_line() {
+    let mut project = fed(vec![
+        running_change(&[("plan", "run-1")]),
+        running_change(&[("review", "run-2")]),
+    ]);
+    project.change_step = held(
+        change(ChangeStatus::Running, None, &[("close", "run-4")]),
+        10,
+        "14:05",
+    );
+
+    let lines = running_lines(&project);
+
+    assert_eq!(words_of(&lines), [words::CHANGE_IN_FLIGHT_NO_KEY]);
+    let steps = &lines[0].lines;
+    assert_eq!(words_of(steps), ["Step: close"]);
+    assert_eq!(steps[0].key, "step-unnamed-0");
+    assert_eq!(steps[0].state, None);
+}
