@@ -227,7 +227,7 @@ fn is_from_an_older_process(answer: &Answer<Journey>, current: Option<Generation
 
 /// Opens the project the answer read: the opening ends, the project is held and the last-open
 /// selection names it (CP-69). The same project opened again keeps the journey reading's change
-/// (CP-596, CP-597). The list closes as it opens (CP-67), so every instance's refusal
+/// (CP-596, CP-597) and the steps its change-step answers gave (CP-676). The list closes as it opens (CP-67), so every instance's refusal
 /// and unusable line goes with it (CP-68).
 fn open(
     session: &mut Session,
@@ -240,6 +240,7 @@ fn open(
     let mut project = OpenProject::new(token, at.instance.clone(), at.project.clone());
     let outgoing = same_project(session, at);
     project.keep_journey_change(outgoing.and_then(|open| open.journey_change.as_ref()));
+    project.keep_steps(outgoing.map(|open| &open.kept_steps));
     project.apply_journey(answer, arrival, now);
     project.reading_changes = reading_changes_at_opening(session, at);
     session.end_opening(token);
