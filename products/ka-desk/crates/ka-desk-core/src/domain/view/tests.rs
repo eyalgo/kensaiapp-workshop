@@ -130,6 +130,7 @@ fn line(key: &str, text: &str) -> Line {
         text: text.into(),
         path: None,
         old: None,
+        state: None,
         lines: vec![],
         marks_change: false,
         mark: None,
@@ -179,6 +180,7 @@ fn scene() -> Scene {
         kind,
         name: name.into(),
         running: false,
+        done: false,
         moves: None,
     };
     Scene {
@@ -381,6 +383,7 @@ fn a_project_view_with_every_field_set_carries_each_one() {
             text: "A line".into(),
             path: Some("/work/inst/x".into()),
             old: Some("Old".into()),
+            state: None,
             lines: vec![line("b", "Nested")],
             marks_change: false,
             mark: None,
@@ -609,6 +612,7 @@ fn a_scene_object_with_moves_serializes_it() {
         kind: SceneKind::Stone,
         name: "plan".into(),
         running: true,
+        done: false,
         moves: Some("mark-3".into()),
     };
     assert_eq!(
@@ -624,6 +628,7 @@ fn a_scene_object_without_moves_has_no_moves_key() {
         kind: SceneKind::Gate,
         name: "Walk it".into(),
         running: false,
+        done: false,
         moves: None,
     };
     let value = serde_json::to_value(&object).unwrap();

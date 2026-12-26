@@ -48,6 +48,33 @@ pub struct Mark {
     pub text: String,
 }
 
+/// What kind of state a line's state word is, so the page can draw each kind its own way without
+/// reading the word. The core picks it from the same fact that picks the word.
+///
+/// ```
+/// use ka_desk_core::LineStateKind;
+/// assert_eq!(serde_json::to_value(LineStateKind::Done).unwrap(), "done");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LineStateKind {
+    /// The step the line is about has been run past.
+    Done,
+}
+
+/// The state word of a line with its kind, chosen together by the core.
+///
+/// ```
+/// use ka_desk_core::{LineState, LineStateKind};
+/// let state = LineState { kind: LineStateKind::Done, text: "done".into() };
+/// assert_eq!(serde_json::to_value(&state).unwrap()["kind"], "done");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LineState {
+    pub kind: LineStateKind,
+    pub text: String,
+}
+
 /// One line of a part, with the lines nested under it. `old` is the line's own "old" words, and
 /// `path` the path the line names, when it names one.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -58,6 +85,9 @@ pub struct Line {
     pub path: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub old: Option<String>,
+    /// The state word the line carries beside its own words, when it has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub state: Option<LineState>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lines: Vec<Line>,
     /// The line says that a part's state changed, so the page may mark its arrival.
@@ -131,6 +161,7 @@ pub enum SceneKind {
 ///     kind: SceneKind::Stone,
 ///     name: "plan".into(),
 ///     running: true,
+///     done: false,
 ///     moves: None,
 /// };
 /// assert_eq!(serde_json::to_value(&object).unwrap()["kind"], "stone");
@@ -143,6 +174,10 @@ pub struct SceneObject {
     /// A step the running change waits on is shown as running on this object.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub running: bool,
+    /// A step the running change went past is shown as done on this object. A done stone is not
+    /// running, and a gate or a post is never done.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub done: bool,
     /// The key (`mark-{n}`) of the mark whose change moves this stone. It holds no word.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moves: Option<String>,

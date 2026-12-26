@@ -63,6 +63,7 @@ pub(super) fn plain(key: &str, text: &str) -> Line {
         text: text.into(),
         path: None,
         old: None,
+        state: None,
         lines: Vec::new(),
         marks_change: false,
         mark: None,

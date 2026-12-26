@@ -7,6 +7,7 @@ fn marked(key: &str, mark: Option<&str>) -> Line {
         text: format!("text of {key}"),
         path: None,
         old: None,
+        state: None,
         lines: Vec::new(),
         marks_change: false,
         mark: mark.map(|key| Mark {
@@ -35,6 +36,7 @@ fn object(kind: SceneKind, key: &str) -> SceneObject {
         kind,
         name: key.into(),
         running: kind == SceneKind::Stone,
+        done: false,
         moves: None,
     }
 }

@@ -77,6 +77,7 @@ fn objects_of(kind: SceneKind, names: Vec<&str>) -> Vec<SceneObject> {
             kind,
             name: name.into(),
             running: false,
+            done: false,
             moves: None,
         })
         .collect()

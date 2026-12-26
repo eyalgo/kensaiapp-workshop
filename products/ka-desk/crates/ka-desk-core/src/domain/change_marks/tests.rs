@@ -160,6 +160,7 @@ fn nested(key: &str, text: &str, lines: Vec<Line>) -> Line {
         text: text.into(),
         path: None,
         old: None,
+        state: None,
         lines,
         marks_change: false,
         mark: None,
