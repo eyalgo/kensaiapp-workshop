@@ -1,6 +1,7 @@
 //! The marks of *Running now*.
 
 use super::*;
+use crate::domain::view::{LineState, LineStateKind};
 
 fn walk_line() -> Line {
     line("walk-0", "The walk is running.")
@@ -194,4 +195,106 @@ fn a_changed_parent_and_its_changed_child_each_carry_their_own_mark() {
     assert_ne!(parent.key, child.key);
     assert_eq!(mark_texts(&marked), vec![UPDATED_NOW, UPDATED_NOW]);
     assert!(gone_lines(&marked).is_empty());
+}
+
+/// A step line with the lines under it, carrying the state word `done` when it is done.
+fn step_line(key: &str, name: &str, done: bool, under: Vec<Line>) -> Line {
+    let mut step = nested(key, &format!("Step: {name}"), under);
+    if done {
+        step.state = Some(LineState {
+            kind: LineStateKind::Done,
+            text: "done".into(),
+        });
+    }
+    step
+}
+
+fn place_line() -> Line {
+    line("place", "Its place in the chain can't be shown yet.")
+}
+
+/// *Running now* with the change `c` and the given step lines under it.
+fn change_with_steps(steps: Vec<Line>) -> Shot {
+    shot().with(
+        PartKey::Running,
+        Source::ChangeStep,
+        vec![nested("change", "Change in flight: c", steps)],
+    )
+}
+
+#[test]
+fn a_nested_line_whose_words_stay_and_whose_state_turns_done_is_marked_updated() {
+    let running = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+    let done = change_with_steps(vec![step_line("step-0", "plan", true, vec![place_line()])]);
+
+    let marked = draw_all(&[&running, &done]);
+
+    assert_eq!(says(&marked, "Step: plan"), Some(UPDATED_NOW));
+    assert_eq!(mark_texts(&marked), vec![UPDATED_NOW]);
+    assert!(gone_lines(&marked).is_empty());
+}
+
+#[test]
+fn a_nested_line_whose_state_goes_is_marked_updated() {
+    let done = change_with_steps(vec![step_line("step-0", "plan", true, vec![place_line()])]);
+    let running = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+
+    let marked = draw_all(&[&done, &running]);
+
+    assert_eq!(says(&marked, "Step: plan"), Some(UPDATED_NOW));
+    assert_eq!(mark_texts(&marked), vec![UPDATED_NOW]);
+}
+
+#[test]
+fn a_line_with_the_same_words_and_the_same_state_keeps_its_mark() {
+    let running = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+    let done = change_with_steps(vec![step_line("step-0", "plan", true, vec![place_line()])]);
+
+    let first = draw_all(&[&running, &done]);
+    let again = done.clone().at(220).draw(&first.after);
+
+    let kept = mark_of(&again, "Step: plan").expect("the standing mark stays");
+    let first_shown = mark_of(&first, "Step: plan").expect("the mark was given");
+    assert_eq!(kept.key, first_shown.key);
+    assert!(kept.text.starts_with("Updated"), "{}", kept.text);
+    assert_ne!(kept.text, UPDATED_NOW, "its age counts from the first view");
+    assert_eq!(mark_texts(&again).len(), 1);
+}
+
+#[test]
+fn a_nested_line_not_in_the_view_before_that_comes_back_done_is_marked_new() {
+    let before = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
+    let after = change_with_steps(vec![
+        step_line("step-0", "plan", false, vec![place_line()]),
+        step_line("step-1", "review", true, vec![place_line()]),
+    ]);
+
+    let marked = draw_all(&[&before, &after]);
+
+    assert_eq!(says(&marked, "Step: review"), Some(NEW_NOW));
+    assert_eq!(says(&marked, "Step: plan"), None);
+}
+
+/// Holds at the base: a nested line that leaves already draws the removal line, and the change
+/// keeps that (Example 11).
+#[test]
+fn a_nested_run_line_leaving_when_its_step_turns_done_draws_the_removal_line() {
+    let run = line("run", "Identified as: run-1");
+    let running = change_with_steps(vec![step_line(
+        "step-0",
+        "plan",
+        false,
+        vec![place_line(), run],
+    )]);
+    let done = change_with_steps(vec![step_line("step-0", "plan", true, vec![place_line()])]);
+
+    let marked = draw_all(&[&running, &done]);
+
+    let gone = gone_lines(&marked);
+    assert_eq!(gone.len(), 1);
+    assert_eq!(gone[0].text, GONE_NOW);
+    assert_eq!(
+        keys_in(&marked, PartKey::Running).last().copied(),
+        Some(gone[0].key.as_str())
+    );
 }
