@@ -6,13 +6,15 @@
 **Request:** While a project is open, ka-desk keeps the steps of the change in flight that it has seen running, and shows the ones the walk has gone past as done: a blue stone on the path in the scene, and the word `done` beside that step in the parts. Today each new `read_change_step` answer replaces the one before it (`products/ka-desk/crates/ka-desk-core/src/domain/project.rs`, `Held::take`), and `running_stones` in `products/ka-desk/crates/ka-desk-core/src/domain/scene.rs` draws only the steps of the answer held now, so a step's stone goes as soon as the walk moves on. The owner saw "only one blue ball" and asked where the path of previous steps was. `products/ka-desk/docs/UXD.md` UX-F2 steps 3 and 4 ask for it ("The done ones are blue"), and `products/ka-desk/docs/CONTENT.md` § Item updates, *A kept step* (lines 225–239), says exactly when a kept step may be called `done` and when it may not. Follow that rule as written, all of it: a step is `done` only when an answer since the project was opened gave it running, and a later answer for the same change gives a step that was not given beside it and gives no entry for the first step. A step that is given again is running again. One of several parallel runs leaving while another is still given leaves the step running. A walk that halted or ended with no step taking its place says only that the information is no longer given. A step from before the project was opened, or still to come, is neither drawn nor given a word, and the last step of a change is never called done. The running step's stone stays white with its hopping ball. The kept stones go when the change in flight is another one, and nothing is kept between launches. What the scene shows, the parts say in words too (UX-A12). These must not be weakened. Nothing on the screen asks for a move or sends an answer, and the app writes no journey file. No state is judged from a folder's files. What the server does not give is never shown as empty or as a guess: an old reading kept after the server is lost never turns a step done, and the step's place in the chain still says it cannot be shown yet (`products/ka-desk/docs/SDD.md` RN-21). Both panel columns stay straight and the scene keeps covering every edge of the window. Pause and macOS reduced motion still stop all motion with every word kept. Every committed Behave scenario still passes at the close.
 **Language resolution:** Rust — step 1, `project.md` `Languages:` — `<CORE>/doctrine/engineering/languages/rust/README.md` opened; TypeScript — step 1, `project.md` `Languages:` — `<CORE>/doctrine/engineering/languages/typescript/README.md` opened. No rule here renders a language-level fact (step names are the server's values and `done` is a word the product chooses), so neither packet decides a rule.
 
+**Review folded:** e449581309a36592
+
 ---
 
 ## Change Summary
 
 While a project is open, ka-desk keeps each step of the change in flight that it saw running. Once a later answer shows the walk went past a step, the scene keeps that step as a blue stone and *Running now* shows `done` beside it, under `CONTENT.md`'s *A kept step* rule. Today a step's stone and line disappear as soon as the walk moves on.
 
-Throughout, an **answer** is one `read_change_step` answer that the core takes as the reading in force: it is for the open project, it is complete and of the declared shape, and it is not an old reading kept after a loss (`fdr.md` R-111, R-123). A **step** is identified by its step name, and an **entry** is one step-and-run pair an answer gives. The **change** is identified by the change name the answer gives.
+Throughout, an **answer** is one `read_change_step` answer that the core takes as the reading in force: it is for the open project, it is complete and of the declared shape, and it is not an old reading kept after a loss (`fdr.md` R-111, R-123). A **step** is identified by its step name, and an **entry** is one step-and-run pair an answer gives. The **change** is identified by the change name the answer gives. **This project was opened** counts from the most recent time the project view came onto this project from another project, or from ka-desk's start. Choosing this project again while no other project was opened in between, from the header or from the project list, and coming back to the project view from another screen, do not open it anew (`## Locked Answers` Gap 2).
 
 ---
 
@@ -24,16 +26,18 @@ Throughout, an **answer** is one `read_change_step` answer that the core takes a
   1. an answer taken since this project was opened gave an entry for the step, for that change; and
   2. a later answer for the same change gives no entry for the step, and gives at least one step that was not given in the most recent answer that gave the step an entry.
 
-  "A later answer" means any later answer while the kept steps last (CP-676), not only the next one. Run names play no part: an answer that gives any entry for a step, under any run name, gives that step.
+  "A later answer" means any later answer while the kept steps last (CP-676), not only the next one. So a step whose stone and line left under CP-673's *No step takes its place* turns done at a later answer that meets item 2, and is drawn again, done, at its place (CP-680). Run names play no part: an answer that gives any entry for a step, under any run name, gives that step.
+
+  **Once done, a step stays done** through every later answer that gives no entry for it, whatever else that answer gives or leaves out: an answer with no steps, an answer that gives only steps already given, and an answer whose change has halted. It stops being done only when an answer gives an entry for it again (CP-673, *Given again*), or when the kept steps go (CP-676). CP-673's *No step takes its place* never applies to a done step.
 - **CP-673:** In these cases a step that had been shown is **not done** (`CONTENT.md` § Item updates, *A kept step*, "When a later answer gives less"):
-  - **No step takes its place.** A later answer gives no entry for the step, and every step it gives was in the most recent answer that gave the step an entry. That covers an answer with no steps at all, and an answer whose change has halted or ended. The step's stone and its line leave at once, and *Running now* says only that something shown there is no longer given, with the line `Something shown here before is no longer given · {age}` as today.
+  - **No step takes its place.** The step is not done, a later answer gives no entry for it, and every step that answer gives was in the most recent answer that gave the step an entry. That covers an answer with no steps at all, and an answer whose change has halted or ended. The step's stone and its line leave at once, and *Running now* says only that something shown there is no longer given, with the line `Something shown here before is no longer given · {age}` as today. They stay out until an answer gives the step again, which makes it running, or meets CP-672, which makes it done.
   - **Given again.** An answer that gives an entry for a done step makes it running again: it loses `done`, and is drawn and listed as a running step (CP-679).
   - **Parallel runs.** While any entry for the step is given, the step is running, however many of its runs have left.
 - **CP-674:** ka-desk shows no stone and no line for a step that no answer since this project was opened has given an entry for, whether it ran before the project was opened or is still to come. As a result, the last step a change gives is never called done: no later answer for that change gives another step after it.
 - **CP-675:** Nothing but an answer that meets CP-672 turns a step done, and nothing else counts as evidence for it:
   - an old reading kept after the journey server is lost (`CONTENT.md`: "An old reading kept after the server is lost never turns a step done");
   - an answer the core cannot use, or one it refuses (`fdr.md` R-111);
-  - an answer for another project, for an earlier opening, or from an older server process (`fdr.md` R-123);
+  - an answer for another project, a late reply from before this project was last opened, or an answer from an older server process (`fdr.md` R-123);
   - an answer that gives a running change with no name.
 
   Item 1 of CP-672 needs an answer that names the change, and item 2 needs an answer that names the same change.
@@ -69,8 +73,9 @@ Throughout, an **answer** is one `read_change_step` answer that the core takes a
   - A done step's line carries no `Identified as {run name}` line under it. It keeps the line `Its place in the chain can't be shown yet.` under it, as every step line does (SDD RN-21).
 - **CP-685:** **The step lines' order, and their marks.**
   - *Running now* lists the change's step lines in the order of its stones, nearest first (CP-680), so the parts say what the scene shows (UX-A12).
-  - A step line shown for the first time carries the mark `New · {age}`.
-  - A step line already shown whose step turns done, or turns running again, carries the mark `Updated · {age}`.
+  - A step line that is not in the view drawn before it carries the mark `New · {age}`. That covers a step shown for the first time, and a step whose stone and line left under CP-673's *No step takes its place* and are drawn again, whether it comes back running or done.
+  - A step line in the view drawn before it whose step turns done, or turns running again, carries the mark `Updated · {age}`.
+  - A done step's line drawn again once CP-677 lets kept steps be drawn again is not marked for coming back. A mark it carried before keeps its first-shown age, under the lifetime below.
   - Each age counts from the view that first showed that difference, and the mark stays until that line changes again or the owner switches project (`CONTENT.md` § Item updates; UXD UX-I8).
 - **CP-686:** A step turning done, or turning running again, is not announced to assistive technology (UXD UX-A9; `CONTENT.md` § Accessibility of text: "do not narrate every clock tick or running-step update").
 - **CP-687:** The word `done` holds a text contrast of at least 4.5 to 1 against its ground (`fdr.md` R-63; UXD UX-A2).
@@ -83,7 +88,7 @@ Throughout, an **answer** is one `read_change_step` answer that the core takes a
 ### What stays as it is
 
 - **CP-690:** These do not change:
-  - nothing this change draws asks for a move or sends an answer;
+  - nothing on the screen asks for a move or sends an answer;
   - ka-desk writes no journey file;
   - no state is judged from a folder's files (`fdr.md` R-41, R-49, PD-1, PD-3);
   - every step line, done or running, keeps `Its place in the chain can't be shown yet.` (SDD RN-21);
@@ -116,8 +121,10 @@ The change is `2026-12-09_x` unless a row names another. `{plan}` is an answer t
 | Opened on `{plan, build}`, then `{review, build}` | `plan` is done and stays nearest. `build` stays at the second place and stays running. `review` stands third and moves once while motion runs. Nothing but `review`'s stone moves. | CP-672, CP-680, CP-681 |
 | Opened on `{plan, review}`, then `{plan}` | `review` is not done. Its stone and line leave at once, and *Running now* ends with `Something shown here before is no longer given · just now`. | CP-673 |
 | Then `{}` | `plan` is not done. Its stone and line leave, and the removal line says only that something is no longer given. | CP-673 |
+| Opened on `{plan}`, then `{review}`, then `{}` | At the second answer `plan` is done. At the third, `plan` stays done: its blue stone and its `done` line stay, with the mark they had. `review` is not done: its stone and line leave at once, and *Running now* ends with `Something shown here before is no longer given · just now`. | CP-672, CP-673 |
 | Opened on `{plan}`, then `{plan, review}`, then `{plan, close}` | `review` is done: a blue stone at the second place, with `Step: review` and `done`. `close` stands third, marked `New · just now`. | CP-672, CP-680, CP-685 |
-| Opened on `{plan, review}`, then `{plan}`, then `{close}` | At the third answer `plan` is done. `review` is done too: the most recent answer that gave it an entry was the first, and `close` was not in it. Nearest first: `plan`, `review` (both blue), then `close`. | CP-672, CP-680 |
+| Opened on `{plan, review}`, then `{plan}`, then `{close}` | At the third answer `plan` is done. `review` is done too: the most recent answer that gave it an entry was the first, and `close` was not in it. Nearest first: `plan`, `review` (both blue), then `close`. `plan`'s line is marked `Updated · just now`. `review`'s line was not in the view before, so it is marked `New · just now`, as is `close`'s. | CP-672, CP-680, CP-685 |
+| Opened on `{plan, review}`, then `{plan}`, then `{plan, review}` | At the second answer `review`'s stone and line leave. At the third `review` is running again at its place, light with a ball, and its line is marked `New · just now`. | CP-673, CP-680, CP-685 |
 | `plan` is done, then an answer gives `{plan, close}` | `plan` is running again where its stone stood, light with a ball, its line without `done` and marked `Updated · just now`. | CP-673, CP-680, CP-681, CP-685 |
 | `{plan run-1, plan run-2}`, then `{plan run-1, review}` | `plan` stays running. One run left, and another is still given. | CP-673 |
 | `{plan run-1, plan run-2}`, then `{review}` | `plan` is done as one blue stone and one line, with no `Identified as` line. | CP-672, CP-678, CP-684 |
@@ -126,6 +133,7 @@ The change is `2026-12-09_x` unless a row names another. `{plan}` is an answer t
 | `{plan}`, the server is lost, and while it is lost the server's file moves on to `review` | The scene keeps `plan`'s stone as last drawn, and the lines are marked old. Nothing turns done while the reading is old. | CP-675, CP-689 |
 | The server then answers again with `{review}` | `plan` is done, and `review` moves once, starting in the first view after the server answers. | CP-672, CP-689 |
 | An answer gives a running change with no name, after `plan` was seen for `2026-12-09_x` | `A change is in flight, but its name can't be shown.` No stone and no line for a kept step. `plan` is not done, and its kept record stays. | CP-675, CP-677 |
+| `plan` is done for `2026-12-09_x`, an answer gives a running change with no name, then an answer gives `2026-12-09_x` with `{review}` | `plan`'s blue stone and `done` line are drawn again, with no mark for coming back. A mark the line carried before keeps its first-shown age. | CP-677, CP-685 |
 | `2026-12-09_a` has a done `plan`, then an answer gives `2026-12-09_b` running with `{plan, build}` | `2026-12-09_a`'s stones leave at once. `2026-12-09_b`'s two stones move once by the change line's mark. Nothing is done for `2026-12-09_b`. | CP-676 |
 | `plan` is done, and the owner opens the same project again from the header | `plan`'s blue stone and its `done` line are still drawn, with the mark at its first-shown age. | CP-676, CP-685 |
 | `plan` is done, the owner opens project `ledger`, then opens `tracker18` again | `tracker18`'s first answer gives `{review}`: one light stone for `review` and nothing done. | CP-676 |
@@ -137,7 +145,7 @@ The change is `2026-12-09_x` unless a row names another. `{plan}` is an answer t
 | The file moves from `plan` to `review` | `plan`'s blue stone and its `done` line, and `review`'s stone, all show within 2 seconds. | CP-696 |
 | The scene's done stone against the water behind it | At least 3 to 1. | CP-682 |
 | The word `done` on its chip | At least 4.5 to 1. | CP-687 |
-| A done step is shown | No move or answer is offered by it, no file is written, and its line keeps `Its place in the chain can't be shown yet.` | CP-684, CP-690 |
+| A done step is shown | No move or answer is offered anywhere on the screen, no file is written, and its line keeps `Its place in the chain can't be shown yet.` | CP-684, CP-690 |
 | Any view with a done stone | The surface draws the stones and lines in the order the view gives. The done decision is in the view, not worked out by the page. | CP-691 |
 
 Rule-to-Example coverage: CP-672 to CP-690 and CP-694, CP-696 each have a row above. The remaining check rules have no Example row, because each is a check on the build rather than an observable scenario:
@@ -169,6 +177,7 @@ The base is commit `12512a22`, the tree the change's worktree was cut from. Ever
 | CP-689: a lost server keeps the scene's objects (unchanged) | `cargo test -p ka-desk-core --lib -- domain::scene::tests::a_lost_server_keeps_the_objects_it_held` | `12512a22`: ok. |
 | CP-684, CP-690: every step line says its place cannot be shown yet (unchanged) | `cargo test -p ka-desk-core --lib -- domain::project_screen::tests::running_now::a_running_change_names_its_key_and_its_step_and_says_the_place_cannot_be_shown_and_names_no_role` | `12512a22`: ok. |
 | CP-688: pause and reduced motion stop every animation and keep every word (unchanged) | `pnpm exec vitest run tests/ui/scene-look.test.ts tests/ui/motion.test.ts tests/ui/reduced-motion.test.ts -t "a_running_stone_is_light\|pause\|reduced\|no_animation\|stop"`, run from `web/` in Chromium | `12512a22`: 3 files, the 21 matching tests passed, among them `nothing_runs_on_any_body_with_pause_on_or_with_reduced_motion_on`, `the_words_and_controls_are_the_same_with_motion_running_and_stopped` and `with_reduced_motion_emulated_no_css_animation_runs_and_get_animations_holds_none_running_on_each_body`. |
+| CP-690: nothing on the screen asks for a move or sends an answer (unchanged) | `uv run --locked behave features/ka_desk_reads_through_the_cores_own_journey_server.feature -n "nothing offers a move"`, run from `.behave/` | `12512a22` (the product is unchanged at the branch tip `93ffb99e`): 1 scenario passed, ending "the screen offers no move control and no answer field". |
 | CP-690: both panel columns stand straight, and the scene covers every edge of the window (unchanged) | `uv run --locked behave features/ka_desk_stands_both_panel_columns_straight.feature features/ka_desk_keeps_the_turned_scene_over_every_edge_of_the_window.feature`, run from `.behave/` through the browser way in | `12512a22`: 2 features, 4 scenarios passed. |
 | The five Behave clauses Gap 11 names pass today, on the old behaviour | `uv run --locked behave` over the four features holding them, with `ka_desk_marks_a_step_leaving_running_now.feature` | `12512a22`: 5 features, 27 scenarios passed. |
 | `core-public-items.txt` lists the scene object's fields | `crates/ka-desk-core/tests/architecture/core-public-items.txt:L150`, read | `pub struct SceneObject { pub key, pub kind, pub name, pub running, pub moves }`. |
@@ -195,9 +204,10 @@ The base is commit `12512a22`, the tree the change's worktree was cut from. Ever
   - **Choice:** "Not given beside it" is read against the most recent answer that gave the step an entry. "A later answer" is any later answer while the kept steps last, not only the next one (CP-672).
   - **Reason:** `CONTENT.md` says a step is not done when "the walk halted or ended and no step takes its place". Under the most-recent reading, `{plan}`, `{plan, review}`, `{review}` leaves `plan` not done, because no step took its place. Read against any earlier answer, `plan` would be done, which that line rules out.
   - **"Any later answer":** this follows the rule's own words, which ask for no next answer. So `{plan, review}`, `{plan}`, `{close}` makes `review` done at the third answer.
+  - **Once done, stays done:** `CONTENT.md`'s evidence for `done` is an answer that gave another step and none for the first. Once ka-desk has shown that answer, a later answer that gives nothing new does not take it back. `CONTENT.md`'s "no step takes its place" describes a step no other step replaced, and a done step was replaced. So `{plan}`, `{review}`, `{}` keeps `plan` done and takes `review` away (CP-672, CP-673).
 - **Gap 2 — how long the kept steps last (b):**
   - **Choice:** they stay through the same project opened again with no other project in between, through another screen and back, and through a lost server. They go when another project is opened (CP-676).
-  - **Reason:** ka-desk did take those answers while this project was open, so `CONTENT.md`'s evidence holds.
+  - **Reason:** "since this project was opened" is read as counting from when the project view came onto this project from another project or from ka-desk's start, and choosing the same project again does not open it anew (Change Summary). `CONTENT.md`'s point is that ka-desk claims nothing it was not shown, and ka-desk showed every answer it keeps while the project view stayed on this project. UXD UX-I8 ends a mark's life when "the owner switches project", not when the owner picks the same project again, and the kept steps follow the same line.
   - **Why this way:** the product already keeps a project view's marks through the same project opened again, and drops them on a switch to another project (Behave `ka_desk_keeps_marks_when_another_reading_changes.feature`; `ka_desk_marks_each_change_of_state_where_it_happened.feature`, "Switching to another project and back shows no mark on either"). Dropping kept steps on a same-project reopen would draw a "no longer given" line for steps the server still gives.
 - **Gap 3 — a change with no name (b):**
   - **Choice:** an answer that gives a running change with no name adds no evidence, turns no step done and draws no kept step. It keeps the record (CP-675, CP-677).
@@ -219,6 +229,8 @@ The base is commit `12512a22`, the tree the change's worktree was cut from. Ever
 - **Gap 8 — `New` on the newly given step (b):**
   - **Choice:** when `plan` gives way to `review`, `review`'s line carries `New · {age}`, where today it carries `Updated · {age}` (CP-685).
   - **Reason:** with `plan` kept, `review` is an item newly shown, and `CONTENT.md` § Item updates allows `New` only for that and `Updated` only for a difference in an item already shown.
+  - **A line that left and comes back:** it is not in the view drawn before it, so it is newly shown and carries `New`, whether it comes back running or done (CP-685).
+  - **A line CP-677 kept from being drawn:** a done step's line drawn again once kept steps are drawn again is not marked for coming back. Nothing about the step was newly observed, and `CONTENT.md` says an unavailable reading alone is not a new item or an update. This is the choice that claims less, and it can be reversed.
 - **Gap 9 — a step given again (b):**
   - **Choice:** a step given again is shown as a running step is today, with no `running` word (CP-673, CP-679).
   - **Reason:** `CONTENT.md`'s "call it running" is met by its place under *Running now* as a running step, with no `done`. A `running` word beside every running step is UX-F2 step 3's, which this change hands on (Out of Scope).
@@ -249,3 +261,12 @@ The base is commit `12512a22`, the tree the change's worktree was cut from. Ever
     - The scene and running-part tests (`crates/ka-desk-core/src/domain/scene/tests.rs`, `crates/ka-desk-core/src/domain/project_screen/tests/`) each draw one answer, so no step can turn done in them.
     - The web tests under `web/tests/` draw the view they are given, and `tests/e2e/project.spec.ts` asserts nothing about the step that turns done in it.
     - Whether a test must also change to construct a type the design alters is the design's to say, not a behaviour this spec changes.
+
+---
+
+## Review fold
+
+1. A done step that an answer with nothing new follows is both done and not done — fixed: CP-672 (once done, a step stays done; a step that left turns done at a later answer meeting item 2), CP-673 (*No step takes its place* applies only to a step that is not done), two Example rows, Locked Answers Gap 1
+2. "Since this project was opened" excludes the steps the spec keeps through a reopening — fixed: Change Summary (defines when this project was opened), CP-675 (a late reply from before this project was last opened), Locked Answers Gap 2
+3. The spec narrows the screen-wide promise that nothing asks for a move — fixed: CP-690 (nothing on the screen asks for a move or sends an answer), its Example row, a Verified Claims row run at the base
+4. The mark on a step line that left and comes back as done is not decided — fixed: CP-685 (a line not in the view drawn before it carries `New`; a done line drawn again after CP-677 is not marked for coming back), three Example rows, Locked Answers Gap 8
