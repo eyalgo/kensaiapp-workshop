@@ -3,8 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/style.css";
-import { elementIn } from "./support/dom";
-import { sceneOf } from "./support/fixtures";
+import { buttonLabelled, elementIn, press } from "./support/dom";
+import { doneLine, projectViewOf, sceneOf } from "./support/fixtures";
+import { mountRenderer } from "./support/renderer";
+import { contrast, readColour } from "./support/measure";
 import {
   IN_FLIGHT,
   bottoms,
@@ -401,5 +403,88 @@ describe.each([
     expect(water.bottom).toBeGreaterThan(down);
     expect(horizon.left).toBeLessThan(0);
     expect(horizon.right).toBeGreaterThan(across);
+  });
+});
+
+describe("a done stone's look", () => {
+  beforeEach(async () => {
+    await page.viewport(1440, 900);
+  });
+
+  afterEach(async () => {
+    await page.viewport(414, 896);
+  });
+
+  /** A done, a running and an ink stone, near to far, with a step line done under the change. */
+  const view = (revision: number, reduced_motion: boolean) =>
+    projectViewOf(
+      {
+        scene: {
+          path: true,
+          objects: [
+            { key: "stone-0", kind: "stone", name: "plan", done: true },
+            { key: "stone-1", kind: "stone", name: "build", running: true },
+            { key: "stone-2", kind: "stone", name: "review" },
+          ],
+        },
+        parts: [
+          {
+            key: "running",
+            heading: "Running now",
+            lines: [
+              {
+                key: "change",
+                text: "Change in flight: first",
+                lines: [doneLine("step-0", "Step: plan")],
+              },
+            ],
+          },
+        ],
+      },
+      { revision, reduced_motion },
+    );
+
+  it("a_done_stone_is_filled_with_the_primary_colour_with_no_ink_ring_and_no_ball_and_differs_from_a_running_and_an_ink_stone", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(view(1, true));
+
+    const [done, lit, dark] = objects(root);
+    const look = getComputedStyle(done as HTMLElement);
+    expect(look.backgroundColor).toBe(PRIMARY);
+    expect(look.boxShadow).toBe("rgb(127, 179, 157) 0px 16px 0px -2px");
+    expect(done?.querySelector('[data-scene-mark="ball"]')).toBeNull();
+    expect(getComputedStyle(lit as HTMLElement).backgroundColor).toBe(PAPER);
+    expect(getComputedStyle(dark as HTMLElement).backgroundColor).toBe(INK);
+    expect(look.backgroundColor).not.toBe(getComputedStyle(lit as HTMLElement).backgroundColor);
+    expect(look.backgroundColor).not.toBe(getComputedStyle(dark as HTMLElement).backgroundColor);
+  });
+
+  it("a_done_stone_holds_three_to_one_against_the_water_behind_it", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(view(1, true));
+
+    const [done] = objects(root);
+    const stone = readColour(getComputedStyle(done as HTMLElement).backgroundColor);
+    expect(stone).toEqual(readColour(PRIMARY));
+    const water = readColour(getComputedStyle(one(root, "water")).backgroundColor);
+    expect(contrast(stone, water)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("with_pause_on_and_with_reduced_motion_emulated_a_done_stone_runs_no_animation", () => {
+    for (const paused of [true, false]) {
+      const { root, renderer } = mountRenderer();
+      renderer.draw(view(1, !paused));
+      if (paused) press(buttonLabelled(root, "Pause motion"));
+
+      const [done] = objects(root);
+      const word = elementIn(root, ".line-state");
+      expect(done?.classList.contains("scene-stone-done")).toBe(true);
+      expect(word.textContent).toBe("done");
+      for (const element of [done as HTMLElement, word]) {
+        expect(getComputedStyle(element).animationName).toBe("none");
+        expect(element.getAnimations()).toEqual([]);
+      }
+      expect(document.getAnimations().filter((each) => each.playState === "running")).toEqual([]);
+    }
   });
 });

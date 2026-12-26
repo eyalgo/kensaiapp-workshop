@@ -9,7 +9,15 @@ import {
   shownElements,
   textGroundOf,
 } from "./support/measure";
-import { FIRST_USE, fieldOf, projectViewOf, rowOf, sceneOf, viewOf } from "./support/fixtures";
+import {
+  FIRST_USE,
+  doneLine,
+  fieldOf,
+  projectViewOf,
+  rowOf,
+  sceneOf,
+  viewOf,
+} from "./support/fixtures";
 import { elementIn, press } from "./support/dom";
 import { listView, mountRenderer } from "./support/renderer";
 import { eachBody } from "./support/screens";
@@ -242,6 +250,71 @@ describe("the ground behind what is read", () => {
       expect(line.top).toBeGreaterThanOrEqual(chip.top - 0.5);
       expect(line.bottom).toBeLessThanOrEqual(chip.bottom + 0.5);
     }
+    expectNothingCutOrScrolling(root);
+  });
+});
+
+describe("the done word's chip", () => {
+  const withDone = (text = "done") =>
+    projectViewOf({
+      parts: [
+        {
+          key: "running",
+          heading: "Running now",
+          lines: [
+            {
+              key: "change",
+              text: "Change in flight: first",
+              lines: [doneLine("step-0", "Step: plan", { state: { kind: "done", text } })],
+            },
+          ],
+        },
+      ],
+    });
+
+  it("the_done_word_stands_on_an_outlined_rounded_chip_with_primary_words_on_white_holding_four_and_a_half_to_one", () => {
+    const { root, renderer } = mountRenderer();
+    renderer.draw(withDone());
+
+    const chip = getComputedStyle(elementIn(root, ".line-state"));
+    expect(chip.color).toBe("rgb(31, 63, 209)");
+    expect(chip.backgroundColor).toBe("rgb(255, 255, 255)");
+    expect([chip.borderTopWidth, chip.borderTopStyle, chip.borderTopColor]).toEqual([
+      "1.5px",
+      "solid",
+      "rgb(21, 23, 26)",
+    ]);
+    expect(Number.parseFloat(chip.borderTopLeftRadius)).toBeGreaterThanOrEqual(100);
+    expect(
+      contrast(readColour(chip.color), readColour(chip.backgroundColor)),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("a_done_word_wraps_inside_its_row_at_320_pixels_and_at_200_percent", async () => {
+    await page.viewport(320, 700);
+    document.documentElement.style.fontSize = "200%";
+    const { root, renderer } = mountRenderer();
+    renderer.draw(withDone("done ".repeat(12).trim()));
+
+    const word = elementIn(root, ".line-state");
+    const rowBox = (word.parentElement as HTMLElement).getBoundingClientRect();
+    const chip = word.getBoundingClientRect();
+    expect(word.getClientRects()).toHaveLength(1);
+    expect(chip.left).toBeGreaterThanOrEqual(rowBox.left - 0.5);
+    expect(chip.right).toBeLessThanOrEqual(rowBox.right + 0.5);
+    const words = document.createRange();
+    words.selectNodeContents(word);
+    expect([...words.getClientRects()].length).toBeGreaterThan(1);
+    for (const line of words.getClientRects()) {
+      expect(line.left).toBeGreaterThanOrEqual(chip.left - 0.5);
+      expect(line.right).toBeLessThanOrEqual(chip.right + 0.5);
+    }
+    const columns = [...root.querySelectorAll<HTMLElement>(".parts > .part")].map((part) => {
+      const box = part.getBoundingClientRect();
+      return [box.left, box.right];
+    });
+    expect(new Set(columns.map(([left]) => left)).size).toBe(1);
+    expect(new Set(columns.map(([, right]) => right)).size).toBe(1);
     expectNothingCutOrScrolling(root);
   });
 });
