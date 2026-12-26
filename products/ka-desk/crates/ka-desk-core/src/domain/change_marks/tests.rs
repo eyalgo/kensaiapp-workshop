@@ -90,8 +90,20 @@ impl Shot {
             part: key,
             source,
             keys: lines.iter().map(|line| line.key.clone()).collect(),
+            held_back: Vec::new(),
         });
         self.part_mut(key).lines.extend(lines);
+        self
+    }
+
+    /// The change-step answer holds back the lines with these keys from this drawing.
+    fn holding_back(mut self, keys: &[&str]) -> Self {
+        let answer = self
+            .answered
+            .iter_mut()
+            .find(|answer| answer.source == Source::ChangeStep)
+            .expect("a change-step answer is drawn");
+        answer.held_back = keys.iter().map(|key| (*key).to_owned()).collect();
         self
     }
 
