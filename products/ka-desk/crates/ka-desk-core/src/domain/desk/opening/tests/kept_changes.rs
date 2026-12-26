@@ -1,9 +1,10 @@
-//! What an opening of the same project keeps of the journey reading's change (CP-596, CP-597).
+//! What an opening of the same project keeps of the journey reading's change (CP-596, CP-597) and
+//! of the steps its change-step answers gave (CP-676).
 
 use super::*;
 use crate::domain::PartKey;
-use crate::domain::project::Arrival;
-use crate::ports::{Reading, SearchPath};
+use crate::domain::project::{Arrival, KeptSteps};
+use crate::ports::{ChangeStatus, ChangeStep, Reading, SearchPath, StepRun};
 
 fn at(seconds: u64) -> Moment {
     Moment {
@@ -254,4 +255,84 @@ fn a_kept_line_stands_beside_what_the_server_does_not_give() {
         "{texts:?}"
     );
     assert!(texts.len() > 2, "the part keeps its other lines: {texts:?}");
+}
+
+/// What the tick does with a change-step answer, for a running change `x` on the steps named.
+fn change_step_answered(desk: &Desk, steps: &[&str], seconds: u64) {
+    let value = ChangeStep {
+        state_file: "state.json".into(),
+        status: ChangeStatus::Running,
+        change: Some("x".into()),
+        steps: steps
+            .iter()
+            .map(|step| StepRun {
+                step: (*step).into(),
+                run: format!("run-{step}"),
+            })
+            .collect(),
+    };
+    desk.update(|session| {
+        let project = session.project.as_mut().expect("a project is open");
+        let arrival = Arrival {
+            open_serial: project.open_serial,
+            core_generation: Generation(1),
+        };
+        let answer = Answer::Read {
+            generation: Generation(1),
+            value,
+        };
+        project.apply_change_step(&answer, arrival, &at(seconds));
+    });
+}
+
+/// The steps the open project keeps.
+fn kept_steps(desk: &Desk) -> KeptSteps {
+    desk.update(|session| {
+        session
+            .project
+            .as_ref()
+            .expect("a project is open")
+            .kept_steps
+            .clone()
+    })
+}
+
+#[test]
+fn the_same_project_opened_again_keeps_its_kept_steps() {
+    let (desk, _) = ready_over(Mocks::new(), &["/a"]);
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+    change_step_answered(&desk, &["plan"], 20);
+    change_step_answered(&desk, &["review"], 30);
+    let before = kept_steps(&desk);
+    assert_ne!(before, KeptSteps::default());
+
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+
+    assert_eq!(kept_steps(&desk), before);
+}
+
+#[test]
+fn another_project_opened_then_this_one_again_starts_with_no_kept_steps() {
+    let (desk, _) = ready_over(Mocks::new(), &["/a"]);
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+    change_step_answered(&desk, &["plan"], 20);
+    change_step_answered(&desk, &["review"], 30);
+    assert_ne!(kept_steps(&desk), KeptSteps::default());
+
+    assert_eq!(desk.open_project(Path::new("/a"), "ledger"), Outcome::Done);
+    assert_eq!(kept_steps(&desk), KeptSteps::default());
+    assert_eq!(
+        desk.open_project(Path::new("/a"), "tracker18"),
+        Outcome::Done
+    );
+    assert_eq!(kept_steps(&desk), KeptSteps::default());
 }
