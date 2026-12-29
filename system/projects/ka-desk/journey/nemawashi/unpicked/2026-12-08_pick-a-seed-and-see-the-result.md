@@ -6,7 +6,7 @@ After this seed, the owner can ask the PM to pick a seed from the project view t
 
 Serves the Way `show-it-real`: the window tells asking for work apart from seeing its result, and claims no result the disk has not shown. Moves toward the PRD bars Moves go through their owner and Never ahead of the disk (`system/projects/ka-desk/finish_line.md`; `products/ka-desk/docs/PRD.md` § Success Metrics).
 
-**Not startable yet.** The owner re-cut the order on 2026-12-08 and `pick-and-see` is now third, behind `look-and-read` and `install-and-use`. Its entry gate is real server contracts for a role-attributed pick offer, eligibility, admission and request/run reconciliation, and today's server offers none of them (SDD § 6 S-3 *Rests on*, RC-2). Fixtures prove only ka-desk's side. Require the withheld-reply and restart conformance check before the seed's last station. Server work is the development instance's, outside this seed.
+**Not startable yet.** The owner re-cut the order on 2026-12-08 and `pick-and-see` is now third, behind `look-and-read`, which is delivered, and `install-and-use`. Its entry gate is real server contracts for a role-attributed pick offer, eligibility, admission and request/run reconciliation, and today's server offers none of them (SDD § 6 S-3 *Rests on*, RC-2). Fixtures prove only ka-desk's side. Require the withheld-reply and restart conformance check before the seed's last station. Server work is the development instance's, outside this seed.
 
 ## Source
 
@@ -22,7 +22,11 @@ Proposed route; the PM re-cuts it when picked.
 
 ## Relation to existing work
 
-Depends on `ka-desk · nemawashi · 2026-12-08_open-a-project-and-see-it-live`, for the app, the named project and the live reading. `ka-desk · nemawashi · 2026-11-25_install-ka-desk-from-a-disk-image` does not depend on this seed. Whichever action slice lands first builds the request-state part, and that is the owner's order and not a dependency (SDD § 7).
+Depends on `ka-desk · nemawashi · 2026-12-08_open-a-project-and-see-it-live`, for the app, the named project and the live reading. The owner signed its station off on 2026-12-26, so that dependency is met.
+
+Refine, 2026-12-29: what still holds this seed is its server gate alone. The journey server's reading tools are still the same three, and none says whether a move can be taken now (`docs/findings/2026-11-24_the-journey-server-does-not-give-what-ka-desk-needs.md`, item 7 and its check of 2026-12-25).
+
+`ka-desk · nemawashi · 2026-11-25_install-ka-desk-from-a-disk-image` does not depend on this seed. Whichever action slice lands first builds the request-state part, and that is the owner's order and not a dependency (SDD § 7).
 
 ## Out (later / elsewhere)
 
