@@ -88,6 +88,25 @@ function drawPlate(drawn: HTMLElement, object: SceneObject): void {
   if (plate.textContent !== object.name) plate.textContent = object.name;
 }
 
+/**
+ * A stone's words, one element inside the stone so the stone's movement and removal carry it. It
+ * carries no scene mark, so the readers that list the scene's objects do not count it, and its text
+ * goes through `textContent`, so words holding markup stay text. A stone the view gives no words
+ * draws none: the page derives no word of its own.
+ */
+function drawWords(doc: Document, drawn: HTMLElement, object: SceneObject): void {
+  let words = drawn.querySelector<HTMLElement>(":scope > .scene-stone-words");
+  if (object.kind !== "stone" || object.words === undefined) {
+    words?.remove();
+    return;
+  }
+  if (words === null) {
+    words = makeElement(doc, "div", "scene-stone-words");
+    drawn.append(words);
+  }
+  if (words.textContent !== object.words) words.textContent = object.words;
+}
+
 /** Draws, or redraws in place, the object at `position` among the view's objects of its kind. */
 function drawObject(
   doc: Document,
@@ -106,6 +125,7 @@ function drawObject(
   drawn.style.setProperty("--scene-x", String(place.x));
   drawn.style.setProperty("--scene-y", String(place.y));
   drawPlate(drawn, object);
+  drawWords(doc, drawn, object);
   drawMarks(doc, drawn, object);
   kept.set(object.key, drawn);
   return drawn;
@@ -150,10 +170,11 @@ function handMoves(
  * sun's rays, its ring and the sun; water; the horizon; and then, in one tilted water plane, the
  * view's objects in the order given. Each object is placed by its kind and its position among the
  * objects of that kind alone, so one coming or going moves no other. A gate carries lanterns and
- * one plate with its name, a post its cap, and a stone the view marks running a ball; a stone the
- * view marks done takes the done look and no ball. Everything is
+ * one plate with its name, a post its cap, and a stone its words and, where the view marks it
+ * running, a ball; a stone the view marks done takes the done look and no ball. Everything is
  * drawn still, with what motion may move marked `data-motion`. It sorts, filters and derives
- * nothing, shows no word but the gates' names, takes no input and is hidden from assistive
+ * nothing, shows no word but each gate's name on its plate and each stone's words on its stone,
+ * takes no input and is hidden from assistive
  * technology, because the parts say all it draws. A newer view's stone that the core gives a
  * movement key is handed to motion once the objects are in the page, and the first drawing hands
  * none; the scene starts no animation itself.

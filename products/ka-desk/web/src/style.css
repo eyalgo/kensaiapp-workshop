@@ -611,6 +611,15 @@ a[href]:active {
   background: var(--primary);
 }
 
+/* A stone's words: white on a done stone's blue, blue on a running stone's light fill (CP-704). */
+.scene-stone-words {
+  color: var(--white);
+}
+
+.scene-stone-running .scene-stone-words {
+  color: var(--primary);
+}
+
 /* An upright object puts its foot on its place and turns back to face the viewer about that foot. */
 .scene-gate,
 .scene-post,
