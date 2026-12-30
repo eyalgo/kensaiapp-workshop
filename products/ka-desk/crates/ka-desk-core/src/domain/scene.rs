@@ -41,6 +41,7 @@ fn running_stones(project: &OpenProject, offers: Offers) -> Vec<SceneObject> {
                 running: !step.done,
                 done: step.done,
                 moves: None,
+                words: None,
             });
         }
     }
@@ -84,6 +85,7 @@ fn objects_of(kind: SceneKind, names: Vec<&str>) -> Vec<SceneObject> {
             running: false,
             done: false,
             moves: None,
+            words: None,
         })
         .collect()
 }
