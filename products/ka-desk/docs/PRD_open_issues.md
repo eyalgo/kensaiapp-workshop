@@ -18,9 +18,6 @@
 > one that never wrote a line of it — found missing while working from the documents the PRD
 > grounds. Same file, same fold, different asker.
 
-> This companion was opened at the owner's request, not by a `product-prd` run. It carries the
-> owner's words of 2026-12-30 on a screen for one instance, given in a session about the proposal
-> `docs/proposals/2026-12-30_ka-desk-instance-screen/brief.md`.
 
 ---
 
@@ -30,7 +27,20 @@ None.
 
 ## 2. Choices to confirm — the CPO drafted a best-effort answer; confirm or override
 
-None.
+### 2.1 In the path at the top, "KensaiApp" opens the list of instances and projects, until there is a main screen
+- **Drafted into the PRD:** The path reads KensaiApp, then the instance, then the project, on every project view and every instance screen. Choosing the instance opens its screen. Choosing KensaiApp opens the list of your instances and their projects that ka-desk already has. The main screen over all instances stays out of this version, and ka-desk still opens on the project you had open last. (§ Core Features, *The path at the top*; § Out of Scope, *No main screen over all the instances, for now*)
+- **Rationale:** You asked for the breadcrumbs and did not say what each part opens. The first part would lead to the main screen, which these requirements do not hold yet. The list is the nearest thing that exists, so the first part leads somewhere useful from the start. When the main screen is added, it takes the list's place there. The other way is to show "KensaiApp" as plain text that opens nothing until then.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+### 2.2 The instance screen shows each project's name and seed, and nothing about walks, waiting questions or on-calls
+- **Drafted into the PRD:** Each project is a stone that carries its name and its seed. The same names and seeds also stand in words outside the drawing, and each name there opens its project too. The screen does not show that a walk is running, that something waits on you, or who is on call. (§ Core Features, *The instance screen*; § Out of Scope, *No on-call in ka-desk, for now*)
+- **Rationale:** The seed and the clickable projects are what you asked for. The proposal's picture also shows "Walk running" and "Resting" beside each project, and a red ball for a waiting question, but nobody has decided those. The journey server cannot yet say what waits on you, so a screen that looked quiet could be wrong. The names in words are there because in a narrow window the picture's panels cover the stones, and because everything must work from the keyboard. The cost is that you must open a project to see that it needs you.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+### 2.3 The instance screen gets a success bar of its own, so it becomes part of "done"
+- **Drafted into the PRD:** The instance screen shows every project of the instance by name, with its seed or with words saying it has none. One press opens a project, and one press on the instance in the path leads back. This holds for every instance you run. (§ Success Metrics, *Every project of an instance is one press away*)
+- **Rationale:** The finish line says ka-desk is done when every success bar passes. Without a bar, ka-desk could be called done with no instance screen. With it, done also waits for the journey server to list an instance's projects, which it does not do today. Done already waits on that server for other parts, so this adds no new kind of wait.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
 ## 3. Directives — an external action the owner confirms as a gate
 
@@ -38,21 +48,4 @@ None.
 
 ## 4. Raised from downstream — an item from a seat that did not write the PRD
 
-### 4.1 A screen for one instance goes into the requirements
-- **Raised by:** Owner, in a session — 2026-12-30
-- **Tracked by:** this owner-requested companion; no journey item assigned.
-- **What it blocks:** Cutting a seed for the instance screen. The PRD leaves out a "whole-instance view", and the finish line says a new screen goes into the PRD first.
-- **Where it shows:** `PRD.md` § Out of Scope, "no whole-instance view"; `system/projects/ka-desk/finish_line.md` § *A new part goes into the PRD first, and this file follows*.
-- **If a document has to be written:** The CPO folds this into `PRD.md` with `product-prd`.
-- **Answer:** "The instance screen circles can show the seed that the project is on." Then, asked what step 2 of the next steps is: "Seed on *instance* screen. It should include the UI and the clickable projects. The breadcrumbs should not be forgotten." (owner's answer)
-
-### 4.2 The requirements change first, and talking to an on-call stays out
-- **Raised by:** Owner, in the same session — 2026-12-30
-- **Tracked by:** this owner-requested companion; no journey item assigned.
-- **What it blocks:** Knowing which parts of the proposal enter the PRD now.
-- **Where it shows:** The proposal's `brief.md` § *What the instance screen shows* and § *What must exist before this can be built*.
-- **If a document has to be written:** The same `PRD.md` revision as 4.1.
-- **Answer:** The owner picked the option "Requirements, then seed". The session worded it, not the owner: "The CPO adds this screen to the requirements first. Then the Principal PM cuts the seed. Talking to an on-call stays out, because the core can't offer it to an app yet." The choice is the owner's. (owner's answer)
-
-**How it closes.** `product-prd` folds the answer on its next run exactly as it folds §§ 1–3, and
-this file's own lifecycle is unchanged.
+None.
