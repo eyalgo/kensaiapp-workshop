@@ -2,8 +2,9 @@ Feature: The scene draws the approved gate with its name plate, the approved pos
 
   Each open station's gate stands on the water as the approved gate: two ink legs, a blue top beam
   with an ink outline, and two yellow lanterns with ink outlines hanging below it. Between its legs,
-  below its lanterns, it carries one opaque plate with the station's whole name, the scene's only
-  words. Each station still ahead is the approved post: a thin ink post with a light square cap.
+  below its lanterns, it carries one opaque plate with the station's whole name, the only words the
+  scene shows besides each stone's own. Each station still ahead is the approved post: a thin ink
+  post with a light square cap.
   A stone the view marks running lies flat on the water, light with an ink outline, and its blue
   ball stands on it; the shapes that carry a step's state hold 3 to 1 against what lies next to them.
 

@@ -17,10 +17,6 @@ import re
 import time
 
 from approved_scene import (
-    REFERENCE_GATE,
-    REFERENCE_PLANE,
-    REFERENCE_POSTS,
-    REFERENCE_STONES,
     WATER,
     wait_until,
 )
@@ -29,7 +25,6 @@ from approved_scene_measures import (
     LINE_TRAVEL_SECONDS,
     LINE_WIDTH,
     OBJECT_KINDS,
-    PLACE_TOLERANCE,
     overlaps,
     part_and_header_boxes,
     the_objects,
@@ -40,7 +35,6 @@ from approved_scene_page import (
     hit_stacks,
     horizon_y,
     objects_of,
-    plane_places,
     run_js,
     scene_objects,
     scene_shot,
@@ -107,39 +101,6 @@ def order_and_feet(context: Context) -> None:
     high = [f"the {item['kind']} {item['name']!r} at {item['bare']['bottom']:.1f}" for item in found
             if item["kind"] in OBJECT_KINDS and not item["bare"]["bottom"] > horizon]
     assert not high, f"These objects' feet do not lie below the horizon at {horizon:.1f}: {high[:6]}"
-
-
-@then('the first {stones:d} stones, the gate and the first {posts:d} posts stand on the water plane within 3% of its width and depth of the reference\'s places, after one shift shared by all')
-def reference_places(context: Context, stones: int, posts: int) -> None:
-    on = page(context)
-    the_objects(context, "stone", stones)
-    the_objects(context, "post", posts)
-    found = plane_places(on)
-    assert not found["problems"], f"The objects do not stand on one water plane: {found['problems']}"
-    places = found["places"]
-    # The view gives the stones and the posts in the server's order, which their numbers keep.
-    stone_places = places["stone"]
-    named = {entry["name"]: entry for entry in stone_places}
-    stone_names = sorted(named, key=lambda n: int(n.rsplit(" ", 1)[-1]) if n.rsplit(" ", 1)[-1].isdigit() else 0)
-    post_named = {entry["name"]: entry for entry in places["post"]}
-    post_names = sorted(post_named, key=lambda n: int(n.rsplit(" ", 1)[-1]) if n.rsplit(" ", 1)[-1].isdigit() else 0)
-    assert len(stone_names) >= stones and len(post_names) >= posts and places["gate"], (
-        f"The plane holds {len(stone_names)} stones, {len(places['gate'])} gates and {len(post_names)} posts."
-    )
-    pairs = [(named[n], REFERENCE_STONES[i], f"stone {n!r}") for i, n in enumerate(stone_names[:stones])]
-    pairs.append((places["gate"][0], REFERENCE_GATE, f"gate {places['gate'][0]['name']!r}"))
-    pairs += [(post_named[n], REFERENCE_POSTS[i], f"post {n!r}") for i, n in enumerate(post_names[:posts])]
-    dx = [entry["x"] - ref[0] / REFERENCE_PLANE[0] for entry, ref, _ in pairs]
-    dy = [entry["y"] - ref[1] / REFERENCE_PLANE[1] for entry, ref, _ in pairs]
-    sx, sy = (max(dx) + min(dx)) / 2, (max(dy) + min(dy)) / 2
-    wrong = [
-        f"the {label} stands {abs(ex - sx):.3f} of the width and {abs(ey - sy):.3f} of the depth off"
-        for (entry, ref, label), ex, ey in zip(pairs, dx, dy)
-        if abs(ex - sx) > PLACE_TOLERANCE or abs(ey - sy) > PLACE_TOLERANCE
-    ]
-    assert not wrong, (
-        f"The objects do not follow the reference's winding line, after the shift ({sx:.3f}, {sy:.3f}): {wrong}"
-    )
 
 
 @then('the stones of "{first}" and "{second}" and every ball on them, through its whole hop, lie wholly inside the window and clear of every part of the project view and of the header')

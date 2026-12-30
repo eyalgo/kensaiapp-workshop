@@ -61,8 +61,8 @@ Feature: ka-desk draws a scene behind the project view, from the three readings 
     And the gate "Walk it" carries one plate, which reads exactly "Walk it"
     And the scene draws nothing for "Route cut"
     And the scene draws nothing but water, sky, a horizon, a sun, its rays, its ring, stones, gates, posts, the gates' plates and marks of the stones and gates it draws
-    And every word the scene shows is shown by a part of the project view
-    And no word of the scene lies outside a plate
+    And every word the scene shows is a gate's name or a stone's plain words, and a part of the project view shows that gate's name or that stone's step and run
+    And every word of the scene lies on a gate's plate or on its own stone
     And no waiting colour is used on the screen
     And the project view shows "2026-12-09_first"
 

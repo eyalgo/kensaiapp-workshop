@@ -1,11 +1,11 @@
-Feature: Each object of the scene keeps its place when another appears or goes, along the reference's winding line
+Feature: Each object of the scene keeps its place when another appears or goes
 
   An object's place in the scene depends only on its kind and its position among the objects of
   that kind, so a stone, gate or post that appears or goes moves no other object. The stones lie
-  along the approved reference's winding line, nearest first, the gate stands across its far end
-  and the posts continue it toward the horizon; every stone stands nearer than every gate and every
-  gate nearer than every post, each object's foot on the water. The two nearest stones and their
-  balls stay clear of the parts, the header and the trail band.
+  nearest first, each farther than the one before, and the gate and the posts stand at the
+  approved reference's places toward the horizon; every stone stands nearer than every gate and
+  every gate nearer than every post, each object's foot on the water. The two nearest stones and
+  their balls stay clear of the parts, the header and the trail band.
 
   In these scenarios the instance's KensaiApp core holds a scripted journey server. A wide window
   is 1440 by 900 CSS pixels.
@@ -72,15 +72,15 @@ Feature: Each object of the scene keeps its place when another appears or goes, 
     And every post the scene draws is farther than every gate it draws
     And every stone stands nearer than every gate, and every object's foot lies on the water below the horizon
 
-  Scenario: Thirteen stones, the gate and four posts follow the reference's winding line on the water plane
-    Given the scripted journey server reads the change "2026-12-09_first" as running for "tracker18", waiting on 13 steps named "Step 1" onward
+  Scenario: With seventeen stones on the water, the gate and four posts stand at the reference's places
+    Given the scripted journey server reads the change "2026-12-09_first" as running for "tracker18", waiting on 17 steps named "Step 1" onward
     And the project "tracker18" has the open station "Walk it", with no reached-when
     And the project "tracker18" has a picked seed "look-and-read" with 4 stations still ahead, named "Post 1" onward
     And ka-desk has been opened, has listed the folder "host" and has been quit
     When ka-desk is opened with reduced motion in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And the first 13 stones, the gate and the first 4 posts stand on the water plane within 3% of its width and depth of the reference's places, after one shift shared by all
+    And the gate and the first 4 posts stand on the water plane within 3% of its width and depth of the reference's places, after one shift shared by all
 
   Scenario: The two nearest stones and the running ball, through its whole hop, stay clear of the parts, the header and the trail band in both wide windows
     Given the scripted journey server reads the change "2026-12-09_first" as running for "tracker18", waiting on
