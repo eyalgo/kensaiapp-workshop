@@ -53,19 +53,29 @@ The owner decided that the main screen goes into ka-desk's requirements, and tha
 once it is built. The name **Home** and the rest of this section are *proposed*. "Home" needs no new
 term, and it matches the path at the top of each screen: KensaiApp, then the instance, then the project.
 
+The picture is `docs/proposals/2026-12-30_ka-desk-instance-screen/material/home.html`. It opens in a
+browser and its buttons work, on sample instances. Each instance is a lighthouse on the water, and a
+dashed line joins each satellite to the host. The lamps and the red ball mean what they mean on the
+instance screen. A satellite whose setup is not finished stands in scaffolding.
+
 1. **First use asks for the host.** The owner chooses its folder. ka-desk then lists the satellites
-   the host already records.
+   the host already records. If the owner chooses a satellite's folder, the screen says so and offers
+   that satellite's host.
 2. **Home shows the host and each satellite.** Each one shows its projects' state, who is on call and
-   how many questions wait on the owner. Clicking one opens its instance screen.
+   how many questions wait on the owner. Clicking one opens its instance screen. A "Waiting on you"
+   panel gathers the questions of every instance, so the owner need not open each one to find them.
 3. **"Add a satellite" offers two ways.** The owner adds one that exists, or creates a new one.
    Creating one leads to the setup screen.
 4. **The setup screen walks the steps KensaiApp already has.** They are the identity, the instance's
    own rules, the bar for its documents, then the visual half and the voice half
    (`<CORE>/doctrine/setup/setting_up_an_instance.md` § *The steps, in order*). Visual comes before
    voice, because that file fixes the order. The last steps run in rounds of questions, so the screen
-   shows questions waiting on the owner, not a form filled in once.
+   shows questions waiting on the owner, not a form filled in once. The look is chosen from drawn
+   examples, and the voice from one message said three ways. The owner can also answer in their own
+   words, or ask for a draft.
 5. **"Create a project" asks for the type, then how much to define.** The type is software or no-code.
-   The definition is every document, the first two only, or none. Both are lines of the project's card
+   The definition is every document, the first two only, or none. A no-code project is not offered
+   every document, because KensaiApp does not allow it. Both are lines of the project's card
    (`<CORE>/doctrine/setup/setting_up_a_project.md` § *The flow at a glance*). The name, the product's
    folder and the idea are asked too, because nothing can be created without them.
 
@@ -123,9 +133,9 @@ screen gives each on-call its own conversation, and offers only the work nobody 
    the queue (`<CORE>/tools/kensai/domain/on_call/duty.py`). It holds no message and no question.
 4. **A question must arrive with its answers.** The buttons need a question, a recommendation and a
    list of answers as separate parts. The on-call rules ask for a question in plain words and define
-   no such parts (`<CORE>/doctrine/on-call/on_call_protocol.md` § *Telling the owner*). Claude Code's own question tool carries the
-   question and its answers, as § *How ka-desk can talk to an on-call* shows.
-
+   no such parts (`<CORE>/doctrine/on-call/on_call_protocol.md` § *Telling the owner*). Claude Code's
+   own question tool carries the question and its answers, as § *How ka-desk can talk to an on-call*
+   shows.
 5. **KensaiApp must offer creation to an app.** A program creates a satellite today,
    `<CORE>/tools/spawn_satellite.py`, and the `project-stamp` skill creates a project's folder. The
    session found no tool among those the journey server offers for either. Adding the new satellite

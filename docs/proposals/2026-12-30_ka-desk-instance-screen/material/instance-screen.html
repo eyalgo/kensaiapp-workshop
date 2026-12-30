@@ -65,7 +65,7 @@ body{margin:0}a{color:#1F3FD1}a:hover{color:#152C96}
   </nav>
 
   <header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 24px">
-    <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; background: #FBFBF6; border: 1.5px solid #15171A; border-radius: 9px; padding: 9px 14px">KensaiApp</span>
+    <a href="home.html" title="Back to Home" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; background: #FBFBF6; border: 1.5px solid #15171A; border-radius: 9px; padding: 9px 14px; color: #15171A; text-decoration: none; box-shadow: 3px 3px 0 #15171A">KensaiApp</a>
     <button style="font-weight: 600; box-shadow: 3px 3px 0 #15171A">kensaiapp-workshop ▾</button>
     <sc-if value="{{anyRed}}" hint-placeholder-val="{{ true }}"><span style="background: #D2330F; color: #fff; font-weight: 600; border: 1.5px solid #15171A; border-radius: 999px; padding: 5px 13px">1 waiting on you</span></sc-if>
     <span style="background: #FBFBF6; border: 1.5px solid #15171A; border-radius: 999px; padding: 5px 13px">Sample conversation</span>
@@ -197,7 +197,9 @@ function kids(src,dst,c){for(const n of src.childNodes){
   if(/^on/.test(a.name)){e.removeAttribute(a.name);e.addEventListener({onclick:'click',onchange:'input'}[a.name],read(w[1],c));continue}
   if(a.value.includes('{{'))e.setAttribute(a.name,a.value.replace(/\{\{(.+?)\}\}/g,(_,p)=>read(p,c)));}
  kids(n,e,c);if(g==='textarea')e.value=n.getAttribute('value')?read(n.getAttribute('value').slice(2,-2),c):''}}
-function draw(){const r=document.getElementById('out');r.replaceChildren();kids(T,r,C.renderVals())}
+function draw(){const r=document.getElementById('out'),q='a,button,textarea,[tabindex]',f=document.activeElement,k=[...r.querySelectorAll(q)].indexOf(f),g=k<0?'':f.localName,c=f&&f.selectionStart,m=[...r.querySelectorAll('section')].map(x=>x.scrollTop);
+r.replaceChildren();kids(T,r,C.renderVals());[...r.querySelectorAll('section')].forEach((x,i)=>x.scrollTop=m[i]||0);
+const n=k<0?null:r.querySelectorAll(q)[k];if(n&&n.localName===g){n.focus({preventScroll:true});if(g==='textarea')n.setSelectionRange(c,c)}}
 
 const WORK = [['ka-desk', 'Walk running · building'], ['tracker18', 'Resting'], ['swe-benchmark-poc', 'Resting'], ['The queue', '2 rows waiting']];
 const FIRST = [

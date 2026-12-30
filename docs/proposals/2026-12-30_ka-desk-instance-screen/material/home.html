@@ -1,0 +1,274 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference screen: Home</title>
+<!-- A picture of a proposed screen, on sample instances. ?v=first, ?v=add, ?v=setup and ?v=project open its other states. -->
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+body{margin:0}a{color:#1F3FD1}a:hover{color:#152C96}
+.kd h1,.kd h2,.kd p,.kd ul{margin:0;padding:0;list-style:none}
+.kd h1,.kd h2{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.2}
+.kd button{font:inherit;font-weight:500;cursor:pointer;min-height:44px;padding:0 16px;border-radius:9px;border:1.5px solid #15171A;background:#FBFBF6;color:#15171A}
+.kd button:hover{background:#FFC83D;color:#15171A}
+.kd button.red{background:#D2330F;color:#fff;font-weight:600;box-shadow:3px 3px 0 #15171A}
+.kd button.blue{background:#1F3FD1;color:#fff;font-weight:600;box-shadow:3px 3px 0 #15171A}
+.kd button.red:hover,.kd button.blue:hover{background:#15171A;color:#fff}
+.kd :focus-visible{outline:3px solid #1F3FD1;outline-offset:2px}
+.kd textarea{font:inherit;font-size:16px;color:#15171A;background:#fff;border:1.5px solid #15171A;border-radius:9px;padding:10px 12px;resize:none;box-sizing:border-box;width:100%}
+.kd a.btn{display:inline-flex;align-items:center;box-sizing:border-box;font-weight:500;min-height:44px;padding:0 16px;border-radius:9px;border:1.5px solid #15171A;background:#FBFBF6;color:#15171A;text-decoration:none}
+.kd a.btn:hover{background:#FFC83D}
+.kd a.btn.red{background:#D2330F;color:#fff;font-weight:600;box-shadow:3px 3px 0 #15171A}.kd a.btn.red:hover{background:#15171A}
+.kd .isl,.kd button.isl{position:absolute;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;color:#15171A;text-decoration:none;min-height:0;box-shadow:none}
+.kd .isl .tag{background:#FBFBF6;border:1.5px solid #15171A;border-radius:8px;box-shadow:3px 3px 0 #15171A;padding:4px 10px;text-align:center;white-space:nowrap;margin-top:2px;line-height:1.3}
+.kd .isl:hover .tag{background:#FFC83D}
+.kd button.pick{text-align:left;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.kd .scene{position:absolute;inset:0;transform-origin:50% 290px;transition:transform .6s ease}
+@media (max-width:1239px){.kd .scene .isl,.kd .scene .rope{display:none}}
+.kd main{pointer-events:none}.kd main>section{pointer-events:auto}
+.kd .pn{background:#FBFBF6;border:1.5px solid #15171A;border-radius:12px;box-shadow:5px 5px 0 #15171A;box-sizing:border-box}
+@keyframes kspin{to{transform:rotate(360deg)}}@keyframes khop{50%{transform:translateY(-14px)}}@keyframes kpulse{from{transform:scale(1);opacity:1}to{transform:scale(2.6);opacity:0}}
+.kd.still *{transition:none!important;animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.kd *{animation:none!important;transition:none!important}}
+</style>
+<div id=out></div><template id=t>
+<div class="{{root}}" style="position: relative; min-height: 920px; overflow: hidden; background: #DCE5FB; color: #15171A; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.45; display: flex; flex-direction: column">
+  <div style="position: absolute; inset: 0; background: #DCE5FB">
+    <div class="scene" style="transform: {{shift}}">
+      <div aria-hidden="true" style="position: absolute; left: 50%; top: 290px; width: 3200px; height: 3200px; margin: -1600px 0 0 -1600px; border-radius: 50%; background: repeating-conic-gradient(rgba(236,118,34,.74) 0deg 4.5deg, rgba(236,118,34,0) 4.5deg 10deg); animation: kspin 140s linear infinite"></div>
+      <div aria-hidden="true" style="position: absolute; left: 50%; top: 290px; width: 380px; height: 380px; margin: -190px 0 0 -190px; border-radius: 50%; background: #FFC83D; border: 2px solid #15171A"></div>
+      <div aria-hidden="true" style="position: absolute; left: -100%; right: -100%; top: 290px; height: 2400px; border-top: 2px solid #15171A; background: repeating-linear-gradient(0deg, rgba(31,63,209,.2) 0 2px, rgba(0,0,0,0) 2px 40px), #BFE3D0"></div>
+      <sc-for list="{{ropes}}" as="k" hint-placeholder-count="2"><div class="rope" aria-hidden="true" style="position: absolute; left: 50%; top: 446px; width: {{k.len}}; border-top: 4px dashed #15171A; transform-origin: 0 0; transform: {{k.turn}}"></div></sc-for>
+      <nav aria-label="Instances">
+      <sc-if value="{{noHost}}" hint-placeholder-val="{{ false }}"><div class="isl" style="left: 50%; top: 170px; width: 230px; margin-left: -115px"><svg aria-hidden="true" viewBox="70 36 280 392" style="display: block; width: 210px; height: 294px"><ellipse cx="210" cy="380" rx="128" ry="30" fill="none" stroke="#15171A" stroke-width="4" stroke-dasharray="12 9"></ellipse><path d="M160 374 L176 150 H244 L260 374 M160 144 H260 M180 138 V84 H240 V138 M168 84 L210 46 L252 84 Z" fill="none" stroke="#15171A" stroke-width="4" stroke-dasharray="12 9"></path></svg><span class="tag" style="font-size: {{tagSize}}; font-weight: 600">Your host goes here</span></div></sc-if>
+      <sc-for list="{{hosts}}" as="i" hint-placeholder-count="1"><a class="isl" href="{{i.href}}" title="{{i.tip}}" style="left: {{i.left}}; top: {{i.top}}; width: {{i.w}}; margin-left: {{i.ml}}"><svg aria-hidden="true" viewBox="70 36 280 392" style="display: block; width: {{i.sw}}; height: {{i.sh}}"><ellipse cx="210" cy="392" rx="128" ry="30" fill="#7FB39D"></ellipse><ellipse cx="210" cy="380" rx="128" ry="30" fill="#15171A"></ellipse><path d="M250 374 V312 L288 286 L326 312 V374 Z" fill="#FFC83D" stroke="#15171A" stroke-width="4" stroke-linejoin="round"></path><path d="M94 374 V322 H168 V374 Z" fill="#FBFBF6" stroke="#15171A" stroke-width="4"></path><path d="M108 374 V340 H126 V374 M138 374 V340 H156 V374" fill="none" stroke="#15171A" stroke-width="4"></path><path d="M160 374 L176 150 H244 L260 374 Z" fill="#FBFBF6" stroke="#15171A" stroke-width="4"></path><path d="M170.500 230 H249.500 L253.500 286 H166.500 Z" fill="#1F3FD1" stroke="#15171A" stroke-width="4"></path><path d="M196 374 V336 a14 14 0 0 1 28 0 V374 Z" fill="#15171A"></path><rect x="160" y="138" width="100" height="13" rx="4" fill="#15171A"></rect><rect x="180" y="84" width="60" height="54" fill="{{i.lamp}}" stroke="#15171A" stroke-width="4"></rect><path d="M168 84 L210 46 L252 84 Z" fill="#1F3FD1" stroke="#15171A" stroke-width="4" stroke-linejoin="round"></path><circle cx="210" cy="111" r="20" fill="#D2330F" stroke="#15171A" stroke-width="4" opacity="{{i.ball}}"></circle></svg><span class="tag" style="font-size: {{tagSize}}"><span style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 700">{{i.name}}</span><span style="display: {{more}}; color: {{i.ink}}; font-weight: 500">{{i.short}}</span></span></a></sc-for>
+      <sc-for list="{{sats}}" as="i" hint-placeholder-count="1"><a class="isl" href="{{i.href}}" title="{{i.tip}}" style="left: {{i.left}}; top: {{i.top}}; width: {{i.w}}; margin-left: {{i.ml}}"><svg aria-hidden="true" viewBox="70 36 280 392" style="display: block; width: {{i.sw}}; height: {{i.sh}}"><ellipse cx="210" cy="392" rx="128" ry="30" fill="#7FB39D"></ellipse><ellipse cx="210" cy="380" rx="128" ry="30" fill="#15171A"></ellipse><path d="M160 374 L176 150 H244 L260 374 Z" fill="#FBFBF6" stroke="#15171A" stroke-width="4"></path><path d="M170.500 230 H249.500 L253.500 286 H166.500 Z" fill="#1F3FD1" stroke="#15171A" stroke-width="4"></path><path d="M196 374 V336 a14 14 0 0 1 28 0 V374 Z" fill="#15171A"></path><rect x="160" y="138" width="100" height="13" rx="4" fill="#15171A"></rect><rect x="180" y="84" width="60" height="54" fill="{{i.lamp}}" stroke="#15171A" stroke-width="4"></rect><path d="M168 84 L210 46 L252 84 Z" fill="#1F3FD1" stroke="#15171A" stroke-width="4" stroke-linejoin="round"></path><circle cx="210" cy="111" r="20" fill="#D2330F" stroke="#15171A" stroke-width="4" opacity="{{i.ball}}"></circle></svg><span class="tag" style="font-size: {{tagSize}}"><span style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 700">{{i.name}}</span><span style="display: {{more}}; color: {{i.ink}}; font-weight: 500">{{i.short}}</span></span></a></sc-for>
+      <sc-for list="{{builds}}" as="i" hint-placeholder-count="1"><button class="isl" onClick="{{i.act}}" title="{{i.tip}}" style="left: {{i.left}}; top: {{i.top}}; width: {{i.w}}; margin-left: {{i.ml}}"><svg aria-hidden="true" viewBox="70 36 280 392" style="display: block; width: {{i.sw}}; height: {{i.sh}}"><ellipse cx="210" cy="392" rx="128" ry="30" fill="#7FB39D"></ellipse><ellipse cx="210" cy="380" rx="128" ry="30" fill="#15171A"></ellipse><path d="M160 374 L176 150 H244 L260 374 Z" fill="#DCE5FB" stroke="#15171A" stroke-width="4" stroke-dasharray="12 9"></path><path d="M164 318 H256 V374 H160 Z" fill="#FBFBF6" stroke="#15171A" stroke-width="4"></path><path d="M132 376 V140 M288 376 V140 M118 200 H302 M118 262 H302 M118 324 H302 M132 262 L288 200 M132 324 L288 262" fill="none" stroke="#15171A" stroke-width="5"></path><circle cx="210" cy="106" r="22" fill="#D2330F" stroke="#15171A" stroke-width="4" opacity="{{i.ball}}"></circle></svg><span class="tag" style="font-size: {{tagSize}}"><span style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 700">{{i.name}}</span><span style="display: {{more}}; color: {{i.ink}}; font-weight: 500">{{i.short}}</span></span></button></sc-for>
+      </nav>
+    </div>
+  </div>
+
+  <header style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 24px">
+    <button onClick="{{goHome}}" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; box-shadow: 3px 3px 0 #15171A">KensaiApp</button>
+    <sc-if value="{{anyRed}}" hint-placeholder-val="{{ true }}"><span style="background: #D2330F; color: #fff; font-weight: 600; border: 1.5px solid #15171A; border-radius: 999px; padding: 5px 13px">{{redText}}</span></sc-if>
+    <span style="background: #FBFBF6; border: 1.5px solid #15171A; border-radius: 999px; padding: 5px 13px">Sample instances</span>
+    <button style="margin-left: auto" onClick="{{pause}}">{{pauseText}}</button>
+  </header>
+
+  <main style="position: relative; flex: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 8px 29px 28px 24px">
+    <sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+    <section class="pn" aria-labelledby="kh-list" style="flex: 1 1 300px; max-width: 350px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+      <h1 id="kh-list" style="font-size: 24px">Your instances</h1>
+      <ul>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+          <li style="border-top: 1.5px solid #15171A; padding: 12px 0; display: flex; align-items: center; gap: 10px">
+            <div style="flex: 1; min-width: 0">
+              <p style="font-weight: 600; overflow-wrap: anywhere">{{r.name}}</p>
+              <p style="font-size: 14px; color: #4D5258">{{r.kind}}</p>
+              <p style="font-size: 14px; color: {{r.ink}}; font-weight: 500">{{r.who}}</p>
+            </div>
+            <sc-if value="{{r.link}}" hint-placeholder-val="{{ true }}"><a class="btn" href="{{r.href}}" aria-label="{{r.tip}}">Open</a></sc-if>
+            <sc-if value="{{r.build}}" hint-placeholder-val="{{ false }}"><button onClick="{{r.act}}" aria-label="{{r.tip}}">Set up</button></sc-if>
+          </li>
+        </sc-for>
+      </ul>
+      <button class="blue" onClick="{{openAdd}}">Add a satellite</button>
+      <button onClick="{{openProject}}">Create a project</button>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{resting}}" hint-placeholder-val="{{ true }}">
+    <section class="pn" aria-labelledby="kh-wait" style="flex: 1 1 300px; max-width: 340px; border-top: 6px solid {{waitLine}}; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+      <h2 id="kh-wait" style="font-size: 20px">{{waitTitle}}</h2>
+      <sc-for list="{{talks}}" as="q" hint-placeholder-count="1"><div style="border-top: 1.5px solid #15171A; padding-top: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><p style="font-size: 14px; color: #4D5258">{{q.from}}</p><p style="font-weight: 600">{{q.text}}</p><a class="btn red" href="{{q.href}}">Open the conversation</a></div></sc-for>
+      <sc-for list="{{setups}}" as="q" hint-placeholder-count="1"><div style="border-top: 1.5px solid #15171A; padding-top: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><p style="font-size: 14px; color: #4D5258">{{q.from}}</p><p style="font-weight: 600">{{q.text}}</p><button class="red" onClick="{{q.act}}">Answer</button></div></sc-for>
+      <p style="color: #4D5258">{{waitNote}}</p>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{flow}}" hint-placeholder-val="{{ false }}">
+    <section class="pn" aria-label="{{title}}" style="flex: 1 1 480px; max-width: 620px; max-height: 800px; min-width: 0; margin-left: auto; overflow-y: auto; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><h2 style="flex: 1 1 260px; font-size: 28px">{{title}}</h2><sc-if value="{{ready}}" hint-placeholder-val="{{ true }}"><button onClick="{{goHome}}">Back to Home</button></sc-if></div>
+      <p>{{note}}</p>
+
+      <sc-if value="{{choosing}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{ways}}" as="o" hint-placeholder-count="3"><button class="pick" onClick="{{o.act}}" aria-pressed="{{o.on}}" style="background: {{o.bg}}; color: {{o.fg}}"><span style="font-weight: 600">{{o.name}}</span><span style="font-size: 14px">{{o.note}}</span></button></sc-for></div></sc-if>
+
+      <sc-if value="{{picking}}" hint-placeholder-val="{{ false }}">
+        <h3 style="margin: 0; font-size: 16px">{{pickTitle}}</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{folders}}" as="o" hint-placeholder-count="3"><button class="pick" onClick="{{o.act}}" aria-pressed="{{o.on}}" style="background: {{o.bg}}; color: {{o.fg}}"><span style="font-weight: 600">{{o.name}}</span><span style="font-size: 14px">{{o.note}}</span></button></sc-for></div>
+        <sc-if value="{{found}}" hint-placeholder-val="{{ false }}"><div role="status" style="border: 1.5px solid #15171A; border-left: 8px solid {{foundLine}}; border-radius: 9px; background: #fff; padding: 14px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px"><p style="font-weight: 600">{{foundTitle}}</p><p>{{foundNote}}</p><sc-if value="{{foundGo}}" hint-placeholder-val="{{ true }}"><button class="blue" onClick="{{useFound}}">{{foundGo}}</button></sc-if></div></sc-if>
+      </sc-if>
+
+      <sc-if value="{{naming}}" hint-placeholder-val="{{ false }}">
+        <label style="font-weight: 500">Name<textarea rows="1" value="{{fName}}" onChange="{{tName}}" placeholder="choir-site" style="margin-top: 6px; display: block; font-weight: 400"></textarea></label>
+        <label style="font-weight: 500">What is it about?<textarea rows="2" value="{{fIdea}}" onChange="{{tIdea}}" placeholder="The website of a small choir, and everything we write for it" style="margin-top: 6px; display: block; font-weight: 400"></textarea></label>
+        <p style="font-size: 14px; color: #4D5258">Its folder goes beside the host. You answer the rest in the setup that opens next.</p>
+        <div><button class="blue" onClick="{{makeSat}}">Create the satellite</button></div>
+      </sc-if>
+
+      <sc-if value="{{settingUp}}" hint-placeholder-val="{{ false }}">
+        <ol aria-label="Setup steps" style="list-style: none; margin: 0; padding: 0; border-bottom: 1.5px solid #15171A">
+          <sc-for list="{{steps}}" as="t" hint-placeholder-count="5"><li style="border-top: 1.5px solid #15171A; padding: 6px 0; display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="flex: none; width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #15171A; background: {{t.bg}}; color: {{t.fg}}; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center">{{t.n}}</span><span style="flex: 1; min-width: 0"><span style="font-weight: 600">{{t.name}}</span> <span style="font-size: 14px; color: #4D5258">{{t.said}}</span></span><span style="font-size: 14px; font-weight: 500; color: {{t.ink}}">{{t.state}}</span></li></sc-for>
+        </ol>
+        <sc-if value="{{asking}}" hint-placeholder-val="{{ true }}">
+          <div style="border-top: 6px solid #D2330F; background: #fff; border-radius: 0 0 9px 9px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+            <p style="color: #B32A0C; font-weight: 600; font-size: 14px">{{qPlace}}</p>
+            <h3 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; line-height: 1.2">{{qText}}</h3>
+            <sc-if value="{{showLooks}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 12px"><sc-for list="{{looks}}" as="o" hint-placeholder-count="3"><button onClick="{{o.act}}" style="flex: 1 1 140px; padding: 0; overflow: hidden; text-align: left; display: flex; flex-direction: column"><span aria-hidden="true" style="height: 116px; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; background: {{o.back}}; border-bottom: 1.5px solid #15171A"><span style="font-family: {{o.face}}; font-weight: {{o.fat}}; font-size: {{o.big}}; line-height: 1; color: {{o.ink}}">Sing with us</span><span style="width: 60%; height: 12px; background: {{o.bar}}; border: {{o.edge}}; border-radius: {{o.round}}"></span></span><span style="padding: 10px 12px"><span style="display: block; font-weight: 600">{{o.name}}</span><span style="display: block; font-size: 14px">{{o.note}}</span></span></button></sc-for></div></sc-if>
+            <sc-if value="{{showPlain}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{answers}}" as="o" hint-placeholder-count="3"><button class="pick" onClick="{{o.act}}" aria-pressed="{{o.on}}" style="background: {{o.bg}}; color: {{o.fg}}"><span style="font-weight: 600">{{o.name}}</span><span style="font-size: 14px">{{o.note}}</span></button></sc-for></div></sc-if>
+            <label style="font-weight: 500">Or answer in your own words<textarea rows="1" value="{{fOwn}}" onChange="{{tOwn}}" placeholder="" style="margin-top: 6px; display: block; font-weight: 400"></textarea></label>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px"><button class="blue" onClick="{{sendOwn}}">Send</button><button onClick="{{draftIt}}">Draft it for me</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-weight: 500; color: #1F3FD1">{{busy}}</p></sc-if>
+        <sc-if value="{{setDone}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 10px"><button class="blue" onClick="{{firstProject}}">Create its first project</button></div></sc-if>
+      </sc-if>
+
+      <sc-if value="{{projecting}}" hint-placeholder-val="{{ false }}">
+        <h3 style="margin: 0; font-size: 16px">Where does it live?</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-for list="{{homes}}" as="o" hint-placeholder-count="2"><button onClick="{{o.act}}" aria-pressed="{{o.on}}" style="background: {{o.bg}}; color: {{o.fg}}">{{o.name}}</button></sc-for></div>
+        <h3 style="margin: 0; font-size: 16px">What type is it?</h3>
+        <div style="display: flex; gap: 10px"><sc-for list="{{types}}" as="o" hint-placeholder-count="3"><button class="pick" onClick="{{o.act}}" aria-pressed="{{o.on}}" style="flex: 1; background: {{o.bg}}; color: {{o.fg}}"><span style="font-weight: 600">{{o.name}}</span><span style="font-size: 14px">{{o.note}}</span></button></sc-for></div>
+        <h3 style="margin: 0; font-size: 16px">How much should be written before work starts?</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{depths}}" as="o" hint-placeholder-count="3"><button class="pick" onClick="{{o.act}}" aria-pressed="{{o.on}}" style="background: {{o.bg}}; color: {{o.fg}}"><span style="font-weight: 600">{{o.name}}</span><span style="font-size: 14px">{{o.note}}</span></button></sc-for></div>
+        <label style="font-weight: 500">Name<textarea rows="1" value="{{fName}}" onChange="{{tName}}" placeholder="concert-page" style="margin-top: 6px; display: block; font-weight: 400"></textarea></label>
+        <label style="font-weight: 500">What is the idea?<textarea rows="2" value="{{fIdea}}" onChange="{{tIdea}}" placeholder="A page that shows our next concert and lets people save the date" style="margin-top: 6px; display: block; font-weight: 400"></textarea></label>
+        <p style="font-size: 14px; color: #4D5258">{{folderNote}}</p>
+        <div><button class="blue" onClick="{{makeProject}}">Create the project</button></div>
+      </sc-if>
+
+      <sc-if value="{{making}}" hint-placeholder-val="{{ false }}">
+        <ol aria-label="What was done" role="status" style="list-style: none; margin: 0; padding: 0"><sc-for list="{{made}}" as="t" hint-placeholder-count="3"><li style="border-top: 1.5px solid #15171A; padding: 11px 0; display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 600">{{t.name}}</span><span style="font-weight: 500; color: {{t.ink}}">{{t.state}}</span></li></sc-for></ol>
+        <p>{{madeNote}}</p>
+      </sc-if>
+
+      <p role="alert" style="color: #B32A0C; font-weight: 500">{{hint}}</p>
+    </section>
+    </sc-if>
+  </main>
+</div>
+</template><script>class DCLogic{constructor(p){this.props=p;this.state={}}setState(u){const n=typeof u==='function'?u(this.state):u;this.state={...this.state,...n};draw()}}
+const look=(p,c)=>p.trim().split('.').reduce((o,k)=>o==null?o:o[k],c);
+let C,T;
+function kids(src,dst,c){for(const n of src.childNodes){
+ if(n.nodeType===3){dst.append(n.data.replace(/\{\{(.+?)\}\}/g,(_,p)=>look(p,c)??''));continue}
+ if(n.nodeType!==1)continue;const g=n.localName;
+ if(g==='sc-if'){if(look(n.getAttribute('value').slice(2,-2),c))kids(n,dst,c);continue}
+ if(g==='sc-for'){for(const x of look(n.getAttribute('list').slice(2,-2),c))kids(n,dst,{...c,[n.getAttribute('as')]:x});continue}
+ const e=n.cloneNode(false);dst.append(e);
+ for(const a of [...n.attributes]){const w=a.value.match(/^\{\{(.+?)\}\}$/);
+  if(/^on/.test(a.name)){e.removeAttribute(a.name);e.addEventListener({onclick:'click',onchange:'input'}[a.name],look(w[1],c));continue}
+  if(a.value.includes('{{'))e.setAttribute(a.name,a.value.replace(/\{\{(.+?)\}\}/g,(_,p)=>look(p,c)));}
+ kids(n,e,c);if(g==='textarea')e.value=n.getAttribute('value')?look(n.getAttribute('value').slice(2,-2),c):''}}
+function draw(){const r=document.getElementById('out'),q='a,button,textarea,[tabindex]',f=document.activeElement,k=[...r.querySelectorAll(q)].indexOf(f),g=k<0?'':f.localName,c=f&&f.selectionStart,m=[...r.querySelectorAll('section')].map(x=>x.scrollTop);
+r.replaceChildren();kids(T,r,C.renderVals());[...r.querySelectorAll('section')].forEach((x,i)=>x.scrollTop=m[i]||0);
+const n=k<0?null:r.querySelectorAll(q)[k];if(n&&n.localName===g){n.focus({preventScroll:true});if(g==='textarea')n.setSelectionRange(c,c)}}
+const ON = { bg: '#1F3FD1', fg: '#FFFFFF' }, OFF = { bg: '#FBFBF6', fg: '#15171A' };
+const START = [
+  { name: 'studio-host', host: true, projects: 1, call: '' },
+  { name: 'kensaiapp-workshop', projects: 3, call: 'workshop-A', red: 'Put the disk image on the public releases page?', about: 'ka-desk' },
+  { name: 'choir-site', projects: 0, step: 3, q: 0, said: ['For people who may come to a concert', 'Asks before it publishes', 'For someone new to it'] }
+];
+const FOLDERS = {
+  first: [['studio-host', 'A folder on this computer'], ['kensaiapp-workshop', 'A folder on this computer'], ['Holiday photos', 'A folder on this computer']],
+  add: [['recipe-notes', 'A folder on this computer'], ['band-diary', 'A folder on this computer'], ['Holiday photos', 'A folder on this computer']]
+};
+const FOUND = {
+  'studio-host': [true, 'This is a host', 'It already records two satellites: kensaiapp-workshop and choir-site.', 'Use this host'],
+  'kensaiapp-workshop': [true, 'This is a satellite, not a host', 'It reads its tools and rules from studio-host.', 'Use studio-host'],
+  'recipe-notes': [true, 'This is a satellite of studio-host', 'The host does not list it yet. It has 2 projects, and nobody is on call.', 'Add recipe-notes'],
+  'band-diary': [false, 'This satellite reads another host', 'It belongs to a host called band-host, so it cannot be added here.', ''],
+  'Holiday photos': [false, 'KensaiApp is not in this folder', 'Nothing was changed. Choose another folder.', '']
+};
+const NEVER = 'What should it never do?';
+const STEPS = [
+  ['What it is for', [['Who is it for first?', [['People who already know it', 'It can skip the introductions'], ['People meeting it for the first time', 'It explains itself from the start']]]]],
+  ['Its own rules', [['What may Claude do here without asking you?', [['Everything except publishing', 'You see it before anyone else does'], ['Only wording and layout', 'You decide everything else'], ['Nothing', 'Every step waits for your yes']]]]],
+  ['How its documents read', [['Who reads its documents?', [['Someone new to the work', 'Every term is explained'], ['People who do the work', 'Shorter, with the terms they use']]]]],
+  ['How it looks', [['Which of these is closest?', 'looks'], [NEVER, [['Move by itself', 'Nothing moves until someone touches it'], ['Show photos of people', 'Drawings and places are fine'], ['Use dark screens', 'Always dark words on a light page']]]]],
+  ['How it sounds', [['One message, said three ways. Which sounds right?', [['Saturday\u2019s rehearsal is now at 18:00.', 'Short and plain'], ['We moved Saturday\u2019s rehearsal to 18:00. Sorry for the late change.', 'Warm, like a person you know'], ['Saturday sings at six!', 'Playful']]], [NEVER, [['Make jokes', 'Not even small ones'], ['Blame the reader', 'It says what went wrong, not who did it'], ['Use special terms', 'Everyday words only']]]]]
+];
+const LOOKS = [
+  { name: 'Poster', note: 'Loud, flat colour', back: '#FFC83D', ink: '#15171A', face: "'Space Grotesk', sans-serif", fat: 700, big: '23px', bar: '#1F3FD1', edge: '1.5px solid #15171A', round: '0' },
+  { name: 'Quiet page', note: 'Mostly empty space', back: '#FFFFFF', ink: '#3B4045', face: 'Georgia, serif', fat: 400, big: '19px', bar: '#C9CDD1', edge: '0', round: '0' },
+  { name: 'Evening', note: 'Dark, with one light', back: '#1B2436', ink: '#F4F1E8', face: 'Inter, sans-serif', fat: 600, big: '20px', bar: '#F0B65A', edge: '0', round: '6px' }
+];
+const SPOTS = [[-205, 430], [200, 450], [-105, 655], [125, 675]], ROOMY = [[-200, 490], [195, 530]];
+const blank = { folder: '', fName: '', fIdea: '', fOwn: '', hint: '', busy: '' };
+const seed = (view) => ({ ...blank, all: view === 'first' ? [] : START, mode: view || 'home', who: 'choir-site', live: 'kensaiapp-workshop', type: 'software', depth: 'full', done: 0 });
+class Component extends DCLogic {
+  state = seed((this.props || {}).view);
+  timers = [];
+  componentDidMount() { if (this.props.view && this.props.view !== 'home') this.setState(seed(this.props.view)); }
+  componentDidUpdate(p) { if (p && p.view !== this.props.view) this.setState(seed(this.props.view)); }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms || 1300)); }
+  go(mode, more) { this.setState({ ...blank, mode, ...more }); }
+  edit(name, change) { this.setState((s) => ({ all: s.all.map((i) => i.name === name ? { ...i, ...change(i) } : i) })); }
+  slug(t) { return t.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  answer(text) {
+    const who = this.state.who, it = this.state.all.find((i) => i.name === who);
+    if (!it || this.state.busy) return;
+    if (STEPS[it.step][1][it.q][0] === NEVER && text !== 'Drafted for you') text = 'Never: ' + text.charAt(0).toLowerCase() + text.slice(1);
+    const last = it.q + 1 >= STEPS[it.step][1].length, had = it.said[it.step];
+    const said = [...it.said]; said[it.step] = had ? had + ' · ' + text : text;
+    if (!last) { this.edit(who, () => ({ said, q: it.q + 1 })); return this.setState({ fOwn: '', hint: '' }); }
+    this.edit(who, () => ({ said }));
+    this.setState({ fOwn: '', hint: '', busy: 'Writing this step from your answers. New questions come back here if it has any.' });
+    this.later(() => { this.edit(who, (i) => i.step + 1 < STEPS.length ? { step: i.step + 1, q: 0 } : { step: undefined, finished: true }); this.setState({ busy: '' }); });
+  }
+  renderVals() {
+    const s = this.state, home = s.mode === 'home', ready = s.all.length > 0, building = (i) => i.step !== undefined;
+    const it = s.all.find((i) => i.name === s.who), cur = s.mode === 'setup' ? it : null;
+    const reds = s.all.filter((i) => i.red || building(i)), open = (i) => () => this.go('setup', { who: i.name });
+    const many = s.all.filter((i) => !i.host).length > 2, at = many ? SPOTS : ROOMY, tall = many ? 160 : 210;
+    const place = (i, n) => { const big = i.host, [x, y] = big ? [0, 170] : at[n]; return { left: '50%', top: y + 'px', w: big ? '230px' : '200px', ml: (x - (big ? 115 : 100)) + 'px', sw: big ? '210px' : Math.round(tall * 5 / 7) + 'px', sh: big ? '294px' : tall + 'px', name: i.name, lamp: i.call ? '#FFC83D' : '#4D5258', ball: i.red || building(i) ? 1 : 0, ink: i.red || building(i) ? '#B32A0C' : '#4D5258', short: building(i) ? 'Setup · waiting on you' : i.red ? 'Waiting on you' : i.call ? 'On call: ' + i.call : i.host ? 'Host · nobody on call' : 'Nobody on call', tip: building(i) ? 'Go on setting up ' + i.name : 'Open ' + i.name, href: 'instance-screen.html', act: open(i) }; };
+    const sats = s.all.filter((i) => !i.host).slice(0, SPOTS.length), spots = sats.map((i, n) => [i, place(i, n)]);
+    const opt = (name, note, on, act) => ({ name, note, on: !!on, act, ...(on ? ON : OFF) });
+    const type = (k) => (e) => this.setState({ [k]: e.target.value, hint: '' });
+    const first = s.mode === 'first', set = first ? 'first' : 'add', hit = s.folder ? FOUND[s.folder] : null;
+    const settled = s.all.filter((i) => !building(i)), code = s.type === 'software';
+    const q = cur && building(cur) ? STEPS[cur.step][1][cur.q] : null, looks = !!q && q[1] === 'looks';
+    const name = this.slug(s.fName), taken = (n) => s.all.some((i) => i.name === n);
+    const jobs = s.depth === 'none' ? ['Its place in ' + s.live, 'Its own folder'] : ['Its place in ' + s.live, 'Its own folder', 'The first document, from your idea'];
+    const TITLES = { first: 'Where is your KensaiApp host?', add: 'Add a satellite', exists: 'Add one that exists', fresh: 'Create a satellite', setup: cur && cur.finished ? s.who + ' is ready' : 'Set up ' + s.who, project: 'Create a project', making: s.done >= jobs.length ? s.pName + ' is created' : 'Creating ' + s.pName };
+    const NOTES = { first: 'The host is the one folder that holds KensaiApp\u2019s tools and rules. Every other instance reads them from there. You choose it once.', add: 'A satellite is an instance of its own that reads the host\u2019s tools and rules.', exists: 'Choose its folder. Nothing in that folder changes.', fresh: 'Give it a name and say what it is about.', setup: cur && cur.finished ? 'Everything you answered can be changed later from its own screen.' : 'You can leave at any time. Home keeps your place.', project: 'Answer these, and the rest is created for you.', making: '' };
+    return {
+      root: s.still ? 'kd still' : 'kd', pauseText: s.still ? 'Start motion' : 'Pause motion', pause: () => this.setState({ still: !s.still }),
+      shift: home ? 'none' : ready ? 'translateX(-133px) scale(.65)' : 'translateX(-325px)', tagSize: home || !ready ? '14px' : '19px', more: home ? 'block' : 'none',
+      ready, resting: home && ready, flow: !home, noHost: !ready, goHome: () => ready ? this.go('home') : this.go('first'),
+      hosts: s.all.filter((i) => i.host).map((i) => place(i)), sats: spots.filter(([i]) => !building(i)).map((p) => p[1]), builds: spots.filter(([i]) => building(i)).map((p) => p[1]),
+      ropes: sats.map((i, n) => { const x = at[n][0], y = at[n][1] + tall * .87 - 446; return { len: Math.round(Math.hypot(x, y)) + 'px', turn: 'rotate(' + (Math.atan2(y, x) * 180 / Math.PI).toFixed(1) + 'deg)' }; }),
+      anyRed: reds.length > 0, redText: reds.length + ' waiting on you',
+      rows: s.all.map((i) => ({ name: i.name, kind: (i.host ? 'Host' : 'Satellite') + ' · ' + (building(i) ? 'step ' + (i.step + 1) + ' of 5' : i.projects === 1 ? '1 project' : i.projects ? i.projects + ' projects' : 'no projects yet'), who: building(i) ? 'Setup is waiting on you' : i.red ? i.call + ' is waiting on you' : i.call ? i.call + ' is on call' : 'Nobody on call', ink: i.red || building(i) ? '#B32A0C' : i.call ? '#1F3FD1' : '#4D5258', link: !building(i), build: building(i), href: 'instance-screen.html', act: open(i), tip: building(i) ? 'Go on setting up ' + i.name : 'Open ' + i.name })),
+      openAdd: () => this.go('add'), openProject: () => this.go('project'),
+      waitTitle: reds.length ? 'Waiting on you' : 'Nothing waits on you', waitLine: reds.length ? '#D2330F' : '#1F3FD1', waitNote: reds.length ? '' : 'A question from any instance shows up here.',
+      talks: s.all.filter((i) => i.red).map((i) => ({ from: i.name + ' · ' + i.about, text: i.red, href: 'instance-screen.html' })),
+      setups: s.all.filter(building).map((i) => ({ from: i.name + ' · setup', text: STEPS[i.step][0] + ': ' + STEPS[i.step][1][i.q][0], act: open(i) })),
+      title: TITLES[s.mode] || '', note: NOTES[s.mode] || '', hint: s.hint,
+      choosing: s.mode === 'add', ways: [opt('One that already exists', 'Choose its folder on this computer', false, () => this.go('exists')), opt('A new one', 'Name it, then set it up by answering questions', false, () => this.go('fresh'))],
+      picking: first || s.mode === 'exists', pickTitle: 'Sample folders, in place of your computer\u2019s folder window',
+      folders: FOLDERS[set].map(([n, note]) => opt(n, taken(n) ? 'Already on Home' : note, s.folder === n, () => this.setState({ folder: n }))),
+      found: !!hit, foundLine: hit && hit[0] ? '#1F3FD1' : '#D2330F', foundTitle: hit ? hit[1] : '', foundNote: hit ? hit[2] : '', foundGo: hit && !taken(s.folder) ? hit[3] : '',
+      useFound: () => first ? this.go('home', { all: START }) : this.go('home', { all: [...s.all, { name: s.folder, projects: 2, call: '' }] }),
+      naming: s.mode === 'fresh', fName: s.fName, tName: type('fName'), fIdea: s.fIdea, tIdea: type('fIdea'), fOwn: s.fOwn, tOwn: type('fOwn'),
+      makeSat: () => { if (!name) return this.setState({ hint: 'Give it a name with letters or numbers.' }); if (taken(name)) return this.setState({ hint: name + ' is already on Home. Choose another name.' }); if (!s.fIdea.trim()) return this.setState({ hint: 'Say in a few words what it is about.' }); this.go('setup', { who: name, all: [...s.all, { name, projects: 0, step: 0, q: 0, said: [] }] }); },
+      settingUp: !!cur, asking: !!q && !s.busy, busy: s.busy, setDone: !!cur && !!cur.finished,
+      steps: STEPS.map(([n], k) => { const at = cur ? (building(cur) ? cur.step : 9) : 0, done = k < at, now = k === at; return { n: done ? '\u2713' : k + 1, name: n, said: cur && done && cur.said[k] ? cur.said[k] : '', state: done ? 'Done' : now ? (s.busy ? 'Writing' : 'Waiting on you') : k === 4 && at < 3 ? 'After the look' : 'Later', bg: done || (now && s.busy) ? '#1F3FD1' : now ? '#D2330F' : '#FBFBF6', fg: done || now ? '#FFFFFF' : '#15171A', ink: done || (now && s.busy) ? '#1F3FD1' : now ? '#B32A0C' : '#4D5258' }; }),
+      qPlace: q ? STEPS[cur.step][0] + ' · question ' + (cur.q + 1) + ' of ' + STEPS[cur.step][1].length : '', qText: q ? q[0] : '',
+      showLooks: looks, showPlain: !!q && !looks, looks: LOOKS.map((o) => ({ ...o, act: () => this.answer(o.name) })),
+      answers: q && !looks ? q[1].map(([n, note]) => opt(n, note, false, () => this.answer(n))) : [],
+      sendOwn: () => s.fOwn.trim() ? this.answer(s.fOwn.trim()) : this.setState({ hint: 'Write an answer first, or choose one above.' }), draftIt: () => this.answer('Drafted for you'),
+      firstProject: () => this.go('project', { live: s.who }),
+      projecting: s.mode === 'project', homes: settled.map((i) => opt(i.name, '', s.live === i.name, () => this.setState({ live: i.name }))),
+      types: [opt('Software', 'Claude writes the code, and a machine runs it', code, () => this.setState({ type: 'software', depth: 'full' })), opt('No-code', 'Documents, texts or designs, with no code to write', !code, () => this.setState({ type: 'no-code', depth: 'two' }))],
+      depths: [...(code ? [opt('Everything', 'What it is, how it works, looks and sounds, and how it is built', s.depth === 'full', () => this.setState({ depth: 'full' }))] : []), opt('The first two documents', 'What it is, and what "done" means', s.depth === 'two', () => this.setState({ depth: 'two' })), opt('Nothing', 'It is created empty, and you say what to do first', s.depth === 'none', () => this.setState({ depth: 'none' }))],
+      folderNote: 'Its folder will be products/' + (name || 'its-name') + ', inside ' + s.live + '.',
+      makeProject: () => { if (!name) return this.setState({ hint: 'Give it a name with letters or numbers.' }); if (!s.fIdea.trim() && s.depth !== 'none') return this.setState({ hint: 'Write the idea in a sentence. The first document starts from it.' }); this.go('making', { pName: name, done: 0 }); jobs.forEach((_, k) => this.later(() => this.setState({ done: k + 1 }), 900 * (k + 1))); this.edit(s.live, (i) => ({ projects: i.projects + 1 })); },
+      making: s.mode === 'making', made: jobs.map((n, k) => { const last = k === 2; return { name: n, state: k < s.done ? (last ? 'Started' : 'Done') : k === s.done ? 'Working' : 'Next', ink: k <= s.done ? '#1F3FD1' : '#4D5258' }; }),
+      madeNote: s.mode === 'making' && s.done >= jobs.length ? (s.depth === 'none' ? 'Nothing is running. Open ' + s.live + ' to put someone on call for it.' : 'Its questions will come to Home, under "Waiting on you".') : ''
+    };
+  }
+}
+
+T=document.getElementById('t').content;C=new Component({view:new URLSearchParams(location.search).get('v')||'home'});draw();</script>
