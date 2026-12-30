@@ -532,3 +532,14 @@ fn a_done_audit_names_no_run_and_says_done() {
     assert_eq!(steps[0].state, done_state());
     assert_eq!(words_of(&steps[0].lines), [words::STEP_PLACE]);
 }
+
+/// The server's run is a required string, so a run given empty is the one run not given: the
+/// stone then says "Audit", and the panel names no run, as the change text's "A running audit
+/// alone, with no run given" says.
+#[test]
+fn a_lone_running_audit_with_an_empty_run_names_no_run() {
+    let project = answered(running_change(&[("audit", "")]), vec![]);
+    let steps = &running_lines(&project)[0].lines;
+    assert_eq!(words_of(steps), ["Step: audit"]);
+    assert_eq!(words_of(&steps[0].lines), [words::STEP_PLACE]);
+}
