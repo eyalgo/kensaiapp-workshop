@@ -6,6 +6,7 @@ use super::project::OpenProject;
 use super::reading_view::{Status, change_status, is_open, journey_status};
 use super::view::{Scene, SceneKind, SceneObject};
 use crate::ports::{Journey, Offers, SeedState};
+use stone_words::stone_words;
 
 /// The scene's objects from near to far: a stone for each kept step the held answer draws, a
 /// gate for each open station, then a post for each station still ahead on the picked seed.
@@ -41,7 +42,7 @@ fn running_stones(project: &OpenProject, offers: Offers) -> Vec<SceneObject> {
                 running: !step.done,
                 done: step.done,
                 moves: None,
-                words: None,
+                words: Some(stone_words(step.name, entry.run)),
             });
         }
     }

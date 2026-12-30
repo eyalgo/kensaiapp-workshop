@@ -13,10 +13,6 @@ const AUDIT_RUN_PREFIX: &str = "audit-development-";
 /// Only the step `audit` reads its run: a run `audit-development-<step>` gives `<step>`'s plain
 /// words and "Audit", a run of another form gives its own plain words, and an audit with no
 /// readable run says "Audit". The words never guess which audit it is.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "the scene takes it in the next task")
-)]
 pub(in crate::domain) fn stone_words(step: &str, run: Option<&str>) -> String {
     if step == AUDIT_STEP {
         audit_words(run)
