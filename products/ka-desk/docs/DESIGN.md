@@ -249,7 +249,7 @@ components:
 
 **Status:** Settled
 **Owner:** CDO
-**Version:** 12 — where one of the scene's own ink lines crosses behind a header plate or a focus ring, the outline's inner edge or the ring's paper separator carries the boundary, at every width (RN-17); RN-16 and the UX-A11 row now follow UXD version 8, which leaves the columns' stance to this document. No token changes.
+**Version:** 13 — a stone's words stand on the stone's own flat colour and need no plate (RN-18); the stones are larger and stand in rows of about three. No token changes.
 **Inputs read:** DESIGN Settled (version 11), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-11.md` · design trail `self_answer-15.md` no Status line · UXD Settled (version 8), changed since version 11 of this document in its VARIANCE row, UX-A5, UX-A11 and RN-32 only, re-read for this fold; UX-A2 re-read · the product's stylesheet (`products/ka-desk/web/src/style.css` lines 506–544), no Status line · project card no Status line · finish line no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 11, unchanged
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
@@ -302,8 +302,9 @@ missing tool use ink and muted text on paper, without the waiting colour unless 
 is an actual waiting item (UX-I7, UX-I9, UX-I10, UX-I17).
 
 The component pairs in the frontmatter are the allowed reading pairs. Supporting text on a
-finish panel uses ink, never muted. Scene words always have an opaque label plate; no readable
-text sits directly over translucent rays or moving water. The header has no ground of its own:
+finish panel uses ink, never muted. A stone's words stand on their own stone's flat colour, white
+on a done stone and {colors.primary} on a running one; every other scene word always has an opaque
+label plate. No readable text sits directly over translucent rays or moving water. The header has no ground of its own:
 each of its words stands on a plate (*Header* under *Components*). Hovering a filled button changes its
 ground to ink and keeps white text. No state treatment lowers text opacity. These application
 rules follow UX-A2 and the approved colour rules; RN-2 records their measured contrast.
@@ -557,15 +558,21 @@ role. The header stays above an open layer (*Layer order*), on every screen (RN-
 
 **Scene plate.** Use {components.scene-label}, its waiting variant and its finish variant on
 upright labels. The plate remains opaque while moving and turning. Required state information
-is also in the reading panels. The same geometry applies to step, station, finish and seed
-labels. Scene objects are representations, not buttons (UX-S14, UX-A12).
+is also in the reading panels. The same geometry applies to station, finish and seed labels. A
+step's label has no plate: its words stand upright on its own stone in {typography.scene}, sized
+so the scene's distance leaves every stone's words drawn at 12px on the screen, over the 11px floor. They are lifted off the
+stone's surface before they are stood up, so no part of them sinks under it, and they are
+painted over the stone's own ball. The stone is larger for it, and the stones stand in rows of
+about three across the plane, each stone farther than the one before even inside a row, so a
+row slants and every stone's words are read whole (UX-A2). Scene objects are representations, not
+buttons (UX-S14, UX-A12).
 
 **Motion.** The timings below are observed in the approved `tokens.css:46–56` and reference
 keyframes; the duty column applies them to this product. A timing is not a data-refresh rate.
 
 | Subject | Duration and geometry | Duty and what remains readable |
 |---|---|---|
-| Rays | 140s linear turn; dashed sun ring 90s linear turn | Marks the horizon; all words remain on opaque plates. |
+| Rays | 140s linear turn; dashed sun ring 90s linear turn | Marks the horizon; every word stays on an opaque plate or on its stone's flat colour. |
 | Sun | 6s ease-in-out, scale 1 to 1.035 and back | Holds the finish landmark; finish text does not swell. |
 | Water lines | 9s linear, 46px forward travel | Shows the depth plane; no text is laid on the lines. |
 | Waiting stone | 1.8s ease-in-out, scale 1 to 1.08 and back | Locates the waiting step; its state is also in the panel. |
@@ -865,6 +872,19 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   tall-wrapping header in a wide window. No token, no new treatment and no change to the scene's
   geometry. What would reopen it: a rendered check showing that a plate's edge cannot be made out
   at a crossing, for example where the horizon lies along a filled chip's edge.
+- **RN-18 — A stone's words need no plate.** The owner, trying the app on 2026-12-30, said
+  "the step name should be on the stones. white on the blue, blue on the current white." The
+  rule that every scene word has an opaque plate kept a stone's words off the stone, because
+  nothing but a plate stood between a word and the moving water. A stone's own flat colour is an
+  opaque ground behind its words, so the reason for the plate holds without one: white on
+  {colors.primary} is 7.81:1 and {colors.primary} on {colors.paper} is 7.52:1 (RN-2), both over
+  4.5:1, and no readable text sits over rays or moving water. The plate rule stays for every
+  other scene word, such as a gate's name. The words take {typography.scene}, sized so each stone's words
+  are drawn at 12px on the screen whatever its distance (the 11px floor holds on every stone), and
+  a larger stone, 260 by 110 before the tilt, in rows of about three, holds the longest words
+  inside its own shape. No token
+  changes. What would reopen it: a rendered check showing that a stone's words cannot be read
+  against its colour at some moment of a ball's hop.
 
 ## Traceability
 
