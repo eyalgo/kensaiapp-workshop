@@ -10,7 +10,7 @@ import "../../src/style.css";
 import type { Scene } from "../../src/bridge";
 import { BALL_HOP, MOVE, TURN } from "../../src/motion/timings";
 import { buttonLabelled, press } from "./support/dom";
-import { projectViewOf } from "./support/fixtures";
+import { projectViewOf, sceneOf } from "./support/fixtures";
 import { mountRenderer } from "./support/renderer";
 import { groundOf, readColour } from "./support/measure";
 import { FULLEST_PATH, longestWordsPath, marks, sceneElement, stoneWords } from "./support/scene";
@@ -19,10 +19,24 @@ import { FULLEST_PATH, longestWordsPath, marks, sceneElement, stoneWords } from 
 const SMALLEST_TEXT_PX = 11;
 const WINDOWS = [1440, 960] as const;
 const HEIGHT = 900;
+/**
+ * A change walk runs inside an open station, so a real scene of its stones also draws that
+ * station's gate, with its name on its plate, and the posts of the stations still ahead. Each path
+ * carries them, so that a gate, a post or a plate covering a stone's words is seen (CP-707). The
+ * gate's name is long enough to fill its plate's whole width, on two lines.
+ */
+function withTheStationsAround(scene: Scene): Scene {
+  const around = sceneOf({
+    gates: ["Write the step name on each stone of the scene"],
+    posts: ["Harbour gate", "Read the trail", "Keep the panel", "Finish the desk"],
+  }).objects;
+  return { path: true, objects: [...scene.objects, ...around] };
+}
+
 const PATHS: readonly (readonly [string, Scene])[] = [
-  ["the fullest path", FULLEST_PATH],
-  ["the longest words, done", longestWordsPath("done")],
-  ["the longest words, running", longestWordsPath("running")],
+  ["the fullest path", withTheStationsAround(FULLEST_PATH)],
+  ["the longest words, done", withTheStationsAround(longestWordsPath("done"))],
+  ["the longest words, running", withTheStationsAround(longestWordsPath("running"))],
 ];
 
 type Box = { left: number; right: number; top: number; bottom: number };
@@ -217,9 +231,9 @@ describe("every stone's words are read whole", () => {
           if (paused) press(buttonLabelled(root, "Pause motion"));
           const kept = drawn.words.map((element) => element.textContent);
           expect(kept, name).toEqual(
-            (PATHS.find(([path]) => name.endsWith(path))?.[1].objects ?? []).map(
-              (object) => object.words,
-            ),
+            (PATHS.find(([path]) => name.endsWith(path))?.[1].objects ?? [])
+              .filter((object) => object.kind === "stone")
+              .map((object) => object.words),
           );
           expect(document.getAnimations().filter((each) => each.playState === "running")).toEqual(
             [],
