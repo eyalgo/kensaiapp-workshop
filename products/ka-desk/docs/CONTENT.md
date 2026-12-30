@@ -7,7 +7,7 @@ omitted: {}
 
 **Status:** Settled
 **Owner:** Content Manager
-**Version:** 4 — folds the stand-in's answer on when a kept step may be called `done`; version 3 folded the item-update and mark-age answers, keeping observations distinct from events on disk.
+**Version:** 5 — one exception to three rules: a step's name on a stone of the project screen takes a plain form (RN-12); version 4 folded the stand-in's answer on when a kept step may be called `done`.
 **Inputs read:** CONTENT Settled (version 3, baseline) · answered CONTENT companion no status line · content answer trail and self-answer reports no status line · PRD Settled (version 8) · UXD Settled (version 7) · product string corpus and item-mark calculation no status line · DESIGN Settled (version 7), SRS Settled (version 7), SDD Settled (version 10), FDR Settled (version 14), NFDR Settled (version 13), searched for collisions · architecture decisions and FDR decisions no document status line, ADR index and records, code-quality and threats text searched for collisions · finish line no status line · project card and doctrine no status line · voice direction Settled (version 2) · voice restrictions Settled (version 2)
 
 This document sets the rules for everything ka-desk says to a person. Use it to write and review labels, instructions, messages and text read aloud by assistive technology.
@@ -69,6 +69,7 @@ The failure posture was confirmed by the stand-in, not the owner (`trail/content
 ## Grammar and mechanics
 
 - Authored labels, headings and status words must use sentence case. Preserve the spelling of product names, role names and names supplied by a project.
+- One exception, to the rule above and to the rule that names must remain faithful to their source: a step's name on a stone of the project screen takes a plain form, each hyphen a space and a capital on every word ("Spec Review", "Code Integrity"), and a running audit names which audit it is ("Design Audit"). Every other authored label keeps sentence case, every other name stays as given, and so does every step name outside the scene.
 - Instructions must use an action verb. State descriptions must use the present tense; a completed event must use the past tense.
 - Control labels and standalone status labels must have no final period. Body sentences must have final punctuation.
 - An action that opens a folder chooser must end with `…`. Do not use an ellipsis to mean unknown progress.
@@ -123,7 +124,7 @@ The three item-update terms follow the stand-in's answer, not the owner's (`trai
 For the owner's launchers, name the work rather than the executable: **walk**, **change**, **owed moves**, **writing the product documents**, or **writing the PRD and the finish line** (`UXD.md` UX-I1).
 Owed moves means the moves a review of the route left to do (UXD RN-25). Keep that explanation available in the action's supporting text; do not add another short name.
 
-**Banned in anything a person sees:** the following exclusions bind text authored by ka-desk. Names, file paths, quoted questions and returned reasons must remain faithful to their source.
+**Banned in anything a person sees:** the following exclusions bind text authored by ka-desk. Names, file paths, quoted questions and returned reasons must remain faithful to their source, with the one exception for a step's name on a stone of the project screen (*Grammar and mechanics*).
 
 | Never | Say instead | Why |
 |---|---|---|
@@ -354,3 +355,4 @@ Each row covers the text-bearing states of its UXD screen. The rule applies to e
 - **RN-11 — A kept step.** The stand-in's answer, not the owner's, in `trail/content/cycle-3.md` § 3.1 resolves a clash between `UXD.md` UX-F2 step 3, which gives each step a state word `done` among them, and this document's earlier bar on inferring completion from a withdrawal.
   The word is kept for what ka-desk can know: it saw the step running, and a later answer for the same change gives another step and none for the first. A halted step launches nothing after it (`step_outcome_contract.md` § The halts in the shared core), so the walk went on; no outcome follows from that, so none is claimed.
   The journey server gives only the steps a walk waits on now (its `read_change_step` description), which is why no other evidence is available. `running_stones` draws only the steps of the answer held now (`../crates/ka-desk-core/src/domain/scene.rs:L29-L36`, checked 2026-12-25). Whether the stone stays blue and how it looks are the experience's and `DESIGN.md`'s, not decided here.
+- **RN-12 — A step's name on a stone.** The owner, trying the app on 2026-12-30, said: "Let's make the names "not technical". Capitalize, remove hyphens." and "Example Spec Review , Not Spec review". A step's name on a stone is read by a person looking at the scene, not copied into a command, so the plain form serves them where the given form does not. The exception reaches only that name on that screen: the panels, the paths and every other name keep the name as given, and every other authored label keeps sentence case.
