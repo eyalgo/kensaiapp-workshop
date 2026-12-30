@@ -2,7 +2,7 @@
 
 **Status:** Draft
 **Owner:** CPO
-**Version:** 9 — adds a screen for one instance: its projects as stones that open them, the seed each project is on, and a path at the top from KensaiApp to the instance to the project.
+**Version:** 10 — the instance screen also shows each running walk and counts toward done; on the project view, each stone carries its step's name, and the separate part for what is running now goes once they do.
 
 > The PRD is the product source of truth: the product-facing **what and why**, read cold
 > by the CTO, the CDO, Principal PM, and Principal Architect. It is updated in place with
@@ -25,7 +25,8 @@ dead walk in `trail/prd/cycle-4.md`, the answer on when a run started in `trail/
 the answers on the owner's launchers, on who answered each round, on a running step's role and on the
 resting screen in `trail/prd/cycle-7.md`, and the clarification of the reference baseline and welcome
 improvements in `trail/prd/cycle-8.md`. The answers on the screen for one instance are in
-`trail/prd/cycle-9.md`. A stand-in, not the owner, gave every answer in two rounds,
+`trail/prd/cycle-9.md` and `trail/prd/cycle-10.md`, and the answer on what is running now on the
+project view is in `trail/prd/cycle-10.md`. A stand-in, not the owner, gave every answer in two rounds,
 and those are cited as the stand-in's: the answers to the first draft's questions in
 `trail/prd/cycle-2.md`, and the answers in `trail/prd/cycle-6.md`. In `trail/prd/cycle-7.md`, a
 stand-in first gave the answers to items 2.1 and 2.2, and the owner adopted them as given, so they are
@@ -75,7 +76,8 @@ stands on disk, without a reload: what waits on the owner, what is running, wher
 and what comes next. The owner makes every journey move from that screen, and each move is carried
 out by the role that owns it (owner-confirmed: `trail/prd/cycle-1.md` §§ 1.1 and 1.6). A second
 screen, for one instance, shows the instance's projects and the seed each is on, and opens any of
-them (owner-confirmed: `trail/prd/cycle-9.md` § 4.1). ka-desk is the first part of
+them (owner-confirmed: `trail/prd/cycle-9.md` § 4.1). It also shows whether each project's walk is
+running (owner-confirmed: `trail/prd/cycle-10.md` § 2.2). ka-desk is the first part of
 a bigger app for KensaiApp, and the journey is where it starts.
 
 Why now: KensaiApp now has a journey server that reads a project's journey as data and asks for its
@@ -191,9 +193,11 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   and what waits on the owner stays first (owner-confirmed: `trail/prd/cycle-1.md` § 1.6; the sizes
   are the brief § *The view must hold for small and large projects*).
 - **Every project of an instance is one press away.** The instance screen shows every project of the
-  instance by name, each with the seed it is on or with words saying it has none. One press on any of
-  them opens that project's view, and one press on the instance in the path at the top leads back. The
-  bar holds for every instance the owner runs *(added — not in the input: the bar)*.
+  instance by name. Each has the seed it is on, or words saying it has none, and says whether its walk
+  is running. One press on any of them opens that project's view, and one press on the instance in the
+  path at the top leads back. The bar holds for every instance the owner runs
+  *(added — not in the input: the bar; owner-confirmed: `trail/prd/cycle-10.md` § 2.3; the running
+  walk, § 2.2)*.
 - **Motion can be stopped.** With the pause control on, or the operating system's reduced-motion
   setting on, nothing on the screen moves on its own (the approved look, `material/README.md`
   § *The idea in six rules*, rule 4).
@@ -211,7 +215,9 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
    moves on (owner-confirmed: `trail/prd/cycle-1.md` § 1.4).
 2. **Watch a change run.** A walk is running. The owner sees the change in flight, every step of its
    chain in order, and which step it is on now, changing as it runs (owner-confirmed:
-   `trail/prd/cycle-1.md` § 1.4).
+   `trail/prd/cycle-1.md` § 1.4). The steps are the stones on the path, each with its name on it, and
+   the change's name stands beside the open station (owner-confirmed: `trail/prd/cycle-10.md`
+   § 4.1).
 3. **See where the project stands.** The owner sees the finish line, the open station with what it
    is reached when, and the seed being worked with its list of stations (owner-confirmed:
    `trail/prd/cycle-1.md` § 1.4).
@@ -235,28 +241,41 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
    missing)*.
 
 7. **Look across one instance.** The owner chooses the instance in the path at the top of a project's
-   screen. The instance screen shows each project and the seed it is on. The owner clicks a project's
-   stone, and that project's view opens (owner-confirmed: `trail/prd/cycle-9.md` § 4.1).
+   screen. The instance screen shows each project, the seed it is on and whether its walk is running.
+   The owner clicks a project's stone, and that project's view opens (owner-confirmed:
+   `trail/prd/cycle-9.md` § 4.1; the running walk, `trail/prd/cycle-10.md` § 2.2).
 
 ## Core Features
 
 - **The project view** — one screen for one project. It shows, in this order of prominence
   (the stand-in's answer: `trail/prd/cycle-2.md` § 2.1; the approved look's three reference screens):
   1. what waits on the owner;
-  2. what is running now: the change in flight, and the step of its chain it is on;
-  3. where the project stands: the finish line, the open station with its reached-when, and the
-     seed being worked with its list of stations;
-  4. what comes next: the seeds nobody has picked yet;
-  5. what was walked: the trail, by name.
+  2. where the project stands: the finish line, the open station with its reached-when and, beside it,
+     the change in flight by name, and the seed being worked with its list of stations;
+  3. what comes next: the seeds nobody has picked yet;
+  4. what was walked: the trail, by name.
 
   A part with nothing in it keeps its place and says so, as "Nothing waits on you" does. The one
   exception is a resting project, where nothing waits on the owner and no walk runs: there the part
   for what waits is not shown, and the next move takes the first place, as the approved look's
   resting screen does with its "Next move" panel (owner-confirmed: `trail/prd/cycle-7.md` § 4.1)
-  *(changed — every empty part kept its place)*. At the
-  largest size, the seeds not yet picked and the trail are shown in short form, with every entry
-  still reachable by name, so they never push the first three parts off the screen
-  (the stand-in's answer: `trail/prd/cycle-2.md` § 2.1).
+  *(changed — every empty part kept its place)*. When something waits and no walk runs, the next move
+  stands right after what waits. While a walk runs, there is no next move panel *(added — not in the
+  input: these two cases)*. At the largest size, the seeds not yet picked and the trail are shown in
+  short form, with every entry still reachable by name, so they never push the first two parts off the
+  screen (the stand-in's answer: `trail/prd/cycle-2.md` § 2.1).
+- **What is running shows on the path, not in a part of its own** — each stone on the path is one step
+  of the change in flight and carries that step's name (owner-confirmed: `trail/prd/cycle-10.md`
+  § 4.1) *(changed — what is running now was the second part of the project view)*.
+  - **This holds once the stones carry their names.** Until they do, the project view keeps its part
+    for what is running now, second in the order above (owner-confirmed: `trail/prd/cycle-10.md`
+    § 4.1).
+  - **A screen reader still gets the words:** every step's name and its state, though no extra words
+    are drawn for it (owner-confirmed: `trail/prd/cycle-10.md` § 4.1).
+  - **What the old part also held moves beside the change in flight.** That is the role of the running
+    step, how long the run has gone, and the control that stops the walk. Any other running walk of
+    the project has one short line there, with the same three things. The place stays when no station
+    is open, and it is empty when nothing runs *(added — not in the input: where these go)*.
 - **What waits on the owner** covers four things: a step that stopped with a question; a walk whose
   run is dead, shown as gone (owner-confirmed: `trail/prd/cycle-4.md` § 2.7); a move that ended in a choice only
   the owner makes, such as the answer to a finished seed; and a definition document of the project
@@ -294,7 +313,7 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   running or stopped, with no one named (owner-confirmed: `trail/prd/cycle-7.md` § 2.1) *(changed —
   the screen named one role after every move)*. Naming a step's role waits on the journey server
   giving it (the gate under *Gates & External Dependencies*); until then the screen names each
-  running step and its place in the chain, and ka-desk never works a role out from a step's name
+  running step and shows its place in the chain, and ka-desk never works a role out from a step's name
   (owner-confirmed: `trail/prd/cycle-7.md` § 2.3).
 - **Live** — the screen follows the journey on disk with no reload (owner-confirmed:
   `trail/prd/cycle-1.md` § 1.6).
@@ -311,20 +330,24 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
     opens that project's view (owner-confirmed: `trail/prd/cycle-9.md` § 4.1);
   - **the seed each project is on**, named on its stone. A project with no picked seed says "No seed is
     picked", as the project view does (the seed, owner-confirmed: `trail/prd/cycle-9.md` § 4.1);
-  - **the same projects and seeds in words, outside the drawing**, where each project's name opens
-    its view too. So opening a project never depends on seeing or hitting a stone
-    *(added — not in the input: the owner's words name only the stones)*.
+  - **whether the project's walk is running**, shown on its stone (owner-confirmed:
+    `trail/prd/cycle-10.md` § 2.2);
+  - **the same three things in words, outside the drawing**, where each project's name opens its view
+    too. The words are "Walk running" or "No walk is running". So nothing here depends on seeing or
+    hitting a stone *(added — not in the input: the owner's words name only the stones; the names and
+    seeds in words, owner-confirmed: `trail/prd/cycle-10.md` § 2.2)*.
 
-  In this version the screen says nothing else about a project. It does not show whether a project's
-  walk runs or whether something in it waits on the owner; the project view shows both
-  *(added — not in the input: leaving those two out)*.
+  Questions that wait on the owner stay out of this screen until the journey server can report them
+  (owner-confirmed: `trail/prd/cycle-10.md` § 2.2). A quiet stone must not be read as "nothing needs
+  you". So the screen never calls a project resting, and it says in words that what waits on the owner
+  shows on each project's own view *(added — not in the input: the words that say so)*.
 - **The path at the top** — a line of names that says where the owner is and leads back up. The owner
   asked for it: "The breadcrumbs should not be forgotten" (owner-confirmed: `trail/prd/cycle-9.md`
   § 4.1). It reads KensaiApp, then the instance, then the project, on every project view and every
   instance screen, where it ends at the instance. Choosing the instance opens its screen. Choosing
   KensaiApp opens the project switcher's list of instances and projects, because this version has no
-  main screen above the instances *(added — not in the input: the three levels, the two places it
-  stands and what each level opens)*.
+  main screen above the instances. Once there is one, it takes the list's place *(added — not in the
+  input; owner-confirmed: `trail/prd/cycle-10.md` § 2.1)*.
 - **Finding KensaiApp** — when the owner adds an instance, ka-desk learns where that instance's
   KensaiApp core is from the instance itself: a host holds the core, and a satellite names it on its
   `CORE=` line (owner-confirmed: `trail/prd/cycle-3.md` § 4.2; the host and satellite words,
@@ -367,7 +390,8 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   them (owner-confirmed: `trail/prd/cycle-8.md` § 4.1). Improvements that preserve that baseline are
   welcome, including quieting the other
   animations when something needs the owner's attention (owner-confirmed: `trail/prd/cycle-8.md`
-  § 4.1).
+  § 4.1). On one point the owner has since moved past the running reference screen: its "Running now"
+  panel goes, as Core Features says (owner-confirmed: `trail/prd/cycle-10.md` § 4.1).
 - **Motion is part of the product, not decoration**, and it is bounded (the stand-in's answer:
   `trail/prd/cycle-2.md` § 2.6; the approved look, `material/README.md` rules 4 and 5):
   - a change of state is shown as a movement, never a silent redraw;
@@ -377,12 +401,16 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
     (owner-confirmed: `trail/prd/cycle-8.md` § 4.1);
   - the pause control and the reduced-motion setting stop all of it;
   - when motion is stopped, by either, a change of state is still marked, without movement and with
-    its word beside it, so stopping motion never makes a change silent.
+    its word beside it, so stopping motion never makes a change silent. For a step on the path, that
+    word stands beside the change in flight, not on the stone *(added — not in the input: where the
+    word stands)*.
 - **The header always says where the owner is and the project's state in a few words**: the path
   under Core Features, *The path at the top*, and on a project view "1 waiting on you", "Walk
   running" or "Resting" (the state words, the approved look's three reference screens; the path,
   owner-confirmed: `trail/prd/cycle-9.md` § 4.1) *(changed — the header named the instance and the
-  project, with no level above them)*.
+  project, with no level above them)*. The header says a walk is running whenever one runs
+  (owner-confirmed: `trail/prd/cycle-10.md` § 4.1). When something also waits, it says both, with what
+  waits first *(added — not in the input: saying both)*.
 - **The instance screen belongs to the same place as the project view.** It follows the approved
   look's rules, and its projects are stones on the same water. The picture in the instance-screen
   proposal, `material/instance-screen.html`, shows the kind of screen the owner asked for, and its
@@ -402,8 +430,10 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
 - **The states the owner lands in:**
   - *Something waits* — the waiting item leads the screen, with its question and a way to answer
     (the approved look, waiting screen).
-  - *A walk runs and nothing waits* — "Nothing waits on you", and the running step leads (the
-    approved look, running screen).
+  - *A walk runs and nothing waits* — "Nothing waits on you", the header says a walk is running, and
+    the running step shows on its stone, with the change's name beside the open station
+    (owner-confirmed: `trail/prd/cycle-10.md` § 4.1) *(changed — the running step led the screen in a
+    part of its own)*.
   - *Resting, no seed picked* — "No seed is picked", with the move that picks one, and "No station
     is open" (the approved look, resting screen). Nothing waits and no walk runs, so the part for
     what waits is not shown and the next move leads the screen (owner-confirmed:
@@ -431,8 +461,8 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
     marked as old, and offers no move and no answer until the server answers again
     (the stand-in's answer: `trail/prd/cycle-2.md` §§ 2.3 and 2.7).
   - *A walk reads as running but its run is dead* — the screen does not keep claiming a run it
-    cannot confirm. It shows the walk as gone, under what waits on the owner and not under what is
-    running now (the stand-in's answer: `trail/prd/cycle-2.md` § 2.7; shown as gone, owner-confirmed: `trail/prd/cycle-4.md` § 2.7).
+    cannot confirm. It shows the walk as gone, under what waits on the owner and not as
+    running (the stand-in's answer: `trail/prd/cycle-2.md` § 2.7; shown as gone, owner-confirmed: `trail/prd/cycle-4.md` § 2.7).
   - *A project with no journey* — the screen says the project has no journey yet, rather than
     showing an empty one (the stand-in's answer: `trail/prd/cycle-2.md` § 2.7).
   - *First use* — no instance is listed yet, and the screen offers to add one by choosing its folder
@@ -453,7 +483,10 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
     § 3.1; the stand-in's answer: `trail/prd/cycle-6.md` § 2.2).
   - *On the instance screen* — a project with no picked seed says "No seed is picked", and a project
     with no journey says it has none yet. When a project's seed cannot be read, its stone says that,
-    and never that no seed is picked. An instance with no projects says so. While the journey server
+    and never that no seed is picked. When the server cannot read whether a walk runs, the screen
+    says that, and never "No walk is running". The server does not yet say whether a walk that reads
+    as running still has a live run; once it does, a walk whose run is dead never shows as running
+    here. An instance with no projects says so. While the journey server
     does not list an instance's projects, the screen says they cannot be listed yet, and a project
     is opened from the project switcher instead. When the server cannot be reached, the last
     reading stays, marked as old, as on the project view *(added — not in the input: these states
@@ -466,7 +499,11 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
   leaving the screen.
 - **Readable for everyone who uses it:** a colour never carries a meaning alone, the word is always
   beside it, and text keeps a contrast of at least 4.5 to 1 (the approved look, `material/README.md`
-  § *Colour*). Every move and every answer can be made with the keyboard alone. Where the keyboard
+  § *Colour*). The stones on the path are the one exception. A stone shows its step's name, and tells
+  done from running by its colour and by the ball on a running stone, which stays when motion is
+  stopped. The word for the state goes to screen readers and is not drawn *(changed — the word was
+  always beside the colour; this follows from "nothing extra is drawn", `trail/prd/cycle-10.md`
+  § 4.1)*. Every move and every answer can be made with the keyboard alone. Where the keyboard
   is in focus is always visible, and its first stop is what waits on the owner, so the keyboard
   follows the same order as the screen (the stand-in's answer: `trail/prd/cycle-2.md` § 2.12). On a
   resting project, where that part is not shown, the first stop is the next move
@@ -480,8 +517,9 @@ Dependencies* names, because until then some moves cannot be made from ka-desk a
 - Every journey move a project has, asked for from the screen and carried out by the role that owns
   it (the brief § *The app acts on the journey as well as showing it*, the owner's word "all").
 - Switching between projects across the owner's instances.
-- The instance screen, for one instance at a time, with its projects, the seed each is on and the way
-  into each (owner-confirmed: `trail/prd/cycle-9.md` § 4.1).
+- The instance screen, for one instance at a time, with its projects, the seed each is on, whether its
+  walk is running and the way into each (owner-confirmed: `trail/prd/cycle-9.md` § 4.1 and
+  `trail/prd/cycle-10.md` § 2.2).
 - The path at the top, as Core Features states it (owner-confirmed: that there is one,
   `trail/prd/cycle-9.md` § 4.1).
 - Running on the owner's own computer, in a window of its own rather than a browser tab, for one
@@ -518,12 +556,12 @@ leaves the rest:
   to watch an instance's runs. In this version the owner cannot ask for one, message it, answer it,
   replace it or drop it from ka-desk, because KensaiApp does not yet offer that to an app
   (owner-confirmed: `trail/prd/cycle-9.md` § 4.2). For the same reason, no screen shows who is on call
-  *(added — not in the input: not showing it)*.
+  *(added — not in the input; owner-confirmed: `trail/prd/cycle-10.md` § 2.2)*.
 - **No main screen over all the instances, for now** — no screen shows every instance together. First
   use does not ask for the host and list its satellites, and no satellite is set up from ka-desk.
   ka-desk still opens on the project last open. The owner asked for a main screen (the instance-screen
   proposal § *What the owner asked for*, the owner's words), and it is a later part of the bigger app
-  *(added — not in the input: leaving it out of this version)*.
+  *(added — not in the input; owner-confirmed: `trail/prd/cycle-10.md` § 2.1)*.
 - **No notifications outside its own window** — KensaiApp already sends the owner a message when a
   launched run stops, so a run that stopped with a question already reaches them outside ka-desk
   (the stand-in's answer: `trail/prd/cycle-2.md` § 2.11; verified (external): the shared core's
@@ -609,9 +647,10 @@ leaves the rest:
 
 ## Open Questions
 
-None without a drafted answer. Three drafted choices wait for the owner's confirmation in
-`PRD_open_issues.md` § 2: what the path at the top opens, what the instance screen leaves out, and the
-instance screen's success bar.
+None without a drafted answer. Four drafted choices wait for the owner's confirmation in
+`PRD_open_issues.md` § 2. All four follow from dropping the part for what is running now: where what it
+held goes, when the next move shows, what the header says when something waits and a walk runs, and how
+a stone tells done from running.
 
 ## Gates & External Dependencies
 
@@ -620,27 +659,32 @@ instance screen's success bar.
   this PRD; it is reached when the server gives all of them. Today the server does not give: the
   seeds not yet picked; the finish line; what waits on the owner, meaning a stopped step's question,
   a choice only the owner makes, and the definition documents whose open questions wait on the
-  owner; a way to carry an answer to the step that asked; whether each move can be taken now (the
-  stand-in's answer: `trail/prd/cycle-2.md` § 3.1); the list of an instance's projects, for the
-  project switcher and the instance screen; whether a walk that reads as running still has a live
-  run; whether a run a move started is still going, so a move is not offered twice, and a move whose
-  run died is offered again, whether or not ka-desk restarted *(added — not in the input: those
-  three; owner-confirmed: `trail/prd/cycle-4.md` § 2.7; a dead move offered again,
-  `trail/fdr/cycle-4.md` § 2.4, folded on the stand-in's answer: `trail/prd/cycle-6.md` § 2.2)*;
-  when that run started, so that after ka-desk restarts the screen shows how long ago it started
-  (owner-confirmed: `trail/prd/cycle-5.md` § 4.1); and the role each step of a running walk runs
-  under, so that the screen can name it while one of the owner's launchers runs (owner-confirmed:
-  `trail/prd/cycle-7.md` § 2.3; verified (external): the shared core's
-  `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its description of `read_walk_states`, where a
-  step has a name and a run) (verified (external): the shared core's
+  owner; a way to carry an answer to the step that asked; every step of a running change's chain,
+  with the ones already done and still to come (the server gives only the steps the walk is on now:
+  verified (external): the shared core's
+  `mcp/kensai_mcp/entrypoints/kensaiapp/server_read_texts.py`, its description of
+  `read_change_step`); whether each move can be taken now (the stand-in's answer:
+  `trail/prd/cycle-2.md` § 3.1); the list of an instance's projects, for the project switcher and
+  the instance screen; whether a walk that reads as running still has a live run; whether a run a
+  move started is still going, so a move is not offered twice, and a move whose run died is offered
+  again, whether or not ka-desk restarted *(added — not in the input: those three; owner-confirmed:
+  `trail/prd/cycle-4.md` § 2.7; a dead move offered again, `trail/fdr/cycle-4.md` § 2.4, folded on
+  the stand-in's answer: `trail/prd/cycle-6.md` § 2.2)*; when that run started, so that after
+  ka-desk restarts the screen shows how long ago it started (owner-confirmed: `trail/prd/cycle-5.md`
+  § 4.1); and the role each step of a running walk runs under, so that the screen can name it while
+  one of the owner's launchers runs (owner-confirmed: `trail/prd/cycle-7.md` § 2.3; verified
+  (external): the shared core's `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its description of
+  `read_walk_states`, where a step has a name and a run) (verified (external): the shared core's
   `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its list of tools). Owner: the owner, in
   KensaiApp's development instance, where the shared core is built; this project cannot change the
   server. Contingency: until it lands, those parts and moves are not offered, and the rest of the
   screen works without them. The instance screen depends on the list of projects most: the server
   reads a project's picked seed only for a project it is given by name (verified (external): the
   shared core's `mcp/kensai_mcp/entrypoints/kensaiapp/server.py`, its description of
-  `read_journey`). Without the list, the screen has no stones to draw and says the projects cannot
-  be listed yet; the path at the top still works. Until the server gives a step's role, the screen
-  names each running step and its place in the chain, not its role, and ka-desk never works a role
-  out from a step's name (owner-confirmed: `trail/prd/cycle-7.md` § 2.3). Non-blocking because it
-  decides when the first release can meet the PRD, not what the product is. Not yet performed.
+  `read_journey`). It reads whether a project's walk runs the same way, by the project's name
+  (verified (external): the same file, its description of `read_walk_states`). Without the list, the
+  screen has no stones to draw and says the projects cannot be listed yet; the path at the top still
+  works. Until the server gives a step's role, the screen names each running step and shows its
+  place in the chain, not its role, and ka-desk never works a role out from a step's name
+  (owner-confirmed: `trail/prd/cycle-7.md` § 2.3). Non-blocking because it decides when the first
+  release can meet the PRD, not what the product is. Not yet performed.

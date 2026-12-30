@@ -27,20 +27,28 @@ None.
 
 ## 2. Choices to confirm — the CPO drafted a best-effort answer; confirm or override
 
-### 2.1 In the path at the top, "KensaiApp" opens the list of instances and projects, until there is a main screen
-- **Drafted into the PRD:** The path reads KensaiApp, then the instance, then the project, on every project view and every instance screen. Choosing the instance opens its screen. Choosing KensaiApp opens the list of your instances and their projects that ka-desk already has. The main screen over all instances stays out of this version, and ka-desk still opens on the project you had open last. (§ Core Features, *The path at the top*; § Out of Scope, *No main screen over all the instances, for now*)
-- **Rationale:** You asked for the breadcrumbs and did not say what each part opens. The first part would lead to the main screen, which these requirements do not hold yet. The list is the nearest thing that exists, so the first part leads somewhere useful from the start. When the main screen is added, it takes the list's place there. The other way is to show "KensaiApp" as plain text that opens nothing until then.
-- **Confirm or override:** confirm. The owner chose the option "The existing list". The session worded the question and the option, and the choice is the owner's. Home takes the list's place once Home is added. (owner's answer)
+All four follow from one answer of yours: the *Running now* panel goes once the step names stand on
+the stones (`trail/prd/cycle-10.md` § 4.1). That panel also held things your answer did not mention.
 
-### 2.2 The instance screen shows each project's name and seed, and nothing about walks, waiting questions or on-calls
-- **Drafted into the PRD:** Each project is a stone that carries its name and its seed. The same names and seeds also stand in words outside the drawing, and each name there opens its project too. The screen does not show that a walk is running, that something waits on you, or who is on call. (§ Core Features, *The instance screen*; § Out of Scope, *No on-call in ka-desk, for now*)
-- **Rationale:** The seed and the clickable projects are what you asked for. The proposal's picture also shows "Walk running" and "Resting" beside each project, and a red ball for a waiting question, but nobody has decided those. The journey server cannot yet say what waits on you, so a screen that looked quiet could be wrong. The names in words are there because in a narrow window the picture's panels cover the stones, and because everything must work from the keyboard. The cost is that you must open a project to see that it needs you.
-- **Confirm or override:** override: a stone also shows when its project's walk is running. The owner chose the option "Also running walks", which the session worded: "A stone also shows when its project's walk is running. Waiting questions stay out until the server can report them." The choice is the owner's. Who is on call stays out, as drafted. (owner's answer)
+### 2.1 What *Running now* also held moves beside the change in flight, in the right panel
+- **Drafted into the PRD:** Beside the change's name stand the role doing the running step, how long the run has gone, and "Stop the walk". Any other running walk of the project has one short line there, with the same three things. (§ Core Features, *What is running shows on the path, not in a part of its own*)
+- **Rationale:** The requirements already promise all of these, and without the panel they have no place. You can only stop a walk that the screen shows, so another running walk needs at least a line. The approved picture of a waiting project already puts "Stop the walk" beside the change in flight. The role appears only once the journey server gives it. The other way is to drop the promise that ka-desk shows and stops walks other than the change's own.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
-### 2.3 The instance screen gets a success bar of its own, so it becomes part of "done"
-- **Drafted into the PRD:** The instance screen shows every project of the instance by name, with its seed or with words saying it has none. One press opens a project, and one press on the instance in the path leads back. This holds for every instance you run. (§ Success Metrics, *Every project of an instance is one press away*)
-- **Rationale:** The finish line says ka-desk is done when every success bar passes. Without a bar, ka-desk could be called done with no instance screen. With it, done also waits for the journey server to list an instance's projects, which it does not do today. Done already waits on that server for other parts, so this adds no new kind of wait.
-- **Confirm or override:** confirm. The owner chose the option "Yes, part of done". The session worded the question and the option, and the choice is the owner's. (owner's answer)
+### 2.2 The next move shows only when no walk runs
+- **Drafted into the PRD:** On a resting project the next move stays first, as you decided before. When something waits on you and no walk runs, the next move stands right after what waits. While a walk runs, there is no next move panel. (§ Core Features, *The project view*)
+- **Rationale:** The experience document puts the next move in the same place as *Running now*, so dropping one could drop both. Without it, you would have no place to start the next work. The other way is to show it only on a resting project, and then you must answer what waits before the screen offers a start.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+### 2.3 When something waits and a walk runs, the header says both
+- **Drafted into the PRD:** The header reads, for example, "1 waiting on you" and then "Walk running". (§ UX Notes, *The header always says where the owner is*)
+- **Rationale:** You chose that the header still says a walk is running. Today it shows only one of the two, and a waiting question hides the running walk. Until now the panel covered that gap. The other way is to keep one at a time, so a running walk then shows only on its stone and beside the change's name.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
+
+### 2.4 A stone tells done from running by its colour and ball, with no written word
+- **Drafted into the PRD:** A stone carries its step's name. A done stone is blue. A running one is light, with a ball that stays when motion is stopped. The words "done" and "running" go to screen readers only. When a step changes while motion is stopped, a short word beside the change in flight says so. (§ UX Notes, *Readable for everyone who uses it* and *Motion is part of the product, not decoration*)
+- **Rationale:** The requirements say a colour never stands without its word. The panel held those words, and you chose that nothing extra is drawn, so the stones become the one exception. The ball is a shape, so the difference does not rest on colour alone. The other way is to write the state on the stone too, which leaves less room for the step's name.
+- **Confirm or override:** <"confirm", or "override: <what to do instead>">
 
 ## 3. Directives — an external action the owner confirms as a gate
 
@@ -48,13 +56,4 @@ None.
 
 ## 4. Raised from downstream — an item from a seat that did not write the PRD
 
-### 4.1 The project view's *Running now* panel goes, once the step names stand on the stones
-- **Raised by:** Owner, in a session — 2026-12-30
-- **Tracked by:** this companion; no journey item assigned.
-- **What it blocks:** Updating the documents below the PRD once instead of twice.
-- **Where it shows:** `PRD.md` § Core Features, *The project view*, which makes "what is running now" the second part of the screen.
-- **If a document has to be written:** The CPO folds this into `PRD.md` with `product-prd`.
-- **Answer:** The owner's words on the stones: "I think that the step name should be on the stones." Their words on the panel: "I meant only to **drop** *Running now*. Once the steps are there, I don't need it." They then chose the option "Yes, include it", which the session worded, and the choice is the owner's: "The panel goes. Screen readers still get the step words, though nothing extra is drawn. The change's name moves to the right panel, beside the open station. The header still says a walk is running." (owner's answer)
-
-**How it closes.** `product-prd` folds the answer on its next run exactly as it folds §§ 1–3, and
-this file's own lifecycle is unchanged.
+None.
