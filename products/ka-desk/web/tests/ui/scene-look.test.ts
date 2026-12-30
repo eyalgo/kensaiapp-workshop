@@ -19,6 +19,8 @@ import {
   plates,
   running,
   sceneElement,
+  stoneWords,
+  turnOf,
 } from "./support/scene";
 
 // DESIGN.md's colours, as the browser reports them.
@@ -26,6 +28,7 @@ const INK = "rgb(21, 23, 26)";
 const PAPER = "rgb(251, 251, 246)";
 const FINISH = "rgb(255, 200, 61)";
 const PRIMARY = "rgb(31, 63, 209)";
+const WHITE = "rgb(255, 255, 255)";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -486,5 +489,117 @@ describe("a done stone's look", () => {
       }
       expect(document.getAnimations().filter((each) => each.playState === "running")).toEqual([]);
     }
+  });
+});
+
+describe("a stone's words' look", () => {
+  beforeEach(async () => {
+    await page.viewport(1440, 900);
+  });
+
+  afterEach(async () => {
+    await page.viewport(414, 896);
+  });
+
+  const AUDIT = "Implementation Audit";
+
+  /** One stone with the given words, drawn as running, as done, or as neither. */
+  function drawn(state: "running" | "done" | "bare") {
+    const scene = sceneOf({ stones: ["audit"], stoneWords: [AUDIT] });
+    const stated = {
+      running: running(scene, "audit"),
+      done: { ...scene, objects: scene.objects.map((object) => ({ ...object, done: true })) },
+      bare: scene,
+    }[state];
+    const mounted = drawScene(stated);
+    const [stone] = objects(mounted.root) as [HTMLElement];
+    const [words] = stoneWords(mounted.root) as [HTMLElement];
+    return { ...mounted, stone, words };
+  }
+
+  it("a_done_stones_words_are_white_and_hold_four_and_a_half_to_one_against_the_stone", () => {
+    const { stone, words } = drawn("done");
+    const look = getComputedStyle(words);
+    expect(look.color).toBe(WHITE);
+    const ratio = contrast(
+      readColour(look.color),
+      readColour(getComputedStyle(stone).backgroundColor),
+    );
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("a_running_stones_words_are_primary_blue_and_hold_four_and_a_half_to_one_against_the_stone", () => {
+    const { stone, words } = drawn("running");
+    const look = getComputedStyle(words);
+    expect(look.color).toBe(PRIMARY);
+    const ratio = contrast(
+      readColour(look.color),
+      readColour(getComputedStyle(stone).backgroundColor),
+    );
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("a_running_stone_turned_done_changes_its_words_colour_with_the_stone", () => {
+    const { root, renderer, words } = drawn("running");
+    expect(getComputedStyle(words).color).toBe(PRIMARY);
+    const scene = sceneOf({ stones: ["audit"], stoneWords: ["Audit"] });
+    const done = { ...scene, objects: scene.objects.map((object) => ({ ...object, done: true })) };
+    renderer.draw({ ...projectViewOf({ scene: done }), revision: 2 });
+    expect(stoneWords(root)).toEqual([words]);
+    expect(getComputedStyle(words).color).toBe(WHITE);
+  });
+
+  it("the_words_stand_upright_facing_the_viewer", () => {
+    const { words } = drawn("done");
+    expect(turnOf(words).x).toBeCloseTo(-64, 0);
+  });
+
+  it("the_words_stand_lifted_off_the_stones_surface", () => {
+    const { words } = drawn("done");
+    const matrix = new DOMMatrix(getComputedStyle(words).transform);
+    expect(matrix.m43).toBeGreaterThanOrEqual(words.offsetHeight / 2);
+  });
+
+  it("the_words_are_in_the_scene_type_on_one_line_and_never_cut", () => {
+    const { words } = drawn("done");
+    const look = getComputedStyle(words);
+    expect(look.fontFamily.startsWith('"Space Grotesk"')).toBe(true);
+    expect(look.fontWeight).toBe("500");
+    expect(look.whiteSpace).toBe("nowrap");
+    expect(look.textOverflow).not.toBe("ellipsis");
+    expect(look.overflowX).toBe("visible");
+    expect(words.scrollWidth).toBeLessThanOrEqual(words.clientWidth);
+  });
+
+  it("the_words_are_drawn_over_their_stones_ball", async () => {
+    const { root, words } = drawn("running");
+    const [ball] = marks(root, "ball") as [HTMLElement];
+    // The words' box is filled with a colour nothing else in the scene has, so a pixel of it says who is on top.
+    words.style.setProperty("background-color", "rgb(255, 0, 255)");
+    const a = words.getBoundingClientRect();
+    const b = ball.getBoundingClientRect();
+    const box = {
+      left: Math.max(a.left, b.left),
+      right: Math.min(a.right, b.right),
+      top: Math.max(a.top, b.top),
+      bottom: Math.min(a.bottom, b.bottom),
+    };
+    expect(box.right - box.left, "the words and the ball overlap across").toBeGreaterThan(4);
+    expect(box.bottom - box.top, "the words and the ball overlap down").toBeGreaterThan(4);
+    const scene = sceneElement(root);
+    const shot = new Image();
+    shot.src = `data:image/png;base64,${await page.screenshot({ element: scene, save: false })}`;
+    await shot.decode();
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = [shot.width, shot.height];
+    const context = canvas.getContext("2d");
+    if (context === null) throw new Error("no 2d canvas to read the screenshot");
+    context.drawImage(shot, 0, 0);
+    const frame = scene.getBoundingClientRect();
+    const scale = shot.width / frame.width;
+    const x = Math.round(((box.left + box.right) / 2 - frame.left) * scale);
+    const y = Math.round(((box.top + box.bottom) / 2 - frame.top) * scale);
+    const pixel = Array.from(context.getImageData(x, y, 1, 1).data).slice(0, 3);
+    expect(pixel, `${pixel.join(", ")} is not the words' own fill`).toEqual([255, 0, 255]);
   });
 });
