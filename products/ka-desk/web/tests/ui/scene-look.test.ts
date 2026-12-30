@@ -8,6 +8,7 @@ import { doneLine, projectViewOf, sceneOf } from "./support/fixtures";
 import { mountRenderer } from "./support/renderer";
 import { contrast, readColour } from "./support/measure";
 import {
+  FULLEST_PATH,
   IN_FLIGHT,
   bottoms,
   drawScene,
@@ -255,32 +256,34 @@ describe("the scene's drawing of the approved reference", () => {
     expect(Math.atan2(matrix.m23, matrix.m22) * (180 / Math.PI)).toBeCloseTo(-64, 0);
   });
 
-  it("a_nearer_stone_is_drawn_over_the_farther_stone_it_overlaps", async () => {
-    // "review" is drawn light and "plan" ink, so the colour where they overlap says which is on top.
-    const root = drawScene(running(sceneOf({ stones: ["plan", "review"] }), "review")).root;
-    const scene = sceneElement(root);
-    const [a, b] = objects(root).map((stone) => stone.getBoundingClientRect()) as [
-      DOMRect,
-      DOMRect,
-    ];
-    expect(b.bottom, "the two stones overlap").toBeGreaterThan(a.top + 4);
-    // Halfway between the two centres lies inside both stones (124 by 78, 60px apart each way).
-    const x = (a.left + a.right + b.left + b.right) / 4;
-    const y = (a.top + a.bottom + b.top + b.bottom) / 4;
-    const shot = new Image();
-    shot.src = `data:image/png;base64,${await page.screenshot({ element: scene, save: false })}`;
-    await shot.decode();
-    const canvas = document.createElement("canvas");
-    [canvas.width, canvas.height] = [shot.width, shot.height];
-    const drawn = canvas.getContext("2d");
-    if (drawn === null) throw new Error("no 2d canvas to read the screenshot");
-    drawn.drawImage(shot, 0, 0);
-    const box = scene.getBoundingClientRect();
-    const scale = shot.width / box.width;
-    const at = { x: Math.round((x - box.left) * scale), y: Math.round((y - box.top) * scale) };
-    const pixel = Array.from(drawn.getImageData(at.x, at.y, 1, 1).data).slice(0, 3);
-    // INK is rgb(21, 23, 26); the light stone would read near PAPER.
-    for (const channel of pixel) expect(channel, `${pixel.join(", ")} is not ink`).toBeLessThan(60);
+  it("no_two_stones_overlap_on_the_fullest_path", async () => {
+    for (const width of [1440, 960]) {
+      await page.viewport(width, 900);
+      const { root } = drawScene(FULLEST_PATH);
+      const ellipses = objects(root).map((stone) => {
+        const box = stone.getBoundingClientRect();
+        return {
+          x: (box.left + box.right) / 2,
+          y: (box.top + box.bottom) / 2,
+          across: box.width / 2,
+          down: box.height / 2,
+        };
+      });
+      expect(ellipses).toHaveLength(17);
+      ellipses.forEach((one, index) => {
+        ellipses.slice(index + 1).forEach((other, further) => {
+          // Two equal ellipses overlap exactly when their centres lie within the sum of the
+          // semi-axes, taken as one ellipse.
+          const reach =
+            ((other.x - one.x) / (one.across + other.across)) ** 2 +
+            ((other.y - one.y) / (one.down + other.down)) ** 2;
+          expect(
+            reach,
+            `${width}: stones ${index} and ${index + 1 + further}`,
+          ).toBeGreaterThanOrEqual(1);
+        });
+      });
+    }
   });
 
   it("the_post_and_its_cap_have_the_reference_sizes", () => {
@@ -343,6 +346,7 @@ describe("the scene's drawing of the approved reference", () => {
 
 describe.each([
   [1440, 900],
+  [960, 900],
   [1280, 800],
 ])("the scene in a %i by %i window", (width, height) => {
   beforeEach(async () => {
@@ -574,6 +578,9 @@ describe("a stone's words' look", () => {
   it("the_words_are_drawn_over_their_stones_ball", async () => {
     const { root, words } = drawn("running");
     const [ball] = marks(root, "ball") as [HTMLElement];
+    // The layout keeps the ball clear of the words (CP-707), so the words are drawn much larger
+    // here, where they do overlap the ball, to read which is painted over which.
+    words.style.setProperty("font-size", "40px");
     // The words' box is filled with a colour nothing else in the scene has, so a pixel of it says who is on top.
     words.style.setProperty("background-color", "rgb(255, 0, 255)");
     const a = words.getBoundingClientRect();

@@ -1,0 +1,300 @@
+/**
+ * Layer 4: every stone's words can be read whole (CP-707 to CP-709). Each measure runs in both wide
+ * windows, on the fullest path a change walk gives and on 17 stones of the longest words, done and
+ * running. A reading panel in front of the scene is left out of every measure (CP-710).
+ */
+
+import { afterEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
+import "../../src/style.css";
+import type { Scene } from "../../src/bridge";
+import { BALL_HOP, MOVE, TURN } from "../../src/motion/timings";
+import { buttonLabelled, press } from "./support/dom";
+import { projectViewOf } from "./support/fixtures";
+import { mountRenderer } from "./support/renderer";
+import { readColour } from "./support/measure";
+import { FULLEST_PATH, longestWordsPath, marks, sceneElement, stoneWords } from "./support/scene";
+
+/** The smallest text size `docs/DESIGN.md` gives. */
+const SMALLEST_TEXT_PX = 11;
+const WINDOWS = [1440, 960] as const;
+const HEIGHT = 900;
+const PATHS: readonly (readonly [string, Scene])[] = [
+  ["the fullest path", FULLEST_PATH],
+  ["the longest words, done", longestWordsPath("done")],
+  ["the longest words, running", longestWordsPath("running")],
+];
+
+type Box = { left: number; right: number; top: number; bottom: number };
+type Ellipse = { x: number; y: number; across: number; down: number };
+
+afterEach(async () => {
+  document.body.replaceChildren();
+  await page.viewport(414, 896);
+});
+
+const boxOf = (element: Element): Box => {
+  const { left, right, top, bottom } = element.getBoundingClientRect();
+  return { left, right, top, bottom };
+};
+
+const apart = (a: Box, b: Box): boolean =>
+  a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+
+/** The ellipse inscribed in a stone's box on the screen. */
+function ellipseOf(stone: Element): Ellipse {
+  const box = boxOf(stone);
+  return {
+    x: (box.left + box.right) / 2,
+    y: (box.top + box.bottom) / 2,
+    across: (box.right - box.left) / 2,
+    down: (box.bottom - box.top) / 2,
+  };
+}
+
+const holds = (ellipse: Ellipse, x: number, y: number): boolean =>
+  ((x - ellipse.x) / ellipse.across) ** 2 + ((y - ellipse.y) / ellipse.down) ** 2 <= 1;
+
+/** Whether any part of the box lies inside the ellipse: the box's point nearest its middle is. */
+function touches(ellipse: Ellipse, box: Box): boolean {
+  const x = Math.min(Math.max(ellipse.x, box.left), box.right);
+  const y = Math.min(Math.max(ellipse.y, box.top), box.bottom);
+  return ((x - ellipse.x) / ellipse.across) ** 2 + ((y - ellipse.y) / ellipse.down) ** 2 < 1;
+}
+
+type Drawn = {
+  label: (index: number) => string;
+  stones: HTMLElement[];
+  words: HTMLElement[];
+};
+
+function drawnOf(root: HTMLElement, name: string): Drawn {
+  const stones = [
+    ...root.querySelectorAll<HTMLElement>('[data-scene] [data-scene-object="stone"]'),
+  ];
+  const words = stoneWords(root);
+  expect(words, name).toHaveLength(stones.length);
+  return {
+    label: (index) => `${name}, stone ${index} "${words[index]?.textContent}"`,
+    stones,
+    words,
+  };
+}
+
+/** The drawn size of each words element is its font size times its on-screen over its own height. */
+function tooSmall({ label, words }: Drawn): string[] {
+  return words.flatMap((element, index) => {
+    const size =
+      (Number.parseFloat(getComputedStyle(element).fontSize) *
+        element.getBoundingClientRect().height) /
+      element.offsetHeight;
+    return size >= SMALLEST_TEXT_PX ? [] : [`${label(index)} is drawn at ${size.toFixed(2)}px`];
+  });
+}
+
+function outsideTheirStone({ label, stones, words }: Drawn): string[] {
+  return words.flatMap((element, index) => {
+    const ellipse = ellipseOf(stones[index] as HTMLElement);
+    const box = boxOf(element);
+    const corners = [
+      [box.left, box.top],
+      [box.right, box.top],
+      [box.left, box.bottom],
+      [box.right, box.bottom],
+    ] as const;
+    const out = corners.filter(([x, y]) => !holds(ellipse, x, y));
+    return out.length === 0 ? [] : [`${label(index)} has ${out.length} corners outside its stone`];
+  });
+}
+
+/** What lies over a stone's words: another stone, a gate, post, plate, ball or words, in the box's way. */
+function covered(root: HTMLElement, drawn: Drawn, hop = 0): string[] {
+  const { label, stones, words } = drawn;
+  const furniture = [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-scene] :is([data-scene-object="gate"], [data-scene-object="post"], [data-scene-object="plate"])',
+    ),
+  ].map(boxOf);
+  const balls = marks(root, "ball").map((ball) => {
+    const box = boxOf(ball);
+    // The hop is 36px in the ball's own frame, which the scene's distance shrinks like the ball.
+    return { ...box, top: box.top - (hop * (box.bottom - box.top)) / ball.offsetHeight };
+  });
+  return words.flatMap((element, index) => {
+    const box = boxOf(element);
+    const hits: string[] = [];
+    stones.forEach((stone, other) => {
+      if (other !== index && touches(ellipseOf(stone), box)) hits.push(`stone ${other}`);
+    });
+    words.forEach((each, other) => {
+      if (other !== index && !apart(box, boxOf(each))) hits.push(`the words of stone ${other}`);
+    });
+    furniture.forEach((each, other) => {
+      if (!apart(box, each)) hits.push(`gate, post or plate ${other}`);
+    });
+    balls.forEach((each, other) => {
+      if (!apart(box, each)) hits.push(`the ball of stone ${other}`);
+    });
+    return hits.length === 0 ? [] : [`${label(index)} is covered by ${hits.join(", ")}`];
+  });
+}
+
+/** Draws each path in each wide window, and gives `check` what is drawn. */
+async function inEachCase(
+  check: (root: HTMLElement, drawn: Drawn, name: string) => void | Promise<void>,
+  view: { reduced_motion: boolean } = { reduced_motion: true },
+): Promise<void> {
+  for (const width of WINDOWS) {
+    await page.viewport(width, HEIGHT);
+    for (const [path, scene] of PATHS) {
+      const { root, renderer } = mountRenderer();
+      renderer.draw(projectViewOf({ scene }, view));
+      const name = `${width} by ${HEIGHT}, ${path}`;
+      await check(root, drawnOf(root, name), name);
+    }
+  }
+}
+
+describe("every stone's words are read whole", () => {
+  it("at_rest_every_stones_words_are_drawn_at_eleven_px_or_more", async () => {
+    await inEachCase((_, drawn) => expect(tooSmall(drawn)).toEqual([]));
+  });
+
+  it("at_rest_every_stones_words_lie_inside_their_stone", async () => {
+    await inEachCase((_, drawn) => expect(outsideTheirStone(drawn)).toEqual([]));
+  });
+
+  it("at_rest_nothing_in_the_scene_overlaps_a_stones_words", async () => {
+    await inEachCase((root, drawn) => expect(covered(root, drawn)).toEqual([]));
+  });
+
+  it("no_ball_at_the_top_of_its_hop_overlaps_any_stones_words", async () => {
+    await inEachCase((root, drawn) => expect(covered(root, drawn, BALL_HOP.heightPx)).toEqual([]));
+  });
+
+  it("with_a_stone_at_the_top_of_its_lift_no_words_are_covered", async () => {
+    await inEachCase((root, drawn) => {
+      drawn.stones.forEach((stone, index) => {
+        stone.style.setProperty("translate", `0px -${MOVE.liftPx}px`);
+        expect(covered(root, drawn), `stone ${index} lifted`).toEqual([]);
+        expect(outsideTheirStone(drawn), `stone ${index} lifted`).toEqual([]);
+        stone.style.removeProperty("translate");
+      });
+    });
+  });
+
+  it("turned_its_full_seven_degrees_toward_each_corner_every_stones_words_are_still_read_whole", async () => {
+    expect(TURN.maxDegrees).toBe(7);
+    for (const width of WINDOWS) {
+      await page.viewport(width, HEIGHT);
+      for (const [path, scene] of PATHS) {
+        const { root, renderer } = mountRenderer();
+        renderer.draw(projectViewOf({ scene }, { reduced_motion: false }));
+        const scenic = sceneElement(root);
+        for (const [x, y] of [
+          [0, 0],
+          [width, 0],
+          [0, HEIGHT],
+          [width, HEIGHT],
+        ] as const) {
+          window.dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y }));
+          for (const animation of scenic.getAnimations()) animation.finish();
+          const name = `${width} by ${HEIGHT}, ${path}, turned toward ${x},${y}`;
+          const drawn = drawnOf(root, name);
+          expect(tooSmall(drawn)).toEqual([]);
+          expect(outsideTheirStone(drawn)).toEqual([]);
+          expect(covered(root, drawn)).toEqual([]);
+          expect(covered(root, drawn, BALL_HOP.heightPx)).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it("with_motion_stopped_every_stones_words_are_kept_and_read_whole", async () => {
+    for (const paused of [true, false]) {
+      await inEachCase(
+        (root, drawn, name) => {
+          if (paused) press(buttonLabelled(root, "Pause motion"));
+          const kept = drawn.words.map((element) => element.textContent);
+          expect(kept, name).toEqual(
+            (PATHS.find(([path]) => name.endsWith(path))?.[1].objects ?? []).map(
+              (object) => object.words,
+            ),
+          );
+          expect(document.getAnimations().filter((each) => each.playState === "running")).toEqual(
+            [],
+          );
+          expect(tooSmall(drawn)).toEqual([]);
+          expect(outsideTheirStone(drawn)).toEqual([]);
+          expect(covered(root, drawn)).toEqual([]);
+        },
+        { reduced_motion: !paused },
+      );
+    }
+  });
+});
+
+/** The pixels of a screenshot of the scene, with the scale from CSS pixels to them. */
+async function paintOf(scene: HTMLElement) {
+  const shot = new Image();
+  shot.src = `data:image/png;base64,${await page.screenshot({ element: scene, save: false })}`;
+  await shot.decode();
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = [shot.width, shot.height];
+  const context = canvas.getContext("2d");
+  if (context === null) throw new Error("no 2d canvas to read the screenshot");
+  context.drawImage(shot, 0, 0);
+  const frame = scene.getBoundingClientRect();
+  return { context, frame, scale: shot.width / frame.width };
+}
+
+/** The words whose colour is missing from the upper or the lower half of their box in the painted scene. */
+async function unpainted(root: HTMLElement, { label, words }: Drawn): Promise<string[]> {
+  const { context, frame, scale } = await paintOf(sceneElement(root));
+  const found: string[] = [];
+  words.forEach((element, index) => {
+    const colour = readColour(getComputedStyle(element).color);
+    const box = boxOf(element);
+    const middle = (box.top + box.bottom) / 2;
+    const halves = [
+      ["upper", box.top, middle],
+      ["lower", middle, box.bottom],
+    ] as const;
+    for (const [half, top, bottom] of halves) {
+      const x = Math.max(0, Math.round((box.left - frame.left) * scale));
+      const y = Math.max(0, Math.round((top - frame.top) * scale));
+      const width = Math.max(1, Math.round((box.right - box.left) * scale));
+      const height = Math.max(1, Math.round((bottom - top) * scale));
+      const pixels = context.getImageData(x, y, width, height).data;
+      let painted = 0;
+      for (let at = 0; at < pixels.length; at += 4) {
+        const near = [colour.r, colour.g, colour.b].every(
+          (channel, offset) => Math.abs((pixels[at + offset] ?? 0) - channel) <= 40,
+        );
+        if (near) painted += 1;
+      }
+      if (painted < 3) found.push(`${label(index)} paints none of its ${half} half`);
+    }
+  });
+  return found;
+}
+
+describe("every stone's words are painted", () => {
+  it("every_stones_words_are_painted_whole", async () => {
+    await inEachCase(async (root, drawn) => expect(await unpainted(root, drawn)).toEqual([]));
+  });
+
+  it("the_painted_proof_fails_on_sunken_words", async () => {
+    await page.viewport(1440, HEIGHT);
+    const { root, renderer } = mountRenderer();
+    renderer.draw(projectViewOf({ scene: FULLEST_PATH }, { reduced_motion: true }));
+    const drawn = drawnOf(root, "the fullest path");
+    expect(await unpainted(root, drawn)).toEqual([]);
+    // Upright about its own middle, with no lift: the lower half goes under the stone's surface.
+    drawn.words[0]?.style.setProperty("transform", "rotateX(-64deg)");
+    const found = await unpainted(root, drawn);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain("stone 0");
+    expect(found[0]).toContain("lower half");
+  });
+});
