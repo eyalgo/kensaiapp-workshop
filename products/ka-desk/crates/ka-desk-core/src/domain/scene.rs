@@ -89,6 +89,7 @@ fn objects_of(kind: SceneKind, names: Vec<&str>) -> Vec<SceneObject> {
 }
 
 mod moves;
+mod stone_words;
 
 pub(in crate::domain) use moves::with_moves;
 
