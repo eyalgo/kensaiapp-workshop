@@ -306,3 +306,9 @@ pub const TITLE_PROJECT_CANNOT_BE_SHOWN: &str = "{project name} — State cannot
 pub const TITLE_PROJECT_WALK_RUNNING_OLD: &str = "{project name} — Walk running · Old";
 pub const TITLE_PROJECT_CANNOT_BE_SHOWN_OLD: &str =
     "{project name} — State cannot be shown yet · Old";
+
+// The words on a stone whose step is the audit (CP-701, CP-702), from the change's
+// `change_text.md`.
+pub const AUDITED_STEP_WORDS: &str = "{audited step words}";
+pub const AUDIT: &str = "Audit";
+pub const AUDIT_OF: &str = "{audited step words} Audit";
