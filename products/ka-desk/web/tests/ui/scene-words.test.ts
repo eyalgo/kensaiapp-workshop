@@ -121,14 +121,13 @@ function outsideTheirStone({ label, stones, words }: Drawn): string[] {
   });
 }
 
-/** What lies over a stone's words: another stone, a gate, post, plate, ball or words, in the box's way. */
+/**
+ * What lies over a stone's words: another stone, a ball or words, in the box's way. A gate, a post
+ * and a plate stand farther than every stone, so the nearer stone is drawn over them where their
+ * boxes meet its words; what they paint over the words is read by `paintedOver`.
+ */
 function covered(root: HTMLElement, drawn: Drawn, hop = 0): string[] {
   const { label, stones, words } = drawn;
-  const furniture = [
-    ...root.querySelectorAll<HTMLElement>(
-      '[data-scene] :is([data-scene-object="gate"], [data-scene-object="post"], [data-scene-object="plate"])',
-    ),
-  ].map(boxOf);
   const balls = marks(root, "ball").map((ball) => {
     const box = boxOf(ball);
     // The hop is 36px in the ball's own frame, which the scene's distance shrinks like the ball.
@@ -142,9 +141,6 @@ function covered(root: HTMLElement, drawn: Drawn, hop = 0): string[] {
     });
     words.forEach((each, other) => {
       if (other !== index && !apart(box, boxOf(each))) hits.push(`the words of stone ${other}`);
-    });
-    furniture.forEach((each, other) => {
-      if (!apart(box, each)) hits.push(`gate, post or plate ${other}`);
     });
     balls.forEach((each, other) => {
       if (!apart(box, each)) hits.push(`the ball of stone ${other}`);
@@ -179,7 +175,10 @@ describe("every stone's words are read whole", () => {
   });
 
   it("at_rest_nothing_in_the_scene_overlaps_a_stones_words", async () => {
-    await inEachCase((root, drawn) => expect(covered(root, drawn)).toEqual([]));
+    await inEachCase(async (root, drawn) => {
+      expect(covered(root, drawn)).toEqual([]);
+      expect(await paintedOver(root, drawn)).toEqual([]);
+    });
   });
 
   it("no_ball_at_the_top_of_its_hop_overlaps_any_stones_words", async () => {
@@ -187,13 +186,14 @@ describe("every stone's words are read whole", () => {
   });
 
   it("with_a_stone_at_the_top_of_its_lift_no_words_are_covered", async () => {
-    await inEachCase((root, drawn) => {
-      drawn.stones.forEach((stone, index) => {
+    await inEachCase(async (root, drawn) => {
+      for (const [index, stone] of drawn.stones.entries()) {
         stone.style.setProperty("translate", `0px -${MOVE.liftPx}px`);
         expect(covered(root, drawn), `stone ${index} lifted`).toEqual([]);
+        expect(await paintedOver(root, drawn), `stone ${index} lifted`).toEqual([]);
         expect(outsideTheirStone(drawn), `stone ${index} lifted`).toEqual([]);
         stone.style.removeProperty("translate");
-      });
+      }
     });
   });
 
@@ -218,6 +218,7 @@ describe("every stone's words are read whole", () => {
           expect(tooSmall(drawn)).toEqual([]);
           expect(outsideTheirStone(drawn)).toEqual([]);
           expect(covered(root, drawn)).toEqual([]);
+          expect(await paintedOver(root, drawn), name).toEqual([]);
           expect(covered(root, drawn, BALL_HOP.heightPx)).toEqual([]);
         }
       }
@@ -227,7 +228,7 @@ describe("every stone's words are read whole", () => {
   it("with_motion_stopped_every_stones_words_are_kept_and_read_whole", async () => {
     for (const paused of [true, false]) {
       await inEachCase(
-        (root, drawn, name) => {
+        async (root, drawn, name) => {
           if (paused) press(buttonLabelled(root, "Pause motion"));
           const kept = drawn.words.map((element) => element.textContent);
           expect(kept, name).toEqual(
@@ -241,6 +242,7 @@ describe("every stone's words are read whole", () => {
           expect(tooSmall(drawn)).toEqual([]);
           expect(outsideTheirStone(drawn)).toEqual([]);
           expect(covered(root, drawn)).toEqual([]);
+          expect(await paintedOver(root, drawn)).toEqual([]);
         },
         { reduced_motion: !paused },
       );
@@ -260,6 +262,54 @@ async function paintOf(scene: HTMLElement) {
   context.drawImage(shot, 0, 0);
   const frame = scene.getBoundingClientRect();
   return { context, frame, scale: shot.width / frame.width };
+}
+
+/**
+ * The words a gate, a post or a plate is painted over, in part, read from what is drawn (CP-708).
+ * The scene is shot with its gates and posts and again with them hidden, every running animation
+ * held still for both shots, and a pixel inside a words box that differs between the two shots
+ * is one of theirs. Only words whose box meets a gate's or a post's box are shot.
+ */
+async function paintedOver(root: HTMLElement, { label, words }: Drawn): Promise<string[]> {
+  const standing = [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-scene] :is([data-scene-object="gate"], [data-scene-object="post"])',
+    ),
+  ];
+  const near = words.flatMap((element, index) => {
+    const box = boxOf(element);
+    return standing.some((each) => !apart(box, boxOf(each))) ? [{ index, box }] : [];
+  });
+  if (near.length === 0) return [];
+  const held = document.getAnimations().filter((each) => each.playState === "running");
+  for (const animation of held) animation.pause();
+  try {
+    const scene = sceneElement(root);
+    const shown = await paintOf(scene);
+    for (const each of standing) each.style.setProperty("visibility", "hidden");
+    const hidden = await paintOf(scene);
+    for (const each of standing) each.style.removeProperty("visibility");
+    return near.flatMap(({ index, box }) => {
+      const x = Math.max(0, Math.round((box.left - shown.frame.left) * shown.scale));
+      const y = Math.max(0, Math.round((box.top - shown.frame.top) * shown.scale));
+      const width = Math.max(1, Math.round((box.right - box.left) * shown.scale));
+      const height = Math.max(1, Math.round((box.bottom - box.top) * shown.scale));
+      const a = shown.context.getImageData(x, y, width, height).data;
+      const b = hidden.context.getImageData(x, y, width, height).data;
+      let differing = 0;
+      for (let at = 0; at < a.length; at += 4) {
+        const gap = [0, 1, 2].some(
+          (channel) => Math.abs((a[at + channel] ?? 0) - (b[at + channel] ?? 0)) > 8,
+        );
+        if (gap) differing += 1;
+      }
+      return differing === 0
+        ? []
+        : [`${label(index)} has ${differing} pixels painted by a gate, post or plate`];
+    });
+  } finally {
+    for (const animation of held) animation.play();
+  }
 }
 
 /** Whether a reading panel or the header is drawn over any part of the words' box (CP-710). */
@@ -328,5 +378,31 @@ describe("every stone's words are painted", () => {
     expect(found).toHaveLength(1);
     expect(found[0]).toContain(`stone ${sunk} `);
     expect(found[0]).toContain("lower half");
+  });
+
+  it("the_painted_check_of_gates_and_posts_fails_on_a_gate_standing_before_words", async () => {
+    await page.viewport(1440, HEIGHT);
+    const { root, renderer } = mountRenderer();
+    renderer.draw(
+      projectViewOf({ scene: withTheStationsAround(FULLEST_PATH) }, { reduced_motion: true }),
+    );
+    const drawn = drawnOf(root, "the fullest path");
+    expect(await paintedOver(root, drawn)).toEqual([]);
+    const gate = root.querySelector<HTMLElement>('[data-scene] [data-scene-object="gate"]');
+    if (gate === null) throw new Error("the path draws no gate");
+    // Stand the gate a step nearer than the seventh stone, so it rises in front of farther stones.
+    const seventh = drawn.stones[6];
+    if (seventh === undefined) throw new Error("the fullest path draws fewer than seven stones");
+    const depth = Number(seventh.style.getPropertyValue("--scene-y")) + 0.01;
+    gate.style.setProperty("--scene-x", seventh.style.getPropertyValue("--scene-x"));
+    gate.style.setProperty("--scene-y", String(depth));
+    const found = await paintedOver(root, drawn);
+    expect(found.length, "a gate standing before words is seen").toBeGreaterThan(0);
+    // Every stone reported stands farther than the gate: what was seen is the gate, not noise.
+    for (const line of found) {
+      const stone = drawn.stones[Number(/, stone (\d+) /.exec(line)?.[1])];
+      expect(stone, line).toBeDefined();
+      expect(Number(stone?.style.getPropertyValue("--scene-y")), line).toBeLessThan(depth);
+    }
   });
 });
