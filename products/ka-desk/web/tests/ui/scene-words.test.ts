@@ -12,7 +12,7 @@ import { BALL_HOP, MOVE, TURN } from "../../src/motion/timings";
 import { buttonLabelled, press } from "./support/dom";
 import { projectViewOf } from "./support/fixtures";
 import { mountRenderer } from "./support/renderer";
-import { readColour } from "./support/measure";
+import { groundOf, readColour } from "./support/measure";
 import { FULLEST_PATH, longestWordsPath, marks, sceneElement, stoneWords } from "./support/scene";
 
 /** The smallest text size `docs/DESIGN.md` gives. */
@@ -248,12 +248,26 @@ async function paintOf(scene: HTMLElement) {
   return { context, frame, scale: shot.width / frame.width };
 }
 
-/** The words whose colour is missing from the upper or the lower half of their box in the painted scene. */
+/** Whether a reading panel or the header is drawn over any part of the words' box (CP-710). */
+function underAPanel(root: HTMLElement, box: Box): boolean {
+  const reading = [...root.querySelectorAll<HTMLElement>("[data-part], .banner")];
+  expect(reading.length).toBeGreaterThan(0);
+  return reading.some((panel) => !apart(box, boxOf(panel)));
+}
+
+/**
+ * The words whose colour is missing from the upper or the lower half of their box in the painted
+ * scene. Words a reading panel covers are left out: the panels say the same facts (CP-710).
+ */
 async function unpainted(root: HTMLElement, { label, words }: Drawn): Promise<string[]> {
   const { context, frame, scale } = await paintOf(sceneElement(root));
   const found: string[] = [];
   words.forEach((element, index) => {
+    if (underAPanel(root, boxOf(element))) return;
     const colour = readColour(getComputedStyle(element).color);
+    const ground = groundOf(element);
+    const gap = (r: number, g: number, b: number, of: typeof colour) =>
+      Math.hypot(r - of.r, g - of.g, b - of.b);
     const box = boxOf(element);
     const middle = (box.top + box.bottom) / 2;
     const halves = [
@@ -268,10 +282,11 @@ async function unpainted(root: HTMLElement, { label, words }: Drawn): Promise<st
       const pixels = context.getImageData(x, y, width, height).data;
       let painted = 0;
       for (let at = 0; at < pixels.length; at += 4) {
-        const near = [colour.r, colour.g, colour.b].every(
-          (channel, offset) => Math.abs((pixels[at + offset] ?? 0) - channel) <= 40,
-        );
-        if (near) painted += 1;
+        const [r = 0, g = 0, b = 0] = [pixels[at], pixels[at + 1], pixels[at + 2]];
+        // A glyph's edge is blended with the stone, so a pixel counts as the words' when it lies
+        // within two thirds of the distance between their colour and the stone's of the words' colour.
+        const toWords = gap(r, g, b, colour);
+        if (toWords <= (gap(ground.r, ground.g, ground.b, colour) * 2) / 3) painted += 1;
       }
       if (painted < 3) found.push(`${label(index)} paints none of its ${half} half`);
     }
@@ -290,11 +305,14 @@ describe("every stone's words are painted", () => {
     renderer.draw(projectViewOf({ scene: FULLEST_PATH }, { reduced_motion: true }));
     const drawn = drawnOf(root, "the fullest path");
     expect(await unpainted(root, drawn)).toEqual([]);
+    // The nearest stone whose words no panel covers, since a panel's words are left out of the proof.
+    const sunk = drawn.words.findIndex((words) => !underAPanel(root, boxOf(words)));
+    expect(sunk).toBeGreaterThanOrEqual(0);
     // Upright about its own middle, with no lift: the lower half goes under the stone's surface.
-    drawn.words[0]?.style.setProperty("transform", "rotateX(-64deg)");
+    drawn.words[sunk]?.style.setProperty("transform", "rotateX(-64deg)");
     const found = await unpainted(root, drawn);
     expect(found).toHaveLength(1);
-    expect(found[0]).toContain("stone 0");
+    expect(found[0]).toContain(`stone ${sunk} `);
     expect(found[0]).toContain("lower half");
   });
 });

@@ -1,4 +1,4 @@
-/** Layer 4: the drawn scene's look, held to DESIGN version 8 and the approved reference. */
+/** Layer 4: the drawn scene's look, held to `docs/DESIGN.md` and the approved reference. */
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
@@ -578,19 +578,26 @@ describe("a stone's words' look", () => {
   it("the_words_are_drawn_over_their_stones_ball", async () => {
     const { root, words } = drawn("running");
     const [ball] = marks(root, "ball") as [HTMLElement];
-    // The layout keeps the ball clear of the words (CP-707), so the words are drawn much larger
-    // here, where they do overlap the ball, to read which is painted over which.
-    words.style.setProperty("font-size", "40px");
+    // The layout keeps the ball clear of the words (CP-707), so the ball is moved down the plane
+    // here, onto the words, to read which of the two is painted over the other.
     // The words' box is filled with a colour nothing else in the scene has, so a pixel of it says who is on top.
     words.style.setProperty("background-color", "rgb(255, 0, 255)");
-    const a = words.getBoundingClientRect();
-    const b = ball.getBoundingClientRect();
-    const box = {
-      left: Math.max(a.left, b.left),
-      right: Math.min(a.right, b.right),
-      top: Math.max(a.top, b.top),
-      bottom: Math.min(a.bottom, b.bottom),
+    const overlap = () => {
+      const a = words.getBoundingClientRect();
+      const b = ball.getBoundingClientRect();
+      return {
+        left: Math.max(a.left, b.left),
+        right: Math.min(a.right, b.right),
+        top: Math.max(a.top, b.top),
+        bottom: Math.min(a.bottom, b.bottom),
+      };
     };
+    for (let down = 0; down <= 200; down += 4) {
+      ball.style.setProperty("translate", `0px ${down}px`);
+      const now = overlap();
+      if (now.bottom - now.top > 8 && now.right - now.left > 8) break;
+    }
+    const box = overlap();
     expect(box.right - box.left, "the words and the ball overlap across").toBeGreaterThan(4);
     expect(box.bottom - box.top, "the words and the ball overlap down").toBeGreaterThan(4);
     const scene = sceneElement(root);
@@ -604,9 +611,19 @@ describe("a stone's words' look", () => {
     context.drawImage(shot, 0, 0);
     const frame = scene.getBoundingClientRect();
     const scale = shot.width / frame.width;
-    const x = Math.round(((box.left + box.right) / 2 - frame.left) * scale);
-    const y = Math.round(((box.top + box.bottom) / 2 - frame.top) * scale);
-    const pixel = Array.from(context.getImageData(x, y, 1, 1).data).slice(0, 3);
-    expect(pixel, `${pixel.join(", ")} is not the words' own fill`).toEqual([255, 0, 255]);
+    // Glyph edges blend with the fill, so the overlap is read over a grid, and the words' own fill
+    // must show in it: were the ball painted over the words, none of the overlap would.
+    const fills = [...Array(25).keys()].filter((at) => {
+      const x = box.left + ((box.right - box.left) * ((at % 5) + 0.5)) / 5;
+      const y = box.top + ((box.bottom - box.top) * (Math.floor(at / 5) + 0.5)) / 5;
+      const [r, g, b] = context.getImageData(
+        Math.round((x - frame.left) * scale),
+        Math.round((y - frame.top) * scale),
+        1,
+        1,
+      ).data;
+      return r === 255 && g === 0 && b === 255;
+    });
+    expect(fills.length, "the words' own fill shows over the ball").toBeGreaterThan(0);
   });
 });
