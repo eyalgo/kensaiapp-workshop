@@ -11,15 +11,18 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Sealed
+**Status:** Open
 
-`ka-desk · tobiishi · 2026-12-26_keep-finished-steps-as-blue-stones` — while a project is open, ka-desk
-keeps the steps of the change in flight it saw running, and shows the ones the walk has gone past as a
-blue stone in the scene and the word `done` in the parts (UXD UX-F2 steps 3 and 4), under `CONTENT.md`'s
-*A kept step* rule. Scope boundary: steps ka-desk saw since the project opened, for the current change
-only, nothing kept between launches; a step from before opening or still to come gets nothing, and the
-last step is never called done. Not in it: the whole chain at once (waits on the journey server) and the
-real-Mac sign-off (`ka-desk · shukuba · 2026-12-08_look-and-read`), which comes after this unit.
-FDR fit: in-scope — UX-F2 already asks for the done stones and CONTENT.md version 4 gives their word; no
-FDR rule moves. Feature, changing, full lane, size not shown (about 18 files, about 3 new).
-Product fit: the path of finished steps the owner missed at the 2026-12-25 trial comes back as blue stones.
+`ka-desk · tobiishi · 2026-12-30_write-the-step-name-on-each-stone` — opened by hand on the owner's words of
+2026-12-30, amended the same day after the sketch, with no station behind it: every stone in the project
+screen's scene carries its own step's name in plain words ("Code Integrity", and "Design Audit" for a
+running audit), made by the core beside the server's name, white on a blue (done) stone and blue on a
+light (running) stone, readable whole in the 1440 by 900 and 960 by 900 windows on the 17-stone path; the
+stones grow and stand in rows of about three, *Running now* names a lone running audit's run, and
+`docs/DESIGN.md` and `docs/CONTENT.md` change with it.
+Scope boundary: the project screen's scene and that one panel line; not dropping *Running now* (a later
+change), not the instance screen, no stones for steps still to come, no names on the posts, no edit
+under `.behave/` (QA's).
+FDR fit: in-scope — no FDR rule moves. Feature, changing, full lane, planned by `ad-hoc-plan` in eight
+tasks, size not shown.
+Product fit: the owner reads which step each stone is without turning to the panels.
