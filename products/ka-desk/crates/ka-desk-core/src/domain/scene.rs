@@ -95,6 +95,7 @@ mod moves;
 mod stone_words;
 
 pub(in crate::domain) use moves::with_moves;
+pub(in crate::domain) use stone_words::AUDIT_STEP;
 
 #[cfg(test)]
 mod tests;

@@ -8,6 +8,7 @@ use crate::domain::project::{Held, KeptSteps, OpenProject, ShownStep};
 use crate::domain::reading_view::{
     Status, answered_group, change_status, old_mark, old_since, plain, read_at_mark, status,
 };
+use crate::domain::scene::AUDIT_STEP;
 use crate::domain::view::{Line, LineState, LineStateKind, Part, PartKey};
 use crate::domain::words;
 use crate::ports::{
@@ -132,11 +133,12 @@ fn from_change(change: &ChangeStep, held: &Held<ChangeStep>, kept: &KeptSteps) -
 }
 
 /// Each step the kept-step list draws, one line per entry. A running step has its run named where
-/// it has more than one entry, and a done step says so in its state and names no run (CP-684).
+/// it has more than one entry or is the audit, whose stone needs the run to say which audit it is,
+/// and a done step says so in its state and names no run (CP-684, CP-711).
 fn step_lines(shown: &[ShownStep<'_>]) -> Vec<Line> {
     let mut lines = Vec::new();
     for step in shown {
-        let several = step.entries.len() > 1;
+        let names_its_run = step.entries.len() > 1 || step.name == AUDIT_STEP;
         for entry in &step.entries {
             let mut line = plain(
                 &format!("step-{}", entry.suffix),
@@ -147,7 +149,7 @@ fn step_lines(shown: &[ShownStep<'_>]) -> Vec<Line> {
                     kind: LineStateKind::Done,
                     text: words::STEP_DONE.into(),
                 });
-            } else if let (true, Some(run)) = (several, entry.run) {
+            } else if let (true, Some(run)) = (names_its_run, entry.run) {
                 let text = words::fill(words::STEP_RUN, &[(words::RUN_NAME, run)]);
                 line.lines.push(plain("run", &text));
             }
