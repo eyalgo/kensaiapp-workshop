@@ -161,15 +161,21 @@ export const DONE_THEN_RUNNING: Scene = {
 
 /** A scene of the named objects, near to far: the stones, then the gates, then the posts. */
 export function sceneOf(
-  names: { stones?: string[]; gates?: string[]; posts?: string[] } = {},
+  names: {
+    stones?: string[];
+    /** The words of each stone, in the order of `stones`; a stone's name when not given. */
+    stoneWords?: string[];
+    gates?: string[];
+    posts?: string[];
+  } = {},
 ): Scene {
   const of = (kind: SceneKind, list: readonly string[] = []) =>
     list.map((name, index) => ({ key: `${kind}-${index}`, kind, name }));
-  const objects = [
-    ...of("stone", names.stones),
-    ...of("gate", names.gates),
-    ...of("post", names.posts),
-  ];
+  const stones = of("stone", names.stones).map((stone, index) => ({
+    ...stone,
+    words: names.stoneWords?.[index] ?? stone.name,
+  }));
+  const objects = [...stones, ...of("gate", names.gates), ...of("post", names.posts)];
   return { path: objects.length > 0, objects };
 }
 

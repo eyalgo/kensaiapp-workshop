@@ -47,6 +47,15 @@ export function objects(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(`[data-scene] :is(${kinds.join(",")})`)];
 }
 
+/** The words elements of the stones, in page order. */
+export function stoneWords(root: HTMLElement): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-scene] [data-scene-object="stone"] > .scene-stone-words',
+    ),
+  ];
+}
+
 export function plane(root: HTMLElement): HTMLElement | null {
   return root.querySelector<HTMLElement>("[data-scene] > .scene-plane");
 }

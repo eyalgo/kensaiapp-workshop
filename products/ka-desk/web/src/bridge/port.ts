@@ -134,6 +134,8 @@ export type SceneObject = {
   readonly running?: boolean;
   readonly done?: boolean;
   readonly moves?: string;
+  /** A stone's plain words, drawn on the stone; a gate and a post carry none. */
+  readonly words?: string;
 };
 
 /** The scene behind the project view: its objects from near to far, and whether a path is drawn. */
