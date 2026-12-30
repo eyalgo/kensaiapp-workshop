@@ -25,7 +25,19 @@ export default defineConfig({
           include: ["tests/ui/**/*.test.ts"],
           browser: {
             enabled: true,
-            provider: playwright({ contextOptions: { reducedMotion: "reduce" } }),
+            // No window of its own: Vitest's window shrinks the page to fit the screen it opens on,
+            // so a screenshot's size, and what it can show of small text, would follow the machine.
+            // The page is drawn whole at the widest window the tests use, at a Retina screen's scale:
+            // the flag gives the page's lines that scale, deviceScaleFactor its screenshots.
+            headless: true,
+            provider: playwright({
+              contextOptions: {
+                reducedMotion: "reduce",
+                viewport: { width: 1440, height: 900 },
+                deviceScaleFactor: 2,
+              },
+              launchOptions: { args: ["--force-device-scale-factor=2"] },
+            }),
             instances: [{ browser: "chromium" }],
           },
         },

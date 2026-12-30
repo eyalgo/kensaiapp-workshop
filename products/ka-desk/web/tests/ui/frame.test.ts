@@ -288,10 +288,11 @@ function letTheSceneBeHit(root: HTMLElement): void {
   root.querySelector("[data-scene]")?.removeAttribute("inert");
 }
 
-/** Every element under `within` that shows text of its own or is a control. */
+/** Every element under `within`, the scene's own words left out, that shows text or is a control. */
 function readOrUsed(within: HTMLElement): HTMLElement[] {
   return shownElements(within).filter(
     (element) =>
+      !element.closest("[data-scene]") &&
       (ownText(element) !== "" || element.matches("button, a[href], input")) &&
       element.checkVisibility(),
   );

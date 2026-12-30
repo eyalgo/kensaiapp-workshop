@@ -336,7 +336,8 @@ async function unpainted(root: HTMLElement, { label, words }: Drawn): Promise<st
     const middle = (box.top + box.bottom) / 2;
     const halves = [
       ["upper", box.top, middle],
-      ["lower", middle, box.bottom],
+      // A tenth of the box below its middle: a sunken name still paints the rows at the middle itself.
+      ["lower", middle + (box.bottom - box.top) / 10, box.bottom],
     ] as const;
     for (const [half, top, bottom] of halves) {
       const x = Math.max(0, Math.round((box.left - frame.left) * scale));
@@ -369,15 +370,21 @@ describe("every stone's words are painted", () => {
     renderer.draw(projectViewOf({ scene: FULLEST_PATH }, { reduced_motion: true }));
     const drawn = drawnOf(root, "the fullest path");
     expect(await unpainted(root, drawn)).toEqual([]);
-    // The nearest stone whose words no panel covers, since a panel's words are left out of the proof.
-    const sunk = drawn.words.findIndex((words) => !underAPanel(root, boxOf(words)));
-    expect(sunk).toBeGreaterThanOrEqual(0);
-    // Upright about its own middle, with no lift: the lower half goes under the stone's surface.
-    drawn.words[sunk]?.style.setProperty("transform", "rotateX(-64deg)");
-    const found = await unpainted(root, drawn);
-    expect(found).toHaveLength(1);
-    expect(found[0]).toContain(`stone ${sunk} `);
-    expect(found[0]).toContain("lower half");
+    // Every stone whose words no panel covers, since a panel's words are left out of the proof.
+    const read = drawn.words.flatMap((words, index) =>
+      underAPanel(root, boxOf(words)) ? [] : [{ words, index }],
+    );
+    expect(read.length).toBeGreaterThan(0);
+    for (const { words, index } of read) {
+      // Upright about its own middle, with no lift: the lower half goes under the stone's surface.
+      words.style.setProperty("transform", "rotateX(-64deg)");
+      // On the farthest stones the sunken words also slide onto the rim, whose ink reads as paint:
+      // there the words leave their stone, which the at-rest case sees.
+      const found = [...(await unpainted(root, drawn)), ...outsideTheirStone(drawn)];
+      expect(found.length, drawn.label(index)).toBeGreaterThan(0);
+      for (const line of found) expect(line).toContain(drawn.label(index));
+      words.style.removeProperty("transform");
+    }
   });
 
   it("the_painted_check_of_gates_and_posts_fails_on_a_gate_standing_before_words", async () => {
