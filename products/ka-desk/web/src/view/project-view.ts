@@ -1,4 +1,4 @@
-import type { Line, Part, View } from "../bridge";
+import type { Line, Mark, Part, View } from "../bridge";
 import { createChangeMark } from "./change-mark";
 import { arrange, createStatusMessage, makeElement } from "./element";
 import type { BodyPanel } from "./panel";
@@ -25,12 +25,20 @@ type LineList = {
 /** Told of each element that newly shows a mark, with the mark's key. */
 type OnNewMark = (element: HTMLElement, key: string) => void;
 
-/** The keys of every mark on these lines and the lines under them. */
+/**
+ * The mark a line shows. A line for a screen reader alone shows none: its mark is there to tell
+ * which stone moves, and the word beside the change's name tells the change to everyone.
+ */
+function shownMark(line: Line): Mark | undefined {
+  return line.unseen === true ? undefined : line.mark;
+}
+
+/** The keys of every mark shown on these lines and the lines under them. */
 function markKeys(lines: readonly Line[]): string[] {
-  return lines.flatMap((line) => [
-    ...(line.mark === undefined ? [] : [line.mark.key]),
-    ...markKeys(line.lines ?? []),
-  ]);
+  return lines.flatMap((line) => {
+    const mark = shownMark(line);
+    return [...(mark === undefined ? [] : [mark.key]), ...markKeys(line.lines ?? [])];
+  });
 }
 
 /** The control a line hands focus to: its own button when it has one, else the line itself. */
@@ -62,9 +70,10 @@ function createLine(
     element.classList.toggle("line-unseen", isUnseen);
     if (isUnseen) element.removeAttribute("tabindex");
     else element.tabIndex = -1;
-    const isNewlyMarked = mark.update(next.mark);
-    if (next.mark === undefined) mark.element.remove();
-    else if (isNewlyMarked) onNewMark(mark.element, next.mark.key);
+    const nextMark = shownMark(next);
+    const isNewlyMarked = mark.update(nextMark);
+    if (nextMark === undefined) mark.element.remove();
+    else if (isNewlyMarked) onNewMark(mark.element, nextMark.key);
     if (next.state === undefined) {
       state?.remove();
       state = null;
@@ -103,7 +112,7 @@ function createLine(
       [
         text,
         state,
-        next.mark === undefined ? null : mark.element,
+        nextMark === undefined ? null : mark.element,
         old,
         path?.element ?? null,
         under.length > 0 ? nested.element : null,

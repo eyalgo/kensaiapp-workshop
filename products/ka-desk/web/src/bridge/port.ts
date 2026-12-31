@@ -78,7 +78,8 @@ export type LineState = { readonly kind: LineStateKind; readonly text: string };
  * One line of a part, with the lines nested under it; `path` is the path the line names,
  * `state` is the state word drawn beside the line's words, `marks_change` says the line reports
  * that the part's state changed, `mark` is the change mark drawn beside the line's words, and
- * `unseen` says the line is given to a screen reader and takes no room on screen.
+ * `unseen` says the line is given to a screen reader and takes no room on screen; its mark is not
+ * drawn, and only keys the stone it moves.
  */
 export type Line = {
   key: string;

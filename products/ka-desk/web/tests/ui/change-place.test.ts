@@ -102,6 +102,27 @@ describe("the change in flight, in the part that tells where the project stands"
     expect(request.tabIndex).toBe(-1);
   });
 
+  it("a_line_not_drawn_reads_no_mark_since_the_word_beside_the_changes_name_tells_it", () => {
+    const { root } = drawn(
+      fourParts({
+        key: "change",
+        text: "Change in flight: first",
+        mark: { key: "mark-2", text: "build running · just now" },
+        lines: [
+          stepLine("step-build", "Step: build", {
+            unseen: true,
+            state: { kind: "running", text: "running" },
+            mark: { key: "mark-1", text: "New · just now" },
+          }),
+        ],
+      }),
+    );
+
+    expect(lineNamed(root, "Step: build").textContent).toBe("Step: buildrunning");
+    const marks = [...root.querySelectorAll(".line-mark")].map((mark) => mark.textContent);
+    expect(marks).toEqual(["build running · just now"]);
+  });
+
   it("a_nested_list_of_only_lines_not_drawn_leaves_no_bar_or_padding_on_screen", () => {
     const { root } = drawn(
       fourParts({
