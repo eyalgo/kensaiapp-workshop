@@ -1,4 +1,5 @@
 import type { Entry } from "../fleet";
+import { createAnswerForm } from "./answer-form";
 import { make } from "./element";
 import { drawWords } from "./words";
 
@@ -51,9 +52,10 @@ function drawSteps(steps: readonly Step[]): HTMLElement {
   );
 }
 
-function drawQuestions({ questions }: Asked): readonly HTMLElement[] {
+function drawQuestions({ questions, reply, isAnswered }: Asked): readonly HTMLElement[] {
+  if (reply && !reply.isSent && !isAnswered) return [createAnswerForm(reply.id, questions)];
   return questions.map(({ text, options }) => {
-    const choices = make("ul", "", ...options.map((option) => make("li", "", option)));
+    const choices = make("ul", "", ...options.map(({ label }) => make("li", "", label)));
     return make("div", "words", make("p", "", text), choices);
   });
 }
@@ -61,7 +63,11 @@ function drawQuestions({ questions }: Asked): readonly HTMLElement[] {
 function fromWords(entry: Exclude<Entry, Step>): string {
   if (entry.kind === "owner") return "You";
   if (entry.kind === "said") return "";
-  return entry.isAnswered ? "Asked you, answered" : "Asking you. Answer in its terminal";
+  if (entry.isAnswered) return "Asked you, answered";
+  if (entry.reply === null) return "Asking you. Answer in its terminal";
+  return entry.reply.isSent
+    ? "Asked you, answer sent"
+    : "Asking you. Answer here or in its terminal";
 }
 
 export function drawPiece(piece: Piece): HTMLElement {
@@ -71,6 +77,7 @@ export function drawPiece(piece: Piece): HTMLElement {
   const body = entry.kind === "question" ? drawQuestions(entry) : [drawWords(entry.text)];
   const drawn = make("article", "entry", make("p", "entry-from", from), ...body);
   drawn.dataset["kind"] = entry.kind;
-  if (entry.kind === "question") drawn.dataset["open"] = String(!entry.isAnswered);
+  if (entry.kind === "question")
+    drawn.dataset["open"] = String(!entry.isAnswered && !entry.reply?.isSent);
   return drawn;
 }

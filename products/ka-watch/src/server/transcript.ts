@@ -12,7 +12,11 @@ function questionsIn(input: JsonObject): readonly Question[] {
       text: textOf(question["question"]) ?? "",
       options: listOf(question["options"])
         .filter(isObject)
-        .flatMap((option) => textOf(option["label"]) ?? []),
+        .map((option) => ({
+          label: textOf(option["label"]) ?? "",
+          description: textOf(option["description"]) ?? "",
+        })),
+      takesSeveral: question["multiSelect"] === true,
     }));
 }
 
@@ -57,7 +61,8 @@ function assistantEntries(
       const input = isObject(block["input"]) ? block["input"] : {};
       if (tool === QUESTION_TOOL) {
         const isAnswered = answered.has(call);
-        return [{ kind: "question", id: call, at, questions: questionsIn(input), isAnswered }];
+        const questions = questionsIn(input);
+        return [{ kind: "question", id: call, at, questions, isAnswered, reply: null }];
       }
       return [{ kind: "step", id: call, at, label: stepLabel(tool), detail: detailOf(input) }];
     });

@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import type { Entry, FleetReading, Session, SessionState } from "../fleet.ts";
+import type { HeldQuestions } from "./held-questions.ts";
 import { type JsonObject, parseObject, textOf } from "./json.ts";
 import type { Machine } from "./machine.ts";
 import { type Duty, readRoster } from "./roster.ts";
@@ -16,6 +17,7 @@ const STATES: { readonly [status: string]: SessionState } = {
   idle: "idle",
 };
 
+type Asked = Extract<Entry, { kind: "question" }>;
 type Conversation = { readonly entries: readonly Entry[]; readonly hasEarlier: boolean };
 type Kept = { readonly fingerprint: string; readonly conversation: Conversation };
 type Watched = { readonly session: Session; readonly conversation: Conversation };
@@ -28,9 +30,9 @@ export function conversationPath(claudeFolder: string, cwd: string, sessionId: s
 }
 
 /** A question is only open while nothing came after it: a session that moved on is not waiting. */
-function isAsking(entries: readonly Entry[]): boolean {
+function openQuestion(entries: readonly Entry[]): Asked | undefined {
   const last = entries.at(-1);
-  return last?.kind === "question" && !last.isAnswered;
+  return last?.kind === "question" && !last.isAnswered ? last : undefined;
 }
 
 function latestOf(entries: readonly Entry[]): string | null {
@@ -44,6 +46,7 @@ export type FleetReaderSettings = {
   readonly machine: Machine;
   readonly core: string;
   readonly home: string;
+  readonly held: HeldQuestions;
 };
 
 /** Reads the fleet: every on-call session still running, and the output of the one asked for. */
@@ -79,7 +82,13 @@ export class FleetReader {
     // `procStart` is in UTC and does not say so.
     if (!live || Date.parse(`${textOf(live["procStart"])} UTC`) !== duty.startedAt)
       return undefined;
-    const conversation = await this.#conversationOf(live);
+    const saved = await this.#conversationOf(live);
+    const asked = openQuestion(saved.entries);
+    const reply = this.#settings.held.replyFor(textOf(live["sessionId"]) ?? "", asked?.questions);
+    const conversation =
+      asked && reply
+        ? { ...saved, entries: [...saved.entries.slice(0, -1), { ...asked, reply }] }
+        : saved;
     const status = STATES[textOf(live["status"]) ?? ""] ?? "unknown";
     const since = live["statusUpdatedAt"];
     const session: Session = {
@@ -88,7 +97,7 @@ export class FleetReader {
       instance: duty.instance,
       projects: duty.projects,
       keepsQueue: duty.keepsQueue,
-      state: isAsking(conversation.entries) ? "waiting" : status,
+      state: asked ? "waiting" : status,
       stateSince: typeof since === "number" ? since : null,
       latest: latestOf(conversation.entries),
     };

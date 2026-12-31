@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { findCore } from "../../src/server/core-path";
 import { conversationPath, FleetReader } from "../../src/server/fleet-reader";
+import { HeldQuestions } from "../../src/server/held-questions";
 import { satellitesIn } from "../../src/server/roster";
 import { fakeMachine } from "./fake-machine";
 
@@ -42,8 +43,12 @@ const files = {
   [`${HOME}/.claude/sessions/7.json`]: live(),
   [CONVERSATION]: SAID,
 };
-const readerOf = (held: { readonly [path: string]: string }, running: readonly number[]) =>
-  new FleetReader({ machine: fakeMachine(held, running), core: "/dev/core", home: HOME });
+const readerOf = (
+  onDisk: { readonly [path: string]: string },
+  running: readonly number[],
+  held = new HeldQuestions(),
+) =>
+  new FleetReader({ machine: fakeMachine(onDisk, running), core: "/dev/core", home: HOME, held });
 
 test("an on-call session is shown with what it carries, its state and its latest words", async () => {
   const { sessions, output } = await readerOf(files, [7]).read(7);
@@ -79,6 +84,19 @@ test("a session with an unanswered question is waiting, whatever status it repor
   const asked = JSON.stringify({ type: "assistant", uuid: "q", message: { content: [block] } });
   const waiting = { ...files, [CONVERSATION]: `${SAID}\n${asked}` };
   expect((await readerOf(waiting, [7]).read(undefined)).sessions[0]?.state).toBe("waiting");
+});
+
+test("a question the hook holds can be answered on the page, and one it does not hold cannot", async () => {
+  const input = { questions: [{ question: "Ship it?", options: [{ label: "Yes" }] }] };
+  const block = { type: "tool_use", id: "c", name: "AskUserQuestion", input };
+  const asked = JSON.stringify({ type: "assistant", uuid: "q", message: { content: [block] } });
+  const waiting = { ...files, [CONVERSATION]: `${SAID}\n${asked}` };
+  const held = new HeldQuestions();
+  const reader = readerOf(waiting, [7], held);
+  const last = async () => (await reader.read(7)).output?.entries.at(-1);
+  expect(await last()).toMatchObject({ reply: null });
+  held.hold({ session_id: "s1", tool_name: "AskUserQuestion", tool_input: input }, () => {});
+  expect(await last()).toMatchObject({ reply: { isSent: false } });
 });
 
 test("a session with no saved conversation is still listed", async () => {
