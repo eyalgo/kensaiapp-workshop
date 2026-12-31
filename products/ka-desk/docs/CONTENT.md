@@ -7,8 +7,8 @@ omitted: {}
 
 **Status:** Settled
 **Owner:** Content Manager
-**Version:** 5 — one exception to three rules: a step's name on a stone of the project screen takes a plain form (RN-12); version 4 folded the stand-in's answer on when a kept step may be called `done`.
-**Inputs read:** CONTENT Settled (version 3, baseline) · answered CONTENT companion no status line · content answer trail and self-answer reports no status line · PRD Settled (version 8) · UXD Settled (version 7) · product string corpus and item-mark calculation no status line · DESIGN Settled (version 7), SRS Settled (version 7), SDD Settled (version 10), FDR Settled (version 14), NFDR Settled (version 13), searched for collisions · architecture decisions and FDR decisions no document status line, ADR index and records, code-quality and threats text searched for collisions · finish line no status line · project card and doctrine no status line · voice direction Settled (version 2) · voice restrictions Settled (version 2)
+**Version:** 6 — follows PRD version 11 and UXD version 9: the words of the instance screen, the names at the top that say where the owner is, a header that says both what waits and that a walk runs, one stop for the change's own walk, and a stone's state said in words to screen readers only (RN-13 to RN-18). Version 5 added one exception to three rules: a step's name on a stone of the project screen takes a plain form (RN-12); version 4 folded the stand-in's answer on when a kept step may be called `done`.
+**Inputs read:** CONTENT Settled (version 5, baseline) · answered CONTENT companion no status line, retired whole to `trail/content/cycle-4.md` · content answer trail and self-answer reports no status line · PRD Settled (version 11) · UXD Settled (version 9) · product string corpus and item-mark calculation no status line (it does not yet hold the instance screen's words) · DESIGN Settled (version 14), SRS Settled (version 8), SDD Settled (version 12), FDR Settled (version 14), NFDR Settled (version 14), searched for collisions · architecture decisions and FDR decisions no document status line, ADR index and records, code-quality and threats text searched for collisions · finish line no status line · project card and doctrine no status line · voice direction Settled (version 2) · voice restrictions Settled (version 2)
 
 This document sets the rules for everything ka-desk says to a person. Use it to write and review labels, instructions, messages and text read aloud by assistive technology.
 Examples illustrate rules; they do not specify a screen's final copy. `UXD.md` defines the experience, `PRD.md` defines product meaning, and `DESIGN.md` defines visual treatment.
@@ -84,6 +84,8 @@ The failure posture was confirmed by the stand-in, not the owner (`trail/content
 - When an absolute time is needed, use an unambiguous English month, day, year and 24-hour time, such as `5 Dec 2026, 14:05`. Include the time zone when the value is not local.
 - A missing time must never become `just now`. Say that the time is not available if the state needs a time and the server gives none.
 - A middle dot may separate short independent facts, such as a state and its age. Do not use a slash to join competing state words.
+- When something waits and a walk runs, the header and the window title say both, in one order: `<n> waiting on you` first, then `Walk running`, such as `1 waiting on you · Walk running`. Never put `Walk running` first, and never let it stand alone while a count of what waits is given and above zero (`UXD.md` UX-S2, UX-I17; owner's answer, `trail/content/cycle-4.md` § 3.3).
+- How long a run has gone is a length, not an age. Say it in whole minutes, hours or days rounded down, and never with `ago`. Count it from the run's start as the server gives it, never from the last reading. When the server gives no start, say the time is not available, as the rules on age and on a missing time above require (`UXD.md` UX-F2 step 3; RN-18).
 - Authored text must spell out an unfamiliar acronym at first explanatory use. `PRD` means product requirements document; compact later action labels may use `PRD`.
 - Role names must use the name the server gives. A running step with no role must name the step and its place, without deriving a role (`UXD.md` UX-F2, UX-I1).
 - Currency and price copy is outside the product's scope; do not add it. Counts and elapsed time need no financial or physical-unit conventions (`PRD.md` § Out of Scope).
@@ -99,7 +101,7 @@ The six journey terms below retain the PRD's meanings (`PRD.md` opening vocabula
 | An idea for the project | seed | task, ticket: confuse an idea with a unit of execution | Use `Seeds not yet picked` for the candidate list. |
 | A bounded goal within a seed | station | milestone, phase: introduce a second name | Use `open` for the current station. |
 | A unit carried from specification to merged code | change | task, run: confuse work with its execution | A change may have several steps. |
-| A run carrying changes until a station is reached | walk | workflow, pipeline: lose the product's name | Do not call every launcher a walk. |
+| A run carrying changes until a station is reached | walk | workflow, pipeline: lose the product's name | Do not call every launcher a walk. One exception, in the header and the window title only: `Walk running` says a walk runs whichever walk it is, including the one that writes the product documents. That use names no launcher, step or role, and it never grants the walk a line, a time or a stop. Those belong to the change's own walk (RN-14). |
 | The project's statement of done | finish line | goal, milestone: collide with station | Preserve its statement as given. |
 | The record of finished work | trail | history, archive: introduce synonyms | `Walked so far` is the established heading, not a second object. |
 | The owner's decision is needed | waiting on you | pending, blocked: do not say who must act | Covers the kinds in `UXD.md` UX-I12. |
@@ -110,9 +112,10 @@ The six journey terms below retain the PRD's meanings (`PRD.md` opening vocabula
 | A walk with no live run according to KensaiApp's check | gone | crashed, killed: invent a cause | Attribute the check to KensaiApp (UX-F8). |
 | A listed instance whose folder is gone or no longer an instance | missing | deleted: asserts an unestablished cause | List removal is distinct from deleting files (UX-S9). |
 | The program providing journey readings and moves | KensaiApp's journey server | backend, daemon: expose implementation vocabulary | Explain on first use as the program ka-desk reads the journey from. |
-| Starting and stopping work | start, stop | launch, kill: add needless synonyms | Launcher controls name their own work (UX-I1). |
+| Starting and stopping work | start, stop | launch, kill: add needless synonyms | Launcher controls name their own work (UX-I1). Each of the five launchers has a start. A stop is offered only for the change's own walk, named for its launcher: `Stop the walk`, or `Stop the change` when the change launcher carries it. Write no stop for any other running walk (RN-15). |
 | Removing a change from work | drop | delete: implies erasing its record | The confirmation must name the change and reason (UX-I4). |
 | Removing a saved instance entry | remove from the list | delete instance: suggests changing its folder | Say the folder is not touched (UX-I15). |
+| The names at the top that say where the owner is: KensaiApp, then the instance, then the project | where you are, as the name given to screen readers; documents say the path at the top | path, trail, breadcrumbs: `path` already means a file's location (`Copy path`) and `trail` means the record of finished work | Never write `path` or `trail` for it in authored text. Each name in it keeps its own name as given (RN-13). |
 | An answer transmitted to its role | sent | accepted, resolved: promise a later state | `Taken` requires the disk's evidence (UX-S3a). |
 | Work already recorded as finished | done | successful: may suggest more than completion | Do not relabel a dropped change as done. Also names a kept step the walk went on past (§ Item updates, *A kept step*). |
 | An item newly shown after an earlier reading | new | created: claims when the underlying item came into being | Does not describe a first reading or an unavailable reading alone. |
@@ -155,6 +158,8 @@ If the failure concerns entered text, identify the field. If no fix is known, do
 - Answer refused: `The <role> refused your answer.` Show the returned reason, then identify the kept answer and the available send-again action (UX-S3a).
 - Saved list unreadable: `ka-desk couldn't read its saved list of instances, so it started fresh.` Identify where the old file was set aside, with its path (UX-S13).
 
+- Instance screen, server unreachable: keep the last reading, marked old. With none, say the projects cannot be shown because the journey server cannot be reached (`UXD.md` UX-S15). Every name at the top still works, so write no line withdrawing them (UX-I23).
+
 Do not use a full failure message for information a server version simply does not provide. That is Partial, below.
 
 ### Empty
@@ -168,6 +173,8 @@ Do not infer an empty result from an unread or unavailable result. Do not add a 
 - `No station is open.` Do not imply that one is opening unless the server reports its run (UX-S5).
 - `No names match your search.` Apply only to the searched list, without claiming the project has no entries (UX-S8).
 - `Nothing has been walked yet.` Apply only to the trail (UX-S7).
+- On the instance screen, say in place of the stones and the panel's lines that the instance has no projects, naming the instance (`UXD.md` UX-S15). Never say a project is resting on that screen.
+- `No walk is running.` Write it on the instance screen only where the reading says no walk of that project runs. Never write it, or `No seed is picked`, for something that could not be read (Partial, below).
 
 ### Loading
 
@@ -178,6 +185,7 @@ Do not infer an empty result from an unread or unavailable result. Do not add a 
 - `Reading the journey` for a project's first reading (`UXD.md` UX-S1).
 - `Checking KensaiApp's folder` while checking the chosen folder (UX-S11).
 - `Sending to the <role>` while transmitting an answer; never `Answer taken` at this stage (UX-S3a).
+- For the first reading of an instance's projects, say its projects are being read, naming the instance (UX-S15).
 
 A later reading must not replace the last reading with first-load wording (UX-S1). Use the old-reading rule when the server becomes unreachable.
 
@@ -190,6 +198,10 @@ A later reading must not replace the last reading with first-load wording (UX-S1
 - `Nothing waits on you that ka-desk can show.` Follow with the names of the waiting kinds that cannot be shown yet (`UXD.md` UX-S3).
 - `The finish line can't be shown yet.` Keep available station and change information readable, without claiming there is no finish line (UX-S5).
 - `Old · read 4 min ago` on retained information after a lost connection. Keep the connection explanation separate from the retained state (UX-I9).
+
+- On the instance screen, when the server cannot list the instance's projects yet, say they cannot be listed yet and that a project is opened from the project list, with `Open the project list` as the control. Draw no stone, and write no statement that there are no projects (UX-S15).
+- On the instance screen, when a project's seed cannot be read, its stone and line say so. When whether its walk runs cannot be read, its line says so. Neither reads `No seed is picked` or `No walk is running`, because neither absence was observed (UX-F10, UX-S15).
+- On the instance screen, the line at the top of the panel says that what waits on the owner shows on each project's own view. It says where to look and never that nothing waits, and nothing on the screen implies all clear or rest (UX-S15; RN-16).
 
 The header count must count given waiting items only, while missing-kind lines must identify the unavailable kinds in the waiting part (UX-I17).
 Never count those explanation lines as waiting items. Never say `Resting` while any waiting kind is unavailable (UX-I17).
@@ -223,6 +235,8 @@ The mark identifies its item, including the header's state; keep its words besid
 
 These examples pressure-test the wording rule; they do not prescribe replacements for the corpus's strings. The source of a mark's age and the observed-difference limit apply to every use of this pattern.
 
+On the instance screen, a picked seed, or a walk that starts or stops, is marked beside the project's line with the same terms and the same age meaning. The mark names its project, so it is understood without the stone (`UXD.md` UX-F10 step 7).
+
 **A kept step.** A running change's earlier steps keep a word beside their stone (`UXD.md` UX-F2 step 3, UX-A12). The journey server gives only the steps a walk waits on now, so ka-desk calls a step `done` only on this evidence (`trail/content/cycle-3.md` § 3.1, stand-in's answer, not the owner's; reasoning in `trail/content/self_answer-3.md`):
 
 - ka-desk received an answer, since this project was opened, that gave the step as running.
@@ -248,6 +262,7 @@ Named limit: this rule never calls the last step of a change done, because no la
 - An answer must progress through sending, sent to the role, then taken by the role. Never merge those claims into one `Done` label (UX-S3a).
 - A run ending without the move must say both facts: the run ended, and the journey does not show the move made. Never invent why it ended (UX-I2).
 - A gone walk must identify KensaiApp's observation that no live run was found. Do not call it a crash or say work was lost (UX-F8).
+- The one stop ka-desk offers is for the change's own walk. Its confirmation names that walk or change, in the words of the Terminology row for start and stop. Write no stop, no line and no role for any other running walk; the header's `Walk running` is all it says of one (`UXD.md` UX-I1, UX-I4; RN-15).
 - A confirmation must name the action and what ends or is lost. Both choices must name their consequences, such as `Stop the walk now` and `Keep it running`, rather than `Yes` and `No` (UX-I4).
 - Removing an instance must say that only the list entry and its chosen KensaiApp folder setting are forgotten. It must not suggest deleting the folder (UX-I15).
 - An answer or reason kept after a refusal or connection loss must be described as kept for this session. Never promise that unsent text survives quitting (UX-I6).
@@ -259,7 +274,8 @@ Named limit: this rule never calls the last step of a change done, because no la
 These are text obligations within the UXD's WCAG 2.2 Level AA bar (`UXD.md` UX-A1, UX-A3, UX-A9, UX-A10, UX-A12).
 WCAG means Web Content Accessibility Guidelines. Do not treat this section as a claim that the implemented app has passed them.
 
-- Every state carried by colour or motion must also have words saying the same thing. Those words must remain after the effect ends, including old, missing, open, running and waiting states.
+- Every state carried by colour or motion must also have words saying the same thing. Those words must remain after the effect ends, including old, missing, open, running and waiting states. One carve-out, the owner's: a step's state on a stone is carried by colour and by the ball, and the ball stays when motion is stopped. Its words, done, running, waiting on you or not reached, are said to screen readers with each step's name in the chain's order, and are not drawn. A change of step while motion is stopped is told by a short word beside the change in flight that names the step (`UXD.md` UX-A3, UX-A12, UX-I8; RN-17).
+- The names at the top that say where the owner is must have an accessible name that says so in plain words and contains neither `path` nor `trail`. Each name is a control, and the last one is the owner's place, which it says to screen readers. A control whose visible name does not say where it leads takes its destination after the visible name, such as `KensaiApp, the project list` (`UXD.md` UX-I23; RN-13).
 - Every screen title must say which screen is open. A project title must include the project name and the same qualified state as the header (UX-I18).
 - Every heading must name what its part contains. Every input must have a visible label naming what to enter; a placeholder is not that label.
 - A control's accessible name must contain its visible label. When several controls share a label, add the relevant object, such as `Copy path for <entry name>`, without changing the visible words' order.
@@ -317,6 +333,9 @@ Each row covers the text-bearing states of its UXD screen. The rule applies to e
 | UX-F2 step 3 and UX-A12 a finished step's word | Item updates, *A kept step*; Terminology (`done`, `no longer given`) | `done` claims only that the walk went on past the step. |
 | UX-I11–UX-I14 | Tone; Partial; accessible announcements | No new message or focus behavior is introduced. |
 | UX-I15–UX-I18 | Removal rules; Terminology; screen-title rules | Includes pause/reduced-motion words and qualified header state. |
+| UX-F10, UX-S15 the instance screen | Empty, Loading, Error, Partial; Item updates; Terminology | Nothing on it claims rest, all clear, no seed or no walk for what could not be read. |
+| UX-I23 the names at the top | Terminology; Accessibility of text | Each is a control; KensaiApp and the instance lead somewhere. |
+| UX-S2 and UX-I17 both header states; UX-I1 the one stop | Grammar and mechanics; Terminology; Requests, outcomes and confirmations | Waiting first, then `Walk running`; a stop only for the change's own walk. |
 | UX-I19–UX-I22 | Voice; accessible links; replacement-line rules | No effect-wait message, no network notice, no unexplained confirmation closing. |
 | UX-A1–UX-A13 | Accessibility of text; source-text preservation | Text obligations only; visual values and operation remain the UXD's and DESIGN's. |
 
@@ -356,3 +375,9 @@ Each row covers the text-bearing states of its UXD screen. The rule applies to e
   The word is kept for what ka-desk can know: it saw the step running, and a later answer for the same change gives another step and none for the first. A halted step launches nothing after it (`step_outcome_contract.md` § The halts in the shared core), so the walk went on; no outcome follows from that, so none is claimed.
   The journey server gives only the steps a walk waits on now (its `read_change_step` description), which is why no other evidence is available. `running_stones` draws only the steps of the answer held now (`../crates/ka-desk-core/src/domain/scene.rs:L29-L36`, checked 2026-12-25). Whether the stone stays blue and how it looks are the experience's and `DESIGN.md`'s, not decided here.
 - **RN-12 — A step's name on a stone.** The owner, trying the app on 2026-12-30, said: "Let's make the names "not technical". Capitalize, remove hyphens." and "Example Spec Review , Not Spec review". A step's name on a stone is read by a person looking at the scene, not copied into a command, so the plain form serves them where the given form does not. The exception reaches only that name on that screen: the panels, the paths and every other name keep the name as given, and every other authored label keeps sentence case.
+- **RN-13 — The names at the top.** The owner asked for them and chose that KensaiApp opens the existing list of instances and projects until a main screen takes its place (`trail/content/cycle-4.md` § 3.2, owner's answer). The documents call the whole the path at the top, which collides with a file's path (`Copy path`) and with the trail of finished work, so the name given to screen readers is a plain statement of where the owner is. The rule is checkable on one string: the accessible name says where the owner is and holds neither word. The destination-after-name rule applies the existing rule that an accessible name contains its visible label.
+- **RN-14 — `Walk running` for any walk.** The owner chose that the header says both when something waits and a walk runs, and that it says a walk runs whichever walk it is (`trail/content/cycle-4.md` §§ 3.3 and 3.4, owner's answers). The terminology row still bars calling every launcher a walk, so the exception is written narrow: the header and window title only, with no launcher, step, role or stop attached. Whether `walk` is the right word for the writing of the product documents is a question of meaning, which is the PRD's. This document follows its ruling and changes no meaning.
+- **RN-15 — One stop.** The owner chose that ka-desk stops only the change's own walk (`trail/content/cycle-4.md` § 3.5, owner's answer; `trail/prd/cycle-11.md` § 2.1). The words for starting each launcher stay. The earlier stop wording for the change launcher stays, narrowed to the case where it carries the change in flight. A control that no longer exists gets no words.
+- **RN-16 — The instance screen's words.** `trail/content/cycle-4.md` § 3.1 (owner's answers) fixes a screen of stones with their seeds, a panel of the same projects in words, no on-call, and no waiting questions until the journey server can report them. The rules written for it keep three claims true: an absence is written only where it was observed, a project is never called resting, and the line about what waits says where it shows and never that nothing waits. The PRD's own words, `No seed is picked`, `Walk running` and `No walk is running`, are carried as given. The corpus does not hold the screen's strings yet, so the examples are proposed wording, not shipped copy.
+- **RN-17 — The stone's state in words.** The owner chose that a stone shows done and running by colour and by the ball, with the words said to screen readers and not drawn (`trail/content/cycle-4.md` § 3.5, owner's answer). That narrows this document's own bar that state words stay drawn after an effect ends, so the carve-out is written into that rule and stated as the owner's. A step's name said to screen readers keeps the name as given, because RN-12's plain form is for the name drawn on a stone only.
+- **RN-18 — A run's length.** The UXD adds how long the run has gone beside the change's name (`UXD.md` UX-F2 step 3). No format was given, so the rule only applies the existing rounding, missing-time and last-reading rules to it, and adds that it is never written as an age.
