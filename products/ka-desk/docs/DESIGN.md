@@ -212,6 +212,7 @@ components:
     typography: "{typography.title}"
     rounded: "{rounded.control}"
     padding: "{spacing.chip-inline} {spacing.column}"
+    height: 44px
   project-body:
     padding: "{spacing.main-top} {spacing.window-inline} {spacing.action-inline}"
   trail-band:
@@ -237,6 +238,31 @@ components:
     backgroundColor: "{colors.sky}"
   scene-water:
     backgroundColor: "{colors.water}"
+  scene-stone-done:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.white}"
+    typography: "{typography.scene}"
+  scene-stone-running:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.primary}"
+    typography: "{typography.scene}"
+  scene-stone-waiting:
+    backgroundColor: "{colors.waiting}"
+    textColor: "{colors.white}"
+    typography: "{typography.scene}"
+  scene-stone-unreached:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.white}"
+    typography: "{typography.scene}"
+  scene-stone-project:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.scene}"
+  scene-stone-project-hover:
+    backgroundColor: "{colors.finish}"
+    textColor: "{colors.ink}"
+  scene-ball:
+    backgroundColor: "{colors.primary}"
   scene-stone-shadow:
     backgroundColor: "{colors.water-shade}"
   scene-water-lines:
@@ -249,8 +275,8 @@ components:
 
 **Status:** Settled
 **Owner:** CDO
-**Version:** 13 — a stone's words stand on the stone's own flat colour and need no plate (RN-18); the stones are larger and stand in rows of about three. No token changes.
-**Inputs read:** DESIGN Settled (version 11), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-11.md` · design trail `self_answer-15.md` no Status line · UXD Settled (version 8), changed since version 11 of this document in its VARIANCE row, UX-A5, UX-A11 and RN-32 only, re-read for this fold; UX-A2 re-read · the product's stylesheet (`products/ka-desk/web/src/style.css` lines 506–544), no Status line · project card no Status line · finish line no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 11, unchanged
+**Version:** 14 — follows UXD version 9: the instance screen and its project stones (RN-19), the path at the top with three names that can be pressed (RN-20), no running panel and the change's own walk beside the change's name (RN-21), a header that shows both states (RN-22), and a step's stone that tells its state by its colour and its ball (RN-23). Adds the stone and ball reading pairs and the product name plate's 44px minimum height.
+**Inputs read:** DESIGN Settled (version 13), whole, baseline · answered DESIGN companion no Status line, preserved in `trail/design/cycle-12.md` · UXD Settled (version 9), whole · PRD Settled (version 11), § Core Features, § UX Notes and § Success Metrics re-read · the instance-screen proposal (`docs/proposals/2026-12-30_ka-desk-instance-screen/brief.md`) Proposed, and its `material/instance-screen.html`, read for the kind of screen only · the product's stylesheet (`products/ka-desk/web/src/style.css` lines 73–84, 391–434 and 586–649) and header (`products/ka-desk/web/src/view/header.ts`), no Status line · project card no Status line · finish line no Status line · project doctrine no Status line · visual restrictions Settled (version 2) · visual direction Settled (version 2) · earlier inputs as recorded in version 13, unchanged
 
 This document owns ka-desk's visual values and their application. The frontmatter tokens are
 normative; the tables below own depth, borders and motion that the format does not encode.
@@ -265,7 +291,9 @@ the signature; the controls are quiet, solid and easy to read. An owner looking 
 window should first see what needs an answer, then where the work is going. This follows UXD
 §§ 1, 4 and 9 and PRD § UX Notes, *The look is the approved look*.
 
-Use the same panel and control language for setup screens, lists and interruptions. When a new
+The instance screen is the same place: the same sky, sun and water, with the instance's projects
+as stones on the water and one panel that says the same in words (RN-19). Use the same panel and
+control language for the instance screen, setup screens, lists and interruptions. When a new
 case has no specific token, start with paper, ink, the body's reading size and the control's
 outline. Add colour only for an existing role. Keep the scene behind the words. These are CDO
 application choices, with their reasons in RN-3 and RN-4.
@@ -282,13 +310,13 @@ Those evidence files explain the values' origin; this document is the product's 
 
 | Role | Token | Application |
 |---|---|---|
-| Ordinary work | {colors.primary} | Running and completed steps, seeds available to pick, ordinary primary actions and links. |
+| Ordinary work | {colors.primary} | Done stones, the running ball, a running stone's words, the "Walk running" chip, seeds available to pick, ordinary primary actions and links. |
 | Needs the owner | {colors.waiting} | Waiting fill, waiting stone, its ball and ripples, and the leading waiting panel's top edge. No other state uses it. |
 | Waiting small text | {colors.waiting-text} | Waiting labels on paper. Use this darker red for text rather than the waiting fill. |
-| Finish | {colors.finish} | Sun, finish marker and finish panel. Also the approved secondary-control hover, as a temporary pointer treatment, not a state code. |
-| Foreground | {colors.ink} | Reading text, outlines, hard shadows and unreached scene stones. |
-| Reading surface | {colors.paper} | Every panel, input, scene label and the header's product-name plate. Opaque even over the rays. |
-| Reversed text | {colors.white} | Text on waiting or progress fills; the approved neutral chip ground, including the header's neutral chips. |
+| Finish | {colors.finish} | Sun, finish marker and finish panel. Also the approved secondary-control hover, and a project stone's hover, as a temporary pointer treatment, not a state code. |
+| Foreground | {colors.ink} | Reading text, outlines, hard shadows, stones not reached yet, and the ring and words of a project stone. |
+| Reading surface | {colors.paper} | Every panel, input, scene label and the header's product-name plate; the running stone and every project stone. Opaque even over the rays. |
+| Reversed text | {colors.white} | Text on waiting or progress fills, and the words on a done, waiting or not-reached stone; the approved neutral chip ground, including the header's neutral chips. |
 | Supporting text | {colors.muted} | Paths, clocks, explanatory lines and secondary labels. Keep full opacity. |
 | Soft line | {colors.line-soft} | Decorative unreached-chip outline only. Never a required control boundary, focus mark or sole state mark. |
 | Sky and water | {colors.sky}, {colors.water} | Background planes, never a new status. |
@@ -297,14 +325,15 @@ Those evidence files explain the values' origin; this document is the product's 
 | Rays | {colors.rays} | The sun's rays only. No orange control or orange status. |
 
 Use one day theme regardless of the operating system's appearance (UXD § 9). All semantic
-states also have their word. An unavailable waiting kind, an old reading, a refusal and a
+states also have their word, with one exception: a step's stone on the path draws no word for its
+state and tells it by its colour and the running stone's ball (*Scene stones* under *Components*;
+RN-23). An unavailable waiting kind, an old reading, a refusal and a
 missing tool use ink and muted text on paper, without the waiting colour unless the item itself
 is an actual waiting item (UX-I7, UX-I9, UX-I10, UX-I17).
 
 The component pairs in the frontmatter are the allowed reading pairs. Supporting text on a
-finish panel uses ink, never muted. A stone's words stand on their own stone's flat colour, white
-on a done stone and {colors.primary} on a running one; every other scene word always has an opaque
-label plate. No readable text sits directly over translucent rays or moving water. The header has no ground of its own:
+finish panel uses ink, never muted. A stone's words stand on their own stone's flat colour, in the
+pairs *Scene stones* gives; every other scene word always has an opaque label plate. No readable text sits directly over translucent rays or moving water. The header has no ground of its own:
 each of its words stands on a plate (*Header* under *Components*). Hovering a filled button changes its
 ground to ink and keeps white text. No state treatment lowers text opacity. These application
 rules follow UX-A2 and the approved colour rules; RN-2 records their measured contrast.
@@ -313,16 +342,16 @@ rules follow UX-A2 and the approved colour rules; RN-2 records their measured co
 
 | Level | Where it is applied |
 |---|---|
-| {typography.headline-lg} | The leading waiting question, running step or next move; setup screen's main heading. |
-| {typography.headline-md} | The station heading and full-list heading. |
+| {typography.headline-lg} | The leading waiting question or the next move; setup screen's main heading. |
+| {typography.headline-md} | The station heading, the instance screen's panel heading and full-list heading. |
 | {typography.headline-sm} | Seed and finish statements; smaller nested section headings. |
-| {typography.title} | The header's product name on {components.header-mark}, and short empty-state headings. |
+| {typography.title} | "KensaiApp", the path's first name, on {components.header-mark}, and short empty-state headings. |
 | {typography.body} | Questions, reasons, reached-when text, answer and reason fields, setup instructions. |
 | {typography.action}, {typography.action-strong} | Ordinary controls and filled primary controls respectively. |
 | {typography.label} | Short panel eyebrows, with uppercase presentation only; never paragraph text or a file name. |
 | {typography.chip} | Step and header state words. Raise filled state chips to weight 600, as in the references. |
-| {typography.path} | File paths and technical step/change names. |
-| {typography.scene} | Ordinary upright scene labels. |
+| {typography.path} | File paths and technical step/change names, including the change in flight's name beside the open station. |
+| {typography.scene} | Ordinary upright scene labels, and the words on every stone. A project stone's name line is raised to weight 700. |
 | {typography.horizon} | Finish label in the scene's own coordinate system, before perspective. |
 
 The pairing, body/label/heading sizes and fallback stacks are observed in the approved
@@ -364,11 +393,22 @@ The following fit rules are CDO additions (RN-3), inside UXD § 4, UX-F7 and UX-
   {colors.sky} ground, runs to the window's top edge behind it. When it wraps, each plate wraps
   whole onto the next row, a long state such as "State cannot be shown yet" wraps inside its own
   chip, and the ground shows only in the gaps between plates.
-- Project content follows the UXD's order: waiting when present, running or the next move,
-  station and change, seed, finish, then seed candidates and trail. The two desktop columns
-  are a visual placement, not a second reading or keyboard order.
-- On a resting project remove only the waiting panel and put the next move first. Incomplete
-  waiting information keeps its panel and its neutral explanation (UX-S3, UX-I17).
+- Project content follows the UXD's order: waiting when present, the next move when no walk
+  runs, the station with its change in flight and the change's own walk, seed, finish, then the
+  seeds not yet picked and the trail. The left column holds what waits, the next move and the
+  seeds not yet picked; the right column holds the station, the seed and the finish. No panel is
+  drawn for what is running: it is on the stones and beside the change's name (RN-21). The two
+  desktop columns are a visual placement, not a second reading or keyboard order.
+- On a resting project remove only the waiting panel and put the next move first. When something
+  waits and no walk runs, the next move panel stands right after what waits. While any walk runs
+  there is no next move panel, and the left column closes up without leaving its space empty.
+  Incomplete waiting information keeps its panel and its neutral explanation (UX-S3, UX-I17).
+- The instance screen has one panel, in the left column's place and width: the line saying that
+  what waits shows on each project's own view, then one line per project. There is no right
+  column and no trail band; the landscape takes the rest of the width, and the stones are laid in
+  the part of the plane the panel does not cover. Below 960px the panel takes the full reading
+  width, as a project view's single column does, and the scene behind it may be covered or
+  cropped, because every project opens from its name (UX-A11; RN-19).
 - A compact seed list shows at most five rows, fewer if required to retain the first three
   parts within the opening window. Reserve the full-list control's height before allocating
   rows. If none fit, show the count and full-list control. The trail band shows counts and its
@@ -404,8 +444,11 @@ the values observed in the reference, not additional nested whitespace (RN-1).
 
 Depth orders the steps from near to far, never the text's importance. Keep the foreground
 panels stationary under pointer movement; only the scene turns. Clamp pointer turn before a
-scene label could overlap a reading panel. The scene never intercepts input, is not focusable
-and is hidden from assistive technology (UX-A12, UX-A13). A layer uses the same hard shadow as
+scene label could overlap a reading panel. The scene is not focusable and is hidden from
+assistive technology (UX-A12, UX-A13), and it intercepts no input, with one exception: on the
+instance screen each project's stone takes a pointer press and opens its project. It stays out of
+the keyboard order and hidden from assistive technology, because the project's name in the panel
+does the same (UX-I14; RN-19). A layer uses the same hard shadow as
 a panel, with no glass or blurred backdrop. Nested sections use an ink rule and spacing,
 not another shadow (RN-4).
 
@@ -434,14 +477,24 @@ ink outline and minimum target. Do not use the soft line for a field, a button o
 
 These are shared contracts, not a list of screens. Each applies wherever its role recurs.
 
-**Reading panel.** Use {components.panel} for waiting, running, seed and station panels and for
-setup and interruption panels. Use the heading level for its importance, not the length of its
-title. A real leading waiting item has an 8px top edge in waiting red, the darker waiting
-eyebrow and its state word. A running panel has the same top-edge width in primary blue.
-Other empty or unavailable panels keep an ordinary outline. The finish statement uses
-{components.panel-finish}; its supporting text is ink. The outline, top edges and text stay
-after motion ends (approved waiting reference lines 178–185 and running reference lines
-177–188; UX-S3–UX-S5).
+**Reading panel.** Use {components.panel} for the waiting, next move, station, seed and
+instance-screen panels and for setup and interruption panels. Use the heading level for its
+importance, not the length of its title. A real leading waiting item has an 8px top edge in
+waiting red, the darker waiting eyebrow and its state word. No panel has a blue top edge: there
+is no running panel (RN-21). Other empty or unavailable panels keep an ordinary outline. The
+finish statement uses {components.panel-finish}; its supporting text is ink. The outline, top
+edge and text stay after motion ends (approved waiting reference lines 178–185; UX-S3–UX-S5).
+
+**The change in flight.** It stands inside the station panel, after the station's "Reached when"
+and path, separated from them by an ink rule and {spacing.content}, never by a nested shadow. Its
+name is in {typography.path}, with its change request's path and copy control. While the change's
+own walk runs, one wrapping line under the name holds the running step's role in body ink, once
+the server gives it, and how long the run has gone in muted text; "Stop the walk" (or "Stop the
+change") follows as an ordinary {components.button}, never waiting red. Its confirmation replaces
+it in place with the shared confirmation contract. The word saying which step changed and when
+stands on that line as a live change mark (*Motion*). When the change's own walk does not run, the
+line and the stop are not drawn, and nothing holds their space. Every step's name and state for
+screen readers is not drawn (RN-21).
 
 **Action.** Use {components.button} everywhere an ordinary action is offered, including copy,
 pause, close and secondary confirmation. Primary actions use {components.button-primary}; an
@@ -538,34 +591,99 @@ identifies it, and its outline is not required at a crossing. This holds at ever
 every moment while the scene moves or turns, and with motion paused. Add no halo, no new token and
 no change to the scene's geometry for a crossing (RN-17). From left to right:
 
-- **The product name.** "KensaiApp" on {components.header-mark}: a paper plate with control
-  corners, as the reference draws it.
-- **The instance and the project.** Ordinary {components.button}s. The open project keeps the
-  main control's 3px shadow (*Elevation & Depth*).
-- **The state.** A state chip with an ink outline: {components.chip-waiting} for
-  "1 waiting on you" and every other count, {components.chip-progress} for "Walk running", and
-  {components.chip-ink} for "Resting", "No journey yet", "Not read yet" and "State cannot be
-  shown yet". The neutral states take ink words here, not the muted words of a step chip.
-- **The marks beside the state.** The change mark with its age sits on a {components.chip} of its
-  own, and that chip rises with the mark (*Live state change* under *Motion*), so the words never
-  leave their ground during the rise. The old mark sits on a {components.chip} of its own.
+- **The path at the top.** Three names, each a control, in the order KensaiApp, the instance,
+  the project; on the instance screen it ends at the instance (RN-20).
+  - "KensaiApp" stands on {components.header-mark}: a paper plate with control corners and the
+    title type, as the reference draws the product name. It is a control, so its height is a
+    44px minimum, its hover is {components.button-secondary-hover}'s ground with ink words, and
+    its press and focus follow *Action* and *Focus*. It keeps its plate, not a button's body type,
+    so the path starts with the product's name.
+  - The instance and the project are ordinary {components.button}s.
+  - The last name, where the owner is, keeps the main control's 3px shadow (*Elevation & Depth*):
+    the project on a project view, the instance on the instance screen. The shadow and the last
+    place together show where the owner is; it is never shown by a colour.
+  - The names sit {spacing.compact} apart, with no separator character between them. The path's
+    plates have control corners and the state's chips are pills, so the path reads as one run of
+    names and the state as something else.
+- **The state, on a project view only.** One state chip with an ink outline for each state that
+  holds: {components.chip-waiting} for "1 waiting on you" and every other count,
+  {components.chip-progress} for "Walk running", and {components.chip-ink} for "Resting", "No
+  journey yet", "Not read yet" and "State cannot be shown yet". When something waits and a walk
+  runs, two chips stand side by side, the waiting chip first, then "Walk running", each on its own
+  pill, never merged into one chip (RN-22). The neutral states take ink words here, not the muted
+  words of a step chip. The instance screen's header has no state chip.
+- **The marks beside the state.** They follow the last state chip. The change mark with its age
+  sits on a {components.chip} of its own, and that chip rises with the mark (*Live state change*
+  under *Motion*), so the words never leave their ground during the rise. The old mark sits on a
+  {components.chip} of its own.
 - **The pause control.** An ordinary {components.button}. "Motion paused" and "Motion reduced by
   macOS" beside it each sit on a {components.chip}.
 
-No separator character is drawn between plates; the gap between them separates them. A word or
-control the header gains later stands on a plate too, chosen from the components above by its
-role. The header stays above an open layer (*Layer order*), on every screen (RN-15).
+No separator character is drawn between plates; the gap between them separates them. When the
+header wraps, the path's names, the state chips and the marks wrap as whole plates in this order,
+and two state chips may land on different rows. A word or control the header gains later stands on
+a plate too, chosen from the components above by its role. The header stays above an open layer
+(*Layer order*), on every screen (RN-15).
 
 **Scene plate.** Use {components.scene-label}, its waiting variant and its finish variant on
 upright labels. The plate remains opaque while moving and turning. Required state information
 is also in the reading panels. The same geometry applies to station, finish and seed labels. A
-step's label has no plate: its words stand upright on its own stone in {typography.scene}, sized
-so the scene's distance leaves every stone's words drawn at 12px on the screen, over the 11px floor. They are lifted off the
-stone's surface before they are stood up, so no part of them sinks under it, and they are
-painted over the stone's own ball. The stone is larger for it, and the stones stand in rows of
-about three across the plane, each stone farther than the one before even inside a row, so a
-row slants and every stone's words are read whole (UX-A2). Scene objects are representations, not
-buttons (UX-S14, UX-A12).
+stone's words have no plate (*Scene stones*). Scene objects are representations, not buttons,
+except a project's stone on the instance screen (UX-S14, UX-A12; RN-19).
+
+**Scene stones.** Every stone, on the path and on the instance screen, is the same flat ellipse,
+260 by 110 before the tilt, one flat colour with its hard {colors.water-shade} cast shadow, and no
+radius borrowed from a control. Its words stand upright on it in {typography.scene}, sized so the
+scene's distance leaves every stone's words drawn at 12px on the screen, over the 11px floor. They
+are lifted off the stone's surface before they are stood up, so no part of them sinks under it,
+and they are painted over the stone's own ball. They stand on the stone's own colour, never over
+the water, and are never cut. Stones stand in rows of about three across the plane, in the given
+order, each stone farther than the one before even inside a row, so a row slants and every stone's
+words are read whole (UX-A2).
+
+A step's stone carries its step's name and no word for its state (RN-23). Its state is its colour,
+and the ball on the running one:
+
+| Step state | Stone | Words | Boundary against the water |
+|---|---|---|---|
+| Done | {components.scene-stone-done} | White on blue, 7.81:1 | Blue on water, 5.62:1 |
+| Running | {components.scene-stone-running}, with a 4px ink ring and {components.scene-ball} standing on it | Blue on paper, 7.52:1 | The ink ring, 12.92:1 |
+| Waiting on the owner | {components.scene-stone-waiting}, with its waiting ball and ripples | White on red, 4.98:1 | Red on water, 3.58:1 |
+| Not reached yet | {components.scene-stone-unreached} | White on ink, 17.96:1 | Ink on water, 12.92:1 |
+
+The ball is a mark, not only a motion. With motion paused or reduced it stands still at rest on its
+stone, its foot on the stone, and is never taken away; the running stone stays told apart by its
+paper and ring and its ball. Done stones lie before the running or waiting stone in the chain's
+order and stones not reached yet after it. When a step changes while motion is stopped, the stones
+take their new colours at once and the word beside the change in flight says which step changed;
+nothing is drawn on the stone for it.
+
+**The instance screen.** Each project is a stone, {components.scene-stone-project}: paper with
+the running stone's 4px ink ring and ink words, because a project's stone carries no state by its
+colour, and paper and ink are this system's starting point for a case with no role of its own.
+Its words are two lines: the project's name, at weight 700, then its seed's name, or "No seed is
+picked", "No journey yet" or the words saying its seed cannot be read, at weight 500. Each line is
+one line, never cut; a stone with a longer line is drawn wider, from its 260px, to hold it, and the
+row leaves a clear gap of water between stones. A project with any walk running carries
+{components.scene-ball} on its stone, with the running ball's hop, and at rest when motion is
+stopped; a project whose walk cannot be read carries none. No stone on this screen uses the waiting
+colour, and none is blue or ink, because those are step states on the path.
+
+A project's stone is a pointer target. Under the pointer its ground turns to
+{components.scene-stone-project-hover}'s finish yellow, with the ring and the ink words kept
+(11.61:1); pressing it opens the project, with no travel, because the stone lies on the tilted
+plane and a step down would read as sinking. It is not focusable and has no focus ring: the
+project's name in the panel is its keyboard twin (UX-I14).
+
+The panel follows *Reading panel*. Its first line, saying that what waits on the owner shows on
+each project's own view, is body text in muted on paper, with no waiting colour. Each project's
+line is a {components.list-row}: the project's name as its control, then its seed's words in body
+ink, then a state chip, {components.chip-progress} for "Walk running" and {components.chip} for
+"No walk is running" or for words saying it cannot be read. A change on a line takes a live change
+mark beside that line (*Motion*). With no projects, or while they are read or cannot be listed, the
+panel holds the UXD's words in body ink, with "Open the project list" as an ordinary
+{components.button} where the UXD offers it, and the scene is drawn as a project view's empty
+scene is, with no stones (UX-S14, UX-S15; RN-19).
 
 **Motion.** The timings below are observed in the approved `tokens.css:46–56` and reference
 keyframes; the duty column applies them to this product. A timing is not a data-refresh rate.
@@ -578,7 +696,7 @@ keyframes; the duty column applies them to this product. A timing is not a data-
 | Waiting stone | 1.8s ease-in-out, scale 1 to 1.08 and back | Locates the waiting step; its state is also in the panel. |
 | Waiting ripples | Three rings, 3.6s ease-out, staggered 1.2s; scale 1 to 5.5 while fading out | Locates the waiting step without moving its words. |
 | Waiting ball | 2.2s ease-in-out, 16px rise and return | Same waiting step; label remains still relative to its plate. |
-| Running ball | 1.1s ease-in-out, 36px hop when nothing waits | Locates running work, with its step name in the panel. |
+| Running ball | 1.1s ease-in-out, 36px hop when nothing waits | Locates the running step, whose name stands on its own stone; on the instance screen, a project whose walk runs. At rest it stands on its stone. |
 | Seed ring | 4.4s ease-in-out, 9px bob | Shows an available seed; count and names remain in the panel. |
 | Lanterns | 3.4s ease-in-out, 5 degrees each way | Locates the open station; its name plate stays upright. |
 | Panel entrance | 0.8s, 22px rise with opacity; cubic-bezier(0.2, 0.7, 0.2, 1) | Establishes the panel layer; focus and controls work before it begins. The panel holding focus rises without fading. |
@@ -607,7 +725,8 @@ amplitudes (`trail/design/cycle-3.md:L22-L34`; PRD § UX Notes, version 8; RN-6)
 
 Paused or reduced motion is static, with no entrance, hop, ripple, pointer turn or
 transition. Set the scene to its unturned resting pose and every element to its readable
-resting geometry; no partly transparent entrance is frozen halfway. New states appear at
+resting geometry; no partly transparent entrance is frozen halfway. A running or waiting ball
+stays drawn, still, standing on its stone, because it is a state mark (RN-23). New states appear at
 once with their persistent words. This stricter static choice fits UX-A7 and NFDR QC-13's
 collision check (RN-7). Pause remains visible and usable in every screen and layer; macOS's
 reduced-motion setting continues to override the toggle (UX-I16). No animation of luminance
@@ -619,7 +738,11 @@ flashes or alternating full-panel colour is used (UX-A8).
 - Do keep opaque paper behind every reading block; moving water and rays stay behind plates.
 - Do stand every header word and control on its own outlined plate. Don't give the header a
   strip or any ground of its own, and don't draw a character straight onto the scene between plates.
-- Do pair every state colour or movement with a word that remains after the movement ends.
+- Do pair every state colour or movement with a word that remains after the movement ends. The
+  one exception is a step's stone, which tells its state by its colour and its still ball and
+  draws no state word; its state is in the station panel for screen readers.
+- Don't draw a running panel or a blue top edge for running work; the stones and the line under
+  the change's name carry it.
 - Do hold text to 4.5:1 on its actual ground, and required outlines and focus marks to 3:1.
 - Do keep all actions available during effects. First input completes the opening entrance.
 - Do stop scene movement, entrances, pointer turning and transitions together when motion is
@@ -633,6 +756,8 @@ flashes or alternating full-panel colour is used (UX-A8).
 - Don't communicate a result through an effect alone or show an asked-for move as completed.
 - Don't make an owner wait for motion or use more than three flashes in any second.
 - Don't put a scene object in the keyboard order or make its picture the only source of a fact.
+  A project's stone on the instance screen takes a pointer press, and its name in the panel does
+  the same.
 
 These are ka-desk's application guardrails derived from UX-I2, UX-I7, UX-I19, UX-A1–UX-A13
 and UXD § 9; they apply to setup, project views and open layers alike.
@@ -660,7 +785,10 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   17.30:1, ink/white 17.96:1, ink/waiting 3.61:1) or by the focus ring's paper separator
   (17.30:1). Ink/primary is 2.30:1, so the progress-filled chip's outline does not carry it at a
   crossing; that chip takes no action and its white word on primary (7.81:1) identifies it
-  (RN-17). The calculation linearizes sRGB channels at
+  (RN-17). For the stones against the water, blue is 5.62:1, the waiting red 3.58:1 and ink
+  12.92:1; paper on water is 1.34:1 and finish yellow on water 1.11:1, which is why a running
+  stone and a project stone carry their boundary on their 4px ink ring, never on their ground
+  (RN-23). White on ink is 17.96:1. The calculation linearizes sRGB channels at
   0.04045, weights them 0.2126/0.7152/0.0722 and divides the lighter luminance plus 0.05
   by the darker plus 0.05. These are calculated palette results, not a rendered-screen
   accessibility verdict. Line-soft/paper is 2.54:1, so that line is decorative only.
@@ -721,9 +849,11 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   this exception applies only to the decorative water strokes. Palette, timing, opaque
   reading plates and the hard construction of other shapes retain their existing rules.
 - **RN-9 — Scope and inherited limits.** The finish line reads the PRD's success bars;
-  no account, instance-creation or later whole-instance surface is designed here
-  (`system/projects/ka-desk/finish_line.md` § Done is every success bar in the PRD;
-  UXD § 10). The inherited direction contributes depth, 3D, motion and purposeful effects;
+  no account, instance-creation, main screen over all the instances or on-call surface is
+  designed here (`system/projects/ka-desk/finish_line.md` § Done is every success bar in the PRD;
+  UXD § 10). The instance screen for one instance is now in the PRD and is designed (RN-19); until
+  version 13 this note excluded every whole-instance surface, because the PRD held none.
+  The inherited direction contributes depth, 3D, motion and purposeful effects;
   its token categories are explicitly absent, so no palette is inherited from it
   (`system/experience/visual_direction.md` § Overview, § Colors–Components).
   The visual fence's effects, contrast, pause, flash and reduced-motion limits are
@@ -742,9 +872,13 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   (`trail/design/cycle-4.md:L21-L25`, § 1.2). On 2026-12-08 that command returned
   `summary: {errors: 0, warnings: 0, infos: 1}`, again on version 6 the same day, again on
   version 7 on 2026-12-10, again on version 8 on 2026-12-23, and again on versions 9, 10 and 11
-  on 2026-12-25. The sole info, `token-summary`, counts 14 colors, 12 typography scales, 4 rounding
-  levels, 15 spacing tokens and 39 components (37 until version 9 added `header-mark` and
-  `chip-ink`).
+  on 2026-12-25. The sole info, `token-summary`, counted 14 colors, 12 typography scales, 4
+  rounding levels, 15 spacing tokens and 39 components (37 until version 9 added `header-mark` and
+  `chip-ink`). Version 14 adds seven components, the four step stones, the project stone, its
+  hover and the ball, so the format's contrast check covers every stone's words. On 2026-12-31
+  the same command on version 14 returned `summary: {errors: 0, warnings: 0, infos: 1}`, the info
+  counting 14 colors, 12 typography scales, 4 rounding levels, 15 spacing tokens and 46
+  components.
   There are no warnings requiring acceptance. The component reading pairs expose their
   contrast to this check; rendered-screen accessibility remains the requirement in UX-A1/A2.
 - **RN-12 — The project-name field and the empty-field control.** UXD version 7 adds a
@@ -885,6 +1019,73 @@ and UXD § 9; they apply to setup, project views and open layers alike.
   inside its own shape. No token
   changes. What would reopen it: a rendered check showing that a stone's words cannot be read
   against its colour at some moment of a ball's hop.
+- **RN-19 — The instance screen.** The owner asked for a screen for one instance with its projects
+  as stones that can be clicked, each showing the seed its project is on, and chose that a stone
+  also shows when its project's walk runs, with what waits and on-calls left out (owner's answer,
+  `products/ka-desk/docs/trail/design/cycle-12.md` § 3.1, citing `trail/prd/cycle-9.md` § 4.1 and
+  `trail/prd/cycle-10.md` §§ 2.2–2.3). UXD version 9 states the screen (UX-F10, UX-S15, RN-37), and
+  its § 9 asks that it follow the approved look's rules, with the projects as stones on the same
+  water. So the screen reuses the project view's scene, stone geometry, ball, panel and row
+  contracts, and adds no colour. The calls this run made, each a CDO choice: *a project stone is
+  paper with the ink ring and ink words*, because blue and ink already mean done and not reached on
+  the path, red means waiting, and Overview's fallback for a case with no role is paper and ink. A
+  project stone without a ball looks like a running step's stone without its ball; the two never
+  share a screen, and the ball alone means running on both. *Its hover is the finish yellow*,
+  because a stone that can be pressed is a control in the scene, and yellow is this system's
+  pointer hover for an ordinary control. *No press travel*, because the stone lies on the tilted
+  plane. *Two lines, name in 700 and seed in 500*, so names can be scanned across the water. *A
+  wider stone for a longer line*, because a seed's name has no length limit and a cut word or a
+  word over the water would break UX-A2. *One panel in the left column's place*, because the left
+  column is where a project view's reading starts, and the landscape takes the rest. The
+  instance-screen proposal's picture shows the kind of screen meant and supplies no value here: it
+  is proposed, not approved, and it colours stones by on-calls, which this version leaves out. What
+  would reopen it: the owner asking for another stone colour, or a rendered check finding a
+  project stone's words cut or over the water at some window width.
+- **RN-20 — The path at the top.** The path reads KensaiApp, then the instance, then the project,
+  and each name can be pressed (owner's answer, `products/ka-desk/docs/trail/design/cycle-12.md`
+  § 3.2, citing `trail/prd/cycle-9.md` § 4.1 and `trail/prd/cycle-10.md` § 2.1; UX-I23). Version 13
+  already drew the three names as plates, with "KensaiApp" not a control. It now is one, so
+  {components.header-mark} gains the 44px minimum height every target in this document holds, and
+  takes the ordinary hover, press and focus. It keeps its title-type plate so the product's name
+  still opens the path. The main control's 3px shadow, which marked the open project, now marks
+  whichever name is last, so the instance screen shows where the owner is the same way. RN-15's
+  ruling that no separator is drawn on the sky is kept: a "/" between plates would sit straight on
+  the scene. The run of control-cornered plates against the pill-shaped state chips keeps the path
+  apart from the state. What would reopen it: the owner asking for a drawn separator, or a check
+  finding the path does not read as one line of names.
+- **RN-21 — No running panel; the change's own walk beside its name.** The *Running now* panel
+  goes, the step names stand on the stones, and the change's name moves to the right column beside
+  the open station, with the running step's role, how long the run has gone and "Stop the walk" for
+  the change's own walk only (owner's answer, `products/ka-desk/docs/trail/design/cycle-12.md`
+  § 3.3, citing `trail/prd/cycle-10.md` § 4.1 and `trail/prd/cycle-11.md` § 2.1; UX-F2, UX-S5,
+  UX-I1). So the running panel's blue top edge is removed, *headline-lg* no longer names a running
+  step, and the next move panel shows only when no walk runs (UX-S4). The change sits inside the
+  station panel under an ink rule, because a nested section uses a rule and spacing, not a shadow
+  (RN-4). The stop is an ordinary button, because red is only waiting's and the stop's confirmation
+  already asks first (UX-I4). The role and the time share one wrapping line, the time in muted text
+  as every clock is. No token changes.
+- **RN-22 — Two state chips at once.** When something waits and a walk runs, the header says both,
+  "1 waiting on you" first, then "Walk running", and says a walk runs whichever walk it is (owner's
+  answer, `products/ka-desk/docs/trail/design/cycle-12.md` § 3.4, citing `trail/prd/cycle-11.md`
+  § 2.3; UX-S2, UX-I17). Each state keeps its own chip, so each keeps its own reading pair, red with
+  white and blue with white, and the waiting chip comes first in reading order and on screen. One
+  chip holding both would need a second colour inside a pill. The marks follow the last chip, and
+  a wrapping header wraps each chip whole. No token changes.
+- **RN-23 — A step's stone tells its state by colour and ball.** A stone carries its step's name
+  and tells done from running by its colour and by the ball on a running stone, which stays when
+  motion is stopped. The state words go to screen readers and are not drawn, and when a step
+  changes while motion is stopped, a short word beside the change in flight says so (owner's
+  answer, `products/ka-desk/docs/trail/design/cycle-12.md` § 3.5, citing `trail/prd/cycle-11.md`
+  § 2.4; UX-A3, RN-36 of the UXD). The four step colours are the product's own: done blue, running
+  paper with an ink ring, not reached ink (`products/ka-desk/web/src/style.css` lines 586–620), and
+  waiting red, which the waiting stone already had (*Colors*). This run records each as a component
+  so the format checks its words: white on blue 7.81:1, blue on paper 7.52:1, white on red 4.98:1,
+  white on ink 17.96:1. The words on a stone not reached yet are white on ink, as the product
+  draws them (lines 623–647); version 13 named only the done and running pairs. Every stone holds
+  3:1 against the water through its colour or its ring (RN-2). The ball's still pose under pause is
+  written down because it is now a state mark and not an effect. What would reopen it: a check
+  showing that, with no running or waiting stone, a done stone and one not reached yet cannot be
+  told apart without seeing hue, which the UXD sends to the owner.
 
 ## Traceability
 
@@ -895,13 +1096,18 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 | § 9: preserve the reference baseline; improvements preserving it are welcome, including quieter continuing background motion | Observed palette, type, corners, depth and periods are retained. The owner confirms the attention-amplitude change in `trail/design/cycle-3.md:L22-L34`; RN-6 and the conditional motion contract apply it without stopping background animations while motion is enabled. The reference's clouds are left out at the owner's request (RN-14), and its turned panel columns both stand straight at the owner's word (RN-16): these are the two departures from its drawn elements. The header's ground returns to the reference's: no strip, each word on its own plate (RN-15). |
 | § 9: one theme, no following macOS dark appearance | Colors specifies one day theme for every screen. |
 | § 9: waiting colour only for waiting; most prominent motion; missing kinds get neither | Waiting variants, neutral unavailable state, conditional attention contract; RN-5 and RN-6. |
-| § 9: words accompany meaning; text pairs satisfy UX-A2 including moving grounds | Component pairs, RN-2 calculations, opaque scene plates, an opaque plate under every header word with the scene behind the header (RN-15), persistent state words and two-colour focus. |
+| § 9: words accompany meaning; text pairs satisfy UX-A2 including moving grounds; the one exception is a step's stone | Component pairs, RN-2 calculations, opaque scene plates, an opaque plate under every header word with the scene behind the header (RN-15), persistent state words and two-colour focus. A step's stone tells its state by its colour and its still ball, with its words on the stone's own colour (*Scene stones*; RN-23). |
+| § 9: the instance screen belongs to the same place, its projects stones on the same water | The same scene, stone geometry, ball, panel and row contracts; project stones in paper and ink, no new colour; the proposal's picture read for the kind of screen only (RN-19). |
 | § 9: all motion stoppable; every motion states its duty and retained information | Motion table, static paused/reduced contract and input-skippable entrance. |
 | § 9: two service-loaded typefaces, usable Mac fallbacks | Typography tokens, listed weights, fallback wrapping and network-absent fitting rule. |
 | § 9: UX-A6 targets and slightly rounded panels/buttons | Shapes plus minimum 44px controls; corners retained from approved material. |
 | § 9: design language sets no wording | Typography and component contracts apply roles to UXD-provided words; no production-copy standard is set. |
 | UX-A1/A2: WCAG 2.2 AA, text 4.5:1, required non-text 3:1 | Guardrails, measured reading pairs, ink control outlines, focus separator, opaque plates; where the scene's ink lines cross behind the header, the outline's inner edge or the focus ring's separator carries the boundary (RN-17). Rendered contrast at the extremes remains required; palette arithmetic alone is not that check. |
-| UX-A3: redundant state information | Full state words stay visible across normal, old, partial and static states. |
+| UX-A3: redundant state information; the stones on the path the one exception | Full state words stay visible across normal, old, partial and static states. A step's stone draws no state word; its colour, its ring and its ball, still under pause, carry it, and the station panel says it to screen readers (RN-23). The instance screen's stones carry no state by colour, and their facts stand in the panel (RN-19). |
+| UX-F2, UX-S4, UX-S5: no running part; the change's own walk beside the change's name; the next move only when no walk runs | No running panel or blue top edge; the change in flight inside the station panel with its role, run time and ordinary stop button; the left column closes up while a walk runs (RN-21). |
+| UX-S2, UX-I17: both state words when something waits and a walk runs | Two chips, the waiting chip first, each with its own reading pair; no state chip on the instance screen (RN-22). |
+| UX-I23: the path at the top, each name a control | "KensaiApp" on its plate with a 44px minimum and control states; instance and project as ordinary buttons; the last name keeps the 3px shadow; no separator drawn on the scene (RN-20). |
+| UX-F10, UX-S15: the instance screen | One panel of project lines with progress or neutral chips; project stones as pointer targets, not focusable, with a finish-yellow hover and no travel; the ball for any running walk; empty, loading and unlisted states in the panel over an empty scene (RN-19). |
 | UX-A4/A5: keyboard reach, visible unobscured focus | Shared target/focus contract and reading-order reflow; no scene target; the panel holding focus enters without fading (RN-13). |
 | UX-A6: target size and no dragging required | 44px minimum actions, wrapping labels, list and copy controls remain ordinary targets. |
 | UX-A7: pause and dynamic reduced motion; every control still works | Static resting geometry across all motion; pause always reachable, macOS override retained. |
@@ -912,7 +1118,7 @@ and UXD § 9; they apply to setup, project views and open layers alike.
 | UX-S3a, UX-I4, UX-F5: a control offered only once its field holds text | One shared empty-field treatment in {components.button-unavailable}, the labelled empty field as its visible reason; RN-12. |
 | UX-I15: "Remove from the list" on every instance | Ordinary {components.button} and the shared confirmation contracts, never a danger colour; RN-12. |
 | UX-A11: 200% text, reflow, one direction of scrolling | Single-column fallback, unchanged type size, wrapping controls and vertical scrolling. No column is turned at any width (RN-16). |
-| UX-A12: scene decorative to assistive technology | No scene focus/input; panels carry equivalent information. |
+| UX-A12: scene decorative to assistive technology | No scene focus; no scene input but the instance screen's pointer-only project stones; panels carry equivalent information. |
 | UX-A13: effects hide nothing and block nothing | Opaque plates, bounded pointer turn, focus above depth, immediate input and skipped entrance; the focus ring rides with its control only while the entrance runs (RN-13). |
 
 ## Attribution
