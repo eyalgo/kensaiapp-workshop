@@ -104,7 +104,7 @@ describe("contrast", () => {
     ].map((one) => ({ ...one, marks_change: true }));
     renderer.draw(
       projectViewOf({
-        parts: [{ key: "running", heading: "Running now", lines }],
+        parts: [{ key: "stands", heading: "Where the project stands", lines }],
         scene: sceneOf({ stones: ["plan"], gates: ["Walk it"] }),
       }),
     );
@@ -263,8 +263,8 @@ describe("the done word's chip", () => {
     projectViewOf({
       parts: [
         {
-          key: "running",
-          heading: "Running now",
+          key: "stands",
+          heading: "Where the project stands",
           lines: [
             {
               key: "change",

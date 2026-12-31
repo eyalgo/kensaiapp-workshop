@@ -119,21 +119,21 @@ export const CORE_CHOOSING = {
   removal: REMOVAL,
 } as const satisfies Body;
 
-/** The five parts of a project view, each with a heading and a line or two, nested where it nests. */
+/** The four parts of a project view, each with a heading and a line or two, nested where it nests. */
 export const PARTS: readonly Part[] = [
   { key: "waits", heading: "Waiting on you", lines: [{ key: "w1", text: "Nothing waits" }] },
   {
-    key: "running",
-    heading: "Running now",
+    key: "stands",
+    heading: "Where it stands",
     lines: [
+      { key: "s1", text: "No station is open" },
       {
-        key: "run:a",
-        text: "A change walk",
-        lines: [{ key: "run:a:step", text: "Step: specs", path: "/work/alpha/state/a.json" }],
+        key: "change",
+        text: "Change in flight: first",
+        lines: [{ key: "step:specs", text: "Step: specs", path: "/work/alpha/state/a.json" }],
       },
     ],
   },
-  { key: "stands", heading: "Where it stands", lines: [{ key: "s1", text: "No station is open" }] },
   { key: "next", heading: "What comes next", lines: [{ key: "n1", text: "Cannot be shown yet" }] },
   { key: "walked", heading: "Walked so far", lines: [{ key: "d1", text: "79 stations" }] },
 ];
@@ -212,18 +212,6 @@ export function fieldOf(extra: Partial<ProjectField> = {}): ProjectField {
 export function partsWithStandingMarks(stationAge = "2 min ago", removalAge = "4 min ago"): Part[] {
   return [
     {
-      key: "running",
-      heading: "Running now",
-      lines: [
-        { key: "change", text: "Change in flight: first" },
-        {
-          key: "changed-gone-11",
-          text: `Something shown here before is no longer given · ${removalAge}`,
-          marks_change: true,
-        },
-      ],
-    },
-    {
       key: "stands",
       heading: "Where the project stands",
       lines: [
@@ -231,6 +219,12 @@ export function partsWithStandingMarks(stationAge = "2 min ago", removalAge = "4
           key: "open-0",
           text: "Open station: Two",
           mark: { key: "mark-12", text: `New · ${stationAge}` },
+        },
+        { key: "change", text: "Change in flight: first" },
+        {
+          key: "changed-gone-11",
+          text: `Something shown here before is no longer given · ${removalAge}`,
+          marks_change: true,
         },
       ],
     },

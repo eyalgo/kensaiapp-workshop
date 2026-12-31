@@ -332,7 +332,9 @@ a[href]:active {
   box-shadow: 0 0 0 2px var(--paper);
 }
 
-.announcer {
+.announcer,
+.line-unseen,
+.lines-unseen {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -800,7 +802,8 @@ a[href]:active {
 }
 
 /* A connection notice above the reading must not shift the owner's scroll position (UX-I11). */
-html:has(.project-view) {
+html:has(.project-view),
+body:has(.project-view) {
   overflow-anchor: none;
 }
 
@@ -844,7 +847,7 @@ html:has(.project-view) {
   grid-template-columns:
     var(--window-inline) minmax(0, var(--side)) minmax(var(--column), 1fr)
     minmax(0, var(--side)) var(--window-inline);
-  grid-template-rows: auto auto auto 1fr;
+  grid-template-rows: auto auto 1fr;
   align-items: start;
   row-gap: var(--column);
   min-width: 0;
@@ -867,24 +870,23 @@ html:has(.project-view) {
   .parts::before {
     content: "";
     grid-column: 3;
-    grid-row: 1 / 5;
+    grid-row: 1 / 4;
     height: calc(100vh - 250px);
   }
 
   .part[data-part="waits"],
-  .part[data-part="running"],
   .part[data-part="next"] {
     grid-column: 2;
   }
 
   .part[data-part="stands"] {
     grid-column: 4;
-    grid-row: 1 / 5;
+    grid-row: 1 / 4;
   }
 
   .part[data-part="walked"] {
     grid-column: 3;
-    grid-row: 5;
+    grid-row: 4;
     margin-inline: 16px;
     padding: var(--compact) var(--content);
   }
@@ -931,6 +933,12 @@ html:has(.project-view) {
   min-width: 0;
 }
 
+/* The change in flight stands under an ink rule, apart from the open station's lines above it. */
+.line[data-line-key="change"] {
+  padding-block-start: var(--compact);
+  border-block-start: var(--outline);
+}
+
 /* A change mark's words under its line's own. An inline box would not take the rise's translate. */
 .line-mark {
   display: inline-block;
@@ -956,6 +964,7 @@ html:has(.project-view) {
   font-size: 0.75rem;
 }
 
+.line-state[data-state-kind="running"],
 .line-state[data-state-kind="done"] {
   color: var(--primary);
   font-weight: 600;

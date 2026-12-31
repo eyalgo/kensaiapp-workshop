@@ -204,7 +204,7 @@ function oneStone(moves?: string) {
 
 function partsWith(lines: Line[]): Part[] {
   return PARTS.map((part) =>
-    part.key === "running" ? { ...part, lines: [...part.lines, ...lines] } : part,
+    part.key === "stands" ? { ...part, lines: [...part.lines, ...lines] } : part,
   );
 }
 

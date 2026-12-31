@@ -172,20 +172,18 @@ test("the_parts_stand_in_two_straight_columns_with_the_trail_band_below", async 
     if (found === undefined) throw new Error(`no part ${key}`);
     return found;
   };
-  const [waits, running, stands, next, walked] = [
+  const [waits, stands, next, walked] = [
     part("waits"),
-    part("running"),
     part("stands"),
     part("next"),
     part("walked"),
   ];
 
-  for (const left of [waits, running, next]) {
+  for (const left of [waits, next]) {
     expect(left.right).toBeLessThan(720);
     expect(Math.abs(left.faces)).toBeLessThan(0.001);
   }
-  expect(running.top).toBeGreaterThan(waits.bottom);
-  expect(next.top).toBeGreaterThan(running.bottom);
+  expect(next.top).toBeGreaterThan(waits.bottom);
   expect(stands.left).toBeGreaterThan(720);
   expect(Math.abs(stands.faces)).toBeLessThan(0.001);
 

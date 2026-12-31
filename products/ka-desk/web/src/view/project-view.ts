@@ -47,7 +47,7 @@ function createLine(
 ): LineControl {
   const doc = surface.announcer.element.ownerDocument;
   const element = makeElement(doc, "li", "line");
-  element.tabIndex = -1;
+  element.dataset["lineKey"] = line.key;
   const text = makeElement(doc, "span", "line-text");
   const mark = createChangeMark(doc, "line-mark");
   const nested = createLineList(surface, view, "lines", onNewMark);
@@ -57,6 +57,11 @@ function createLine(
 
   const update = (next: Line, isLost: boolean): void => {
     text.textContent = next.text;
+    // A line not drawn is for a screen reader alone: no focus, no Tab stop, no live region.
+    const isUnseen = next.unseen === true;
+    element.classList.toggle("line-unseen", isUnseen);
+    if (isUnseen) element.removeAttribute("tabindex");
+    else element.tabIndex = -1;
     const isNewlyMarked = mark.update(next.mark);
     if (next.mark === undefined) mark.element.remove();
     else if (isNewlyMarked) onNewMark(mark.element, next.mark.key);
@@ -88,6 +93,10 @@ function createLine(
     }
     const under = next.lines ?? [];
     nested.update(under, isLost);
+    nested.element.classList.toggle(
+      "lines-unseen",
+      under.every((one) => one.unseen === true),
+    );
     if (under.length === 0) nested.element.remove();
     arrange(
       element,
@@ -193,7 +202,7 @@ function createPart(
 }
 
 /**
- * Draws an open project: the scene behind everything, its five parts with their nested lines, as
+ * Draws an open project: the scene behind everything, its four parts with their nested lines, as
  * the view gives them, and the lost line and "Reading again" inside a live region so each is
  * announced. A change mark
  * rises when it is newly shown and its key was nowhere on the view just before, so a mark that only

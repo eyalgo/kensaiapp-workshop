@@ -36,7 +36,7 @@ function line(key: string, text: string, extra: Partial<Line> = {}): Line {
 }
 
 describe("the parts", () => {
-  it("five_parts_are_drawn_in_the_given_order_with_nested_lines", () => {
+  it("four_parts_are_drawn_in_the_given_order_with_nested_lines", () => {
     const { panel } = opened();
 
     const parts = partsOf(panel.element);
@@ -44,9 +44,13 @@ describe("the parts", () => {
       PARTS.map((part) => part.heading),
     );
     expect(parts.map((part) => part.dataset["part"])).toEqual(PARTS.map((part) => part.key));
-    const running = parts[1] as HTMLElement;
-    const outer = running.querySelector<HTMLElement>(":scope > .lines > .line");
-    expect(outer?.querySelector(":scope > .line-text")?.textContent).toBe("A change walk");
+    const stands = parts[1] as HTMLElement;
+    const outer = stands.querySelector<HTMLElement>(
+      ':scope > .lines > .line[data-line-key="change"]',
+    );
+    expect(outer?.querySelector(":scope > .line-text")?.textContent).toBe(
+      "Change in flight: first",
+    );
     expect(outer?.querySelector(":scope > .lines > .line > .line-text")?.textContent).toBe(
       "Step: specs",
     );
@@ -236,8 +240,8 @@ function reading(key: string, text: string): Line {
   return line(key, text, { marks_change: true });
 }
 
-function runningWith(lines: Line[]) {
-  return [{ key: "running" as const, heading: "Running now", lines }];
+function standsWith(lines: Line[]) {
+  return [{ key: "stands" as const, heading: "Where the project stands", lines }];
 }
 
 function drawnLine(root: HTMLElement, text: string): HTMLElement {
@@ -252,9 +256,9 @@ describe("a reading's line", () => {
   const change = line("change", "Change in flight: first");
 
   it("a_reading_line_appearing_in_a_newer_view_rises_once_with_its_words_in_the_first_frame_fully_opaque", () => {
-    const { panel } = opened({ parts: runningWith([change]) });
+    const { panel } = opened({ parts: standsWith([change]) });
     const view = (words: string, revision: number) =>
-      projectViewOf({ parts: runningWith([change, reading(WITHDRAWN, words)]) }, { revision });
+      projectViewOf({ parts: standsWith([change, reading(WITHDRAWN, words)]) }, { revision });
 
     panel.update(view("A reading is withdrawn · just now", 2));
 
@@ -273,10 +277,10 @@ describe("a reading's line", () => {
   });
 
   it("a_return_replacing_a_withdrawal_rises_again", () => {
-    const { panel } = opened({ parts: runningWith([change, reading(WITHDRAWN, "Withdrawn")]) });
+    const { panel } = opened({ parts: standsWith([change, reading(WITHDRAWN, "Withdrawn")]) });
 
     panel.update(
-      projectViewOf({ parts: runningWith([change, reading(BACK, "Back again")]) }, { revision: 2 }),
+      projectViewOf({ parts: standsWith([change, reading(BACK, "Back again")]) }, { revision: 2 }),
     );
 
     const back = drawnLine(panel.element, "Back again");
@@ -286,14 +290,14 @@ describe("a reading's line", () => {
 
   it("an_age_only_change_moves_nothing", () => {
     const { panel } = opened({
-      parts: runningWith([change, reading(WITHDRAWN, "Gone · just now")]),
+      parts: standsWith([change, reading(WITHDRAWN, "Gone · just now")]),
     });
     const before = drawnLine(panel.element, "Gone · just now");
     expect(before.getAnimations()).toEqual([]);
 
     panel.update(
       projectViewOf(
-        { parts: runningWith([change, reading(WITHDRAWN, "Gone · 3 min ago")]) },
+        { parts: standsWith([change, reading(WITHDRAWN, "Gone · 3 min ago")]) },
         { revision: 2 },
       ),
     );
@@ -303,10 +307,10 @@ describe("a reading's line", () => {
   });
 
   it("a_return_line_drawn_again_after_a_lost_view_shows_its_words_and_has_no_animation", () => {
-    const { panel } = opened({ parts: runningWith([change, reading(BACK, "Back · just now")]) });
+    const { panel } = opened({ parts: standsWith([change, reading(BACK, "Back · just now")]) });
     panel.update(
       projectViewOf(
-        { lost: "Journey server for alpha cannot be reached.", parts: runningWith([change]) },
+        { lost: "Journey server for alpha cannot be reached.", parts: standsWith([change]) },
         { revision: 2 },
       ),
     );
@@ -314,7 +318,7 @@ describe("a reading's line", () => {
 
     panel.update(
       projectViewOf(
-        { parts: runningWith([change, reading(BACK, "Back · 3 min ago")]) },
+        { parts: standsWith([change, reading(BACK, "Back · 3 min ago")]) },
         { revision: 3 },
       ),
     );
@@ -326,18 +330,18 @@ describe("a reading's line", () => {
 
   it("a_new_return_line_after_a_loss_rises_once", () => {
     const { panel } = opened({
-      parts: runningWith([change, reading(WITHDRAWN, "Withdrawn · just now")]),
+      parts: standsWith([change, reading(WITHDRAWN, "Withdrawn · just now")]),
     });
     panel.update(
       projectViewOf(
-        { lost: "Journey server for alpha cannot be reached.", parts: runningWith([change]) },
+        { lost: "Journey server for alpha cannot be reached.", parts: standsWith([change]) },
         { revision: 2 },
       ),
     );
 
     panel.update(
       projectViewOf(
-        { parts: runningWith([change, reading(BACK, "Back · just now")]) },
+        { parts: standsWith([change, reading(BACK, "Back · just now")]) },
         { revision: 3 },
       ),
     );
@@ -346,11 +350,11 @@ describe("a reading's line", () => {
   });
 
   it("a_return_line_drawn_again_in_a_view_with_a_new_open_serial_has_no_animation", () => {
-    const { panel } = opened({ parts: runningWith([change, reading(BACK, "Back · just now")]) });
+    const { panel } = opened({ parts: standsWith([change, reading(BACK, "Back · just now")]) });
 
     panel.update(
       projectViewOf(
-        { open_serial: 2, parts: runningWith([change, reading(BACK, "Back · 2 min ago")]) },
+        { open_serial: 2, parts: standsWith([change, reading(BACK, "Back · 2 min ago")]) },
         { revision: 2 },
       ),
     );
@@ -361,13 +365,13 @@ describe("a reading's line", () => {
   });
 
   it("a_return_line_drawn_again_after_a_lost_view_with_a_new_open_serial_has_no_animation", () => {
-    const { panel } = opened({ parts: runningWith([change, reading(BACK, "Back · just now")]) });
+    const { panel } = opened({ parts: standsWith([change, reading(BACK, "Back · just now")]) });
     panel.update(
       projectViewOf(
         {
           lost: "Journey server for alpha cannot be reached.",
           open_serial: 2,
-          parts: runningWith([change]),
+          parts: standsWith([change]),
         },
         { revision: 2 },
       ),
@@ -375,7 +379,7 @@ describe("a reading's line", () => {
 
     panel.update(
       projectViewOf(
-        { open_serial: 2, parts: runningWith([change, reading(BACK, "Back · 1 min ago")]) },
+        { open_serial: 2, parts: standsWith([change, reading(BACK, "Back · 1 min ago")]) },
         { revision: 3 },
       ),
     );
@@ -385,10 +389,10 @@ describe("a reading's line", () => {
 
   it("a_view_100_ms_into_the_rise_that_marks_step_review_neither_restarts_nor_stops_it", () => {
     const step = line("step-0", "Step: plan");
-    const { panel } = opened({ parts: runningWith([change, step]) });
+    const { panel } = opened({ parts: standsWith([change, step]) });
     panel.update(
       projectViewOf(
-        { parts: runningWith([change, step, reading(BACK, "Back · just now")]) },
+        { parts: standsWith([change, step, reading(BACK, "Back · just now")]) },
         { revision: 2 },
       ),
     );
@@ -403,7 +407,7 @@ describe("a reading's line", () => {
     });
     panel.update(
       projectViewOf(
-        { parts: runningWith([change, marked, reading(BACK, "Back · just now")]) },
+        { parts: standsWith([change, marked, reading(BACK, "Back · just now")]) },
         { revision: 3 },
       ),
     );
@@ -414,12 +418,12 @@ describe("a reading's line", () => {
   });
 
   it("with_pause_on_a_return_line_appears_at_rest_with_no_animation", () => {
-    const { panel, surface } = opened({ parts: runningWith([change]) });
+    const { panel, surface } = opened({ parts: standsWith([change]) });
     surface.motion.togglePaused();
 
     panel.update(
       projectViewOf(
-        { parts: runningWith([change, reading(BACK, "Back · just now")]) },
+        { parts: standsWith([change, reading(BACK, "Back · just now")]) },
         { revision: 2 },
       ),
     );
@@ -432,7 +436,7 @@ describe("a reading's line", () => {
   it("a_withdrawal_line_appearing_keeps_the_typed_text_and_focus_scrolls_nothing_announces_nothing_and_reloads_nothing", () => {
     const { root, renderer } = mountRenderer();
     const row = rowOf("alpha", { field: fieldOf() });
-    renderer.draw(projectViewOf({ list: [row], parts: runningWith([change]) }));
+    renderer.draw(projectViewOf({ list: [row], parts: standsWith([change]) }));
     press(root.querySelector(":scope > header .header-project button"));
     const input = root.querySelector<HTMLInputElement>(".list-layer input");
     if (input === null) throw new Error("no field");
@@ -449,7 +453,7 @@ describe("a reading's line", () => {
 
     renderer.draw(
       projectViewOf(
-        { list: [row], parts: runningWith([change, reading(WITHDRAWN, "Withdrawn · just now")]) },
+        { list: [row], parts: standsWith([change, reading(WITHDRAWN, "Withdrawn · just now")]) },
         { revision: 2 },
       ),
     );
@@ -466,7 +470,7 @@ describe("a reading's line", () => {
 
 describe("a step line's state word", () => {
   const withSteps = (...steps: Line[]) =>
-    runningWith([line("change", "Change in flight: first", { lines: steps })]);
+    standsWith([line("change", "Change in flight: first", { lines: steps })]);
 
   it("a_line_with_a_done_state_draws_the_word_in_its_own_element_beside_the_words_and_before_the_mark", () => {
     const marked = doneLine("step-0", "Step: plan", {

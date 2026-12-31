@@ -7,7 +7,7 @@ import { fieldOf, PARTS, projectViewOf, rowOf, sceneOf } from "./support/fixture
 import { ownText, shownElements } from "./support/measure";
 import { mountRenderer } from "./support/renderer";
 
-const LEFT = ["waits", "running", "next"] as const;
+const LEFT = ["waits", "next"] as const;
 
 afterEach(async () => {
   document.documentElement.style.removeProperty("font-size");
@@ -39,7 +39,7 @@ function box(root: HTMLElement, key: string): DOMRect {
   return part(root, key).getBoundingClientRect();
 }
 
-/** The five parts with so many lines under one of them that the page has to scroll. */
+/** The four parts with so many lines under one of them that the page has to scroll. */
 function tall(key: string): Part[] {
   return PARTS.map((each) =>
     each.key === key
@@ -54,8 +54,7 @@ function tall(key: string): Part[] {
 function expectColumns(root: HTMLElement): void {
   const centre = window.innerWidth / 2;
   for (const key of LEFT) expect(box(root, key).right, key).toBeLessThan(centre);
-  expect(box(root, "running").top).toBeGreaterThanOrEqual(box(root, "waits").bottom);
-  expect(box(root, "next").top).toBeGreaterThanOrEqual(box(root, "running").bottom);
+  expect(box(root, "next").top).toBeGreaterThanOrEqual(box(root, "waits").bottom);
   expect(box(root, "stands").left).toBeGreaterThan(centre);
 }
 
@@ -154,7 +153,7 @@ describe("the frame in a wide window", () => {
   it("the_trail_band_is_centred_at_the_bottom_between_the_columns", async () => {
     await page.viewport(1440, 900);
     expectBandBetweenTheColumns(shown().root);
-    for (const key of ["running", "stands"]) {
+    for (const key of ["waits", "stands"]) {
       const { root } = shown(tall(key));
       expect(document.scrollingElement?.scrollHeight ?? 0).toBeGreaterThan(window.innerHeight);
       expectBandBetweenTheColumns(root);
@@ -164,8 +163,7 @@ describe("the frame in a wide window", () => {
   it("a_tall_part_in_one_column_does_not_push_the_other_columns_parts_apart", async () => {
     await page.viewport(1440, 900);
     const { root } = shown(tall("stands"));
-    expect(box(root, "running").top - box(root, "waits").bottom).toBeLessThan(30);
-    expect(box(root, "next").top - box(root, "running").bottom).toBeLessThan(30);
+    expect(box(root, "next").top - box(root, "waits").bottom).toBeLessThan(30);
   });
 
   // CP-454: "the columns stand at the window's outer edges, with the scene's centre between them";
@@ -218,7 +216,7 @@ describe("the frame in a wide window", () => {
     }
   });
 
-  it("the_first_three_parts_fit_the_wide_window_on_a_large_project", async () => {
+  it("the_station_and_the_change_fit_the_wide_window_on_a_large_project", async () => {
     await page.viewport(1440, 900);
     const steps = ["specs", "design", "plan", "build", "review", "close"];
     const large: Part[] = [
@@ -226,17 +224,6 @@ describe("the frame in a wide window", () => {
         key: "waits",
         heading: "Waiting on you",
         lines: [{ key: "w1", text: "A question about the route", path: "/work/alpha/state/q.md" }],
-      },
-      {
-        key: "running",
-        heading: "Running now",
-        lines: [
-          {
-            key: "run",
-            text: "A change walk",
-            lines: steps.map((step) => ({ key: step, text: `Step: ${step}` })),
-          },
-        ],
       },
       {
         key: "stands",
@@ -248,13 +235,18 @@ describe("the frame in a wide window", () => {
           },
           { key: "station", text: "Station: draw the scene and the turned columns" },
           { key: "finish", text: "Finish line: the owner steers from one window" },
+          {
+            key: "change",
+            text: "Change in flight: a long-named change",
+            lines: steps.map((step) => ({ key: step, text: `Step: ${step}` })),
+          },
         ],
       },
       { key: "next", heading: "What comes next", lines: [{ key: "n", text: "Walk it" }] },
       { key: "walked", heading: "Walked so far", lines: [{ key: "d", text: "79 stations" }] },
     ];
     const { root } = shown(large);
-    for (const key of ["waits", "running", "stands"]) {
+    for (const key of ["waits", "stands"]) {
       expect(box(root, key).top, key).toBeGreaterThanOrEqual(0);
       expect(box(root, key).bottom, key).toBeLessThanOrEqual(window.innerHeight);
     }

@@ -57,7 +57,7 @@ export type Removal = {
 };
 
 /** The parts of a project view, a closed set in the order the view lists them. */
-export type PartKey = "waits" | "running" | "stands" | "next" | "walked";
+export type PartKey = "waits" | "stands" | "next" | "walked";
 
 /**
  * A change mark: the words that say something is new or updated, with their age. `key` stays the
@@ -66,7 +66,7 @@ export type PartKey = "waits" | "running" | "stands" | "next" | "walked";
 export type Mark = { readonly key: string; readonly text: string };
 
 /** What kind of state a line's state word is. The core chooses it and the page only draws it. */
-export type LineStateKind = "done";
+export type LineStateKind = "done" | "running";
 
 /**
  * The state word beside a line's words, with its kind. The word is the core's, and the page draws
@@ -77,7 +77,8 @@ export type LineState = { readonly kind: LineStateKind; readonly text: string };
 /**
  * One line of a part, with the lines nested under it; `path` is the path the line names,
  * `state` is the state word drawn beside the line's words, `marks_change` says the line reports
- * that the part's state changed, and `mark` is the change mark drawn beside the line's words.
+ * that the part's state changed, `mark` is the change mark drawn beside the line's words, and
+ * `unseen` says the line is given to a screen reader and takes no room on screen.
  */
 export type Line = {
   key: string;
@@ -87,6 +88,7 @@ export type Line = {
   readonly state?: LineState;
   lines?: Line[];
   marks_change?: boolean;
+  unseen?: boolean;
   readonly mark?: Mark;
 };
 

@@ -67,8 +67,8 @@ describe("the page draws text and never markup", () => {
       projectViewOf({
         parts: [
           {
-            key: "running",
-            heading: "Running now",
+            key: "stands",
+            heading: "Where the project stands",
             lines: [
               {
                 key: "change",

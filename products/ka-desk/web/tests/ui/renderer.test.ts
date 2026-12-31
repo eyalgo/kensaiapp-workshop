@@ -284,7 +284,7 @@ const LEADING = "Nothing waits on you that ka-desk can show.";
 function readingParts(): Part[] {
   return [
     { key: "waits", heading: "Waiting", lines: [{ key: "lead", text: LEADING }] },
-    ...(["running", "stands", "next", "walked"] as const).map((key, index) => ({
+    ...(["stands", "next", "walked"] as const).map((key, index) => ({
       key,
       heading: key,
       lines: [{ key: `line-${index}`, text: `Reading ${index}`, path: `/fixture/${index}` }],
@@ -328,7 +328,7 @@ describe("the keyboard opening operation", () => {
     expect(lead.tabIndex).toBe(-1);
     expect(lead.getAttribute("role")).toBeNull();
     expect(lead.querySelector("button")).toBeNull();
-    expect(root.querySelectorAll(".project-view button")).toHaveLength(4);
+    expect(root.querySelectorAll(".project-view button")).toHaveLength(3);
   });
 
   it("opening_follows_supplied_order_without_inventing_a_stop", () => {
@@ -348,7 +348,7 @@ describe("the keyboard opening operation", () => {
       const first = root.querySelector(".parts > .part > .lines > .line");
       expect(document.activeElement).toBe(first ?? root.querySelector(".project-view"));
       expect(root.querySelector("[tabindex='1'], [role=button].line")).toBeNull();
-      expect(root.querySelectorAll(".project-view button")).toHaveLength(parts.length > 1 ? 4 : 0);
+      expect(root.querySelectorAll(".project-view button")).toHaveLength(parts.length > 1 ? 3 : 0);
     }
   });
 

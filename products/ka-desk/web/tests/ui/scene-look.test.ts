@@ -436,8 +436,8 @@ describe("a done stone's look", () => {
         },
         parts: [
           {
-            key: "running",
-            heading: "Running now",
+            key: "stands",
+            heading: "Where the project stands",
             lines: [
               {
                 key: "change",

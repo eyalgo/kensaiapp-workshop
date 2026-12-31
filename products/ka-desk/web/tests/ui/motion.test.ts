@@ -657,7 +657,7 @@ describe("the page wired to motion", () => {
     expect(panel.getAnimations()).toHaveLength(0);
     firstInput();
 
-    const changed = partsWith("running", [
+    const changed = partsWith("stands", [
       { key: "changed-back", text: "Back", marks_change: true },
     ]);
     renderer.draw(
@@ -676,7 +676,7 @@ describe("the page wired to motion", () => {
     const stillFocus = document.activeElement?.textContent;
 
     const { root, renderer } = open();
-    expect(parts(root).map((part) => timing(part).delay)).toEqual([0, 60, 120, 180, 240]);
+    expect(parts(root).map((part) => timing(part).delay)).toEqual([0, 60, 120, 180]);
     expect(document.activeElement?.textContent).toBe(stillFocus);
 
     renderer.draw(listView([rowOf("alpha"), rowOf("beta")], { revision: 2, ...MOVING }));
