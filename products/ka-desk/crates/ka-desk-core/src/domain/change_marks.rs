@@ -255,7 +255,6 @@ impl ChangeMarks {
             group.step_word.take(),
             &group.lines,
             issued_before,
-            compared.left,
             &mut stamper,
         );
         if compared.left {
