@@ -3,8 +3,9 @@
 use std::time::Duration;
 
 use super::snapshot::{Drawn, Kind, Stamp};
+use super::step_word::StepWord;
 use crate::domain::age::age_words;
-use crate::domain::view::{Line, Mark, Part, PartKey};
+use crate::domain::view::{CHANGE_LINE_KEY, Line, Mark, Part};
 use crate::domain::words;
 
 /// The key of the mark numbered `number`. The one place the key's form is written.
@@ -43,17 +44,25 @@ fn write_mark(line: &mut Line, drawn: &Drawn, now: Duration) {
     }
 }
 
-/// Puts the line for something no longer given at the end of *Running now*, and in the other
-/// parts right after the last line drawn from the journey answer.
-pub(super) fn insert_gone(part: &mut Part, journey_keys: &[String], stamp: Stamp, now: Duration) {
-    let at = if part.key == PartKey::Running {
-        part.lines.len()
-    } else {
-        part.lines
-            .iter()
-            .rposition(|line| journey_keys.contains(&line.key))
-            .map_or(0, |last| last + 1)
-    };
+/// Puts the mark of the word beside the change's name on its line, in place of the mark the line
+/// stands with.
+pub(super) fn write_step_word(lines: &mut [Line], word: &StepWord, now: Duration) {
+    if let Some(change) = lines.iter_mut().find(|line| line.key == CHANGE_LINE_KEY) {
+        change.mark = Some(Mark {
+            key: mark_key(word.stamp.number),
+            text: word.text(now),
+        });
+    }
+}
+
+/// Puts the line for something no longer given right after the last line its own reading's answer
+/// drew in the part.
+pub(super) fn insert_gone(part: &mut Part, own_keys: &[String], stamp: Stamp, now: Duration) {
+    let at = part
+        .lines
+        .iter()
+        .rposition(|line| own_keys.contains(&line.key))
+        .map_or(0, |last| last + 1);
     part.lines.insert(
         at,
         Line {

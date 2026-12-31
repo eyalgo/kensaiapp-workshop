@@ -2,14 +2,18 @@
 //! drawing (CP-570). The core says so in the view, so the page never compares views itself
 //! (CP-582).
 
-use crate::domain::view::{Line, Mark, Part, PartKey, Scene, SceneKind, SceneObject};
+use crate::domain::view::{
+    CHANGE_LINE_KEY, Line, Mark, Part, PartKey, STEP_LINE_KEY_PREFIX, Scene, SceneKind,
+    SceneObject,
+};
 
 /// The scene with `moves` set on each stone whose lines carry a mark in `first_given`.
 ///
-/// A stone's lines are *Running now*'s line keyed `change`, its nested line keyed `step-{suffix}` for
-/// the stone keyed `stone-{suffix}`, and every line nested under that step line. The value is the key
-/// of the first of those marks that is in `first_given`, taking the change line first. A walk's
-/// lines are no part of it, and a gate, a post or a done stone never moves (CP-681).
+/// A stone's lines are the change line, keyed `change`, its nested line keyed `step-{suffix}` for
+/// the stone keyed `stone-{suffix}`, and every line nested under that step line. The value is the
+/// key of the first mark of the step's own lines that is in `first_given`; with none, the change
+/// line's mark when no step line of the change holds one, which is the change itself being new or
+/// reworded and so moves every stone. A gate, a post or a done stone never moves (CP-681).
 pub(in crate::domain) fn with_moves(
     mut scene: Scene,
     parts: &[Part],
@@ -26,14 +30,14 @@ pub(in crate::domain) fn with_moves(
     scene
 }
 
-/// The running change's line, drawn by the `read_change_step` answer.
+/// The running change's line, drawn by the `read_change_step` answer in *Where the project stands*.
 fn change_line(parts: &[Part]) -> Option<&Line> {
     parts
         .iter()
-        .find(|part| part.key == PartKey::Running)?
+        .find(|part| part.key == PartKey::Stands)?
         .lines
         .iter()
-        .find(|line| line.key == "change")
+        .find(|line| line.key == CHANGE_LINE_KEY)
 }
 
 fn moves_of(stone: &SceneObject, change: &Line, first_given: &[String]) -> Option<String> {
@@ -41,10 +45,13 @@ fn moves_of(stone: &SceneObject, change: &Line, first_given: &[String]) -> Optio
         return None;
     }
     let suffix = stone.key.strip_prefix("stone-")?;
-    let step_key = format!("step-{suffix}");
+    let step_key = format!("{STEP_LINE_KEY_PREFIX}{suffix}");
     let step = change.lines.iter().find(|line| line.key == step_key)?;
-    given(change.mark.as_ref(), first_given)
-        .or_else(|| given_mark(std::slice::from_ref(step), first_given))
+    given_mark(std::slice::from_ref(step), first_given)
+        .or_else(|| {
+            let steps_given = given_mark(&change.lines, first_given).is_some();
+            given(change.mark.as_ref(), first_given).filter(|_| !steps_given)
+        })
         .map(str::to_owned)
 }
 

@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::domain::age::age_words;
 use crate::domain::project::{JourneyChange, OpenProject, ReadingChange};
 use crate::domain::reading_view::plain;
-use crate::domain::view::{Line, PartKey};
+use crate::domain::view::{CHANGE_STEP_CHANGED_KEY_PREFIX, Line, PartKey};
 use crate::domain::words;
 use crate::ports::{Moment, Reading};
 
@@ -37,32 +37,27 @@ pub(super) fn changed_line(project: &OpenProject, part: PartKey) -> Option<Line>
     })
 }
 
-/// The line for one of the two newer readings: its latest withdrawal or return with its age. It
-/// is drawn while the server is lost, its age moving on, because it is not the journey reading's
-/// own line (CP-577). Nothing when the reading never changed.
+/// The line for the change-step reading: its latest withdrawal or return with its age. It is drawn
+/// while the server is lost, its age moving on, because it is not the journey reading's own line
+/// (CP-577). Nothing when the reading never changed, and nothing for the walks reading, whose
+/// changes only the header words mark.
 pub(super) fn reading_change_line(project: &OpenProject, reading: Reading) -> Option<Line> {
     let (change, shown) = project.reading_changes.line(reading)?;
     let (key, template) = match (reading, change) {
         (Reading::ChangeStep, ReadingChange::Withdrawn) => (
-            "changed-change-step-withdrawn",
+            format!("{CHANGE_STEP_CHANGED_KEY_PREFIX}withdrawn"),
             words::CHANGE_STEP_WITHDRAWN,
         ),
-        (Reading::ChangeStep, ReadingChange::Back) => {
-            ("changed-change-step-back", words::CHANGE_STEP_BACK)
-        }
-        (Reading::WalkStates, ReadingChange::Withdrawn) => (
-            "changed-walk-states-withdrawn",
-            words::WALK_STATES_WITHDRAWN,
+        (Reading::ChangeStep, ReadingChange::Back) => (
+            format!("{CHANGE_STEP_CHANGED_KEY_PREFIX}back"),
+            words::CHANGE_STEP_BACK,
         ),
-        (Reading::WalkStates, ReadingChange::Back) => {
-            ("changed-walk-states-back", words::WALK_STATES_BACK)
-        }
-        (Reading::Journey, _) => return None,
+        (Reading::Journey | Reading::WalkStates, _) => return None,
     };
     let age = age_words(shown.map_or(Duration::ZERO, |moment| elapsed_since(project, moment)));
     Some(Line {
         marks_change: true,
-        ..plain(key, &words::fill(template, &[(words::AGE, &age)]))
+        ..plain(&key, &words::fill(template, &[(words::AGE, &age)]))
     })
 }
 

@@ -2,7 +2,7 @@
 //! open (CP-574, CP-575, CP-577).
 //!
 //! `read_change_step` and `read_walk_states` are each told apart from `read_journey`, whose own
-//! change is `JourneyChange`. Only what *Running now* and the header's mark draw is held (QC-31).
+//! change is `JourneyChange`. Only what the change in flight and the header's mark draw is held (QC-31).
 
 use crate::ports::{Moment, Offers, Reading};
 

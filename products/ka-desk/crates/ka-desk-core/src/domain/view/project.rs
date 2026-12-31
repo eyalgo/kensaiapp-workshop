@@ -4,6 +4,15 @@
 
 use serde::{Deserialize, Serialize};
 
+/// The key of the line that names the change in flight, which the change's step lines stand under.
+pub(crate) const CHANGE_LINE_KEY: &str = "change";
+
+/// What every step line's key begins with, before the suffix that ties it to its stone.
+pub(crate) const STEP_LINE_KEY_PREFIX: &str = "step-";
+
+/// What the keys of the change-step reading's own withdrawal and return lines begin with.
+pub(crate) const CHANGE_STEP_CHANGED_KEY_PREFIX: &str = "changed-change-step-";
+
 /// The four parts of a project view, in the order the page draws them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

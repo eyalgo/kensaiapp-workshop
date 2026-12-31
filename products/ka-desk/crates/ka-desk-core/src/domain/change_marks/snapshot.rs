@@ -4,18 +4,15 @@ use std::time::Duration;
 
 use crate::domain::view::{Line, LineStateKind, PartKey};
 
-/// Whose answer a group of lines was drawn from. `Running` is the "Nothing is running." line,
-/// which draws on both readings of *Running now*.
+/// Whose answer a group of lines was drawn from.
 ///
 /// ```
 /// use ka_desk_core::Source;
-/// assert_ne!(Source::ChangeStep, Source::Running);
+/// assert_ne!(Source::ChangeStep, Source::Journey);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
     ChangeStep,
-    WalkStates,
-    Running,
     Journey,
 }
 

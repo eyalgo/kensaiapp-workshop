@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 mod project;
 
+pub(crate) use project::{CHANGE_LINE_KEY, CHANGE_STEP_CHANGED_KEY_PREFIX, STEP_LINE_KEY_PREFIX};
 pub use project::{
     Line, LineState, LineStateKind, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind,
     SceneObject, StateKind,

@@ -7,6 +7,7 @@ mod compare;
 mod header;
 mod place;
 mod snapshot;
+mod step_word;
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -16,8 +17,9 @@ pub use snapshot::{Answered, Source};
 
 use self::header::{HeaderRecord, MarkKind};
 use self::snapshot::{Drawn, HeldBack, Stamp, Stamper};
+use self::step_word::StepWord;
 use super::project::LatestChange;
-use super::view::{Line, Mark, Part, PartKey};
+use super::view::{CHANGE_STEP_CHANGED_KEY_PREFIX, Line, Mark, Part, PartKey};
 use super::words;
 use crate::ports::Moment;
 
@@ -57,6 +59,8 @@ struct Group {
     lines: Vec<Drawn>,
     /// The records of the lines the last answer held back from its drawing, kept as they stood.
     held: Vec<Drawn>,
+    /// The word beside the change's name, on the change-step answer's group alone.
+    step_word: Option<StepWord>,
 }
 
 /// A part's line saying that something shown there is no longer given.
@@ -237,46 +241,73 @@ impl ChangeMarks {
                 source: answered.source,
                 lines: lines.into_iter().map(Drawn::unmarked).collect(),
                 held: Vec::new(),
+                step_word: None,
             });
             return;
         };
+        let issued_before = self.issued;
         let mut stamper = Stamper::new(&mut self.issued, now);
         let mut held = HeldBack::collect(&answered.held_back, &group.lines, &group.held);
         let compared = compare::compare(&group.lines, &lines, &mut held, &mut stamper);
         group.lines = compared.lines;
         group.held = held.into_kept(&group.lines);
+        group.step_word = step_word::after(
+            group.step_word.take(),
+            &group.lines,
+            issued_before,
+            compared.left,
+            &mut stamper,
+        );
         if compared.left {
             let gone = Gone {
                 part: answered.part,
                 source: answered.source,
                 stamp: stamper.stamp(),
             };
-            self.gone.retain(|earlier| earlier.part != gone.part);
+            self.gone
+                .retain(|earlier| earlier.part != gone.part || earlier.source != gone.source);
             self.gone.push(gone);
         }
     }
 
     /// Writes the marks of the answers this view draws onto one of its parts.
     fn write_onto(&self, part: &mut Part, answered: &[Answered], now: Duration) {
+        let key = part.key;
         let drawn = |source: Source| {
             answered
                 .iter()
-                .find(|answer| answer.part == part.key && answer.source == source)
+                .find(|answer| answer.part == key && answer.source == source)
         };
         for group in &self.groups {
-            if group.part == part.key && drawn(group.source).is_some() {
+            if group.part == key && drawn(group.source).is_some() {
                 place::write_marks(&mut part.lines, &group.lines, now);
+                if let Some(word) = &group.step_word {
+                    place::write_step_word(&mut part.lines, word, now);
+                }
             }
         }
-        let gone = self
-            .gone
-            .iter()
-            .find(|gone| gone.part == part.key && drawn(gone.source).is_some());
-        if let Some(gone) = gone {
-            let journey_keys = drawn(Source::Journey).map_or(&[][..], |answer| &answer.keys);
-            place::insert_gone(part, journey_keys, gone.stamp, now);
+        for gone in &self.gone {
+            if let Some(answer) = drawn(gone.source).filter(|_| gone.part == key) {
+                let keys = own_keys(part, answer);
+                place::insert_gone(part, &keys, gone.stamp, now);
+            }
         }
     }
+}
+
+/// The keys of the lines an answer drew in a part. The change-step answer's own withdrawal and
+/// return line closes its block, so it counts too.
+fn own_keys(part: &Part, answered: &Answered) -> Vec<String> {
+    let mut keys = answered.keys.clone();
+    if answered.source == Source::ChangeStep {
+        keys.extend(
+            part.lines
+                .iter()
+                .filter(|line| line.key.starts_with(CHANGE_STEP_CHANGED_KEY_PREFIX))
+                .map(|line| line.key.clone()),
+        );
+    }
+    keys
 }
 
 /// The words of the header mark of one kind, before its age.

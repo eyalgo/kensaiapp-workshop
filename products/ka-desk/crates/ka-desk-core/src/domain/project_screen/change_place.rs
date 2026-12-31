@@ -8,12 +8,11 @@ use crate::domain::reading_view::{
     Status, answered_group, change_status, old_mark, plain, state_file_line,
 };
 use crate::domain::scene::AUDIT_STEP;
-use crate::domain::view::{Line, LineState, LineStateKind, PartKey};
+use crate::domain::view::{
+    CHANGE_LINE_KEY, Line, LineState, LineStateKind, PartKey, STEP_LINE_KEY_PREFIX,
+};
 use crate::domain::words;
 use crate::ports::{ChangeStatus, ChangeStep, Offers, Reading};
-
-/// The key of the line that names the change, which the change's other lines stand under.
-pub(crate) const CHANGE_KEY: &str = "change";
 
 /// What the change in flight draws: its lines, and the group the change-step answer drew.
 pub(super) struct ChangePlace {
@@ -34,8 +33,8 @@ pub(super) fn change_place(project: &OpenProject, offers: Offers) -> ChangePlace
             answered = Some(group);
             drawn
         }
-        Status::CannotBeShown => vec![plain("change", words::CHANGE_CANNOT_BE_SHOWN)],
-        Status::Unreachable => vec![plain("change", words::CHANGE_UNREACHABLE)],
+        Status::CannotBeShown => vec![plain(CHANGE_LINE_KEY, words::CHANGE_CANNOT_BE_SHOWN)],
+        Status::Unreachable => vec![plain(CHANGE_LINE_KEY, words::CHANGE_UNREACHABLE)],
         Status::Unread => vec![plain("reading", words::READING_JOURNEY)],
     };
     lines.extend(reading_change_line(project, Reading::ChangeStep));
@@ -46,7 +45,7 @@ pub(super) fn change_place(project: &OpenProject, offers: Offers) -> ChangePlace
 fn held_back_keys(change: &ChangeStep, kept: &KeptSteps) -> Vec<String> {
     kept.held_back(change)
         .into_iter()
-        .map(|suffix| format!("step-{suffix}"))
+        .map(|suffix| format!("{STEP_LINE_KEY_PREFIX}{suffix}"))
         .collect()
 }
 
@@ -54,7 +53,7 @@ fn change_lines(change: &ChangeStep, held: &Held<ChangeStep>, kept: &KeptSteps) 
     match change.status {
         ChangeStatus::Running => vec![in_flight(change, held, kept)],
         ChangeStatus::NothingPending => vec![nothing_pending(change, held)],
-        ChangeStatus::Ended | ChangeStatus::NoStateFile => vec![plain("change", words::NO_CHANGE)],
+        ChangeStatus::Ended | ChangeStatus::NoStateFile => vec![plain(CHANGE_LINE_KEY, words::NO_CHANGE)],
         ChangeStatus::Unreadable | ChangeStatus::NotAChangeWalk => vec![state_file_line(
             "change-state",
             words::CHANGE_STATE_FILE,
@@ -79,7 +78,7 @@ fn named(change: &ChangeStep, key: &str, held: &Held<ChangeStep>) -> Line {
 /// A change in flight, its steps under way: the three lines that cannot be shown yet, then the
 /// lines only a screen reader is given for each step.
 fn in_flight(change: &ChangeStep, held: &Held<ChangeStep>, kept: &KeptSteps) -> Line {
-    let mut line = named(change, CHANGE_KEY, held);
+    let mut line = named(change, CHANGE_LINE_KEY, held);
     let shown = kept.shown(change);
     let under_way = shown.iter().any(|step| !step.done);
     line.lines = cannot_be_shown_lines(under_way);
@@ -90,12 +89,12 @@ fn in_flight(change: &ChangeStep, held: &Held<ChangeStep>, kept: &KeptSteps) -> 
 /// The reading names a change and no step is under way, or names no change at all.
 fn nothing_pending(change: &ChangeStep, held: &Held<ChangeStep>) -> Line {
     if change.change.is_none() {
-        let mut line = plain(CHANGE_KEY, words::NO_CHANGE);
+        let mut line = plain(CHANGE_LINE_KEY, words::NO_CHANGE);
         line.old = old_mark(held);
         line.lines = vec![plain("run-time", words::RUN_TIME_CANNOT_BE_SHOWN)];
         return line;
     }
-    let mut line = named(change, CHANGE_KEY, held);
+    let mut line = named(change, CHANGE_LINE_KEY, held);
     line.lines = vec![plain("no-step", words::NO_STEP)];
     line.lines.extend(cannot_be_shown_lines(false));
     line
@@ -133,7 +132,7 @@ fn step_lines(shown: &[ShownStep<'_>]) -> Vec<Line> {
         let names_its_run = |run: &str| several || (is_audit && !run.is_empty());
         for entry in &step.entries {
             let mut line = plain(
-                &format!("step-{}", entry.suffix),
+                &format!("{STEP_LINE_KEY_PREFIX}{}", entry.suffix),
                 &words::fill(words::STEP, &[(words::STEP_NAME, step.name)]),
             );
             line.unseen = true;
