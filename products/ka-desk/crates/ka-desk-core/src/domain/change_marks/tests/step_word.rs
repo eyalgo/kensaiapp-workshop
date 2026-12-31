@@ -166,6 +166,65 @@ fn a_running_step_leaving_takes_a_running_word_away_and_a_done_word_stays() {
     );
 }
 
+/// Request item 5: a word that calls a step running goes when that step is no longer given.
+/// CONTENT.md § Item updates, *A kept step*: "One of several parallel runs of the step leaves
+/// while another is still given: the step stays running." So the word stays, and the run that
+/// left still gives its "no longer given" line.
+#[test]
+fn one_of_several_parallel_runs_leaving_keeps_the_word_calling_its_step_running() {
+    let one = change("c", Vec::new());
+    let both = change(
+        "c",
+        vec![
+            step("step-0", "audit", Running, &["a1"]),
+            step("step-1", "audit", Running, &["a2"]),
+        ],
+    );
+    let one_left = change("c", vec![step("step-0", "audit", Running, &["a1"])]);
+    let calls_running = draw_all(&[&one, &both]);
+
+    let left = one_left.at(200).draw(&calls_running.after);
+
+    assert_eq!(
+        says(&left, "Change in flight: c"),
+        Some("audit running · 1 min ago"),
+        "the audit is still given, so it stays running"
+    );
+    assert_eq!(
+        gone_lines(&left).len(),
+        1,
+        "the run that left is said to be gone"
+    );
+}
+
+/// Request item 5: the word goes only when the step it calls running is no longer given, so a
+/// step the word does not call running that leaves does not take the word away.
+#[test]
+fn a_step_the_word_does_not_call_running_leaving_keeps_the_word() {
+    let one = change("c", vec![step("step-0", "review", Running, &["r0"])]);
+    let two = change(
+        "c",
+        vec![
+            step("step-0", "review", Running, &["r0"]),
+            step("step-1", "build", Running, &["r1"]),
+        ],
+    );
+    let review_left = change("c", vec![step("step-1", "build", Running, &["r1"])]);
+    let calls_build = draw_all(&[&one, &two]);
+    assert_eq!(
+        says(&calls_build, "Change in flight: c"),
+        Some("build running · just now")
+    );
+
+    let left = review_left.at(200).draw(&calls_build.after);
+
+    assert_eq!(
+        says(&left, "Change in flight: c"),
+        Some("build running · 1 min ago"),
+        "build is still given, so the word calling it running stays"
+    );
+}
+
 #[test]
 fn a_step_named_like_a_placeholder_or_with_markup_is_worded_as_given() {
     for name in ["{age}", "<img src=x onerror=alert(1)>"] {
