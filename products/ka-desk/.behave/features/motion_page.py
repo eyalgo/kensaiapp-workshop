@@ -44,7 +44,6 @@ from playwright.sync_api import Locator, Page
 
 PART_HEADINGS = (
     "What waits on you",
-    "Running now",
     "Where the project stands",
     "Seeds not yet picked",
     "Walked so far",

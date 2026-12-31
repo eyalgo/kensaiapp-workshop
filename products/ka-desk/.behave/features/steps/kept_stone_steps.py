@@ -7,7 +7,7 @@ Each reaches ka-desk through its test build's page in headless Chromium (`featur
 with the instance's KensaiApp core holding a scripted journey server
 (`features/journey_server_fixture.py`). What a step reads, and the contract it relies on, are
 `features/kept_step_page.py`'s, and a stone watched in every frame is read as
-`features/stone_watch.py` reads it. The steps that read *Running now* are
+`features/stone_watch.py` reads it. The steps that read *Where the project stands* are
 `features/steps/kept_step_steps.py`'s.
 """
 
@@ -152,7 +152,7 @@ def _next_farther(frame: dict, name: str, other: str) -> None:
 def _moved_once(context: Context, name: str, line: str, seconds: float) -> None:
     frames = _frames_through_mark(context, line)
     index = first_marked_frame(frames, line)
-    assert index is not None, f'No line of "Running now" holding {line!r} carried a mark while the scene was watched.'
+    assert index is not None, f'No line of "Where the project stands" holding {line!r} carried a mark while the scene was watched.'
     mark_t = frames[index]["t"]
     present = [(frame["t"], stone) for frame in frames if (stone := stone_in(frame, name, 0)) is not None]
     assert present, f"The stone of {name!r} was drawn in no frame."
@@ -169,7 +169,7 @@ def _moved_once(context: Context, name: str, line: str, seconds: float) -> None:
 
 @then(
     'the stone of "{name}" moved once, starting in the view in which the line "{line}" in '
-    '"Running now" first carried a mark, and came to rest within {seconds:g} seconds of that view, '
+    '"Where the project stands" first carried a mark, and came to rest within {seconds:g} seconds of that view, '
     'at the next place farther than the stone of "{other}"'
 )
 def moved_once_to_next_place(context: Context, name: str, line: str, seconds: float, other: str) -> None:
@@ -179,7 +179,7 @@ def moved_once_to_next_place(context: Context, name: str, line: str, seconds: fl
 
 @then(
     'the stone of "{name}" moved once, starting in the view in which the line "{line}" in '
-    '"Running now" first carried a mark, and came to rest within {seconds:g} seconds of that view, '
+    '"Where the project stands" first carried a mark, and came to rest within {seconds:g} seconds of that view, '
     'at the {ordinal} place, farther than the stone of "{other}"'
 )
 def moved_once_to_place(context: Context, name: str, line: str, seconds: float, ordinal: str,

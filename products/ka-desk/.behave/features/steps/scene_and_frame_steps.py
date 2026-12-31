@@ -39,6 +39,7 @@ from pathlib import Path
 
 from behave import given, then, when
 from behave.runner import Context
+from change_place import part_names
 from journey_server_fixture import ScriptedServer, station_path
 from ka_desk import Desk, new_desk
 from playwright.sync_api import Locator, Page, expect
@@ -49,7 +50,6 @@ COPIED = "Copied"
 BEING_READ = "Reading the journey"
 PART_HEADINGS = (
     "What waits on you",
-    "Running now",
     "Where the project stands",
     "Seeds not yet picked",
     "Walked so far",
@@ -253,6 +253,22 @@ def part_boxes(on: Page) -> dict[str, dict]:
     )
 
 
+def all_boxes(on: Page) -> dict[str, dict]:
+    """The box of every part on the page, by its heading, whichever parts the page draws."""
+    return run_js(  # type: ignore[return-value]
+        on,
+        """
+        const found = {};
+        for (const name of argument) {
+          const section = partNamed(name);
+          if (section) found[name] = box(section);
+        }
+        return found;
+        """,
+        part_names(on),
+    )
+
+
 def window_size(on: Page) -> dict:
     return on.evaluate("() => ({width: window.innerWidth, height: window.innerHeight})")
 
@@ -275,7 +291,7 @@ def wait_for_parts(on: Page) -> None:
     wait_until(
         lambda: len(part_boxes(on)) == len(PART_HEADINGS),
         SCREEN_TIMEOUT_MS,
-        lambda: f"The project view does not show all five parts: {sorted(part_boxes(on))}.",
+        lambda: f"The project view does not show all four parts: {sorted(part_boxes(on))}.",
     )
 
 
@@ -726,217 +742,6 @@ def unchanged_by_click(context: Context) -> None:
     assert part_boxes(on) == before["parts"], "The click moved a part."
     now = [(item["kind"], item["name"]) for item in scene(on)["objects"]]
     assert now == before["scene"], f"The click changed the scene from {before['scene']} to {now}."
-
-
-# ---------------------------------------------------------------------------------------------
-# Then — the frame
-
-
-@then("these parts stand left of the window's centre, one above the next in this order")
-def left_column(context: Context) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    names = table_names(context, "part")
-    boxes = part_boxes(on)
-    centre = window_size(on)["width"] / 2
-    for name in names:
-        assert boxes[name]["right"] <= centre, (
-            f"{name!r} does not stand left of the window's centre {centre}: it spans "
-            f"{boxes[name]['left']} to {boxes[name]['right']}."
-        )
-    tops = [boxes[name]["top"] for name in names]
-    assert all(later > earlier for earlier, later in zip(tops, tops[1:])), (
-        f"The parts {names} do not stand one above the next: their tops are {tops}."
-    )
-    context.left_parts = names
-
-
-@then('"{name}" stands right of the window\'s centre')
-def right_column(context: Context, name: str) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    found = part_boxes(on)[name]
-    centre = window_size(on)["width"] / 2
-    assert found["left"] >= centre, (
-        f"{name!r} does not stand right of the window's centre {centre}: it spans "
-        f"{found['left']} to {found['right']}."
-    )
-
-
-@then(
-    '"Walked so far" lies between the two columns, centred in the window within 1 CSS pixel, '
-    "with its top below the window's middle"
-)
-def trail_band(context: Context) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    boxes = part_boxes(on)
-    size = window_size(on)
-    band = boxes["Walked so far"]
-    left_edge = max(boxes[name]["right"] for name in context.left_parts)
-    right_edge = boxes["Where the project stands"]["left"]
-    assert band["left"] >= left_edge - 1 and band["right"] <= right_edge + 1, (
-        f"The trail band spans {band['left']} to {band['right']}, not between the columns, "
-        f"which end at {left_edge} and begin at {right_edge}."
-    )
-    middle = (band["left"] + band["right"]) / 2
-    assert abs(middle - size["width"] / 2) <= 1, (
-        f"The trail band's centre is at {middle}, not within 1 CSS pixel of {size['width'] / 2}."
-    )
-    assert band["top"] > size["height"] / 2, (
-        f"The trail band's top is at {band['top']}, not below the window's middle {size['height'] / 2}."
-    )
-
-
-@then("no part's text is mirrored")
-def not_mirrored(context: Context) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    for name, found in part_facings(on).items():
-        assert found["z"] > 0 and found["m11"] > 0 and found["m22"] > 0, (
-            f"{name!r} is drawn mirrored or facing away: {found}."
-        )
-
-
-@then("the parts' headings come in this order on the page")
-def reading_order(context: Context) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    names = table_names(context, "part")
-    order = run_js(
-        on,
-        """
-        const found = [];
-        for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role=heading]')) {
-          const name = heading.textContent.trim();
-          if (HEADINGS.includes(name) && heading.closest('section')) found.push(name);
-        }
-        return found;
-        """,
-    )
-    assert order == names, f"The parts are read in the order {order}, not {names}."
-    owned = on.evaluate("() => document.querySelectorAll('[aria-owns], [aria-flowto]').length")
-    assert owned == 0, "An element reorders what assistive technology reads with aria-owns or aria-flowto."
-    context.part_order = names
-
-
-@then("pressing Tab through the project view reaches the parts' controls in that order")
-def tab_order(context: Context) -> None:
-    on = page(context)
-    order = context.part_order
-    stops = _tab_walk(on)
-    parts = [stop["part"] for stop in stops if stop["part"] is not None]
-    assert len(set(parts)) >= 2, f"Tab reaches controls in fewer than two parts: {parts}"
-    # Focus cycles, so read the cycle from the stop earliest in the parts' order.
-    start = min(range(len(parts)), key=lambda index: (order.index(parts[index]), index))
-    cycle = parts[start:] + parts[:start]
-    indexes = [order.index(part) for part in cycle]
-    assert indexes == sorted(indexes), f"Tab reaches the parts' controls in the order {cycle}."
-
-
-@then("these parts each lie wholly inside the window, and the screen has not been scrolled")
-def parts_fit(context: Context) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    on.evaluate("() => window.scrollTo(0, 0)")
-    boxes = part_boxes(on)
-    size = window_size(on)
-    for name in table_names(context, "part"):
-        found = boxes[name]
-        assert (
-            found["left"] >= 0
-            and found["top"] >= 0
-            and found["right"] <= size["width"]
-            and found["bottom"] <= size["height"]
-        ), f"{name!r} does not lie wholly inside the {size} window: {found}."
-
-
-@then("the parts stand in one column, one above the next in this order")
-def one_column(context: Context) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    names = table_names(context, "part")
-    boxes = part_boxes(on)
-    for earlier, later in zip(names, names[1:]):
-        assert boxes[later]["top"] >= boxes[earlier]["bottom"] - 1, (
-            f"{later!r} does not stand below {earlier!r}: {boxes[earlier]} and {boxes[later]}."
-        )
-
-
-@then("every line and control of the parts lies inside the window's width, uncut")
-def lines_uncut(context: Context) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    found = run_js(
-        on,
-        """
-        const wrong = [];
-        for (const name of HEADINGS) {
-          const section = partNamed(name);
-          for (const el of section.querySelectorAll('h1, h2, h3, h4, h5, h6, li, p, button')) {
-            if (!drawn(el)) continue;
-            const r = el.getBoundingClientRect();
-            if (r.left < -0.5 || r.right > innerWidth + 0.5) {
-              wrong.push(`${name}: ${el.textContent.trim().slice(0, 60)} spans ${Math.round(r.left)} to ${Math.round(r.right)}`);
-            } else if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible') {
-              wrong.push(`${name}: ${el.textContent.trim().slice(0, 60)} is cut`);
-            }
-          }
-        }
-        return wrong;
-        """,
-    )
-    assert not found, f"Lines or controls lie outside the window's width, or are cut: {found[:10]}"
-
-
-@then("no part's line or control has anything drawn over it")
-def nothing_over_lines(context: Context) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    found = run_js(
-        on,
-        """
-        const wrong = [];
-        for (const name of HEADINGS) {
-          const section = partNamed(name);
-          for (const el of section.querySelectorAll('h1, h2, h3, h4, h5, h6, li, p, button')) {
-            if (!drawn(el)) continue;
-            const r = el.getBoundingClientRect();
-            const x = r.left + r.width / 2, y = r.top + r.height / 2;
-            if (y < 0 || y >= innerHeight || x < 0 || x >= innerWidth) continue;
-            if (!inside(el, x, y)) {
-              const hit = document.elementFromPoint(x, y);
-              wrong.push(`${name}: ${el.textContent.trim().slice(0, 60)} lies under ${hit ? hit.outerHTML.slice(0, 100) : 'nothing'}`);
-            }
-          }
-        }
-        return wrong;
-        """,
-    )
-    assert not found, f"Something is drawn over a part's line or control: {found[:10]}"
-
-
-@then("each control Tab reaches lies wholly inside the window, with nothing drawn over it")
-def focused_unobscured(context: Context) -> None:
-    on = page(context)
-    wait_for_parts(on)
-    size = window_size(on)
-    stops = _tab_walk(on)
-    assert stops, "Tab reaches no control."
-    wrong = []
-    for stop in stops:
-        found = stop["box"]
-        outside = (
-            found["left"] < -0.5
-            or found["top"] < -0.5
-            or found["right"] > size["width"] + 0.5
-            or found["bottom"] > size["height"] + 0.5
-        )
-        if outside:
-            wrong.append(f"{stop['html']} lies outside the window: {found}")
-        elif stop["covered"]:
-            wrong.append(f"{stop['html']} has something drawn over it")
-    assert not wrong, f"Focused controls are hidden: {wrong[:10]}"
 
 
 # ---------------------------------------------------------------------------------------------

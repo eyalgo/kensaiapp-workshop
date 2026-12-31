@@ -24,10 +24,7 @@ Feature: A header mark gives way to the mark of its reading being withdrawn, and
     And the header carries a mark beside its state words "State cannot be shown yet", ending "· just now", noted as "the header's answer mark"
     When the scripted journey server stops listing read_walk_states
     Then the header reads "State cannot be shown yet"
-    And "Running now" shows "Which walks are running can't be shown yet."
-    And right after the line "Which walks are running can't be shown yet.", "Running now" draws a line carrying a mark ending "· just now", noted as "the walks withdrawal line"
     And the header carries a mark beside its state words "State cannot be shown yet", ending "· just now", in words other than the mark noted as "the header's answer mark", noted as "the header's withdrawal mark"
-    And for 3 seconds, no line of the project view carries a mark, but the line noted as "the walks withdrawal line" in "Running now", and the header carries only the mark noted as "the header's withdrawal mark"
     When the scripted journey server lists read_walk_states again
     Then the header reads "State cannot be shown yet"
     And the header carries a mark beside its state words "State cannot be shown yet", ending "· just now", in words other than the mark noted as "the header's withdrawal mark", noted as "the header's return mark"

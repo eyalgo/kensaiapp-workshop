@@ -1,10 +1,11 @@
-"""How the scenarios of *Running now*'s withdrawal and return lines find a line whose words they
-cannot name (the change's spec, CP-575 to CP-579).
+"""How the scenarios of the lines that say the change reading stopped being given, or is given
+again, find a line whose words they cannot name (the change's spec, CP-575 to CP-579; the change
+request of `2026-12-31_drop-running-now-from-the-project-screen`, item 2).
 
 The words of those lines are the change's text, written by the content seat. A step finds such a
-line by where *Running now* draws it, notes its words without the ` · ` and the age it ends with,
-and finds it again by those words. A line watched in every frame is read here too: where its words
-stand and how opaque they are, in every frame the browser draws.
+line by where the change's lines in *Where the project stands* draw it, notes its words without the
+` · ` and the age it ends with, and finds it again by those words. A line watched in every frame is
+read here too: where its words stand and how opaque they are, in every frame the browser draws.
 
 Everything here is read from the page as the browser draws it, through the browser way in
 (`features/ka_desk.py`), as `features/change_marks.py` reads a line, and names no module and no
@@ -16,10 +17,9 @@ from __future__ import annotations
 import re
 
 from behave.runner import Context
-from change_marks import AGE, OWN_TEXT_JS, PART_OF_JS, carries_mark, line_texts
-from playwright.sync_api import Page
+from change_marks import AGE, OWN_TEXT_JS, PART_OF_JS, carries_mark
 
-RUNNING_NOW = "Running now"
+STANDS = "Where the project stands"
 AGE_AT_END = re.compile(rf"\s*·\s*{AGE}$")
 
 
@@ -38,10 +38,6 @@ def note(context: Context, label: str, line: str) -> None:
     if not hasattr(context, "noted_lines"):
         context.noted_lines = {}
     context.noted_lines[label] = words_of(line)
-
-
-def running_now(on: Page) -> list[str]:
-    return line_texts(on, RUNNING_NOW)
 
 
 def is_noted_line(line: str, words: str) -> bool:

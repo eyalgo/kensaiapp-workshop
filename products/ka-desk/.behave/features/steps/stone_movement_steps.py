@@ -1,5 +1,5 @@
 """The steps of the scenarios in which the stone of a step that changes moves once in the scene,
-while motion runs, in the view that marks the step's line in *Running now*, and in which nothing
+while motion runs, in the view that marks the step's line in *Where the project stands*, and in which nothing
 else in the scene takes part (the change's spec, CP-570 to CP-573).
 
 Each reaches ka-desk through its test build's page in headless Chromium (`features/ka_desk.py`),
@@ -113,7 +113,7 @@ def frames_now(context: Context) -> list[dict]:
 def _marked_at(frames: list[dict], line: str) -> float:
     index = first_marked_frame(frames, line)
     assert index is not None, (
-        f'No line of "Running now" holding {line!r} carried a mark while the scene was watched; '
+        f'No line of "Where the project stands" holding {line!r} carried a mark while the scene was watched; '
         f"the last frame drew {frames[-1]['lines']!r}."
     )
     return frames[index]["t"]
@@ -200,7 +200,7 @@ def reopen_with_keyboard(context: Context, project: str) -> None:
 
 @then(
     'the stone of "{name}" moved once, starting in the view in which the line "{line}" in '
-    '"Running now" first carried a mark, and came to rest within {seconds:g} seconds of that view'
+    '"Where the project stands" first carried a mark, and came to rest within {seconds:g} seconds of that view'
 )
 def stone_moved_once(context: Context, name: str, line: str, seconds: float) -> None:
     _moved_once(context, name, 0, line, seconds)
@@ -208,7 +208,7 @@ def stone_moved_once(context: Context, name: str, line: str, seconds: float) -> 
 
 @then(
     'the second stone of "{name}" moved once, starting in the view in which the line "{line}" in '
-    '"Running now" first carried a mark, and came to rest within {seconds:g} seconds of that view'
+    '"Where the project stands" first carried a mark, and came to rest within {seconds:g} seconds of that view'
 )
 def second_stone_moved_once(context: Context, name: str, line: str, seconds: float) -> None:
     _moved_once(context, name, 1, line, seconds)
@@ -216,7 +216,7 @@ def second_stone_moved_once(context: Context, name: str, line: str, seconds: flo
 
 @then(
     'the stone of "{name}" moved once, starting in the view in which the line "{line}" in '
-    '"Running now" first carried a mark, and came to rest within {seconds:g} seconds of that view, '
+    '"Where the project stands" first carried a mark, and came to rest within {seconds:g} seconds of that view, '
     'where the stone of "{before}" stood before it'
 )
 def stone_moved_once_to_place(context: Context, name: str, line: str, seconds: float, before: str) -> None:
@@ -269,7 +269,7 @@ def nothing_moved(context: Context) -> None:
     assert not moved, f"These moved while the scene was watched: {moved}"
 
 
-@then('the line "{line}" in "Running now" carried a mark while the scene was watched, and no stone, gate or post moved')
+@then('the line "{line}" in "Where the project stands" carried a mark while the scene was watched, and no stone, gate or post moved')
 def marked_and_nothing_moved(context: Context, line: str) -> None:
     frames = frames_through_mark(context, line)
     _marked_at(frames, line)
@@ -296,7 +296,7 @@ def stone_stood_at_place(context: Context, name: str, before: str) -> None:
 
 
 def _frames_past_leaving(context: Context, line: str) -> list[dict]:
-    """The frames recorded until `AFTER_SECONDS` past the first frame in which "Running now" no
+    """The frames recorded until `AFTER_SECONDS` past the first frame in which "Where the project stands" no
     longer showed `line`."""
     return wait_for_frames(
         page(context),
@@ -306,28 +306,28 @@ def _frames_past_leaving(context: Context, line: str) -> list[dict]:
     )
 
 
-@then('the stone of "{name}" was drawn in no frame from the first in which "Running now" no longer showed "{line}"')
+@then('the stone of "{name}" was drawn in no frame from the first in which "Where the project stands" no longer showed "{line}"')
 def stone_gone_at_once(context: Context, name: str, line: str) -> None:
     frames = _keep(context, _frames_past_leaving(context, line))
     index = first_frame_without(frames, line)
-    assert index is not None, f'"Running now" showed {line!r} in every frame, or in none.'
+    assert index is not None, f'"Where the project stands" showed {line!r} in every frame, or in none.'
     late = [round(frame["t"] - frames[index]["t"]) for frame in frames[index:] if stones_named(frame, name)]
     assert not late, (
-        f"The stone of {name!r} was still drawn {late[-1]} ms after \"Running now\" stopped showing {line!r}."
+        f"The stone of {name!r} was still drawn {late[-1]} ms after \"Where the project stands\" stopped showing {line!r}."
     )
 
 
-@then('the scene drew no stone in any frame from the first in which "Running now" no longer showed "{line}"')
+@then('the scene drew no stone in any frame from the first in which "Where the project stands" no longer showed "{line}"')
 def no_stone_at_once(context: Context, line: str) -> None:
     frames = _keep(context, _frames_past_leaving(context, line))
     index = first_frame_without(frames, line)
-    assert index is not None, f'"Running now" showed {line!r} in every frame, or in none.'
+    assert index is not None, f'"Where the project stands" showed {line!r} in every frame, or in none.'
     late = [
         round(frame["t"] - frames[index]["t"])
         for frame in frames[index:]
         if any(item["kind"] == "stone" for item in frame["objects"])
     ]
-    assert not late, f"A stone was still drawn {late[-1]} ms after \"Running now\" stopped showing {line!r}."
+    assert not late, f"A stone was still drawn {late[-1]} ms after \"Where the project stands\" stopped showing {line!r}."
 
 
 # ---------------------------------------------------------------------------------------------

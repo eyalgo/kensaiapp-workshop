@@ -98,8 +98,8 @@ const chainOpacity = (el) => {
   for (let node = el; node; node = node.parentElement) o *= parseFloat(getComputedStyle(node).opacity);
   return o;
 };
-const HEADINGS = ["What waits on you", "Running now", "Where the project stands",
-                  "Seeds not yet picked", "Walked so far"];
+const HEADINGS = ["What waits on you", "Where the project stands", "Seeds not yet picked",
+                  "Walked so far"];
 const partSections = () => {
   const found = [];
   for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role=heading]')) {

@@ -19,11 +19,11 @@ Feature: A change elsewhere does not end a mark on the same project
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: review"
+    And a screen reader is given "Step: review" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step | run          |
       | plan | plan-session |
-    Then "Running now" no longer shows "Step: review" and ends with exactly one unnamed removal line marked "· just now", naming none of
+    Then the change's lines no longer hold "Step: review" and end with exactly one unnamed removal line marked "· just now", naming none of
       | name           |
       | review         |
       | review-session |
@@ -32,7 +32,7 @@ Feature: A change elsewhere does not end a mark on the same project
       | plan-session   |
     When the project "tracker18" gains the open station "Lantern bridge" on the scripted journey server
     Then the line "Open station: Lantern bridge" in "Where the project stands" carries a mark ending "· just now"
-    And "Running now" ends with exactly one unnamed removal line marked "· just now", naming none of
+    And the change's lines end with exactly one unnamed removal line marked "· just now", naming none of
       | name           |
       | review         |
       | review-session |
@@ -43,7 +43,7 @@ Feature: A change elsewhere does not end a mark on the same project
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
     And the line "Open station: Lantern bridge" in "Where the project stands" carries a mark ending "· just now"
-    And "Running now" ends with exactly one unnamed removal line marked "· just now", naming none of
+    And the change's lines end with exactly one unnamed removal line marked "· just now", naming none of
       | name           |
       | review         |
       | review-session |
@@ -53,6 +53,9 @@ Feature: A change elsewhere does not end a mark on the same project
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step  | run           |
       | close | close-session |
-    Then the line "Step: close" in "Running now" carries a mark ending "· just now"
-    And the line "Step: plan" in "Running now" says "done"
+    Then the change's drawn lines draw the one word "plan done, close running · just now"
+    And a screen reader is given these steps among the change's lines, in this order
+      | step  | state   | run |
+      | plan  | done    |     |
+      | close | running |     |
     And the line "Open station: Lantern bridge" in "Where the project stands" carries a mark ending "· just now"

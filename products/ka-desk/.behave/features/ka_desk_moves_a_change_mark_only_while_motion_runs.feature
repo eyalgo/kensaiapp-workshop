@@ -22,9 +22,9 @@ Feature: ka-desk moves a change mark only while motion runs, and keeps it still 
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_x"
     When the parts have had 2 seconds to come to rest
-    And the mark on the line "Step: review" in "Running now" is watched for
+    And the mark on the line "Change in flight: 2026-12-09_x" in "Where the project stands" is watched for
     And the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | plan   | plan   |
@@ -66,17 +66,17 @@ Feature: ka-desk moves a change mark only while motion runs, and keeps it still 
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_x"
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | plan   | plan   |
       | review | review |
-    Then the line "Step: review" in "Running now" carries a mark ending "· just now"
+    Then the change's drawn lines draw the one word "review running · just now"
     When the parts have had 2 seconds to come to rest
-    And the mark on the line "Step: review" in "Running now" is watched until its age reads "1 min ago"
+    And the mark on the line "Change in flight: 2026-12-09_x" in "Where the project stands" is watched until its age reads "1 min ago"
     Then the mark's age went from "just now" to "1 min ago" while it was watched, and the mark did not move
     When the owner opens the project list from the header's project
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And the line "Step: review" in "Running now" carries a mark ending "· 1 min ago"
+    And the change's drawn lines draw the one word "review running · 1 min ago"
     And no line of the project view carries a mark ending "· just now"

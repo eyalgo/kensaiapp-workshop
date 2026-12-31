@@ -135,8 +135,8 @@ def reading_has_no_action(context: Context) -> None:
 def keyboard_route(context: Context) -> None:
     on = page(context)
     on.evaluate("""() => {
-      const headings = ['What waits on you', 'Running now', 'Where the project stands',
-        'Seeds not yet picked', 'Walked so far'];
+      const headings = ['What waits on you', 'Where the project stands', 'Seeds not yet picked',
+        'Walked so far'];
       const parts = headings.map(name => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
         .find(e => e.textContent.trim() === name)?.closest('section')).filter(Boolean);
       window.__keyboardRoute = parts.flatMap(part =>

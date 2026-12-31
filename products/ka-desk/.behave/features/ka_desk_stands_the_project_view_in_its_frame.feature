@@ -1,7 +1,7 @@
 Feature: ka-desk stands the project view's parts in two straight columns, and keeps them readable, reachable and still
 
-  In a wide window the left column holds what waits, what is running and the seeds not yet picked,
-  the right column holds where the project stands, and the trail band lies at the bottom centre.
+  In a wide window the left column holds what waits and the seeds not yet picked, the right column
+  holds where the project stands, and the trail band lies at the bottom centre.
   Both columns stand at the window's outer edges with the landscape between them. The parts are
   read and tabbed in the order they always were. Below 960 CSS pixels wide and at 200% text the
   parts stand in one column, each facing straight out of the window, and nothing scrolls sideways.
@@ -36,7 +36,6 @@ Feature: ka-desk stands the project view's parts in two straight columns, and ke
     And these parts stand left of the window's centre, one above the next in this order
       | part                 |
       | What waits on you    |
-      | Running now          |
       | Seeds not yet picked |
     And the left column's parts have their left edges level within 0.5 CSS pixel
     And "Where the project stands" stands right of the window's centre
@@ -47,7 +46,6 @@ Feature: ka-desk stands the project view's parts in two straight columns, and ke
     Then these parts stand left of the window's centre, one above the next in this order
       | part                 |
       | What waits on you    |
-      | Running now          |
       | Seeds not yet picked |
     And the left column's parts have their left edges level within 0.5 CSS pixel
     And "Where the project stands" stands right of the window's centre
@@ -65,13 +63,12 @@ Feature: ka-desk stands the project view's parts in two straight columns, and ke
     And the parts' headings come in this order on the page
       | part                     |
       | What waits on you        |
-      | Running now              |
       | Where the project stands |
       | Seeds not yet picked     |
       | Walked so far            |
     And pressing Tab through the project view reaches the parts' controls in that order
 
-  Scenario: In a wide window, the first three parts lie wholly inside it with 79 trail stations and 28 seeds on disk
+  Scenario: In a wide window, what waits and where the project stands, with the open station and the change in flight, lie wholly inside it with 79 trail stations and 28 seeds on disk
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
@@ -81,8 +78,9 @@ Feature: ka-desk stands the project view's parts in two straight columns, and ke
     And these parts each lie wholly inside the window, and the screen has not been scrolled
       | part                     |
       | What waits on you        |
-      | Running now              |
       | Where the project stands |
+    And the line "Open station: Walk it" in "Where the project stands" lies wholly inside the window, and the screen has not been scrolled
+    And the line "The change's state can't be shown from this file:" in "Where the project stands" lies wholly inside the window, and the screen has not been scrolled
 
   Scenario: In a wide window, nothing is drawn over a line or a focused control
     When ka-desk is opened in a window 1440 by 900 CSS pixels
@@ -105,7 +103,6 @@ Feature: ka-desk stands the project view's parts in two straight columns, and ke
     And the parts stand in one column, one above the next in this order
       | part                     |
       | What waits on you        |
-      | Running now              |
       | Where the project stands |
       | Seeds not yet picked     |
       | Walked so far            |
@@ -122,7 +119,6 @@ Feature: ka-desk stands the project view's parts in two straight columns, and ke
     And the parts stand in one column, one above the next in this order
       | part                     |
       | What waits on you        |
-      | Running now              |
       | Where the project stands |
       | Seeds not yet picked     |
       | Walked so far            |
@@ -142,7 +138,6 @@ Feature: ka-desk stands the project view's parts in two straight columns, and ke
     And the parts stand in one column, one above the next in this order
       | part                     |
       | What waits on you        |
-      | Running now              |
       | Where the project stands |
       | Seeds not yet picked     |
       | Walked so far            |
@@ -162,7 +157,6 @@ Feature: ka-desk stands the project view's parts in two straight columns, and ke
     And the parts stand in one column, one above the next in this order
       | part                     |
       | What waits on you        |
-      | Running now              |
       | Where the project stands |
       | Seeds not yet picked     |
       | Walked so far            |

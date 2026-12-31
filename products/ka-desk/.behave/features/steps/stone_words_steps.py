@@ -11,6 +11,7 @@ the words the spec quotes. No step names a sentence of the change's text.
 
 from __future__ import annotations
 
+import re
 import time
 
 from approved_scene import PRIMARY, REFERENCE_GATE, REFERENCE_PLANE, REFERENCE_POSTS, WHITE, wait_until
@@ -33,7 +34,6 @@ from stone_words import (
 
 WAIT_MS = 10_000
 WATCH_SECONDS = 4.0
-HEADINGS = ("What waits on you", "Running now", "Where the project stands", "Seeds not yet picked", "Walked so far")
 AUDIT = "audit"
 AUDIT_PREFIX = "audit-development-"
 IDENTIFIED = "Identified as "
@@ -243,12 +243,13 @@ def scene_words_match_parts(context: Context) -> None:
     found = stones_with_words(on)
     parts = run(
         on,
-        "const names = argument; const texts = [];"
-        " for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role=heading]')) {"
-        "   if (!names.includes(h.textContent.trim())) continue;"
-        "   const s = h.closest('section'); if (s) texts.push(s.innerText); }"
+        "const texts = [];"
+        " for (const s of document.querySelectorAll('section')) {"
+        "   if (s.closest('header, [role=banner]')) continue;"
+        "   if (![...s.children].some((c) => /^H[1-6]$/.test(c.tagName) || c.getAttribute('role') === 'heading')) continue;"
+        "   texts.push(s.innerText); }"
         " return texts.join('\\n');",
-        list(HEADINGS),
+        None,
     )
     lines = [line.strip() for line in str(parts).split("\n")]
     runs = [line[len(IDENTIFIED):].strip() for line in lines if line.startswith(IDENTIFIED)]
@@ -256,7 +257,7 @@ def scene_words_match_parts(context: Context) -> None:
     wrong = [f"the plate {text!r} is shown by no part" for text in plates if text not in str(parts)]  # type: ignore[union-attr]
     for stone in found:
         name = stone["name"]
-        if f"Step: {name}" not in lines:
+        if not any(re.match(rf"Step: {re.escape(name)}(?:\s|$)", line) for line in lines):
             wrong.append(f"no part shows \"Step: {name}\" for the stone that carries {stone['words']!r}")
         allowed = _audit_words(runs) if name == AUDIT else {plain_words(name)}
         if stone["words"] not in allowed:

@@ -1,114 +1,25 @@
-"""What the scenarios of a kept step read from ka-desk's page: whether a step's line in *Running
-now* says `done`, the chip that word stands on, the lines nested under a step's line, and what a
-step's stone looks like in the scene. It defines no step.
+"""What the scenarios of a kept step read from ka-desk's page: what a step's stone looks like in the
+scene. It defines no step.
 
 While a project is open, ka-desk keeps the steps of the change in flight it has seen running. A step
-the walk has gone past is drawn as one blue stone with no ball, and its line in *Running now* says
-`done` (the change's spec, CP-672, CP-678 and CP-684). The word is exactly `done`, so a step may
-name it. Every other word a step looks for is a name the scripted server gives, or a line the
-product already shows.
+the walk has gone past is drawn as one blue stone with no ball (the change's spec, CP-672, CP-678
+and CP-684). The word is exactly `done`, so a step may name it. Every other word a step looks for is
+a name the scripted server gives, or a line the product already shows.
 
 Everything here is read from the page as the browser draws it, through the browser way in
 (`features/ka_desk.py`), and relies only on the contracts `features/steps/scene_and_frame_steps.py`
-and `features/change_marks.py` name: `data-scene`, `data-scene-object`, `data-scene-mark` and
-`data-scene-for` for the scene, and a part's lines as the items of its lists. It names no module
-and no function of ka-desk's code.
+names: `data-scene`, `data-scene-object`, `data-scene-mark` and `data-scene-for` for the scene. It
+names no module and no function of ka-desk's code.
 """
 
 from __future__ import annotations
 
-from approved_scene import INK, PRIMARY, WHITE, contrast, luminance, near
+from approved_scene import INK, PRIMARY, contrast, luminance, near
 from approved_scene_measures import centre, march, outlined
 from approved_scene_page import objects_of, scene_objects, scene_shot
-from change_marks import OWN_TEXT_JS, PART_OF_JS
 from playwright.sync_api import Page
 
-RUNNING_NOW = "Running now"
 DONE = "done"
-STEP_LINE = "Step: "
-
-# For the line of a part whose own words hold `line`: each element inside it, outside the lines
-# nested under it, whose own words are exactly `word`, with the colours the browser draws it in and
-# the ground of the nearest element around it that draws one; and the own words of each line nested
-# directly under it.
-_LINE_JS = """(argument) => {
-    const partOf = """ + PART_OF_JS + """;
-    const ownText = """ + OWN_TEXT_JS + """;
-    const drawn = (el) => {
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0
-            && el.checkVisibility({opacityProperty: true, visibilityProperty: true});
-    };
-    const groundOf = (el) => {
-        for (let at = el; at; at = at.parentElement) {
-            const s = getComputedStyle(at);
-            const m = s.backgroundColor.match(/[\\d.]+/g);
-            if (m && (m.length < 4 || parseFloat(m[3]) > 0)) {
-                return {colour: s.backgroundColor, element: at};
-            }
-        }
-        return {colour: 'rgb(255, 255, 255)', element: null};
-    };
-    const section = partOf(argument.heading);
-    if (!section) return null;
-    const items = [...section.querySelectorAll('li')].filter((li) => ownText(li).includes(argument.line));
-    return items.map((item) => {
-        const words = [];
-        for (const el of item.querySelectorAll('*')) {
-            if (el.closest('li') !== item) continue;
-            if (el.textContent.replace(/\\s+/g, ' ').trim() !== argument.word) continue;
-            if ([...el.children].some((c) => c.textContent.replace(/\\s+/g, ' ').trim() === argument.word)) continue;
-            if (!drawn(el)) continue;
-            const s = getComputedStyle(el);
-            const ground = groundOf(el);
-            const gs = ground.element ? getComputedStyle(ground.element) : null;
-            const px = (v) => parseFloat(v) || 0;
-            words.push({
-                colour: s.color,
-                ground: ground.colour,
-                chip: ground.element !== null && ground.element !== item && item.contains(ground.element),
-                outlined: gs !== null && [gs.borderTopWidth, gs.borderRightWidth, gs.borderBottomWidth,
-                                          gs.borderLeftWidth].every((w) => px(w) > 0),
-                rounded: gs !== null && px(gs.borderTopLeftRadius) > 0,
-            });
-        }
-        const nested = [];
-        for (const list of item.querySelectorAll('ul, ol')) {
-            if (list.closest('li') !== item) continue;
-            for (const li of list.children) {
-                if (li.tagName === 'LI') nested.push(ownText(li));
-            }
-        }
-        return {own: ownText(item), words, nested};
-    });
-}"""
-
-
-def rgb_of(css: str) -> tuple[float, ...]:
-    """The red, green and blue of a computed CSS colour such as `rgb(31, 63, 209)`."""
-    inside = css[css.index("(") + 1:css.rindex(")")]
-    return tuple(float(part) for part in inside.replace("/", ",").split(",")[:3])
-
-
-def lines_of(on: Page, line: str, word: str = DONE, heading: str = RUNNING_NOW) -> list[dict] | None:
-    """Each line of the part headed `heading` whose own words hold `line`: its own words, each
-    drawn element in it whose words are exactly `word`, and the lines nested directly under it.
-    `None` when no part has that heading."""
-    return on.evaluate(_LINE_JS, {"heading": heading, "line": line, "word": word})
-
-
-def says(found: dict) -> bool:
-    return bool(found["words"])
-
-
-def step_lines(own_lines: list[str]) -> list[str]:
-    """The step names of the lines that begin `Step: `, in the order they are drawn, without the
-    words that follow the name on the line."""
-    names = []
-    for own in own_lines:
-        if own.startswith(STEP_LINE):
-            names.append(own[len(STEP_LINE):])
-    return names
 
 
 # ---------------------------------------------------------------------------------------------
@@ -175,7 +86,3 @@ def around_contrasts(on: Page, stone: dict) -> list[tuple[tuple[int, int, int], 
         if colour is not None:
             found.append((colour, contrast(fill, colour)))
     return found
-
-
-WHITE_CSS = "rgb({}, {}, {})".format(*WHITE)
-PRIMARY_CSS = "rgb({}, {}, {})".format(*PRIMARY)

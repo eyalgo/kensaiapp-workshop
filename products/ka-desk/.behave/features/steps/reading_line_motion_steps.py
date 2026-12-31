@@ -1,5 +1,5 @@
-"""The steps of the scenarios in which a line of *Running now* saying that one of its two readings
-stopped being given, or is given again, is watched in every frame: it rises once while motion
+"""The steps of the scenarios in which a line among the change's lines in *Where the project stands*
+saying that the change reading stopped being given, or is given again, is watched in every frame: it rises once while motion
 runs, it appears at once at rest while motion is stopped, and its age moves on without moving it
 (the change's spec, CP-576 and CP-579).
 
@@ -19,7 +19,7 @@ from change_marks import start_watching, stop_watching, watched_frames
 from ka_desk import Desk, new_desk
 from motion_page import STILL_PX
 from playwright.sync_api import Page
-from reading_lines import LINES_WATCH_JS, RUNNING_NOW, is_noted_line, noted
+from reading_lines import LINES_WATCH_JS, STANDS, is_noted_line, noted
 
 LINE_WATCH_SECONDS = 30.0
 AGE_WATCH_SECONDS = 110.0
@@ -45,10 +45,10 @@ def page(context: Context) -> Page:
     return current
 
 
-@when('the lines of "Running now" are watched in every frame')
+@when('the lines of "Where the project stands" are watched in every frame')
 def watch_lines(context: Context) -> None:
     context.line_frames = None
-    page(context).evaluate(LINES_WATCH_JS, {"heading": RUNNING_NOW, "seconds": LINE_WATCH_SECONDS})
+    page(context).evaluate(LINES_WATCH_JS, {"heading": STANDS, "seconds": LINE_WATCH_SECONDS})
 
 
 def _line_track(context: Context, label: str) -> list[tuple[float, dict]]:
@@ -71,7 +71,7 @@ def _line_track(context: Context, label: str) -> list[tuple[float, dict]]:
         time.sleep(0.2)
     on.evaluate("() => { window.__kaDeskLineStop = true; }")
     seen = track(on.evaluate("() => window.__kaDeskLineFrames || []"))
-    assert seen, f"The line noted as {label!r} was drawn in no frame while \"Running now\" was watched."
+    assert seen, f"The line noted as {label!r} was drawn in no frame while \"Where the project stands\" was watched."
     return seen
 
 
@@ -112,14 +112,14 @@ def line_stood_still(context: Context, label: str) -> None:
 # When — a noted line watched until its age moves on (read by the kept mark-watch steps)
 
 
-@when('the line noted as "{label}" in "Running now" is watched until its age reads "{age}"')
+@when('the line noted as "{label}" among the change\'s lines is watched until its age reads "{age}"')
 def watch_noted_until_age(context: Context, label: str, age: str) -> None:
     on = page(context)
     words = noted(context, label)
     context.watched_line = words
     context.mark_frames = None
     time.sleep(APPEARANCE_SETTLE_SECONDS)
-    start_watching(on, RUNNING_NOW, words, AGE_WATCH_SECONDS)
+    start_watching(on, STANDS, words, AGE_WATCH_SECONDS)
     deadline = time.monotonic() + AGE_WATCH_SECONDS
     while time.monotonic() < deadline:
         frames = watched_frames(on)

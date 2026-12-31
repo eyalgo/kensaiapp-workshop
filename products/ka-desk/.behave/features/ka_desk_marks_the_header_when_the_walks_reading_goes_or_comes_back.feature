@@ -115,7 +115,7 @@ Feature: ka-desk marks the header when the reading of which walks are running st
     Then the project view is the body, on the project "tracker18" of "host"
     And the header reads "State cannot be shown yet"
     When the scripted journey server lists read_walk_states again
-    Then "Running now" shows "Nothing is running."
+    Then "Where the project stands" shows "No change is in flight."
     And the header reads "State cannot be shown yet"
     And for 3 seconds, the header carries no mark
 
@@ -245,11 +245,11 @@ Feature: ka-desk marks the header when the reading of which walks are running st
     Then the project view is the body, on the project "tracker18" of "host"
     And the header reads "Walk running"
     When the scripted journey server stops listing read_change_step
-    Then right after the line "Whether a change is in flight can't be shown yet.", "Running now" draws a line carrying a mark ending "· just now", noted as "the change withdrawal line"
+    Then right after the line "Whether a change is in flight can't be shown yet.", the change's lines draw a line carrying a mark ending "· just now", noted as "the change withdrawal line"
     And the header reads "Walk running"
     And for 3 seconds, the header carries no mark
     When the scripted journey server lists read_change_step again
-    Then "Running now" shows "Change in flight: 2026-12-09_x"
+    Then "Where the project stands" shows "Change in flight: 2026-12-09_x"
     And the header reads "Walk running"
     And for 3 seconds, the header carries no mark
     When the scripted journey server stops listing read_journey

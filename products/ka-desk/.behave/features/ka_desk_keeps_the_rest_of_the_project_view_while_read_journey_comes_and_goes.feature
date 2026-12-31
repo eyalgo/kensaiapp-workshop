@@ -1,8 +1,8 @@
 Feature: ka-desk keeps the rest of the project view as it is while read_journey comes and goes
 
   Withdrawing read_journey closes nothing: the project stays open, the header and the window's
-  title still follow read_walk_states, "Running now" still shows the change in flight, and the
-  project list withdraws "Open the project". A lost server still leaves the parts drawn from
+  title still follow read_walk_states, the change in flight is still shown, and the project list
+  withdraws "Open the project". A lost server still leaves the parts drawn from
   read_journey showing its last reading, marked "old", whether or not read_journey was offered just
   before. An answer that fails its check still leaves the previous value, marked "old". A server
   that is lost and found again is not a withdrawal and a return, so no part is marked as changed
@@ -19,7 +19,7 @@ Feature: ka-desk keeps the rest of the project view as it is while read_journey 
     And the project "tracker18" has the open station "Harbour gate", reached when "The gate opens on a named project"
     And the project "tracker18" has 79 entries in its trail
 
-  Scenario: Withdrawing read_journey closes nothing, and the header, Running now and the project list follow their own readings
+  Scenario: Withdrawing read_journey closes nothing, and the header, the change in flight and the project list follow their own readings
     Given the scripted journey server reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step  | run   |
       | specs | specs |

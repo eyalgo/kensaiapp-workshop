@@ -1,7 +1,7 @@
 Feature: ka-desk stands both panel columns straight, facing out of the window at every window width
 
-  In a wide window the left column holds what waits on you, what is running now and the seeds not
-  yet picked, and the right column holds where the project stands. No part of either column turns,
+  In a wide window the left column holds what waits on you and the seeds not yet picked, and the
+  right column holds where the project stands. No part of either column turns,
   left or right, and none tilts up or down: each part's face points straight out of the window, as
   the trail band's does. A part faces straight out when its face leans sideways by less than 0.001
   and up or down by less than 0.001, measured once every transform the browser computes for it and
@@ -37,24 +37,20 @@ Feature: ka-desk stands both panel columns straight, facing out of the window at
     And these parts stand left of the window's centre, one above the next in this order
       | part                 |
       | What waits on you    |
-      | Running now          |
       | Seeds not yet picked |
     And these parts each face straight out of the window, leaning sideways and up or down by less than 0.001
       | part                 |
       | What waits on you    |
-      | Running now          |
       | Seeds not yet picked |
     When the window is made 960 by 900 CSS pixels
     Then these parts stand left of the window's centre, one above the next in this order
       | part                 |
       | What waits on you    |
-      | Running now          |
       | Seeds not yet picked |
     And "Where the project stands" stands right of the window's centre
     And these parts each face straight out of the window, leaning sideways and up or down by less than 0.001
       | part                 |
       | What waits on you    |
-      | Running now          |
       | Seeds not yet picked |
 
   Scenario: In a wide window, the right part and the trail band face straight out, no part tilts up or down or is mirrored, and the margins match, at 1440 and at 960 pixels wide

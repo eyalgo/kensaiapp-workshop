@@ -30,7 +30,7 @@ def _wait_for_parts(context: Context) -> None:
     wait_until(
         lambda: len(part_boxes(on)) == len(PART_HEADINGS),
         SCREEN_TIMEOUT_MS,
-        lambda: f"The project view does not show all five parts: {sorted(part_boxes(on))}.",
+        lambda: f"The project view does not show all four parts: {sorted(part_boxes(on))}.",
     )
 
 

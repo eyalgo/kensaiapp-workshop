@@ -28,18 +28,18 @@ Feature: ka-desk marks each change of state on the project view where it happene
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Change in flight: 2026-12-09_first"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_first"
     And "Where the project stands" shows "Open station: Walk it"
     And for 3 seconds, nothing in the header and no line of the project view carries a mark
     When the scripted journey server now reads the change "2026-12-09_second" as running for "tracker18", waiting on
       | step | run  |
       | plan | plan |
-    Then the line "Change in flight: 2026-12-09_second" in "Running now" carries a mark ending "· just now"
-    And the line "Step: plan" in "Running now" carries no mark
+    Then the line "Change in flight: 2026-12-09_second" in "Where the project stands" carries a mark ending "· just now"
+    And the change's drawn lines draw no word of a step's change
     And the line "Open station: Walk it" in "Where the project stands" carries no mark
     And the header carries no mark
 
-  Scenario: A new step under the same change is marked on the step's line, and a step that replaces it gets a new mark
+  Scenario: A new step under the same change is told by the word beside the change's name, and a step that replaces it gives a new word
     Given the scripted journey server reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step | run  |
       | plan | plan |
@@ -47,20 +47,22 @@ Feature: ka-desk marks each change of state on the project view where it happene
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_x"
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | plan   | plan   |
       | review | review |
-    Then the line "Step: review" in "Running now" carries a mark ending "· just now"
-    And the line "Change in flight: 2026-12-09_x" in "Running now" carries no mark
-    And the line "Step: plan" in "Running now" carries no mark
+    Then the change's drawn lines draw the one word "review running · just now"
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step  | run   |
       | plan  | plan  |
       | close | close |
-    Then the line "Step: close" in "Running now" carries a mark ending "· just now"
-    And the line "Step: review" in "Running now" says "done"
+    Then the change's drawn lines draw the one word "review done, close running · just now"
+    And a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | running |     |
+      | review | done    |     |
+      | close  | running |     |
 
   Scenario: A station that opens is marked, and the station already open is not
     Given the project "tracker18" has the open station "Harbour gate", reached when "The gate opens on a named project"
@@ -124,22 +126,6 @@ Feature: ka-desk marks each change of state on the project view where it happene
     And the header carries a mark beside its state words "State cannot be shown yet", ending "· just now"
     And the window's title reads exactly "tracker18 — State cannot be shown yet"
 
-  Scenario: A reading of the walks that stops being offered marks the header with its withdrawal mark alone, and Running now draws its withdrawal line alone
-    Given the scripted journey server reads the change "2026-12-09_x" as running for "tracker18", waiting on
-      | step | run  |
-      | plan | plan |
-    And the scripted journey server reads the walk as running for "tracker18"
-    And ka-desk has been opened, has listed the folder "host" and has been quit
-    When ka-desk is opened
-    And the owner types "tracker18" into the "Project name" field and presses Enter
-    Then the project view is the body, on the project "tracker18" of "host"
-    And the header reads "Walk running"
-    When the scripted journey server stops listing read_walk_states
-    Then the header reads "State cannot be shown yet"
-    And right after the line "Which walks are running can't be shown yet.", "Running now" draws a line carrying a mark ending "· just now", noted as "the walks withdrawal line"
-    And the header carries a mark beside its state words "State cannot be shown yet", ending "· just now", noted as "the header's withdrawal mark"
-    And for 3 seconds, no line of the project view carries a mark, but the line noted as "the walks withdrawal line" in "Running now", and the header carries only the mark noted as "the header's withdrawal mark"
-
   Scenario: When the journey reading is given again, its line says so without saying a station is open or a seed is picked
     Given ka-desk has been opened, has listed the folder "host" and has been quit
     When ka-desk is opened
@@ -164,12 +150,12 @@ Feature: ka-desk marks each change of state on the project view where it happene
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_x"
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | plan   | plan   |
       | review | review |
-    Then the line "Step: review" in "Running now" carries a mark ending "· just now"
+    Then the change's drawn lines draw the one word "review running · just now"
     When the owner opens the project list from the header's project
     And the owner types "ledger" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "ledger" of "host"
@@ -177,7 +163,7 @@ Feature: ka-desk marks each change of state on the project view where it happene
     When the owner opens the project list from the header's project
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: review"
+    And a screen reader is given "Step: review" among the change's lines
     And for 3 seconds, nothing in the header and no line of the project view carries a mark
 
   Scenario: ka-desk opened again keeps no mark
@@ -188,15 +174,15 @@ Feature: ka-desk marks each change of state on the project view where it happene
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_x"
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | plan   | plan   |
       | review | review |
-    Then the line "Step: review" in "Running now" carries a mark ending "· just now"
+    Then the change's drawn lines draw the one word "review running · just now"
     When ka-desk is quit and opened again
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: review"
+    And a screen reader is given "Step: review" among the change's lines
     And for 3 seconds, nothing in the header and no line of the project view carries a mark
 
   Scenario: Server loss hides marks and recovery restores a standing mark at its first-shown age
@@ -208,21 +194,21 @@ Feature: ka-desk marks each change of state on the project view where it happene
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_x"
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | plan   | plan   |
       | review | review |
-    Then the line "Step: review" in "Running now" carries a mark ending "· just now"
-    When the mark on the line "Step: review" in "Running now" is watched until its age reads "1 min ago"
+    Then the change's drawn lines draw the one word "review running · just now"
+    When the mark on the line "review running" in "Where the project stands" is watched until its age reads "1 min ago"
     Then the mark's age went from "just now" to "1 min ago" while it was watched, and the mark did not move
     When the scripted journey server's process exits, and it cannot be started again
     Then the header reads "Walk running", marked "old" in words
     And nothing in the header and no line of the project view carries a mark
     When the scripted journey server can be started again
     Then "Reading again" shows, and no "old" mark is left
-    And the line "Step: review" in "Running now" still carries its mark ending "· 1 min ago" now
-    And the line "Step: review" in "Running now" is the only thing on the project view that carries a mark
+    And the change's drawn lines still draw the one word "review running · 1 min ago" now
+    And the line "review running" in "Where the project stands" is the only thing on the project view that carries a mark
     And no line of the project view carries a mark ending "· just now"
 
   Scenario: A step that changed while the server was lost is marked once it answers again
@@ -234,7 +220,7 @@ Feature: ka-desk marks each change of state on the project view where it happene
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_x"
     When the scripted journey server's process exits, and it cannot be started again
     Then the header reads "Walk running", marked "old" in words
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
@@ -243,7 +229,7 @@ Feature: ka-desk marks each change of state on the project view where it happene
       | close | close |
     And the scripted journey server can be started again
     Then "Reading again" shows, and no "old" mark is left
-    And the line "Step: close" in "Running now" carries a mark ending "· just now"
+    And the change's drawn lines draw the one word "close running · just now"
 
   Scenario: A mark that lands while the owner types in the project list keeps the text, the focus and the scroll, and is not announced
     Given the scripted journey server reads the change "2026-12-09_x" as running for "tracker18", waiting on
@@ -253,14 +239,14 @@ Feature: ka-desk marks each change of state on the project view where it happene
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_x"
     When the owner opens the project list from the header's project
     And the owner types "a half-typed name" into the "Project name" field
     And the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | plan   | plan   |
       | review | review |
-    Then the line "Step: review" in "Running now" carries a mark ending "· just now"
+    Then the change's drawn lines draw the one word "review running · just now"
     And the "Project name" field holds "a half-typed name", with focus in it
     And the page was not reloaded
     And the screen has not scrolled
@@ -288,13 +274,13 @@ Feature: ka-desk marks each change of state on the project view where it happene
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Change in flight: 2026-12-09_first"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_first"
     When the owner opens the project list from the header's project
     And the owner types "a half-typed name" into the "Project name" field
     And the scripted journey server now reads the change "2026-12-09_second" as running for "tracker18", waiting on
       | step | run  |
       | plan | plan |
-    Then within 2 seconds, the line "Change in flight: 2026-12-09_second" in "Running now" shows, carrying a mark ending "· just now"
+    Then within 2 seconds, the line "Change in flight: 2026-12-09_second" in "Where the project stands" shows, carrying a mark ending "· just now"
     And the "Project name" field holds "a half-typed name", with focus in it
     And the page was not reloaded
 

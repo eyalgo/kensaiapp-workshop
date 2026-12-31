@@ -151,7 +151,7 @@ def unturned(rest: dict, now: dict, within: float = 0.5) -> list[str]:
 def recorded(context: Context) -> dict:
     found = wait_for_recording(page(context), context.recording_seconds)
     frames = frames_with_every_part(found["frames"])
-    assert frames, f"No frame was drawn with all five parts: {len(found['frames'])} frames were noted."
+    assert frames, f"No frame was drawn with all four parts: {len(found['frames'])} frames were noted."
     return {**found, "frames": frames, "rest": frames[-1]["parts"]}
 
 

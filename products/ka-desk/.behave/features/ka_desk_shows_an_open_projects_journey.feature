@@ -1,8 +1,8 @@
 Feature: ka-desk's project view shows what the three readings give, and says what they do not
 
-  The project view shows what waits on you, what is running now, where the project stands, what
-  comes next and what was walked, drawn from read_journey, read_change_step and read_walk_states
-  and nothing else. What the readings do not give is said to be unavailable, never shown as empty
+  The project view shows what waits on you, where the project stands with the change in flight in
+  it, what comes next and what was walked, drawn from read_journey, read_change_step and
+  read_walk_states and nothing else. What the readings do not give is said to be unavailable, never shown as empty
   or as a guess. The header and the window's title read "Walk running" or "State cannot be shown
   yet", and never "Resting". Every path has "Copy path" beside it. Everything the server gives is
   drawn as text only.
@@ -48,7 +48,7 @@ Feature: ka-desk's project view shows what the three readings give, and says wha
     Then the project view is the body, on the project "tracker18" of "host"
     And the project view shows "Nothing waits on you that ka-desk can show"
     And the project view shows "No station is open" and "No seed is picked"
-    And the project view shows "Nothing is running"
+    And "Where the project stands" shows "No change is in flight."
     And the project view shows 0 as the trail's count of stations
     And the header reads "State cannot be shown yet"
     And the window's title names "tracker18" and "State cannot be shown yet"
@@ -75,8 +75,11 @@ Feature: ka-desk's project view shows what the three readings give, and says wha
     When ka-desk is opened
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And the project view shows "2026-12-09_x"
-    And the project view shows "audit-a" and "audit-b"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_x"
+    And a screen reader is given these steps among the change's lines, in this order
+      | step  | state   | run     |
+      | audit | running | audit-a |
+      | audit | running | audit-b |
     And the header reads "Walk running"
     And the window's title names "tracker18" and "Walk running"
     And the screen names no role
@@ -90,17 +93,6 @@ Feature: ka-desk's project view shows what the three readings give, and says wha
     Then the project view is the body, on the project "tracker18" of "host"
     And the project view shows the path of the change walk's state file, with "Copy path"
     And the screen nowhere shows "Nothing is running"
-
-  Scenario: Before the running part's readings answer, it never says "Nothing is running"
-    Given the scripted journey server takes 1.5 seconds to answer read_change_step for "tracker18"
-    And the scripted journey server takes 1.5 seconds to answer read_walk_states for "tracker18"
-    And ka-desk has been opened, has listed the folder "host" and has been quit
-    When ka-desk is opened
-    And the owner types "tracker18" into the "Project name" field and presses Enter
-    Then the project view is the body, on the project "tracker18" of "host"
-    And the project view does not yet show "Nothing is running"
-    And the header reads "State cannot be shown yet"
-    And the project view shows "Nothing is running"
 
   Scenario: A station's name is drawn as text, and adds no element to the page
     Given the project "tracker18" has the open station "<img src=x onerror=alert(1)>", with no reached-when

@@ -3,8 +3,9 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
   While a project is open, ka-desk keeps each step of the change in flight that an answer gave it
   running. A step is done once a later answer for the same change gives no entry for it and gives
   a step that was not given beside it. A done step is one blue stone with no ball, where its stone
-  stood, and its line in Running now says "done" on a chip of its own. A step that leaves with no
-  step taking its place is not done, and leaves at once. A step given again is running again. A
+  stood, and a screen reader is given its line, at the change's place in Where the project stands,
+  with the word "done". A step that leaves with no step taking its place is not done, and leaves
+  at once. A step given again is running again. A
   step one of whose runs is still given is still running. Nothing turns done while the reading is
   old, nor on an answer that names no change. The kept steps last while the same project stays
   open, and go when the change in flight is another one or another project is opened.
@@ -25,21 +26,17 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And a screen reader is given "Step: plan" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
       | build  | build  |
-    Then within 2 seconds, the line "Step: plan" in "Running now" says "done"
-    And "Running now" lists the lines of these steps, in this order
-      | step   |
-      | plan   |
-      | build  |
-      | review |
-    And the line "Step: build" in "Running now" does not say "done"
-    And the line "Step: review" in "Running now" does not say "done"
-    And the word "done" on the line "Step: plan" in "Running now" stands on a chip of its own, blue words on a white ground with an outline, holding at least 4.5 to 1 against that ground
-    And under the line "Step: plan" in "Running now", the only nested line is "Its place in the chain can't be shown yet."
+    Then within 2 seconds, a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | build  | running |     |
+      | review | running |     |
+    And the change's drawn lines draw the one word "plan done, review running · just now"
     And the scene draws these stones, from near to far
       | name   |
       | plan   |
@@ -60,24 +57,25 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And a screen reader is given "Step: plan" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then the line "Step: plan" in "Running now" says "done"
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | running |     |
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step | run |
-    Then "Running now" ends with an unnamed removal line marked "· just now", naming none of
+    Then the change's lines end with exactly one unnamed removal line marked "· just now", naming none of
       | name         |
       | review       |
       | plan         |
       | 2026-12-09_x |
-    And "Running now" nowhere shows "Step: review"
-    And "Running now" lists the lines of these steps, in this order
-      | step |
-      | plan |
-    And the line "Step: plan" in "Running now" says "done"
-    And the line "Step: plan" in "Running now" carries a mark ending "· just now"
+    And "Where the project stands" nowhere shows "Step: review"
+    And a screen reader is given these steps among the change's lines, in this order
+      | step | state | run |
+      | plan | done  |     |
     And the scene draws these stones, from near to far
       | name |
       | plan |
@@ -92,25 +90,23 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: review"
+    And a screen reader is given "Step: review" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step | run  |
       | plan | plan |
-    Then within 10 seconds, "Running now" no longer shows "Step: review"
-    And the line "Step: plan" in "Running now" does not say "done"
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step | state   | run |
+      | plan | running |     |
+    And "Where the project stands" nowhere shows "Step: review"
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step  | run   |
       | close | close |
-    Then "Running now" lists the lines of these steps, in this order
-      | step   |
-      | plan   |
-      | review |
-      | close  |
-    And the line "Step: plan" in "Running now" says "done"
-    And the line "Step: review" in "Running now" says "done"
-    And the line "Step: close" in "Running now" does not say "done"
-    And the lines "Step: review" and "Step: close" in "Running now" carry marks in the same words
-    And the lines "Step: plan" and "Step: close" in "Running now" carry marks in different words
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | done    |     |
+      | close  | running |     |
+    And the change's drawn lines draw the one word "plan done, review done, close running · just now"
     And the scene draws these stones, from near to far
       | name   |
       | plan   |
@@ -128,23 +124,24 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And a screen reader is given "Step: plan" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then the line "Step: plan" in "Running now" says "done"
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | running |     |
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step  | run   |
       | plan  | plan  |
       | close | close |
-    Then "Running now" lists the lines of these steps, in this order
-      | step   |
-      | plan   |
-      | review |
-      | close  |
-    And the line "Step: plan" in "Running now" does not say "done"
-    And the line "Step: plan" in "Running now" carries a mark ending "· just now"
-    And the line "Step: review" in "Running now" says "done"
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | running |     |
+      | review | done    |     |
+      | close  | running |     |
+    And the change's drawn lines draw the one word "plan running, review done, close running · just now"
     And the scene draws these stones, from near to far
       | name   |
       | plan   |
@@ -162,24 +159,27 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And the project view shows "run-2"
+    And a screen reader is given "Identified as run-2" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step | run   |
       | plan | run-1 |
-    Then "Running now" shows "is no longer given"
-    And "Running now" nowhere shows "run-2"
-    And the line "Step: plan" in "Running now" does not say "done"
+    Then the change's lines end with exactly one unnamed removal line marked "· just now", naming none of
+      | name  |
+      | run-2 |
+      | plan  |
+    And "Where the project stands" nowhere shows "run-2"
+    And a screen reader is given these steps among the change's lines, in this order
+      | step | state   | run |
+      | plan | running |     |
     And the stone of "plan" is light with an ink ring, and a ball stands on it
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then the line "Step: plan" in "Running now" says "done"
-    And "Running now" lists the lines of these steps, in this order
-      | step   |
-      | plan   |
-      | review |
-    And under the line "Step: plan" in "Running now", the only nested line is "Its place in the chain can't be shown yet."
-    And "Running now" nowhere shows "run-1"
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | running |     |
+    And "Where the project stands" nowhere shows "run-1"
     And the scene draws one stone for "plan", blue with no ball on it
 
   Scenario: An answer that names no change hides the kept steps and keeps them, and another change takes them away
@@ -190,35 +190,34 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And a screen reader is given "Step: plan" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then the line "Step: plan" in "Running now" says "done"
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | running |     |
     When the scripted journey server now reads a change with no name as running for "tracker18"
-    Then within 10 seconds, "Running now" no longer shows "Step: plan"
-    And "Running now" nowhere shows "done"
+    Then a screen reader is given no step among the change's lines
     And the scene draws no stone
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then the line "Step: plan" in "Running now" says "done"
-    And "Running now" lists the lines of these steps, in this order
-      | step   |
-      | plan   |
-      | review |
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | running |     |
     And the scene draws one stone for "plan", blue with no ball on it
     When the scripted journey server now reads the change "2026-12-09_b" as running for "tracker18", waiting on
       | step  | run   |
       | plan  | plan  |
       | build | build |
-    Then "Running now" shows "Change in flight: 2026-12-09_b"
-    And "Running now" lists the lines of these steps, in this order
-      | step  |
-      | plan  |
-      | build |
-    And the line "Step: plan" in "Running now" does not say "done"
-    And the line "Step: build" in "Running now" does not say "done"
+    Then "Where the project stands" shows "Change in flight: 2026-12-09_b"
+    And a screen reader is given these steps among the change's lines, in this order
+      | step  | state   | run |
+      | plan  | running |     |
+      | build | running |     |
     And the stone of "plan" is light with an ink ring, and a ball stands on it
     And the stone of "build" is light with an ink ring, and a ball stands on it
 
@@ -231,14 +230,20 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And a screen reader is given "Step: plan" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then the line "Step: plan" in "Running now" says "done"
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | running |     |
     When the owner opens the project "tracker18" again from the header's project with the keyboard alone
     Then the project view is the body, on the project "tracker18" of "host"
-    And the line "Step: plan" in "Running now" says "done"
+    And a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | running |     |
     And the scene draws one stone for "plan", blue with no ball on it
     When the owner opens the project list from the header's project
     And the owner types "ledger" into the "Project name" field and presses Enter
@@ -246,8 +251,10 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When the owner opens the project list from the header's project
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: review"
-    And "Running now" nowhere shows "Step: plan"
+    And a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | review | running |     |
+    And "Where the project stands" nowhere shows "Step: plan"
     And the scene draws these stones, from near to far
       | name   |
       | review |
@@ -261,28 +268,30 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And a screen reader is given "Step: plan" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then the line "Step: plan" in "Running now" says "done"
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | running |     |
     When the scripted journey server's process exits, and it cannot be started again
     Then the header reads "Walk running", marked "old" in words
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step  | run   |
       | close | close |
-    Then for 3 seconds, the line "Step: review" in "Running now" does not say "done"
-    And for 1 seconds, the line "Step: plan" in "Running now" still says "done"
-    And "Running now" nowhere shows "Step: close"
+    Then for 3 seconds, a screen reader is not given the step "review" as "done"
+    And for 1 seconds, a screen reader is still given the step "plan" as "done"
+    And "Where the project stands" nowhere shows "Step: close"
     And the scene draws one stone for "plan", blue with no ball on it
     When the scripted journey server can be started again
     Then "Reading again" shows, and no "old" mark is left
-    And the line "Step: review" in "Running now" says "done"
-    And "Running now" lists the lines of these steps, in this order
-      | step   |
-      | plan   |
-      | review |
-      | close  |
+    And a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | done    |     |
+      | close  | running |     |
     And the scene draws one stone for "review", blue with no ball on it
 
   Scenario: With macOS reduced motion on, a step that turns done turns blue where it stands, and nothing moves
@@ -293,17 +302,19 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened with reduced motion in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And a screen reader is given "Step: plan" among the change's lines
     When the parts have had 2 seconds to come to rest
     And the scene's stones, gates and posts are watched in every frame
     And the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then the line "Step: review" in "Running now" carries a mark ending "· just now"
-    And the line "Step: plan" in "Running now" carries a mark ending "· just now"
+    Then the change's drawn lines draw the one word "plan done, review running · just now"
     And the stone of "plan" stood in every frame where it stood before, and is now one blue stone with no ball on it
     And the stone of "review" stood at one place in every frame it was drawn, the next place farther than the stone of "plan"
-    And the line "Step: plan" in "Running now" says "done"
+    And a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | running |     |
     And no animation is running
 
   Scenario: A step turning done is not announced, and the owner's typing keeps its text and its focus
@@ -314,13 +325,16 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And a screen reader is given "Step: plan" among the change's lines
     When the owner opens the project list from the header's project
     And the owner types "led" into the "Project name" field
     And the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then the line "Step: plan" in "Running now" says "done"
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | running |     |
     And the "Project name" field holds "led", with focus in it
     And nothing on the page announces "done"
     And nothing that reads "just now" is announced
@@ -333,9 +347,12 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: <img src=x onerror=alert(1)>"
+    And a screen reader is given "Step: <img src=x onerror=alert(1)>" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then the line "Step: <img src=x onerror=alert(1)>" in "Running now" says "done"
+    Then a screen reader is given these steps among the change's lines, in this order
+      | step                         | state   | run |
+      | <img src=x onerror=alert(1)> | done    |     |
+      | review                       | running |     |
     And the screen shows the characters "<img src=x onerror=alert(1)>" and they add no element to the page

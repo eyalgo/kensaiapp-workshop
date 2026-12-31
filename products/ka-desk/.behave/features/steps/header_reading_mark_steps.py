@@ -9,8 +9,8 @@ with the instance's KensaiApp core holding a scripted journey server
 says, and a line of a part as `features/change_marks.py` says.
 
 The words of the header's two new marks are the change's text, written by the content seat, so no
-step names them. A step notes a mark's words without its age, in the same notes as a line of
-*Running now* (`features/reading_lines.py`), so that the steps that compare noted words, or look for
+step names them. A step notes a mark's words without its age, in the same notes as a line of the
+project view (`features/reading_lines.py`), so that the steps that compare noted words, or look for
 words a note must not hold, read a header mark as they read a line. The words a step does name are
 the ones the spec pins: the header's state words, the window's title, the age words of CONTENT.md
 and the journey reading's lines in the words CP-511 left them.
@@ -23,7 +23,7 @@ import time
 
 from behave import given, then, when
 from behave.runner import Context
-from change_marks import AGE, JUST_NOW, carries_mark, line_texts, lines_holding
+from change_marks import AGE, JUST_NOW, line_texts, lines_holding
 from header_marks import (
     header_marks,
     start_watching_header,
@@ -32,9 +32,9 @@ from header_marks import (
 )
 from journey_server_fixture import READ_WALK_STATES, ScriptedServer
 from ka_desk import Desk, new_desk
-from motion_page import PART_HEADINGS, STILL_PX, wait_until
+from motion_page import STILL_PX, wait_until
 from playwright.sync_api import Page
-from reading_lines import RUNNING_NOW, note, noted, words_of
+from reading_lines import note, noted, words_of
 
 NEW_THING_TIMEOUT_MS = 10_000
 # A lost server answering again, and the first listing after it, can take this long.
@@ -190,32 +190,6 @@ def header_unmarked_for(context: Context, seconds: float) -> None:
     while True:
         marks = header_marks(on)
         assert not marks, f"The header carries a mark: {marks!r}"
-        if time.monotonic() >= deadline:
-            return
-        time.sleep(POLL_SECONDS)
-
-
-@then(
-    'for {seconds:g} seconds, no line of the project view carries a mark, but the line noted as '
-    '"{line}" in "Running now", and the header carries only the mark noted as "{mark}"'
-)
-def only_these_marked(context: Context, seconds: float, line: str, mark: str) -> None:
-    on = page(context)
-    line_words, mark_words = noted(context, line), noted(context, mark)
-    deadline = time.monotonic() + seconds
-    while True:
-        marks = header_marks(on)
-        assert len(marks) == 1 and words_of(marks[0]) == mark_words, (
-            f"The header does not carry {mark!r} alone: {marks!r}"
-        )
-        marked = [
-            f"{heading}: {text}"
-            for heading in PART_HEADINGS
-            for text in line_texts(on, heading)
-            if carries_mark(text)
-            and not (heading == RUNNING_NOW and words_of(text) == line_words)
-        ]
-        assert not marked, f"These carry a mark: {marked!r}"
         if time.monotonic() >= deadline:
             return
         time.sleep(POLL_SECONDS)

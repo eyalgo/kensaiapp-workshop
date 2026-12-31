@@ -2,8 +2,8 @@ Feature: ka-desk writes each step's name on its stone, in plain words that can b
 
   Every stone the scene draws carries its own step's name in plain words, written on the stone:
   each hyphen becomes a space and every word starts with a capital, by one rule for any name, and
-  the name as given stays the stone's own. A running audit's stone says which audit it is, and the
-  panel names that audit's run even when it runs alone. The words are white on a done stone and
+  the name as given stays the stone's own. A running audit's stone says which audit it is, and a
+  screen reader is given that audit's run even when it runs alone. The words are white on a done stone and
   blue on a running one, stay on their stone wherever it goes, and are shown as plain text. Every
   stone's words can be read whole on the fullest path a change walk gives, in both wide windows,
   with motion stopped and with motion running, through every ball's hop and the scene's full turn
@@ -49,7 +49,7 @@ Feature: ka-desk writes each step's name on its stone, in plain words that can b
       | build          | Build          |
     And the gate "Walk it" carries one plate, which reads exactly "Walk it"
     And every word of the scene lies on a gate's plate or on its own stone
-    And "Running now" shows "Step: code-integrity"
+    And a screen reader is given "Step: code-integrity" among the change's lines
 
   Scenario: Each running audit's stone says which audit it is, and an audit whose run names no step says what it can
     Given the scripted journey server reads the change "2026-12-09_first" as running for "tracker18", waiting on
@@ -77,7 +77,7 @@ Feature: ka-desk writes each step's name on its stone, in plain words that can b
       | audit | Audit Development    |
       | audit | Audit                |
 
-  Scenario: An audit running alone says which audit it is on its stone, and Running now names its run
+  Scenario: An audit running alone says which audit it is on its stone, and a screen reader is given its run
     Given the scripted journey server reads the change "2026-12-09_first" as running for "tracker18", waiting on
       | step           | run                      |
       | code-integrity | code-integrity           |
@@ -90,9 +90,10 @@ Feature: ka-desk writes each step's name on its stone, in plain words that can b
       | name           | words          |
       | code-integrity | Code Integrity |
       | audit          | Design Audit   |
-    And "Running now" shows "Identified as audit-development-design"
-    And "Running now" shows "Step: code-integrity"
-    And "Running now" shows "Step: audit"
+    And a screen reader is given these steps among the change's lines, in this order
+      | step           | state   | run                      |
+      | code-integrity | running |                          |
+      | audit          | running | audit-development-design |
 
   Scenario: A step that becomes done keeps its words, now white on its blue stone, and a done audit reads Audit
     Given the scripted journey server reads the change "2026-12-09_x" as running for "tracker18", waiting on
@@ -111,7 +112,7 @@ Feature: ka-desk writes each step's name on its stone, in plain words that can b
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then within 2 seconds, the line "Step: plan" in "Running now" says "done"
+    Then within 2 seconds, the change's drawn lines draw the one word "plan done, audit done, review running · just now"
     And the scene draws one stone for "plan", blue with no ball on it
     And the stones carry these words, from near to far
       | name   | words  |
@@ -130,7 +131,7 @@ Feature: ka-desk writes each step's name on its stone, in plain words that can b
     When ka-desk is opened in a window 1440 by 900 CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: plan"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_x"
     When the parts have had 2 seconds to come to rest
     And the scene's stones, gates and posts are watched in every frame
     And the stones and their words are watched in every frame
@@ -138,7 +139,7 @@ Feature: ka-desk writes each step's name on its stone, in plain words that can b
       | step   | run    |
       | review | review |
       | build  | build  |
-    Then the stone of "review" moved once, starting in the view in which the line "Step: review" in "Running now" first carried a mark, and came to rest within 0.4 seconds of that view, at the third place, farther than the stone of "build"
+    Then the stone of "review" moved once, starting in the view in which the line "plan done, review running" in "Where the project stands" first carried a mark, and came to rest within 0.4 seconds of that view, at the third place, farther than the stone of "build"
     And in every frame watched, every stone the scene drew carried its words inside it, and no words were drawn without their stone
     And the stones carry these words, from near to far
       | name   | words  |
@@ -148,7 +149,10 @@ Feature: ka-desk writes each step's name on its stone, in plain words that can b
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step  | run   |
       | build | build |
-    Then within 10 seconds, "Running now" no longer shows "Step: review"
+    Then within 2 seconds, a screen reader is given these steps among the change's lines, in this order
+      | step  | state   | run |
+      | plan  | done    |     |
+      | build | running |     |
     And the scene draws no words "Review"
     And the stones carry these words, from near to far
       | name  | words |
@@ -223,7 +227,7 @@ Feature: ka-desk writes each step's name on its stone, in plain words that can b
     When ka-desk is opened in a window <width> by <height> CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: security"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_first"
     When the scripted journey server now reads the change "2026-12-09_first" as running for "tracker18", waiting on
       | step  | run                              |
       | audit | audit-development-specs          |
@@ -280,7 +284,7 @@ Feature: ka-desk writes each step's name on its stone, in plain words that can b
     When ka-desk is opened with reduced motion in a window <width> by <height> CSS pixels
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
-    And "Running now" shows "Step: security"
+    And "Where the project stands" shows "Change in flight: 2026-12-09_first"
     When the scripted journey server now reads the change "2026-12-09_first" as running for "tracker18", waiting on
       | step  | run                              |
       | audit | audit-development-specs          |

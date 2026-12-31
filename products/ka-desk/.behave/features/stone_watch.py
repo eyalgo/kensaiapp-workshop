@@ -10,7 +10,7 @@ scene draws:
   their own recurring motion (DESIGN.md § Components, *Motion*);
 - the colours and the opacity the browser computes for that body.
 
-It notes the scene's own size, where each ball and lantern stands, and it also notes the own words of every line of *Running now* in the same frame, so that a step can
+It notes the scene's own size, where each ball and lantern stands, and it also notes the own words of every line of *Where the project stands*, where the change in flight stands, in the same frame, so that a step can
 tell in which frame a line first carried a mark, and, every few frames, the scene's whole geometry
 as `features/motion_page.py` reads it, so that the kept steps about the ball's hop and the lanterns'
 swing can read it as they read a scene watched from outside.
@@ -29,7 +29,7 @@ from change_marks import OWN_TEXT_JS, PART_OF_JS, carries_mark
 from motion_page import run_js
 from playwright.sync_api import Page
 
-RUNNING_NOW = "Running now"
+STANDS = "Where the project stands"
 # How many frames pass between two notes of the scene's whole geometry.
 GEOMETRY_EVERY = 6
 POLL_SECONDS = 0.2
@@ -105,7 +105,7 @@ return true;
 
 
 def start_recording(on: Page, seconds: float) -> None:
-    run_js(on, _RECORD_JS, {"seconds": seconds, "heading": RUNNING_NOW, "every": GEOMETRY_EVERY})
+    run_js(on, _RECORD_JS, {"seconds": seconds, "heading": STANDS, "every": GEOMETRY_EVERY})
 
 
 def stop_recording(on: Page) -> None:
@@ -124,7 +124,7 @@ def recorded_seconds(on: Page) -> float:
 
 
 def first_marked_frame(frames: list[dict], line: str) -> int | None:
-    """The index of the first frame in which a line of *Running now* holding `line` carries a mark."""
+    """The index of the first frame in which a line of *Where the project stands* holding `line` carries a mark."""
     for index, frame in enumerate(frames):
         if any(line in own and carries_mark(own) for own in frame["lines"]):
             return index
@@ -132,7 +132,7 @@ def first_marked_frame(frames: list[dict], line: str) -> int | None:
 
 
 def first_frame_without(frames: list[dict], line: str) -> int | None:
-    """The index of the first frame in which no line of *Running now* holds `line`, after a frame
+    """The index of the first frame in which no line of *Where the project stands* holds `line`, after a frame
     in which one did."""
     seen = False
     for index, frame in enumerate(frames):
