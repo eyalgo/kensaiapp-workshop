@@ -4,7 +4,7 @@
 use super::super::{Asked, land};
 use super::*;
 use crate::domain::connections::Connections;
-use crate::domain::{Held, OpenProject, Part, PartKey, ReadingChanges, project_screen};
+use crate::domain::{Held, OpenProject, Part, ReadingChanges, project_screen};
 use crate::ports::{ChangeStatus, ChangeStep, ReadingAt, Walk, WalkCase, WalkKind, WalkStates};
 
 const OTHER_CORE: &str = "/other";
@@ -134,13 +134,6 @@ fn assert_shown_as_a_loss_the_follow_loop_finds(desk: &Desk, before: &OpenProjec
             .all(|part| part.lines.iter().all(|line| !line.key.starts_with("walk-"))),
         "no walk draws a line of its own"
     );
-    let change = parts
-        .iter()
-        .find(|part| part.key == PartKey::Stands)
-        .and_then(|part| part.lines.iter().find(|line| line.key == "change"));
-    if let Some(change) = change {
-        assert!(change.old.is_some(), "the held change is marked old");
-    }
 }
 
 fn title(template: &str) -> String {

@@ -365,7 +365,8 @@ fn no_line_holds_a_word_of_change_or_completion() {
 
 #[test]
 fn a_return_line_never_says_shown() {
-    for template in [words::CHANGE_STEP_BACK] {
+    {
+        let template = words::CHANGE_STEP_BACK;
         let found = whole_words(template);
         assert!(
             !["show", "shows", "shown"]

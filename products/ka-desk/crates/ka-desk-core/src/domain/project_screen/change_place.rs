@@ -54,7 +54,9 @@ fn change_lines(change: &ChangeStep, held: &Held<ChangeStep>, kept: &KeptSteps) 
         ChangeStatus::Running => vec![in_flight(change, held, kept)],
         ChangeStatus::NothingPending => vec![nothing_pending(change, held)],
         ChangeStatus::Ended | ChangeStatus::NoStateFile => {
-            vec![plain(CHANGE_LINE_KEY, words::NO_CHANGE)]
+            let mut line = plain(CHANGE_LINE_KEY, words::NO_CHANGE);
+            line.old = old_mark(held);
+            vec![line]
         }
         ChangeStatus::Unreadable | ChangeStatus::NotAChangeWalk => vec![state_file_line(
             "change-state",

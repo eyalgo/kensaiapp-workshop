@@ -17,7 +17,7 @@ domain/change_marks.rs:pub struct Marked { pub parts: Vec<Part>, pub state_mark:
 domain/change_marks.rs:pub use header::HeaderWords;
 domain/change_marks.rs:pub use snapshot::{Answered, Source};
 domain/change_marks/header.rs:pub enum HeaderWords<'a> { Unread, NotGiven(&'a str), FromAnswer(&'a str), }
-domain/change_marks/snapshot.rs:pub enum Source { ChangeStep, WalkStates, Running, Journey, }
+domain/change_marks/snapshot.rs:pub enum Source { ChangeStep, Journey, }
 domain/change_marks/snapshot.rs:pub struct Answered { pub part: PartKey, pub source: Source, pub keys: Vec<String>, pub held_back: Vec<String>, }
 domain/command.rs:pub enum Command { ReadView { after: Option<Revision>, ask: Option<ViewAsk>, }, AddInstance {}, ChooseInstanceCore { instance: PathBuf, }, RemoveInstance { instance: PathBuf, }, CopyPath { target: CopyTarget, }, #[serde(rename = "open_kensaiapp_help")] OpenKensaiappHelp {}, OpenProject { instance: PathBuf, project: String, }, }
 domain/command.rs:pub enum CopyTarget { NoticePath, #[serde(rename = "kensaiapp_address")] KensaiappAddress, InstancePath(PathBuf), ShownPath(String), }
@@ -76,6 +76,8 @@ domain/project/reading_changes.rs:pub struct LatestChange { pub change: ReadingC
 domain/project/reading_changes.rs:pub struct ReadingChanges { change_step: Track, walk_states: Track, }
 domain/project_screen.rs:pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen
 domain/project_screen.rs:pub struct ProjectScreen { pub title: String, pub state: String, pub state_kind: StateKind, pub old: Option<String>, pub lost: Option<String>, pub reading_again: Option<String>, pub parts: Vec<Part>, pub answered: Vec<Answered>, pub state_from_answer: bool, pub state_unread: bool, }
+domain/project_screen/change_place.rs:pub answered: Option<Answered>,
+domain/project_screen/change_place.rs:pub lines: Vec<Line>,
 domain/screen.rs:pub fn screen(session: &Session, revision: Revision) -> View
 domain/screen.rs:pub fn screen_and_marks(session: &Session, revision: Revision) -> (View, ChangeMarks)
 domain/session.rs:pub enum NoticeKind { SetAside, NotSetAside, }
@@ -145,11 +147,11 @@ domain/view.rs:pub struct ToolEntry { pub name: String, pub how_to_get: String, 
 domain/view.rs:pub struct View { pub revision: Revision, pub title: String, pub header: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub notice: Option<Notice>, #[serde(default, skip_serializing_if = "Option::is_none")] pub list_status: Option<String>, pub body: Body, pub controls: Controls, pub kensaiapp_address: String, pub reduced_motion: bool, }
 domain/view.rs:pub type Revision = u64;
 domain/view.rs:pub use project::{ Line, LineState, LineStateKind, Mark, OpenNow, Part, PartKey, ProjectField, Scene, SceneKind, SceneObject, StateKind, };
-domain/view/project.rs:pub enum LineStateKind { Done, }
-domain/view/project.rs:pub enum PartKey { Waits, Running, Stands, Next, Walked, }
+domain/view/project.rs:pub enum LineStateKind { Done, Running, }
+domain/view/project.rs:pub enum PartKey { Waits, Stands, Next, Walked, }
 domain/view/project.rs:pub enum SceneKind { Stone, Gate, Post, }
 domain/view/project.rs:pub enum StateKind { WaitingCount, WalkRunning, Other, }
-domain/view/project.rs:pub struct Line { pub key: String, pub text: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub path: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub old: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub state: Option<LineState>, #[serde(default, skip_serializing_if = "Vec::is_empty")] pub lines: Vec<Line>, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub marks_change: bool, #[serde(default, skip_serializing_if = "Option::is_none")] pub mark: Option<Mark>, }
+domain/view/project.rs:pub struct Line { pub key: String, pub text: String, #[serde(default, skip_serializing_if = "Option::is_none")] pub path: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub old: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub state: Option<LineState>, #[serde(default, skip_serializing_if = "Vec::is_empty")] pub lines: Vec<Line>, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub marks_change: bool, #[serde(default, skip_serializing_if = "std::ops::Not::not")] pub unseen: bool, #[serde(default, skip_serializing_if = "Option::is_none")] pub mark: Option<Mark>, }
 domain/view/project.rs:pub struct LineState { pub kind: LineStateKind, pub text: String, }
 domain/view/project.rs:pub struct Mark { pub key: String, pub text: String, }
 domain/view/project.rs:pub struct OpenNow { pub project: String, pub text: String, }
@@ -168,6 +170,7 @@ domain/words.rs:pub const AGE_ONE_DAY: &str
 domain/words.rs:pub const AUDIT: &str
 domain/words.rs:pub const AUDITED_STEP_WORDS: &str
 domain/words.rs:pub const AUDIT_OF: &str
+domain/words.rs:pub const CHAIN_CANNOT_BE_SHOWN: &str
 domain/words.rs:pub const CHANGE_CANNOT_BE_SHOWN: &str
 domain/words.rs:pub const CHANGE_IN_FLIGHT: &str
 domain/words.rs:pub const CHANGE_IN_FLIGHT_NO_KEY: &str
@@ -176,7 +179,6 @@ domain/words.rs:pub const CHANGE_STATE_FILE: &str
 domain/words.rs:pub const CHANGE_STEP_BACK: &str
 domain/words.rs:pub const CHANGE_STEP_WITHDRAWN: &str
 domain/words.rs:pub const CHANGE_UNREACHABLE: &str
-domain/words.rs:pub const CHANGE_WALK_RUNNING: &str
 domain/words.rs:pub const CHECKING_AGAIN: &str
 domain/words.rs:pub const CHECKING_BODY: &str
 domain/words.rs:pub const CHECKING_CHOSEN_FOLDER: &str
@@ -192,10 +194,6 @@ domain/words.rs:pub const COPY_ADDRESS: &str
 domain/words.rs:pub const COPY_PATH: &str
 domain/words.rs:pub const COPY_PATH_FOR: &str
 domain/words.rs:pub const CORE_CHOOSING_MESSAGE: &str
-domain/words.rs:pub const DOCUMENT: &str
-domain/words.rs:pub const DOCUMENTS_RUNNING: &str
-domain/words.rs:pub const DOCUMENTS_STATE_FILE: &str
-domain/words.rs:pub const DOCUMENT_LINE: &str
 domain/words.rs:pub const FIELD_LABEL: &str
 domain/words.rs:pub const FIELD_LABEL_FOR: &str
 domain/words.rs:pub const FINISH_LINE_CANNOT_BE_SHOWN: &str
@@ -205,7 +203,6 @@ domain/words.rs:pub const HEADER: &str
 domain/words.rs:pub const HEADER_MARK_BACK: &str
 domain/words.rs:pub const HEADER_MARK_WITHDRAWN: &str
 domain/words.rs:pub const HEADING_NEXT: &str
-domain/words.rs:pub const HEADING_RUNNING: &str
 domain/words.rs:pub const HEADING_STANDS: &str
 domain/words.rs:pub const HEADING_WAITS: &str
 domain/words.rs:pub const HEADING_WALKED: &str
@@ -215,17 +212,17 @@ domain/words.rs:pub const KEEP_ON_LIST: &str
 domain/words.rs:pub const KEPT_UNUSABLE: &str
 domain/words.rs:pub const LOOKING_STATUS: &str
 domain/words.rs:pub const LOST_LINE: &str
+domain/words.rs:pub const MARK_AGE_JOIN: &str
 domain/words.rs:pub const MARK_CHANGED: &str
 domain/words.rs:pub const MARK_NEW: &str
 domain/words.rs:pub const MISSING: &str
 domain/words.rs:pub const MISSING_TOOLS_MESSAGE: &str
 domain/words.rs:pub const MOTION_PAUSED: &str
 domain/words.rs:pub const MOTION_REDUCED: &str
-domain/words.rs:pub const MOVE: &str
 domain/words.rs:pub const NEXT_CANNOT_BE_SHOWN: &str
-domain/words.rs:pub const NOTHING_RUNNING: &str
 domain/words.rs:pub const NOTICE_NOT_SET_ASIDE: &str
 domain/words.rs:pub const NOTICE_SET_ASIDE: &str
+domain/words.rs:pub const NO_CHANGE: &str
 domain/words.rs:pub const NO_CORE: &str
 domain/words.rs:pub const NO_KENSAIAPP_YET: &str
 domain/words.rs:pub const NO_REACHED_WHEN: &str
@@ -238,10 +235,6 @@ domain/words.rs:pub const OPEN_CONTROL: &str
 domain/words.rs:pub const OPEN_CONTROL_FOR: &str
 domain/words.rs:pub const OPEN_NOW: &str
 domain/words.rs:pub const OPEN_STATION: &str
-domain/words.rs:pub const OWED_MOVE: &str
-domain/words.rs:pub const OWED_MOVE_NO_MOVE: &str
-domain/words.rs:pub const OWED_RUNNING: &str
-domain/words.rs:pub const OWED_STATE_FILE: &str
 domain/words.rs:pub const PAGE_TITLE_BEFORE_VIEW: &str
 domain/words.rs:pub const PART_GONE: &str
 domain/words.rs:pub const PATH_COPIED: &str
@@ -261,8 +254,10 @@ domain/words.rs:pub const REMOVED_ANNOUNCEMENT: &str
 domain/words.rs:pub const REMOVE_FOR: &str
 domain/words.rs:pub const REMOVE_FROM_LIST: &str
 domain/words.rs:pub const REMOVE_IT: &str
-domain/words.rs:pub const ROW_NUMBER: &str
+domain/words.rs:pub const REQUEST_PATH_CANNOT_BE_SHOWN: &str
+domain/words.rs:pub const ROLE_CANNOT_BE_SHOWN: &str
 domain/words.rs:pub const RUN_NAME: &str
+domain/words.rs:pub const RUN_TIME_CANNOT_BE_SHOWN: &str
 domain/words.rs:pub const SAVES_BLOCKED: &str
 domain/words.rs:pub const SAVE_FAILED: &str
 domain/words.rs:pub const SEED_COUNT: &str
@@ -285,8 +280,8 @@ domain/words.rs:pub const STATION_NAME: &str
 domain/words.rs:pub const STEP: &str
 domain/words.rs:pub const STEP_DONE: &str
 domain/words.rs:pub const STEP_NAME: &str
-domain/words.rs:pub const STEP_PLACE: &str
 domain/words.rs:pub const STEP_RUN: &str
+domain/words.rs:pub const STEP_RUNNING: &str
 domain/words.rs:pub const TICKED_COUNT: &str
 domain/words.rs:pub const TIME_READ: &str
 domain/words.rs:pub const TITLE_CHECKING: &str
@@ -317,12 +312,6 @@ domain/words.rs:pub const WALKED_ONE_STATION: &str
 domain/words.rs:pub const WALKED_SEEDS_CANNOT_BE_SHOWN: &str
 domain/words.rs:pub const WALKED_STATIONS: &str
 domain/words.rs:pub const WALKED_WITHDRAWN: &str
-domain/words.rs:pub const WALKS_CANNOT_BE_SHOWN: &str
-domain/words.rs:pub const WALKS_UNREACHABLE: &str
-domain/words.rs:pub const WALK_RUNNING: &str
-domain/words.rs:pub const WALK_STATES_BACK: &str
-domain/words.rs:pub const WALK_STATES_WITHDRAWN: &str
-domain/words.rs:pub const WALK_STATE_FILE: &str
 domain/words.rs:pub const WITHDRAWN_NOT_OFFERED: &str
 domain/words.rs:pub const WITHDRAWN_UNREACHABLE: &str
 domain/words.rs:pub fn fill(template: &str, values: &[(&str, &str)]) -> String

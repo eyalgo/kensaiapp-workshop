@@ -105,7 +105,7 @@ fn an_open_projects_readings_are_kept_and_marked_old_when_its_server_exits() {
         panic!("the project view");
     };
     assert!(lost.is_some(), "the lost line shows");
-    for key in [PartKey::Running, PartKey::Stands, PartKey::Walked] {
+    for key in [PartKey::Stands, PartKey::Walked] {
         assert!(
             old_lines_of(&view, key) > 0,
             "{key:?} keeps its reading, marked old"
@@ -147,7 +147,7 @@ fn a_new_process_answers_at_the_next_tick_and_reading_again_shows() {
     };
     assert_eq!(lost, &None, "the lost line is gone");
     assert!(reading_again.is_some(), "\"Reading again\" shows");
-    for key in [PartKey::Running, PartKey::Stands, PartKey::Walked] {
+    for key in [PartKey::Stands, PartKey::Walked] {
         assert_eq!(old_lines_of(&view, key), 0, "{key:?} is fresh again");
     }
 }

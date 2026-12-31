@@ -186,7 +186,15 @@ fn a_nested_line_whose_words_stay_and_whose_state_turns_done_is_marked_updated()
     let marked = draw_all(&[&running, &done]);
 
     assert_eq!(says(&marked, "Step: plan"), Some(UPDATED_NOW));
-    assert_eq!(mark_texts(&marked), vec![UPDATED_NOW]);
+    assert_eq!(
+        says(&marked, "Change in flight: c"),
+        Some("plan done · just now"),
+        "the change's own line says which step turned"
+    );
+    assert_eq!(
+        mark_texts(&marked),
+        vec!["plan done · just now", UPDATED_NOW]
+    );
     assert!(gone_lines(&marked).is_empty());
 }
 
@@ -214,7 +222,9 @@ fn a_line_with_the_same_words_and_the_same_state_keeps_its_mark() {
     assert_eq!(kept.key, first_shown.key);
     assert!(kept.text.starts_with("Updated"), "{}", kept.text);
     assert_ne!(kept.text, UPDATED_NOW, "its age counts from the first view");
-    assert_eq!(mark_texts(&again).len(), 1);
+    assert_eq!(mark_texts(&again).len(), 2, "the step's mark and the word");
+    let word = says(&again, "Change in flight: c").expect("the word stands");
+    assert_eq!(word, "plan done · 2 min ago");
 }
 
 #[test]
@@ -403,8 +413,12 @@ fn an_answer_with_no_held_back_keys_changes_nothing_for_any_other_group() {
 
     let marked = draw_all(&[&both, &next]);
 
-    assert!(gone_in_part(&marked, PartKey::Stands).is_empty());
-    assert_eq!(gone_in_part(&marked, PartKey::Stands).len(), 1);
+    assert_eq!(
+        gone_in_part(&marked, PartKey::Stands).len(),
+        1,
+        "the held-back step leaves no removal line, and the station that left does"
+    );
+    gone_following(&marked, "open-");
 }
 
 fn gone_in_part(marked: &Marked, key: PartKey) -> Vec<&Line> {

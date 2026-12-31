@@ -359,7 +359,12 @@ fn removal(desk: &Desk) -> Option<Line> {
         .collect();
     assert!(gone.len() <= 1);
     if let Some(line) = gone.first() {
-        assert_eq!(part.lines.last(), Some(*line));
+        let at = part.lines.iter().position(|one| one == *line).unwrap();
+        assert_eq!(
+            part.lines[at - 1].key,
+            "change",
+            "the removal line closes the change's block"
+        );
     }
     gone.first().map(|line| (*line).clone())
 }
@@ -417,7 +422,11 @@ fn assert_lifetimes(
     assert_eq!(standing.key, station.key);
     assert_eq!(standing.text, format!("New · {station_age}"));
     assert_eq!(mark_record(desk, "Open station: One"), None);
-    assert_eq!(mark_record(desk, "Change in flight: first"), None);
+    let change_mark = mark_on(desk, "Change in flight: first");
+    assert!(
+        !matches!(change_mark.as_deref(), Some(text) if text.starts_with("New") || text.starts_with("Updated")),
+        "the change's own line carries no mark of its own: {change_mark:?}"
+    );
 }
 
 #[test]
@@ -452,15 +461,15 @@ fn same_project_reopening_keeps_both_stamps_through_the_journey_only_view() {
     let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
         panic!("project");
     };
-    assert!(
-        parts
-            .iter()
-            .find(|part| part.key == PartKey::Stands)
-            .unwrap()
-            .lines
-            .iter()
-            .all(|line| line.mark.is_none())
-    );
+    let change = parts
+        .iter()
+        .find(|part| part.key == PartKey::Stands)
+        .unwrap()
+        .lines
+        .iter()
+        .find(|line| matches!(line.key.as_str(), "change" | "reading"))
+        .unwrap();
+    assert!(change.mark.is_none() && change.lines.iter().all(|line| line.mark.is_none()));
     let midway = mark_record(&desk, "Open station: Two").unwrap();
     assert_eq!(midway.key, station.key);
     assert_eq!(midway.text, "New · 3 min ago");
@@ -641,20 +650,14 @@ fn a_withdrawal_or_return_gives_the_header_its_mark_and_the_return_mark_replaces
             "at {seconds} s"
         );
         header_keys.push(header.key);
-        let line = if listed {
-            "changed-walk-states-back"
-        } else {
-            "changed-walk-states-withdrawn"
-        };
         let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
             panic!("expected the project view");
         };
         let found = parts
             .iter()
             .flat_map(|part| part.lines.iter())
-            .find(|one| one.key == line)
-            .unwrap_or_else(|| panic!("{line} is drawn at {seconds} s"));
-        assert_eq!(found.mark, None);
+            .find(|one| one.key.starts_with("changed-walk-states"));
+        assert_eq!(found, None, "the body draws no walks line at {seconds} s");
     }
 
     assert_ne!(header_keys[0], header_keys[1]);
@@ -680,9 +683,15 @@ fn a_step_giving_way_publishes_its_done_line_marked_updated_beside_its_done_ston
         .find(|part| part.key == PartKey::Stands)
         .and_then(|part| part.lines.iter().find(|line| line.key == "change"))
         .expect("the change in flight is drawn");
+    assert_eq!(
+        change.mark.as_ref().map(|mark| mark.text.as_str()),
+        Some("plan done, review running · just now"),
+        "the word beside the change's name says which steps turned"
+    );
     let steps: Vec<(&str, &str, Option<&str>, Option<&str>)> = change
         .lines
         .iter()
+        .filter(|line| line.key.starts_with("step-"))
         .map(|line| {
             (
                 line.key.as_str(),
@@ -701,7 +710,12 @@ fn a_step_giving_way_publishes_its_done_line_marked_updated_beside_its_done_ston
                 Some(words::STEP_DONE),
                 Some("Updated · just now")
             ),
-            ("step-1", "Step: review", None, Some("New · just now")),
+            (
+                "step-1",
+                "Step: review",
+                Some(words::STEP_RUNNING),
+                Some("New · just now")
+            ),
         ]
     );
     let stones: Vec<(&str, &str, bool, bool)> = scene

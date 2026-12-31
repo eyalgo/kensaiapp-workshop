@@ -190,7 +190,7 @@ fn the_change_in_flight_replaced_moves_every_stone_by_the_change_lines_mark() {
 }
 
 #[test]
-fn a_running_walks_step_changing_marks_its_line_and_moves_no_stone() {
+fn a_running_walks_step_changing_draws_no_line_and_moves_no_stone() {
     let script = Script::new();
     script.walking.store(true, Ordering::SeqCst);
     *script.walk_step.lock().unwrap() = Some("draft");
@@ -200,12 +200,11 @@ fn a_running_walks_step_changing_marks_its_line_and_moves_no_stone() {
     script.time_is(20);
     desk.follow_once();
 
-    assert_eq!(
-        mark_on(&desk, "Step: review").as_deref(),
-        Some("Updated · just now"),
-        "the walk's step line is marked"
-    );
-    assert_eq!(mark_on(&desk, "Step: plan"), None);
+    let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
+        panic!("expected the project view");
+    };
+    let drawn = format!("{parts:?}");
+    assert!(!drawn.contains("walk-0"), "a walk has no line of its own");
     assert!(no_stone_moves(&desk), "a walk's step moves no stone");
 }
 
