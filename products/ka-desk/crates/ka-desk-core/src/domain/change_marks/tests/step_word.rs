@@ -225,6 +225,46 @@ fn a_step_the_word_does_not_call_running_leaving_keeps_the_word() {
     );
 }
 
+/// Request item 5: "a new run of a step already running reads as that step \"running\"".
+#[test]
+fn a_new_run_in_the_place_of_another_reads_as_its_step_running() {
+    let runs = |second: &str| {
+        change(
+            "c",
+            vec![
+                step("step-0", "plan", Running, &["r1"]),
+                step("step-0-1", "plan", Running, &[second]),
+            ],
+        )
+    };
+
+    let marked = draw_all(&[&runs("r2"), &runs("r3")]);
+
+    assert_eq!(
+        says(&marked, "Change in flight: c"),
+        Some("plan running · just now")
+    );
+}
+
+/// The first of three runs leaving moves the other two up a line, so both lines name another run
+/// than before. No run is new, so the word does not say the step turned running again.
+#[test]
+fn a_run_leaving_that_moves_the_others_up_gives_no_word() {
+    let runs = |names: &[&str]| {
+        let lines = names
+            .iter()
+            .enumerate()
+            .map(|(at, run)| step(&format!("step-{at}"), "audit", Running, &[run]))
+            .collect();
+        change("c", lines)
+    };
+
+    let marked = draw_all(&[&runs(&["a1", "a2", "a3"]), &runs(&["a2", "a3"])]);
+
+    assert_eq!(says(&marked, "Change in flight: c"), None);
+    assert_eq!(gone_lines(&marked).len(), 1);
+}
+
 #[test]
 fn a_step_named_like_a_placeholder_or_with_markup_is_worded_as_given() {
     for name in ["{age}", "<img src=x onerror=alert(1)>"] {

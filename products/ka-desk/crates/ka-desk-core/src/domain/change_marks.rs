@@ -249,10 +249,11 @@ impl ChangeMarks {
         let mut stamper = Stamper::new(&mut self.issued, now);
         let mut held = HeldBack::collect(&answered.held_back, &group.lines, &group.held);
         let compared = compare::compare(&group.lines, &lines, &mut held, &mut stamper);
-        group.lines = compared.lines;
+        let earlier = std::mem::replace(&mut group.lines, compared.lines);
         group.held = held.into_kept(&group.lines);
         group.step_word = step_word::after(
             group.step_word.take(),
+            &earlier,
             &group.lines,
             issued_before,
             &mut stamper,

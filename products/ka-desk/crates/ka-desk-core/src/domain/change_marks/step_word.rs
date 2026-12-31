@@ -27,21 +27,22 @@ impl StepWord {
     }
 }
 
-/// The word after one answer drew `lines`, given the word before it.
+/// The word after one answer drew `lines` over the `earlier` ones, given the word before it.
 ///
-/// The steps the answer stamped (their stamps are numbered above `issued_before`) make a new word,
-/// unless the change's own line was stamped too, which takes the word away: another change in
-/// flight, or the same one reworded, is the news and not a step. An answer that stamped none keeps
-/// the word while every step it calls running is still given; once one of them is no longer
-/// given, the word goes. A step stays given while any of its parallel runs is (CONTENT.md,
-/// *A kept step*: "the step stays running").
+/// The steps the answer stamped (their stamps are numbered above `issued_before`) and the steps it
+/// gave a new run make a new word, unless the change's own line was stamped too, which takes the
+/// word away: another change in flight, or the same one reworded, is the news and not a step. An
+/// answer that did neither keeps the word while every step it calls running is still given; once
+/// one of them is no longer given, the word goes. A step stays given while any of its parallel runs
+/// is (CONTENT.md, *A kept step*: "the step stays running").
 pub(super) fn after(
     before: Option<StepWord>,
+    earlier: &[Drawn],
     lines: &[Drawn],
     issued_before: u64,
     stamper: &mut Stamper<'_>,
 ) -> Option<StepWord> {
-    let change = lines.iter().find(|line| line.key == CHANGE_LINE_KEY)?;
+    let change = change_line(lines)?;
     let stamped = |drawn: &Drawn| {
         drawn
             .standing
@@ -50,14 +51,14 @@ pub(super) fn after(
     if stamped(change) {
         return None;
     }
-    let step_lines = || {
-        change
-            .lines
-            .iter()
-            .filter(|line| line.key.starts_with(STEP_LINE_KEY_PREFIX))
-    };
-    let changed: Vec<(&str, LineStateKind)> = step_lines()
-        .filter(|line| stamped(line))
+    let runs_before: Vec<(&str, &str)> = change_line(earlier)
+        .into_iter()
+        .flat_map(step_lines)
+        .flat_map(named_runs)
+        .collect();
+    let has_new_run = |line: &Drawn| named_runs(line).any(|run| !runs_before.contains(&run));
+    let changed: Vec<(&str, LineStateKind)> = step_lines(change)
+        .filter(|line| stamped(line) || has_new_run(line))
         .filter_map(|line| Some((step_name(&line.text)?, line.state?)))
         .collect();
     if let Some((steps, running)) = said(&changed) {
@@ -67,7 +68,7 @@ pub(super) fn after(
             stamp: stamper.stamp(),
         });
     }
-    let given: Vec<&str> = step_lines()
+    let given: Vec<&str> = step_lines(change)
         .filter_map(|line| step_name(&line.text))
         .collect();
     before.filter(|word| {
@@ -77,9 +78,39 @@ pub(super) fn after(
     })
 }
 
+fn change_line(lines: &[Drawn]) -> Option<&Drawn> {
+    lines.iter().find(|line| line.key == CHANGE_LINE_KEY)
+}
+
+/// The step lines under the change's line.
+fn step_lines(change: &Drawn) -> impl Iterator<Item = &Drawn> {
+    change
+        .lines
+        .iter()
+        .filter(|line| line.key.starts_with(STEP_LINE_KEY_PREFIX))
+}
+
+/// The runs a step line names under it, each with the step's name.
+fn named_runs(step: &Drawn) -> impl Iterator<Item = (&str, &str)> {
+    let name = step_name(&step.text);
+    step.lines
+        .iter()
+        .filter_map(move |line| Some((name?, run_name(&line.text)?)))
+}
+
 /// The step's name, read back out of its line's words.
 fn step_name(text: &str) -> Option<&str> {
-    let (before, after) = words::STEP.split_once(words::STEP_NAME)?;
+    filled_in(words::STEP, words::STEP_NAME, text)
+}
+
+/// The run's name, read back out of its line's words.
+fn run_name(text: &str) -> Option<&str> {
+    filled_in(words::STEP_RUN, words::RUN_NAME, text)
+}
+
+/// What stands in `text` where `template` has `placeholder`.
+fn filled_in<'a>(template: &str, placeholder: &str, text: &'a str) -> Option<&'a str> {
+    let (before, after) = template.split_once(placeholder)?;
     text.strip_prefix(before)?.strip_suffix(after)
 }
 
