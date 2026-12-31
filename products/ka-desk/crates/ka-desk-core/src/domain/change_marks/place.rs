@@ -64,6 +64,7 @@ pub(super) fn insert_gone(part: &mut Part, journey_keys: &[String], stamp: Stamp
             state: None,
             lines: Vec::new(),
             marks_change: true,
+            unseen: false,
             mark: None,
         },
     );

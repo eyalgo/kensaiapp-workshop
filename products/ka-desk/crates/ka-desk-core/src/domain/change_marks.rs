@@ -146,6 +146,7 @@ impl ChangeMarks {
     ///         state: None,
     ///         lines: Vec::new(),
     ///         marks_change: false,
+    ///         unseen: false,
     ///         mark: None,
     ///     };
     ///     ledger.mark(Drawing {

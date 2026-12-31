@@ -1,7 +1,8 @@
-//! *Where the project stands*, from the journey reading (CP-83): the open stations, the picked
-//! seed with its stations and count, and the finish line's place. Every name, path and
-//! reached-when text is the server's, as given.
+//! *Where the project stands*, from the journey reading (CP-83): the open stations, the change in
+//! flight, the picked seed with its stations and count, and the finish line's place. Every name,
+//! path and reached-when text is the server's, as given.
 
+use super::change_place::change_place;
 use super::changed::changed_line;
 use crate::domain::change_marks::{Answered, Source};
 use crate::domain::project::OpenProject;
@@ -12,23 +13,32 @@ use crate::domain::view::{Line, Part, PartKey};
 use crate::domain::words;
 use crate::ports::{Journey, Offers, OpenStation, SeedState, SeedStation};
 
-/// The part, with the lines the journey's answer drew in it.
-pub(super) fn stands_part(project: &OpenProject, offers: Offers) -> (Part, Option<Answered>) {
+/// The part, with the lines each reading's answer drew in it. The change in flight stands after the
+/// open station's lines and before the seed, and stands without the journey reading too.
+pub(super) fn stands_part(project: &OpenProject, offers: Offers) -> (Part, Vec<Answered>) {
     let held = &project.journey;
+    let place = change_place(project, offers);
     let mut lines = Vec::new();
-    let mut answered = None;
+    let mut answered = Vec::new();
     match journey_status(project, offers) {
         Status::Value(journey) => {
             let old = old_mark(held);
-            lines.extend(open_station_lines(&journey.open_stations, &old));
-            lines.push(seed_line(journey, old));
-            answered = Some(answered_group(PartKey::Stands, Source::Journey, &lines));
+            let mut drawn = open_station_lines(&journey.open_stations, &old);
+            let seed = seed_line(journey, old);
+            let mut group = answered_group(PartKey::Stands, Source::Journey, &drawn);
+            group.keys.push(seed.key.clone());
+            answered.push(group);
+            lines.append(&mut drawn);
+            lines.extend(place.lines);
+            lines.push(seed);
         }
         Status::CannotBeShown => {
             lines.push(plain("journey-unavailable", words::STANDS_CANNOT_BE_SHOWN));
+            lines.extend(place.lines);
         }
-        Status::Unread | Status::Unreachable => {}
+        Status::Unread | Status::Unreachable => lines.extend(place.lines),
     }
+    answered.extend(place.answered);
     lines.extend(changed_line(project, PartKey::Stands));
     lines.push(plain("finish", words::FINISH_LINE_CANNOT_BE_SHOWN));
     let part = Part {

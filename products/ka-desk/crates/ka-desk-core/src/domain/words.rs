@@ -41,13 +41,10 @@ pub const TIME_READ: &str = "{time read}";
 /// The placeholder for the trail's count of stations.
 pub const TRAIL_COUNT: &str = "{trail count}";
 
-/// The placeholders of *Running now*, each filled with the value the server gave.
+/// The placeholders of the change in flight, each filled with the value the server gave.
 pub const CHANGE_KEY: &str = "{change key}";
 pub const STEP_NAME: &str = "{step name}";
 pub const RUN_NAME: &str = "{run name}";
-pub const ROW_NUMBER: &str = "{row number}";
-pub const MOVE: &str = "{move}";
-pub const DOCUMENT: &str = "{document}";
 
 /// The placeholders of *Where the project stands*.
 pub const STATION_NAME: &str = "{station name}";
@@ -187,9 +184,8 @@ pub const REFUSAL: &str =
 pub const UNUSABLE: &str = "ka-desk couldn't use KensaiApp's answer for \"{project name}\".";
 pub const OPEN_NOW: &str = "\"{project name}\" is open now.";
 
-// The project view's five parts.
+// The project view's four parts.
 pub const HEADING_WAITS: &str = "What waits on you";
-pub const HEADING_RUNNING: &str = "Running now";
 pub const HEADING_STANDS: &str = "Where the project stands";
 pub const HEADING_NEXT: &str = "Seeds not yet picked";
 pub const HEADING_WALKED: &str = "Walked so far";
@@ -204,34 +200,27 @@ pub const WAITS_GONE: &str = "Walks KensaiApp reports as gone can't be shown yet
 pub const WAITS_CHOICES: &str = "Choices only you can make can't be shown yet.";
 pub const WAITS_DOCUMENTS: &str = "Open questions in the product documents can't be shown yet.";
 
-// Running now, when the journey server cannot be reached and a reading was never taken.
+// The change in flight, when the journey server cannot be reached and a reading was never taken.
 pub const CHANGE_UNREACHABLE: &str = "Whether a change is in flight can't be shown, because ka-desk can't reach KensaiApp's journey server.";
-pub const WALKS_UNREACHABLE: &str = "Which walks are running can't be shown, because ka-desk can't reach KensaiApp's journey server.";
 
-// Running now.
+// The change in flight.
 pub const READING_JOURNEY: &str = "Reading the journey";
-pub const NOTHING_RUNNING: &str = "Nothing is running.";
 pub const CHANGE_IN_FLIGHT: &str = "Change in flight: {change key}";
 pub const CHANGE_IN_FLIGHT_NO_KEY: &str = "A change is in flight, but its name can't be shown.";
 pub const STEP: &str = "Step: {step name}";
 pub const STEP_RUN: &str = "Identified as {run name}";
-pub const STEP_PLACE: &str = "Its place in the chain can't be shown yet.";
 pub const STEP_DONE: &str = "done";
-pub const WALK_RUNNING: &str = "The walk is running.";
-pub const CHANGE_WALK_RUNNING: &str = "The change is running.";
-pub const OWED_RUNNING: &str = "The owed moves are running.";
-pub const DOCUMENTS_RUNNING: &str = "Writing the product documents is running.";
-pub const OWED_MOVE: &str = "Owed move {row number}: {move}";
-pub const OWED_MOVE_NO_MOVE: &str = "Owed move {row number}";
-pub const DOCUMENT_LINE: &str = "Document: {document}";
+pub const STEP_RUNNING: &str = "running";
+pub const NO_CHANGE: &str = "No change is in flight.";
+pub const REQUEST_PATH_CANNOT_BE_SHOWN: &str = "Its change request's path can't be shown yet.";
+pub const ROLE_CANNOT_BE_SHOWN: &str = "The running step's role can't be shown yet.";
+pub const RUN_TIME_CANNOT_BE_SHOWN: &str = "How long the run has gone can't be shown yet.";
+pub const CHAIN_CANNOT_BE_SHOWN: &str = "The rest of the chain can't be shown yet.";
+/// What stands between the steps a mark names and its age.
+pub const MARK_AGE_JOIN: &str = " · ";
 pub const NO_STEP: &str = "No step is under way.";
 pub const CHANGE_STATE_FILE: &str = "The change's state can't be shown from this file:";
-pub const WALK_STATE_FILE: &str = "The walk's state can't be shown from this file:";
-pub const OWED_STATE_FILE: &str = "The owed moves' state can't be shown from this file:";
-pub const DOCUMENTS_STATE_FILE: &str =
-    "The state of writing the product documents can't be shown from this file:";
 pub const CHANGE_CANNOT_BE_SHOWN: &str = "Whether a change is in flight can't be shown yet.";
-pub const WALKS_CANNOT_BE_SHOWN: &str = "Which walks are running can't be shown yet.";
 
 // Where the project stands.
 pub const OPEN_STATION: &str = "Open station: {station name}";
@@ -266,12 +255,10 @@ pub const WALKED_COUNT_CANNOT_BE_SHOWN: &str = "Stations walked so far can't be 
 pub const WALKED_WITHDRAWN: &str = "No longer given by KensaiApp's journey server · {age}";
 pub const WALKED_BACK: &str = "Stations walked so far shown again · {age}";
 
-// The two newer readings, each said to be withdrawn or given again (CP-578). Words from the change's
+// The change reading, said to be withdrawn or given again (CP-578). Words from the change's
 // `change_text.md`; the age counts from when ka-desk first said it.
 pub const CHANGE_STEP_WITHDRAWN: &str = "Whether a change is in flight is no longer given by KensaiApp's journey server. ka-desk first said so · {age}";
 pub const CHANGE_STEP_BACK: &str = "Whether a change is in flight is given again by KensaiApp's journey server. ka-desk first said so · {age}";
-pub const WALK_STATES_WITHDRAWN: &str = "Which walks are running is no longer given by KensaiApp's journey server. ka-desk first said so · {age}";
-pub const WALK_STATES_BACK: &str = "Which walks are running is given again by KensaiApp's journey server. ka-desk first said so · {age}";
 
 // How long ago a part changed: each is the whole of `{age}`, chosen by the time that has passed.
 pub const AGE_JUST_NOW: &str = "just now";

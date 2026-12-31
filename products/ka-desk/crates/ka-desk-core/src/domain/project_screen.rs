@@ -1,13 +1,12 @@
-//! The project view's header, title, lost line and five parts, built from the open project's
+//! The project view's header, title, lost line and four parts, built from the open project's
 //! held readings (CP-80 to CP-92). Only what the readings give is drawn, and a part the readings
 //! cannot fill says so in words and never shows as empty.
 
+mod change_place;
 mod changed;
-mod running;
 mod stands;
 
 use self::changed::changed_line;
-use self::running::running_part;
 use self::stands::stands_part;
 use super::change_marks::{Answered, Source};
 use super::project::OpenProject;
@@ -50,10 +49,8 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
     let walks = header_walks(project, offers);
     let running = matches!(walks, Status::Value(states) if any_walk_running(states));
     let old = lost || (offers.walk_states && project.walk_states.old);
-    let (running_now, mut answered) = running_part(project, offers);
-    let (stands, stands_answered) = stands_part(project, offers);
+    let (stands, mut answered) = stands_part(project, offers);
     let (walked, walked_answered) = walked_part(project, offers);
-    answered.extend(stands_answered);
     answered.extend(walked_answered);
     ProjectScreen {
         title: title_of(&project.name, running, old),
@@ -64,7 +61,7 @@ pub fn project_screen(project: &OpenProject, offers: Offers) -> ProjectScreen {
         reading_again: project
             .is_reading_again()
             .then(|| words::with_instance(words::READING_AGAIN, &instance_name(&project.instance))),
-        parts: vec![waits_part(), running_now, stands, next_part(), walked],
+        parts: vec![waits_part(), stands, next_part(), walked],
         answered,
         state_from_answer: matches!(walks, Status::Value(_)),
         state_unread: matches!(walks, Status::Unread),

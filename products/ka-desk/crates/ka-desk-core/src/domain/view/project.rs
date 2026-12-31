@@ -4,12 +4,11 @@
 
 use serde::{Deserialize, Serialize};
 
-/// The five parts of a project view, in the order the page draws them.
+/// The four parts of a project view, in the order the page draws them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PartKey {
     Waits,
-    Running,
     Stands,
     Next,
     Walked,
@@ -54,12 +53,15 @@ pub struct Mark {
 /// ```
 /// use ka_desk_core::LineStateKind;
 /// assert_eq!(serde_json::to_value(LineStateKind::Done).unwrap(), "done");
+/// assert_eq!(serde_json::to_value(LineStateKind::Running).unwrap(), "running");
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LineStateKind {
     /// The step the line is about has been run past.
     Done,
+    /// The step the line is about is under way.
+    Running,
 }
 
 /// The state word of a line with its kind, chosen together by the core.
@@ -93,6 +95,9 @@ pub struct Line {
     /// The line says that a part's state changed, so the page may mark its arrival.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub marks_change: bool,
+    /// The line, and the lines under it, are given to a screen reader and take no space on screen.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unseen: bool,
     /// Present while the line is marked as new or changed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mark: Option<Mark>,

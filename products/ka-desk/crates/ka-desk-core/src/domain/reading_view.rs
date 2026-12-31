@@ -42,7 +42,7 @@ pub(super) fn journey_status(project: &OpenProject, offers: Offers) -> Status<'_
     status(&project.journey, offered, project.lost_since.is_some())
 }
 
-/// Where the change-step reading stands, for *Running now* and the scene alike.
+/// Where the change-step reading stands, for the change in flight and the scene alike.
 pub(super) fn change_status(project: &OpenProject, offers: Offers) -> Status<'_, ChangeStep> {
     status(
         &project.change_step,
@@ -66,8 +66,17 @@ pub(super) fn plain(key: &str, text: &str) -> Line {
         state: None,
         lines: Vec::new(),
         marks_change: false,
+        unseen: false,
         mark: None,
     }
+}
+
+/// A line that says a state can't be shown, with the state file's path to copy.
+pub(super) fn state_file_line(key: &str, text: &str, path: &str, old: Option<String>) -> Line {
+    let mut line = plain(key, text);
+    line.path = Some(path.into());
+    line.old = old;
+    line
 }
 
 /// The group of the lines one source's answer drew in one part, in drawn order.
