@@ -1,7 +1,7 @@
 /** Reads of the drawn scene that the scene's layer-4 test files share. */
 
 import { expect } from "vitest";
-import type { Scene } from "../../../src/bridge";
+import type { Scene, SceneObject } from "../../../src/bridge";
 import { projectViewOf, sceneOf } from "./fixtures";
 import { mountRenderer } from "./renderer";
 
@@ -47,6 +47,15 @@ export function objects(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(`[data-scene] :is(${kinds.join(",")})`)];
 }
 
+/** The words elements of the stones, in page order. */
+export function stoneWords(root: HTMLElement): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-scene] [data-scene-object="stone"] > .scene-stone-words',
+    ),
+  ];
+}
+
 export function plane(root: HTMLElement): HTMLElement | null {
   return root.querySelector<HTMLElement>("[data-scene] > .scene-plane");
 }
@@ -74,4 +83,59 @@ export function bottoms(root: HTMLElement): number[] {
 
 export function expectStrictlyRising(edges: readonly number[]): void {
   edges.slice(1).forEach((edge, index) => expect(edge).toBeLessThan(edges[index] as number));
+}
+
+/** The twelve steps a change walk finishes before its audits, in the chain's order, with their plain words. */
+const DONE_STEPS = [
+  ["specs", "Specs"],
+  ["spec-review", "Spec Review"],
+  ["spec-fold", "Spec Fold"],
+  ["red-behaviour", "Red Behaviour"],
+  ["design", "Design"],
+  ["plan", "Plan"],
+  ["content", "Content"],
+  ["implementation", "Implementation"],
+  ["changelog", "Changelog"],
+  ["code-integrity", "Code Integrity"],
+  ["code-quality", "Code Quality"],
+  ["security", "Security"],
+] as const;
+
+/** The five audits that run together at the end of the fullest path, with their plain words. */
+const RUNNING_AUDITS = [
+  "Specs Audit",
+  "Design Audit",
+  "Plan Audit",
+  "Content Audit",
+  "Implementation Audit",
+] as const;
+
+function stonesOf(
+  entries: readonly { name: string; words: string; state: "done" | "running" }[],
+): Scene {
+  const objects: SceneObject[] = entries.map(({ name, words, state }, index) => ({
+    key: `stone-${index}`,
+    kind: "stone",
+    name,
+    words,
+    ...(state === "done" ? { done: true } : { running: true }),
+  }));
+  return { path: true, objects };
+}
+
+/** The fullest path a change walk gives: 12 done steps, then the five audits running together (CP-709). */
+export const FULLEST_PATH: Scene = stonesOf([
+  ...DONE_STEPS.map(([name, words]) => ({ name, words, state: "done" as const })),
+  ...RUNNING_AUDITS.map((words) => ({ name: "audit", words, state: "running" as const })),
+]);
+
+/** 17 stones of the longest words in turn, all done or all running (CP-709). */
+export function longestWordsPath(state: "done" | "running"): Scene {
+  const longest = ["Implementation Audit", "Implementation", "Code Integrity"] as const;
+  return stonesOf(
+    Array.from({ length: 17 }, (_, index) => {
+      const words = longest[index % longest.length] as string;
+      return { name: words.toLowerCase().replaceAll(" ", "-"), words, state };
+    }),
+  );
 }

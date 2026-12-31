@@ -497,3 +497,49 @@ fn a_nameless_held_answer_lists_only_its_own_steps_and_no_done_line() {
     assert_eq!(steps[0].key, "step-unnamed-0");
     assert_eq!(steps[0].state, None);
 }
+
+#[test]
+fn a_lone_running_audit_names_its_run() {
+    let project = answered(
+        running_change(&[("audit", "audit-development-design")]),
+        vec![],
+    );
+    let steps = &running_lines(&project)[0].lines;
+    assert_eq!(words_of(steps), ["Step: audit"]);
+    let run = words::fill(
+        words::STEP_RUN,
+        &[(words::RUN_NAME, "audit-development-design")],
+    );
+    assert_eq!(words_of(&steps[0].lines), [run.as_str(), words::STEP_PLACE]);
+    assert_eq!(steps[0].lines[0].key, "run");
+}
+
+#[test]
+fn a_lone_running_step_of_another_name_names_no_run() {
+    let project = answered(running_change(&[("design", "run-1")]), vec![]);
+    let steps = &running_lines(&project)[0].lines;
+    assert_eq!(words_of(&steps[0].lines), [words::STEP_PLACE]);
+}
+
+#[test]
+fn a_done_audit_names_no_run_and_says_done() {
+    let project = fed(vec![
+        running_change(&[("audit", "audit-development-design")]),
+        running_change(&[("merge", "run-2")]),
+    ]);
+    let steps = &running_lines(&project)[0].lines;
+    assert_eq!(words_of(steps), ["Step: audit", "Step: merge"]);
+    assert_eq!(steps[0].state, done_state());
+    assert_eq!(words_of(&steps[0].lines), [words::STEP_PLACE]);
+}
+
+/// The server's run is a required string, so a run given empty is the one run not given: the
+/// stone then says "Audit", and the panel names no run, as the change text's "A running audit
+/// alone, with no run given" says.
+#[test]
+fn a_lone_running_audit_with_an_empty_run_names_no_run() {
+    let project = answered(running_change(&[("audit", "")]), vec![]);
+    let steps = &running_lines(&project)[0].lines;
+    assert_eq!(words_of(steps), ["Step: audit"]);
+    assert_eq!(words_of(&steps[0].lines), [words::STEP_PLACE]);
+}

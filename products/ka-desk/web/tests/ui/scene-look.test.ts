@@ -1,4 +1,4 @@
-/** Layer 4: the drawn scene's look, held to DESIGN version 8 and the approved reference. */
+/** Layer 4: the drawn scene's look, held to `docs/DESIGN.md` and the approved reference. */
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
@@ -8,6 +8,7 @@ import { doneLine, projectViewOf, sceneOf } from "./support/fixtures";
 import { mountRenderer } from "./support/renderer";
 import { contrast, readColour } from "./support/measure";
 import {
+  FULLEST_PATH,
   IN_FLIGHT,
   bottoms,
   drawScene,
@@ -19,6 +20,8 @@ import {
   plates,
   running,
   sceneElement,
+  stoneWords,
+  turnOf,
 } from "./support/scene";
 
 // DESIGN.md's colours, as the browser reports them.
@@ -26,6 +29,7 @@ const INK = "rgb(21, 23, 26)";
 const PAPER = "rgb(251, 251, 246)";
 const FINISH = "rgb(255, 200, 61)";
 const PRIMARY = "rgb(31, 63, 209)";
+const WHITE = "rgb(255, 255, 255)";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -252,32 +256,34 @@ describe("the scene's drawing of the approved reference", () => {
     expect(Math.atan2(matrix.m23, matrix.m22) * (180 / Math.PI)).toBeCloseTo(-64, 0);
   });
 
-  it("a_nearer_stone_is_drawn_over_the_farther_stone_it_overlaps", async () => {
-    // "review" is drawn light and "plan" ink, so the colour where they overlap says which is on top.
-    const root = drawScene(running(sceneOf({ stones: ["plan", "review"] }), "review")).root;
-    const scene = sceneElement(root);
-    const [a, b] = objects(root).map((stone) => stone.getBoundingClientRect()) as [
-      DOMRect,
-      DOMRect,
-    ];
-    expect(b.bottom, "the two stones overlap").toBeGreaterThan(a.top + 4);
-    // Halfway between the two centres lies inside both stones (124 by 78, 60px apart each way).
-    const x = (a.left + a.right + b.left + b.right) / 4;
-    const y = (a.top + a.bottom + b.top + b.bottom) / 4;
-    const shot = new Image();
-    shot.src = `data:image/png;base64,${await page.screenshot({ element: scene, save: false })}`;
-    await shot.decode();
-    const canvas = document.createElement("canvas");
-    [canvas.width, canvas.height] = [shot.width, shot.height];
-    const drawn = canvas.getContext("2d");
-    if (drawn === null) throw new Error("no 2d canvas to read the screenshot");
-    drawn.drawImage(shot, 0, 0);
-    const box = scene.getBoundingClientRect();
-    const scale = shot.width / box.width;
-    const at = { x: Math.round((x - box.left) * scale), y: Math.round((y - box.top) * scale) };
-    const pixel = Array.from(drawn.getImageData(at.x, at.y, 1, 1).data).slice(0, 3);
-    // INK is rgb(21, 23, 26); the light stone would read near PAPER.
-    for (const channel of pixel) expect(channel, `${pixel.join(", ")} is not ink`).toBeLessThan(60);
+  it("no_two_stones_overlap_on_the_fullest_path", async () => {
+    for (const width of [1440, 960]) {
+      await page.viewport(width, 900);
+      const { root } = drawScene(FULLEST_PATH);
+      const ellipses = objects(root).map((stone) => {
+        const box = stone.getBoundingClientRect();
+        return {
+          x: (box.left + box.right) / 2,
+          y: (box.top + box.bottom) / 2,
+          across: box.width / 2,
+          down: box.height / 2,
+        };
+      });
+      expect(ellipses).toHaveLength(17);
+      ellipses.forEach((one, index) => {
+        ellipses.slice(index + 1).forEach((other, further) => {
+          // Two equal ellipses overlap exactly when their centres lie within the sum of the
+          // semi-axes, taken as one ellipse.
+          const reach =
+            ((other.x - one.x) / (one.across + other.across)) ** 2 +
+            ((other.y - one.y) / (one.down + other.down)) ** 2;
+          expect(
+            reach,
+            `${width}: stones ${index} and ${index + 1 + further}`,
+          ).toBeGreaterThanOrEqual(1);
+        });
+      });
+    }
   });
 
   it("the_post_and_its_cap_have_the_reference_sizes", () => {
@@ -340,6 +346,7 @@ describe("the scene's drawing of the approved reference", () => {
 
 describe.each([
   [1440, 900],
+  [960, 900],
   [1280, 800],
 ])("the scene in a %i by %i window", (width, height) => {
   beforeEach(async () => {
@@ -486,5 +493,137 @@ describe("a done stone's look", () => {
       }
       expect(document.getAnimations().filter((each) => each.playState === "running")).toEqual([]);
     }
+  });
+});
+
+describe("a stone's words' look", () => {
+  beforeEach(async () => {
+    await page.viewport(1440, 900);
+  });
+
+  afterEach(async () => {
+    await page.viewport(414, 896);
+  });
+
+  const AUDIT = "Implementation Audit";
+
+  /** One stone with the given words, drawn as running, as done, or as neither. */
+  function drawn(state: "running" | "done" | "bare") {
+    const scene = sceneOf({ stones: ["audit"], stoneWords: [AUDIT] });
+    const stated = {
+      running: running(scene, "audit"),
+      done: { ...scene, objects: scene.objects.map((object) => ({ ...object, done: true })) },
+      bare: scene,
+    }[state];
+    const mounted = drawScene(stated);
+    const [stone] = objects(mounted.root) as [HTMLElement];
+    const [words] = stoneWords(mounted.root) as [HTMLElement];
+    return { ...mounted, stone, words };
+  }
+
+  it("a_done_stones_words_are_white_and_hold_four_and_a_half_to_one_against_the_stone", () => {
+    const { stone, words } = drawn("done");
+    const look = getComputedStyle(words);
+    expect(look.color).toBe(WHITE);
+    const ratio = contrast(
+      readColour(look.color),
+      readColour(getComputedStyle(stone).backgroundColor),
+    );
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("a_running_stones_words_are_primary_blue_and_hold_four_and_a_half_to_one_against_the_stone", () => {
+    const { stone, words } = drawn("running");
+    const look = getComputedStyle(words);
+    expect(look.color).toBe(PRIMARY);
+    const ratio = contrast(
+      readColour(look.color),
+      readColour(getComputedStyle(stone).backgroundColor),
+    );
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("a_running_stone_turned_done_changes_its_words_colour_with_the_stone", () => {
+    const { root, renderer, words } = drawn("running");
+    expect(getComputedStyle(words).color).toBe(PRIMARY);
+    const scene = sceneOf({ stones: ["audit"], stoneWords: ["Audit"] });
+    const done = { ...scene, objects: scene.objects.map((object) => ({ ...object, done: true })) };
+    renderer.draw({ ...projectViewOf({ scene: done }), revision: 2 });
+    expect(stoneWords(root)).toEqual([words]);
+    expect(getComputedStyle(words).color).toBe(WHITE);
+  });
+
+  it("the_words_stand_upright_facing_the_viewer", () => {
+    const { words } = drawn("done");
+    expect(turnOf(words).x).toBeCloseTo(-64, 0);
+  });
+
+  it("the_words_stand_lifted_off_the_stones_surface", () => {
+    const { words } = drawn("done");
+    const matrix = new DOMMatrix(getComputedStyle(words).transform);
+    expect(matrix.m43).toBeGreaterThanOrEqual(words.offsetHeight / 2);
+  });
+
+  it("the_words_are_in_the_scene_type_on_one_line_and_never_cut", () => {
+    const { words } = drawn("done");
+    const look = getComputedStyle(words);
+    expect(look.fontFamily.startsWith('"Space Grotesk"')).toBe(true);
+    expect(look.fontWeight).toBe("500");
+    expect(look.whiteSpace).toBe("nowrap");
+    expect(look.textOverflow).not.toBe("ellipsis");
+    expect(look.overflowX).toBe("visible");
+    expect(words.scrollWidth).toBeLessThanOrEqual(words.clientWidth);
+  });
+
+  it("the_words_are_drawn_over_their_stones_ball", async () => {
+    const { root, words } = drawn("running");
+    const [ball] = marks(root, "ball") as [HTMLElement];
+    // The layout keeps the ball clear of the words (CP-707), so the ball is moved down the plane
+    // here, onto the words, to read which of the two is painted over the other.
+    // The words' box is filled with a colour nothing else in the scene has, so a pixel of it says who is on top.
+    words.style.setProperty("background-color", "rgb(255, 0, 255)");
+    const overlap = () => {
+      const a = words.getBoundingClientRect();
+      const b = ball.getBoundingClientRect();
+      return {
+        left: Math.max(a.left, b.left),
+        right: Math.min(a.right, b.right),
+        top: Math.max(a.top, b.top),
+        bottom: Math.min(a.bottom, b.bottom),
+      };
+    };
+    for (let down = 0; down <= 200; down += 4) {
+      ball.style.setProperty("translate", `0px ${down}px`);
+      const now = overlap();
+      if (now.bottom - now.top > 8 && now.right - now.left > 8) break;
+    }
+    const box = overlap();
+    expect(box.right - box.left, "the words and the ball overlap across").toBeGreaterThan(4);
+    expect(box.bottom - box.top, "the words and the ball overlap down").toBeGreaterThan(4);
+    const scene = sceneElement(root);
+    const shot = new Image();
+    shot.src = `data:image/png;base64,${await page.screenshot({ element: scene, save: false })}`;
+    await shot.decode();
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = [shot.width, shot.height];
+    const context = canvas.getContext("2d");
+    if (context === null) throw new Error("no 2d canvas to read the screenshot");
+    context.drawImage(shot, 0, 0);
+    const frame = scene.getBoundingClientRect();
+    const scale = shot.width / frame.width;
+    // Glyph edges blend with the fill, so the overlap is read over a grid, and the words' own fill
+    // must show in it: were the ball painted over the words, none of the overlap would.
+    const fills = [...Array(25).keys()].filter((at) => {
+      const x = box.left + ((box.right - box.left) * ((at % 5) + 0.5)) / 5;
+      const y = box.top + ((box.bottom - box.top) * (Math.floor(at / 5) + 0.5)) / 5;
+      const [r, g, b] = context.getImageData(
+        Math.round((x - frame.left) * scale),
+        Math.round((y - frame.top) * scale),
+        1,
+        1,
+      ).data;
+      return r === 255 && g === 0 && b === 255;
+    });
+    expect(fills.length, "the words' own fill shows over the ball").toBeGreaterThan(0);
   });
 });

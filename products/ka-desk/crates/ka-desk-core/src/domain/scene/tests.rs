@@ -475,3 +475,103 @@ fn gates_and_posts_are_never_done() {
             .all(|object| !object.done)
     );
 }
+
+/// A project that took each answer in turn as a running change whose steps each carry the run
+/// given beside them.
+fn fed_runs(answers: &[&[(&str, &str)]]) -> OpenProject {
+    let mut project = OpenProject::new(1, PathBuf::from("/work/inst"), "tracker18".into());
+    project.journey = held(walked_journey());
+    for (index, steps) in answers.iter().enumerate() {
+        let mut value = change(ChangeStatus::Running, &[]);
+        value.steps = steps
+            .iter()
+            .map(|(step, run)| StepRun {
+                step: (*step).into(),
+                run: (*run).into(),
+            })
+            .collect();
+        let answer = Answer::Read {
+            generation: Generation(1),
+            value,
+        };
+        let arrival = Arrival {
+            open_serial: 1,
+            core_generation: Generation(1),
+        };
+        project.apply_change_step(&answer, arrival, &at(10 + index as u64));
+    }
+    project
+}
+
+/// Each stone as its name, then its words.
+fn stone_words_of(project: &OpenProject) -> Vec<(String, Option<String>)> {
+    scene_of(project, everything_offered())
+        .objects
+        .into_iter()
+        .filter(|object| object.kind == SceneKind::Stone)
+        .map(|object| (object.name, object.words))
+        .collect()
+}
+
+fn named(name: &str, words: &str) -> (String, Option<String>) {
+    (name.to_string(), Some(words.to_string()))
+}
+
+#[test]
+fn each_done_stone_carries_its_steps_plain_words_beside_its_name() {
+    let project = fed(&[&["code-integrity"], &["plan"]]);
+    assert_eq!(
+        stone_words_of(&project),
+        [
+            named("code-integrity", "Code Integrity"),
+            named("plan", "Plan")
+        ]
+    );
+}
+
+#[test]
+fn each_running_audit_stone_says_which_audit_and_keeps_its_name() {
+    let two = fed_runs(&[&[
+        ("audit", "audit-development-design"),
+        ("audit", "audit-development-plan"),
+    ]]);
+    assert_eq!(
+        stone_words_of(&two),
+        [named("audit", "Design Audit"), named("audit", "Plan Audit")]
+    );
+    let alone = fed_runs(&[&[("audit", "audit-development-design")]]);
+    assert_eq!(stone_words_of(&alone), [named("audit", "Design Audit")]);
+}
+
+#[test]
+fn a_done_audit_stone_says_audit() {
+    let project = fed_runs(&[
+        &[("audit", "audit-development-design")],
+        &[("merge", "m-1")],
+    ]);
+    assert_eq!(
+        stone_words_of(&project),
+        [named("audit", "Audit"), named("merge", "Merge")]
+    );
+}
+
+#[test]
+fn two_running_stones_of_another_step_each_carry_its_words() {
+    let project = fed_runs(&[&[("design", "run-a"), ("design", "run-b")]]);
+    assert_eq!(
+        stone_words_of(&project),
+        [named("design", "Design"), named("design", "Design")]
+    );
+}
+
+#[test]
+fn a_gate_and_a_post_carry_no_words() {
+    let scene = scene_of(&in_flight(), everything_offered());
+    let others: Vec<_> = scene
+        .objects
+        .iter()
+        .filter(|object| object.kind != SceneKind::Stone)
+        .collect();
+    assert_eq!(others.len(), 2);
+    assert!(others.iter().all(|object| object.words.is_none()));
+}

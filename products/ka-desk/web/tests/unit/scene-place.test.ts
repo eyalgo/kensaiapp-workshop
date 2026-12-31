@@ -8,20 +8,25 @@ import { placeOf } from "../../src/view/scene-place";
 const PLANE_WIDTH = 1400;
 const PLANE_DEPTH = 1600;
 const KINDS = ["stone", "gate", "post"] as const satisfies readonly SceneKind[];
+/** The 17 stones' places in the reference's 1400 by 1600: rows of about three, each a step farther. */
 const REFERENCE_STONES = [
-  [500, 1560],
-  [560, 1460],
-  [610, 1340],
-  [670, 1258],
-  [740, 1176],
-  [800, 1094],
-  [820, 1012],
-  [780, 930],
-  [710, 848],
-  [640, 766],
-  [600, 684],
-  [640, 602],
-  [710, 520],
+  [769, 1568],
+  [1245, 1525],
+  [196, 1481],
+  [612, 1387],
+  [1089, 1331],
+  [299, 1239],
+  [783, 1182],
+  [1260, 1135],
+  [140, 1041],
+  [607, 1001],
+  [1104, 944],
+  [293, 853],
+  [790, 796],
+  [1260, 753],
+  [140, 665],
+  [459, 520],
+  [1094, 480],
 ] as const;
 const REFERENCE_GATE = [740, 430] as const;
 const REFERENCE_POSTS = [
@@ -104,5 +109,28 @@ describe("scene place", () => {
 
     expect(placeOf("gate", 1).x).toBeLessThan(first);
     expect(placeOf("gate", 2).x).toBeGreaterThan(first);
+  });
+
+  it("the_stone_places_stand_in_rows_and_keep_their_contract_through_seventeen_stones", () => {
+    const stones = positions(17).map((position) => placeOf("stone", position));
+    const gate = placeOf("gate", 0);
+
+    // Rows of about three by position, each spread across the plane's width, not bunched at one side.
+    for (const first of [0, 3, 6, 9, 12, 15]) {
+      const xs = stones.slice(first, first + 3).map((place) => place.x);
+      expect(Math.max(...xs) - Math.min(...xs), `row from ${first}`).toBeGreaterThanOrEqual(0.4);
+    }
+    // Each is strictly farther than the one before, even inside a row, so a row is a slant.
+    stones.slice(1).forEach((place, index) => {
+      expect(place.y, `stone ${index + 1}`).toBeLessThan(
+        stones[index]?.y ?? Number.NEGATIVE_INFINITY,
+      );
+    });
+    for (const place of stones) {
+      expect(place.y).toBeGreaterThan(gate.y);
+      expect(place.y).toBeLessThan(1);
+      expect(place.x).toBeGreaterThan(0);
+      expect(place.x).toBeLessThan(1);
+    }
   });
 });

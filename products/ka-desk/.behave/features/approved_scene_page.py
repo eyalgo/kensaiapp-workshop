@@ -208,7 +208,10 @@ const scene = sceneEl();
 const keep = new Set();
 for (let n = scene; n; n = n.parentElement) keep.add(n);
 const hidden = [];
+const seen = new Set();
 const hide = (el) => {
+  if (seen.has(el)) return;
+  seen.add(el);
   hidden.push([el, el.style.getPropertyValue('visibility'), el.style.getPropertyPriority('visibility')]);
   el.style.setProperty('visibility', 'hidden', 'important');
 };
@@ -218,6 +221,17 @@ for (const ancestor of keep) {
 }
 for (const kind of (argument || [])) {
   for (const el of scene.querySelectorAll(`[data-scene-object="${kind}"]`)) hide(el);
+}
+// A stone's words, the text inside its own element outside every object nested in it, are made
+// invisible with the marks, as its ball is, so that a look at a stone's own colour reads the stone.
+if ((argument || []).includes('mark')) {
+  for (const stone of scene.querySelectorAll('[data-scene-object="stone"]')) {
+    const walker = document.createTreeWalker(stone, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const holder = node.parentElement;
+      if (node.textContent.trim() && holder && holder.closest('[data-scene-object]') === stone) hide(holder);
+    }
+  }
 }
 window.__kaDeskHidden = hidden;
 """
@@ -232,7 +246,8 @@ window.__kaDeskHidden = [];
 
 def scene_shot(on: Page, hide_kinds: tuple[str, ...] = (), clip: dict | None = None) -> Shot:
     """The scene's pixels, with everything but the scene, and the scene's objects of
-    `hide_kinds`, made invisible for this one look."""
+    `hide_kinds`, made invisible for this one look. When `hide_kinds` holds `mark`, each stone's
+    words are made invisible with the marks."""
     run_js(on, _HIDE_JS, list(hide_kinds))
     try:
         on.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")

@@ -182,6 +182,7 @@ fn scene() -> Scene {
         running: false,
         done: false,
         moves: None,
+        words: None,
     };
     Scene {
         path: true,
@@ -614,6 +615,7 @@ fn a_scene_object_with_moves_serializes_it() {
         running: true,
         done: false,
         moves: Some("mark-3".into()),
+        words: None,
     };
     assert_eq!(
         serde_json::to_value(&object).unwrap(),
@@ -630,6 +632,7 @@ fn a_scene_object_without_moves_has_no_moves_key() {
         running: false,
         done: false,
         moves: None,
+        words: None,
     };
     let value = serde_json::to_value(&object).unwrap();
     assert!(value.get("moves").is_none());
@@ -665,6 +668,7 @@ fn a_done_stone_serialises_done_true_and_not_running() {
         running: false,
         done: true,
         moves: None,
+        words: None,
     };
     assert_eq!(
         serde_json::to_value(&stone).unwrap(),
@@ -681,7 +685,47 @@ fn a_stone_that_is_not_done_carries_no_done_key() {
         running: true,
         done: false,
         moves: None,
+        words: None,
     };
     let value = serde_json::to_value(&stone).unwrap();
     assert!(value.get("done").is_none());
+}
+
+#[test]
+fn the_json_of_a_stone_carries_words_beside_name() {
+    let stone = SceneObject {
+        key: "stone-0".into(),
+        kind: SceneKind::Stone,
+        name: "code-integrity".into(),
+        running: true,
+        done: false,
+        moves: None,
+        words: Some("Code Integrity".into()),
+    };
+    assert_eq!(
+        serde_json::to_value(&stone).unwrap(),
+        json!({"key": "stone-0", "kind": "stone", "name": "code-integrity", "running": true, "words": "Code Integrity"})
+    );
+}
+
+#[test]
+fn the_json_of_a_gate_and_a_post_is_unchanged() {
+    for (kind, key) in [(SceneKind::Gate, "gate-0"), (SceneKind::Post, "post-0")] {
+        let object = SceneObject {
+            key: key.into(),
+            kind,
+            name: "Walk it".into(),
+            running: false,
+            done: false,
+            moves: None,
+            words: None,
+        };
+        assert!(
+            serde_json::to_value(&object)
+                .unwrap()
+                .get("words")
+                .is_none(),
+            "{key}"
+        );
+    }
 }

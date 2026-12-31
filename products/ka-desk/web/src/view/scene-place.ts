@@ -21,23 +21,33 @@ const onPlane = ([left, top]: readonly [number, number]): ScenePlace => ({
   y: top / REFERENCE_DEPTH,
 });
 
-/** The running reference's places, nearest first, as its left and its top or foot. */
+/**
+ * The places, nearest first, as their left and their top or foot. A gate and a post keep the
+ * running reference's. The first 17 stones stand in rows of about three across the plane, each
+ * position strictly farther than the one before even inside a row, so a row is a slant, and the
+ * rows' columns shift from row to row so that no stone's words, ball or hop stand over another
+ * stone's words, which is what a stone's words need to be read whole (CP-707 to CP-709).
+ */
 const REFERENCE_PLACES: Record<SceneKind, readonly ScenePlace[]> = {
   stone: (
     [
-      [500, 1560],
-      [560, 1460],
-      [610, 1340],
-      [670, 1258],
-      [740, 1176],
-      [800, 1094],
-      [820, 1012],
-      [780, 930],
-      [710, 848],
-      [640, 766],
-      [600, 684],
-      [640, 602],
-      [710, 520],
+      [769, 1568],
+      [1245, 1525],
+      [196, 1481],
+      [612, 1387],
+      [1089, 1331],
+      [299, 1239],
+      [783, 1182],
+      [1260, 1135],
+      [140, 1041],
+      [607, 1001],
+      [1104, 944],
+      [293, 853],
+      [790, 796],
+      [1260, 753],
+      [140, 665],
+      [459, 520],
+      [1094, 480],
     ] as const
   ).map(onPlane),
   gate: ([[740, 430]] as const).map(onPlane),

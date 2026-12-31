@@ -25,6 +25,7 @@ import {
   plates,
   running,
   sceneElement,
+  stoneWords,
 } from "./support/scene";
 
 const FIXED = ["sky", "water", "horizon"] as const;
@@ -54,6 +55,11 @@ function described(root: HTMLElement) {
     element.dataset["sceneFor"],
   ]);
 }
+
+const DONE_PLAN: Scene = {
+  path: true,
+  objects: [{ key: "stone-0", kind: "stone", name: "plan", words: "plan", done: true }],
+};
 
 describe("the scene the project view draws", () => {
   it("the_project_view_draws_one_scene_with_sky_horizon_and_water", () => {
@@ -188,23 +194,113 @@ describe("the scene the project view draws", () => {
     }
   });
 
-  it("the_scenes_only_text_is_each_gates_name_on_its_plate", () => {
+  it("the_scenes_words_are_each_gates_name_on_its_plate_and_each_stones_words_on_its_stone", () => {
     const { root } = drawScene(
-      sceneOf({ stones: ["plan"], gates: ["Walk it", "Lantern bridge"], posts: ["Far"] }),
+      sceneOf({
+        stones: ["plan", "spec-review"],
+        stoneWords: ["Plan", "Spec Review"],
+        gates: ["Walk it", "Lantern bridge"],
+        posts: ["Far"],
+      }),
     );
     const scene = sceneElement(root);
     const words = document.createTreeWalker(scene, NodeFilter.SHOW_TEXT);
     for (let node = words.nextNode(); node !== null; node = words.nextNode()) {
-      expect(
-        node.parentElement?.closest('[data-scene-object="plate"]'),
-        node.textContent ?? "",
-      ).not.toBeNull();
+      const on = node.parentElement;
+      const held = on?.closest('[data-scene-object="plate"], .scene-stone-words');
+      expect(held, node.textContent ?? "").not.toBeNull();
     }
     expect(plates(root).map((plate) => plate.textContent)).toEqual(["Walk it", "Lantern bridge"]);
     expect(plates(root).map((plate) => plate.dataset["sceneFor"])).toEqual([
       "Walk it",
       "Lantern bridge",
     ]);
+    expect(stoneWords(root).map((element) => element.textContent)).toEqual(["Plan", "Spec Review"]);
+  });
+
+  it("each_stone_holds_its_words_whole_as_its_text", () => {
+    const { root } = drawScene(
+      sceneOf({
+        stones: ["implementation", "code-integrity"],
+        stoneWords: ["Implementation", "Code Integrity"],
+      }),
+    );
+    const stones = objects(root);
+    expect(stones).toHaveLength(2);
+    for (const [index, stone] of stones.entries()) {
+      const held = stone.querySelectorAll(".scene-stone-words");
+      expect(held).toHaveLength(1);
+      expect(held[0]?.parentElement).toBe(stone);
+      expect(held[0]?.textContent).toBe(["Implementation", "Code Integrity"][index]);
+    }
+    expect(stones.map((stone) => stone.dataset["sceneFor"])).toEqual([
+      "implementation",
+      "code-integrity",
+    ]);
+  });
+
+  it("two_stones_of_one_step_each_carry_their_own_words", () => {
+    const { root } = drawScene(
+      sceneOf({ stones: ["audit", "audit"], stoneWords: ["Design Audit", "Plan Audit"] }),
+    );
+    expect(stoneWords(root).map((element) => element.textContent)).toEqual([
+      "Design Audit",
+      "Plan Audit",
+    ]);
+  });
+
+  it("words_holding_markup_are_plain_text_and_add_no_element", () => {
+    const markup = "<img src=x onerror=alert(1)>";
+    const { root } = drawScene(sceneOf({ stones: ["plan"], stoneWords: [markup] }));
+    expect(root.querySelector("img")).toBeNull();
+    expect(stoneWords(root).map((element) => element.textContent)).toEqual([markup]);
+  });
+
+  it("a_running_stone_turned_done_keeps_its_words_element", () => {
+    const { root, renderer } = drawScene(running(sceneOf({ stones: ["plan"] }), "plan"));
+    const [before] = stoneWords(root);
+    renderer.draw({ ...projectViewOf({ scene: DONE_PLAN }), revision: 2 });
+    expect(stoneWords(root)).toEqual([before]);
+    expect(before?.textContent).toBe("plan");
+  });
+
+  it("a_kept_stone_takes_its_new_words", () => {
+    const first = sceneOf({ stones: ["audit"], stoneWords: ["Design Audit"] });
+    const { root, renderer } = drawScene(first);
+    const [before] = stoneWords(root);
+    const next = sceneOf({ stones: ["audit"], stoneWords: ["Audit"] });
+    renderer.draw({ ...projectViewOf({ scene: next }), revision: 2 });
+    expect(stoneWords(root)).toEqual([before]);
+    expect(before?.textContent).toBe("Audit");
+  });
+
+  it("a_leaving_stone_takes_its_words_with_it", () => {
+    const { root, renderer } = drawScene(sceneOf({ stones: ["plan", "review"] }));
+    const [, leaving] = stoneWords(root);
+    renderer.draw({ ...projectViewOf({ scene: sceneOf({ stones: ["plan"] }) }), revision: 2 });
+    expect(leaving?.isConnected).toBe(false);
+    expect(stoneWords(root).map((element) => element.textContent)).toEqual(["plan"]);
+  });
+
+  it("a_stone_given_no_words_draws_no_words_element", () => {
+    const bare: Scene = {
+      path: true,
+      objects: [{ key: "stone-0", kind: "stone", name: "plan" }],
+    };
+    const { root } = drawScene(bare);
+    expect(objects(root)).toHaveLength(1);
+    expect(stoneWords(root)).toEqual([]);
+  });
+
+  it("the_words_carry_no_scene_object_and_no_scene_for_mark", () => {
+    const { root } = drawScene(
+      sceneOf({ stones: ["plan", "review"], gates: ["Walk it"], posts: ["Far"] }),
+    );
+    expect(objects(root)).toHaveLength(4);
+    for (const element of stoneWords(root)) {
+      expect(element.hasAttribute("data-scene-object")).toBe(false);
+      expect(element.hasAttribute("data-scene-for")).toBe(false);
+    }
   });
 
   it("a_station_name_holding_markup_adds_no_element", () => {

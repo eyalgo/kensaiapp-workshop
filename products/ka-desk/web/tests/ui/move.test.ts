@@ -277,6 +277,22 @@ describe("the page wired to a stone's movement", () => {
     expect(document.body.dataset["sentinel"]).toBe(sentinel);
   });
 
+  it("a_moving_stone_carries_its_words_through_its_lift", () => {
+    const { root, renderer } = open([]);
+    renderer.draw(
+      projectViewOf(
+        { parts: partsWith([]), scene: oneStone("mark-5") },
+        { revision: 2, ...MOVING },
+      ),
+    );
+
+    const stone = stoneOf(root);
+    const words = stone.querySelector(".scene-stone-words");
+    expect(words?.textContent).toBe("plan");
+    expect(stone.getAnimations()).toHaveLength(1);
+    expect(words?.getAnimations()).toEqual([]);
+  });
+
   it("a_newer_view_100_ms_into_a_stones_movement_neither_restarts_nor_stops_it", () => {
     const marked = (age: string): Line => ({
       key: "step-0",

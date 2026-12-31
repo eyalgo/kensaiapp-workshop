@@ -584,9 +584,9 @@ a[href]:active {
 
 /* A stone lies flat, centred on its place, and keeps its depth for the ball that stands on it. */
 .scene-stone {
-  width: 124px;
-  height: 78px;
-  margin: -39px 0 0 -62px;
+  width: 260px;
+  height: 110px;
+  margin: -55px 0 0 -130px;
   background: var(--ink);
   border-radius: 50%;
   box-shadow: 0 16px 0 -2px var(--water-shade);
@@ -609,6 +609,38 @@ a[href]:active {
    stone's shape, size, shadow and stacking (CP-678). It never moves on its own (CP-681). */
 .scene-stone-done {
   background: var(--primary);
+}
+
+/* A stone's words stand upright on the stone's middle, turned back to face the viewer about their
+   own middle as the ball is, and first lifted off the stone's surface along the plane's normal by
+   more than half their height, so their lower half does not sink under it. They are one line in the
+   scene type, never cut, and painted over the stone's own ball. Their size makes up for the scene's
+   distance, which shrinks a farther stone (1100px of perspective, and 0.899 of a plane px of depth
+   for each px from the near edge), so every stone's words are drawn at 12px, over the 11px floor.
+   Their middle sits 1.435em below the stone's, which the lift raises on the screen by the same,
+   and a little more (0.38em) so the ball's foot stands clear above them. White on a done stone's
+   blue, blue on a running stone's light fill (CP-704, CP-707). */
+.scene-stone-words {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  width: max-content;
+  margin-inline: auto;
+  margin-top: 1.215em;
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: calc(12px + 0.0098 * var(--plane-depth) * (1 - var(--scene-y)));
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: center;
+  color: var(--white);
+  transform-origin: 50% 50%;
+  transform: translateZ(0.7em) rotateX(-64deg);
+}
+
+.scene-stone-running .scene-stone-words {
+  color: var(--primary);
 }
 
 /* An upright object puts its foot on its place and turns back to face the viewer about that foot. */

@@ -140,7 +140,11 @@ describe("contrast", () => {
     });
     const texts = shownElements(view).filter((element) => ownText(element) !== "");
     expect(texts.length).toBeGreaterThan(0);
-    for (const element of texts) {
+    const scene = view.querySelector("[data-scene]") as HTMLElement;
+    for (const element of texts.filter((text) => scene.contains(text))) {
+      expect(element.matches('[data-scene-object="plate"], .scene-stone-words')).toBe(true);
+    }
+    for (const element of texts.filter((text) => !text.matches(".scene-stone-words"))) {
       let node: Element | null = element;
       while (node !== null && readColour(getComputedStyle(node).backgroundColor).a === 0) {
         node = node.parentElement;

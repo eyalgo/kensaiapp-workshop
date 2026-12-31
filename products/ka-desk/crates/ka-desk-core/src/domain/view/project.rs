@@ -152,7 +152,8 @@ pub enum SceneKind {
 }
 
 /// One object of the scene. `key` is unique within its scene, and `name` is the server's name of
-/// the step or station, as given.
+/// the step or station, as given. A stone's `words` are its step's plain words (CP-700 to CP-702),
+/// given beside the name and never in its place.
 ///
 /// ```
 /// use ka_desk_core::{SceneKind, SceneObject};
@@ -163,6 +164,7 @@ pub enum SceneKind {
 ///     running: true,
 ///     done: false,
 ///     moves: None,
+///     words: Some("Plan".into()),
 /// };
 /// assert_eq!(serde_json::to_value(&object).unwrap()["kind"], "stone");
 /// ```
@@ -181,6 +183,10 @@ pub struct SceneObject {
     /// The key (`mark-{n}`) of the mark whose change moves this stone. It holds no word.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moves: Option<String>,
+    /// A stone's plain words: its step's name read as words, or the audit's run read as the audit
+    /// it names. A gate and a post carry none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub words: Option<String>,
 }
 
 /// The scene behind the project view: its objects from near to far, and whether a path runs

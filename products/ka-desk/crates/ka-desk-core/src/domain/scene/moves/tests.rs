@@ -38,6 +38,7 @@ fn object(kind: SceneKind, key: &str) -> SceneObject {
         running: kind == SceneKind::Stone,
         done: false,
         moves: None,
+        words: None,
     }
 }
 
