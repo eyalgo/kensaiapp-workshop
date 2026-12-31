@@ -14,13 +14,14 @@ KensaiApp features that are not public yet (the owner's call, 2026-11-19). Its p
 `https://github.com/eyalgo/kensaiapp-workshop`, the one a product's setup instructions name as the
 place to clone the product from.
 
-It runs three projects. **tracker18** is tracker17 rebuilt on a new design system: the same task
+It runs four projects. **tracker18** is tracker17 rebuilt on a new design system: the same task
 tracker, with a surface built to show what Claude design can do. The **KensaiApp management app**
 is the app an owner runs KensaiApp from. It shows the instances, their projects and the work in
 flight in one place. **swe-benchmark-poc** is ten issues from the public benchmark SWE-bench
 Verified, each carried by KensaiApp from the issue to a sealed patch in a repository someone else
-wrote, given only the repository as it stood before the fix and the issue's text. tracker17 stays
-here as a finished record.
+wrote, given only the repository as it stood before the fix and the issue's text. **ka-watch** is a
+local web page that shows every on-call session and its output. It is meant to join the KensaiApp
+management app later. tracker17 stays here as a finished record.
 
 Its products look and move like a showcase, with depth, 3D, motion and effects, as far as Claude
 design takes them. The words stay plain, written for a stranger who owes the instance nothing. The
