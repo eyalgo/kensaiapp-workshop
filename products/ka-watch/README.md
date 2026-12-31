@@ -25,6 +25,10 @@ yourself, set `KA_WATCH_CORE` to its folder.
 
 A session that has asked you a question turns red and says "Waiting for you". You answer it in its terminal.
 
+Press **Turn on notifications** once and allow them, and your computer tells you when a session starts waiting. Click the
+notification to open that session. This needs the page open in a tab, which can be in the background. A tab that has been
+in the background for more than a few minutes can be up to a minute late.
+
 ## Where it reads from
 
 There is no list to keep. A session that goes on call writes a record in its instance, under `system/logs/on-call/`, and

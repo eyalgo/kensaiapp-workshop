@@ -6,7 +6,7 @@ const SPANS = 2;
 /** The button that stills the scene. The computer's own reduced-motion setting stills it first. */
 export function createMotionControl(scene: SceneView): HTMLButtonElement {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const button = make("button", "motion");
+  const button = make("button", "action");
   button.type = "button";
   let isPaused = false;
   const isStill = () => isPaused || reduced.matches;

@@ -4,6 +4,7 @@ import { createMotionControl } from "./page/motion-control";
 import { createOutputPanel } from "./page/output-panel";
 import { createScene } from "./page/scene";
 import { createSessionList } from "./page/session-list";
+import { createWaitingNotice } from "./page/waiting-notice";
 
 const READ_EVERY_MS = 2_000;
 const NOBODY = "No one is on call.";
@@ -29,6 +30,7 @@ function show(reading: FleetReading): void {
   const { sessions, output } = reading;
   list.update(sessions, output?.pid);
   scene.update(sessions);
+  waitingNotice.update(sessions);
   panel.update(
     sessions.find(({ pid }) => pid === output?.pid),
     output,
@@ -72,17 +74,20 @@ async function read(): Promise<void> {
   timer = setTimeout(() => void read(), READ_EVERY_MS);
 }
 
-const list = createSessionList((pid) => {
+function open(pid: number): void {
   openPid = pid;
   void read();
-});
+}
+
+const list = createSessionList(open);
+const waitingNotice = createWaitingNotice(open);
 
 const banner = make(
   "header",
   "banner",
   make("h1", "product", "ka-watch"),
   notice,
-  createMotionControl(scene),
+  make("div", "actions", waitingNotice.element, createMotionControl(scene)),
 );
 document.body.append(scene.element, make("main", "page", banner, list.element, panel.element));
 const typefaces = make("link");
