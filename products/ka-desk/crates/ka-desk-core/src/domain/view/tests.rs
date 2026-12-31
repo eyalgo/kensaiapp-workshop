@@ -133,6 +133,7 @@ fn line(key: &str, text: &str) -> Line {
         state: None,
         lines: vec![],
         marks_change: false,
+        unseen: false,
         mark: None,
     }
 }
@@ -140,7 +141,6 @@ fn line(key: &str, text: &str) -> Line {
 fn parts() -> Vec<Part> {
     [
         (PartKey::Waits, "Waits"),
-        (PartKey::Running, "Running"),
         (PartKey::Stands, "Stands"),
         (PartKey::Next, "Next"),
         (PartKey::Walked, "Walked"),
@@ -320,7 +320,7 @@ fn a_project_view_body_serializes_with_its_wire_names() {
         .iter()
         .map(|part| part["key"].as_str().expect("a key"))
         .collect();
-    assert_eq!(keys, ["waits", "running", "stands", "next", "walked"]);
+    assert_eq!(keys, ["waits", "stands", "next", "walked"]);
     assert_eq!(body["parts"][0]["heading"], "Waits");
     assert_eq!(
         body["parts"][0]["lines"][0],
@@ -387,6 +387,7 @@ fn a_project_view_with_every_field_set_carries_each_one() {
             state: None,
             lines: vec![line("b", "Nested")],
             marks_change: false,
+            unseen: false,
             mark: None,
         };
     }

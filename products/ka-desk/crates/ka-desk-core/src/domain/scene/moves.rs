@@ -3,8 +3,7 @@
 //! (CP-582).
 
 use crate::domain::view::{
-    CHANGE_LINE_KEY, Line, Mark, Part, PartKey, STEP_LINE_KEY_PREFIX, Scene, SceneKind,
-    SceneObject,
+    CHANGE_LINE_KEY, Line, Mark, Part, PartKey, STEP_LINE_KEY_PREFIX, Scene, SceneKind, SceneObject,
 };
 
 /// The scene with `moves` set on each stone whose lines carry a mark in `first_given`.

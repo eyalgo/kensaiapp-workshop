@@ -10,6 +10,7 @@ fn marked(key: &str, mark: Option<&str>) -> Line {
         state: None,
         lines: Vec::new(),
         marks_change: false,
+        unseen: false,
         mark: mark.map(|key| Mark {
             key: key.into(),
             text: "Updated · just now".into(),
@@ -24,8 +25,8 @@ fn nested(mut line: Line, lines: Vec<Line>) -> Line {
 
 fn running(lines: Vec<Line>) -> Vec<Part> {
     vec![Part {
-        key: PartKey::Running,
-        heading: "Running now".into(),
+        key: PartKey::Stands,
+        heading: "Where the project stands".into(),
         lines,
     }]
 }
@@ -102,13 +103,26 @@ fn a_step_added_moves_only_the_new_stone() {
 fn the_change_replaced_moves_every_stone() {
     let parts = running(vec![change(
         Some("mark-9"),
-        vec![marked("step-0", Some("mark-10")), marked("step-1", None)],
+        vec![marked("step-0", None), marked("step-1", None)],
     )]);
-    let moved = with_moves(scene(2), &parts, &given(&["mark-9", "mark-10"]));
+    let moved = with_moves(scene(2), &parts, &given(&["mark-9"]));
     assert_eq!(
         moves_of(&moved),
-        [Some("mark-9"), Some("mark-9"), None, None],
-        "the change line comes first among a stone's lines"
+        [Some("mark-9"), Some("mark-9"), None, None]
+    );
+}
+
+#[test]
+fn the_step_word_on_the_change_moves_only_the_stones_whose_steps_changed() {
+    let parts = running(vec![change(
+        Some("mark-9"),
+        vec![marked("step-0", Some("mark-8")), marked("step-1", None)],
+    )]);
+    let moved = with_moves(scene(2), &parts, &given(&["mark-8", "mark-9"]));
+    assert_eq!(
+        moves_of(&moved),
+        [Some("mark-8"), None, None, None],
+        "the change's own mark moves a stone only when no step line holds a new mark"
     );
 }
 
@@ -124,17 +138,6 @@ fn a_run_name_nested_under_a_step_changing_moves_that_stone() {
     let parts = running(vec![change(None, steps)]);
     let moved = with_moves(scene(2), &parts, &given(&["mark-5"]));
     assert_eq!(moves_of(&moved), [Some("mark-5"), None, None, None]);
-}
-
-#[test]
-fn a_walks_step_line_marked_moves_no_stone() {
-    let walk = nested(
-        marked("walk-0", None),
-        vec![marked("step-0", Some("mark-6"))],
-    );
-    let parts = running(vec![change(None, vec![marked("step-0", None)]), walk]);
-    let moved = with_moves(scene(1), &parts, &given(&["mark-6"]));
-    assert_eq!(moves_of(&moved), [None, None, None]);
 }
 
 #[test]
@@ -156,7 +159,7 @@ fn gates_and_posts_never_carry_moves() {
         vec![marked("step-0", Some("mark-10"))],
     )]);
     let moved = with_moves(scene(1), &parts, &given(&["mark-9", "mark-10"]));
-    assert_eq!(moves_of(&moved), [Some("mark-9"), None, None]);
+    assert_eq!(moves_of(&moved), [Some("mark-10"), None, None]);
     assert_eq!(moved.objects[1].kind, SceneKind::Gate);
     assert_eq!(moved.objects[2].kind, SceneKind::Post);
 }
@@ -186,5 +189,5 @@ fn a_done_stone_whose_line_carries_a_first_given_mark_gets_no_movement_while_a_r
 
     let moved = with_moves(stones, &parts, &given(&["mark-9", "mark-4", "mark-5"]));
 
-    assert_eq!(moves_of(&moved), [None, Some("mark-9"), None, None]);
+    assert_eq!(moves_of(&moved), [None, Some("mark-5"), None, None]);
 }

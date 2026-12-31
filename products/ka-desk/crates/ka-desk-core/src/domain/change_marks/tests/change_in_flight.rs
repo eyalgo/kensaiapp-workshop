@@ -1,19 +1,11 @@
-//! The marks of *Running now*.
+//! The marks of the change in flight, where *Where the project stands* draws it.
 
 use super::*;
 use crate::domain::view::{LineState, LineStateKind};
 
-fn walk_line() -> Line {
-    line("walk-0", "The walk is running.")
-}
-
-fn with_walks(shot: Shot, lines: Vec<Line>) -> Shot {
-    shot.with(PartKey::Running, Source::WalkStates, lines)
-}
-
 #[test]
 fn the_first_answer_marks_nothing() {
-    let first = with_walks(running_change("first", &["plan"]), vec![walk_line()])
+    let first = running_change("first", &["plan"])
         .with(
             PartKey::Stands,
             Source::Journey,
@@ -43,7 +35,7 @@ fn a_new_change_in_flight_marks_its_line_and_not_its_nested_step() {
 
 #[test]
 fn a_line_new_to_its_part_is_marked_new_and_its_nested_lines_are_not() {
-    let nothing = shot().with(PartKey::Running, Source::ChangeStep, Vec::new());
+    let nothing = shot().with(PartKey::Stands, Source::ChangeStep, Vec::new());
 
     let marked = draw_all(&[&nothing, &running_change("first", &["plan"])]);
 
@@ -83,7 +75,7 @@ fn steps_with_the_same_name_are_matched_one_to_one_in_order() {
 #[test]
 fn a_state_file_line_replaced_by_a_running_change_line_is_one_left_and_one_new() {
     let unreadable = shot().with(
-        PartKey::Running,
+        PartKey::Stands,
         Source::ChangeStep,
         vec![line(
             "change-state",
@@ -98,56 +90,20 @@ fn a_state_file_line_replaced_by_a_running_change_line_is_one_left_and_one_new()
 }
 
 #[test]
-fn an_answer_drawn_with_no_line_then_with_lines_marks_the_new_lines() {
-    let none = with_walks(shot(), Vec::new());
+fn a_step_leaving_draws_the_gone_line_right_after_the_change() {
+    let both = running_change("first", &["plan", "review"]);
+    let one = running_change("first", &["plan"]);
 
-    let marked = draw_all(&[&none, &with_walks(shot(), vec![walk_line()])]);
-
-    assert_eq!(says(&marked, "The walk is running."), Some(NEW_NOW));
-}
-
-#[test]
-fn nothing_is_running_that_appears_after_a_walk_ends_is_marked() {
-    let walking =
-        with_walks(shot(), vec![walk_line()]).with(PartKey::Running, Source::Running, Vec::new());
-    let ended = with_walks(shot(), Vec::new()).with(
-        PartKey::Running,
-        Source::Running,
-        vec![line("nothing", "Nothing is running.")],
-    );
-
-    let marked = draw_all(&[&walking, &ended]);
-
-    assert_eq!(says(&marked, "Nothing is running."), Some(NEW_NOW));
-    assert_eq!(gone_lines(&marked).len(), 1);
-}
-
-#[test]
-fn a_walk_line_leaving_draws_the_gone_line_at_the_end_of_running_now() {
-    let both = with_walks(running_change("first", &["plan"]), vec![walk_line()]);
-    let walk_over = with_walks(running_change("first", &["plan"]), Vec::new());
-
-    let marked = draw_all(&[&both, &walk_over]);
+    let marked = draw_all(&[&both, &one]);
 
     let gone = gone_lines(&marked);
     assert_eq!(gone.len(), 1);
     assert_eq!(gone[0].text, GONE_NOW);
     assert!(gone[0].marks_change);
     assert_eq!(
-        keys_in(&marked, PartKey::Running),
+        keys_in(&marked, PartKey::Stands),
         vec!["change", gone[0].key.as_str()]
     );
-}
-
-#[test]
-fn walk_states_no_longer_answered_marks_nothing_in_running_now() {
-    let both = with_walks(running_change("first", &["plan"]), vec![walk_line()]);
-    let withdrawn = running_change("first", &["plan"]).fixed(
-        PartKey::Running,
-        line("walks", "Which walks are running can't be shown yet."),
-    );
-
-    assert_nothing_marked(&draw_all(&[&both, &withdrawn]));
 }
 
 #[test]
@@ -216,7 +172,7 @@ fn place_line() -> Line {
 /// *Running now* with the change `c` and the given step lines under it.
 fn change_with_steps(steps: Vec<Line>) -> Shot {
     shot().with(
-        PartKey::Running,
+        PartKey::Stands,
         Source::ChangeStep,
         vec![nested("change", "Change in flight: c", steps)],
     )
@@ -294,7 +250,7 @@ fn a_nested_run_line_leaving_when_its_step_turns_done_draws_the_removal_line() {
     assert_eq!(gone.len(), 1);
     assert_eq!(gone[0].text, GONE_NOW);
     assert_eq!(
-        keys_in(&marked, PartKey::Running).last().copied(),
+        keys_in(&marked, PartKey::Stands).last().copied(),
         Some(gone[0].key.as_str())
     );
 }
@@ -370,7 +326,7 @@ fn a_parent_leaving_still_draws_the_removal_line_with_a_held_back_line_under_it(
         step_line("step-1", "review", false, vec![place_line()]),
     ]);
     let walk_ended = shot()
-        .with(PartKey::Running, Source::ChangeStep, Vec::new())
+        .with(PartKey::Stands, Source::ChangeStep, Vec::new())
         .holding_back(&["step-0"]);
 
     let marked = draw_all(&[&both, &walk_ended]);
@@ -378,7 +334,7 @@ fn a_parent_leaving_still_draws_the_removal_line_with_a_held_back_line_under_it(
     let gone = gone_lines(&marked);
     assert_eq!(gone.len(), 1);
     assert_eq!(
-        keys_in(&marked, PartKey::Running).last().copied(),
+        keys_in(&marked, PartKey::Stands).last().copied(),
         Some(gone[0].key.as_str())
     );
 }
@@ -388,7 +344,7 @@ fn a_line_drawn_again_under_a_newly_drawn_parent_takes_its_kept_mark() {
     let running = change_with_steps(vec![step_line("step-0", "plan", false, vec![place_line()])]);
     let done = change_with_steps(vec![step_line("step-0", "plan", true, vec![place_line()])]);
     let walk_ended = shot()
-        .with(PartKey::Running, Source::ChangeStep, Vec::new())
+        .with(PartKey::Stands, Source::ChangeStep, Vec::new())
         .holding_back(&["step-0"]);
     let first = draw_all(&[&running, &done]);
     let given = mark_of(&first, "Step: plan")
@@ -447,7 +403,7 @@ fn an_answer_with_no_held_back_keys_changes_nothing_for_any_other_group() {
 
     let marked = draw_all(&[&both, &next]);
 
-    assert!(gone_in_part(&marked, PartKey::Running).is_empty());
+    assert!(gone_in_part(&marked, PartKey::Stands).is_empty());
     assert_eq!(gone_in_part(&marked, PartKey::Stands).len(), 1);
 }
 

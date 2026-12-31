@@ -350,7 +350,7 @@ fn removal(desk: &Desk) -> Option<Line> {
     };
     let part = parts
         .iter()
-        .find(|part| part.key == PartKey::Running)
+        .find(|part| part.key == PartKey::Stands)
         .unwrap();
     let gone: Vec<_> = part
         .lines
@@ -455,7 +455,7 @@ fn same_project_reopening_keeps_both_stamps_through_the_journey_only_view() {
     assert!(
         parts
             .iter()
-            .find(|part| part.key == PartKey::Running)
+            .find(|part| part.key == PartKey::Stands)
             .unwrap()
             .lines
             .iter()
@@ -677,7 +677,7 @@ fn a_step_giving_way_publishes_its_done_line_marked_updated_beside_its_done_ston
     };
     let change = parts
         .iter()
-        .find(|part| part.key == PartKey::Running)
+        .find(|part| part.key == PartKey::Stands)
         .and_then(|part| part.lines.iter().find(|line| line.key == "change"))
         .expect("the change in flight is drawn");
     let steps: Vec<(&str, &str, Option<&str>, Option<&str>)> = change

@@ -128,12 +128,19 @@ fn assert_shown_as_a_loss_the_follow_loop_finds(desk: &Desk, before: &OpenProjec
     assert_eq!(state, expected.state);
     assert_eq!(window_title, expected.title);
     assert_eq!(parts, expected.parts, "every part as the loss draws it");
-    let held_walk = parts
+    assert!(
+        parts
+            .iter()
+            .all(|part| part.lines.iter().all(|line| !line.key.starts_with("walk-"))),
+        "no walk draws a line of its own"
+    );
+    let change = parts
         .iter()
-        .find(|part| part.key == PartKey::Running)
-        .and_then(|part| part.lines.iter().find(|line| line.key == "walk-0"))
-        .expect("the held walk is still drawn");
-    assert!(held_walk.old.is_some(), "the held walk is marked old");
+        .find(|part| part.key == PartKey::Stands)
+        .and_then(|part| part.lines.iter().find(|line| line.key == "change"));
+    if let Some(change) = change {
+        assert!(change.old.is_some(), "the held change is marked old");
+    }
 }
 
 fn title(template: &str) -> String {

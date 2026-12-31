@@ -312,8 +312,13 @@ fn the_unavailable_line_stands_where_the_first_open_station_stood() {
 }
 
 #[test]
-fn the_header_the_title_and_running_now_read_the_same_whether_or_not_the_journey_is_offered() {
+fn the_header_the_title_and_the_change_read_the_same_whether_or_not_the_journey_is_offered() {
     let mut project = stands_and_walked_project();
+    project.change_step = held(
+        change(ChangeStatus::Running, Some("k"), &[("plan", "r1")]),
+        10,
+        "14:05",
+    );
     project.walk_states = held(
         walks(vec![walk(WalkKind::Walk, WalkCase::Running)]),
         10,
@@ -326,8 +331,11 @@ fn the_header_the_title_and_running_now_read_the_same_whether_or_not_the_journey
     assert_eq!(offered.old, withdrawn.old);
     assert_eq!(offered.lost, withdrawn.lost);
     assert_eq!(offered.reading_again, withdrawn.reading_again);
-    assert_eq!(
-        part_lines(&offered, PartKey::Running),
-        part_lines(&withdrawn, PartKey::Running)
-    );
+    let change_of = |screen: &ProjectScreen| {
+        all_part_lines(screen, PartKey::Stands)
+            .into_iter()
+            .find(|line| line.key == "change")
+    };
+    assert!(change_of(&offered).is_some());
+    assert_eq!(change_of(&offered), change_of(&withdrawn));
 }

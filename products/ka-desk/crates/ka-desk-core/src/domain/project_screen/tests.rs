@@ -98,13 +98,33 @@ fn nothing_in_flight() -> ChangeStep {
     change(ChangeStatus::NothingPending, None, &[])
 }
 
-fn running_lines(project: &OpenProject) -> Vec<Line> {
-    screen_of(project)
-        .parts
+/// The change's place in *Where the project stands*: its lines, whatever the reading says.
+fn change_place_lines(project: &OpenProject) -> Vec<Line> {
+    all_stands_lines(project)
         .into_iter()
-        .find(|part| part.key == PartKey::Running)
-        .expect("the running part is always there")
+        .filter(|line| is_change_place_key(&line.key))
+        .collect()
+}
+
+fn is_change_place_key(key: &str) -> bool {
+    matches!(key, "change" | "change-state" | "reading") || key.starts_with("changed-change-step-")
+}
+
+/// The line that names the change in flight, which its other lines stand under.
+fn change_line(project: &OpenProject) -> Line {
+    all_stands_lines(project)
+        .into_iter()
+        .find(|line| line.key == "change")
+        .expect("the change's line is drawn")
+}
+
+/// The step lines under the change's line, in the stones' order.
+fn step_lines_of(change: &Line) -> Vec<&Line> {
+    change
         .lines
+        .iter()
+        .filter(|line| line.key.starts_with("step-"))
+        .collect()
 }
 
 fn words_of(lines: &[Line]) -> Vec<&str> {
@@ -167,13 +187,14 @@ fn picked(path: Option<&str>, stations: Vec<SeedStation>) -> SeedState {
     }
 }
 
+/// *Where the project stands*, the change in flight included.
+fn all_stands_lines(project: &OpenProject) -> Vec<Line> {
+    all_part_lines(&screen_of(project), PartKey::Stands)
+}
+
+/// The journey reading's lines and the finish line of *Where the project stands*.
 fn stands_lines(project: &OpenProject) -> Vec<Line> {
-    screen_of(project)
-        .parts
-        .into_iter()
-        .find(|part| part.key == PartKey::Stands)
-        .expect("the stands part is always there")
-        .lines
+    part_lines(&screen_of(project), PartKey::Stands)
 }
 
 const SEED: &str = "/work/inst/journeys/tracker18/seed-a.md";
@@ -198,7 +219,8 @@ fn without_journey() -> Offers {
     }
 }
 
-fn part_lines(screen: &ProjectScreen, key: PartKey) -> Vec<Line> {
+/// Every line of a part, the change's included.
+fn all_part_lines(screen: &ProjectScreen, key: PartKey) -> Vec<Line> {
     screen
         .parts
         .iter()
@@ -206,6 +228,15 @@ fn part_lines(screen: &ProjectScreen, key: PartKey) -> Vec<Line> {
         .expect("every part is there")
         .lines
         .clone()
+}
+
+/// The lines of a part the journey reading and the finish line draw: *Where the project stands*
+/// without the change in flight, which has its own tests.
+fn part_lines(screen: &ProjectScreen, key: PartKey) -> Vec<Line> {
+    all_part_lines(screen, key)
+        .into_iter()
+        .filter(|line| key != PartKey::Stands || !is_change_place_key(&line.key))
+        .collect()
 }
 
 fn keys_of(lines: &[Line]) -> Vec<&str> {
@@ -281,8 +312,8 @@ fn change_text(screen: &ProjectScreen, key: PartKey) -> Option<String> {
 }
 
 mod change_lines;
+mod change_place;
 mod header_at_a_loss;
-mod running_now;
 mod stands;
 mod state_and_parts;
 mod walked_and_change_ages;

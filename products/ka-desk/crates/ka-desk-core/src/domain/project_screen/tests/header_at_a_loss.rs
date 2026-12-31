@@ -172,17 +172,18 @@ fn a_walks_reading_not_listed_at_the_loss_gives_no_answer_and_no_unread_state() 
 }
 
 #[test]
-fn running_now_still_holds_the_walk_marked_old_beside_a_header_that_cannot_be_shown_yet() {
+fn a_held_walk_draws_no_line_of_its_own_beside_a_header_that_cannot_be_shown_yet() {
     let screen = lost_screen(&withdrawn_then_lost());
     assert_eq!(screen.state, words::STATE_CANNOT_BE_SHOWN);
-    let held_walk = |screen: &ProjectScreen| {
-        part_lines(screen, PartKey::Running)
-            .into_iter()
-            .find(|line| line.key == "walk-0")
-            .expect("the held walk is still drawn")
-    };
-    let kept = held_walk(&screen);
-    assert!(kept.old.is_some(), "the held walk is marked old: {kept:?}");
     let listed = lost_screen(&lost_with(running_walk(), everything_offered()));
-    assert_eq!(kept, held_walk(&listed), "as where the header kept it");
+    for screen in [&screen, &listed] {
+        for part in &screen.parts {
+            assert!(
+                part.lines.iter().all(|line| !line.key.starts_with("walk-")),
+                "{:?}",
+                part.lines
+            );
+        }
+    }
+    assert_eq!(listed.state, words::STATE_WALK_RUNNING);
 }

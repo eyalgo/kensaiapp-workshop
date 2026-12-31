@@ -1,4 +1,4 @@
-//! The tests of the project state, its old mark, the title, and the five parts in order.
+//! The tests of the project state, its old mark, the title, and the four parts in order.
 
 use super::*;
 use crate::domain::StateKind;
@@ -303,13 +303,10 @@ fn a_part_never_read_says_the_server_cannot_be_reached() {
     project.journey = held(journey_of(3), 10, "14:05");
     project.journey.old = true;
     project.lost_since = Some(at(30, "14:09"));
-    let lines = texts(&screen_of(&project), PartKey::Running);
-    assert_eq!(
-        lines,
-        vec![
-            words::CHANGE_UNREACHABLE.to_string(),
-            words::WALKS_UNREACHABLE.to_string(),
-        ]
+    let lines = texts(&screen_of(&project), PartKey::Stands);
+    assert!(
+        lines.contains(&words::CHANGE_UNREACHABLE.to_string()),
+        "{lines:?}"
     );
 }
 
@@ -326,7 +323,7 @@ fn a_recovered_server_shows_reading_again_and_no_lost_line() {
 }
 
 #[test]
-fn five_parts_come_in_the_fixed_order_and_none_is_hidden() {
+fn four_parts_come_in_the_fixed_order_and_none_is_hidden() {
     let keys: Vec<PartKey> = screen_of(&project())
         .parts
         .iter()
@@ -336,7 +333,6 @@ fn five_parts_come_in_the_fixed_order_and_none_is_hidden() {
         keys,
         [
             PartKey::Waits,
-            PartKey::Running,
             PartKey::Stands,
             PartKey::Next,
             PartKey::Walked
@@ -352,7 +348,6 @@ fn five_parts_come_in_the_fixed_order_and_none_is_hidden() {
         headings,
         [
             words::HEADING_WAITS,
-            words::HEADING_RUNNING,
             words::HEADING_STANDS,
             words::HEADING_NEXT,
             words::HEADING_WALKED
@@ -387,10 +382,8 @@ fn all_read(list: Vec<Walk>) -> OpenProject {
 
 fn groups_of_a_walking_project() -> Vec<Answered> {
     vec![
-        group(PartKey::Running, Source::ChangeStep, &["change"]),
-        group(PartKey::Running, Source::WalkStates, &["walk-0"]),
-        group(PartKey::Running, Source::Running, &[]),
         group(PartKey::Stands, Source::Journey, &["open-0", "seed"]),
+        group(PartKey::Stands, Source::ChangeStep, &["change"]),
         group(PartKey::Walked, Source::Journey, &["count"]),
     ]
 }
@@ -414,27 +407,14 @@ fn each_answer_names_the_lines_it_drew_in_each_part() {
 }
 
 #[test]
-fn a_reading_that_answered_with_no_line_still_has_its_group() {
+fn a_walk_alone_gives_no_group_and_a_change_that_ended_still_does() {
     let walking = screen_of(&all_read(vec![walk(WalkKind::Walk, WalkCase::Running)]));
     assert_eq!(
-        walking.answered[..3],
+        walking.answered,
         [
-            group(PartKey::Running, Source::ChangeStep, &[]),
-            group(PartKey::Running, Source::WalkStates, &["walk-0"]),
-            group(PartKey::Running, Source::Running, &[]),
-        ]
-    );
-}
-
-#[test]
-fn the_nothing_is_running_line_belongs_to_the_running_group() {
-    let resting = screen_of(&all_read(vec![]));
-    assert_eq!(
-        resting.answered[..3],
-        [
-            group(PartKey::Running, Source::ChangeStep, &[]),
-            group(PartKey::Running, Source::WalkStates, &[]),
-            group(PartKey::Running, Source::Running, &["nothing"]),
+            group(PartKey::Stands, Source::Journey, &["open-0", "seed"]),
+            group(PartKey::Stands, Source::ChangeStep, &["change"]),
+            group(PartKey::Walked, Source::Journey, &["count"]),
         ]
     );
 }
@@ -455,7 +435,7 @@ fn a_reading_not_shown_unread_or_unreachable_has_no_group() {
     returning.journey_returning = true;
     assert_eq!(
         screen_of(&returning).answered,
-        groups_of_a_walking_project()[..3]
+        [group(PartKey::Stands, Source::ChangeStep, &["change"])]
     );
 }
 

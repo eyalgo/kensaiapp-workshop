@@ -175,6 +175,7 @@ fn nested(key: &str, text: &str, lines: Vec<Line>) -> Line {
         state: None,
         lines,
         marks_change: false,
+        unseen: false,
         mark: None,
     }
 }
@@ -240,7 +241,7 @@ fn assert_nothing_marked(marked: &Marked) {
     assert_eq!(marked.state_mark, None);
 }
 
-/// *Running now* with a change in flight and its steps.
+/// The change in flight with its steps, each running.
 fn change_in_flight(name: &str, steps: &[&str]) -> Vec<Line> {
     let steps = steps
         .iter()
@@ -262,7 +263,7 @@ fn change_in_flight(name: &str, steps: &[&str]) -> Vec<Line> {
 
 fn running_change(name: &str, steps: &[&str]) -> Shot {
     shot().with(
-        PartKey::Running,
+        PartKey::Stands,
         Source::ChangeStep,
         change_in_flight(name, steps),
     )
@@ -284,17 +285,12 @@ fn open_stations(names: &[&str]) -> Vec<Line> {
         .collect()
 }
 
+mod change_in_flight;
 mod header_and_ends;
-mod running_now;
 mod stands_and_walked;
 
 fn independent(steps: &[&str], stations: &[&str], seconds: u64) -> Shot {
     running_change("first", steps)
-        .with(
-            PartKey::Running,
-            Source::WalkStates,
-            vec![line("walk-0", "The walk is running.")],
-        )
         .with(PartKey::Stands, Source::Journey, open_stations(stations))
         .fixed(
             PartKey::Stands,
@@ -310,14 +306,26 @@ fn independent(steps: &[&str], stations: &[&str], seconds: u64) -> Shot {
         .at(seconds)
 }
 
-fn gone_in(marked: &Marked, key: PartKey) -> &Line {
-    let part = marked.parts.iter().find(|part| part.key == key).unwrap();
+/// The one removal line standing right after the line whose key begins with `before`, in *Where
+/// the project stands*: the change's after `change`, the journey's after its last `open-` line.
+fn gone_following<'a>(marked: &'a Marked, before: &str) -> &'a Line {
+    let part = marked
+        .parts
+        .iter()
+        .find(|part| part.key == PartKey::Stands)
+        .unwrap();
     let gone: Vec<_> = part
         .lines
-        .iter()
-        .filter(|line| line.key.starts_with("changed-gone-"))
+        .windows(2)
+        .filter(|pair| pair[0].key.starts_with(before) && pair[1].key.starts_with("changed-gone-"))
+        .map(|pair| &pair[1])
         .collect();
-    assert_eq!(gone.len(), 1);
+    assert_eq!(
+        gone.len(),
+        1,
+        "after {before}: {:?}",
+        keys_in(marked, PartKey::Stands)
+    );
     gone[0]
 }
 
@@ -333,7 +341,7 @@ fn two_stamps() -> (Marked, Marked) {
 /// The shot with a change in flight at `steps`, drawn from the change-step answer.
 fn in_flight(steps: &[&str]) -> Shot {
     shot().with(
-        PartKey::Running,
+        PartKey::Stands,
         Source::ChangeStep,
         change_in_flight("c", steps),
     )

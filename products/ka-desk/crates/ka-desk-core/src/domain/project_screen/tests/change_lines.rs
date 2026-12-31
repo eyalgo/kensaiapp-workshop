@@ -10,7 +10,7 @@ fn no_change_line_shows_while_the_server_is_lost() {
         let screen = project_screen(&project, Offers::default());
         for key in [PartKey::Stands, PartKey::Walked] {
             assert!(
-                !keys_of(&part_lines(&screen, key))
+                !keys_of(&all_part_lines(&screen, key))
                     .into_iter()
                     .any(is_change_key)
             );
@@ -18,7 +18,7 @@ fn no_change_line_shows_while_the_server_is_lost() {
         project.lost_since = None;
         let found = project_screen(&project, everything_offered());
         assert!(
-            keys_of(&part_lines(&found, PartKey::Stands))
+            keys_of(&all_part_lines(&found, PartKey::Stands))
                 .into_iter()
                 .any(is_change_key)
         );
@@ -40,7 +40,7 @@ fn an_offered_project_that_never_changed_has_no_change_line() {
 #[test]
 fn no_other_part_has_a_change_line() {
     let project = withdrawn_at_100(0);
-    for key in [PartKey::Waits, PartKey::Running, PartKey::Next] {
+    for key in [PartKey::Waits, PartKey::Next] {
         assert_eq!(super::super::changed::changed_line(&project, key), None);
     }
 }
@@ -190,13 +190,8 @@ fn both_withdrawn(shown: u64, seen: u64) -> OpenProject {
     project_that_took(listing(true, true), &[listing(false, false)], shown, seen)
 }
 
-fn all_four_templates() -> [&'static str; 4] {
-    [
-        words::CHANGE_STEP_WITHDRAWN,
-        words::CHANGE_STEP_BACK,
-        words::WALK_STATES_WITHDRAWN,
-        words::WALK_STATES_BACK,
-    ]
+fn both_templates() -> [&'static str; 2] {
+    [words::CHANGE_STEP_WITHDRAWN, words::CHANGE_STEP_BACK]
 }
 
 fn key_text(lines: &[Line], key: &str) -> String {
@@ -209,66 +204,53 @@ fn key_text(lines: &[Line], key: &str) -> String {
 }
 
 #[test]
-fn both_readings_withdrawn_draw_each_cannot_be_shown_line_then_its_withdrawal_line() {
-    let lines = running_lines_with(&both_withdrawn(10, 10), listing(false, false));
-    assert_eq!(
-        keys_of(&lines),
-        [
-            "change",
-            "changed-change-step-withdrawn",
-            "walks",
-            "changed-walk-states-withdrawn"
-        ]
-    );
+fn both_readings_withdrawn_draw_the_change_cannot_be_shown_line_then_its_withdrawal_line_only() {
+    let lines = place_lines_with(&both_withdrawn(10, 10), listing(false, false));
+    assert_eq!(keys_of(&lines), ["change", "changed-change-step-withdrawn"]);
     assert_eq!(lines[0].text, words::CHANGE_CANNOT_BE_SHOWN);
-    assert_eq!(lines[2].text, words::WALKS_CANNOT_BE_SHOWN);
+    let screen = project_screen(&both_withdrawn(10, 10), listing(false, false));
+    assert!(!format!("{:?}", screen.parts).contains("changed-walk-states"));
 }
 
-fn running_lines_with(project: &OpenProject, offers: Offers) -> Vec<Line> {
-    part_lines(&project_screen(project, offers), PartKey::Running)
+/// The lines that stand for the change in flight in *Where the project stands*.
+fn place_lines_with(project: &OpenProject, offers: Offers) -> Vec<Line> {
+    all_part_lines(&project_screen(project, offers), PartKey::Stands)
+        .into_iter()
+        .filter(|line| is_change_place_key(&line.key))
+        .collect()
 }
 
 #[test]
-fn a_change_step_return_with_nothing_pending_and_no_walk_draws_the_return_then_nothing_is_running_last()
- {
+fn a_change_step_return_with_nothing_pending_draws_no_change_in_flight_then_the_return() {
     let project = project_that_took(
         listing(true, true),
         &[listing(false, true), listing(true, true)],
         10,
         10,
     );
-    let lines = running_lines_with(&project, listing(true, true));
-    assert_eq!(keys_of(&lines), ["changed-change-step-back", "nothing"]);
-    assert_eq!(lines[1].text, words::NOTHING_RUNNING);
+    let lines = place_lines_with(&project, listing(true, true));
+    assert_eq!(keys_of(&lines), ["change", "changed-change-step-back"]);
+    assert_eq!(lines[0].text, words::NO_CHANGE);
 }
 
 #[test]
 fn each_reading_line_has_its_key_marks_a_change_and_has_no_path_old_or_mark() {
-    let cases = [
-        (listing(false, true), "changed-change-step-withdrawn"),
-        (listing(true, false), "changed-walk-states-withdrawn"),
-    ];
+    let cases = [(listing(false, true), "changed-change-step-withdrawn")];
     for (then, key) in cases {
         let project = project_that_took(listing(true, true), &[then], 10, 10);
-        let lines = running_lines_with(&project, then);
+        let lines = place_lines_with(&project, then);
         let line = lines.iter().find(|line| line.key == key).expect(key);
         assert!(line.marks_change, "{key}");
         assert_eq!((&line.path, &line.old, &line.mark), (&None, &None, &None));
         assert!(line.lines.is_empty(), "{key}");
     }
-    let backs = [
-        (
-            [listing(false, true), listing(true, true)],
-            "changed-change-step-back",
-        ),
-        (
-            [listing(true, false), listing(true, true)],
-            "changed-walk-states-back",
-        ),
-    ];
+    let backs = [(
+        [listing(false, true), listing(true, true)],
+        "changed-change-step-back",
+    )];
     for (listings, key) in backs {
         let project = project_that_took(listing(true, true), &listings, 10, 10);
-        let lines = running_lines_with(&project, listing(true, true));
+        let lines = place_lines_with(&project, listing(true, true));
         let line = lines.iter().find(|line| line.key == key).expect(key);
         assert!(line.marks_change, "{key}");
         assert_eq!((&line.path, &line.old, &line.mark), (&None, &None, &None));
@@ -279,13 +261,9 @@ fn each_reading_line_has_its_key_marks_a_change_and_has_no_path_old_or_mark() {
 #[test]
 fn an_age_counts_from_the_first_shown_moment() {
     let project = both_withdrawn(10, 190);
-    let lines = running_lines_with(&project, listing(false, false));
-    for key in [
-        "changed-change-step-withdrawn",
-        "changed-walk-states-withdrawn",
-    ] {
-        assert!(key_text(&lines, key).ends_with(" · 3 min ago"), "{key}");
-    }
+    let lines = place_lines_with(&project, listing(false, false));
+    let key = "changed-change-step-withdrawn";
+    assert!(key_text(&lines, key).ends_with(" · 3 min ago"), "{key}");
 }
 
 #[test]
@@ -294,25 +272,21 @@ fn an_unshown_line_reads_just_now() {
     project.reading_changes = ReadingChanges::baseline(listing(true, true), None);
     project.reading_changes.take(listing(false, true));
     project.seen_at = Some(at(500, "14:10"));
-    let lines = running_lines_with(&project, listing(false, true));
+    let lines = place_lines_with(&project, listing(false, true));
     assert!(key_text(&lines, "changed-change-step-withdrawn").ends_with(" · just now"));
 }
 
 #[test]
 fn a_standing_line_is_drawn_while_the_server_is_lost_and_its_age_moves_on() {
     let mut project = both_withdrawn(10, 130);
-    let before = running_lines_with(&project, listing(false, false));
+    let before = place_lines_with(&project, listing(false, false));
     assert!(key_text(&before, "changed-change-step-withdrawn").ends_with(" · 2 min ago"));
 
     project.lost_since = Some(at(140, "14:07"));
     project.seen_at = Some(at(190, "14:08"));
-    let lost = running_lines_with(&project, Offers::default());
-    for key in [
-        "changed-change-step-withdrawn",
-        "changed-walk-states-withdrawn",
-    ] {
-        assert!(key_text(&lost, key).ends_with(" · 3 min ago"), "{key}");
-    }
+    let lost = place_lines_with(&project, Offers::default());
+    let key = "changed-change-step-withdrawn";
+    assert!(key_text(&lost, key).ends_with(" · 3 min ago"), "{key}");
 }
 
 #[test]
@@ -321,7 +295,7 @@ fn the_return_line_is_drawn_while_reading_the_journey_stands() {
     project.reading_changes = ReadingChanges::baseline(listing(true, true), None);
     project.reading_changes.take(listing(false, true));
     project.reading_changes.take(listing(true, true));
-    let lines = running_lines_with(&project, listing(true, true));
+    let lines = place_lines_with(&project, listing(true, true));
     assert_eq!(keys_of(&lines), ["reading", "changed-change-step-back"]);
 }
 
@@ -332,7 +306,7 @@ fn no_other_part_draws_a_line_of_either_reading() {
     for part in screen
         .parts
         .iter()
-        .filter(|part| part.key != PartKey::Running)
+        .filter(|part| part.key != PartKey::Stands)
     {
         let keys = keys_of(&part.lines);
         assert!(
@@ -344,8 +318,8 @@ fn no_other_part_draws_a_line_of_either_reading() {
 }
 
 #[test]
-fn the_four_templates_end_with_a_separator_and_the_age_and_no_final_period() {
-    for template in all_four_templates() {
+fn the_two_templates_end_with_a_separator_and_the_age_and_no_final_period() {
+    for template in both_templates() {
         assert!(template.ends_with(" · {age}"), "{template}");
         assert_eq!(template.matches(" · ").count(), 1, "{template}");
         assert!(!template.ends_with('.'), "{template}");
@@ -354,9 +328,17 @@ fn the_four_templates_end_with_a_separator_and_the_age_and_no_final_period() {
 }
 
 #[test]
-fn the_two_withdrawal_lines_differ_and_so_do_the_two_returns() {
-    assert_ne!(words::CHANGE_STEP_WITHDRAWN, words::WALK_STATES_WITHDRAWN);
-    assert_ne!(words::CHANGE_STEP_BACK, words::WALK_STATES_BACK);
+fn the_walks_readings_own_changes_draw_no_line_in_the_body() {
+    let project = project_that_took(
+        listing(true, true),
+        &[listing(true, false), listing(true, true)],
+        10,
+        10,
+    );
+    let screen = project_screen(&project, listing(true, true));
+    let everything = format!("{:?}", screen.parts);
+    assert!(!everything.contains("changed-walk-states"));
+    assert!(!everything.contains("walks"));
 }
 
 fn whole_words(text: &str) -> Vec<String> {
@@ -370,7 +352,7 @@ fn no_line_holds_a_word_of_change_or_completion() {
     let banned = [
         "new", "updated", "changed", "started", "ended", "finished", "done",
     ];
-    for template in all_four_templates() {
+    for template in both_templates() {
         let found = whole_words(template);
         assert!(
             !banned
@@ -383,7 +365,7 @@ fn no_line_holds_a_word_of_change_or_completion() {
 
 #[test]
 fn a_return_line_never_says_shown() {
-    for template in [words::CHANGE_STEP_BACK, words::WALK_STATES_BACK] {
+    for template in [words::CHANGE_STEP_BACK] {
         let found = whole_words(template);
         assert!(
             !["show", "shows", "shown"]
@@ -395,20 +377,7 @@ fn a_return_line_never_says_shown() {
 }
 
 #[test]
-fn a_walks_return_line_stands_after_the_walks_lines_and_before_nothing_is_running() {
-    let project = project_that_took(
-        listing(true, true),
-        &[listing(true, false), listing(true, true)],
-        10,
-        10,
-    );
-    let lines = running_lines_with(&project, listing(true, true));
-    assert_eq!(keys_of(&lines), ["changed-walk-states-back", "nothing"]);
-    assert_eq!(lines[1].text, words::NOTHING_RUNNING);
-}
-
-#[test]
-fn with_both_readings_drawing_lines_each_return_line_follows_its_own_readings_lines() {
+fn the_return_line_follows_the_change_line_it_belongs_to() {
     let mut project = answered(
         change(ChangeStatus::Running, Some("first"), &[("plan", "a")]),
         vec![walk(WalkKind::Walk, WalkCase::Running)],
@@ -417,21 +386,13 @@ fn with_both_readings_drawing_lines_each_return_line_follows_its_own_readings_li
     for offers in [listing(false, false), listing(true, true)] {
         project.reading_changes.take(offers);
     }
-    let lines = running_lines_with(&project, listing(true, true));
-    assert_eq!(
-        keys_of(&lines),
-        [
-            "change",
-            "changed-change-step-back",
-            "walk-0",
-            "changed-walk-states-back"
-        ]
-    );
+    let lines = place_lines_with(&project, listing(true, true));
+    assert_eq!(keys_of(&lines), ["change", "changed-change-step-back"]);
 }
 
 #[test]
 fn no_template_has_a_slot_for_a_name_the_journey_gives_only_the_age() {
-    for template in all_four_templates() {
+    for template in both_templates() {
         assert_eq!(template.matches('{').count(), 1, "{template}");
         assert_eq!(template.matches(words::AGE).count(), 1, "{template}");
     }

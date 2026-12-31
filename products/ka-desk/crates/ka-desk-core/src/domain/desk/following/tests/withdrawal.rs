@@ -226,7 +226,7 @@ fn lines_of(desk: &Desk, key: PartKey) -> Vec<Line> {
 }
 
 fn running_line(desk: &Desk, key: &str) -> Option<Line> {
-    lines_of(desk, PartKey::Running)
+    lines_of(desk, PartKey::Stands)
         .into_iter()
         .find(|line| line.key == key)
 }
@@ -237,7 +237,7 @@ fn tick(desk: &Desk, clock: &AtomicU64, seconds: u64) {
 }
 
 #[test]
-fn a_walk_states_listing_dropped_after_opening_draws_its_withdrawal_line_just_now() {
+fn a_walk_states_listing_dropped_after_opening_draws_no_line_in_the_body() {
     let mut mocks = Mocks::new();
     let (clock, server) = scripted(&mut mocks);
     let desk = with_open_project(mocks, &["/a"]);
@@ -246,14 +246,20 @@ fn a_walk_states_listing_dropped_after_opening_draws_its_withdrawal_line_just_no
     server.serve(Some((true, true, false)));
     tick(&desk, &clock, 20);
 
-    let lines = lines_of(&desk, PartKey::Running);
-    let at = lines
-        .iter()
-        .position(|line| line.key == "walks")
-        .expect("the walks line is drawn");
-    assert_eq!(lines[at].text, words::WALKS_CANNOT_BE_SHOWN);
-    assert_eq!(lines[at + 1].key, "changed-walk-states-withdrawn");
-    assert!(lines[at + 1].text.ends_with(" · just now"));
+    for part in [
+        PartKey::Waits,
+        PartKey::Stands,
+        PartKey::Next,
+        PartKey::Walked,
+    ] {
+        let lines = lines_of(&desk, part);
+        assert!(
+            lines
+                .iter()
+                .all(|line| line.key != "walks" && !line.key.starts_with("changed-walk-states")),
+            "{lines:?}"
+        );
+    }
 }
 
 /// Every line of the published project view with its key, its mark and its words, nested lines
@@ -364,7 +370,7 @@ fn a_standing_line_stays_drawn_while_lost_and_its_age_moves_on() {
 }
 
 #[test]
-fn the_journey_reading_withdrawn_and_back_draws_no_running_now_line() {
+fn the_journey_reading_withdrawn_and_back_draws_no_change_step_line() {
     let mut mocks = Mocks::new();
     let (clock, server) = scripted(&mut mocks);
     let desk = with_open_project(mocks, &["/a"]);
@@ -372,10 +378,12 @@ fn the_journey_reading_withdrawn_and_back_draws_no_running_now_line() {
     for (seconds, listing) in [(20, (false, true, true)), (30, (true, true, true))] {
         server.serve(Some(listing));
         tick(&desk, &clock, seconds);
-        let running = lines_of(&desk, PartKey::Running);
+        let place = lines_of(&desk, PartKey::Stands);
         assert!(
-            !running.iter().any(|line| line.key.starts_with("changed-")),
-            "{running:?}"
+            !place
+                .iter()
+                .any(|line| line.key.starts_with("changed-change-step")),
+            "{place:?}"
         );
     }
     assert!(

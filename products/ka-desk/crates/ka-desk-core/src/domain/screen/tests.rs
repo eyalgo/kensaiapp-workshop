@@ -539,7 +539,6 @@ fn the_project_view_body_carries_the_project_name_the_list_and_the_five_parts() 
         parts.iter().map(|part| part.key).collect::<Vec<_>>(),
         [
             PartKey::Waits,
-            PartKey::Running,
             PartKey::Stands,
             PartKey::Next,
             PartKey::Walked
