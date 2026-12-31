@@ -169,7 +169,7 @@ fn place_line() -> Line {
     line("place", "Its place in the chain can't be shown yet.")
 }
 
-/// *Running now* with the change `c` and the given step lines under it.
+/// The stands part with the change `c` and the given step lines under it.
 fn change_with_steps(steps: Vec<Line>) -> Shot {
     shot().with(
         PartKey::Stands,
@@ -265,7 +265,7 @@ fn a_nested_run_line_leaving_when_its_step_turns_done_draws_the_removal_line() {
     );
 }
 
-/// *Running now* with the change `c`, its place line and the given steps, and the stands part with
+/// The stands part with the change `c`, its place line and the given steps, and the stands part with
 /// the given open stations, which no answer of the change step touches.
 fn steps_beside_stations(steps: Vec<Line>, stations: &[&str]) -> Shot {
     change_with_steps(steps).with(PartKey::Stands, Source::Journey, open_stations(stations))

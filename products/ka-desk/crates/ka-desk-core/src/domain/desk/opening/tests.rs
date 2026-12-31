@@ -542,7 +542,7 @@ fn list(desk: &Desk, change_step: bool) {
     });
 }
 
-/// The change-step reading's line in the published *Running now*, when one is drawn.
+/// The change-step reading's line in the published change place, when one is drawn.
 fn change_step_line(desk: &Desk) -> Option<(String, String)> {
     let Body::ProjectView { parts, .. } = desk.wait_for_view(None).body else {
         panic!("the project view is the body");

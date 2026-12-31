@@ -288,6 +288,7 @@ fn open_stations(names: &[&str]) -> Vec<Line> {
 mod change_in_flight;
 mod header_and_ends;
 mod stands_and_walked;
+mod step_word;
 
 fn independent(steps: &[&str], stations: &[&str], seconds: u64) -> Shot {
     running_change("first", steps)
