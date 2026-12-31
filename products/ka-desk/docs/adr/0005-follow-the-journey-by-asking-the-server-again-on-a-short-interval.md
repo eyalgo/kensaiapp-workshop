@@ -1,6 +1,6 @@
 # ADR-0005: Follow the journey by asking the journey server again, on a short fixed interval
 
-**Status:** Accepted
+**Status:** Superseded by ADR-0011
 **Date:** 2026-11-24
 
 ## Context
