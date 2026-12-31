@@ -69,7 +69,9 @@ test("a step is told by its description, and an MCP tool by its server and name"
 });
 
 test("a question is open until its answer is recorded", () => {
-  const question = { questions: [{ text: "Ship it?", options: ["Yes", "No"] }] };
+  const question = {
+    questions: [{ text: "Ship it?", options: [{ label: "Yes" }, { label: "No" }] }],
+  };
   expect(entriesIn(lines(asking))).toMatchObject([{ ...question, isAnswered: false }]);
   const answer = prompted("r", [{ type: "tool_result", tool_use_id: "call", content: "Yes" }]);
   expect(entriesIn(lines(asking, answer))).toMatchObject([{ ...question, isAnswered: true }]);

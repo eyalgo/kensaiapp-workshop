@@ -1,7 +1,7 @@
 # ka-watch
 
 A local web page that shows every KensaiApp on-call session on this computer, and what each one is saying. You still
-run the sessions in the terminal. ka-watch only reads.
+run the sessions in the terminal. You can answer their questions here.
 
 ## Start it
 
@@ -23,7 +23,30 @@ yourself, set `KA_WATCH_CORE` to its folder.
 - **On the right**, the output of the session you picked. Its steps are folded together between the things it said.
 - **On the water**, a stone for each of the first six sessions. A ball hops on a stone while its session works.
 
-A session that has asked you a question turns red and says "Waiting for you". You answer it in its terminal.
+A session that has asked you a question turns red and says "Waiting for you". Answer it in
+its terminal, or on the page once you have done the setup below.
+
+## Answer questions on the page
+
+Add this hook to `~/.claude/settings.json`, inside `"hooks"`. It covers every Claude Code session on your computer.
+
+```json
+"PermissionRequest": [
+  {
+    "matcher": "AskUserQuestion",
+    "hooks": [{ "type": "http", "url": "http://127.0.0.1:4820/api/ask", "timeout": 86400 }]
+  }
+]
+```
+
+A question then shows its answers as buttons. One question with one answer is sent by your click. For several questions,
+or a question that takes several answers, pick them and press **Send answer**. You can also type your own answer.
+
+The terminal shows the same question, and the first answer counts. If ka-watch is not running, or you restart it while a
+question is open, answer that question in the terminal. Permission requests, such as "may I run this command?", are
+always answered in the terminal.
+
+## Get notified
 
 Press **Turn on notifications** once and allow them, and your computer tells you when a session starts waiting. Click the
 notification to open that session. This needs the page open in a tab, which can be in the background. A tab that has been
@@ -41,8 +64,8 @@ a new version of Claude Code may change them.
 ## Who can see it
 
 The page holds private conversations, so it is served to this computer only, and it refuses requests made under another
-host name. It saves nothing and sends the conversations nowhere. Its one outside request is for its two typefaces, from
-Google Fonts.
+host name. Only the page itself can send an answer: other websites are refused. It saves nothing, and an answer goes
+only to the session that asked. Its one outside request is for its two typefaces, from Google Fonts.
 
 ## Check it
 

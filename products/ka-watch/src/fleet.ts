@@ -15,7 +15,16 @@ export type Session = {
   readonly latest: string | null;
 };
 
-export type Question = { readonly text: string; readonly options: readonly string[] };
+export type Option = { readonly label: string; readonly description: string };
+
+export type Question = {
+  readonly text: string;
+  readonly options: readonly Option[];
+  readonly takesSeveral: boolean;
+};
+
+/** A question the page can answer: the id to answer it by, and whether an answer has gone. */
+export type Reply = { readonly id: string; readonly isSent: boolean };
 
 export type Entry =
   | { readonly kind: "said"; readonly id: string; readonly at: string; readonly text: string }
@@ -33,6 +42,8 @@ export type Entry =
       readonly at: string;
       readonly questions: readonly Question[];
       readonly isAnswered: boolean;
+      /** Null where only the session's terminal can answer. */
+      readonly reply: Reply | null;
     };
 
 export type Output = {
