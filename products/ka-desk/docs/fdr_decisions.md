@@ -41,6 +41,13 @@ the case without what waits (SRS § 3.5 FR-32). The count of the kinds given is 
 the FDR read. Drafted by a `companion-self-answer` run and confirmed with three additions by the
 stand-in's answer, not the owner's (`trail/fdr/cycle-8.md` § 2.1).
 
+**Overridden in part:** when at least one item waits and a walk runs, the header no longer takes only
+the first word. It says both, "<n> waiting on you" first and then "Walk running", whichever walk
+runs. That is the owner's answer (`trail/fdr/cycle-13.md` § 3.4), and PRD version 11 and SRS version 8
+state it (PRD § UX Notes, *The header*; SRS § 3.5 FR-32). So `fdr.md` R-26 traces to them for that
+case. The rest of this entry stands: "Not read yet", "No journey yet", the old reading, and the count
+of the kinds the server gives.
+
 ## D-3 — A part the server cannot give says so, and never shows as empty
 
 **Decision:** a part of the project view that the journey server does not give yet keeps its place and
@@ -243,3 +250,21 @@ floor as too old (the shared core's `tools/doctor.sh`, version 1.1.0, checked 20
 owner's answer took the list away from that check (`trail/fdr/cycle-5.md` § 2.1). Holding a version
 floor for each tool in ka-desk would be a second copy of numbers KensaiApp changes on its own.
 Confirmed by the owner, `trail/fdr/cycle-6.md` § 2.2.
+
+## D-19 — While a walk runs, no move that starts the next work is offered
+
+**Decision:** while a walk of the project runs, whichever walk it is, the project view offers no move
+that starts the next work, the start of any of the owner's launchers among them. It still offers the
+stop of the change's own walk, the move that makes a waiting choice and the answer to a stopped
+question (`fdr.md` R-130).
+
+**Basis:** derived. The PRD shows no next move while a walk runs (PRD § Core Features, *The project
+view*). It also offers every move a project has, and lets the owner start each of their launchers
+(PRD § Core Features, *Every journey move from the screen*). It does not say where a start appears
+while a walk runs. The next move is where the next work is started. The PRD's resting case says so: the
+next move takes the first place with the move that picks a seed (PRD § UX Notes, *Resting, no seed
+picked*). The owner chose "When no walk runs" against a rationale that named the next move as the
+place to start the next work (`trail/prd/cycle-11.md` § 2.2, the owner's answer). So no start is
+offered while a walk runs. The stop of the change's own walk stands beside the change's name
+(`fdr.md` R-133), and a waiting choice's move and an answer belong to what waits (`fdr.md` R-33,
+R-34), so neither sits in the next move. The settled UXD holds the same arrangement (UX-S4).
