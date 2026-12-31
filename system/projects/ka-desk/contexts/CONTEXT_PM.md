@@ -11,7 +11,7 @@ stamps this into each project's `contexts/CONTEXT_PM.md`.*
 ---
 
 ## Current change — PM view
-**Status:** Open
+**Status:** Sealed
 
 `ka-desk · tobiishi · 2026-12-30_write-the-step-name-on-each-stone` — opened by hand on the owner's words of
 2026-12-30, amended the same day after the sketch, with no station behind it: every stone in the project
