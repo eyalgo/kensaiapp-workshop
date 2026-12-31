@@ -242,5 +242,49 @@ Scenario: features/ka_desk_stands_the_project_view_in_its_frame.feature — word
 
 Scenario: features/ka_desk_writes_each_steps_name_on_its_stone.feature — words alone — the feature's description says a screen reader is given the audit's run in place of the panel — "**The steps are no longer drawn in a panel.**"
 
+Step definition: features/approved_scene_page.py — the list of part headings its page script looks for no longer holds Running now, so it names four parts
+
+Step definition: features/change_place.py — added: helpers that read the change's lines in Where the project stands, whether each is drawn or given to a screen reader, and the heading of every part on the page
+
+Step definition: features/kept_step_page.py — the reader of Running now's lines, its done word and nested lines, and its colour helpers are removed, leaving the helpers that read a step's stone
+
+Step definition: features/motion_context.py — one failure message says four parts in place of five
+
+Step definition: features/motion_page.py — Running now is taken out of the list of part headings
+
+Step definition: features/reading_lines.py — the helper that read Running now's lines is removed, and the part the file names is now Where the project stands
+
+Step definition: features/stone_watch.py — the lines noted in each frame are read from Where the project stands in place of Running now
+
+Step definition: features/steps/change_place_steps.py — added: steps that set the scripted server's change and walk answers, and steps that check the four parts, the change's drawn lines and their place, the state file's path, and words, elements or stop controls the page must not hold
+
+Step definition: features/steps/change_step_reader_steps.py — added: steps that check which steps, states and runs a screen reader is given among the change's lines, and that those lines are not drawn and take no space, focus or Tab stop
+
+Step definition: features/steps/change_word_steps.py — added: steps that check the one drawn word of a step's change, the line for something no longer given, and the marks on the change's lines
+
+Step definition: features/steps/header_reading_mark_steps.py — the step that allowed one marked line in Running now beside the header's mark is removed, with the imports only it used
+
+Step definition: features/steps/kept_step_steps.py — the eleven steps that read Running now's lines are removed, for the done word and its chip, the step order, the nested line, the mark words and the removal line
+
+Step definition: features/steps/kept_stone_steps.py — the two steps for a stone that moved once to a place name Where the project stands in place of Running now, in their words and failure message
+
+Step definition: features/steps/keyboard_reading_steps.py — Running now is taken out of the part headings the keyboard route is built from
+
+Step definition: features/steps/panel_column_steps.py — one failure message says four parts in place of five
+
+Step definition: features/steps/part_frame_steps.py — added: eleven frame steps moved from features/steps/scene_and_frame_steps.py, of which the left-column, reading-order and one-column steps now also refuse a part the table does not name, and one new step that checks a line lies wholly inside the window
+
+Step definition: features/steps/reading_line_motion_steps.py — the steps that watch lines in every frame watch Where the project stands in place of Running now, and their words say so
+
+Step definition: features/steps/reading_line_steps.py — the nine steps that find, note or check the marks of Running now's lines are removed, with the imports and time limits they used
+
+Step definition: features/steps/removed_step_mark_steps.py — removed: the file held two steps that checked the one removal line at the end of Running now
+
+Step definition: features/steps/scene_and_frame_steps.py — Running now is taken out of the part headings, a helper that measures every part on the page is added, and the eleven frame steps are moved out to features/steps/part_frame_steps.py
+
+Step definition: features/steps/stone_movement_steps.py — six steps name Where the project stands in place of Running now as the part whose line is marked or leaves, in their words and failure messages
+
+Step definition: features/steps/stone_words_steps.py — the check of the stones' words reads every headed part outside the header in place of a fixed list of five, and accepts words after the step's name on its line
+
 Review notes: (1) Question for the Product Owner: today Running now draws a line when read_walk_states stops being given or is given again. Item 2 brings along only the change reading's lines, and item 7 leaves no walk a line of its own, so no scenario pins whether the walks reading's own withdrawal and return lines are still drawn anywhere in the body. The header's marks for that reading are still checked. (2) The ink rule that sets the change apart, and the left column closing up beyond its parts' order and edges, are drawn details left to the product's own tests; the scenarios check the four parts, their order, the columns and the change's place. (3) Shared helpers that named five parts now name four (features/motion_page.py, features/approved_scene_page.py, features/motion_context.py and the scene-and-frame, panel-column and keyboard-reading steps), the column and reading-order steps now refuse a part they were not given, and the stone-words check reads every part of the project view outside the header. Scenarios outside this record that call these helpers were not run on the code before the change, where they read four of its five parts; they run at the close on the finished code. Three kept scenarios stand for the touched behaviour and pass before the change. (4) Step definitions no remaining scenario calls were deleted beside the edits above: the Running now done, chip, nested-line, step-order, mark-word and removal-line steps in features/steps/kept_step_steps.py with the line reader in features/kept_step_page.py, "within 10 seconds, Running now no longer shows", and the header step that allowed one Running now line to carry a mark. (5) The done chip and the nested "Its place in the chain can't be shown yet." line are no longer asserted, because the step lines are no longer drawn; done is checked through the drawn word and the screen reader's step lines. (6) Each retitled scenario is recorded as its old title removed and its new title new or changed. (7) The quotation about walk lines spans two sentences because the first ends inside a quotation mark. (8) At 1440 by 900 the whole Where the project stands part must still lie inside the window, and its open station line and the change's line are checked on their own too (R-22). (9) Two lint findings in the scenario folder, an unused import and an unused variable, were there before this change and are left as they were. (10) The first verdict answered that main is red for features/ka_desk_sets_the_scene_moving.feature:123, a scenario of main's own that times the parts' entrance within 1.4 seconds; it passed in that verdict's run of this red and in two reruns on a clean copy of main, so it reads as a timing failure while other runs loaded the machine. (11) The commit's size guard refused the first red, so the new step definitions are split by topic into features/steps/change_place_steps.py, features/steps/change_step_reader_steps.py and features/steps/change_word_steps.py, and the frame steps moved whole out of features/steps/scene_and_frame_steps.py into features/steps/part_frame_steps.py; no step's words or checks changed in the move. (12) In the scenario of a walks reading not listed when the project opened, the step that Running now shows "Nothing is running." is replaced by the step that Where the project stands shows "No change is in flight.", the scripted server's default change answer, so the header's check still follows a settled screen; the scenario is new or changed and fails before the change.
 
