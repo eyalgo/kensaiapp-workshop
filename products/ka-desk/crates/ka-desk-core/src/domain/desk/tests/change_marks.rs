@@ -667,6 +667,22 @@ fn a_withdrawal_or_return_gives_the_header_its_mark_and_the_return_mark_replaces
 mod header;
 mod moves;
 
+/// Request item 5: a step that leaves with nothing taking its place is told by the removal line
+/// alone. The role's sentence goes with the last running step, and that rewording is no news.
+#[test]
+fn the_last_running_step_leaving_gives_the_removal_line_and_no_other_mark() {
+    let script = Script::new();
+    let desk = showing_the_project(&script);
+
+    script.steps.lock().unwrap().clear();
+    script.time_is(20);
+    desk.follow_once();
+
+    assert_eq!(mark_on(&desk, words::RUN_TIME_CANNOT_BE_SHOWN), None);
+    assert_eq!(mark_on(&desk, "Change in flight: first"), None);
+    assert!(removal(&desk).is_some());
+}
+
 #[test]
 fn a_step_giving_way_publishes_its_done_line_marked_updated_beside_its_done_stone() {
     let script = Script::new();

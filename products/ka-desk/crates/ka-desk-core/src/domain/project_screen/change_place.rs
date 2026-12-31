@@ -9,7 +9,8 @@ use crate::domain::reading_view::{
 };
 use crate::domain::scene::AUDIT_STEP;
 use crate::domain::view::{
-    CHANGE_LINE_KEY, Line, LineState, LineStateKind, PartKey, STEP_LINE_KEY_PREFIX,
+    CHANGE_LINE_KEY, Line, LineState, LineStateKind, NOT_GIVEN_LINE_KEY_PREFIX, PartKey,
+    STEP_LINE_KEY_PREFIX,
 };
 use crate::domain::words;
 use crate::ports::{ChangeStatus, ChangeStep, Offers, Reading};
@@ -95,7 +96,7 @@ fn nothing_pending(change: &ChangeStep, held: &Held<ChangeStep>) -> Line {
     if change.change.is_none() {
         let mut line = plain(CHANGE_LINE_KEY, words::NO_CHANGE);
         line.old = old_mark(held);
-        line.lines = vec![plain("run-time", words::RUN_TIME_CANNOT_BE_SHOWN)];
+        line.lines = vec![not_given("run-time", words::RUN_TIME_CANNOT_BE_SHOWN)];
         return line;
     }
     let mut line = named(change, CHANGE_LINE_KEY, held);
@@ -118,10 +119,15 @@ fn cannot_be_shown_lines(step_under_way: bool) -> Vec<Line> {
         words::RUN_TIME_CANNOT_BE_SHOWN.to_string()
     };
     vec![
-        plain("request-path", words::REQUEST_PATH_CANNOT_BE_SHOWN),
-        plain("run-time", &run_time),
-        plain("chain", words::CHAIN_CANNOT_BE_SHOWN),
+        not_given("request-path", words::REQUEST_PATH_CANNOT_BE_SHOWN),
+        not_given("run-time", &run_time),
+        not_given("chain", words::CHAIN_CANNOT_BE_SHOWN),
     ]
+}
+
+/// A line that says what no reading gives yet.
+fn not_given(name: &str, text: &str) -> Line {
+    plain(&format!("{NOT_GIVEN_LINE_KEY_PREFIX}{name}"), text)
 }
 
 /// Each step the kept-step list gives a screen reader, one line per entry, in the stones' order. A

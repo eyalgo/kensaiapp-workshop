@@ -1,9 +1,10 @@
 //! Matches one group's newly drawn lines against the lines it drew last.
 
 use super::snapshot::{Drawn, HeldBack, Kind, Stamper, Standing, state_kind};
-use crate::domain::view::Line;
+use crate::domain::view::{Line, NOT_GIVEN_LINE_KEY_PREFIX};
 
-/// The new record of a group's lines, and whether an earlier line, at any depth, has left.
+/// The new record of a group's lines, and whether an earlier line, at any depth, has left. A line
+/// saying what no reading gives yet counts for neither: it takes no mark, and it never left.
 pub(super) struct Compared {
     pub(super) lines: Vec<Drawn>,
     pub(super) left: bool,
@@ -42,7 +43,7 @@ pub(super) fn compare(
     let mut left = earlier
         .iter()
         .zip(&free)
-        .any(|(drawn, free)| *free && !held.holds(&drawn.key));
+        .any(|(drawn, free)| *free && !held.holds(&drawn.key) && is_news(&drawn.key));
     let lines = lines
         .iter()
         .zip(pairs)
@@ -72,10 +73,7 @@ fn paired(
     let standing = if before.text == line.text && before.state == state_kind(line) {
         before.standing
     } else {
-        Some(Standing {
-            kind: Kind::Changed,
-            stamp: stamper.stamp(),
-        })
+        newly_standing(line, Kind::Changed, stamper)
     };
     let children: Vec<&Line> = line.lines.iter().collect();
     let nested = compare(&before.lines, &children, held, stamper);
@@ -87,6 +85,19 @@ fn paired(
         lines: nested.lines,
     };
     (drawn, nested.left)
+}
+
+/// Whether a line with this key tells of something a reading gives.
+fn is_news(key: &str) -> bool {
+    !key.starts_with(NOT_GIVEN_LINE_KEY_PREFIX)
+}
+
+/// The mark a new or changed line now stands with, none on a line that is no news.
+fn newly_standing(line: &Line, kind: Kind, stamper: &mut Stamper<'_>) -> Option<Standing> {
+    is_news(&line.key).then(|| Standing {
+        kind,
+        stamp: stamper.stamp(),
+    })
 }
 
 /// Takes the first earlier line still free that is `wanted`, so each is paired once.
@@ -103,10 +114,7 @@ fn claim(earlier: &[Drawn], free: &mut [bool], wanted: impl Fn(&Drawn) -> bool) 
 /// that come back as a record the answer held.
 fn new_line(line: &Line, held: &mut HeldBack, stamper: &mut Stamper<'_>) -> Drawn {
     Drawn {
-        standing: Some(Standing {
-            kind: Kind::New,
-            stamp: stamper.stamp(),
-        }),
+        standing: newly_standing(line, Kind::New, stamper),
         lines: under_new(&line.lines, held, stamper),
         ..Drawn::unmarked(line)
     }

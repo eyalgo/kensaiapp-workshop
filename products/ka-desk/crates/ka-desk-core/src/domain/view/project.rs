@@ -10,6 +10,10 @@ pub(crate) const CHANGE_LINE_KEY: &str = "change";
 /// What every step line's key begins with, before the suffix that ties it to its stone.
 pub(crate) const STEP_LINE_KEY_PREFIX: &str = "step-";
 
+/// What the keys of the lines under the change that say what no reading gives yet begin with. Such
+/// a line is no news: it carries no mark, and nothing is said when it goes.
+pub(crate) const NOT_GIVEN_LINE_KEY_PREFIX: &str = "not-given-";
+
 /// What the keys of the change-step reading's own withdrawal and return lines begin with.
 pub(crate) const CHANGE_STEP_CHANGED_KEY_PREFIX: &str = "changed-change-step-";
 

@@ -430,3 +430,35 @@ fn gone_in_part(marked: &Marked, key: PartKey) -> Vec<&Line> {
         .filter(|line| line.key.starts_with("changed-gone-"))
         .collect()
 }
+
+/// The change `c` as in flight, with the line saying what no reading gives, and a step under it.
+fn change_saying_what_is_not_given(words: &str) -> Shot {
+    change_with_steps(vec![
+        line("not-given-run-time", words),
+        step_line("step-0", "plan", false, vec![]),
+    ])
+}
+
+#[test]
+fn a_line_saying_what_no_reading_gives_carries_no_mark_when_it_is_reworded_or_first_drawn() {
+    let role_and_time = change_saying_what_is_not_given("The role and the time.");
+    let time_alone = change_saying_what_is_not_given("The time.");
+    let no_change = shot().with(
+        PartKey::Stands,
+        Source::ChangeStep,
+        vec![line("change", "No change is in flight.")],
+    );
+
+    assert_nothing_marked(&draw_all(&[&role_and_time, &time_alone]));
+    let begun = draw_all(&[&no_change, &role_and_time]);
+    assert_eq!(says(&begun, "Change in flight: c"), Some(UPDATED_NOW));
+    assert_eq!(says(&begun, "The role and the time."), None);
+}
+
+#[test]
+fn a_line_saying_what_no_reading_gives_leaves_no_removal_line_when_it_goes() {
+    let no_step = change_with_steps(vec![line("not-given-run-time", "The time.")]);
+    let nothing_under = change_with_steps(Vec::new());
+
+    assert_nothing_marked(&draw_all(&[&no_step, &nothing_under]));
+}
