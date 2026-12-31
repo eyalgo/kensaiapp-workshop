@@ -1,0 +1,445 @@
+/*
+ * The landscape behind the page. It is ka-desk's (products/ka-desk/web/src/style.css, "The scene"),
+ * taken as it stands there so that this page can join ka-desk without a second look to reconcile.
+ * What ka-watch adds comes last: where the scene stands, and its motion.
+ */
+
+:root {
+  --primary: #1f3fd1;
+  --ink: #15171a;
+  --paper: #fbfbf6;
+  --white: #ffffff;
+  --sky: #dce5fb;
+  --muted: #4d5258;
+  --finish: #ffc83d;
+  --water: #bfe3d0;
+  --waiting: #d2330f;
+  --water-shade: #7fb39d;
+  --water-line: rgba(31, 63, 209, 0.26);
+  --rays: rgba(236, 118, 34, 0.74);
+}
+
+.scene {
+  --bleed: max(160px, 30vmax);
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 100vw;
+  z-index: -1;
+  pointer-events: none;
+  perspective: 1100px;
+  perspective-origin: 50% 30%;
+}
+
+.scene-sky,
+.scene-horizon,
+.scene-water,
+.scene-rays,
+.scene-ring,
+.scene-sun,
+.scene-plane,
+.scene-stone,
+.scene-gate,
+.scene-post,
+.scene-mark {
+  position: absolute;
+}
+
+.scene-rays-shape,
+.scene-ring-shape,
+.scene-sun-shape,
+.scene-lantern-shape,
+.scene-ball-shape {
+  width: 100%;
+  height: 100%;
+}
+
+.scene-sky {
+  inset: calc(-1 * var(--bleed)) calc(-1 * var(--bleed)) 70%;
+  background: var(--sky);
+}
+
+.scene-water {
+  inset: 30% calc(-1 * var(--bleed)) calc(-1 * var(--bleed));
+  overflow: hidden;
+  background: var(--water);
+}
+
+/* The water strokes lie on a plane tilted away from the viewer. The plane is half as wide as the
+   window so that its near edge, which perspective doubles, ends inside it. Their soft edge is the
+   one soft edge the design allows. */
+.scene-water-lines {
+  position: absolute;
+  top: 0;
+  /* A quarter and half of the window, not of the water, which is wider by the bleed on each side. */
+  left: calc((100% - 2 * var(--bleed)) / 4 + var(--bleed));
+  width: calc((100% - 2 * var(--bleed)) / 2);
+  height: 598px;
+  background: repeating-linear-gradient(to bottom, transparent 0 44px, var(--water-line) 44px 46px);
+  mask-image: radial-gradient(ellipse 52% 90% at 50% 62%, #000 30%, transparent 78%);
+  transform-origin: 50% 0;
+  transform: perspective(1100px) rotateX(64deg);
+}
+
+.scene-horizon {
+  top: 30%;
+  inset-inline: calc(-1 * var(--bleed));
+  height: 3px;
+  background: var(--ink);
+}
+
+/* The sun, its ring and its rays are each centred on the horizon's middle by a negative margin, never
+   a transform, so the motion's `rotate` or `scale` on the shape inside is the only transform they have. */
+.scene-sun,
+.scene-ring,
+.scene-rays {
+  /* The middle of the horizon's 3px line. */
+  top: calc(30% + 1.5px);
+  left: 50%;
+}
+
+.scene-sun {
+  width: 350px;
+  height: 350px;
+  margin: -175px 0 0 -175px;
+}
+
+.scene-sun-shape {
+  background: var(--finish);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.scene-ring {
+  width: 470px;
+  height: 470px;
+  margin: -235px 0 0 -235px;
+}
+
+.scene-ring-shape {
+  border: 3px dashed var(--ink);
+  border-radius: 50%;
+}
+
+/* Wide enough to reach every edge of a wide window; the water, drawn after them, covers them below the horizon. */
+.scene-rays {
+  --rays-size: max(2600px, 150vmax);
+
+  width: var(--rays-size);
+  height: var(--rays-size);
+  margin: calc(var(--rays-size) / -2) 0 0 calc(var(--rays-size) / -2);
+}
+
+.scene-rays-shape {
+  background: repeating-conic-gradient(var(--rays) 0deg 4.5deg, transparent 4.5deg 10deg);
+  border-radius: 50%;
+}
+
+/* The water plane: centred, its near edge 200px above the window's bottom, clear of the trail band.
+   Its depth makes its far edge land just below the horizon: a point d along a plane tilted 64
+   degrees rises d * cos 64 (0.4384 d), and it meets the horizon when it has risen 70vh less the
+   near edge's offset. Its width is the reference's 1400 to 1600. It draws no ground of its own. */
+.scene-plane {
+  --plane-depth: max(0px, calc((70vh - 208px) / 0.4384));
+
+  bottom: 200px;
+  left: 50%;
+  width: calc(var(--plane-depth) * 0.875);
+  height: var(--plane-depth);
+  margin-left: calc(var(--plane-depth) * -0.4375);
+  transform-origin: 50% 100%;
+  transform: rotateX(64deg);
+  transform-style: preserve-3d;
+}
+
+/* An object stands at its share of the plane's width and depth. */
+.scene-stone,
+.scene-gate,
+.scene-post {
+  left: calc(var(--scene-x) * 100%);
+  top: calc(var(--scene-y) * 100%);
+}
+
+/* A stone lies flat, centred on its place, and keeps its depth for the ball that stands on it. */
+.scene-stone {
+  width: 260px;
+  height: 110px;
+  margin: -55px 0 0 -130px;
+  background: var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 16px 0 -2px var(--water-shade);
+  transform-style: preserve-3d;
+  /* Stones lie in one plane, so depth cannot order them and the browser paints them in document
+     order, farthest last. A z-index from the stone's depth draws a nearer stone over a farther one
+     it overlaps. A lift off the water by depth sorts two neighbouring stones only at 2px or more,
+     which moves every stone on screen, and the order the view gives must stay the document's. */
+  z-index: calc(var(--scene-y) * 10000);
+}
+
+.scene-stone-running {
+  background: var(--paper);
+  box-shadow:
+    0 0 0 4px var(--ink),
+    0 16px 0 -2px var(--water-shade);
+}
+
+/* A done stone is one flat fill of the primary colour, with no ink ring and no ball, keeping a
+   stone's shape, size, shadow and stacking (CP-678). It never moves on its own (CP-681). */
+.scene-stone-done {
+  background: var(--primary);
+}
+
+/* A stone's words stand upright on the stone's middle, turned back to face the viewer about their
+   own middle as the ball is, and first lifted off the stone's surface along the plane's normal by
+   more than half their height, so their lower half does not sink under it. They are one line in the
+   scene type, never cut, and painted over the stone's own ball. Their size makes up for the scene's
+   distance, which shrinks a farther stone (1100px of perspective, and 0.899 of a plane px of depth
+   for each px from the near edge), so every stone's words are drawn at 12px, over the 11px floor.
+   Their middle sits 1.435em below the stone's, which the lift raises on the screen by the same,
+   and a little more (0.38em) so the ball's foot stands clear above them. White on a done stone's
+   blue, blue on a running stone's light fill (CP-704, CP-707). */
+.scene-stone-words {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  width: max-content;
+  margin-inline: auto;
+  margin-top: 1.215em;
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: calc(12px + 0.0098 * var(--plane-depth) * (1 - var(--scene-y)));
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: center;
+  color: var(--white);
+  transform-origin: 50% 50%;
+  transform: translateZ(0.7em) rotateX(-64deg);
+}
+
+.scene-stone-running .scene-stone-words {
+  color: var(--primary);
+}
+
+/* An upright object puts its foot on its place and turns back to face the viewer about that foot. */
+.scene-gate,
+.scene-post,
+.scene-ball {
+  transform-origin: 50% 100%;
+  transform: rotateX(-64deg);
+}
+
+/* Its foot stands 30px farther than the stone's centre, toward the plane's far edge. */
+.scene-ball {
+  top: calc(50% - 30px);
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -30px 0 0 -15px;
+}
+
+.scene-ball-shape {
+  background: var(--primary);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+.scene-gate {
+  width: 320px;
+  height: 210px;
+  margin: -210px 0 0 -160px;
+}
+
+.scene-gate-leg,
+.scene-gate-beam,
+.scene-gate-bar,
+.scene-plate {
+  position: absolute;
+}
+
+.scene-gate-leg {
+  top: 10px;
+  left: 16px;
+  width: 14px;
+  height: 200px;
+  background: var(--ink);
+}
+
+.scene-gate-leg ~ .scene-gate-leg {
+  left: auto;
+  right: 16px;
+}
+
+.scene-gate-beam {
+  top: 8px;
+  left: 2px;
+  right: 2px;
+  height: 16px;
+  background: var(--primary);
+  border: 3px solid var(--ink);
+  border-radius: 5px;
+}
+
+.scene-gate-bar {
+  top: 46px;
+  left: 24px;
+  right: 24px;
+  height: 8px;
+  background: var(--ink);
+}
+
+.scene-lantern {
+  top: 56px;
+  left: 62px;
+  width: 24px;
+  height: 34px;
+}
+
+.scene-lantern ~ .scene-lantern {
+  left: auto;
+  right: 62px;
+}
+
+.scene-lantern-shape {
+  background: var(--finish);
+  border: 3px solid var(--ink);
+  border-radius: 5px;
+  transform-origin: 50% 0;
+}
+
+/* DESIGN's scene label: opaque, so the name stays readable whatever turns behind it. It wraps whole
+   and never shrinks, clips or ends in an ellipsis. */
+.scene-plate {
+  top: 108px;
+  left: 30px;
+  right: 30px;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 4px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.scene-post {
+  width: 7px;
+  height: 74px;
+  margin: -74px 0 0 -3.5px;
+  background: var(--ink);
+}
+
+.scene-post-cap {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 25px;
+  height: 28px;
+  margin-left: -12.5px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 5px;
+}
+
+/* The open space between the two columns is left of the window's middle, and the sun belongs in it.
+   The scene's own bleed covers what the shift would leave bare on the right. */
+.scene {
+  --shift: 0vw;
+
+  left: calc(-1 * var(--shift));
+}
+
+@media (min-width: 1100px) {
+  .scene {
+    --shift: 13vw;
+  }
+}
+
+.scene-turning {
+  position: absolute;
+  inset: 0;
+  /* Not `preserve-3d`: the tilted plane would then sink through the water it lies on. */
+  perspective: 1100px;
+  perspective-origin: 50% 30%;
+  transform: perspective(1100px) rotateX(var(--turn-x, 0deg)) rotateY(var(--turn-y, 0deg));
+  transition: transform 300ms ease-out;
+}
+
+/* ka-desk's motion, with its lengths and distances (its src/motion/timings.ts). */
+@keyframes travel {
+  to {
+    background-position: 0 46px;
+  }
+}
+
+@keyframes swell {
+  50% {
+    scale: 1.035;
+  }
+}
+
+@keyframes full-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes hop {
+  50% {
+    translate: 0 -36px;
+  }
+}
+
+@keyframes swing {
+  25% {
+    rotate: 5deg;
+  }
+  75% {
+    rotate: -5deg;
+  }
+}
+
+.scene-water-lines {
+  animation: travel 9s linear infinite;
+}
+
+.scene-sun-shape {
+  animation: swell 6s ease-in-out infinite;
+}
+
+.scene-rays-shape {
+  animation: full-turn 140s linear infinite;
+}
+
+.scene-ring-shape {
+  animation: full-turn 90s linear infinite;
+}
+
+.scene-ball-shape {
+  animation: hop 1.1s ease-in-out infinite;
+}
+
+.scene-lantern-shape {
+  animation: swing 3.4s ease-in-out infinite;
+}
+
+.is-still .scene * {
+  animation: none;
+}
+
+.is-still .scene-turning {
+  transform: none;
+  transition: none;
+}
+
+/* A session that waits for the owner stands on the one stone in the waiting colour. */
+.scene-stone-waiting {
+  background: var(--waiting);
+}

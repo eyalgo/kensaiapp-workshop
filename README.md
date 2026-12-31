@@ -14,6 +14,7 @@ and the fixes. Nothing is staged or tidied afterwards.
 | Project | What it is | Product |
 |---|---|---|
 | tracker18 | tracker17 rebuilt on a new design system: the same task tracker, with a surface built to show what Claude design can do. In progress. | `products/tracker18` |
+| ka-watch | A local web page that shows every on-call session on your computer and what each one is saying. In progress. | `products/ka-watch` |
 | tracker17 | A small task tracker you run on your own machine and use in your browser, built entirely by KensaiApp. Finished, and kept as the record. | `products/tracker17` |
 | swe-benchmark-poc | Ten issues from SWE-bench Verified, each worked by KensaiApp from the issue to a sealed patch. | `products/swe-benchmark-poc` |
 

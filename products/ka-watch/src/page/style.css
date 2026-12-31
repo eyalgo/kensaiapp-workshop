@@ -1,0 +1,364 @@
+/* ka-watch's page. Its surfaces follow ka-desk's design language: opaque paper, ink outline, hard shadow. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --outline: 1.5px solid var(--ink);
+  --display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --code: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(to bottom, var(--sky) 0 30%, var(--water) 30% 100%);
+  color: var(--ink);
+  font:
+    400 0.875rem/1.45 Inter,
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  isolation: isolate;
+}
+
+.page {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(280px, 340px) minmax(0, 1fr) minmax(0, 46vw);
+  gap: 14px;
+  height: 100%;
+  padding: 14px 24px 24px;
+}
+
+.banner {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.product,
+.chip,
+.notice {
+  margin: 0;
+  background: var(--paper);
+  border: var(--outline);
+}
+
+.product {
+  padding: 9px 14px;
+  border-radius: 9px;
+  font: 700 1.125rem/1.2 var(--display);
+}
+
+.chip {
+  padding: 3px 9px;
+  background: var(--white);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.chip[data-state="waiting"] {
+  background: var(--waiting);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.chip[data-state="working"] {
+  background: var(--primary);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.chip[data-state="background"] {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.notice {
+  padding: 6px 12px;
+  border-radius: 9px;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.motion {
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 6px 16px;
+  background: var(--paper);
+  border: var(--outline);
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 500;
+}
+
+.motion:hover {
+  background: var(--finish);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.sessions {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  margin: 0;
+  /* Room for the cards' shadows and focus rings, which the scrolling box would cut. */
+  padding: 4px 8px 8px 4px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--paper);
+  border: var(--outline);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--ink);
+  text-align: start;
+}
+
+.session:hover {
+  background: var(--white);
+}
+
+.session[aria-current="true"] {
+  background: var(--finish);
+}
+
+.session-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.session-name {
+  font: 700 1rem/1.25 var(--display);
+}
+
+.session-carries {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.session[aria-current="true"] .session-carries {
+  color: var(--ink);
+}
+
+.session-latest {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.output {
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--paper);
+  border: var(--outline);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.output-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 17px;
+  border-bottom: var(--outline);
+}
+
+.output-name {
+  margin: 0;
+  font: 700 1.3125rem/1.2 var(--display);
+}
+
+.entries {
+  flex: 1;
+  min-height: 0;
+  padding: 15px 17px;
+  overflow-y: auto;
+  border-radius: 0 0 12px 12px;
+}
+
+.entry + .entry {
+  margin-top: 14px;
+}
+
+.entry-from {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.entry[data-kind="owner"] {
+  padding: 9px 13px;
+  background: var(--sky);
+  border: var(--outline);
+  border-radius: 9px;
+}
+
+.entry[data-kind="question"] {
+  padding: 9px 13px;
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 9px;
+}
+
+.entry[data-open="true"] {
+  border: 2.5px solid var(--waiting);
+}
+
+.steps {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.steps summary {
+  cursor: pointer;
+}
+
+.steps ol {
+  margin: 6px 0 0;
+  padding-inline-start: 22px;
+}
+
+.words > :first-child {
+  margin-top: 0;
+}
+
+.words > :last-child {
+  margin-bottom: 0;
+}
+
+.words :is(p, ul, ol, pre, blockquote, .table) {
+  margin: 0 0 9px;
+}
+
+.words :is(ul, ol) {
+  padding-inline-start: 22px;
+}
+
+.words :is(h3, h4, h5) {
+  margin: 14px 0 6px;
+  font: 700 1rem/1.25 var(--display);
+}
+
+.words code {
+  padding: 1px 4px;
+  background: var(--sky);
+  border-radius: 4px;
+  font: 0.8125em/1.4 var(--code);
+}
+
+.words pre {
+  padding: 9px 12px;
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 9px;
+  overflow-x: auto;
+}
+
+.words pre code {
+  padding: 0;
+  background: none;
+  overflow-wrap: normal;
+}
+
+.words blockquote {
+  padding-inline-start: 11px;
+  border-inline-start: 3px solid var(--ink);
+}
+
+.words a {
+  color: var(--primary);
+}
+
+.table {
+  overflow-x: auto;
+}
+
+.table table {
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.table :is(th, td) {
+  padding: 4px 9px;
+  border: 1px solid var(--ink);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 1099px) {
+  .page {
+    grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+    padding-inline: 16px;
+  }
+
+  .output {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 719px) {
+  body {
+    overflow: auto;
+  }
+
+  .page {
+    grid-template: auto auto auto / minmax(0, 1fr);
+    height: auto;
+  }
+
+  .sessions,
+  .output {
+    grid-column: 1;
+  }
+
+  .entries {
+    max-height: 70vh;
+  }
+}

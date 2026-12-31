@@ -1,0 +1,4 @@
+# tinypool, pinned at the release that closes GHSA-5gmw-xhrv-c9v3 and GHSA-85c8-ppgw-ccpr, because
+# oxfmt 0.66 names 2.1.0 exactly.
+overrides:
+  tinypool: 2.1.2
