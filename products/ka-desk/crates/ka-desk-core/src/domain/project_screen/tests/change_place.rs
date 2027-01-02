@@ -3,7 +3,9 @@
 
 use super::*;
 use crate::domain::project::Arrival;
-use crate::domain::{LineState, LineStateKind, SceneKind, Source};
+use crate::domain::{
+    ChangeMarks, Drawing, HeaderWords, LineState, LineStateKind, Marked, SceneKind, Source,
+};
 use crate::ports::{Answer, Generation, WalkStep};
 
 fn in_flight(key: &str) -> String {
@@ -582,4 +584,112 @@ fn a_change_key_step_name_or_run_that_holds_markup_is_carried_as_the_plain_text_
     let steps = step_lines_of(&line);
     assert_eq!(steps[0].text, "Step: <b>plan</b> {age}");
     assert!(steps[0].lines[0].text.contains("<i>run</i>"));
+}
+
+/// One drawing of the project's screen through the mark ledger, at `seconds`.
+fn marked(ledger: &ChangeMarks, project: &OpenProject, seconds: u64) -> Marked {
+    let screen = screen_of(project);
+    let now = at(seconds, "14:05");
+    ledger.mark(Drawing {
+        instance: std::path::Path::new("/work/inst"),
+        project: "tracker18",
+        now: Some(&now),
+        lost: false,
+        parts: screen.parts,
+        answered: screen.answered,
+        state: HeaderWords::Unread,
+        walks_change: None,
+    })
+}
+
+/// The marks on the lines under the change that say what cannot be shown yet, by their words.
+fn cannot_be_shown_marks(marked: &Marked) -> Vec<(String, Option<String>)> {
+    let said = [
+        words::REQUEST_PATH_CANNOT_BE_SHOWN.to_string(),
+        role_and_time(),
+        words::RUN_TIME_CANNOT_BE_SHOWN.to_string(),
+        words::CHAIN_CANNOT_BE_SHOWN.to_string(),
+    ];
+    let stands = marked
+        .parts
+        .iter()
+        .find(|part| part.key == PartKey::Stands)
+        .expect("the part is drawn");
+    let change = stands
+        .lines
+        .iter()
+        .find(|line| line.key == "change")
+        .expect("the change's line is drawn");
+    change
+        .lines
+        .iter()
+        .filter(|line| said.contains(&line.text))
+        .map(|line| {
+            (
+                line.text.clone(),
+                line.mark.as_ref().map(|mark| mark.text.clone()),
+            )
+        })
+        .collect()
+}
+
+/// Request item 5: a step's change is told by the one word beside the change's name, and a step
+/// that leaves with nothing in its place by the removal line. The lines the project screen draws
+/// under the change say what no reading gives, so their coming, their rewording and their going
+/// carry no mark (CONTENT.md, § Item updates: "An unchanged reading must not be described as a fresh
+/// update").
+#[test]
+fn the_lines_saying_what_cannot_be_shown_yet_take_no_mark_as_a_change_comes_rests_and_steps_again()
+{
+    let mut project = project();
+    project.walk_states = held(walks(vec![]), 10, "14:05");
+    let mut ledger = ChangeMarks::default();
+    let answers = [
+        nothing_in_flight(),
+        running_change(&[("plan", "run-1")]),
+        change(ChangeStatus::NothingPending, Some("k"), &[]),
+        running_change(&[("plan", "run-1")]),
+    ];
+    let mut drawn = Vec::new();
+    for (index, value) in answers.into_iter().enumerate() {
+        let seconds = 10 * (index as u64 + 1);
+        let answer = Answer::Read {
+            generation: Generation(1),
+            value,
+        };
+        let arrival = Arrival {
+            open_serial: 1,
+            core_generation: Generation(1),
+        };
+        project.apply_change_step(&answer, arrival, &at(seconds, "14:05"));
+        let marks = marked(&ledger, &project, seconds);
+        ledger = marks.after.clone();
+        drawn.push(marks);
+    }
+
+    let [_, came, rested, stepped] = &drawn[..] else {
+        panic!("four drawings");
+    };
+    for (drawing, count) in [(came, 3), (rested, 3), (stepped, 3)] {
+        let lines = cannot_be_shown_marks(drawing);
+        assert_eq!(lines.len(), count, "{lines:?}");
+        assert!(lines.iter().all(|(_, mark)| mark.is_none()), "{lines:?}");
+    }
+    assert!(
+        mark_of_change(came).is_some(),
+        "the change's name is marked"
+    );
+    assert_eq!(
+        mark_of_change(stepped).as_deref(),
+        Some("plan running · just now")
+    );
+}
+
+fn mark_of_change(marked: &Marked) -> Option<String> {
+    marked
+        .parts
+        .iter()
+        .flat_map(|part| &part.lines)
+        .find(|line| line.key == "change")
+        .and_then(|line| line.mark.as_ref().map(|mark| mark.text.clone()))
 }

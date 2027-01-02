@@ -265,6 +265,27 @@ fn a_run_leaving_that_moves_the_others_up_gives_no_word() {
     assert_eq!(gone_lines(&marked).len(), 1);
 }
 
+/// Request item 5: "a new run of a step already running reads as that step \"running\"", here a
+/// second run given beside the one the step had, with the step named once.
+#[test]
+fn a_second_run_given_beside_the_first_reads_as_its_step_running_once() {
+    let one = change("c", vec![step("step-0", "audit", Running, &["a1"])]);
+    let two = change(
+        "c",
+        vec![
+            step("step-0", "audit", Running, &["a1"]),
+            step("step-0-1", "audit", Running, &["a2"]),
+        ],
+    );
+
+    let marked = draw_all(&[&one, &two]);
+
+    assert_eq!(
+        says(&marked, "Change in flight: c"),
+        Some("audit running · just now")
+    );
+}
+
 #[test]
 fn a_step_named_like_a_placeholder_or_with_markup_is_worded_as_given() {
     for name in ["{age}", "<img src=x onerror=alert(1)>"] {
