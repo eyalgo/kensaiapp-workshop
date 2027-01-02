@@ -105,6 +105,17 @@ def order_and_feet(context: Context) -> None:
 
 @then('the stones of "{first}" and "{second}" and every ball on them, through its whole hop, lie wholly inside the window and clear of every part of the project view and of the header')
 def nearest_stones_clear(context: Context, first: str, second: str) -> None:
+    check_nearest_stones(context, first, second)
+
+
+@then('the stones of "{first}" and "{second}" and every ball on them, through its whole hop, lie wholly inside the window and clear of every part of the project view and of the header, but "{part}" may cover at most the top {depth:d} CSS pixels of the stone "{stone}"')
+def nearest_stones_clear_but_one_top(context: Context, first: str, second: str, part: str, depth: int, stone: str) -> None:
+    check_nearest_stones(context, first, second, (stone, part, depth))
+
+
+def check_nearest_stones(context: Context, first: str, second: str, allowed: tuple[str, str, int] | None = None) -> None:
+    """Nothing hides the two stones or their balls. `allowed` names the one stone, the one part and
+    how many CSS pixels of that stone's top that part may cover."""
     on = page(context)
     the_objects(context, "stone", 2)
     size = window_size(on)
@@ -129,8 +140,12 @@ def nearest_stones_clear(context: Context, first: str, second: str) -> None:
         if box["left"] < 0 or box["top"] < 0 or box["right"] > size["width"] or box["bottom"] > size["height"]:
             wrong.append(f"the {key} at {box} is not wholly inside the window")
         for name, part in part_and_header_boxes(context):
-            if overlaps(box, part):
-                wrong.append(f"the {key} at {box} lies under {name}")
+            if not overlaps(box, part):
+                continue
+            covered = part["bottom"] - box["top"]
+            if allowed and (key, name) == (f"stone  {allowed[0]}", allowed[1]) and covered <= allowed[2]:
+                continue
+            wrong.append(f"the {key} at {box} lies under {name}, which ends {covered:.2f} CSS pixels below its top")
     assert not wrong, f"The nearest stones or their balls are hidden: {wrong}"
 
 

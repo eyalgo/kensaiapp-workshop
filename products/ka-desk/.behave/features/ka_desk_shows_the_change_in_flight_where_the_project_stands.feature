@@ -323,6 +323,7 @@ Feature: ka-desk shows the change in flight where the project stands, and gives 
     And the owner types "tracker18" into the "Project name" field and presses Enter
     Then the project view is the body, on the project "tracker18" of "host"
     And "Where the project stands" shows "Open station: Walk it"
+    And a screen reader is given "Step: review" among the change's lines
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step | run  |
       | plan | plan |

@@ -39,6 +39,7 @@ from pathlib import Path
 
 from behave import given, then, when
 from behave.runner import Context
+from change_marks import OWN_TEXT_JS
 from change_place import part_names
 from journey_server_fixture import ScriptedServer, station_path
 from ka_desk import Desk, new_desk
@@ -660,6 +661,7 @@ def _tab_walk(on: Page, each: Callable[[], object] | None = None) -> list[dict]:
         on.keyboard.press("Tab")
         stop = run_js(
             on,
+            "const ownText = " + OWN_TEXT_JS + ";"
             """
             const el = document.activeElement;
             if (!el || el === document.body || el === document.documentElement) return null;
@@ -671,6 +673,7 @@ def _tab_walk(on: Page, each: Callable[[], object] | None = None) -> list[dict]:
               id: window.__kaDeskTabIds.get(el),
               inScene: !!scene && scene.contains(el),
               part: partOf(el),
+              line: el.closest('li') ? ownText(el.closest('li')) : null,
               html: el.outerHTML.slice(0, 120),
               box: box(el),
               covered: covered.length,

@@ -66,7 +66,11 @@ Feature: ka-desk stands the project view's parts in two straight columns, and ke
       | Where the project stands |
       | Seeds not yet picked     |
       | Walked so far            |
-    And pressing Tab through the project view reaches the parts' controls in that order
+    And pressing Tab through the project view reaches the controls of these lines in this order, and no other control of a part
+      | part                     | line                                              |
+      | Where the project stands | Open station: Walk it                             |
+      | Where the project stands | The change's state can't be shown from this file: |
+      | Where the project stands | Picked seed: look-and-read                        |
 
   Scenario: In a wide window, what waits and where the project stands, with the open station and the change in flight, lie wholly inside it with 79 trail stations and 28 seeds on disk
     When ka-desk is opened in a window 1440 by 900 CSS pixels

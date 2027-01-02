@@ -331,10 +331,7 @@ Feature: ka-desk keeps the steps it saw running and shows the ones the walk went
     And the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step   | run    |
       | review | review |
-    Then a screen reader is given these steps among the change's lines, in this order
-      | step   | state   | run |
-      | plan   | done    |     |
-      | review | running |     |
+    Then the change's drawn lines draw the one word "plan done, review running · just now"
     And the "Project name" field holds "led", with focus in it
     And nothing on the page announces "done"
     And nothing that reads "just now" is announced

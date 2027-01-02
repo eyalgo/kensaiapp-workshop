@@ -53,9 +53,10 @@ Feature: A change elsewhere does not end a mark on the same project
     When the scripted journey server now reads the change "2026-12-09_x" as running for "tracker18", waiting on
       | step  | run           |
       | close | close-session |
-    Then the change's drawn lines draw the one word "plan done, close running · just now"
+    Then the change's drawn lines draw the one word "plan done, review done, close running · just now"
     And a screen reader is given these steps among the change's lines, in this order
-      | step  | state   | run |
-      | plan  | done    |     |
-      | close | running |     |
+      | step   | state   | run |
+      | plan   | done    |     |
+      | review | done    |     |
+      | close  | running |     |
     And the line "Open station: Lantern bridge" in "Where the project stands" carries a mark ending "· just now"

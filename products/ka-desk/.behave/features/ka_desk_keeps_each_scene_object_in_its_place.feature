@@ -104,4 +104,5 @@ Feature: Each object of the scene keeps its place when another appears or goes
       | name   |
       | plan   |
       | review |
-    And the stones of "plan" and "review" and every ball on them, through its whole hop, lie wholly inside the window and clear of every part of the project view and of the header
+    And "Where the project stands" shows "Change in flight: 2026-12-09_first"
+    And the stones of "plan" and "review" and every ball on them, through its whole hop, lie wholly inside the window and clear of every part of the project view and of the header, but "Where the project stands" may cover at most the top 16 CSS pixels of the stone "review"

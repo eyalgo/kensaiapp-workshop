@@ -120,21 +120,23 @@ def reading_order(context: Context) -> None:
     assert part_names(on) == names, f"The page's parts are {part_names(on)}, not {names}."
     owned = on.evaluate("() => document.querySelectorAll('[aria-owns], [aria-flowto]').length")
     assert owned == 0, "An element reorders what assistive technology reads with aria-owns or aria-flowto."
-    context.part_order = names
 
 
-@then("pressing Tab through the project view reaches the parts' controls in that order")
+@then(
+    "pressing Tab through the project view reaches the controls of these lines in this order, and no "
+    "other control of a part"
+)
 def tab_order(context: Context) -> None:
     on = page(context)
-    order = context.part_order
-    stops = _tab_walk(on)
-    parts = [stop["part"] for stop in stops if stop["part"] is not None]
-    assert len(set(parts)) >= 2, f"Tab reaches controls in fewer than two parts: {parts}"
-    # Focus cycles, so read the cycle from the stop earliest in the parts' order.
-    start = min(range(len(parts)), key=lambda index: (order.index(parts[index]), index))
-    cycle = parts[start:] + parts[:start]
-    indexes = [order.index(part) for part in cycle]
-    assert indexes == sorted(indexes), f"Tab reaches the parts' controls in the order {cycle}."
+    assert context.table is not None
+    wanted = [(row["part"], row["line"]) for row in context.table]
+    # The walk starts where opening the project left the focus, before every control of the parts.
+    found = [(stop["part"], stop["line"] or "") for stop in _tab_walk(on) if stop["part"] is not None]
+    # A line's own words may go on after those the table gives, with the path its control copies.
+    assert len(found) == len(wanted) and all(
+        part == wanted_part and line.startswith(wanted_line)
+        for (part, line), (wanted_part, wanted_line) in zip(found, wanted)
+    ), f"Tab reaches the controls of the parts' lines in the order {found}, not {wanted}."
 
 
 @then("these parts each lie wholly inside the window, and the screen has not been scrolled")
